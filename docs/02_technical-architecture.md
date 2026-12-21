@@ -1,0 +1,115 @@
+# 기술 아키텍처 및 ADT 도메인 모델링 스케치
+
+> **핵심 아키텍처 원칙:**  
+> *“복잡한 게임 규칙은 **순수 ADT·함수형 도메인 코어**로 타입 안전하게 격리하고, 60Hz 탄막·충돌 핫패스는 **제어된 가변(SoA, Zero-GC)**으로 처리하며, Three.js는 **도메인 이벤트를 구독하는 명령형 쉘**로 분리한다.”*
+
+---
+
+## 1. 3계층 하이브리드 아키텍처
+
+웹 브라우저(60Hz~144Hz 가변 주사율)에서 밀리초 단위 패링(0.18s)·무적(0.25s) 판정과 수백 발의 탄막을 60fps로 유지하기 위해 코드베이스를 3개 레이어로 엄격히 분리합니다.
+
+| 레이어 | 패러다임 | 담당 영역 | 메모리 및 의존성 규칙 |
+|---|---|---|---|
+| **1. Domain Core (`domain/`)** | Pure ADT, 순수 함수, Exhaustive Match | 플레이어/보스 FSM 전이, 흑/백 상성, 3콤보, 듀얼 코어·칩 규칙, 시드 기반 지형·스쿼드 수학 | **Three.js / DOM import 절대 금지.** 상태 전이 시에만 소량 할당. |
+| **2. Simulation Hot-Path (`simulation/`)** | 타입 안전 + **제어된 가변 (SoA)** | `FIXED_DT = 1/60` 루프, 입력 버퍼, `ProjectilePool`(`Float32Array`), 선분·구체 충돌 스윕 | **Zero-GC.** 사전 할당 버퍼 재사용, 틱 루프 내 `new`/배열 체이닝 금지. |
+| **3. Three.js Shell (`shell/`)** | 명령형 렌더링·오디오·입력 | `InstancedMesh` 행렬 동기화, 광선검 트레일, 쉐이더, Selective Bloom, 사운드, HUD | `CombatEvent` ADT를 구독해 시각·청각 부수효과만 실행. |
+
+---
+
+## 2. ADT 기반 도메인 모델링 핵심 스케치
+
+### 2.1 런타임 비용 0인 Branded Types
+단위 혼동(초 vs ms, 도 vs 라디안)과 식별자 혼동을 컴파일 타임에 차단합니다.
+
+```ts
+export type Seconds = number & { readonly __brand: 'Seconds' };
+export type EntityId = number & { readonly __brand: 'EntityId' };
+export type Polarity = 'black' | 'white';
+
+export function assertNever(x: never): never {
+  throw new Error(`Unhandled ADT variant: ${JSON.stringify(x)}`);
+}
+```
+
+### 2.2 직교(Orthogonal) 플레이어 FSM ADT
+행동 상태(`PlayerAction`)와 속성 상태(`Polarity`, `switchCooldown`, `perfectAuraTimer`)를 분리해 상태 폭발을 막고, **상태에 맞지 않는 필드를 타입 수준에서 제거**합니다.
+
+```ts
+export type PlayerAction =
+  | { readonly kind: 'LOCOMOTION' }
+  | { readonly kind: 'GUARD'; readonly enterTime: Seconds }
+  | { readonly kind: 'DODGE'; readonly elapsed: Seconds; readonly isStep: boolean }
+  | {
+      readonly kind: 'ATTACK';
+      readonly comboStep: 1 | 2 | 3;
+      readonly elapsed: Seconds;
+      readonly hitConfirmed: boolean; // 적중 시에만 리듬 전환(0.2s) 허용
+    }
+  | { readonly kind: 'RELEASE_RANGED'; readonly elapsed: Seconds }
+  | { readonly kind: 'RELEASE_MELEE'; readonly elapsed: Seconds }
+  | { readonly kind: 'GUARD_BREAK'; readonly remaining: Seconds };
+
+export type OverdriveChip =
+  | { readonly kind: 'NONE' }
+  | { readonly kind: 'SPLIT_RELEASE'; readonly minGauge: 50; readonly powerScale: 0.55 }
+  | { readonly kind: 'OVERCHARGE'; readonly maxGauge: 150 }
+  | { readonly kind: 'BACKFLOW_SHIELD' };
+
+// 순수 로직이 Three.js/오디오 쉘로 발행하는 도메인 이벤트
+export type CombatEvent =
+  | { readonly type: 'POLARITY_SWITCHED'; readonly to: Polarity; readonly isRhythm: boolean }
+  | { readonly type: 'PERFECT_ABSORB'; readonly pos: readonly [number, number, number] }
+  | { readonly type: 'ENEMY_PARRIED'; readonly enemyId: EntityId; readonly groggy: Seconds }
+  | { readonly type: 'COMBO_3_COMPLETED'; readonly polarity: Polarity; readonly healRefilled: boolean }
+  | { readonly type: 'FIRE_HOMING_BARRAGE'; readonly polarity: Polarity; readonly count: number };
+```
+
+### 2.3 우선순위 입력 버퍼 (160ms)
+* `RMB` 가드/패링은 누르는 즉시 `GUARD(enterTime = 0)`로 진입해 입력 지연 0을 유지하고, 피격 시점의 `enterTime <= 0.18s` 여부로 퍼펙트 판정을 내립니다.
+* 버퍼 소비 우선순위: `SWITCH(리듬)` → `DODGE` → `GUARD` → `RELEASE_MELEE / RANGED` → `ATTACK`.
+
+---
+
+## 3. 시드 고정 절차적 야외 지형 및 3콤보 스쿼드 스포너
+
+### 3.1 결정론적 서브 시드 분리
+`mulberry32` PRNG를 사용하여 `masterSeed`와 `stageId`로부터 `graphRng`, `terrainRng`, `propRng`, `squadRng`를 독립 파생합니다. 이를 통해 밸런스 패치로 적 스폰 난수 호출 수가 바뀌어도 지형이 틀어지지 않으며, 세이브 데이터에는 `{ stageId, masterSeed, unlockedCheckpoints }`만 저장하면 100% 복원됩니다.
+
+### 3.2 노드 그래프(DAG) + 연속 높이맵 블렌딩
+1. **스테이지 DAG 생성:** 입구 비석 → 전반 아레나(2~3) + 곁가지(1) → 중보스 아레나 → 후반 아레나(2~3) + 곁가지(1) → 보스 문 앞 비석 → 최종보스 아레나.
+2. **단일 높이 함수 `getTerrainHeight(x, z)`:** 2D Simplex Noise(FBM) 위에 아레나 반경(`R_flat`) 평탄화 마스크와 베지어 통로 카빙을 `smoothstep`으로 합성합니다. 외곽 영역은 급경사 절벽/협곡으로 자연 경계벽을 형성합니다.
+3. **O(1) 지면 충돌 및 타일 메시:** `64m×64m` 타일 메시로 분할 렌더링하되, 캐릭터·적·투사체 지면 충돌은 무거운 Raycaster 대신 `getTerrainHeight(x, z)` 직접 호출로 처리합니다.
+4. **엄폐물 클리어런스 규칙:** 바위·석비(`InstancedMesh`)는 아레나 중앙 50% 반경과 통로 폭 5m 안에 절대 배치하지 않아 3D 시야와 돌격 동선을 보호합니다.
+
+### 3.3 3배수 불변(Triple-Invariant) 스쿼드 스포너
+3콤보 시스템이 운에 좌우되지 않도록 아래 3가지 불변 조건을 강제합니다.
+1. **색상 총합 3의 배수:** 모든 아레나의 흑색 적 수와 백색 적 수는 각각 `0, 3, 6, 9` 중 하나.
+2. **트리오(3마리) 단위 예산 소비:** `[돌격1+투사체2]`, `[잡졸2+엘리트1]` 등 3마리 템플릿으로만 스폰.
+3. **공간적 각도 분리:** 흑 트리오와 백 트리오 공존 시 아레나 중심 기준 최소 `100°~120°` 이상 떨어뜨려 배치하고, 적에게는 아레나 중심 기준 `flatRadius + 16m` 리시(Leash)를 걸어 타 아레나와의 혼선을 차단합니다.
+
+---
+
+## 4. Zero-GC 탄막 풀링 및 해석적 충돌 파이프라인
+
+### 4.1 `InstancedMesh` + SoA(Structure of Arrays) 풀링
+* 백색 탄막(구체 `IcosahedronGeometry`)과 흑색 탄막(팔면체 `OctahedronGeometry`)을 각각 1개의 `InstancedMesh`로 관리하여 **수백 발의 탄막을 단 2회의 드로우콜**로 렌더링합니다.
+* 위치(`posX/Y/Z`), 직전 위치(`prevX/Y/Z`), 속도(`velX/Y/Z`), 반경, 피해량, 수명을 `Float32Array`로 평탄화하고, 소멸 시 **Swap-and-Pop**으로 활성 구간(`[0, activeCount)`)을 밀집 유지합니다.
+
+### 4.2 기하학 기반 충돌 판정
+범용 물리 엔진 대신 해석적 기하학 검사를 수행합니다.
+* **투사체 → 플레이어:** 직전 프레임~현재 프레임 선분(`prev`→`curr`) 대 구체 검사(고속 탄막 터널링 방지).
+* **빔 → 플레이어:** 빔 선분 대 구체 최단거리 검사(매 고정 틱 `dt` 비례 지속 흡수/피해).
+* **광선검 약공격 → 적:** 전방 `130°` 부채꼴 거리·내적 검사 + `hitEntitiesThisSwing` Set으로 스윙당 1회 타격 보장.
+* **근접 해방(`F`) → 적:** 전방 회전 캡슐 광역 판정.
+* **원거리 해방(`E`) 타게팅:** 시야 내 적을 `preferredColor`(록온 대상 색 > 현재 콤보 색 > 플레이어 반대 색) 1순위로 정렬하고 체력 예약(`reservedDamage`)을 걸어 유도탄이 3콤보를 깨뜨리지 않게 분배합니다.
+
+---
+
+## 5. 야외 시인성 및 비주얼·오디오 쉘 전략
+
+* **고대비 발광 팔레트 + 형태 분리:** 야외 하늘·그림자에 묻히지 않도록 `pmndrs/postprocessing`의 **Selective Bloom**을 적용합니다.
+  * **백색 속성:** 시안/화이트 발광 + 둥근 구체·부드러운 궤적 + 맑은 고음 차임.
+  * **흑색 속성:** 보이드/심홍(마젠타) 테두리 발광 + 각진 팔면체·날카로운 궤적 + 묵직한 저음 신스.
+  * **돌격 전조:** 흑/백과 겹치지 않는 **황금빛(Amber/Gold) 링** + 날카로운 금속음.
+* **빔 전조 연출:** 판정 1.0~1.2초 전 얇은 반투명 조준선(`r=0.05m`) 표시 → 판정 시작 순간 `r=0.8m`로 급확장 + 카메라 미세 쉐이크.

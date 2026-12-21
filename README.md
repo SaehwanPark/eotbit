@@ -1,0 +1,46 @@
+# 엇빛 (Eotbit)
+
+> **Three.js + TypeScript 기반 3D 탄막 액션 소울라이크 RPG**  
+> 소울라이크의 묵직한 광선검 근접전·성장에 *이카루가*의 흑백 속성 전환과 탄막 흡수 리듬을 결합한 웹 3D 액션 게임입니다.
+
+## 핵심 특징
+
+- **흑·백 속성 전환 (`Shift`):** 광선검과 적의 투사체·빔은 흑/백 두 속성으로 나뉩니다. 같은 색은 가드(`RMB`)로 흡수해 에너지를 모으고, 반대 색에는 높은 배율의 피해를 입힙니다.
+- **3층 방어 & 리듬 전환:** 일반 흡수, 퍼펙트 흡수(360° 오라), 색상 무관 돌격 패링, 공격 직후 후딜을 캔슬하는 리듬 전환으로 공방의 호흡을 잇습니다.
+- **이원화된 에너지 해방 (`E` / `F`):** 게이지 100% 시 **원거리 동색 우선 유도탄(`E`)** 또는 **근접 슈퍼아머 초강력 슬래쉬(`F`)** 중 상황에 맞게 선택합니다.
+- **3콤보 성장 루프:** 같은 색 적을 3연속 처치할 때마다 경험치(공명치) 보너스와 회복 장치 충전을 얻으며, 3배수 불변 스쿼드 스포너로 전략적 처치 순서를 보장합니다.
+- **시드 고정 절차적 야외 필드:** 5개 야외 스테이지의 지형과 적 배치는 스테이지 클리어 전까지 시드가 고정되어 소울라이크 특유의 학습과 잔향 회수를 유지합니다.
+
+## 아키텍처
+
+타입 안전성과 웹 60fps 탄막 성능을 동시에 확보하기 위해 단방향 3계층 구조를 따릅니다.
+
+```text
+src/
+├── domain/      # Pure ADT & 순수 함수 (Three.js/DOM 의존 금지, Vitest 단위 테스트)
+├── simulation/  # 60Hz 고정 타임스텝, 160ms 입력 버퍼, SoA(Float32Array) Zero-GC 풀링
+├── shell/       # Three.js 렌더링, InstancedMesh, Selective Bloom, 오디오, HUD
+└── app/         # Composition Root
+```
+
+## 기술 스택
+
+- **Core:** TypeScript (`strict`), Vite, Three.js
+- **Visual / World:** `postprocessing` (Selective Bloom), `simplex-noise`
+- **Test / Util:** Vitest, ESLint, Zod, Howler.js
+
+## 시작하기
+
+```bash
+npm install
+npm run dev       # 로컬 개발 서버 실행
+npm test          # 도메인 코어 단위 테스트 (WebGL 무의존)
+npm run build     # 프로덕션 빌드
+```
+
+## 설계 문서
+
+- [01. 프로젝트 제안서 및 GDD](docs/01_project-proposal-gdd.md)
+- [02. 기술 아키텍처 및 ADT 모델링](docs/02_technical-architecture.md)
+- [03. 개발 로드맵 및 구현 특이점](docs/03_roadmap-and-implementation-notes.md)
+- [04. 참고 게임 벤치마크 분석](docs/04_reference-games-benchmark.md)
