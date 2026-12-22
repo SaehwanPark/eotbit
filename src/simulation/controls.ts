@@ -3,6 +3,13 @@ export const control = {
   back: 1 << 1,
   left: 1 << 2,
   right: 1 << 3,
+  lock: 1 << 4,
+  switch: 1 << 5,
+  dodge: 1 << 6,
+  guard: 1 << 7,
+  ranged: 1 << 8,
+  melee: 1 << 9,
+  attack: 1 << 10,
 } as const;
 
 export type Control = (typeof control)[keyof typeof control];
