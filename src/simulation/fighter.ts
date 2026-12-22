@@ -1,4 +1,5 @@
-import { lightAttack, movement, stamina } from '../domain/combat/constants';
+import { lightAttack, movement, stamina, offense, release } from '../domain/combat/constants';
+import type { Release } from '../domain/combat/release';
 import {
   applyDefense,
   resolveDefense,
@@ -27,14 +28,28 @@ type Action =
   | { kind: 'GUARD_BREAK'; end: number }
   | { kind: 'DODGE'; isStep: boolean; angle: number; duration: number }
   | { kind: 'GUARD' }
+  | { kind: 'RELEASE_RANGED'; castPolarity: Polarity; end: number }
+  | {
+      kind: 'RELEASE_MELEE';
+      castPolarity: Polarity;
+      angle: number;
+      power: number;
+      activeAt: number;
+      recoveryAt: number;
+      end: number;
+      hit: boolean;
+    }
   | Attack;
 
 const idle = { kind: 'LOCOMOTION' } as const;
 const ticks = (duration: Seconds) => Math.round(duration * HZ);
-const actionMask = control.switch | control.dodge | control.guard | control.attack;
+const actionMask =
+  control.switch | control.dodge | control.guard | control.attack | control.ranged | control.melee;
 
 export class Fighter {
   hp = 100;
+  requestedRelease: 'ranged' | 'melee' | null = null;
+  deniedAt = -Infinity;
   gauge = 0;
   auraUntil = 0;
   lastDefense: DefenseEvent['type'] | null = null;
@@ -73,6 +88,11 @@ export class Fighter {
         return { kind: 'GUARD', elapsed: seconds(this.age / HZ) };
       case 'GUARD_BREAK':
         return { kind: 'GUARD_BREAK', remaining: seconds((a.end - this.now) / HZ) };
+      case 'RELEASE_MELEE':
+      case 'RELEASE_RANGED':
+        if (a.kind === 'RELEASE_MELEE' && this.now >= a.recoveryAt)
+          return { kind: 'RELEASE_RECOVERY', remaining: seconds((a.end - this.now) / HZ) };
+        return { kind: a.kind, castPolarity: a.castPolarity };
       case 'DODGE':
         return { kind: 'DODGE', elapsed: seconds(this.age / HZ), isStep: a.isStep };
       case 'ATTACK':
@@ -122,8 +142,7 @@ export class Fighter {
     const a = this.action;
     if (
       (a.kind === 'DODGE' && this.age >= a.duration) ||
-      (a.kind === 'ATTACK' && this.now >= a.end) ||
-      (a.kind === 'GUARD_BREAK' && this.now >= a.end) ||
+      ('end' in a && this.now >= a.end) ||
       (a.kind === 'GUARD' && !(held & control.guard))
     )
       this.action = idle;
@@ -132,6 +151,34 @@ export class Fighter {
   private spend(cost: number) {
     this.stamina -= cost;
     this.recoverAt = this.now + ticks(movement.recoveryDelay);
+  }
+
+  cast(result: Release, angle: number) {
+    this.started = this.now;
+    this.chainUntil = 0;
+    this.gauge -= result.gaugeCost;
+    this.recoverAt = this.now;
+    const { castPolarity } = result;
+    if (result.type === 'FIRE_HOMING_BARRAGE') {
+      this.action = {
+        kind: 'RELEASE_RANGED',
+        castPolarity,
+        end: this.now + ticks(release.barrageCast),
+      };
+    } else {
+      const activeAt = this.now + ticks(release.slashWindup);
+      const recoveryAt = activeAt + ticks(release.slashDuration);
+      this.action = {
+        kind: 'RELEASE_MELEE',
+        castPolarity,
+        power: result.power,
+        angle,
+        activeAt,
+        recoveryAt,
+        end: recoveryAt + ticks(result.missRecovery),
+        hit: false,
+      };
+    }
   }
 
   private startAttack() {
@@ -181,6 +228,19 @@ export class Fighter {
         this.emit({ type: 'GUARD_START', tick: this.now });
         return;
       }
+      if (
+        this.action.kind === 'LOCOMOTION' &&
+        (pending.has(control.ranged) || pending.has(control.melee))
+      ) {
+        const ranged = pending.has(control.ranged);
+        pending.consume(control.ranged | control.melee);
+        if (this.gauge >= offense.fullGauge) {
+          this.requestedRelease = ranged ? 'ranged' : 'melee';
+          return;
+        }
+        this.deniedAt = this.now;
+        this.emit({ type: 'RELEASE_DENIED', tick: this.now });
+      }
       if (this.action.kind === 'LOCOMOTION' && pending.has(control.attack) && this.startAttack())
         return;
     }
@@ -189,11 +249,16 @@ export class Fighter {
 
   update(tick: number, input: Controls, locked: boolean, angle: number, moving: boolean) {
     this.now = tick;
+    this.requestedRelease = null;
     this.expire(input.held);
     if (input.pressed & control.guard) this.guardPressedAt = tick;
     if (input.cancelled) this.pending.clear();
     this.pending.push(input.pressed & actionMask, tick);
     this.chooseAction(input.held, locked, angle);
+    if (this.requestedRelease) {
+      this.sprinting = false;
+      return;
+    }
     this.sprinting =
       moving &&
       !!(input.held & control.dodge) &&

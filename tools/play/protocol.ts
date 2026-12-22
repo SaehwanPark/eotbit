@@ -16,6 +16,7 @@ export const inputSchema = z.discriminatedUnion('kind', [
       'KeyE',
       'KeyF',
       'KeyR',
+      'KeyC',
     ]),
     down: z.boolean(),
   }),

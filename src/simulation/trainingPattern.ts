@@ -93,7 +93,12 @@ export class TrainingPattern {
       this.reset();
       return;
     }
-    if (firstTick === null || tick < enemy.groggyUntil) return;
+    if (firstTick === null) return;
+    if (tick < enemy.groggyUntil) {
+      for (const beam of barrage.beams) beam.active = false;
+      if (this.charge !== 'idle') this.charge = 'return';
+      return;
+    }
     if (this.charge === 'rush') return this.rush(world);
     if (this.charge === 'return') this.returnHome();
 
@@ -121,6 +126,7 @@ export class TrainingPattern {
         world.emit({ type: 'CHARGE_WARNING', tick });
         break;
       case 396:
+        if (this.charge !== 'warning') break;
         this.charge = 'rush';
         this.rushUntil = tick + 50;
         world.emit({ type: 'CHARGE_START', tick });

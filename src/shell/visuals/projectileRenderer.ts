@@ -1,11 +1,16 @@
 import {
+  Color,
+  ConeGeometry,
   DynamicDrawUsage,
   Float32BufferAttribute,
   IcosahedronGeometry,
   InstancedMesh,
   Matrix4,
+  MeshBasicMaterial,
   OctahedronGeometry,
+  Quaternion,
   ShaderMaterial,
+  Vector3,
   type Scene,
 } from 'three';
 import type { ProjectilePool } from '../../simulation/projectilePool';
@@ -54,21 +59,49 @@ function createBatch(black: boolean, capacity: number) {
   return mesh;
 }
 
-export function createProjectiles(scene: Scene, shots: ProjectilePool) {
-  const white = createBatch(false, shots.capacity);
-  const black = createBatch(true, shots.capacity);
-  scene.add(white, black);
+export function createProjectiles(scene: Scene, hostile: ProjectilePool, homing: ProjectilePool) {
+  const pools = [hostile, homing];
+  const capacity = hostile.capacity + homing.capacity;
+  const white = createBatch(false, capacity);
+  const black = createBatch(true, capacity);
+  // 아군 유도탄만 속도 방향으로 가늘어지는 꼬리를 붙인다.
+  const streaks = new InstancedMesh(
+    new ConeGeometry(0.13, 1.2, 8).rotateZ(Math.PI).translate(0, -0.6, 0),
+    new MeshBasicMaterial({ transparent: true, opacity: 0.78, depthWrite: false }),
+    homing.capacity,
+  );
+  streaks.frustumCulled = false;
+  streaks.instanceMatrix.setUsage(DynamicDrawUsage);
+  const tint = new Color();
+  const direction = new Vector3(),
+    up = new Vector3(0, 1, 0);
+  const rotation = new Quaternion();
+  scene.add(white, black, streaks);
   const matrix = new Matrix4();
 
   return () => {
     white.count = black.count = 0;
     // 활성 구간은 투사체 풀이 보장한다. 같은 두 행렬 버퍼를 프레임마다 다시 채운다.
-    for (let i = 0; i < shots.count; i++) {
-      const mesh = shots.black[i] ? black : white;
-      const radius = shots.radius[i]!;
-      matrix.makeScale(radius, radius, radius);
-      matrix.setPosition(shots.x[i]!, shots.y[i]!, shots.z[i]!);
-      mesh.setMatrixAt(mesh.count++, matrix);
+    for (const shots of pools)
+      for (let i = 0; i < shots.count; i++) {
+        const mesh = shots.black[i] ? black : white;
+        const radius = shots.radius[i]!;
+        matrix.makeScale(radius, radius, radius);
+        matrix.setPosition(shots.x[i]!, shots.y[i]!, shots.z[i]!);
+        mesh.setMatrixAt(mesh.count++, matrix);
+      }
+    streaks.visible = homing.count > 0;
+    if (streaks.visible) {
+      streaks.count = homing.count;
+      for (let i = 0; i < homing.count; i++) {
+        direction.set(homing.vx[i]!, homing.vy[i]!, homing.vz[i]!).normalize();
+        matrix.makeRotationFromQuaternion(rotation.setFromUnitVectors(up, direction));
+        matrix.setPosition(homing.x[i]!, homing.y[i]!, homing.z[i]!);
+        streaks.setMatrixAt(i, matrix);
+        streaks.setColorAt(i, tint.set(homing.black[i] ? 0xff2463 : 0x60eeff));
+      }
+      streaks.instanceMatrix.needsUpdate = true;
+      if (streaks.instanceColor) streaks.instanceColor.needsUpdate = true;
     }
     white.visible = white.count > 0;
     black.visible = black.count > 0;

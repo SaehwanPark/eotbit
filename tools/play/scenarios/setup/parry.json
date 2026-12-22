@@ -1,0 +1,57 @@
+[
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "key", "code": "Tab", "down": true },
+      { "kind": "key", "code": "Tab", "down": false },
+      { "kind": "key", "code": "KeyE", "down": true },
+      { "kind": "key", "code": "KeyE", "down": false }
+    ],
+    "expect": { "player": { "locked": 1, "gauge": 0 }, "events": [{ "type": "RELEASE_DENIED" }] }
+  },
+  { "ticks": 116 },
+  {
+    "ticks": 18,
+    "input": [{ "kind": "button", "button": "right", "down": true }],
+    "expect": { "tick": 135, "player": { "gauge": 24 } }
+  },
+  {
+    "ticks": 59,
+    "input": [
+      { "kind": "button", "button": "right", "down": false },
+      { "kind": "key", "code": "ShiftLeft", "down": true },
+      { "kind": "key", "code": "ShiftLeft", "down": false }
+    ],
+    "expect": { "player": { "polarity": "black" } }
+  },
+  {
+    "ticks": 7,
+    "input": [{ "kind": "button", "button": "right", "down": true }],
+    "expect": { "tick": 201, "player": { "gauge": 40 } }
+  },
+  {
+    "ticks": 98,
+    "input": [
+      { "kind": "button", "button": "right", "down": false },
+      { "kind": "key", "code": "ShiftLeft", "down": true },
+      { "kind": "key", "code": "ShiftLeft", "down": false }
+    ],
+    "expect": { "player": { "polarity": "white" } }
+  },
+  {
+    "ticks": 97,
+    "input": [{ "kind": "button", "button": "right", "down": true }],
+    "expect": { "tick": 396, "hazards": { "charge": "rush" } }
+  },
+  { "ticks": 8, "input": [{ "kind": "button", "button": "right", "down": false }] },
+  {
+    "ticks": 7,
+    "input": [{ "kind": "button", "button": "right", "down": true }],
+    "expect": {
+      "tick": 411,
+      "player": { "hp": 100, "gauge": 100 },
+      "events": [{ "type": "ENEMY_PARRIED" }]
+    },
+    "capture": true
+  }
+]

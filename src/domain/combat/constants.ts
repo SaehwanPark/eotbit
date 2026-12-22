@@ -98,3 +98,17 @@ export const hazards = {
   chargeSpeed: 24,
   chargeRadius: 0.78,
 } as const;
+
+export const release = {
+  projectilePower: 20,
+  projectileSpeed: 22,
+  barrageCast: seconds(0.2),
+  slashWindup: seconds(0.15),
+  slashDuration: seconds(0.15),
+  hitRecovery: seconds(0.2),
+  slashRadius: 0.82,
+  slashReach: 2.85,
+  slashHalfAngle: Math.PI * 0.38,
+  poiseDamage: 100,
+  stagger: seconds(1.25),
+} as const;

@@ -1,0 +1,182 @@
+import { planBarrage, type VisibleTarget } from '../domain/combat/barragePlan';
+import { offense, release } from '../domain/combat/constants';
+import { damageScale } from '../domain/combat/polarity';
+import { beginRelease, type Release } from '../domain/combat/release';
+import { segmentHitsSphere } from './collisionSweep';
+import type { Enemy } from './enemyRuntime';
+import { HZ } from './fixedLoop';
+import { ProjectilePool } from './projectilePool';
+import type { World } from './worldRuntime';
+
+const flightTicks = Math.round(1.5 * HZ);
+const shotCapacity =
+  offense.barrageSize * Math.ceil(flightTicks / Math.round(release.barrageCast * HZ));
+
+function selectTargets(world: World) {
+  const visible = { white: false, black: false };
+  const targets: VisibleTarget[] = [];
+  let locked = null;
+  for (const enemy of world.enemies) {
+    if (enemy.hp <= 0 || !world.view.contains(enemy.x, enemy.heightAt(world.tick), enemy.z))
+      continue;
+    if (world.locked === enemy) locked = enemy.polarity;
+    visible[enemy.polarity] = true;
+    const dx = enemy.x - world.x,
+      dz = enemy.z - world.z;
+    targets.push({
+      id: enemy.id,
+      hp: enemy.hp,
+      polarity: enemy.polarity,
+      distanceSquared: dx * dx + dz * dz,
+    });
+  }
+  return { targets, view: { locked, visible, combo: world.rewards.combo } };
+}
+
+export class Releases {
+  readonly shots = new ProjectilePool(shotCapacity);
+  private readonly tracking = Array<Enemy | null>(shotCapacity).fill(null);
+
+  clear() {
+    this.shots.count = 0;
+    this.tracking.fill(null);
+  }
+
+  private launch(
+    world: World,
+    cast: Extract<Release, { type: 'FIRE_HOMING_BARRAGE' }>,
+    visible: VisibleTarget[],
+  ) {
+    const ids = planBarrage(cast, visible);
+    const { castPolarity, preferredColor } = cast;
+    const { shots } = this;
+    for (let i = 0; i < ids.length; i++) {
+      const target = world.enemies.find((enemy) => enemy.id === ids[i]) ?? null;
+      const arc = world.facing + (i - (ids.length - 1) * 0.5) * 0.48;
+      this.tracking[shots.count] = target;
+      shots.spawn(
+        castPolarity,
+        world.x,
+        1.15,
+        world.z,
+        Math.sin(arc) * 14,
+        4 + (i % 3),
+        -Math.cos(arc) * 14,
+        cast.power * release.projectilePower,
+        0.19,
+        target ? flightTicks : 16,
+      );
+    }
+    world.emit({ type: cast.type, tick: world.tick, castPolarity, preferredColor, targets: ids });
+  }
+
+  cast(world: World, kind: 'ranged' | 'melee') {
+    const { fighter } = world;
+    const { view, targets } = selectTargets(world);
+    const cast = beginRelease(
+      fighter.snapshot(),
+      fighter.polarity,
+      fighter.gauge,
+      kind === 'ranged' ? { kind, view } : { kind },
+    );
+    if (!cast) return;
+    const angle = world.locked ? world.facing : world.yaw;
+    world.facing = angle;
+    fighter.cast(cast, angle);
+    if (cast.type === 'FIRE_HOMING_BARRAGE') this.launch(world, cast, targets);
+    else world.emit({ type: 'SLASH', tick: world.tick, castPolarity: cast.castPolarity });
+  }
+
+  private guide(i: number, enemy: Enemy, height: number) {
+    const p = this.shots;
+    const dx = enemy.x - p.x[i]!,
+      dy = height - p.y[i]!,
+      dz = enemy.z - p.z[i]!;
+    const factor = release.projectileSpeed / Math.max(0.001, Math.hypot(dx, dy, dz));
+    const turn = Math.min(1, (flightTicks + 1 - p.life[i]!) * 0.064);
+    p.vx[i] = p.vx[i]! * (1 - turn) + dx * factor * turn;
+    p.vy[i] = p.vy[i]! * (1 - turn) + dy * factor * turn;
+    p.vz[i] = p.vz[i]! * (1 - turn) + dz * factor * turn;
+  }
+
+  private fly(world: World) {
+    const p = this.shots;
+    // 유도탄은 이미 예약한 대상에만 충돌한다. 대상이 먼저 죽으면 추가 처치 없이 소멸한다.
+    for (let i = 0; i < p.count;) {
+      const target = this.tracking[i];
+      const height = target?.heightAt(world.tick) ?? 0;
+      if (target && target.hp > 0) this.guide(i, target, height);
+      p.move(i);
+      if (
+        target &&
+        target.hp > 0 &&
+        segmentHitsSphere(
+          p.prevX[i]! - target.x,
+          p.prevY[i]! - height,
+          p.prevZ[i]! - target.z,
+          p.x[i]! - target.x,
+          p.y[i]! - height,
+          p.z[i]! - target.z,
+          p.radius[i]! + 0.5,
+        )
+      ) {
+        const castPolarity = p.black[i] ? 'black' : 'white';
+        const damage = p.damage[i]! * damageScale(castPolarity, target.polarity);
+        world.emit({
+          tick: world.tick,
+          type: 'HOMING_HIT',
+          target: target.id,
+          castPolarity,
+          damage,
+        });
+        target.hurt(damage, world.tick);
+      } else if (p.life[i] && (!target || target.hp > 0)) {
+        i++;
+        continue;
+      }
+      p.remove(i);
+      this.tracking[i] = this.tracking[p.count] ?? null;
+      this.tracking[p.count] = null;
+    }
+  }
+
+  private slash(world: World) {
+    const { fighter, tick } = world;
+    const { action } = fighter;
+    if (action.kind !== 'RELEASE_MELEE' || tick < action.activeAt) return;
+    if (tick === action.recoveryAt && !action.hit) world.emit({ type: 'SLASH_MISSED', tick });
+    if (tick >= action.recoveryAt) return;
+    const phase = (tick - action.activeAt) / (action.recoveryAt - action.activeAt - 1);
+    const angle = action.angle + (phase * 2 - 1) * release.slashHalfAngle;
+    const tipX = Math.sin(angle) * release.slashReach;
+    const tipZ = -Math.cos(angle) * release.slashReach;
+    for (const enemy of world.enemies) {
+      if (enemy.hp <= 0 || enemy.lastSwing === fighter.started) continue;
+      const x = world.x - enemy.x,
+        z = world.z - enemy.z;
+      if (!segmentHitsSphere(x, 0, z, x + tipX, 0, z + tipZ, release.slashRadius)) continue;
+      enemy.lastSwing = fighter.started;
+      action.hit = true;
+      action.end = action.recoveryAt + Math.round(release.hitRecovery * HZ);
+      const { castPolarity } = action;
+      const damage =
+        release.projectilePower *
+        offense.barrageSize *
+        action.power *
+        damageScale(castPolarity, enemy.polarity);
+      world.emit({ type: 'SLASH_HIT', tick, target: enemy.id, damage, castPolarity });
+      enemy.hurt(damage, tick);
+      if (enemy.hp === 0) continue;
+      enemy.poise -= release.poiseDamage;
+      if (enemy.poise <= 0) {
+        enemy.groggyUntil = Math.max(enemy.groggyUntil, tick + Math.round(release.stagger * HZ));
+        enemy.poise = 100;
+      }
+    }
+  }
+
+  update(world: World) {
+    this.fly(world);
+    this.slash(world);
+  }
+}

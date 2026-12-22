@@ -1,0 +1,97 @@
+{
+  "seed": 1,
+  "setup": "parry",
+  "steps": [
+    {
+      "ticks": 11,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "expect": { "enemies": [{ "id": 1, "hp": 220 }] }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "expect": { "player": { "polarity": "black" } }
+    },
+    {
+      "ticks": 64,
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "Space", "down": true },
+        { "kind": "key", "code": "Space", "down": false },
+        { "kind": "pointer", "x": 455, "y": 360 }
+      ]
+    },
+    {
+      "ticks": 11,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "pointer", "x": 385, "y": 360 },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "expect": {
+        "progression": { "combo": { "count": 2, "polarity": "white" }, "resonance": 230 }
+      },
+      "capture": true
+    },
+    {
+      "ticks": 18,
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false }
+      ],
+      "expect": {
+        "player": { "locked": 1, "polarity": "white" },
+        "progression": { "combo": { "count": 2, "polarity": "white" } }
+      },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyE", "down": true },
+        { "kind": "key", "code": "KeyE", "down": false }
+      ],
+      "expect": {
+        "events": [
+          {
+            "type": "FIRE_HOMING_BARRAGE",
+            "preferredColor": "black",
+            "castPolarity": "white",
+            "targets": [1, 1, 1, 1, 1, 1]
+          }
+        ],
+        "player": { "gauge": 0 },
+        "progression": { "combo": { "count": 2, "polarity": "white" } }
+      }
+    },
+    {
+      "ticks": 8,
+      "expect": { "homing": 6, "progression": { "combo": { "count": 2, "polarity": "white" } } },
+      "capture": true
+    },
+    {
+      "ticks": 30,
+      "expect": {
+        "events": [{ "type": "DEFEATED", "target": 1 }],
+        "progression": {
+          "combo": { "count": 1, "polarity": "black" },
+          "heals": 0,
+          "resonance": 330
+        }
+      },
+      "capture": true
+    }
+  ]
+}

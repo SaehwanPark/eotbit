@@ -48,3 +48,5 @@ export function beginRelease(
     missRecovery: offense.missRecovery,
   } as const;
 }
+
+export type Release = NonNullable<ReturnType<typeof beginRelease>>;

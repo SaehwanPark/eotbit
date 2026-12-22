@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  type BufferGeometry,
   CircleGeometry,
   DoubleSide,
   Group,
@@ -15,26 +16,27 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Enemy } from '../../simulation/enemyRuntime';
 import type { World } from '../../simulation/worldRuntime';
 
-export const hoverHeight = (tick: number, id: number) => 1.42 + 0.09 * Math.sin(tick * 0.052 + id);
+export const hoverHeight = (tick: number, enemy: Enemy) =>
+  enemy.heightAt(tick) + 0.09 * Math.sin(tick * 0.052 + enemy.id);
 
 export function createDrone(enemy: Enemy) {
   const root = new Group();
   const shell = new Group();
   root.add(shell);
+  const black = enemy.polarity === 'black';
   const rim = new MeshBasicMaterial();
   const armor = new MeshStandardMaterial({
-    color: 0x405766,
+    color: black ? 0x405766 : 0x8ca7b4,
     flatShading: true,
     roughness: 0.34,
     metalness: 0.38,
   });
   const plate = new MeshStandardMaterial({
-    color: 0x8fa3a9,
+    color: black ? 0x8fa3a9 : 0xd4e9eb,
     flatShading: true,
     roughness: 0.47,
     metalness: 0.4,
   });
-  const black = enemy.polarity === 'black';
   const core = new Mesh(
     black ? new OctahedronGeometry(0.37) : new IcosahedronGeometry(0.31, 1),
     new MeshStandardMaterial({
@@ -44,14 +46,11 @@ export function createDrone(enemy: Enemy) {
       metalness: 0.32,
     }),
   );
-  const heart = new Mesh(new OctahedronGeometry(0.125), rim);
-  heart.position.z = 0.365;
-  const seal = new Mesh(new TorusGeometry(0.43, 0.022, 5, black ? 4 : 40), rim);
-  seal.position.z = 0.14;
-
   const wings = [];
   const trims = [];
-  const lights = [];
+  const lights: BufferGeometry[] = [
+    new TorusGeometry(0.43, 0.022, 5, black ? 4 : 40).translate(0, 0, 0.14),
+  ];
   for (const side of [-1, 1]) {
     for (const offset of [-1, 1]) {
       const yaw = side * offset;
@@ -80,11 +79,15 @@ export function createDrone(enemy: Enemy) {
   hull.castShadow = true;
   shell.add(
     core,
-    heart,
-    seal,
     hull,
     new Mesh(mergeGeometries(trims), plate),
-    new Mesh(mergeGeometries(lights), rim),
+    new Mesh(
+      mergeGeometries([
+        mergeGeometries(lights).toNonIndexed(),
+        new OctahedronGeometry(0.125).translate(0, 0, 0.365),
+      ]),
+      rim,
+    ),
   );
 
   const circle = new Mesh(
@@ -111,7 +114,8 @@ export function createDrone(enemy: Enemy) {
     root.position.set(enemy.x, 0, enemy.z);
     const hit = Math.max(0, 1 - (world.tick - enemy.lastHit) / 10);
     const stunned = world.tick < enemy.groggyUntil;
-    shell.position.y = hoverHeight(world.tick, enemy.id) + hit * 0.09 - (stunned ? 0.57 : 0);
+    shell.scale.setScalar(enemy === world.pattern.enemy ? 1 : 0.72);
+    shell.position.y = hoverHeight(world.tick, enemy) + hit * 0.09;
     shell.rotation.y = Math.atan2(world.x - enemy.x, world.z - enemy.z);
     shell.rotation.z = 0.06 * Math.sin(world.tick * 0.025) + hit * 0.24;
     shell.rotation.x = -0.19 - hit * 0.23 + (stunned ? 0.51 : 0);

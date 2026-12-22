@@ -9,7 +9,24 @@ export type GameEvent = { tick: number } & (
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }
   | { type: 'MELEE_HIT'; target: EntityId; damage: number; comboStep: 1 | 2 | 3 }
   | { type: 'POLARITY_SWITCHED'; to: Polarity; isRhythm: boolean; staminaGain: number }
-  | { type: 'DEFEATED'; target: EntityId; polarity: Polarity }
+  | { type: 'DEFEATED'; target: EntityId; polarity: Polarity; x: number; y: number; z: number }
+  | {
+      type: 'COMBO_ADVANCED' | 'COMBO_3_COMPLETED';
+      polarity: Polarity;
+      count: number;
+      resonance: number;
+      heals: number;
+      crystalDropBoosted: boolean;
+    }
+  | {
+      type: 'FIRE_HOMING_BARRAGE';
+      castPolarity: Polarity;
+      preferredColor: Polarity;
+      targets: (EntityId | null)[];
+    }
+  | { type: 'SLASH'; castPolarity: Polarity }
+  | { type: 'HOMING_HIT' | 'SLASH_HIT'; target: EntityId; damage: number; castPolarity: Polarity }
+  | { type: 'RELEASE_DENIED' | 'SLASH_MISSED' }
   | { type: 'GUARD_BREAK' | 'FALLEN' | 'RESTART' | 'CHARGE_WARNING' | 'CHARGE_START' }
   | { type: 'VOLLEY' | 'BEAM_WARNING' | 'BEAM_START'; polarity: Polarity }
   | {

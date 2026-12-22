@@ -1,21 +1,6 @@
 import { expect, it } from 'vitest';
-import { Controls, control, type Control } from '../../simulation/controls';
-import { World, type GameEvent } from '../../simulation/worldRuntime';
-
-function room(z = 0) {
-  const events: GameEvent[] = [];
-  const world = new World(77, (e) => events.push(e));
-  world.z = z;
-  const input = new Controls();
-  function tap(button: Control) {
-    input.set(button, true);
-    input.set(button, false);
-  }
-  function run(ticks = 1) {
-    for (let i = 0; i < ticks; i++) world.advance(input);
-  }
-  return { world, events, tap, input, run, fighter: world.fighter };
-}
+import { control } from '../../simulation/controls';
+import { room } from './room';
 
 it('1~3단 타격은 각 판정 구간에 대상당 한 번만 적중하고 4번째는 1단이다', () => {
   const { tap, run, events } = room();

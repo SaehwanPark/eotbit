@@ -13,6 +13,7 @@ export type PlayerAction =
       readonly sinceHit: Seconds | null;
     }
   | { readonly kind: 'RELEASE_RANGED' | 'RELEASE_MELEE'; readonly castPolarity: Polarity }
+  | { readonly kind: 'RELEASE_RECOVERY'; readonly remaining: Seconds }
   | { readonly kind: 'GUARD_BREAK'; readonly remaining: Seconds };
 
 export type SwordState = {
@@ -36,6 +37,7 @@ export function switchSword(state: SwordState) {
   if (action.kind === 'ATTACK' && action.phase !== 'recovery') return null;
   if (
     action.kind === 'GUARD_BREAK' ||
+    action.kind === 'RELEASE_RECOVERY' ||
     action.kind === 'RELEASE_MELEE' ||
     action.kind === 'RELEASE_RANGED'
   )
