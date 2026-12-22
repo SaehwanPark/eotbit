@@ -1,8 +1,12 @@
 import { lightAttack, movement } from '../domain/combat/constants';
 import { damageScale } from '../domain/combat/polarity';
+import { emptyCombo } from '../domain/progression/combo';
 import { entityId } from '../domain/shared/units';
 import { withinSwing } from './collisionSweep';
 import { Barrage } from './barrage';
+import { CameraFrame } from './cameraFrame';
+import { Rewards } from './rewards';
+import { Releases } from './releaseRuntime';
 import { TrainingPattern } from './trainingPattern';
 import { type Controls, control } from './controls';
 import { Enemy } from './enemyRuntime';
@@ -25,7 +29,16 @@ export class World {
   locked: Enemy | null = null;
   fighter: Fighter;
   readonly pattern = new TrainingPattern(new Enemy(entityId(1), 0, -2.5, 'black', 260));
-  readonly enemies = [this.pattern.enemy];
+  // 같은 틱의 처치 보상은 공격 방식이나 투사체 슬롯에 무관하게 ID 순으로 처리한다.
+  readonly enemies = [
+    this.pattern.enemy,
+    new Enemy(entityId(2), -3, -4, 'white', 40),
+    new Enemy(entityId(3), -5.3, -1.8, 'white', 40),
+    new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
+  ];
+  readonly view = new CameraFrame();
+  readonly releases = new Releases();
+  rewards = new Rewards();
   readonly barrage = new Barrage();
   started = false;
   readonly tuning = {
@@ -39,6 +52,7 @@ export class World {
     readonly emit: Emit,
   ) {
     this.fighter = new Fighter(emit);
+    this.view.update(this);
   }
 
   private lock(enemy: Enemy | null) {
@@ -59,22 +73,28 @@ export class World {
     this.fighter = new Fighter(this.emit);
     this.pattern.reset();
     this.barrage.clear();
+    this.releases.clear();
+    this.rewards = new Rewards();
     for (const enemy of this.enemies) {
       enemy.hp = enemy.maxHp;
+      enemy.poise = 100;
       enemy.groggyUntil = 0;
       enemy.lastSwing = enemy.lastHit = -Infinity;
       enemy.respawnAt = Infinity;
     }
+    this.view.update(this);
     this.emit({ type: 'RESTART', tick: this.tick });
   }
 
   private look(input: Controls) {
-    if (input.pressed & control.lock) {
-      if (this.locked) this.lock(null);
-      else {
-        const target = this.enemies.find((enemy) => enemy.hp > 0);
-        if (target) this.lock(target);
-      }
+    if (input.pressed & control.lock && this.locked) {
+      this.lock(null);
+    } else if (input.pressed & (control.lock | control.cycle)) {
+      const after = this.locked?.id ?? 0;
+      const target =
+        this.enemies.find((enemy) => enemy.id > after && enemy.hp > 0) ??
+        this.enemies.find((enemy) => enemy.hp > 0);
+      if (target && target !== this.locked) this.lock(target);
     }
     if (this.locked) {
       const angle = Math.atan2(this.locked.x - this.x, this.z - this.locked.z);
@@ -150,15 +170,15 @@ export class World {
         comboStep: action.comboStep,
         damage,
       });
-      if (enemy.hp === 0) {
-        this.emit({
-          type: 'DEFEATED',
-          tick: this.tick,
-          target: enemy.id,
-          polarity: enemy.polarity,
-        });
-        if (this.locked === enemy) this.lock(null);
-      }
+    }
+  }
+
+  private resolveDefeats() {
+    for (const enemy of this.enemies) {
+      if (enemy.hp > 0 || enemy.lastHit !== this.tick) continue;
+      this.emit({ type: 'DEFEATED', tick: this.tick, target: enemy.id, polarity: enemy.polarity });
+      this.rewards.onDefeat(this, enemy);
+      if (this.locked === enemy) this.lock(null);
     }
   }
 
@@ -186,16 +206,26 @@ export class World {
     const angle = this.yaw + Math.atan2(horizontal, forward);
     const moving = horizontal !== 0 || forward !== 0;
     this.fighter.update(this.tick, input, !!this.locked, angle, moving);
+    if (this.fighter.requestedRelease) {
+      this.view.update(this);
+      this.releases.cast(this, this.fighter.requestedRelease);
+    }
     this.move(angle, moving);
     this.swing();
+    this.releases.update(this);
+    this.resolveDefeats();
     this.pattern.update(this);
     this.barrage.update(this, prevX, prevZ);
     this.fighter.finishTick();
     if (this.fighter.hp <= 0) {
       this.moving = false;
       this.barrage.clear();
+      this.releases.clear();
+      this.rewards.combo = emptyCombo;
+      this.fighter.gauge = 0;
       this.emit({ type: 'FALLEN', tick: this.tick });
     }
+    this.view.update(this);
     input.endTick();
   }
 }

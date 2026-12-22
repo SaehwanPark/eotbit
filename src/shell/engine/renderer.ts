@@ -1,3 +1,4 @@
+import { VERTICAL_FOV } from '../../simulation/cameraFrame';
 import {
   Color,
   DirectionalLight,
@@ -33,7 +34,7 @@ export function createView(canvas: HTMLCanvasElement, world: World) {
   const scene = new Scene();
   scene.background = new Color(0xb7cfd9);
   scene.fog = new FogExp2(0xadc6d5, 0.025);
-  const camera = new PerspectiveCamera(49, 1, 0.1, 180);
+  const camera = new PerspectiveCamera(VERTICAL_FOV, 1, 0.1, 180);
   const actor = createSwordsman();
   const drones = world.enemies.map(createDrone);
   for (const drone of drones) scene.add(drone.root);
@@ -72,6 +73,7 @@ export function createView(canvas: HTMLCanvasElement, world: World) {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
     camera.aspect = width / height;
+    world.view.aspect = camera.aspect;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.setSize(width, height, false);

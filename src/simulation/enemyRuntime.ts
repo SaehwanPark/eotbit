@@ -4,6 +4,7 @@ import { HZ } from './fixedLoop';
 
 export class Enemy {
   hp: number;
+  poise = 100;
   lastHit = -Infinity;
   groggyUntil = 0;
   lastSwing = -Infinity;
@@ -15,8 +16,13 @@ export class Enemy {
     public z: number,
     public polarity: Polarity,
     readonly maxHp: number,
+    readonly baseResonance = 100,
   ) {
     this.hp = maxHp;
+  }
+
+  heightAt(tick: number) {
+    return tick < this.groggyUntil ? 0.85 : 1.42;
   }
 
   hurt(damage: number, tick: number) {
@@ -29,6 +35,7 @@ export class Enemy {
   update(tick: number) {
     if (tick >= this.respawnAt) {
       this.hp = this.maxHp;
+      this.poise = 100;
       this.respawnAt = Infinity;
     }
   }

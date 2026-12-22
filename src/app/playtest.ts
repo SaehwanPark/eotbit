@@ -25,12 +25,19 @@ export function exposeSession(
         gauge: world.fighter.gauge,
         aura: world.tick < world.fighter.auraUntil,
       },
-      enemies: world.enemies.map(({ id, x, z, polarity, hp, groggyUntil }) => ({
+      progression: {
+        combo: world.rewards.combo,
+        resonance: world.rewards.resonance,
+        heals: world.rewards.heals,
+      },
+      homing: world.releases.shots.count,
+      enemies: world.enemies.map(({ id, x, z, polarity, hp, poise, groggyUntil }) => ({
         id,
         x,
         z,
         polarity,
         hp,
+        poise,
         groggyUntil,
       })),
       hazards: {
