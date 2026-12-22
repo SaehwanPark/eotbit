@@ -7,18 +7,28 @@ const MAX_FRAME_DT = 0.05;
 export const HIT_STOP_SECONDS = seconds(0.04);
 
 export class HitStop {
-  private pending = false;
+  private pending = 0;
+
+  register(event: GameEvent) {
+    if ((event.type === 'MELEE_HIT' || event.type === 'SLASH_HIT') && event.first) {
+      const heavy = event.type === 'SLASH_HIT' || event.comboStep === 3;
+      this.pending = Math.max(
+        this.pending,
+        heavy ? (event.weak ? 0.09 : 0.075) : event.weak ? 0.045 : 0.035,
+      );
+    } else this.onEvent(event.type);
+  }
 
   onEvent(type: GameEvent['type']) {
     // 십자 빔처럼 한 틱에 여러 번 닿아도 정지 시간은 한 번만 쓴다.
     if (type === 'ENEMY_PARRIED' || type === 'PERFECT_ABSORB' || type === 'PERFECT_BEAM')
-      this.pending = true;
+      this.pending = Math.max(this.pending, HIT_STOP_SECONDS);
   }
 
   consume() {
-    if (!this.pending) return 0;
-    this.pending = false;
-    return HIT_STOP_SECONDS;
+    const duration = this.pending;
+    this.pending = 0;
+    return duration;
   }
 }
 

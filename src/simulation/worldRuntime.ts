@@ -1,3 +1,4 @@
+import type { IncomingAttack } from '../domain/combat/defense';
 import { lightAttack, movement } from '../domain/combat/constants';
 import { damageScale } from '../domain/combat/polarity';
 import { emptyCombo } from '../domain/progression/combo';
@@ -86,8 +87,9 @@ export class World {
     this.emit({ tick: this.tick, type: 'LOCK', target: enemy?.id ?? null });
   }
 
-  inFront(dx: number, dz: number) {
-    return dx * Math.sin(this.facing) - dz * Math.cos(this.facing) >= 0;
+  defend(attack: IncomingAttack, dx: number, dz: number) {
+    const front = dx * Math.sin(this.facing) - dz * Math.cos(this.facing) >= 0;
+    return this.fighter.defend(attack, front, Math.atan2(dx, -dz));
   }
 
   respawn() {
@@ -207,6 +209,7 @@ export class World {
       if (enemy.hp <= 0 || enemy.lift > 1.5 || enemy.lastSwing === started) continue;
       if (!withinSwing(enemy.x - this.x, enemy.z - this.z, this.facing, this.tuning.reach))
         continue;
+      const first = action.firstHit === null;
       action.firstHit ??= this.tick;
       enemy.lastSwing = started;
       const damage =
@@ -218,13 +221,22 @@ export class World {
           this.fighter.stats.oppositeBonus,
           this.fighter.oppositeMultiplier,
         );
-      enemy.hurt(damage, this.tick);
+
+      const contact = enemy.contact(
+        this.tick,
+        damage,
+        polarity,
+        enemy.x - this.x,
+        enemy.z - this.z,
+        action.comboStep === 3 ? 0.33 : 0.18,
+      );
+      if (first) this.fighter.strike = { tick: this.tick, ...contact };
       this.emit({
         type: 'MELEE_HIT',
         tick: this.tick,
-        target: enemy.id,
+        ...contact,
+        first,
         comboStep: action.comboStep,
-        damage,
       });
     }
   }
@@ -255,6 +267,8 @@ export class World {
       return;
     }
     if (this.fighter.hp <= 0) {
+      if (this.tick - this.fighter.fallenAt === 54)
+        this.emit({ tick: this.tick, type: 'BLADE_DROP' });
       input.endTick();
       return;
     }
@@ -301,6 +315,7 @@ export class World {
     this.fighter.finishTick();
     if (this.fighter.hp <= 0) {
       this.moving = false;
+      this.fighter.fall();
       this.barrage.clear();
       this.releases.clear();
       this.rewards.combo = emptyCombo;

@@ -123,9 +123,9 @@ function legs(skeleton: Group, tint: Color) {
         ground + base + foot.lift,
         -dx * sin + dz * cos + side * (brace * 0.16 + recoil),
       );
-      ankle.lerp(axis.set(side * 0.22, 0.12, 0.51), kneel);
+      ankle.lerp(axis.set(side * 0.22, 0.144, 0.56), kneel);
       shoe.position.copy(ankle);
-      shoe.rotation.set(pitch - 1.18 * kneel, world.facing - foot.heading, 0, 'YXZ');
+      shoe.rotation.set(pitch + 1.18 * kneel, world.facing - foot.heading, 0, 'YXZ');
       hip.set(side * 0.155, 0.893 + drop, side * twist * 0.16);
       axis.subVectors(ankle, hip);
       const length = axis.length();
@@ -231,7 +231,8 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
   const boots = legs(skeleton, tint);
   const right = arm(body, tint, 1),
     left = arm(body, tint, -1);
-  const hand = new Vector3();
+  const hand = new Vector3(),
+    resting = new Vector3(-0.44, 1.17, -0.27);
   return (world: World, swing: number, brace: number, kneel: number, recoil: number) => {
     for (const leg of boots) leg(world, body.position.y, -body.rotation.y, brace, kneel, recoil);
     right(blade.position);
@@ -243,6 +244,7 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
         1.025 + Math.abs(swing) * 0.1 + 0.2 * world.gait.run,
         -0.241 + swing * (0.28 + world.gait.run * 0.24),
       );
+    hand.lerp(resting, kneel);
     left(hand);
   };
 }

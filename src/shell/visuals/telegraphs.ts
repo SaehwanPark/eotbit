@@ -83,6 +83,10 @@ export function createTelegraphs(scene: Scene, world: World) {
     for (const show of beams) show(world);
     const { pattern, tick, fighter } = world;
     for (const warning of warnings) warning.charge.visible = false;
+    if (fighter.hp <= 0) {
+      guard.visible = false;
+      return;
+    }
     if (world.field) {
       let i = 0;
       const boss = world.field.boss;

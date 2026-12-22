@@ -74,6 +74,11 @@ export function soundDirector(manual: boolean) {
     if (muted || failed || document.hidden || bank.state() !== 'loaded') return;
     // 이전 틱의 소리를 재생 가능 시점까지 줄 세우지 않는다.
     if (Howler.usingWebAudio && Howler.ctx.state !== 'running') return;
+    if (
+      (event.type === 'HIT' || event.type === 'BLOCK' || event.type === 'PIERCE') &&
+      (world.fighter.reaction?.tick !== event.tick || world.fighter.reaction.kind !== event.type)
+    )
+      return;
     const cue = cueFor(event);
     if (!cue) return;
     const slot = voices.take(cue, event.tick);

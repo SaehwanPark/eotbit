@@ -45,13 +45,14 @@ export class Barrage {
         shots.remove(i);
       } else if (shots.hits(i, prevX, prevZ, world.x, world.z, prevGround, world.ground)) {
         // 가드 방향은 관통 뒤 위치가 아닌 입사 방향으로 정한다.
-        world.fighter.defend(
+        world.defend(
           {
             kind: 'projectile',
             polarity: shots.black[i] ? 'black' : 'white',
             damage: shots.damage[i]!,
           },
-          world.inFront(-shots.vx[i]!, -shots.vz[i]!),
+          -shots.vx[i]!,
+          -shots.vz[i]!,
         );
         shots.remove(i);
       } else if (!shots.life[i]) shots.remove(i);

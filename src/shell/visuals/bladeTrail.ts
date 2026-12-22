@@ -6,6 +6,7 @@ import {
   Mesh,
   ShaderMaterial,
   Vector3,
+  Quaternion,
   type Group,
 } from 'three';
 import { lightAttack, release } from '../../domain/combat/constants';
@@ -13,6 +14,10 @@ import type { Fighter } from '../../simulation/fighter';
 
 type Swing = Extract<Fighter['action'], { kind: 'ATTACK' | 'RELEASE_MELEE' }>;
 const sections = 24;
+const direction = new Vector3(),
+  inverse = new Quaternion(),
+  aim = new Quaternion(),
+  up = new Vector3(0, 1, 0);
 
 function stroke(
   action: Swing,
@@ -21,6 +26,8 @@ function stroke(
   height: number,
   body: Group,
   blade: Group,
+  target: Vector3,
+  contactTick: number,
 ) {
   const heavy = action.kind === 'RELEASE_MELEE';
   const side = !heavy && action.comboStep === 2 ? -1 : 1;
@@ -42,11 +49,22 @@ function stroke(
     -1.06 - (0.42 - 0.24 * side * (1 - 2 * phase)) * load,
     'YXZ',
   );
+  const contact = Math.max(0, 1 - Math.abs(now - contactTick) / 2.4);
+  if (contact > 0) {
+    inverse.copy(body.quaternion).invert();
+    direction.copy(target);
+    direction.y -= body.position.y + 0.89;
+    direction.applyQuaternion(inverse);
+    direction.y += 0.89;
+    direction.sub(blade.position).normalize();
+    blade.quaternion.slerp(aim.setFromUnitVectors(up, direction), contact);
+  }
 }
 
 export function createBladeTrail(root: Group, body: Group, blade: Group) {
   const geometry = new BufferGeometry();
-  const point = new Vector3();
+  const point = new Vector3(),
+    target = new Vector3();
   const path = new Float32BufferAttribute(new Float32Array((sections + 1) * 6), 3);
   path.setUsage(DynamicDrawUsage);
   const uv = [],
@@ -93,10 +111,16 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
   const trail = new Mesh(geometry, material);
   trail.frustumCulled = false;
   root.add(trail);
-  return ({ action, now, started, polarity }: Fighter) => {
+  return ({ action, now, started, polarity, strike }: Fighter) => {
     trail.visible = false;
     if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
     const heavy = action.kind === 'RELEASE_MELEE';
+    const contactTick = strike && strike.tick >= started ? strike.tick : -Infinity;
+    if (strike)
+      target
+        .set(strike.x, strike.y, strike.z)
+        .sub(root.position)
+        .applyAxisAngle(up, -root.rotation.y);
     const height = body.position.y;
     const lingering = heavy ? 6 : 4;
     const end = Math.min(now, action.recoveryAt - 1);
@@ -106,7 +130,7 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
       // 매 렌더의 이전 위치에 의존하지 않고 같은 틱 구간의 손잡이와 검끝을 다시 표본화한다.
       for (let i = 0; i <= sections; i++) {
         const time = start + ((end - start) * i) / sections;
-        stroke(action, time, started, height, body, blade);
+        stroke(action, time, started, height, body, blade, target, contactTick);
         body.updateMatrix();
         blade.updateMatrix();
         for (let k = 0; k < 2; k++) {
@@ -114,6 +138,9 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
             .set(0, k ? 1.78 : 0.26, 0)
             .applyMatrix4(blade.matrix)
             .applyMatrix4(body.matrix);
+          point.x -= 0.89 * body.matrix.elements[4]!;
+          point.y += 0.89 * (1 - body.matrix.elements[5]!);
+          point.z -= 0.89 * body.matrix.elements[6]!;
           path.setXYZ(i * 2 + k, point.x, point.y, point.z);
         }
       }
@@ -122,6 +149,6 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
       uniforms.fade.value = Math.min(1, (action.recoveryAt + lingering - now) / lingering);
       uniforms.phase.value = now;
     }
-    stroke(action, now, started, height, body, blade);
+    stroke(action, now, started, height, body, blade, target, contactTick);
   };
 }

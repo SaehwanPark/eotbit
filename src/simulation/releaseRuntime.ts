@@ -140,11 +140,8 @@ export class Releases {
         world.emit({
           tick: world.tick,
           type: 'HOMING_HIT',
-          target: target.id,
-          castPolarity,
-          damage,
+          ...target.contact(world.tick, damage, castPolarity, p.vx[i]!, p.vz[i]!, 0.08),
         });
-        target.hurt(damage, world.tick);
       } else if (!grounded && p.life[i] && (!target || target.hp > 0)) {
         i++;
         continue;
@@ -172,6 +169,7 @@ export class Releases {
         z = world.z - enemy.z;
       if (!segmentHitsSphere(x, 0, z, x + tipX, 0, z + tipZ, release.slashRadius)) continue;
       enemy.lastSwing = fighter.started;
+      const first = !action.hit;
       action.hit = true;
       action.end = action.recoveryAt + Math.round(release.hitRecovery * HZ);
       const { castPolarity } = action;
@@ -181,8 +179,12 @@ export class Releases {
         action.power *
         fighter.stats.melee *
         damageScale(castPolarity, enemy.polarity, fighter.stats.oppositeBonus, action.multiplier);
-      world.emit({ type: 'SLASH_HIT', tick, target: enemy.id, damage, castPolarity });
-      enemy.hurt(damage, tick);
+      world.emit({
+        type: 'SLASH_HIT',
+        tick,
+        first,
+        ...enemy.contact(tick, damage, castPolarity, -x, -z, 0.4),
+      });
       if (enemy.hp === 0) continue;
       enemy.poise -=
         release.poiseDamage * fighter.stats.poise * (action.power / offense.meleePower);

@@ -1,3 +1,5 @@
+import { collapse, react } from './reaction';
+import { MathUtils } from 'three';
 import { movement } from '../../domain/combat/constants';
 import {
   BoxGeometry,
@@ -84,7 +86,12 @@ export function createSwordsman() {
       0,
     );
     body.rotation.set(-lean * forward, 0.19 * swing, -lean * side, 'YXZ');
-    cloak(wave, wind, side * wind);
+    cloak(
+      wave,
+      fighter.hp > 0 ? wind : 0,
+      fighter.hp > 0 ? side * wind : 0,
+      fighter.hp > 0 ? 0 : MathUtils.smoothstep(world.tick - fighter.fallenAt, 54, 84),
+    );
     rim.setHex(fighter.polarity === 'white' ? 0x5cceed : 0xff245e);
     blade.rotation.set(-0.57, -0.14, -1.06 + 0.12 * swing);
     updateSaber(fighter);
@@ -94,7 +101,18 @@ export function createSwordsman() {
       blade.rotation.y -= 1.13 * pull;
       blade.rotation.z -= 0.32 * pull;
     }
-    pose(world, swing, landing, 0, 0);
+    const recoil = react(world, body, blade);
+    const age = world.tick - fighter.fallenAt;
+    const fallen = fighter.hp <= 0;
+    const kneel = fallen ? collapse(age, body, blade) : 0;
+    const lit = fallen ? 1 - MathUtils.smoothstep(age, 6, 24) : 1;
+    rim.multiplyScalar(lit);
+    light.color.multiplyScalar(lit);
+    beam.visible = edge.visible = lit > 0;
+    beam.scale.y = edge.scale.y = lit;
+    beam.position.y = edge.position.y = 0.204 + 0.78 * lit;
+    glow.opacity *= lit;
+    pose(world, swing * (1 - kneel), landing, kneel, recoil);
     // 상체를 골반 높이에서 기울여 허리와 다리가 떨어지지 않도록 한다.
     body.updateMatrix();
     body.position.x -= body.matrix.elements[4]! * 0.89;

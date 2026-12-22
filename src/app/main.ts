@@ -32,7 +32,7 @@ const world = new World(
   saved?.seed ?? seed,
   (event) => {
     if (manual) events.push(event);
-    impact?.onEvent(event.type);
+    impact?.register(event);
     playSound(event, world);
     onEvent(event);
   },

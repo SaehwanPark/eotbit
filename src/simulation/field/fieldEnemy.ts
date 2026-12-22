@@ -123,9 +123,10 @@ export class FieldEnemy extends Enemy {
       hazards.chargeRadius + hazards.playerRadius,
     );
     if (hit) {
-      const result = world.fighter.defend(
+      const result = world.defend(
         { kind: 'charge', enemyId: this.id, damage: 18 },
-        world.inFront(this.x - world.x, this.z - world.z),
+        this.x - world.x,
+        this.z - world.z,
       );
       if (result.type === 'ENEMY_PARRIED') this.groggyUntil = tick + Math.round(result.groggy * HZ);
     }

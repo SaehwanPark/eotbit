@@ -221,6 +221,8 @@ export function createMonolith(scene: Scene, world: World) {
     const tilt = stunned ? 0.49 : 0;
     root.rotation.set(tilt + hit * 0.16, Math.atan2(world.x - boss.x, world.z - boss.z), 0, 'YXZ');
     root.position.set(boss.x, boss.heightAt(tick) + Math.sin(t * 2.5) * 0.048, boss.z);
+    root.position.x += boss.forceX * hit * 0.4;
+    root.position.z += boss.forceZ * hit * 0.4;
     root.scale.setScalar(stunned ? 0.68 : 1);
     fragments.rotation.z = 0.13 * Math.sin(t * 0.96);
     fragments.scale.setScalar(1 + 0.05 * Math.sin(t * 2));

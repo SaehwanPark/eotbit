@@ -56,6 +56,13 @@ export class Fighter {
   auraUntil = 0;
   lastDefense: DefenseEvent['type'] | null = null;
   defenseAt = -Infinity;
+  reaction: {
+    kind: 'HIT' | 'PIERCE' | 'BLOCK' | 'GUARD_BREAK';
+    tick: number;
+    angle: number;
+  } | null = null;
+  strike: { tick: number; x: number; y: number; z: number } | null = null;
+  fallenAt = -Infinity;
   lastDamage = -Infinity;
   perfectBeamAt = -Infinity;
   private guardRegenDue = false;
@@ -304,7 +311,16 @@ export class Fighter {
     }
   }
 
-  defend(incoming: IncomingAttack, inGuardArc: boolean) {
+  fall() {
+    this.fallenAt = this.now;
+    this.action = idle;
+    this.auraUntil = 0;
+    this.lastRhythm = -Infinity;
+    this.sprinting = false;
+    this.pending.clear();
+  }
+
+  defend(incoming: IncomingAttack, inGuardArc: boolean, angle = 0) {
     const event = resolveDefense(
       {
         action: this.snapshot(),
@@ -335,6 +351,19 @@ export class Fighter {
       this.action = { kind: 'GUARD_BREAK', end: this.now + ticks(result.guardBreak.remaining) };
       this.recoverAt = this.now + ticks(result.guardBreak.recoveryDelay);
       this.emit({ type: 'GUARD_BREAK', tick: this.now });
+    }
+    // 판정과 별개로 한 번의 충격에만 자세를 싣는다. 지속 피해로 반동을 다시 시작하지 않는다.
+    const kind = result.guardBreak ? 'GUARD_BREAK' : event.type;
+    if (kind === 'GUARD_BREAK' || kind === 'BLOCK' || kind === 'HIT' || kind === 'PIERCE') {
+      const entry =
+        incoming.kind !== 'beam' ||
+        incoming.contact.kind === 'entry' ||
+        this.lastDefense !== event.type;
+      if (
+        result.guardBreak ||
+        (entry && (!this.reaction || this.now - this.reaction.tick >= 8 || this.hp <= 0))
+      )
+        this.reaction = { kind, tick: this.now, angle };
     }
     // 빔의 매 틱 수치는 상태로 조회하고 진입 및 판정이 달라진 순간만 알린다.
     if (
@@ -369,7 +398,11 @@ export class Fighter {
     const a = this.action;
     if (a.kind !== 'DODGE') return 0;
     const distance = a.isStep ? movement.stepDistance : movement.freeDashDistance;
-    // 앞쪽 가속이 강하고 착지할수록 짧아진다. 각 틱의 이동 합계는 고정이다.
+    // 비록온은 고원에서 적을 스쳐 지날 때의 경로까지 보존한다.
+    if (!a.isStep) {
+      const remaining = 1 - this.age / a.duration;
+      return (distance * (2 * remaining - 1 / a.duration)) / a.duration;
+    }
     // 초반 1/3의 이동량을 첫 박차기에 집중하고, 착지 구간의 제동 거리를 유지한다.
     const launch = a.duration / 3;
     const progress = (age: number) => {

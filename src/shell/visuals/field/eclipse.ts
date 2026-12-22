@@ -245,6 +245,8 @@ export function createEclipse(scene: Scene, world: World) {
       boss.charge === 'idle'
         ? Math.atan2(world.x - boss.x, world.z - boss.z)
         : Math.PI - boss.angle;
+    root.position.x += boss.forceX * hit * 0.6;
+    root.position.z += boss.forceZ * hit * 0.6;
     root.scale.setScalar(1.14);
     body.position.y = 1.07 + 0.02 * Math.sin(t * 3.6) - 0.26 * crouch - (stunned ? 0.18 : 0);
     body.rotation.x =

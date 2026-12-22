@@ -4,6 +4,34 @@ import { spriteMap, type Cue } from '../src/shell/audio/cues';
 
 // 시작 주파수, 크기, 잔향 시간, 끝 주파수, 시작 지연. 주파수가 0인 층은 대역 제한 잡음이다.
 type Voice = readonly [hz: number, amplitude: number, tail: number, endHz?: number, delay?: number];
+function cut(white: boolean, weak = false, heavy = false): Voice[] {
+  const layers: Voice[] = [
+    [0, 0.24, 0.07],
+    [1691, 0.16, 0.11, 1180],
+    [2753, 0.083, 0.134],
+    [heavy ? 122 : 187, heavy ? 0.48 : 0.29, heavy ? 0.32 : 0.168, 48],
+    white ? [1278, 0.18, 0.21, 1800] : [229, 0.26, 0.22, 91],
+  ];
+  if (weak)
+    layers.push(
+      [0, 0.36, 0.142, 0, 0.013],
+      [white ? 3126 : 429, 0.17, 0.15, white ? 2412 : 113, 0.021],
+    );
+  if (heavy) layers.push([0, 0.27, 0.17, 0, 0.04], [64, 0.29, 0.27, 37, 0.051]);
+  return layers;
+}
+const grunt: Voice[] = [
+  [166, 0.151, 0.228, 85, 0.044],
+  [332, 0.09, 0.221, 170, 0.044],
+  [498, 0.069, 0.186, 255, 0.044],
+  [0, 0.076, 0.17, 0, 0.048],
+];
+const clang: Voice[] = [
+  [0, 0.18, 0.089],
+  [694, 0.16, 0.193],
+  [1431, 0.16, 0.223],
+  [3190, 0.06, 0.157],
+];
 const score: Record<Cue, readonly Voice[]> = {
   white: [
     [1174.66, 0.22, 0.27],
@@ -126,6 +154,23 @@ const score: Record<Cue, readonly Voice[]> = {
     [0, 0.14, 0.162],
     [154, 0.08, 0.124, 51],
   ],
+  whiteCut: cut(true),
+  blackCut: cut(false),
+  whiteCrack: cut(true, true),
+  blackCrack: cut(false, true),
+  whiteFinish: cut(true, false, true),
+  blackFinish: cut(false, false, true),
+  whiteShatter: cut(true, true, true),
+  blackShatter: cut(false, true, true),
+  block: clang,
+  pierce: [...clang, ...grunt, [0, 0.25, 0.22], [82, 0.16, 0.23, 39]],
+  clatter: [
+    ...clang,
+    [0, 0.26, 0.21],
+    [422, 0.13, 0.27, 385, 0.094],
+    [1221, 0.071, 0.31, 1103, 0.094],
+    [0, 0.12, 0.08, 0, 0.172],
+  ],
   spark: [
     [0, 0.21, 0.087],
     [619, 0.17, 0.123, 289],
@@ -133,6 +178,9 @@ const score: Record<Cue, readonly Voice[]> = {
     [2339, 0.057, 0.09],
   ],
   hurt: [
+    ...grunt,
+    [391, 0.13, 0.139, 258],
+    [937, 0.09, 0.081],
     [0, 0.24, 0.17],
     [122, 0.24, 0.21, 59],
     [226, 0.12, 0.17, 79],

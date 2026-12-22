@@ -214,6 +214,7 @@ export function createHud(world: World) {
   const stamina = meter('stamina');
   const health = meter('health');
   const energy = meter('energy');
+  const impact = element('impact');
   const fallen = element('fallen');
   const ending = element('ending');
   const lost = element('lost');
@@ -293,7 +294,25 @@ export function createHud(world: World) {
       if (echo) lost.textContent = '잔향에 남은 공명치   ' + echo.amount;
     }
     menu?.();
-    hud.classList.toggle('hurt', world.tick - fighter.lastDamage < 10);
+    const reaction = fighter.reaction;
+    impact.hidden = !reaction || world.tick - reaction.tick >= 18;
+    if (reaction && !impact.hidden) {
+      const a = reaction.angle - world.yaw;
+      const dx = Math.sin(a),
+        dy = -Math.cos(a);
+      const edge = 46 / Math.max(Math.abs(dx), Math.abs(dy));
+      impact.style.left = 50 + dx * edge + '%';
+      impact.style.top = 50 + dy * edge + '%';
+      impact.style.transform = 'translate(-50%,-50%) rotate(' + a + 'rad)';
+      impact.dataset['kind'] = reaction.kind;
+      impact.style.opacity = String(1 - (world.tick - reaction.tick) / 18);
+    }
+    if (fighter.hp <= 0)
+      fallen.style.opacity = String(Math.min(1, 0.34 + (world.tick - fighter.fallenAt) / 108));
+    hud.classList.toggle(
+      'hurt',
+      !!reaction && reaction.kind !== 'BLOCK' && world.tick - reaction.tick < 9,
+    );
     const message = promptFor(world);
     if (message !== lastCue) {
       cue.textContent = message;
