@@ -13,13 +13,15 @@ if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
 
 const params = new URLSearchParams(location.search);
 const manual = import.meta.env.DEV && params.has('playtest');
+const profiling = import.meta.env.DEV && !manual && params.has('stress');
 const training = manual
   ? !params.has('field')
-  : params.has('training') || (import.meta.env.DEV && (params.has('stress') || params.has('tune')));
+  : params.has('training') ||
+    (profiling && params.get('stress') !== 'field') ||
+    (import.meta.env.DEV && params.has('tune'));
 const seed = manual ? Number(params.get('seed')) >>> 0 : 2026;
-const save = training
-  ? null
-  : new GameSave(() => window.localStorage, manual ? 'eotbit.dev.' + seed : undefined);
+const saveKey = manual ? 'eotbit.dev.' + seed : profiling ? 'eotbit.profile.' + seed : undefined;
+const save = training ? null : new GameSave(() => window.localStorage, saveKey);
 const saved = save?.read() ?? undefined;
 const input = new Controls();
 const events: GameEvent[] = [];
@@ -49,17 +51,17 @@ function showSaveWarning() {
 }
 showSaveWarning();
 const { render, onEvent, memory } = await createView(canvas, world);
-const stress =
-  import.meta.env.DEV && !manual && params.has('stress')
-    ? (await import('./stress')).stressScene(world, memory)
-    : undefined;
+const stress = profiling
+  ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
+  : undefined;
 const step = () => {
+  stress?.beforeStep?.();
   world.advance(input);
   if (save && world.campaign?.dirty) {
     world.campaign.dirty = false;
     if (!save.warning && !save.write(world.campaign.snapshot())) showSaveWarning();
   }
-  stress?.tick();
+  stress?.tickShots();
 };
 connectInput(canvas, input);
 if (!manual)

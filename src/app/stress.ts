@@ -4,14 +4,45 @@ import { HZ } from '../simulation/fixedLoop';
 import type { World } from '../simulation/worldRuntime';
 
 type GpuResources = { geometries: number; textures: number };
+type ResourceSample = GpuResources & {
+  elapsed: number;
+  hp: number;
+  heals: number;
+  resonance: number;
+  clears: number;
+};
 
 // 정면 양옆의 레인에서 탄을 순환시켜 300발 이동·충돌 검사·그리기 비용을 함께 측정한다.
-export function stressScene(world: World, memory: GpuResources) {
+export function stressScene(world: World, memory: GpuResources, scene: string) {
   const shots = world.barrage.shots;
   const rand = mulberry32(world.seed);
   let serial = 0;
   const travel = 100;
-  const sample = { shots: 0, draws: 0, tick: 0, frames: 0, memory, measure };
+  const sample: NonNullable<Window['__EOTBIT_SAMPLE__']> = {
+    shots: 0,
+    draws: 0,
+    tick: 0,
+    frames: 0,
+    memory,
+    measure,
+    hp: 0,
+    heals: 0,
+    clears: 0,
+    resonance: 0,
+    tickShots() {
+      if (scene === 'shots') replenish(false);
+    },
+    rendered(draws) {
+      sample.shots = shots.count;
+      sample.draws = draws;
+      sample.tick = world.tick;
+      sample.frames++;
+      sample.hp = world.fighter.hp;
+      sample.heals = world.rewards.heals;
+      sample.resonance = world.rewards.resonance;
+      sample.clears = world.campaign?.data.clears ?? 0;
+    },
+  };
   Object.defineProperty(window, '__EOTBIT_SAMPLE__', { value: sample });
   function replenish(initial: boolean) {
     while (shots.count < 300) {
@@ -33,18 +64,8 @@ export function stressScene(world: World, memory: GpuResources) {
       serial++;
     }
   }
-  replenish(true);
-  return {
-    tick() {
-      replenish(false);
-    },
-    rendered(draws: number) {
-      sample.shots = shots.count;
-      sample.draws = draws;
-      sample.tick = world.tick;
-      sample.frames++;
-    },
-  };
+  if (scene === 'shots') replenish(true);
+  return sample;
 }
 
 declare global {
@@ -54,6 +75,13 @@ declare global {
       draws: number;
       tick: number;
       frames: number;
+      hp: number;
+      heals: number;
+      resonance: number;
+      clears: number;
+      beforeStep?: () => void;
+      tickShots: () => void;
+      rendered: (draws: number) => void;
       memory: GpuResources;
       measure: typeof measure;
     };
@@ -68,14 +96,14 @@ function measure(duration: number) {
     maxDraws: number;
     peakTick: number;
     framesOver100: number;
-    resources: { elapsed: number; geometries: number; textures: number }[];
+    resources: ResourceSample[];
     visible: boolean;
     elapsed: number;
     ticks: number;
     renders: number;
   }>((resolve) => {
     const intervals = new Float64Array(240 * duration);
-    const resources: (GpuResources & { elapsed: number })[] = [];
+    const resources: ResourceSample[] = [];
     let firstTick = 0,
       firstFrame = 0;
     let start = -1,
@@ -104,7 +132,14 @@ function measure(duration: number) {
       } else intervals[index++] = now - prev;
       prev = now;
       if (info && (now - start >= resources.length * 10000 || now - start >= duration * 1000))
-        resources.push({ elapsed: now - start, ...info.memory });
+        resources.push({
+          elapsed: now - start,
+          ...info.memory,
+          hp: info.hp,
+          heals: info.heals,
+          resonance: info.resonance,
+          clears: info.clears,
+        });
       if (now - start >= duration * 1000 || index === intervals.length) {
         resolve({
           intervals: Array.from(intervals.subarray(0, index)),
