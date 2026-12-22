@@ -214,6 +214,7 @@ export function createHud(world: World) {
   const stamina = meter('stamina');
   const health = meter('health');
   const energy = meter('energy');
+  const impact = element('impact');
   const fallen = element('fallen');
   const ending = element('ending');
   const lost = element('lost');
@@ -293,7 +294,27 @@ export function createHud(world: World) {
       if (echo) lost.textContent = '잔향에 남은 공명치   ' + echo.amount;
     }
     menu?.();
-    hud.classList.toggle('hurt', world.tick - fighter.lastDamage < 10);
+    const reaction = fighter.reaction;
+    impact.hidden = !reaction || world.tick - reaction.tick >= 18;
+    if (reaction && !impact.hidden) {
+      const a = reaction.angle - world.yaw;
+      const dx = Math.sin(a),
+        dy = -Math.cos(a);
+      // 피해 방향이 닿는 가장자리를 따라 배치해 하단 조작키와 상단 경로를 비운다.
+      const edge = 48 / Math.max(Math.abs(dx), Math.abs(dy));
+      const normal = Math.round(a / (Math.PI / 2)) * 90;
+      impact.style.left = 50 + dx * edge + '%';
+      impact.style.top = 50 + dy * edge + '%';
+      impact.style.transform = 'translate(-50%,-50%) rotate(' + normal + 'deg)';
+      impact.dataset['kind'] = reaction.kind;
+      impact.style.opacity = String(1 - (world.tick - reaction.tick) / 18);
+    }
+    if (fighter.hp <= 0)
+      fallen.style.opacity = String(Math.min(1, 0.34 + (world.tick - fighter.fallenAt) / 108));
+    hud.classList.toggle(
+      'hurt',
+      !!reaction && reaction.kind !== 'BLOCK' && world.tick - reaction.tick < 9,
+    );
     const message = promptFor(world);
     if (message !== lastCue) {
       cue.textContent = message;

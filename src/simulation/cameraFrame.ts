@@ -39,7 +39,8 @@ export class CameraFrame {
       this.radius +=
         (8.6 - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) * blend;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;
-      this.offset += ((locked ? 0.28 + wide * 1.02 : 0.62) - this.offset) * blend;
+      const shoulder = (locked ? 0.28 + wide * 1.02 : 0.62) + world.barrage.pressure * 0.67;
+      this.offset += (shoulder - this.offset) * blend;
       this.sampled = tick;
     }
     this.yaw = yaw;

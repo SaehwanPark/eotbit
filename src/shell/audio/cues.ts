@@ -19,9 +19,22 @@ export const cues = {
   slash: [334, 8, 2],
   barrage: [360, 8, 2],
   swing: [162, 5, 1],
-  step: [171, 5, 1],
+  foot: [113, 5, 1],
+  step: [190, 5, 1],
+  stone: [253, 8, 1],
+  whiteCut: [226, 7, 2],
+  blackCut: [226, 7, 2],
+  whiteCrack: [226, 7, 2],
+  blackCrack: [226, 7, 2],
+  whiteFinish: [345, 8, 3],
+  blackFinish: [345, 8, 3],
+  whiteShatter: [345, 8, 3],
+  blackShatter: [345, 8, 3],
+  block: [249, 9, 2],
+  pierce: [285, 12, 2],
+  clatter: [437, 30, 2],
   spark: [161, 5, 1],
-  hurt: [220, 9, 2],
+  hurt: [285, 14, 2],
   broken: [360, 18, 3],
   triple: [670, 16, 3],
   shrine: [680, 15, 1],
@@ -82,16 +95,27 @@ export function cueFor(event: GameEvent): Cue | null {
       return 'barrage';
     case 'SLASH':
       return 'slash';
+    case 'FOOTFALL':
+      return 'foot';
     case 'DODGE':
       return 'step';
     case 'MELEE_HIT':
+    case 'SLASH_HIT': {
+      if (!event.first) return null;
+      const heavy = event.type === 'SLASH_HIT' || event.comboStep === 3;
+      const tone = heavy ? (event.weak ? 'Shatter' : 'Finish') : event.weak ? 'Crack' : 'Cut';
+      return `${event.castPolarity}${tone}`;
+    }
     case 'HOMING_HIT':
-    case 'SLASH_HIT':
-    case 'BLOCK':
       return 'spark';
+    case 'BLOCK':
+      return 'block';
     case 'HIT':
-    case 'PIERCE':
       return 'hurt';
+    case 'PIERCE':
+      return 'pierce';
+    case 'BLADE_DROP':
+      return 'clatter';
     case 'COMBO_3_COMPLETED':
       return 'triple';
     case 'ECHO_RECOVERED':

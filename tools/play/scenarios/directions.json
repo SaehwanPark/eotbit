@@ -1,0 +1,72 @@
+{
+  "seed": 2026,
+  "steps": [
+    {
+      "ticks": 123,
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "capture": true,
+      "expect": {
+        "player": { "hp": 80, "stamina": 100, "action": { "kind": "LOCOMOTION" } },
+        "events": [{ "type": "HIT", "damage": 20 }]
+      }
+    },
+    { "ticks": 5, "capture": true },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ]
+    },
+    { "ticks": 40, "input": [{ "kind": "key", "code": "ArrowRight", "down": true }] },
+    {
+      "ticks": 83,
+      "input": [{ "kind": "key", "code": "ArrowRight", "down": false }],
+      "capture": true,
+      "expect": {
+        "player": { "hp": 80, "stamina": 100, "action": { "kind": "LOCOMOTION" } },
+        "events": [{ "type": "HIT", "damage": 20 }]
+      }
+    },
+    { "ticks": 5, "capture": true },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ]
+    },
+    { "ticks": 79, "input": [{ "kind": "key", "code": "ArrowRight", "down": true }] },
+    {
+      "ticks": 44,
+      "input": [{ "kind": "key", "code": "ArrowRight", "down": false }],
+      "capture": true,
+      "expect": {
+        "player": { "hp": 80, "stamina": 100, "action": { "kind": "LOCOMOTION" } },
+        "events": [{ "type": "HIT", "damage": 20 }]
+      }
+    },
+    { "ticks": 5, "capture": true },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ]
+    },
+    { "ticks": 40, "input": [{ "kind": "key", "code": "ArrowLeft", "down": true }] },
+    {
+      "ticks": 83,
+      "input": [{ "kind": "key", "code": "ArrowLeft", "down": false }],
+      "capture": true,
+      "expect": {
+        "player": { "hp": 80, "stamina": 100, "action": { "kind": "LOCOMOTION" } },
+        "events": [{ "type": "HIT", "damage": 20 }]
+      }
+    },
+    { "ticks": 5, "capture": true }
+  ]
+}

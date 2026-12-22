@@ -20,8 +20,17 @@
       "capture": true,
       "expect": { "events": [{ "type": "GUARD_BREAK", "tick": 2424 }] }
     },
+    { "ticks": 91, "capture": true, "expect": { "tick": 2581 } },
+    { "ticks": 1, "capture": true, "expect": { "tick": 2582 } },
+    { "ticks": 24, "capture": true, "expect": { "tick": 2606 } },
     {
-      "ticks": 840,
+      "ticks": 30,
+      "capture": true,
+      "expect": { "tick": 2636, "events": [{ "type": "BLADE_DROP", "tick": 2636 }] }
+    },
+    { "ticks": 30, "capture": true, "expect": { "tick": 2666 } },
+    {
+      "ticks": 664,
       "capture": true,
       "expect": {
         "player": { "hp": 0, "gauge": 0 },

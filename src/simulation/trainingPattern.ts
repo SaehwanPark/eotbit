@@ -49,13 +49,14 @@ export class TrainingPattern {
         hazards.chargeRadius + hazards.playerRadius,
       )
     ) {
-      const impact = world.fighter.defend(
+      const impact = world.defend(
         {
           kind: 'charge',
           enemyId: enemy.id,
           damage: hazards.chargeDamage,
         },
-        world.inFront(dx, dz),
+        dx,
+        dz,
       );
       if (impact.type === 'ENEMY_PARRIED')
         enemy.groggyUntil = world.tick + Math.round(impact.groggy * HZ);

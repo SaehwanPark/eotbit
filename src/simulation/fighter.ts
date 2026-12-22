@@ -48,6 +48,13 @@ const ticks = (duration: Seconds) => Math.round(duration * HZ);
 const actionMask =
   control.switch | control.dodge | control.guard | control.attack | control.ranged | control.melee;
 
+// 첫 0.1초에 출발을 가속하되 그 뒤의 이동 거리와 무적 창은 유지한다.
+function dashProgress(age: number, duration: number, boost: number) {
+  const t = age / duration;
+  const u = Math.min(1, age / ticks(movement.launch));
+  return 1 - (1 - t) ** 2 + boost * u * (1 - u) ** 2;
+}
+
 export class Fighter {
   hp = 100;
   requestedRelease: 'ranged' | 'melee' | null = null;
@@ -56,6 +63,13 @@ export class Fighter {
   auraUntil = 0;
   lastDefense: DefenseEvent['type'] | null = null;
   defenseAt = -Infinity;
+  reaction: {
+    kind: 'HIT' | 'PIERCE' | 'BLOCK' | 'GUARD_BREAK';
+    tick: number;
+    angle: number;
+  } | null = null;
+  strike: { tick: number; x: number; y: number; z: number } | null = null;
+  fallenAt = -Infinity;
   lastDamage = -Infinity;
   perfectBeamAt = -Infinity;
   private guardRegenDue = false;
@@ -67,6 +81,7 @@ export class Fighter {
   started = 0;
   now = 0;
   sprinting = false;
+  private winded = false;
   switchAt = 0;
   lastRhythm = -Infinity;
   lastRhythmGain = 0;
@@ -236,7 +251,7 @@ export class Fighter {
           kind: 'DODGE',
           isStep: locked,
           angle,
-          duration: ticks(locked ? movement.stepDuration : movement.rollDuration),
+          duration: ticks(locked ? movement.stepDuration : movement.freeDashDuration),
         };
         this.started = this.now;
         this.chainUntil = 0;
@@ -285,13 +300,16 @@ export class Fighter {
       this.sprinting = false;
       return;
     }
-    this.sprinting =
-      moving &&
-      !!(input.held & control.dodge) &&
-      this.action.kind === 'LOCOMOTION' &&
-      this.stamina > 1;
+    const wantsSprint =
+      moving && !!(input.held & control.dodge) && this.action.kind === 'LOCOMOTION';
+    const sprintCost = movement.sprintCostPerSecond * FIXED_DT;
+    // 소진 뒤 Space 유지 중에 회복 한 틱마다 보폭이 바뀌지 않도록 1초분을 모은다.
+    if (!(input.held & control.dodge) || this.stamina >= movement.sprintCostPerSecond)
+      this.winded = false;
+    else if (wantsSprint && this.stamina <= sprintCost + 1e-8) this.winded = true;
+    this.sprinting = wantsSprint && !this.winded;
     this.guardRegenDue = this.action.kind === 'GUARD' && tick >= this.recoverAt;
-    if (this.sprinting) this.spend(movement.sprintCostPerSecond * FIXED_DT);
+    if (this.sprinting) this.spend(sprintCost);
     else if (
       tick >= this.recoverAt &&
       this.lastRhythm !== tick &&
@@ -304,7 +322,16 @@ export class Fighter {
     }
   }
 
-  defend(incoming: IncomingAttack, inGuardArc: boolean) {
+  fall() {
+    this.fallenAt = this.now;
+    this.action = idle;
+    this.auraUntil = 0;
+    this.lastRhythm = -Infinity;
+    this.sprinting = false;
+    this.pending.clear();
+  }
+
+  defend(incoming: IncomingAttack, inGuardArc: boolean, angle = 0) {
     const event = resolveDefense(
       {
         action: this.snapshot(),
@@ -335,6 +362,19 @@ export class Fighter {
       this.action = { kind: 'GUARD_BREAK', end: this.now + ticks(result.guardBreak.remaining) };
       this.recoverAt = this.now + ticks(result.guardBreak.recoveryDelay);
       this.emit({ type: 'GUARD_BREAK', tick: this.now });
+    }
+    // 판정과 별개로 한 번의 충격에만 자세를 싣는다. 지속 피해로 반동을 다시 시작하지 않는다.
+    const kind = result.guardBreak ? 'GUARD_BREAK' : event.type;
+    if (kind === 'GUARD_BREAK' || kind === 'BLOCK' || kind === 'HIT' || kind === 'PIERCE') {
+      const entry =
+        incoming.kind !== 'beam' ||
+        incoming.contact.kind === 'entry' ||
+        this.lastDefense !== event.type;
+      if (
+        result.guardBreak ||
+        (entry && (!this.reaction || this.now - this.reaction.tick >= 8 || this.hp <= 0))
+      )
+        this.reaction = { kind, tick: this.now, angle };
     }
     // 빔의 매 틱 수치는 상태로 조회하고 진입 및 판정이 달라진 순간만 알린다.
     if (
@@ -368,9 +408,11 @@ export class Fighter {
   get dodgeDistance() {
     const a = this.action;
     if (a.kind !== 'DODGE') return 0;
-    const distance = a.isStep ? movement.stepDistance : movement.rollDistance;
-    // 앞쪽 가속이 강하고 착지할수록 짧아진다. 각 틱의 이동 합계는 고정이다.
-    const remaining = 1 - this.age / a.duration;
-    return (distance * (2 * remaining - 1 / a.duration)) / a.duration;
+    const distance = a.isStep ? movement.stepDistance : movement.freeDashDistance;
+    const boost = a.isStep ? 0.38 : 0.18;
+    return (
+      distance *
+      (dashProgress(this.age + 1, a.duration, boost) - dashProgress(this.age, a.duration, boost))
+    );
   }
 }

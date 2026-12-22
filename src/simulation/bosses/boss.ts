@@ -127,10 +127,7 @@ export abstract class Boss extends Enemy {
       hazards.chargeRadius + hazards.playerRadius,
     );
     if (hit) {
-      const impact = world.fighter.defend(
-        { kind: 'charge', enemyId: this.id, damage },
-        world.inFront(dx, dz),
-      );
+      const impact = world.defend({ kind: 'charge', enemyId: this.id, damage }, dx, dz);
       if (impact.type === 'ENEMY_PARRIED') this.groggyUntil = tick + Math.round(impact.groggy * HZ);
     }
     if (

@@ -30,6 +30,11 @@ try {
   page.on('response', (r) => {
     if (!r.ok() && r.status() !== 304) errors.push(r.status() + ' ' + r.url());
   });
+  async function resume() {
+    await page.locator('#resume').waitFor();
+    await page.locator('canvas').click();
+    await page.locator('#resume').waitFor({ state: 'hidden' });
+  }
   const key = (code: string) => page.keyboard.press(code);
   const saved = () => page.evaluate(() => localStorage.getItem('eotbit.highland'));
   const write = (raw: string) =>
@@ -50,6 +55,7 @@ try {
     ),
   );
   assert.equal(await site.innerText(), '고원 초입');
+  await resume();
   await key('KeyQ');
   await stone.waitFor();
   const fresh = await saved();
@@ -71,8 +77,17 @@ try {
   await key('Escape');
   await guide.waitFor({ state: 'hidden' });
   assert(await stone.isVisible());
+  await resume();
+  assert(await page.evaluate(() => !document.pointerLockElement));
   await key('Escape');
   await stone.waitFor({ state: 'hidden' });
+  await page.locator('#resume').waitFor();
+  await resume();
+  await key('KeyQ');
+  await stone.waitFor();
+  await key('KeyQ');
+  await stone.waitFor({ state: 'hidden' });
+  await page.locator('#resume').waitFor();
   await key('KeyT');
   await page.waitForURL(home + '?training', { waitUntil: 'networkidle' });
   assert.equal(await site.innerText(), '훈련장');
@@ -86,6 +101,7 @@ try {
   delete record['ending'];
   await write(JSON.stringify(record));
   await page.reload({ waitUntil: 'networkidle' });
+  await resume();
   await key('KeyQ');
   await stone.waitFor();
   assert(await warning.isHidden());
@@ -94,6 +110,7 @@ try {
   await write(damaged);
   await page.reload({ waitUntil: 'networkidle' });
   await warning.waitFor();
+  await resume();
   await key('KeyQ');
   await stone.waitFor();
   assert.equal(await saved(), damaged);

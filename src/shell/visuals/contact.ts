@@ -25,11 +25,12 @@ export function createContact(scene: Scene, world: World) {
     start: -Infinity,
     center: new Vector3(),
     tint: cyan,
+    power: 1,
   }));
   const fragments = new InstancedMesh(
     new OctahedronGeometry(1),
     new MeshBasicMaterial(),
-    count * (bursts + world.barrage.beams.length),
+    count * (1 + bursts + world.barrage.beams.length),
   );
   fragments.instanceMatrix.setUsage(DynamicDrawUsage);
   fragments.frustumCulled = false;
@@ -40,7 +41,15 @@ export function createContact(scene: Scene, world: World) {
     color = new Color();
   const end = new Vector3();
   let slot = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let shake = -Infinity;
+
+  let amplitude = 0;
+  function kick(tick: number, strength: number) {
+    if (tick - shake < 9 && amplitude >= strength) return;
+    shake = tick;
+    amplitude = strength;
+  }
 
   function onEvent(event: GameEvent) {
     if (event.type === 'RESTART') {
@@ -49,29 +58,45 @@ export function createContact(scene: Scene, world: World) {
       return;
     }
     const spot = spots[slot]!;
+    spot.power = 1;
     switch (event.type) {
+      case 'GUARD_BREAK':
+        kick(event.tick, 0.06);
+        return;
+      case 'BLOCK':
+      case 'HIT':
+      case 'PIERCE':
+        if (world.fighter.reaction?.tick !== event.tick) return;
+        kick(event.tick, event.type === 'BLOCK' ? 0.017 : 0.035);
+        if (event.type === 'HIT') return;
+        spot.center.set(
+          world.x + 0.73 * Math.sin(world.facing),
+          world.ground + 1.38,
+          world.z - 0.73 * Math.cos(world.facing),
+        );
+        spot.tint = event.type === 'BLOCK' ? cyan : red;
+        spot.power = 0.62;
+        break;
       case 'BEAM_START':
       case 'SLAM':
-        shake = event.tick;
+        kick(event.tick, 0.027);
         return;
       case 'MELEE_HIT':
       case 'SLASH_HIT':
       case 'HOMING_HIT': {
-        const target = world.enemies.find((enemy) => enemy.id === event.target);
-        if (!target) return;
-        spot.center.set(target.x, target.heightAt(world.tick), target.z);
-        spot.tint =
-          (event.type === 'MELEE_HIT' ? world.fighter.polarity : event.castPolarity) === 'black'
-            ? red
-            : cyan;
+        spot.center.set(event.x, event.y, event.z);
+        spot.tint = event.castPolarity === 'black' ? red : cyan;
+        const heavy =
+          event.type === 'SLASH_HIT' || (event.type === 'MELEE_HIT' && event.comboStep === 3);
+        spot.power =
+          (event.type === 'HOMING_HIT' ? 0.46 : heavy ? 1.13 : 0.78) * (event.weak ? 1.36 : 1);
+        if (event.type !== 'HOMING_HIT' && event.first) kick(event.tick, 0.035 * spot.power);
         break;
       }
       case 'ENEMY_PARRIED':
       case 'PERFECT_ABSORB':
-      case 'PERFECT_BEAM':
       case 'ABSORB':
-      case 'BLOCK':
-        if (event.type === 'ENEMY_PARRIED') shake = event.tick;
+        if (event.type === 'ENEMY_PARRIED') kick(event.tick, 0.05);
         spot.center.set(
           world.x + 1.14 * Math.sin(world.facing),
           world.ground + 1.17,
@@ -86,20 +111,28 @@ export function createContact(scene: Scene, world: World) {
     slot = (slot + 1) % bursts;
   }
 
-  function burst(center: Vector3, age: number, tint: number, sustained: boolean) {
+  function burst(center: Vector3, age: number, tint: number, sustained: boolean, power = 1) {
     for (let i = 0; i < count; i++) {
       const t = sustained ? ((age + i * 3) % life) / life : age / life;
       const a = 2.4 * i + (sustained ? Math.floor((age + i * 3) / life) * 2 : 0);
       const along = (i % 5) * 0.24 - 0.48;
-      const distance = (0.09 + t * (1.04 + 0.16 * (i % 6))) * (sustained ? 0.73 : 1);
+      const stream = sustained && i % 3 !== 0;
+      const distance = stream
+        ? 0.16 * Math.sin(t * Math.PI)
+        : (0.09 + t * (1.04 + 0.16 * (i % 6))) * (sustained ? 0.38 : 1);
       direction.set(Math.cos(a), Math.sin(a), along).applyAxisAngle(up, -world.facing);
-      ray.position.copy(center).addScaledVector(direction, distance);
-      ray.position.y -= 0.36 * t * t;
+      ray.position.copy(center).addScaledVector(direction, distance * power);
+      if (stream) {
+        direction.set(-0.39, -0.34, 0.62).applyAxisAngle(up, -world.facing);
+        ray.position.addScaledVector(direction, t);
+      } else ray.position.y -= 0.36 * t * t;
       ray.quaternion.setFromUnitVectors(up, direction.normalize());
-      const size = 1 - 0.78 * t;
+      const size = (sustained ? 1.63 - 0.86 * t : 1 - 0.78 * t) * power;
       ray.scale.set(0.017 * size, (0.08 + 0.029 * (i % 4)) * size, 0.013 * size);
       ray.updateMatrix();
-      color.setHex(i % 4 === 0 ? 0xfff3cd : tint).multiplyScalar(2.6);
+      color
+        .setHex(stream && tint === cyan ? 0x10cfff : i % 4 === 0 ? 0xfff3cd : tint)
+        .multiplyScalar(2.6);
       fragments.setColorAt(fragments.count, color);
       fragments.setMatrixAt(fragments.count++, ray.matrix);
     }
@@ -108,19 +141,46 @@ export function createContact(scene: Scene, world: World) {
   function update(camera: PerspectiveCamera) {
     const { tick, barrage } = world;
     const age = tick - shake;
-    if (age < 9) {
-      const amount = (1 - age / 9) * 0.027;
+    if (age < 9 && !reducedMotion.matches) {
+      const amount = (1 - age / 9) ** 2 * amplitude;
       camera.translateX(Math.cos(age * 2.8) * amount);
       camera.translateY(Math.sin(age * 3.4) * amount);
     }
     fragments.count = 0;
     for (const spot of spots) {
-      if (tick - spot.start < life) burst(spot.center, tick - spot.start, spot.tint, false);
+      if (tick - spot.start < life)
+        burst(spot.center, tick - spot.start, spot.tint, false, spot.power);
     }
     for (const b of barrage.beams) {
       if (!b.active || !b.blocked) continue;
       beamEndpoint(end, world, b);
-      burst(end, tick - b.firesAt, b.color === 'black' ? red : cyan, true);
+      const tint = b.color === 'black' ? red : cyan;
+      burst(end, tick - b.firesAt, tint, true);
+      const entry = tick - world.fighter.perfectBeamAt;
+      if (entry < life && world.fighter.perfectBeamAt >= barrage.absorbedAt)
+        burst(end, entry, tint, false, 1.12);
+      break;
+    }
+    const loss = tick - world.fighter.fallenAt;
+    if (world.fighter.hp <= 0 && world.campaign?.data.echo && loss >= 52 && loss < 102) {
+      const t = (loss - 52) / 50;
+      for (let i = 0; i < count; i++) {
+        const angle = i * 2.4 + 2 * t;
+        const r = 0.18 + t * (0.53 + (i % 4) * 0.32);
+        ray.position.set(
+          world.x + Math.cos(angle) * r,
+          world.ground + 0.36 + t * (0.8 + (i % 5) * 0.47),
+          world.z + Math.sin(angle) * r,
+        );
+        ray.scale.set(0.036, 0.086, 0.036).multiplyScalar(1 - t);
+        ray.rotation.set(t, angle, angle * 0.3);
+        ray.updateMatrix();
+        fragments.setColorAt(
+          fragments.count,
+          color.setHex(i % 2 === 0 ? cyan : 0xfff2ca).multiplyScalar(2.4),
+        );
+        fragments.setMatrixAt(fragments.count++, ray.matrix);
+      }
     }
     fragments.visible = fragments.count > 0;
     if (!fragments.visible) return;

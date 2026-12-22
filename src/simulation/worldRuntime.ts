@@ -1,3 +1,4 @@
+import type { IncomingAttack } from '../domain/combat/defense';
 import { lightAttack, movement } from '../domain/combat/constants';
 import { damageScale } from '../domain/combat/polarity';
 import { emptyCombo } from '../domain/progression/combo';
@@ -12,6 +13,7 @@ import { type Controls, control } from './controls';
 import { Enemy } from './enemyRuntime';
 import { Boss } from './bosses/boss';
 import type { Emit } from './events';
+import { Footwork } from './footwork';
 import { Fighter } from './fighter';
 import { FIXED_DT } from './fixedLoop';
 import { Field } from './field/field';
@@ -32,6 +34,7 @@ export class World {
   facing = 0;
   moving = false;
   stride = 0;
+  gait = new Footwork();
   locked: Enemy | null = null;
   fighter: Fighter;
   readonly pattern = new TrainingPattern(new Enemy(entityId(1), 0, -2.5, 'black', 260));
@@ -75,6 +78,7 @@ export class World {
     if (this.field) this.pitch = 0.278;
     this.fighter = new Fighter(emit, this.campaign?.data.build);
     this.campaign?.place(this);
+    this.gait.advance(this, 0, 0);
     this.view.update(this);
   }
 
@@ -83,12 +87,14 @@ export class World {
     this.emit({ tick: this.tick, type: 'LOCK', target: enemy?.id ?? null });
   }
 
-  inFront(dx: number, dz: number) {
-    return dx * Math.sin(this.facing) - dz * Math.cos(this.facing) >= 0;
+  defend(attack: IncomingAttack, dx: number, dz: number) {
+    const front = dx * Math.sin(this.facing) - dz * Math.cos(this.facing) >= 0;
+    return this.fighter.defend(attack, front, Math.atan2(dx, -dz));
   }
 
   respawn() {
     this.x = this.facing = this.yaw = this.stride = 0;
+    this.gait = new Footwork();
     this.z = 5;
     this.pitch = this.field ? 0.278 : 0.49;
     this.ground = 0;
@@ -108,6 +114,7 @@ export class World {
     }
     this.field?.reset();
     this.campaign?.place(this);
+    this.gait.advance(this, 0, 0);
     this.view.update(this, true);
     this.emit({ type: 'RESTART', tick: this.tick });
   }
@@ -157,10 +164,6 @@ export class World {
     const dodging = action.kind === 'DODGE';
     const moving =
       dodging || (wantsMove && (action.kind === 'LOCOMOTION' || action.kind === 'GUARD'));
-    if (moving !== this.moving) {
-      this.moving = moving;
-      this.emit({ type: moving ? 'MOVE_START' : 'MOVE_STOP', tick: this.tick });
-    }
     if (action.kind === 'RELEASE_MELEE') this.facing = action.angle;
     else if (!this.locked) {
       if (
@@ -196,7 +199,6 @@ export class World {
       this.x *= ROOM_RADIUS / radius;
       this.z *= ROOM_RADIUS / radius;
     }
-    this.stride += distance;
   }
 
   private swing() {
@@ -207,6 +209,7 @@ export class World {
       if (enemy.hp <= 0 || enemy.lift > 1.5 || enemy.lastSwing === started) continue;
       if (!withinSwing(enemy.x - this.x, enemy.z - this.z, this.facing, this.tuning.reach))
         continue;
+      const first = action.firstHit === null;
       action.firstHit ??= this.tick;
       enemy.lastSwing = started;
       const damage =
@@ -218,13 +221,23 @@ export class World {
           this.fighter.stats.oppositeBonus,
           this.fighter.oppositeMultiplier,
         );
-      enemy.hurt(damage, this.tick);
+
+      const contact = enemy.contact(
+        this.tick,
+        damage,
+        polarity,
+        enemy.x - this.x,
+        enemy.z - this.z,
+        action.comboStep === 3 ? 0.33 : 0.18,
+      );
+      if (first)
+        this.fighter.strike = { tick: this.tick, x: contact.x, y: contact.y, z: contact.z };
       this.emit({
         type: 'MELEE_HIT',
         tick: this.tick,
-        target: enemy.id,
+        ...contact,
+        first,
         comboStep: action.comboStep,
-        damage,
       });
     }
   }
@@ -255,6 +268,8 @@ export class World {
       return;
     }
     if (this.fighter.hp <= 0) {
+      if (this.tick - this.fighter.fallenAt === 54)
+        this.emit({ tick: this.tick, type: 'BLADE_DROP' });
       input.endTick();
       return;
     }
@@ -281,6 +296,16 @@ export class World {
       this.releases.cast(this, this.fighter.requestedRelease);
     }
     this.move(angle, moving);
+    const dx = this.x - prevX,
+      dz = this.z - prevZ;
+    const distance = Math.hypot(dx, dz);
+    this.stride += distance;
+    const moved = distance > 0.0005;
+    if (this.moving !== moved) {
+      this.moving = moved;
+      this.emit({ type: this.moving ? 'MOVE_START' : 'MOVE_STOP', tick: this.tick });
+    }
+    this.gait.advance(this, dx, dz, distance);
     this.campaign?.collect(this);
     this.swing();
     this.releases.update(this);
@@ -292,6 +317,7 @@ export class World {
     this.fighter.finishTick();
     if (this.fighter.hp <= 0) {
       this.moving = false;
+      this.fighter.fall();
       this.barrage.clear();
       this.releases.clear();
       this.rewards.combo = emptyCombo;

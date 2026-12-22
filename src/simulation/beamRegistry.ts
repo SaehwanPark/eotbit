@@ -36,7 +36,7 @@ export class Beam {
   }
 
   advance(world: World) {
-    const { tick, fighter } = world;
+    const { tick } = world;
     this.blocked = false;
     if (!this.active || tick < this.firesAt) return;
     if (tick >= this.stopsAt) {
@@ -61,7 +61,7 @@ export class Beam {
       return;
     // 같은 빔에 재진입해도 첫 접촉의 저스트 보너스를 반복 지급하지 않는다.
     const sincePerfect = this.perfectAt === null ? null : seconds((tick - this.perfectAt) / HZ);
-    const impact = fighter.defend(
+    const impact = world.defend(
       {
         kind: 'beam',
         polarity: this.color,
@@ -69,10 +69,13 @@ export class Beam {
         damagePerSecond: hazards.beamDamagePerSecond,
         contact: this.entered ? { kind: 'sustain', sincePerfect } : { kind: 'entry' },
       },
-      world.inFront(dx, dz),
+      dx,
+      dz,
     );
     this.entered = true;
-    this.blocked = impact.type === 'ABSORB_BEAM' || impact.type === 'PERFECT_BEAM';
+    this.blocked =
+      world.fighter.action.kind === 'GUARD' &&
+      (impact.type === 'ABSORB_BEAM' || impact.type === 'PERFECT_BEAM');
     if (impact.type === 'PERFECT_BEAM') this.perfectAt = tick;
   }
 }

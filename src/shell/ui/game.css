@@ -201,13 +201,32 @@ h1 {
   inset: 0;
   box-shadow: inset 0 0 10vh #ec355890;
 }
+#impact {
+  --hit: #ff4861;
+  position: absolute;
+  width: clamp(58px, 8vw, 124px);
+  height: min(22px, 3dvh, 3vw);
+  background: linear-gradient(to bottom, var(--hit), transparent);
+  clip-path: polygon(0 72%, 50% 0, 100% 72%, 50% 48%);
+}
+#impact[data-kind='BLOCK'] {
+  --hit: #97faff;
+}
+#impact[data-kind='PIERCE'] {
+  background: linear-gradient(#ecffff 12%, #ff344a 48%, transparent);
+}
+#impact[data-kind='GUARD_BREAK'] {
+  --hit: #ff8651;
+  clip-path: polygon(0 80%, 41% 0, 40% 60%, 60% 0, 100% 80%, 60% 50%, 33% 100%, 34% 50%);
+}
 #fallen:not([hidden]) {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  gap: 1.5rem;
-  background: #0a162499;
+  gap: 0.55rem;
+  padding-bottom: 44vh;
+  background: linear-gradient(180deg, #071424a8, #0a1624c9 28%, transparent 53%, #0a162448);
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -788,4 +807,16 @@ kbd {
   .controls .extra-key {
     display: none;
   }
+}
+#resume:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 52vh;
+  background: linear-gradient(transparent 56%, #061420d9 76%, transparent 95%);
+  color: #e0fbff;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  pointer-events: none;
 }

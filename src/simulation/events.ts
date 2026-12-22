@@ -5,6 +5,15 @@ import type { Shrine } from '../domain/progression/journey';
 import type { Bosses } from '../domain/progression/growth';
 import type { ShrineRow } from './field/campaign';
 
+type Contact = {
+  target: EntityId;
+  damage: number;
+  castPolarity: Polarity;
+  weak: boolean;
+  x: number;
+  y: number;
+  z: number;
+};
 export type GameEvent = { tick: number } & (
   | { type: 'DRONE_TRIO' | 'SWORD_WAVE' | 'DUAL_RING' | 'SIDE_HOMING'; polarity: Polarity }
   | { type: 'SLAM_WARNING' | 'SLAM'; x: number; z: number; radius: number }
@@ -20,12 +29,13 @@ export type GameEvent = { tick: number } & (
   | { type: 'HEAL' | 'ECHO_RECOVERED'; amount: number }
   | { type: 'ECHO_DROPPED'; amount: number; x: number; z: number }
   | { type: 'MOVE_START' | 'MOVE_STOP' | 'GUARD_START' }
+  | { type: 'FOOTFALL'; x: number; z: number }
   | { type: 'LOCK'; target: EntityId | null }
   | { type: 'AGGRO' | 'LEASH' | 'HOME'; target: EntityId }
   | { type: 'ENTER_SITE' | 'ARENA_CLEARED'; site: number }
   | { type: 'DODGE'; isStep: boolean }
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }
-  | { type: 'MELEE_HIT'; target: EntityId; damage: number; comboStep: 1 | 2 | 3 }
+  | (Contact & { type: 'MELEE_HIT'; comboStep: 1 | 2 | 3; first: boolean })
   | { type: 'POLARITY_SWITCHED'; to: Polarity; isRhythm: boolean; staminaGain: number }
   | { type: 'DEFEATED'; target: EntityId; polarity: Polarity; x: number; y: number; z: number }
   | {
@@ -43,8 +53,9 @@ export type GameEvent = { tick: number } & (
       targets: (EntityId | null)[];
     }
   | { type: 'SLASH'; castPolarity: Polarity }
-  | { type: 'HOMING_HIT' | 'SLASH_HIT'; target: EntityId; damage: number; castPolarity: Polarity }
+  | (Contact & ({ type: 'HOMING_HIT' } | { type: 'SLASH_HIT'; first: boolean }))
   | { type: 'RELEASE_DENIED' | 'SLASH_MISSED' }
+  | { type: 'BLADE_DROP' }
   | { type: 'GUARD_BREAK' | 'FALLEN' | 'RESTART' | 'CHARGE_START' }
   | { type: 'CHARGE_WARNING'; x: number; z: number }
   | { type: 'VOLLEY' | 'BEAM_WARNING' | 'BEAM_START'; polarity: Polarity; x: number; z: number }

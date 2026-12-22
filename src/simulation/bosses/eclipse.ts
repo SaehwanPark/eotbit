@@ -207,7 +207,7 @@ export class Eclipse extends Boss {
       radius: this.slamRadius,
     });
     if (Math.hypot(world.x - this.slamX, world.z - this.slamZ) <= this.slamRadius)
-      world.fighter.defend({ kind: 'slam', damage: 32 }, true);
+      world.defend({ kind: 'slam', damage: 32 }, this.slamX - world.x, this.slamZ - world.z);
   }
 
   private move(age: number) {

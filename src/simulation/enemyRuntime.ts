@@ -7,6 +7,8 @@ export class Enemy {
   ground = 0;
   lift = 0;
   poise = 100;
+  forceX = 0;
+  forceZ = 0;
   lastHit = -Infinity;
   groggyUntil = 0;
   lastSwing = -Infinity;
@@ -27,6 +29,32 @@ export class Enemy {
 
   heightAt(tick: number) {
     return this.ground + this.lift + (tick < this.groggyUntil ? 0.85 : 1.42);
+  }
+
+  // 반동은 그리기에만 쓰고 적의 이동과 충돌 중심은 바꾸지 않는다.
+  contact(
+    tick: number,
+    damage: number,
+    castPolarity: Polarity,
+    dx: number,
+    dz: number,
+    weight: number,
+  ) {
+    const length = Math.max(0.001, Math.hypot(dx, dz));
+    const weak = castPolarity !== this.polarity;
+    const impulse = weight * (weak ? 1.42 : 1);
+    this.forceX = (dx / length) * impulse;
+    this.forceZ = (dz / length) * impulse;
+    this.hurt(damage, tick);
+    return {
+      target: this.id,
+      damage,
+      castPolarity,
+      weak,
+      x: this.x - (dx / length) * 0.56,
+      y: this.heightAt(tick),
+      z: this.z - (dz / length) * 0.56,
+    };
   }
 
   hurt(damage: number, tick: number) {

@@ -71,7 +71,14 @@
       ]
     }
   },
-  { "ticks": 460, "input": [{ "kind": "key", "code": "Space", "down": true }] },
+  {
+    "ticks": 426,
+    "input": [{ "kind": "key", "code": "Space", "down": true }],
+    "expect": { "player": { "sprinting": true } }
+  },
+  { "ticks": 1, "expect": { "player": { "sprinting": false, "moving": true } } },
+  { "ticks": 21, "expect": { "player": { "sprinting": false, "moving": true } } },
+  { "ticks": 12 },
   {
     "ticks": 146,
     "input": [{ "kind": "key", "code": "Space", "down": false }],

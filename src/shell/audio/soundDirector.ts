@@ -1,6 +1,7 @@
+import { resonance } from './resonance';
 import { Howl, Howler } from 'howler';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
-import { cueFor, spriteMap } from './cues';
+import { cueFor, spriteMap, type Cue } from './cues';
 import { panFrom, Voices } from './voices';
 
 const muteKey = 'eotbit.muted';
@@ -15,6 +16,7 @@ function readMuted() {
 
 export function soundDirector(manual: boolean) {
   const status = document.getElementById('sound-state')!;
+  const hum = resonance();
   const voices = new Voices();
   const channels: Howl[] = [];
   let muted = manual || readMuted();
@@ -41,6 +43,7 @@ export function soundDirector(manual: boolean) {
   show();
   function stop() {
     for (const sound of channels) if (sound.state() === 'loaded') sound.stop();
+    hum.stop();
     voices.clear();
   }
   function unlock() {
@@ -66,7 +69,7 @@ export function soundDirector(manual: boolean) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
-  return (event: GameEvent, world: World) => {
+  function playSound(event: GameEvent, world: World) {
     if (event.type === 'RESTART') {
       stop();
       return;
@@ -74,15 +77,41 @@ export function soundDirector(manual: boolean) {
     if (muted || failed || document.hidden || bank.state() !== 'loaded') return;
     // 이전 틱의 소리를 재생 가능 시점까지 줄 세우지 않는다.
     if (Howler.usingWebAudio && Howler.ctx.state !== 'running') return;
+    if (
+      (event.type === 'HIT' || event.type === 'BLOCK' || event.type === 'PIERCE') &&
+      (world.fighter.reaction?.tick !== event.tick || world.fighter.reaction.kind !== event.type)
+    )
+      return;
     const cue = cueFor(event);
     if (!cue) return;
-    const slot = voices.take(cue, event.tick);
+    emit(cue, event.tick, panFrom(event, world));
+    if (
+      (event.type === 'MELEE_HIT' || event.type === 'SLASH_HIT') &&
+      event.target === world.field?.monolith.id
+    )
+      emit('stone', event.tick, panFrom(event, world));
+  }
+  function emit(cue: Cue, tick: number, pan: number) {
+    const slot = voices.take(cue, tick);
     if (slot === -1) return;
     // 디코딩한 버퍼는 공유한다. 채널별로 재생 전에 방향을 정해야 첫 프레임이 반복되지 않는다.
     const sound = (channels[slot] ??= channel());
     if (sound.state() !== 'loaded') return;
     if (sound.playing()) sound.stop();
-    if (Howler.usingWebAudio) sound.stereo(panFrom(event, world));
+    if (Howler.usingWebAudio) sound.stereo(pan);
     sound.play(cue);
-  };
+  }
+  function sustain(world: World) {
+    const sounding = world.barrage.absorbing && !muted && !failed && !document.hidden;
+    if (!sounding) {
+      hum.sync(null, false);
+      return;
+    }
+    const warning =
+      world.pattern.charge === 'warning' ||
+      world.field?.boss?.charge === 'warning' ||
+      world.field?.enemies.some((e) => e.mode === 'warning');
+    hum.sync(world.fighter.polarity, !!warning);
+  }
+  return { playSound, stop, sustain };
 }
