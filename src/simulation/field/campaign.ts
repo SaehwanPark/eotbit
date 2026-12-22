@@ -7,17 +7,9 @@ import {
   type Core,
   type Build,
 } from '../../domain/progression/growth';
-import {
-  canRest,
-  echoAt,
-  shrinePoint,
-  shrines,
-  type Journey,
-  type Shrine,
-} from '../../domain/progression/journey';
+import { canRest, echoAt, type Journey, type Shrine } from '../../domain/progression/journey';
 import type { Polarity } from '../../domain/combat/polarity';
 import { mulberry32 } from '../../domain/shared/prng';
-import type { Graph } from '../../domain/world/graph';
 import { control, type Controls } from '../controls';
 import type { Rewards } from '../rewards';
 import type { World } from '../worldRuntime';
@@ -27,7 +19,6 @@ export const rows = [...statKeys, 'forgeWhite', 'forgeBlack', 'white', 'black', 
 export type ShrineRow = (typeof rows)[number];
 
 export class Campaign {
-  readonly stones;
   data: Omit<Journey, 'resonance' | 'heals'>;
   menu = false;
   cursor = 0;
@@ -39,14 +30,12 @@ export class Campaign {
 
   constructor(
     saved: Journey,
-    graph: Graph,
     private readonly rewards: Rewards,
   ) {
     const { resonance, heals, ...progress } = saved;
     rewards.resonance = resonance;
     rewards.heals = heals;
     this.data = progress;
-    this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(graph, kind) }));
   }
 
   snapshot(): Journey {
@@ -59,7 +48,7 @@ export class Campaign {
   }
 
   nearby(world: World) {
-    for (const stone of this.stones) {
+    for (const stone of world.field!.stones) {
       if ((world.x - stone.x) ** 2 + (world.z - stone.z) ** 2 <= 4.5 ** 2) return stone;
     }
     return null;
@@ -118,7 +107,7 @@ export class Campaign {
 
   private apply(world: World, key: ShrineRow) {
     const { bosses, build } = this.data;
-    let next: Build | null = null;
+    let next: Build | null;
     switch (key) {
       case 'forgeWhite':
       case 'forgeBlack':

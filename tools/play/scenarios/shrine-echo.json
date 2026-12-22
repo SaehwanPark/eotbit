@@ -185,11 +185,17 @@
       "capture": true
     },
     {
-      "ticks": 330,
+      "ticks": 288,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
         { "kind": "key", "code": "Space", "down": true }
       ],
+      "expect": { "journey": { "echo": { "amount": 250 }, "resonance": 0 } },
+      "capture": true
+    },
+    {
+      "ticks": 42,
+      "input": [],
       "expect": {
         "journey": { "echo": null, "resonance": 250 },
         "events": [{ "type": "ECHO_RECOVERED", "amount": 250 }]

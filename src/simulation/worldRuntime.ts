@@ -56,9 +56,7 @@ export class World {
     saved?: Journey,
   ) {
     this.field = mode === 'field' ? new Field(seed) : null;
-    this.campaign = this.field
-      ? new Campaign(saved ?? newJourney(seed), this.field.layout.graph, this.rewards)
-      : null;
+    this.campaign = this.field ? new Campaign(saved ?? newJourney(seed), this.rewards) : null;
     this.enemies = this.field?.enemies ?? [
       this.pattern.enemy,
       new Enemy(entityId(2), -3, -4, 'white', 40),

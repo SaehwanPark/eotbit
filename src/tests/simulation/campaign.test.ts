@@ -71,7 +71,7 @@ it('복원한 잔향은 접근 시 한 번만 지급하고 다음 저장에서 �
 it('해금된 중간 비석과 코어는 복귀·재접속 뒤에도 유지한다', () => {
   const saved = { ...newJourney(0), bosses: { monolith: true, eclipse: false } };
   const { world, campaign, tap, fall } = start(saved);
-  const stone = campaign.stones.find((s) => s.kind === 'midpoint')!;
+  const stone = world.field!.stones.find((s) => s.kind === 'midpoint')!;
   world.x = stone.x;
   world.z = stone.z;
   tap(control.interact);
