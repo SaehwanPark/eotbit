@@ -47,6 +47,16 @@ export class PlaySession {
     this.faults = [];
     page.on('pageerror', (error) => this.faults.push(error.message));
     await page.goto(`http://127.0.0.1:${address.port}/?playtest&seed=${seed}&${this.mode}`);
+    return this.waitForGame();
+  }
+
+  async reload() {
+    await this.page.reload();
+    return this.waitForGame();
+  }
+
+  private async waitForGame() {
+    const page = this.page;
     await page
       .waitForFunction(() => !!window.__EOTBIT_PLAY__, undefined, { timeout: 10000 })
       .catch((error: unknown) => {

@@ -18,6 +18,7 @@ import { createProjectiles } from '../visuals/projectileRenderer';
 import { createTelegraphs } from '../visuals/telegraphs';
 import { createCourt } from '../visuals/stoneCourt';
 import { createLandscape } from '../visuals/field/landscape';
+import { createShrines } from '../visuals/field/shrines';
 import { createSwordsman } from '../visuals/swordsman';
 import { positionCamera } from './cameraRig';
 
@@ -35,6 +36,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   scene.background = new Color(0xb7cfd9);
   scene.fog = new FogExp2(0xadc6d5, 0.025);
   const landscape = world.field ? await createLandscape(scene, world.field, foreground) : null;
+  const shrines = world.field ? createShrines(scene, world, foreground) : null;
   if (!world.field) {
     const { ground, ruins } = createCourt(world.seed);
     ruins.material.clippingPlanes = [foreground];
@@ -67,6 +69,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
       sun.position.set(world.x - 11, world.ground + 19, world.z - 10);
       sun.target.position.set(world.x, world.ground, world.z);
       landscape(world);
+      shrines?.();
     }
     actor.update(world);
     shots();

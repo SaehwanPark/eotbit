@@ -80,6 +80,8 @@ export type CombatEvent =
 
 세이브에는 생성기 버전과 시드 외에도 활성 비석, 보스 격파·해금, 성장·장비, 미사용 공명치와 잔향 위치·금액 등 진행 상태를 따로 기록합니다. 로드 시 스키마와 버전 호환성을 확인합니다.
 
+고원은 [Journey](../src/domain/progression/journey.ts) 버전 1을 사용한다. [Campaign](../src/simulation/field/campaign.ts)이 처치·휴식·구매·회복·사망·회수 시 변경을 표시하면 고정 틱 끝에서 한 번만 [GameSave](../src/shell/storage/gameSave.ts)가 Zod로 검증하고 `localStorage`의 `eotbit.highland` 키를 갱신한다. 지형과 일반 적은 고정 시드로 다시 만든다. 결정 추첨은 시드와 누적 처치 수에 따른다. 손상·미지원 버전·다른 탭의 변경을 감지하면 원본을 보존하고 이번 탭은 메모리에서만 진행한다. 로컬 AI 플레이는 임시 브라우저의 별도 키를 쓴다.
+
 ### 3.2 노드 그래프(DAG) + 연속 높이맵 블렌딩
 1. **스테이지 DAG 생성:** 입구 비석 → 전반 아레나(2~3) + 곁가지(1) → 중보스 아레나 → 중간 비석 → 후반 아레나(2~3) + 곁가지(1) → 보스 문 앞 비석 → 최종보스 아레나.
 2. **단일 높이 함수 `getTerrainHeight(x, z)`:** 2D Simplex Noise(FBM) 위에 아레나 반경(`R_flat`) 평탄화 마스크와 베지어 통로 카빙을 `smoothstep`으로 합성합니다. 외곽 영역은 급경사 절벽/협곡으로 자연 경계벽을 형성합니다.

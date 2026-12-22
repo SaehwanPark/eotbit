@@ -11,6 +11,14 @@ export function exposeSession(
       seed: world.seed,
       tick: world.tick,
       mode: world.mode,
+      journey: world.campaign?.snapshot() ?? null,
+      shrine: world.campaign
+        ? {
+            menu: world.campaign.menu,
+            cursor: world.campaign.cursor,
+            nearby: world.campaign.nearby(world)?.kind ?? null,
+          }
+        : null,
       field: world.field
         ? {
             stage: world.field.layout.stageId,
@@ -46,6 +54,7 @@ export function exposeSession(
         polarity: world.fighter.polarity,
         stamina: world.fighter.stamina,
         hp: world.fighter.hp,
+        maxHp: world.fighter.stats.maxHp,
         gauge: world.fighter.gauge,
         aura: world.tick < world.fighter.auraUntil,
       },

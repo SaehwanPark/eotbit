@@ -1,0 +1,200 @@
+import { offense, stamina } from '../../domain/combat/constants';
+import {
+  attributes,
+  forgeCost,
+  level,
+  levelCost,
+  levelUp,
+  type Build,
+  type Core,
+  type Stat,
+} from '../../domain/progression/growth';
+import { rows, type ShrineRow } from '../../simulation/field/campaign';
+import type { World } from '../../simulation/worldRuntime';
+
+const names: Record<ShrineRow, string> = {
+  vit: '생명력',
+  end: '지구력',
+  str: '검기',
+  res: '공명',
+  pol: '극성',
+  forgeWhite: '강화 · 백결정',
+  forgeBlack: '강화 · 흑결정',
+  white: '백검 코어',
+  black: '흑검 코어',
+  chip: '방출 칩',
+};
+const cores: Record<Core, string> = { guardian: '수호', afterimage: '잔심' };
+
+function line(text: string, value?: string) {
+  const item = document.createElement('div');
+  item.textContent = text;
+  if (value !== undefined) {
+    const number = document.createElement('b');
+    number.textContent = value;
+    item.append(number);
+  }
+  return item;
+}
+
+function value(build: Build, key: ShrineRow) {
+  switch (key) {
+    case 'white':
+    case 'black': {
+      const equipped = build.cores[key];
+      return equipped ? cores[equipped] : '비어 있음';
+    }
+    case 'forgeWhite':
+    case 'forgeBlack':
+      return '+' + build.saber;
+    case 'chip':
+      return build.split ? '분할 방출' : '비어 있음';
+    default:
+      return String(build.stats[key]);
+  }
+}
+
+const decimal = (n: number) => String(Math.round(n * 100) / 100);
+const percent = (n: number) => decimal(n * 100) + '%';
+type Effect = (stats: ReturnType<typeof attributes>) => string;
+function effects(before: Build, after: Build, key: Stat | 'forge') {
+  const a = attributes(before),
+    b = attributes(after);
+  const diff = (label: string, read: Effect) => line(label, read(a) + ' → ' + read(b));
+  const melee = () => diff('근접 위력', (s) => percent(s.melee));
+  switch (key) {
+    case 'vit':
+      return [diff('최대 체력', (s) => String(s.maxHp)), diff('회복량', (s) => String(s.heal))];
+    case 'end':
+      return [
+        diff('최대 스태미나', (s) => String(s.maxStamina)),
+        diff('초당 회복', (s) => decimal(stamina.recoveryPerSecond * s.regen)),
+      ];
+    case 'str':
+      return [melee(), diff('강인도 피해', (s) => percent(s.poise))];
+    case 'res':
+      return [
+        diff('흡수 효율', (s) => percent(s.absorption)),
+        diff('유도탄 위력', (s) => percent(s.homing)),
+        diff('리듬 회복', (s) => String(offense.rhythmStamina + s.rhythm)),
+      ];
+    case 'pol':
+      return [
+        diff('반대 색 피해', (s) => decimal(2 + s.oppositeBonus) + '배'),
+        diff('퍼펙트 추가 게이지', (s) => '+' + s.perfectBonus),
+      ];
+    case 'forge':
+      return [melee(), diff('흡수 소모량', (s) => percent(s.stability))];
+  }
+}
+
+function preview(world: World, key: ShrineRow) {
+  const { build, bosses } = world.campaign!.data;
+  const required = (label: string, cost: number, stock: number) => {
+    const price = line(
+      '필요한 ' + label,
+      String(cost) + (stock < cost ? '  ·  ' + (cost - stock) + ' 부족' : ''),
+    );
+    price.className = stock < cost ? 'shortfall' : 'price';
+    return price;
+  };
+  switch (key) {
+    case 'forgeWhite':
+    case 'forgeBlack': {
+      if (build.saber >= 10) return [line('최대 강화에 도달했습니다.')];
+      const white = key === 'forgeWhite';
+      return [
+        line('흑·백 공용 광선검', '+' + build.saber + ' → +' + (build.saber + 1)),
+        ...effects(build, { ...build, saber: build.saber + 1 }, 'forge'),
+        required(
+          white ? '백결정' : '흑결정',
+          forgeCost(build.saber),
+          white ? build.crystals.white : build.crystals.black,
+        ),
+      ];
+    }
+    case 'white':
+    case 'black':
+      if (!bosses.monolith) return [line('첫 코어를 얻으려면 파수꾼을 쓰러뜨리세요.')];
+      return [
+        line('수호 · 빔 흡수 소모량 −20%, 퍼펙트 흡수 게이지 +20%'),
+        ...(bosses.eclipse
+          ? [line('잔심 · 리듬 전환 시 스태미나 +6, 2초간 반대 색 피해 +20%')]
+          : []),
+        line('Enter로 코어를 바꾸거나 해제합니다. 이미 장착한 코어는 이쪽으로 옮깁니다.'),
+      ];
+    case 'chip':
+      return [
+        line(
+          bosses.eclipse
+            ? '게이지 50으로 55% 위력의 해방을 쓸 수 있습니다.'
+            : '에클립스를 쓰러뜨리면 분할 방출 칩을 얻습니다.',
+        ),
+      ];
+    default: {
+      const cost = levelCost(build.stats);
+      const next = levelUp(build, key, cost);
+      return next
+        ? [
+            line('능력치', build.stats[key] + ' → ' + next.build.stats[key]),
+            ...effects(build, next.build, key),
+            required('공명치', cost, world.rewards.resonance),
+          ]
+        : [line('최대 능력치에 도달했습니다.')];
+    }
+  }
+}
+
+export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElement) {
+  const campaign = world.campaign;
+  if (!campaign) return;
+  let previousBuild: Build | undefined;
+  let previousCursor = -1;
+  let previousMessage = '';
+  return () => {
+    if (!campaign.menu) {
+      if (!panel.hidden) {
+        panel.hidden = true;
+        hud.classList.remove('resting');
+        previousBuild = undefined;
+      }
+      return;
+    }
+    const {
+      cursor,
+      message,
+      data: { build },
+    } = campaign;
+    if (previousBuild === build && previousCursor === cursor && previousMessage === message) return;
+    previousBuild = build;
+    previousCursor = cursor;
+    previousMessage = message;
+    panel.hidden = false;
+    hud.classList.add('resting');
+    const heading = document.createElement('header');
+    heading.append(
+      line(world.field!.current.name + '  ·  비석'),
+      line('레벨', String(level(build.stats))),
+    );
+    const stock = document.createElement('aside');
+    stock.append(
+      line('공명치', String(world.rewards.resonance)),
+      line('백결정', String(build.crystals.white)),
+      line('흑결정', String(build.crystals.black)),
+    );
+    const list = document.createElement('section');
+    rows.forEach((key, index) => {
+      const item = line(names[key], value(build, key));
+      if (cursor === index) item.setAttribute('aria-current', 'true');
+      list.append(item);
+    });
+    const detail = document.createElement('article');
+    const selected = rows[cursor]!;
+    const title = document.createElement('h2');
+    title.textContent = names[selected];
+    detail.append(title, ...preview(world, selected));
+    const footer = document.createElement('footer');
+    footer.append(line(message), line('↑ ↓  선택      Enter  적용      Q  떠나기'));
+    panel.replaceChildren(heading, stock, list, detail, footer);
+  };
+}

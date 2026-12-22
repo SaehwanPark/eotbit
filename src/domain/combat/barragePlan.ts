@@ -14,6 +14,8 @@ export interface VisibleTarget {
 export function planBarrage(
   cast: Extract<Release, { type: 'FIRE_HOMING_BARRAGE' }>,
   visible: readonly VisibleTarget[],
+  powerScale = 1,
+  oppositeBonus = 0,
 ) {
   const ordered = visible
     .slice()
@@ -24,9 +26,9 @@ export function planBarrage(
         a.id - b.id,
     );
   const targets: (EntityId | null)[] = [];
-  const power = release.projectilePower * cast.power;
+  const power = release.projectilePower * cast.power * powerScale;
   for (const target of ordered) {
-    const damage = power * damageScale(cast.castPolarity, target.polarity);
+    const damage = power * damageScale(cast.castPolarity, target.polarity, oppositeBonus);
     let reserved = 0;
     while (reserved < target.hp && targets.length < cast.count) {
       targets.push(target.id);

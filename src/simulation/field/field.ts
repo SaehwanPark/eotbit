@@ -1,3 +1,4 @@
+import { shrinePoint, shrines } from '../../domain/progression/journey';
 import { planHighland, type Highland } from '../../domain/world/highland';
 import type { Site } from '../../domain/world/graph';
 import { Terrain } from '../../domain/world/terrain';
@@ -5,6 +6,7 @@ import type { World } from '../worldRuntime';
 import { FieldEnemy } from './fieldEnemy';
 
 export class Field {
+  readonly stones;
   readonly layout: Highland;
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
@@ -13,6 +15,7 @@ export class Field {
 
   constructor(seed: number) {
     this.layout = planHighland(seed);
+    this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
     this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed);
     this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s));
     this.current = this.layout.graph.main[0]!;
@@ -31,6 +34,9 @@ export class Field {
 
   canStand(x: number, z: number, radius = 0.45) {
     if (!this.terrain.walkable(x, z)) return false;
+    for (const p of this.stones) {
+      if ((p.x - x) ** 2 + (p.z - z) ** 2 < (radius + 0.72) ** 2) return false;
+    }
     for (const p of this.layout.props) {
       if (Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3) continue;
       if ((p.x - x) ** 2 + (p.z - z) ** 2 < (radius + p.radius) ** 2) return false;

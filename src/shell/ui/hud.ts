@@ -1,5 +1,7 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { offense } from '../../domain/combat/constants';
+import { canRest } from '../../domain/progression/journey';
+import { createShrineMenu } from './shrine';
 import type { Enemy } from '../../simulation/enemyRuntime';
 import type { World } from '../../simulation/worldRuntime';
 import { hoverHeight } from '../visuals/drone';
@@ -60,6 +62,9 @@ function fieldGuide(world: World) {
   if (!field) return null;
   element('mode').textContent = '훈련장';
   element('fallen-title').textContent = '쓰러졌습니다';
+  element('restart-key').hidden = true;
+  element('heal-key').hidden = false;
+  element('restart-label').textContent = '마지막 비석으로 복귀';
   let lastSite = -1;
   let lastDistance = -1;
   let lastTick = -1;
@@ -95,10 +100,12 @@ function meter(name: string) {
   const fill = element(name);
   const value = element(name + '-value');
   let previous = -1;
+  let previousMax = -1;
   return (amount: number, max = 100) => {
     const display = Math.ceil(amount - 1e-8);
-    if (previous === display) return;
+    if (previous === display && previousMax === max) return;
     previous = display;
+    previousMax = max;
     fill.style.transform = `scaleX(${display / max})`;
     value.textContent = String(display);
   };
@@ -132,10 +139,20 @@ function promptFor(world: World) {
   if (tick - world.rewards.lastTriple < 90 && world.rewards.lastTriple >= fighter.defenseAt)
     return '3콤보   ·   회복 충전 +1';
   if (tick - fighter.lastRhythm < 45 && fighter.lastRhythm >= fighter.defenseAt)
-    return '리듬 전환   +12';
+    return '리듬 전환   +' + (offense.rhythmStamina + fighter.stats.rhythm);
   if (tick - fighter.perfectBeamAt < 24 && fighter.lastDefense === 'ABSORB_BEAM')
     return feedback.PERFECT_BEAM;
   if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
+  const campaign = world.campaign;
+  if (campaign) {
+    if (tick - campaign.lastClaim < 90) return '잔향 회수   +' + campaign.claimed;
+    if (tick - campaign.lastHeal < 54) return '체력 회복';
+    const stone = campaign.nearby(world);
+    if (stone && fighter.action.kind === 'LOCOMOTION')
+      return canRest(stone.kind, campaign.data.bosses)
+        ? 'Q   ·   비석에서 휴식과 성장'
+        : '파수꾼 격파 후 해금';
+  }
   return '';
 }
 
@@ -145,6 +162,8 @@ export function createHud(world: World) {
   const health = meter('health');
   const energy = meter('energy');
   const fallen = element('fallen');
+  const lost = element('lost');
+  const menu = createShrineMenu(world, hud, element('shrine'));
   const polarity = element('polarity');
   const cue = element('cue');
   const ready = element('ready');
@@ -167,7 +186,7 @@ export function createHud(world: World) {
       polarity.textContent = lastColor === 'white' ? '백' : '흑';
     }
     stamina(fighter.stamina, fighter.maxStamina);
-    health(fighter.hp);
+    health(fighter.hp, fighter.stats.maxHp);
     energy(Math.floor(fighter.gauge + 1e-8));
     const charged = fighter.gauge >= offense.fullGauge;
     hud.classList.toggle('charged', charged);
@@ -195,7 +214,13 @@ export function createHud(world: World) {
       previousHeals = rewards.heals;
       heals.textContent = String(previousHeals);
     }
-    if (fallen.hidden !== fighter.hp > 0) fallen.hidden = fighter.hp > 0;
+    if (fallen.hidden !== fighter.hp > 0) {
+      fallen.hidden = fighter.hp > 0;
+      const echo = world.campaign?.data.echo;
+      lost.hidden = !echo;
+      if (echo) lost.textContent = '잔향에 남은 공명치   ' + echo.amount;
+    }
+    menu?.();
     hud.classList.toggle('hurt', world.tick - fighter.lastDamage < 10);
     const message = promptFor(world);
     if (message !== lastCue) {

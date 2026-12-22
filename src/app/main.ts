@@ -4,6 +4,7 @@ import { createView } from '../shell/engine/renderer';
 import { Controls } from '../simulation/controls';
 import { createFixedLoop } from '../simulation/fixedLoop';
 import { World, type GameEvent } from '../simulation/worldRuntime';
+import { GameSave } from '../shell/storage/gameSave';
 
 const canvas = document.querySelector('canvas');
 if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
@@ -14,16 +15,33 @@ const training = manual
   ? !params.has('field')
   : params.has('training') || (import.meta.env.DEV && (params.has('stress') || params.has('tune')));
 const seed = manual ? Number(params.get('seed')) >>> 0 : 2026;
+const save = training
+  ? null
+  : new GameSave(() => window.localStorage, manual ? 'eotbit.dev.' + seed : undefined);
+const saved = save?.read() ?? undefined;
 const input = new Controls();
 const events: GameEvent[] = [];
 const world = new World(
-  seed,
+  saved?.seed ?? seed,
   (event) => {
     if (manual) events.push(event);
     onEvent(event);
   },
   training ? 'training' : 'field',
+  saved,
 );
+function showSaveWarning() {
+  const label = document.getElementById('save-status');
+  if (!label || !save?.warning) return;
+  label.hidden = false;
+  label.textContent =
+    save.warning === 'incompatible'
+      ? '기존 기록을 읽지 못해 보존했습니다. 이번 진행은 저장되지 않습니다.'
+      : save.warning === 'conflict'
+        ? '다른 탭에서 저장했습니다. 이 탭의 저장을 중지합니다.'
+        : '저장소를 사용할 수 없어 이번 진행은 저장되지 않습니다.';
+}
+showSaveWarning();
 const { render, onEvent } = await createView(canvas, world);
 const stress =
   import.meta.env.DEV && !manual && params.has('stress')
@@ -31,6 +49,10 @@ const stress =
     : undefined;
 const step = () => {
   world.advance(input);
+  if (save && world.campaign?.dirty) {
+    world.campaign.dirty = false;
+    if (!save.warning && !save.write(world.campaign.snapshot())) showSaveWarning();
+  }
   stress?.tick();
 };
 connectInput(canvas, input);

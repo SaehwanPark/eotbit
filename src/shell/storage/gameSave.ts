@@ -1,0 +1,97 @@
+import { z } from 'zod';
+import { saveVersion, shrines, canRest, type Journey } from '../../domain/progression/journey';
+import { generatorVersion, stageId } from '../../domain/world/graph';
+
+const stat = z.int().min(10).max(99);
+const count = z.int().nonnegative();
+const core = z.enum(['guardian', 'afterimage']).nullable();
+const shrine = z.enum(shrines);
+const record = z
+  .strictObject({
+    saveVersion: z.literal(saveVersion),
+    generatorVersion: z.literal(generatorVersion),
+    stageId: z.literal(stageId),
+    seed: z.int().min(0).max(0xffffffff),
+    checkpoint: shrine,
+    activated: z.array(shrine).min(1).max(3),
+    bosses: z.strictObject({ monolith: z.boolean(), eclipse: z.boolean() }),
+    build: z.strictObject({
+      stats: z.strictObject({ vit: stat, end: stat, str: stat, res: stat, pol: stat }),
+      crystals: z.strictObject({ white: count, black: count }),
+      saber: z.int().min(0).max(10),
+      cores: z.strictObject({ white: core, black: core }),
+      split: z.boolean(),
+    }),
+    echo: z
+      .strictObject({
+        amount: z.int().positive(),
+        x: z.number().min(-150).max(150),
+        z: z.number().min(-800).max(45),
+      })
+      .nullable(),
+    kills: count,
+    resonance: count,
+    heals: count,
+  })
+  .refine(({ checkpoint, activated, bosses, build }) => {
+    const { white, black } = build.cores;
+    if (white && white === black) return false;
+    if (!bosses.monolith && (bosses.eclipse || white === 'guardian' || black === 'guardian'))
+      return false;
+    if (!bosses.eclipse && (build.split || white === 'afterimage' || black === 'afterimage'))
+      return false;
+    return (
+      new Set(activated).size === activated.length &&
+      activated.includes('entrance') &&
+      activated.includes(checkpoint) &&
+      activated.every((s) => canRest(s, bosses))
+    );
+  });
+
+export type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
+export type SaveWarning = 'incompatible' | 'unavailable' | 'conflict';
+
+export class GameSave {
+  private original: string | null = null;
+  warning: SaveWarning | null = null;
+
+  constructor(
+    private readonly storage: () => StoragePort,
+    private readonly key = 'eotbit.highland',
+  ) {}
+
+  read(): Journey | null {
+    try {
+      this.original = this.storage().getItem(this.key);
+    } catch {
+      this.warning = 'unavailable';
+      return null;
+    }
+    if (this.original === null) return null;
+    try {
+      return record.parse(JSON.parse(this.original));
+    } catch {
+      this.warning = 'incompatible';
+      return null;
+    }
+  }
+
+  write(data: Journey) {
+    if (this.warning) return false;
+    try {
+      const storage = this.storage();
+      // 다른 탭에서 먼저 저장한 경우 오래된 진행을 덮어쓰지 않는다.
+      if (storage.getItem(this.key) !== this.original) {
+        this.warning = 'conflict';
+        return false;
+      }
+      const next = JSON.stringify(record.parse(data));
+      storage.setItem(this.key, next);
+      this.original = next;
+      return true;
+    } catch {
+      this.warning = 'unavailable';
+      return false;
+    }
+  }
+}

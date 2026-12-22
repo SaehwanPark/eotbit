@@ -42,6 +42,15 @@ server.registerTool(
 );
 
 server.registerTool(
+  'game_reload',
+  {
+    description: '브라우저 저장 기록을 유지한 채 같은 페이지를 새로고침합니다.',
+    inputSchema: {},
+  },
+  () => respond(() => session.reload()),
+);
+
+server.registerTool(
   'game_input',
   {
     description:

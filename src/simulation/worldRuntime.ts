@@ -14,6 +14,8 @@ import type { Emit } from './events';
 import { Fighter } from './fighter';
 import { FIXED_DT } from './fixedLoop';
 import { Field } from './field/field';
+import { Campaign } from './field/campaign';
+import { newJourney, type Journey } from '../domain/progression/journey';
 
 export type { GameEvent } from './events';
 export const ROOM_RADIUS = 13;
@@ -35,6 +37,7 @@ export class World {
   // 같은 틱의 처치 보상은 공격 방식이나 투사체 슬롯에 무관하게 ID 순으로 처리한다.
   readonly enemies: Enemy[];
   readonly field: Field | null;
+  readonly campaign: Campaign | null;
   readonly view = new CameraFrame();
   readonly releases = new Releases();
   rewards = new Rewards();
@@ -50,8 +53,10 @@ export class World {
     readonly seed: number,
     readonly emit: Emit,
     readonly mode: GameMode = 'training',
+    saved?: Journey,
   ) {
     this.field = mode === 'field' ? new Field(seed) : null;
+    this.campaign = this.field ? new Campaign(saved ?? newJourney(seed), this.rewards) : null;
     this.enemies = this.field?.enemies ?? [
       this.pattern.enemy,
       new Enemy(entityId(2), -3, -4, 'white', 40),
@@ -59,7 +64,8 @@ export class World {
       new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
     ];
     if (this.field) this.pitch = 0.35;
-    this.fighter = new Fighter(emit);
+    this.fighter = new Fighter(emit, this.campaign?.data.build);
+    this.campaign?.place(this);
     this.view.update(this);
   }
 
@@ -72,7 +78,7 @@ export class World {
     return dx * Math.sin(this.facing) - dz * Math.cos(this.facing) >= 0;
   }
 
-  private restart() {
+  respawn() {
     this.x = this.facing = this.yaw = this.stride = 0;
     this.z = 5;
     this.pitch = this.field ? 0.35 : 0.49;
@@ -80,11 +86,12 @@ export class World {
     this.field?.reset();
     this.started = this.moving = false;
     this.locked = null;
-    this.fighter = new Fighter(this.emit);
+    this.fighter = new Fighter(this.emit, this.campaign?.data.build);
     this.pattern.reset();
     this.barrage.clear();
     this.releases.clear();
-    this.rewards = new Rewards();
+    if (this.campaign) this.campaign.place(this);
+    else this.rewards = new Rewards();
     for (const enemy of this.enemies) {
       enemy.hp = enemy.maxHp;
       enemy.poise = 100;
@@ -191,7 +198,9 @@ export class World {
       action.firstHit ??= this.tick;
       enemy.lastSwing = started;
       const damage =
-        lightAttack.profiles[action.comboStep].power * damageScale(polarity, enemy.polarity);
+        lightAttack.profiles[action.comboStep].power *
+        this.fighter.stats.melee *
+        damageScale(polarity, enemy.polarity, this.fighter.stats.oppositeBonus);
       enemy.hurt(damage, this.tick);
       this.emit({
         type: 'MELEE_HIT',
@@ -222,13 +231,17 @@ export class World {
 
   advance(input: Controls) {
     this.tick++;
-    if (input.pressed & control.restart) {
-      this.restart();
+    if (input.pressed & control.restart && (!this.field || this.fighter.hp <= 0)) {
+      this.respawn();
       input.clear();
       return;
     }
     if (this.fighter.hp <= 0) {
       input.endTick();
+      return;
+    }
+    if (this.campaign?.handle(this, input)) {
+      input.clear();
       return;
     }
     if (input.pressed) this.started = true;
@@ -250,6 +263,7 @@ export class World {
       this.releases.cast(this, this.fighter.requestedRelease);
     }
     this.move(angle, moving);
+    this.campaign?.collect(this);
     this.swing();
     this.releases.update(this);
     this.resolveDefeats();
@@ -263,6 +277,7 @@ export class World {
       this.releases.clear();
       this.rewards.combo = emptyCombo;
       this.fighter.gauge = 0;
+      this.campaign?.fall(this);
       this.emit({ type: 'FALLEN', tick: this.tick });
     }
     this.view.update(this);

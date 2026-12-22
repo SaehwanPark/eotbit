@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { generatorVersion, onRoute, stageId, type Site } from '../src/domain/world/graph';
 import { planHighland } from '../src/domain/world/highland';
 import { Terrain } from '../src/domain/world/terrain';
+import { echoAt, shrinePoint, shrines } from '../src/domain/progression/journey';
 import type { Spawn } from '../src/domain/world/placement';
 
 const maxDot = Math.cos((120 * Math.PI) / 180);
@@ -41,6 +42,21 @@ for (let seed = 0; seed < 1000; seed++) {
     assert.equal(first.terrainSeed, decorated.terrainSeed);
     const { graph, terrainSeed, props, spawns } = first;
     const terrain = new Terrain(graph, terrainSeed);
+    for (const kind of shrines) {
+      const stone = shrinePoint(graph, kind);
+      const site = graph.main.find((s) => s.kind === kind)!;
+      where = '비석 ' + site.id;
+      const distance = Math.hypot(site.x - stone.x, site.z + 5 - stone.z);
+      assert.ok(distance > 1.17 && distance < 4.5, '복귀 직후 비석 상호작용');
+      assert.ok(
+        terrain.walkable(stone.x, stone.z) && terrain.walkable(site.x, site.z + 5),
+        '비석 지면',
+      );
+      for (const p of props) {
+        assert.ok(Math.hypot(p.x - site.x, p.z - site.z - 5) > p.radius + 0.45, '복귀 위치가 막힘');
+        assert.ok(Math.hypot(p.x - stone.x, p.z - stone.z) > p.radius + 0.9, '비석 중첩');
+      }
+    }
     const reachable = new Set([0]);
     for (const site of graph.sites) {
       where = site.id + ' ' + site.name;
@@ -53,6 +69,16 @@ for (let seed = 0; seed < 1000; seed++) {
         reachable.add(route.to.id);
       }
       assert.equal(terrain.getTerrainHeight(site.x, site.z), site.elevation, '중심 높이');
+      if (site.kind === 'monolith' || site.kind === 'eclipse') {
+        const echo = echoAt(graph, site.x, site.z, 1)!;
+        assert.ok(
+          Math.hypot(site.x - echo.x, site.z - echo.z) > site.flatRadius,
+          '잔향은 문 밖에 위치',
+        );
+        assert.ok(terrain.walkable(echo.x, echo.z), '잔향 회수 위치가 막힘');
+        for (const p of props)
+          assert.ok(Math.hypot(p.x - echo.x, p.z - echo.z) > p.radius + 0.45, '잔향과 장애물 중첩');
+      }
       for (const p of props)
         assert.ok(
           Math.hypot(p.x - site.x, p.z - site.z) - p.radius > site.flatRadius / 2,

@@ -401,3 +401,159 @@ kbd {
     font-size: 0.85rem;
   }
 }
+#save-status {
+  z-index: 4;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: #431c24f5;
+  color: #fff4d8;
+  padding: 0.24rem;
+  text-align: center;
+  font-size: clamp(0.67rem, 1.65vh, 1rem);
+}
+#hud.resting > :not(#shrine, #save-status) {
+  visibility: hidden;
+}
+#hud.resting {
+  background: #06192565;
+  backdrop-filter: blur(3px);
+}
+#shrine:not([hidden]) {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 39% auto;
+  column-gap: 2.1em;
+  width: min(90vw, 49em);
+  padding: 1.6em 2.25em;
+  font-size: clamp(10px, min(2.55dvh, 1.9vw), 22px);
+  font-variant-numeric: tabular-nums;
+  border-block: 1px solid #acdbdfba;
+  background: linear-gradient(115deg, #0c2938f7, #102330f2 70%, #153543f7);
+  box-shadow: 0 1.1em 6em #06132180;
+  word-break: keep-all;
+}
+#shrine header,
+#shrine footer,
+#shrine aside,
+#shrine div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65em;
+}
+#shrine header,
+#shrine footer {
+  grid-column: 1/-1;
+}
+#shrine header {
+  font-size: 1.25em;
+  padding-bottom: 0.72em;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid #79a9b96b;
+}
+#shrine header div:first-child::before {
+  content: '';
+  height: 0.58em;
+  width: 0.58em;
+  transform: rotate(45deg);
+  border: 1px solid #b4f8ff;
+  box-shadow: 0 0 10px #b4f8ff77;
+  background: #72cfd1;
+}
+#shrine header div:last-child {
+  font-size: 0.8em;
+}
+#shrine b {
+  color: #ccf5f8;
+  white-space: nowrap;
+}
+#shrine aside {
+  grid-column: 2;
+  align-self: start;
+  justify-content: flex-start;
+  gap: 1.25em;
+  padding-top: 1.6em;
+  font-size: 0.88em;
+}
+#shrine aside b,
+#shrine .price b,
+#lost {
+  color: #ffe5ab;
+}
+#shrine section {
+  grid-row: 2/4;
+  margin: 1em 0;
+}
+#shrine section div {
+  padding: 0.27em 0.82em;
+  font-size: 0.95em;
+  border-left: 2px solid transparent;
+}
+#shrine section div:nth-child(6),
+#shrine section div:nth-child(8) {
+  margin-top: 0.56em;
+  padding-top: 0.43em;
+  border-top: 1px solid #53919c55;
+}
+#shrine section [aria-current] {
+  font-weight: bold;
+  background: linear-gradient(90deg, #427784, #29475c);
+  border-left-color: #b4f8ff;
+}
+#shrine article {
+  align-self: start;
+  min-height: 16em;
+  font-size: 0.9em;
+  line-height: 1.55;
+}
+#shrine h2 {
+  margin: 1em 0 0.7em;
+  color: #b4f8ff;
+  letter-spacing: 0.15em;
+}
+#shrine article div {
+  margin: 0.5em 0;
+}
+#shrine .price,
+#shrine .shortfall {
+  border-top: 1px solid #79a9b96b;
+  padding-top: 0.75em;
+}
+#shrine .shortfall b {
+  color: #ffb6ac;
+}
+#shrine footer {
+  white-space: pre;
+  padding-top: 1em;
+  font-size: 0.83em;
+  border-top: 1px solid #79a9b96b;
+}
+#shrine footer div:first-child {
+  color: #b4f8ff;
+  font-weight: bold;
+}
+@media (max-height: 420px), (max-width: 560px) {
+  #shrine:not([hidden]) {
+    padding: 1.12em 1.4em;
+    column-gap: 1.25em;
+  }
+  #shrine section div {
+    padding: 0.22em 0.5em;
+  }
+  #shrine aside {
+    gap: 0.8em;
+  }
+  #shrine section {
+    margin: 0.8em 0;
+  }
+  #cue {
+    bottom: 26vh;
+    font-size: 0.75rem;
+  }
+}

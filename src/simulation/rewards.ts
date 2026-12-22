@@ -13,6 +13,7 @@ export class Rewards {
     const reward = rewardKill(this.combo, enemy);
     this.combo = reward.combo;
     this.resonance += reward.resonance;
+    world.campaign?.reward(world, enemy.polarity, reward.crystalDropBoosted);
     world.fighter.gauge = Math.min(offense.fullGauge, world.fighter.gauge + reward.gaugeGain);
     if (reward.type === 'COMBO_3_COMPLETED') {
       this.lastTriple = world.tick;

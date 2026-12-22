@@ -1,0 +1,237 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "steps": [
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "capture": true,
+      "expect": { "mode": "field", "field": { "version": 1, "stage": 1, "site": 0 } }
+    },
+    { "ticks": 299, "capture": true, "expect": { "field": { "site": 1 } } },
+    {
+      "ticks": 73,
+      "input": [{ "kind": "key", "code": "Space", "down": false }],
+      "capture": true,
+      "expect": { "events": [{ "type": "CHARGE_WARNING" }] }
+    },
+    {
+      "ticks": 26,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "capture": true,
+      "expect": { "player": { "gauge": 24, "hp": 100 } }
+    },
+    { "ticks": 6, "input": [{ "kind": "button", "button": "right", "down": false }] },
+    {
+      "ticks": 12,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "capture": true,
+      "expect": {
+        "player": { "gauge": 39, "hp": 100 },
+        "events": [{ "type": "ENEMY_PARRIED", "tick": 413 }]
+      }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ]
+    },
+    {
+      "ticks": 27,
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "capture": true,
+      "expect": { "progression": { "combo": { "count": 1, "polarity": "white" } } }
+    },
+    { "ticks": 58 },
+    {
+      "ticks": 11,
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "capture": true,
+      "expect": {
+        "events": [{ "type": "COMBO_3_COMPLETED" }, { "type": "ARENA_CLEARED", "site": 1 }],
+        "field": { "cleared": [1] },
+        "progression": { "resonance": 450, "heals": 1 }
+      }
+    },
+    { "ticks": 16 },
+    {
+      "ticks": 392,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "expect": { "shrine": { "nearby": "entrance" } },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "Space", "down": false },
+        { "kind": "key", "code": "KeyQ", "down": true },
+        { "kind": "key", "code": "KeyQ", "down": false }
+      ],
+      "expect": { "shrine": { "menu": true }, "progression": { "resonance": 450, "heals": 1 } },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "Enter", "down": true },
+        { "kind": "key", "code": "Enter", "down": false }
+      ],
+      "expect": {
+        "journey": { "build": { "stats": { "vit": 11 } }, "resonance": 250 },
+        "player": { "hp": 110 }
+      }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "ArrowDown", "down": true },
+        { "kind": "key", "code": "ArrowDown", "down": false }
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "ArrowDown", "down": true },
+        { "kind": "key", "code": "ArrowDown", "down": false }
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "ArrowDown", "down": true },
+        { "kind": "key", "code": "ArrowDown", "down": false }
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "ArrowDown", "down": true },
+        { "kind": "key", "code": "ArrowDown", "down": false }
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "ArrowDown", "down": true },
+        { "kind": "key", "code": "ArrowDown", "down": false }
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "Enter", "down": true },
+        { "kind": "key", "code": "Enter", "down": false }
+      ],
+      "expect": { "journey": { "build": { "saber": 1 } } },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyQ", "down": true },
+        { "kind": "key", "code": "KeyQ", "down": false }
+      ],
+      "expect": { "shrine": { "menu": false } }
+    },
+    {
+      "ticks": 330,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "capture": true
+    },
+    {
+      "ticks": 1060,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "Space", "down": false }
+      ],
+      "expect": {
+        "player": { "hp": 0, "gauge": 0 },
+        "journey": {
+          "resonance": 0,
+          "echo": { "amount": 250 },
+          "build": { "saber": 1 },
+          "heals": 1
+        }
+      },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "expect": { "player": { "hp": 110 }, "journey": { "echo": { "amount": 250 } } },
+      "capture": true
+    },
+    {
+      "ticks": 288,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "expect": { "journey": { "echo": { "amount": 250 }, "resonance": 0 } },
+      "capture": true
+    },
+    {
+      "ticks": 42,
+      "input": [],
+      "expect": {
+        "journey": { "echo": null, "resonance": 250 },
+        "events": [{ "type": "ECHO_RECOVERED", "amount": 250 }]
+      },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "Space", "down": false }
+      ]
+    },
+    {
+      "ticks": 1,
+      "expect": {
+        "field": { "site": 0 },
+        "player": { "hp": 110 },
+        "journey": {
+          "checkpoint": "entrance",
+          "echo": null,
+          "resonance": 250,
+          "build": { "saber": 1, "stats": { "vit": 11 } }
+        }
+      },
+      "capture": true,
+      "reload": true
+    },
+    {
+      "ticks": 330,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "expect": { "journey": { "echo": null, "resonance": 250 }, "player": { "hp": 110 } },
+      "capture": true
+    }
+  ]
+}
