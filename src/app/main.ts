@@ -2,7 +2,7 @@ import '../shell/ui/game.css';
 import { connectInput } from '../shell/engine/inputAdapter';
 import { createView } from '../shell/engine/renderer';
 import { Controls } from '../simulation/controls';
-import { createFixedLoop } from '../simulation/fixedLoop';
+import { createFixedLoop, HitStop } from '../simulation/fixedLoop';
 import { World, type GameEvent } from '../simulation/worldRuntime';
 import { GameSave } from '../shell/storage/gameSave';
 
@@ -21,10 +21,12 @@ const save = training
 const saved = save?.read() ?? undefined;
 const input = new Controls();
 const events: GameEvent[] = [];
+const impact = manual ? undefined : new HitStop();
 const world = new World(
   saved?.seed ?? seed,
   (event) => {
     if (manual) events.push(event);
+    impact?.onEvent(event.type);
     onEvent(event);
   },
   training ? 'training' : 'field',
@@ -78,7 +80,7 @@ if (manual) {
   const { exposeSession } = await import('./playtest');
   exposeSession(world, events, step, render);
 } else {
-  const advance = createFixedLoop(step);
+  const advance = createFixedLoop(step, impact);
   let last = performance.now();
   function frame(now: number) {
     advance((now - last) / 1000);
