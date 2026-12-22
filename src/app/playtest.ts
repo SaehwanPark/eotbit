@@ -10,7 +10,19 @@ export function exposeSession(
     return {
       seed: world.seed,
       tick: world.tick,
-      player: { x: world.x, z: world.z, facing: world.facing, moving: world.moving },
+      player: {
+        x: world.x,
+        z: world.z,
+        facing: world.facing,
+        moving: world.moving,
+        locked: world.locked?.id ?? null,
+        sprinting: world.fighter.sprinting,
+        action: world.fighter.snapshot(),
+        rhythmReady: world.fighter.rhythmReady,
+        polarity: world.fighter.polarity,
+        stamina: world.fighter.stamina,
+      },
+      enemies: world.enemies.map(({ id, x, z, polarity, hp }) => ({ id, x, z, polarity, hp })),
       camera: { yaw: world.yaw, pitch: world.pitch },
       events,
     };

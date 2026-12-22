@@ -11,16 +11,28 @@
   <body>
     <main id="game" aria-label="엇빛">
       <canvas aria-label="바람의 고원" tabindex="0"></canvas>
-      <div id="hud">
-        <div class="location">
-          <img src="/crest.svg" alt="" />
-          <div>
-            <small>엇빛</small>
-            <h1>바람의 고원</h1>
+      <div id="hud" data-color="white">
+        <div class="resources">
+          <div class="sword-glyph"><strong id="polarity">백</strong></div>
+          <div class="bars">
+            <div class="values"><span>스태미나</span><strong id="stamina-value">100</strong></div>
+            <div class="track"><i id="stamina"></i></div>
           </div>
         </div>
+        <div class="location">
+          <div>
+            <small>훈련장</small>
+            <h1>바람의 고원</h1>
+          </div>
+          <img src="/crest.svg" alt="" />
+        </div>
+        <div id="cue" hidden></div>
         <div class="controls">
-          <span><kbd>WASD</kbd> 이동</span><span>마우스 시점</span>
+          <span><kbd>WASD</kbd> 이동</span>
+          <span><kbd>Tab</kbd> 록온</span>
+          <span><kbd>Space</kbd> 회피</span>
+          <span><kbd>좌클릭</kbd> 약공격</span>
+          <span><kbd>Shift</kbd> 전환</span>
         </div>
       </div>
     </main>

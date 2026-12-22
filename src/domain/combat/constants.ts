@@ -43,3 +43,44 @@ export const offense = {
   meleeDamageTaken: 0.6,
   missRecovery: seconds(0.4),
 } as const;
+
+export const movement = {
+  walkSpeed: 5,
+  sprintSpeed: 8,
+  sprintCostPerSecond: 12,
+  dodgeCost: 20,
+  stepDistance: 2.8,
+  rollDistance: 3.5,
+  stepDuration: seconds(0.3),
+  rollDuration: seconds(0.45),
+  recoveryDelay: seconds(0.35),
+} as const;
+
+export const lightAttack = {
+  reach: 2.8,
+  arcDegrees: 130,
+  chainGrace: seconds(0.3),
+  profiles: {
+    1: {
+      startup: seconds(0.1),
+      active: seconds(5 / 60),
+      recovery: seconds(16 / 60),
+      cost: 14,
+      power: 20,
+    },
+    2: {
+      startup: seconds(0.1),
+      active: seconds(5 / 60),
+      recovery: seconds(15 / 60),
+      cost: 14,
+      power: 24,
+    },
+    3: {
+      startup: seconds(0.15),
+      active: seconds(0.1),
+      recovery: seconds(0.4),
+      cost: 20,
+      power: 34,
+    },
+  },
+} as const;

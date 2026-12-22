@@ -19,6 +19,18 @@ const world = new World(seed, (event) => {
 const render = createView(canvas, world);
 const step = () => world.advance(input);
 connectInput(canvas, input);
+if (import.meta.env.DEV && !manual && params.has('tune')) {
+  const { Pane } = await import('tweakpane');
+  const pane = new Pane({ title: '훈련장 설정' });
+  pane.addBinding(world.tuning, 'walkSpeed', { label: '이동 속도', min: 2, max: 7, step: 0.1 });
+  pane.addBinding(world.tuning, 'reach', { label: '사거리', min: 1.5, max: 4, step: 0.1 });
+  pane.addBinding(world.tuning, 'sensitivity', {
+    label: '시점 감도',
+    min: 0.001,
+    max: 0.012,
+    step: 0.001,
+  });
+}
 
 if (manual) {
   const { exposeSession } = await import('./playtest');

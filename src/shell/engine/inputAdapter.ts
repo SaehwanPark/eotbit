@@ -5,7 +5,11 @@ const keys = new Map<string, Control>([
   ['KeyS', control.back],
   ['KeyA', control.left],
   ['KeyD', control.right],
+  ['Tab', control.lock],
+  ['ShiftLeft', control.switch],
+  ['Space', control.dodge],
 ]);
+const mouseButtons = [control.attack, control.lock, control.guard] as const;
 
 export function connectInput(canvas: HTMLCanvasElement, input: Controls) {
   const abort = new AbortController();
@@ -21,6 +25,15 @@ export function connectInput(canvas: HTMLCanvasElement, input: Controls) {
 
   window.addEventListener('keydown', keyboard, options);
   window.addEventListener('keyup', keyboard, options);
+  function mouse(event: MouseEvent) {
+    const button = mouseButtons[event.button];
+    if (!button) return;
+    event.preventDefault();
+    input.set(button, event.type === 'mousedown');
+  }
+  canvas.addEventListener('mousedown', mouse, options);
+  window.addEventListener('mouseup', mouse, options);
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault(), options);
   window.addEventListener('blur', () => input.clear(), options);
   document.addEventListener('visibilitychange', () => input.clear(), options);
   canvas.addEventListener(

@@ -1,52 +1,153 @@
+import { lightAttack, movement } from '../domain/combat/constants';
+import { damageScale } from '../domain/combat/polarity';
+import { entityId } from '../domain/shared/units';
+import { withinSwing } from './collisionSweep';
 import { type Controls, control } from './controls';
+import { Enemy } from './enemyRuntime';
+import type { Emit } from './events';
+import { Fighter } from './fighter';
 import { FIXED_DT } from './fixedLoop';
 
+export type { GameEvent } from './events';
 export const ROOM_RADIUS = 13;
-export const MOVE_SPEED = 5;
-export const START_Z = 5;
-
-export type GameEvent = { type: 'MOVE_START' | 'MOVE_STOP'; tick: number };
 
 export class World {
   tick = 0;
   x = 0;
-  z = START_Z;
+  z = 5;
   yaw = 0;
   pitch = 0.49;
   facing = 0;
   moving = false;
   stride = 0;
+  locked: Enemy | null = null;
+  readonly fighter: Fighter;
+  readonly enemies = [new Enemy(entityId(1), 0, -2.5, 'black', 260)];
+  readonly tuning = {
+    walkSpeed: Number(movement.walkSpeed),
+    reach: Number(lightAttack.reach),
+    sensitivity: 0.004,
+  };
 
   constructor(
     readonly seed: number,
-    readonly emit: (event: GameEvent) => void,
-  ) {}
+    readonly emit: Emit,
+  ) {
+    this.fighter = new Fighter(emit);
+  }
 
-  advance(input: Controls) {
-    this.tick++;
-    this.yaw += input.lookX * 0.004;
-    this.pitch = Math.max(0.28, Math.min(0.95, this.pitch + input.lookY * 0.003));
-    const horizontal =
-      Number(!!(input.held & control.right)) - Number(!!(input.held & control.left));
-    const forward =
-      Number(!!(input.held & control.forward)) - Number(!!(input.held & control.back));
-    const moving = horizontal !== 0 || forward !== 0;
+  private lock(enemy: Enemy | null) {
+    this.locked = enemy;
+    this.emit({ tick: this.tick, type: 'LOCK', target: enemy?.id ?? null });
+  }
+
+  private look(input: Controls) {
+    if (input.pressed & control.lock) {
+      if (this.locked) this.lock(null);
+      else {
+        const target = this.enemies.find((enemy) => enemy.hp > 0);
+        if (target) this.lock(target);
+      }
+    }
+    if (this.locked) {
+      const angle = Math.atan2(this.locked.x - this.x, this.z - this.locked.z);
+      const delta = angle - this.yaw;
+      this.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * 0.24;
+      this.facing = angle;
+    } else {
+      this.yaw += input.lookX * this.tuning.sensitivity;
+      this.pitch = Math.max(0.28, Math.min(0.95, this.pitch + input.lookY * 0.003));
+    }
+  }
+
+  private move(angle: number, wantsMove: boolean) {
+    const { action, sprinting } = this.fighter;
+    const dodging = action.kind === 'DODGE';
+    const moving =
+      dodging || (wantsMove && (action.kind === 'LOCOMOTION' || action.kind === 'GUARD'));
     if (moving !== this.moving) {
       this.moving = moving;
       this.emit({ type: moving ? 'MOVE_START' : 'MOVE_STOP', tick: this.tick });
     }
-    if (moving) {
-      this.facing = this.yaw + Math.atan2(horizontal, forward);
-      const distance = MOVE_SPEED * FIXED_DT;
-      this.x += Math.sin(this.facing) * distance;
-      this.z -= Math.cos(this.facing) * distance;
-      const radius = Math.hypot(this.x, this.z);
-      if (radius > ROOM_RADIUS) {
-        this.x *= ROOM_RADIUS / radius;
-        this.z *= ROOM_RADIUS / radius;
-      }
-      this.stride += distance;
+    if (!this.locked) {
+      if (
+        action.kind === 'GUARD' ||
+        (action.kind === 'ATTACK' && this.fighter.started === this.tick)
+      )
+        this.facing = this.yaw;
+      else if (moving) this.facing = dodging ? action.angle : angle;
     }
+    if (!moving) return;
+    const direction = dodging ? action.angle : angle;
+    const speed = sprinting ? movement.sprintSpeed : this.tuning.walkSpeed;
+    const distance = dodging
+      ? this.fighter.dodgeDistance
+      : speed * FIXED_DT * (action.kind === 'GUARD' ? 0.45 : 1);
+    this.x += Math.sin(direction) * distance;
+    this.z -= Math.cos(direction) * distance;
+    for (const enemy of this.enemies) {
+      if (enemy.hp <= 0) continue;
+      const dx = this.x - enemy.x,
+        dz = this.z - enemy.z;
+      const separation = Math.hypot(dx, dz);
+      if (separation > 0 && separation < 1.45) {
+        this.x = enemy.x + (dx * 1.45) / separation;
+        this.z = enemy.z + (dz * 1.45) / separation;
+      }
+    }
+    const radius = Math.hypot(this.x, this.z);
+    if (radius > ROOM_RADIUS) {
+      this.x *= ROOM_RADIUS / radius;
+      this.z *= ROOM_RADIUS / radius;
+    }
+    this.stride += distance;
+  }
+
+  private swing() {
+    const { action, started, polarity } = this.fighter;
+    if (action.kind !== 'ATTACK' || this.tick < action.activeAt || this.tick >= action.recoveryAt)
+      return;
+    for (const enemy of this.enemies) {
+      if (enemy.hp <= 0 || enemy.lastSwing === started) continue;
+      if (!withinSwing(enemy.x - this.x, enemy.z - this.z, this.facing, this.tuning.reach))
+        continue;
+      action.firstHit ??= this.tick;
+      enemy.lastSwing = started;
+      const damage =
+        lightAttack.profiles[action.comboStep].power * damageScale(polarity, enemy.polarity);
+      enemy.hurt(damage, this.tick);
+      this.emit({
+        type: 'MELEE_HIT',
+        tick: this.tick,
+        target: enemy.id,
+        comboStep: action.comboStep,
+        damage,
+      });
+      if (enemy.hp === 0) {
+        this.emit({
+          type: 'DEFEATED',
+          tick: this.tick,
+          target: enemy.id,
+          polarity: enemy.polarity,
+        });
+        if (this.locked === enemy) this.lock(null);
+      }
+    }
+  }
+
+  advance(input: Controls) {
+    this.tick++;
+    for (const enemy of this.enemies) enemy.update(this.tick);
+    this.look(input);
+    const horizontal =
+      Number(!!(input.held & control.right)) - Number(!!(input.held & control.left));
+    const forward =
+      Number(!!(input.held & control.forward)) - Number(!!(input.held & control.back));
+    const angle = this.yaw + Math.atan2(horizontal, forward);
+    const moving = horizontal !== 0 || forward !== 0;
+    this.fighter.update(this.tick, input, !!this.locked, angle, moving);
+    this.move(angle, moving);
+    this.swing();
     input.endTick();
   }
 }
