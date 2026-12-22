@@ -1,0 +1,37 @@
+import { readFile } from 'node:fs/promises';
+import { z } from 'zod';
+import { inputSchema, seedSchema, stepsSchema, modeSchema } from './protocol';
+
+const steps = z
+  .array(
+    z.object({
+      input: z.array(inputSchema).max(32).optional(),
+      ticks: stepsSchema,
+      expect: z.record(z.string(), z.json()).optional(),
+      capture: z.boolean().optional(),
+      reload: z.boolean().optional(),
+    }),
+  )
+  .min(1);
+const setupName = z.string().regex(/^[a-z0-9-]+$/);
+const scenarioSchema = z.object({
+  seed: seedSchema,
+  mode: modeSchema.default('training'),
+  setup: z.union([setupName, z.array(setupName).min(1)]).optional(),
+  steps,
+});
+
+export async function readScenario(source: string) {
+  const parsed = scenarioSchema.parse(JSON.parse(await readFile(source, 'utf8')));
+  // 기록에는 준비 입력도 펼쳐 넣어 나중에 공통 시나리오가 바뀌어도 그대로 재생한다.
+  const setup = [];
+  const names = typeof parsed.setup === 'string' ? [parsed.setup] : (parsed.setup ?? []);
+  for (const name of names) {
+    const content = await readFile(
+      new URL(`./scenarios/setup/${name}.json`, import.meta.url),
+      'utf8',
+    );
+    setup.push(...steps.parse(JSON.parse(content)));
+  }
+  return { seed: parsed.seed, mode: parsed.mode, steps: [...setup, ...parsed.steps] };
+}

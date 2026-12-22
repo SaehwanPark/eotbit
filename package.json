@@ -20,7 +20,8 @@
     "play": "tsx tools/play/play.ts",
     "profile": "tsx tools/play/profile.ts",
     "test:world": "tsx tools/check-world.ts",
-    "audio": "tsx tools/sound-bank.ts"
+    "audio": "tsx tools/sound-bank.ts",
+    "test:visibility": "tsx tools/play/visibility.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

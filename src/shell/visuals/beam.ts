@@ -61,7 +61,9 @@ export function beamFx(scene: Scene, beam: Beam) {
         float center=smoothstep(.83,.988,facing);
         if(!activeBeam){
           float pulse=.5+.5*cos(along*3.3-time*15.);
-          gl_FragColor=vec4(mix(glow,core,.32),.62+.31*pulse);
+          // 흑색 조준선은 붉은 테두리 안에 어두운 중심을 남겨 석판과 명도로도 구분한다.
+          float ink = dark ? .99 * smoothstep(.65,.86,facing) : .32;
+          gl_FragColor=vec4(mix(glow,core,ink),.84+.16*pulse);
         } else if(inner>.5) {
           gl_FragColor=vec4(mix(glow,core,smoothstep(.12,.79,facing)),1.);
         } else {
