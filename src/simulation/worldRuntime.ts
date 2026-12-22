@@ -126,7 +126,9 @@ export class World {
       this.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * 0.24;
       this.facing = angle;
     } else {
-      this.yaw += input.lookX * this.tuning.sensitivity;
+      const turn =
+        Number(!!(input.held & control.turnRight)) - Number(!!(input.held & control.turnLeft));
+      this.yaw += input.lookX * this.tuning.sensitivity + turn * 2.4 * FIXED_DT;
       this.pitch = Math.max(0.28, Math.min(0.95, this.pitch + input.lookY * 0.003));
     }
   }

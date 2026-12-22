@@ -34,10 +34,16 @@
         </div>
         <div class="location">
           <div>
-            <small>훈련장</small>
+            <small id="site">훈련장</small>
             <h1>바람의 고원</h1>
           </div>
           <img src="/crest.svg" alt="" />
+        </div>
+        <div id="route" hidden>
+          <div>
+            <i id="bearing"></i><strong id="destination"></strong><span id="distance"></span>
+          </div>
+          <small id="branch" hidden></small>
         </div>
         <div class="rewards">
           <span id="combo" hidden></span>
@@ -46,7 +52,7 @@
         </div>
         <div id="cue" hidden></div>
         <div id="fallen" hidden>
-          <b>훈련 종료</b><span><kbd>R</kbd> 다시 시작</span>
+          <b id="fallen-title">훈련 종료</b><span><kbd>R</kbd> 다시 시작</span>
         </div>
         <div class="controls">
           <span><kbd>WASD</kbd> 이동</span>
@@ -57,6 +63,7 @@
           <span><kbd>우클릭</kbd> 가드</span>
           <span><kbd>Shift</kbd> 전환</span>
           <span><kbd>R</kbd> 재시작</span>
+          <span><kbd>T</kbd> <span id="mode">고원</span></span>
         </div>
         <div class="releases">
           <small id="ready" hidden>해방 가능</small>

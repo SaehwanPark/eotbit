@@ -18,6 +18,8 @@ export const inputSchema = z.discriminatedUnion('kind', [
       'KeyF',
       'KeyR',
       'KeyC',
+      'ArrowLeft',
+      'ArrowRight',
     ]),
     down: z.boolean(),
   }),

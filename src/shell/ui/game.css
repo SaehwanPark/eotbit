@@ -56,6 +56,43 @@ canvas {
   letter-spacing: 0.36em;
   font-size: 0.75rem;
 }
+#route {
+  position: absolute;
+  text-align: center;
+  top: 5.1vh;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4rem 1.2rem;
+  background: linear-gradient(90deg, transparent, #0d23376b 27%, #0d23376b 73%, transparent);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+}
+#route div {
+  display: flex;
+  align-items: center;
+  gap: 0.67rem;
+  white-space: nowrap;
+}
+#route small {
+  display: block;
+  margin-top: 0.4rem;
+  color: #cbebff;
+  white-space: nowrap;
+}
+#route small[hidden] {
+  display: none;
+}
+#bearing {
+  width: 1rem;
+  height: 1.2rem;
+  background: #b4f8ff;
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+#distance {
+  color: #d8f8ff;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
 .rewards {
   top: calc(5vh + 3.8rem);
   right: 3vw;
@@ -287,9 +324,13 @@ kbd {
   }
 }
 @media (max-width: 900px) {
+  #route {
+    left: 55%;
+    font-size: 0.77rem;
+  }
   .controls {
     display: grid;
-    grid-template-columns: repeat(4, auto);
+    grid-template-columns: repeat(5, auto);
     width: fit-content;
     row-gap: 0.95rem;
   }
@@ -302,6 +343,12 @@ kbd {
   }
 }
 @media (max-width: 760px) {
+  #route {
+    top: calc(5vh + 4.1rem);
+    left: 50%;
+    padding-top: 0.16rem;
+    font-size: 0.67rem;
+  }
   .resources {
     left: 6vw;
     gap: 0.9rem;
@@ -313,6 +360,7 @@ kbd {
     width: 30vw;
   }
   .controls {
+    grid-template-columns: repeat(3, auto);
     column-gap: 0.7rem;
     font-size: 0.72rem;
   }
