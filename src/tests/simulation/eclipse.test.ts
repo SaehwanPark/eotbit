@@ -30,6 +30,18 @@ function secondPhase() {
   return fight;
 }
 
+it('기사에서 옆 드론으로 표적을 옮겨도 세 드론의 날개 위까지 화면에 들어온다', () => {
+  const { world, boss, input, until } = enter();
+  until(600);
+  world.locked = boss;
+  until(624);
+  input.set(control.cycle, true);
+  until(654);
+  expect(world.locked).toBe(boss.drones[0]);
+  for (const drone of boss.drones)
+    expect(world.view.contains(drone.x, drone.heightAt() + 0.8, drone.z)).toBe(true);
+});
+
 it('십자 빔과 반대 색 유도탄 두 발이 겹치고 접근한 뒤에는 추적을 멈춘다', () => {
   const { world, until } = secondPhase();
   until(435);

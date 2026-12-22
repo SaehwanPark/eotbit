@@ -32,7 +32,7 @@ export class Beam {
     this.blocked = false;
     this.entered = false;
     this.perfectAt = null;
-    world.emit({ type: 'BEAM_WARNING', polarity: color, tick: world.tick });
+    world.emit({ type: 'BEAM_WARNING', x: this.x, z: this.z, polarity: color, tick: world.tick });
   }
 
   advance(world: World) {
@@ -43,7 +43,8 @@ export class Beam {
       this.active = false;
       return;
     }
-    if (tick === this.firesAt) world.emit({ type: 'BEAM_START', polarity: this.color, tick });
+    if (tick === this.firesAt)
+      world.emit({ type: 'BEAM_START', x: this.x, z: this.z, polarity: this.color, tick });
     const dx = this.x - world.x,
       dz = this.z - world.z;
     if (

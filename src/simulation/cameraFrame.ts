@@ -26,7 +26,8 @@ export class CameraFrame {
     if (reset || this.sampled !== tick) {
       const range = locked ? Math.hypot(locked.x - x, locked.z - z) : Infinity;
       const close = Math.max(0, 1 - range / 7);
-      const boss = locked && locked === world.field?.boss;
+      // 보스에서 드론으로 표적을 옮겨도 높은 중앙 드론까지 보이도록 구도를 유지한다.
+      const boss = locked && world.field?.boss;
       // 낙하참이 시작되면 지면의 피격 범위와 뛰어오른 검을 함께 담는다.
       this.lift += ((locked?.lift ?? 0) - this.lift) * (reset ? 1 : 0.27);
       const wide = boss ? Math.min(1, Math.max(0, (range - 3) / 8)) : 0;

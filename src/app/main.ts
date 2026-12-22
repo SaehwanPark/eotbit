@@ -2,9 +2,11 @@ import '../shell/ui/game.css';
 import { connectInput } from '../shell/engine/inputAdapter';
 import { createView } from '../shell/engine/renderer';
 import { Controls } from '../simulation/controls';
-import { createFixedLoop } from '../simulation/fixedLoop';
+import { createFixedLoop, HitStop } from '../simulation/fixedLoop';
 import { World, type GameEvent } from '../simulation/worldRuntime';
 import { GameSave } from '../shell/storage/gameSave';
+import { soundDirector } from '../shell/audio/soundDirector';
+import { connectGuide } from '../shell/ui/guide';
 
 const canvas = document.querySelector('canvas');
 if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
@@ -21,10 +23,14 @@ const save = training
 const saved = save?.read() ?? undefined;
 const input = new Controls();
 const events: GameEvent[] = [];
+const impact = manual ? undefined : new HitStop();
+const playSound = soundDirector(manual);
 const world = new World(
   saved?.seed ?? seed,
   (event) => {
     if (manual) events.push(event);
+    impact?.onEvent(event.type);
+    playSound(event, world);
     onEvent(event);
   },
   training ? 'training' : 'field',
@@ -78,13 +84,17 @@ if (manual) {
   const { exposeSession } = await import('./playtest');
   exposeSession(world, events, step, render);
 } else {
-  const advance = createFixedLoop(step);
+  const guide = connectGuide(input);
+  const advance = createFixedLoop(step, impact);
   let last = performance.now();
   function frame(now: number) {
-    advance((now - last) / 1000);
+    const delta = now - last;
     last = now;
-    const draws = render();
-    stress?.rendered(draws);
+    if (!guide.open) {
+      advance(delta / 1000);
+      const draws = render();
+      stress?.rendered(draws);
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

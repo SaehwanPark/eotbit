@@ -1,4 +1,5 @@
 import { createBossCourt } from './bossCourt';
+import { ridges } from './ridges';
 import {
   BufferGeometry,
   Color,
@@ -39,7 +40,7 @@ function makeTile(terrain: Terrain, left: number, top: number) {
       const dz = terrain.getTerrainHeight(x, z - 1) - terrain.getTerrainHeight(x, z + 1);
       const inv = 1 / Math.hypot(dx, 2, dz);
       normals.push(dx * inv, 2 * inv, dz * inv);
-      uv.push(x / 5, -z / 5);
+      uv.push(x / 6.6, -z / 6.6);
       blend.push(terrain.stoneRatio(x, z));
       if (row === tileSize || col === tileSize) continue;
       const i = row * width + col;
@@ -63,11 +64,11 @@ function terrainMaterial(stone: Texture, grass: Texture, normal: Texture) {
   const material = new MeshStandardMaterial({
     map: stone,
     normalMap: normal,
-    roughness: 0.84,
-    metalness: 0.04,
+    roughness: 0.66,
+    metalness: 0.12,
     side: DoubleSide,
   });
-  material.normalScale.set(0.48, 0.48);
+  material.normalScale.set(0.93, 0.93);
   material.onBeforeCompile = (shader) => {
     shader.uniforms['grass'] = { value: grass };
     shader.vertexShader =
@@ -78,16 +79,28 @@ function terrainMaterial(stone: Texture, grass: Texture, normal: Texture) {
       );
     shader.fragmentShader =
       'uniform sampler2D grass; varying float slate;\n' +
-      shader.fragmentShader.replace(
-        '#include <map_fragment>',
-        `
+      shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
       vec3 rock=texture2D(map,vMapUv).rgb;
-      vec3 moss=texture2D(grass,vMapUv*0.6).rgb;
-      float amount=smoothstep(0.10,0.92,slate+(moss.g-rock.r)*0.48);
-      vec3 base=mix(moss*vec3(0.66,0.86,0.8),rock*vec3(0.72,0.89,1.02),amount);
-      diffuseColor.rgb*=mix(base,vec3(dot(base,vec3(0.23,0.64,0.13))),0.35);
+      vec3 moss=texture2D(grass,vMapUv*1.41).rgb;
+      float stain=texture2D(grass,vMapUv*0.36+vec2(.13,.21)).g;
+      float patina=smoothstep(.036,.23,stain);
+      float amount=smoothstep(0.10,0.92,slate+(moss.g-rock.r)*0.8);
+      vec3 base=mix(moss*vec3(.59,.83,.69),rock*vec3(.53,.70,.84),amount);
+      base*=mix(.54,1.22,patina);
+      base*=.83+.26*smoothstep(.046,.24,moss.g);
+      diffuseColor.rgb*=mix(base,vec3(dot(base,vec3(.23,.64,.13))),.24);
     `,
-      );
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `
+        #include <roughnessmap_fragment>
+        roughnessFactor=mix(.89,.32+.53*patina,amount);
+      `,
+        );
   };
   return material;
 }
@@ -102,8 +115,9 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   ]);
   sky.mapping = EquirectangularReflectionMapping;
   scene.background = sky;
-  scene.backgroundIntensity = 0.6;
-  scene.fog = new FogExp2(new Color(0x9bb4c5), 0.015);
+  scene.environment = sky;
+  scene.environmentIntensity = 0.37;
+  scene.fog = new FogExp2(new Color(0x859eaf), 0.0125);
   const material = terrainMaterial(stone, grass, normal);
   const terrain = field.terrain;
   const tiles: Mesh[] = [];
@@ -114,14 +128,15 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       scene.add(tile);
       tiles.push(tile);
     }
-  placeRocks(scene, field, foreground);
+  scene.add(ridges(field, grass));
+  placeRocks(scene, field, foreground, grass);
   const wind = placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
   const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
     for (const tile of tiles) {
       const center = tile.geometry.boundingSphere!.center;
-      tile.visible = (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 170 * 170;
+      tile.visible = (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214;
     }
     wind(world);
     court(world.z);

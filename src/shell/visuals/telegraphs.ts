@@ -1,6 +1,6 @@
+import { emitLight } from '../engine/bloom';
 import {
   AdditiveBlending,
-  CylinderGeometry,
   DoubleSide,
   Group,
   Mesh,
@@ -8,11 +8,10 @@ import {
   RingGeometry,
   SphereGeometry,
   TorusGeometry,
-  Vector3,
   type Scene,
 } from 'three';
 import { hazards } from '../../domain/combat/constants';
-import type { Beam } from '../../simulation/beamRegistry';
+import { beamFx } from './beam';
 import type { World } from '../../simulation/worldRuntime';
 
 function translucent(tint: number, opacity: number) {
@@ -23,44 +22,6 @@ function translucent(tint: number, opacity: number) {
     depthWrite: false,
     side: DoubleSide,
   });
-}
-
-function beamFx(scene: Scene, beam: Beam) {
-  const root = new Group();
-  const cylinder = new CylinderGeometry(1, 1, 1, 24, 1, true);
-  const core = new Mesh(cylinder, translucent(0xe9feff, 0.95));
-  const mantle = new Mesh(cylinder, translucent(0x33d4ff, 0.23));
-  root.add(core, mantle);
-  scene.add(root);
-  const axis = new Vector3(0, 1, 0);
-  const direction = new Vector3();
-
-  return (world: World) => {
-    root.visible = beam.active;
-    if (!root.visible) return;
-    const active = world.tick >= beam.firesAt;
-    const black = beam.color === 'black';
-    direction.set(beam.endX - beam.x, 0, beam.endZ - beam.z).normalize();
-    const length = beam.blocked
-      ? Math.max(0.3, (world.x - beam.x) * direction.x + (world.z - beam.z) * direction.z - 0.84)
-      : 30;
-    const source = world.field?.boss;
-    const startY = source?.heightAt(world.tick) ?? beam.ground + hazards.playerHeight;
-    const drop = beam.ground + hazards.playerHeight - startY;
-    direction.multiplyScalar(length);
-    direction.y = drop;
-    root.position.set(beam.x, startY, beam.z).addScaledVector(direction, 0.5);
-    direction.normalize();
-    root.quaternion.setFromUnitVectors(axis, direction);
-    root.scale.set(1, Math.hypot(length, drop), 1);
-    const radius = active ? hazards.beamRadius : 0.05;
-    core.scale.set(radius * 0.44, 1, radius * 0.44);
-    mantle.scale.set(radius, 1, radius);
-    core.material.color.set(black ? 0x1e0c28 : 0xe6ffff);
-    mantle.material.color.set(black ? 0xff215d : 0x27d8ff);
-    core.material.opacity = active ? 0.94 : 0.45;
-    mantle.material.opacity = active ? 0.2 : 0.57;
-  };
 }
 
 function chargeSignal(scene: Scene) {
@@ -75,6 +36,7 @@ function chargeSignal(scene: Scene) {
     new MeshBasicMaterial({ color: 0xffedb0 }),
   );
   charge.add(signal, halo, second);
+  emitLight(signal);
 
   scene.add(charge);
   return {

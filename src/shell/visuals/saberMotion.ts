@@ -1,3 +1,4 @@
+import { createBladeTrail } from './bladeTrail';
 import { DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 import type { Fighter } from '../../simulation/fighter';
 import { createSlashEffect } from './slashEffect';
@@ -10,17 +11,7 @@ export function createSaberMotion(
   glow: MeshBasicMaterial,
 ) {
   const slash = createSlashEffect(actor);
-  const trail = new Mesh(
-    new RingGeometry(1.05, 2.33, 32, 1, 0.22, Math.PI - 0.44),
-    new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
-  );
-  const edge = new Mesh(
-    new RingGeometry(2.25, 2.33, 32, 1, 0.22, Math.PI - 0.44),
-    new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
-  );
-  trail.add(edge);
-  trail.position.y = 1.12;
-  actor.add(trail);
+  const swing = createBladeTrail(actor, body, blade);
   const pulse = new Mesh(
     new RingGeometry(0.87, 0.92, 48),
     new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
@@ -34,11 +25,13 @@ export function createSaberMotion(
     const { action, age, now, polarity } = fighter;
     const black = polarity === 'black';
     const accent = black ? 0xff286b : 0x52eaff;
-    light.color.set(black ? 0x180820 : 0xf2ffff);
+    light.color.set(black ? 0x180820 : 0xcfffff).multiplyScalar(black ? 1 : 2.1);
+    blade.position.set(0.476, 0.94, -0.252);
     glow.color.set(accent);
     glow.opacity = black ? 0.37 : 0.22;
-    trail.visible = false;
-    slash(fighter, body, blade, glow);
+    body.rotation.z = 0;
+    swing(fighter);
+    slash(fighter, glow);
     const sinceSwitch = now - fighter.lastRhythm;
     pulse.visible = fighter.rhythmReady || sinceSwitch < 20;
     if (pulse.visible) {
@@ -69,32 +62,8 @@ export function createSaberMotion(
       blade.rotation.z = -1.83;
     } else if (action.kind === 'GUARD') {
       body.rotation.y = 0.25;
-      blade.rotation.set(-0.24, 0.22, 0.73);
-    } else if (action.kind === 'ATTACK') {
-      const side = action.comboStep === 2 ? -1 : 1;
-      const wind = Math.min(1, age / (action.activeAt - fighter.started));
-      const strike = Math.max(
-        0,
-        Math.min(1, (now - action.activeAt + 1) / (action.recoveryAt - action.activeAt)),
-      );
-      const returnToIdle = Math.max(
-        0,
-        (now - action.recoveryAt) / (action.end - action.recoveryAt),
-      );
-      const turn = side * wind * (strike * 2.5 - 1.25) * (1 - returnToIdle);
-      body.rotation.y = turn * 0.62;
-      body.rotation.x = -0.19 * wind * (1 - returnToIdle);
-      blade.rotation.y = (1.52 + turn * 0.6) * wind * (1 - returnToIdle);
-      blade.rotation.z -= 0.44 * wind * (1 - returnToIdle);
-      trail.visible = now >= action.activeAt && now < action.recoveryAt + 4;
-      if (trail.visible) {
-        trail.rotation.set(-Math.PI / 2, side * 0.09, 0);
-        const fade = Math.min(1, (action.recoveryAt + 4 - now) / 4);
-        trail.material.color.set(black ? 0x41072e : accent);
-        trail.material.opacity = 0.38 * fade;
-        edge.material.color.set(black ? accent : 0xeaffff);
-        edge.material.opacity = 0.95 * fade;
-      }
+      blade.position.set(0.49, 1.31, -0.6);
+      blade.rotation.set(-0.32, -0.14, 1.19);
     }
   };
 }

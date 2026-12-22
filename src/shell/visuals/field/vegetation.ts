@@ -9,6 +9,7 @@ import {
   MeshStandardMaterial,
   Object3D,
   type Plane,
+  type Texture,
   type Scene,
 } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
@@ -16,22 +17,45 @@ import { worldSeeds, onRoute } from '../../../domain/world/graph';
 import type { Field } from '../../../simulation/field/field';
 import type { World } from '../../../simulation/worldRuntime';
 
-export function placeRocks(scene: Scene, field: Field, foreground: Plane) {
+function brokenPillar() {
+  const shape = new CylinderGeometry(0.76, 0.97, 1, 7, 6);
+  const position = shape.getAttribute('position');
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i),
+      y = position.getY(i),
+      z = position.getZ(i);
+    const top = y > 0.48 ? x * 0.134 - 0.082 * Math.abs(z) : 0;
+    const inset = Math.abs(y) < 0.03 || Math.abs(y + 0.33) < 0.01 ? 0.94 : 1;
+    position.setXYZ(i, x * inset, y + top, z * inset);
+  }
+  shape.computeVertexNormals();
+  return shape;
+}
+
+export function placeRocks(scene: Scene, field: Field, foreground: Plane, texture: Texture) {
   const { layout, terrain } = field;
   const next = mulberry32(worldSeeds(layout.masterSeed).props);
   const pose = new Object3D();
   const tint = new Color();
   const stone = new MeshStandardMaterial({
-    roughness: 0.93,
+    roughness: 0.83,
+    map: texture,
     flatShading: true,
     clippingPlanes: [foreground],
   });
-  const pillars = new InstancedMesh(
-    new CylinderGeometry(0.74, 0.94, 1, 5),
-    stone,
-    layout.props.length,
-  );
-  const rubble = new InstancedMesh(new DodecahedronGeometry(), stone, layout.props.length * 4);
+  // 지형 타일의 먼 경계보다 먼저 안개 속으로 잠기게 한다.
+  stone.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `
+      #include <begin_vertex>
+      float range = length(cameraPosition - instanceMatrix[3].xyz);
+      transformed.y -= smoothstep(87., 120., range)*3.;
+    `,
+    );
+  };
+  const pillars = new InstancedMesh(brokenPillar(), stone, layout.props.length);
+  const rubble = new InstancedMesh(new DodecahedronGeometry(1), stone, layout.props.length * 4);
   rubble.count = pillars.count = 0;
   pillars.castShadow = rubble.castShadow = true;
   pillars.receiveShadow = rubble.receiveShadow = true;
@@ -43,7 +67,7 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane) {
     pose.scale.set(radius, height, radius * 0.88);
     pose.rotation.set(next() * 0.18 - 0.09, yaw, (next() - 0.5) * (pillar ? 0.27 : 1.2));
     pose.updateMatrix();
-    mesh.setColorAt(mesh.count, tint.set(0x52616b).multiplyScalar(0.66 + next() * 0.45));
+    mesh.setColorAt(mesh.count, tint.set(0x9aa9b2).multiplyScalar(0.66 + next() * 0.45));
     mesh.setMatrixAt(mesh.count++, pose.matrix);
     for (let i = 0; i < 3; i++) {
       const theta = next() * 2 * Math.PI,
@@ -53,30 +77,12 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane) {
       pose.scale.set(size, size * (0.5 + next()), size);
       pose.rotation.set(next(), theta, next());
       pose.updateMatrix();
-      rubble.setColorAt(rubble.count, tint.set(0x66747a).multiplyScalar(0.55 + next() * 0.43));
+      rubble.setColorAt(rubble.count, tint.set(0x9ba9b2).multiplyScalar(0.55 + next() * 0.43));
       rubble.setMatrixAt(rubble.count++, pose.matrix);
     }
   }
 
-  // 협곡 너머의 먼 암벽은 이동 가능한 지형과 분리한다.
-  const horizon = new InstancedMesh(
-    new DodecahedronGeometry(),
-    new MeshStandardMaterial({ flatShading: true, roughness: 1 }),
-    600,
-  );
-  horizon.count = 0;
-  for (let z = terrain.minZ - 32; z <= terrain.maxZ + 32; z += 4)
-    for (const side of [-1, 1]) {
-      const x = side * (53 + next() * 54);
-      if (terrain.edgeDistance(x, z) < 15) continue;
-      pose.position.set(x, -15, z);
-      pose.scale.set(11 + next() * 14, 15 + next() * 25, 13 + next() * 23);
-      pose.rotation.set(next() * 0.36, next() * 3, next() * 0.26);
-      pose.updateMatrix();
-      horizon.setColorAt(horizon.count, tint.set(0x455969).multiplyScalar(0.58 + next() * 0.5));
-      horizon.setMatrixAt(horizon.count++, pose.matrix);
-    }
-  scene.add(pillars, rubble, horizon);
+  scene.add(pillars, rubble);
 }
 
 function tuft(next: () => number) {

@@ -236,7 +236,7 @@ h1 {
 .controls {
   bottom: 4vh;
   left: 3vw;
-  gap: clamp(0.52rem, 1.3vw, 1.15rem);
+  gap: clamp(0.46rem, 0.89vw, 1rem);
   font-size: 0.86rem;
   font-weight: 600;
   flex-wrap: wrap;
@@ -706,4 +706,86 @@ kbd {
 #ending small:last-of-type {
   color: #accad5;
   font-size: 0.84em;
+}
+
+.threats {
+  position: absolute;
+  left: 0;
+  top: 0;
+  --r: clamp(3.2rem, 16.4dvh, 11rem);
+}
+.threats i {
+  position: absolute;
+  top: calc(-1 * var(--r));
+  left: -1.4rem;
+  width: 2.8rem;
+  height: var(--r);
+  transform-origin: 50% 100%;
+  color: #affaff;
+  filter: drop-shadow(0 1px 2px #000d) drop-shadow(0 0 5px currentColor);
+}
+.threats i::before,
+.threats i::after {
+  content: '';
+  position: absolute;
+}
+.threats i::before {
+  width: 100%;
+  height: 0.7rem;
+  border-radius: 50%;
+  border-top: 0.2rem solid currentColor;
+}
+.threats i::after {
+  left: 50%;
+  top: -0.82rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 0.11rem solid currentColor;
+  border-radius: 50%;
+  transform: translateX(-50%);
+  background: white;
+}
+.threats .black,
+.threats .beam-black {
+  color: #ff447a;
+}
+.threats .black::after,
+.threats .beam-black::after {
+  background: #190c24;
+  border-radius: 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+.threats [class^='beam-']::before {
+  border-top: 0.38rem double currentColor;
+}
+.threats .charge {
+  color: #ffbf2c;
+}
+.threats .charge::before {
+  border-top-width: 0.32rem;
+}
+.threats .charge::after {
+  width: 0.77rem;
+  height: 0.77rem;
+  top: -1.16rem;
+  border: 0.22rem solid currentColor;
+  background: #301d08;
+}
+#sound-key.muted {
+  color: #ffc995;
+}
+@media (max-width: 1230px) {
+  #sound-state {
+    display: none;
+  }
+}
+@media (min-width: 901px) and (max-width: 1170px) {
+  .cycle-key {
+    display: none;
+  }
+}
+@media (max-width: 760px), (max-height: 420px) {
+  .controls .extra-key {
+    display: none;
+  }
 }

@@ -7,9 +7,13 @@
 
 ## 고원 탐색
 
+`I`로 일시 정지하고 조작법과 제작 정보를 엽니다. `I`나 `Esc`로 돌아갑니다. `M`으로 소리를 끄거나 켜면 설정이 유지됩니다.
+
 기본 경로는 고원 초입입니다. 상단의 화살표는 다음 구역의 방향과 거리를 가리킵니다. 갈림길에서는 옆길 이름도 표시합니다. 마우스나 `←`·`→`로 시점을 돌리고 `WASD`로 이동합니다. `T`를 누르면 훈련장과 고원을 오갑니다. 고원으로 돌아오면 마지막에 휴식한 비석에서 이어집니다.
 
 첫 구역에는 백색 사수 두 기와 돌격병 한 기가 있습니다. 백검으로 날아오는 탄을 흡수하고 뿔 달린 적이 황금 링을 띄우면 돌격에 맞춰 다시 가드합니다. 패링 후 흑검으로 바꿔 근접 공격하면 세 기를 연달아 처치할 수 있습니다. 날개가 긴 적은 옆으로 이동하며 쏘고, 큰 고리가 달린 엘리트는 빔과 돌격을 번갈아 씁니다.
+
+밝은 구체와 높은 차임은 백색, 심홍색 테두리가 있는 팔면체와 낮은 신스음은 흑색입니다. 화면 밖에서 접근하면 그 방향에 색과 모양이 표시됩니다. 금속음과 금빛 링은 검의 색과 무관하게 돌격을 알립니다.
 
 필드는 생성기 1, 스테이지 1, 시드 2026으로 시작합니다. 같은 시드로 다시 시작하면 지도와 적의 위치가 같습니다. 구역에서 충분히 멀어지면 살아 있는 적만 제자리로 돌아갑니다.
 
@@ -85,6 +89,8 @@ npm run play   # 로컬 MCP로 37틱 이동·정지·시점 전환 재생
 npm run play -- tools/play/scenarios/rhythm.json     # 록온·스텝·적중·리듬 전환
 npm run play -- tools/play/scenarios/miss-roll.json  # 헛스윙·구르기·질주
 npm run play -- tools/play/scenarios/defense.json    # 퍼펙트 흡수·오라·관통·빔·패링
+npm run play -- tools/play/scenarios/offscreen.json  # 뒤에서 접근하는 흑백 탄·빔·돌격
+npm run test:visibility # 시드 2026에서 구름 통과 전후 무음 캡처 21쌍과 판정 비교
 npm run play -- tools/play/scenarios/hold.json       # 일반 가드와 체력 소진 후 재시작
 npm run play -- tools/play/scenarios/guard-break.json # 탈진과 회복
 npm run play -- tools/play/scenarios/homing.json     # 가드·패링으로 충전 후 E로 백색 3콤보
@@ -102,6 +108,8 @@ npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
 ```
 
 `npm run build`로 `dist/`를 만들고 `npm run preview`로 배포 빌드를 확인합니다. 구현 순서와 검증 기준은 [로드맵의 이슈 목록](docs/03_roadmap-and-implementation-notes.md#구현-이슈)에서 확인할 수 있습니다.
+
+배포물에는 `CREDITS.txt`와 `licenses/`를 포함합니다. 게임 안의 **도움말 → 제작 정보와 라이선스**에서도 같은 고지를 볼 수 있습니다. [효과음 합성](tools/sound-bank.ts)은 `npm run audio`로 다시 실행할 수 있습니다.
 
 현재 개발 대상은 Chrome과 Chromium입니다. 다른 브라우저 테스트는 생략합니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
 

@@ -142,7 +142,7 @@ export class FieldEnemy extends Enemy {
       this.angle = aim;
       this.warningAt = tick;
       this.due = tick + 36;
-      world.emit({ type: 'CHARGE_WARNING', tick });
+      world.emit({ type: 'CHARGE_WARNING', x: this.x, z: this.z, tick });
       return;
     }
     if (role === 'elite') {
@@ -170,7 +170,7 @@ export class FieldEnemy extends Enemy {
         145,
       );
     }
-    world.emit({ type: 'VOLLEY', tick, polarity: this.polarity });
+    world.emit({ type: 'VOLLEY', x: this.x, z: this.z, tick, polarity: this.polarity });
   }
 
   think(world: World, field: Field) {

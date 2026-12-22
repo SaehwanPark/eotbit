@@ -1,0 +1,195 @@
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  DodecahedronGeometry,
+  Group,
+  Mesh,
+  Object3D,
+  Vector3,
+  type BufferGeometry,
+  type Color,
+} from 'three';
+import { Facets } from './facets';
+
+const steel = 0x283e51,
+  black = 0x112130,
+  cloth = 0x142732,
+  silver = 0x8096a3,
+  bronze = 0xb98c55;
+const point = new DodecahedronGeometry(1);
+const block = new BoxGeometry();
+const taper = new CylinderGeometry(0.78, 1, 1, 8);
+const band = new CylinderGeometry(0.98, 1, 1, 10);
+
+// 같은 관절을 따라 움직이는 판금과 가죽을 정점 색으로 묶는다.
+function plates(parent: Group, tint: Color) {
+  const parts = new Facets(),
+    pose = new Object3D();
+  return {
+    stamp(
+      shape: BufferGeometry,
+      color: number,
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+      rx = 0,
+      rz = 0,
+    ) {
+      pose.position.set(x, y, z);
+      pose.rotation.set(rx, 0, rz);
+      pose.scale.set(w, h, d);
+      pose.updateMatrix();
+      parts.stamp(shape, pose.matrix, color);
+    },
+    finish() {
+      const mesh = parts.mesh();
+      mesh.castShadow = true;
+      mesh.material.roughness = 0.52;
+      mesh.material.metalness = 0.29;
+      mesh.material.onBeforeCompile = (shader) => {
+        shader.uniforms['polarityTint'] = { value: tint };
+        shader.fragmentShader =
+          'uniform vec3 polarityTint;\n' +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          vec3 eye=normalize(vViewPosition);
+          float rim=pow(1.-abs(dot(normal,eye)),3.);
+          outgoingLight += polarityTint * rim * .24;
+          #include <opaque_fragment>
+          `,
+          );
+      };
+      parent.add(mesh);
+      return mesh;
+    },
+  };
+}
+
+function legs(skeleton: Group, tint: Color) {
+  return [-1, 1].map((side) => {
+    const leg = new Group();
+    leg.position.set(side * 0.144, 0.886, side * 0.075);
+    skeleton.add(leg);
+    const { stamp, finish } = plates(leg, tint);
+    stamp(taper, black, 0, -0.212, 0, 0.134, 0.43, 0.141, Math.PI);
+    stamp(taper, steel, 0, -0.205, -0.031, 0.131, 0.25, 0.138, Math.PI);
+    stamp(point, silver, 0, -0.428, -0.066, 0.139, 0.169, 0.148);
+    stamp(point, steel, 0, -0.44, -0.082, 0.136, 0.157, 0.145);
+    stamp(taper, black, 0, -0.616, 0.01, 0.11, 0.337, 0.116, Math.PI);
+    stamp(taper, steel, 0, -0.62, -0.017, 0.099, 0.28, 0.128, Math.PI);
+    for (const y of [-0.52, -0.733]) stamp(band, silver, 0, y, 0, 0.117, 0.028, 0.13);
+    stamp(block, black, 0, -0.794, -0.055, 0.188, 0.151, 0.315);
+    stamp(point, steel, 0, -0.81, -0.164, 0.123, 0.108, 0.135);
+    stamp(block, 0x0c1723, 0, -0.866, -0.065, 0.213, 0.046, 0.36);
+    finish();
+    return leg;
+  });
+}
+
+const down = new Vector3(0, -1, 0);
+function arm(body: Group, tint: Color, side: number) {
+  const shoulder = new Vector3(side * 0.311, 1.392, 0);
+  const upper = plates(body, tint),
+    lower = plates(body, tint);
+  upper.stamp(taper, cloth, 0, -0.146, 0, 0.102, 0.31, 0.113);
+  upper.stamp(point, silver, 0, -0.008, 0, 0.193, 0.145, 0.214, 0, -side * 0.17);
+  upper.stamp(point, steel, 0, 0.022, 0, 0.201, 0.154, 0.217, 0, -side * 0.17);
+  upper.stamp(taper, steel, 0, -0.114, 0, 0.141, 0.111, 0.157, 0, -side * 0.14);
+  upper.stamp(band, bronze, 0, -0.235, 0, 0.112, 0.034, 0.11);
+  lower.stamp(point, steel, 0, 0, 0, 0.126, 0.14, 0.126);
+  lower.stamp(taper, steel, 0, -0.125, 0, 0.103, 0.25, 0.098, Math.PI);
+  lower.stamp(band, silver, 0, -0.1, 0, 0.119, 0.044, 0.117);
+  lower.stamp(band, bronze, 0, -0.238, 0, 0.093, 0.034, 0.093);
+  lower.stamp(point, black, 0, -0.325, 0, 0.103, 0.117, 0.123);
+  const a = upper.finish(),
+    b = lower.finish();
+  const delta = new Vector3(),
+    elbow = new Vector3(),
+    bend = new Vector3();
+  function joint(mesh: Mesh, start: Vector3, finish: Vector3) {
+    delta.subVectors(finish, start);
+    mesh.position.copy(start);
+    mesh.scale.y = delta.length() / 0.325;
+    mesh.quaternion.setFromUnitVectors(down, delta.normalize());
+  }
+  return (hand: Vector3) => {
+    delta.subVectors(hand, shoulder);
+    const length = delta.length();
+    delta.normalize();
+    bend.set(side * 0.76, -0.72, 0.93);
+    bend.addScaledVector(delta, -bend.dot(delta)).normalize();
+    elbow
+      .lerpVectors(shoulder, hand, 0.5)
+      .addScaledVector(bend, Math.sqrt(Math.max(0, 0.325 ** 2 - length * length * 0.25)));
+    joint(a, shoulder, elbow);
+    joint(b, elbow, hand);
+  };
+}
+
+export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) {
+  const { stamp, finish } = plates(body, tint);
+  stamp(taper, cloth, 0, 0.956, 0, 0.273, 0.275, 0.204);
+  stamp(taper, steel, 0, 1.193, 0, 0.31, 0.479, 0.226, Math.PI);
+  stamp(taper, black, 0, 1.024, 0, 0.282, 0.129, 0.223);
+  stamp(band, bronze, 0, 1.006, 0, 0.284, 0.035, 0.225);
+  stamp(block, bronze, 0, 1.016, -0.222, 0.117, 0.106, 0.031);
+  for (const side of [-1, 1]) {
+    stamp(point, steel, side * 0.157, 1.318, -0.121, 0.225, 0.211, 0.166, 0.27, side * 0.272);
+    stamp(block, silver, side * 0.123, 1.35, -0.272, 0.025, 0.266, 0.025, 0, -side * 0.91);
+    for (let i = 0; i < 3; i++) {
+      const y = 0.818 + i * 0.088;
+      stamp(
+        block,
+        i === 2 ? steel : black,
+        side * (0.269 - i * 0.025),
+        y,
+        -0.012,
+        0.088,
+        0.12,
+        0.333,
+        0.1,
+        side * 0.24,
+      );
+    }
+  }
+  // 투구와 목깃의 경계를 분리해 근접전에서도 머리 방향이 드러난다.
+  stamp(point, steel, 0, 1.723, -0.018, 0.216, 0.268, 0.233);
+  stamp(taper, black, 0, 1.641, -0.04, 0.193, 0.228, 0.194, Math.PI);
+  stamp(band, silver, 0, 1.755, -0.035, 0.218, 0.038, 0.238, 0.07);
+  stamp(band, black, 0, 1.689, -0.034, 0.211, 0.085, 0.236, 0.06);
+  stamp(point, steel, 0, 1.81, -0.006, 0.217, 0.181, 0.239);
+  stamp(block, silver, 0, 1.897, -0.063, 0.048, 0.118, 0.324, -0.19);
+  for (const side of [-1, 1]) {
+    stamp(point, steel, side * 0.154, 1.638, -0.101, 0.092, 0.163, 0.144, 0, -side * 0.21);
+    stamp(block, bronze, side * 0.189, 1.657, -0.058, 0.024, 0.139, 0.064, -0.19, side * 0.12);
+  }
+  stamp(point, cloth, 0, 1.51, 0.015, 0.337, 0.167, 0.284);
+  stamp(taper, 0x305063, 0, 1.527, 0, 0.276, 0.111, 0.298, 0.07, 0.11);
+  stamp(band, bronze, 0, 1.485, 0, 0.292, 0.026, 0.309, 0.02, 0.097);
+  finish();
+  const grip = plates(blade, tint);
+  grip.stamp(band, black, 0, -0.018, 0, 0.041, 0.467, 0.041);
+  for (const y of [-0.218, 0.096, 0.186]) grip.stamp(band, bronze, 0, y, 0, 0.065, 0.044, 0.067);
+  grip.stamp(block, silver, 0, 0.131, 0, 0.073, 0.042, 0.358);
+  grip.finish();
+  const boots = legs(skeleton, tint);
+  const right = arm(body, tint, 1),
+    left = arm(body, tint, -1);
+  const hand = new Vector3();
+  return (guard: boolean, roll: boolean, stride: number) => {
+    for (let i = 0; i < boots.length; i++) {
+      const side = i === 0 ? -1 : 1,
+        leg = boots[i]!;
+      leg.rotation.x = roll ? stride : side * (stride + (guard ? 0.22 : 0.086));
+      leg.rotation.z = side * (guard ? 0.226 : 0.115);
+    }
+    right(blade.position);
+    if (guard) hand.copy(blade.position).addScaledVector(down, 0.08).setX(0.108);
+    else hand.set(-0.454, 1.025 + Math.abs(stride) * 0.1, -0.241 + stride * 0.28);
+    left(hand);
+  };
+}

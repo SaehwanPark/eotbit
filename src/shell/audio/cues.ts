@@ -1,0 +1,109 @@
+import type { GameEvent } from '../../simulation/events';
+
+// 길이는 ms, 재생 간격은 판정 틱이다. 같은 소리의 중복과 서로 다른 소리의 우선순위를 따로 제어한다.
+export const cues = {
+  white: [305, 6, 2],
+  black: [320, 6, 2],
+  whiteAim: [580, 18, 3],
+  blackAim: [580, 18, 3],
+  beam: [490, 15, 2],
+  charge: [360, 10, 4],
+  rush: [215, 8, 2],
+  fall: [620, 20, 4],
+  crash: [500, 12, 3],
+  absorb: [174, 6, 1],
+  perfect: [385, 7, 3],
+  parry: [545, 12, 4],
+  switch: [215, 6, 1],
+  rhythm: [355, 9, 3],
+  slash: [334, 8, 2],
+  barrage: [360, 8, 2],
+  swing: [162, 5, 1],
+  step: [171, 5, 1],
+  spark: [161, 5, 1],
+  hurt: [220, 9, 2],
+  broken: [360, 18, 3],
+  triple: [670, 16, 3],
+  shrine: [680, 15, 1],
+  victory: [1820, 60, 3],
+  defeat: [840, 60, 3],
+} as const;
+export type Cue = keyof typeof cues;
+
+export function spriteMap() {
+  const map: Record<string, [number, number]> = {};
+  let start = 0;
+  for (const [name, [duration]] of Object.entries(cues)) {
+    map[name] = [start, duration];
+    start += duration + 24;
+  }
+  return map;
+}
+
+export function cueFor(event: GameEvent): Cue | null {
+  switch (event.type) {
+    case 'VOLLEY':
+    case 'SWORD_WAVE':
+    case 'DUAL_RING':
+    case 'SIDE_HOMING':
+    case 'DRONE_TRIO':
+    case 'BOSS_PHASE':
+    case 'BOSS_SWITCH':
+    case 'CROSS_FIRE':
+    case 'SHOCKWAVE':
+      return event.polarity;
+    case 'BEAM_WARNING':
+      return event.polarity === 'white' ? 'whiteAim' : 'blackAim';
+    case 'BEAM_START':
+      return 'beam';
+    case 'SLAM_WARNING':
+      return 'fall';
+    case 'SLAM':
+      return 'crash';
+    case 'CHARGE_WARNING':
+      return 'charge';
+    case 'CHARGE_START':
+      return 'rush';
+    case 'GUARD_BREAK':
+      return 'broken';
+    case 'ABSORB':
+    case 'AURA_ABSORB':
+      return 'absorb';
+    case 'PERFECT_BEAM':
+    case 'PERFECT_ABSORB':
+      return 'perfect';
+    case 'ENEMY_PARRIED':
+      return 'parry';
+    case 'POLARITY_SWITCHED':
+      return event.isRhythm ? 'rhythm' : 'switch';
+    case 'ATTACK_START':
+      return 'swing';
+    case 'FIRE_HOMING_BARRAGE':
+      return 'barrage';
+    case 'SLASH':
+      return 'slash';
+    case 'DODGE':
+      return 'step';
+    case 'MELEE_HIT':
+    case 'HOMING_HIT':
+    case 'SLASH_HIT':
+    case 'BLOCK':
+      return 'spark';
+    case 'HIT':
+    case 'PIERCE':
+      return 'hurt';
+    case 'COMBO_3_COMPLETED':
+      return 'triple';
+    case 'ECHO_RECOVERED':
+    case 'REST':
+    case 'HEAL':
+    case 'UPGRADE':
+      return 'shrine';
+    case 'FALLEN':
+      return 'defeat';
+    case 'BOSS_DEFEATED':
+      return 'victory';
+    default:
+      return null;
+  }
+}

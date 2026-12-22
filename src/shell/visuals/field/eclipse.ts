@@ -1,3 +1,4 @@
+import { emitLight } from '../../engine/bloom';
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -146,6 +147,7 @@ function knight() {
   light.scale.set(2.35, 1.02, 2.35);
   light.position.y = edge.position.y = 1.38;
   blade.add(edge, light);
+  emitLight(visor, gem, edge);
   const fabric = new PlaneGeometry(1, 1, 10, 10);
   const pos = fabric.getAttribute('position');
   for (let i = 0; i < pos.count; i++) {

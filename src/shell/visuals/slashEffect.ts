@@ -41,12 +41,14 @@ export function createSlashEffect(actor: Group) {
         float behind=sweep-phase;
         if(behind<0.) discard;
         float distance=length(local)/radius;
-        float edge=1.-smoothstep(0.008,0.035,abs(distance-0.991));
+        float wave=.008*sin(40.*phase)+.006*sin(88.*phase+10.*sweep);
+        float edge=1.-smoothstep(.004,.024,abs(distance-.98-wave));
         float glint=1.-smoothstep(0.,0.042,behind);
-        float body=smoothstep(0.15,1.,distance);
-        float alpha=clamp(0.62*body+0.82*edge+0.6*glint,0.,1.);
+        float crack=1.-smoothstep(.001,.012,abs(distance-.88-wave*3.4));
+        float body=smoothstep(.32,1.,distance);
+        float alpha=clamp(0.43*body+.59*crack+.82*edge+0.6*glint,0.,1.);
         alpha*=fade*(1.-smoothstep(0.,0.91,behind));
-        gl_FragColor=vec4(mix(accent,blade,max(edge,glint)),alpha);
+        gl_FragColor=vec4(mix(accent,blade,max(max(edge,glint),crack)),alpha);
         #include <colorspace_fragment>
       }
     `,
@@ -60,12 +62,7 @@ export function createSlashEffect(actor: Group) {
   trail.position.y = 1.1;
   actor.add(trail);
 
-  return (
-    { action, now, started }: Fighter,
-    body: Group,
-    blade: Group,
-    glow: MeshBasicMaterial,
-  ) => {
+  return ({ action, now, started }: Fighter, glow: MeshBasicMaterial) => {
     trail.visible = false;
     if (action.kind !== 'RELEASE_MELEE') return;
     const wind = Math.min(1, (now - started) / (action.activeAt - started));
@@ -75,20 +72,11 @@ export function createSlashEffect(actor: Group) {
     );
     const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
     const tension = wind * (1 - recovery);
-    const turn = (1 - 2 * phase) * arc;
-    body.rotation.y = turn * 0.7 * tension;
-    body.rotation.x = -0.24 * tension;
-    body.position.y -= 0.14 * tension;
-    blade.rotation.set(
-      -0.57 * (1 - tension),
-      (Math.PI / 2 + turn * 0.3) * tension,
-      -1.06 - 0.51 * tension,
-    );
     glow.opacity += 0.38 * tension;
     trail.visible = now >= action.activeAt && now < action.recoveryAt + 7;
     if (!trail.visible) return;
     const dark = action.castPolarity === 'black';
-    uniforms.accent.value.set(dark ? 0x34082d : 0x3cdeff);
+    uniforms.accent.value.set(dark ? 0x0d0418 : 0x3cdeff);
     uniforms.blade.value.set(dark ? 0xff2468 : 0xf1ffff);
     uniforms.sweep.value = phase + 0.025;
     uniforms.fade.value = Math.min(1, (action.recoveryAt + 7 - now) / 7);

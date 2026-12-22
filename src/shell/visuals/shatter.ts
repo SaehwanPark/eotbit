@@ -1,3 +1,4 @@
+import { emitLight } from '../engine/bloom';
 import {
   Color,
   DynamicDrawUsage,
@@ -22,6 +23,7 @@ export function createShatter(scene: Scene, capacity: number) {
     capacity * pieces,
   );
   mesh.frustumCulled = false;
+  emitLight(mesh);
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
   scene.add(mesh);
   const shard = new Object3D();

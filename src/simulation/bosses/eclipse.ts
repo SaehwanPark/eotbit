@@ -118,7 +118,13 @@ export class Eclipse extends Boss {
         0.34,
         140,
       );
-      world.emit({ type: 'VOLLEY', tick: world.tick, polarity: drone.polarity });
+      world.emit({
+        type: 'VOLLEY',
+        x: drone.x,
+        z: drone.z,
+        tick: world.tick,
+        polarity: drone.polarity,
+      });
     }
   }
 

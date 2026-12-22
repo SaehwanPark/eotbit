@@ -3,6 +3,7 @@ import { offense } from '../../domain/combat/constants';
 import { releaseThreshold } from '../../domain/combat/release';
 import { canRest } from '../../domain/progression/journey';
 import { createShrineMenu } from './shrine';
+import { threatMarkers } from './threats';
 import type { Enemy } from '../../simulation/enemyRuntime';
 import { Boss } from '../../simulation/bosses/boss';
 import type { World } from '../../simulation/worldRuntime';
@@ -226,6 +227,7 @@ export function createHud(world: World) {
   const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud));
   const guide = fieldGuide(world);
   const boss = bossHud(world, hud);
+  const threats = threatMarkers(hud, world);
   let lastCue = '';
   let lastColor = '';
   let previousCombo: typeof world.rewards.combo | undefined;
@@ -239,6 +241,7 @@ export function createHud(world: World) {
     }
     guide?.();
     boss();
+    threats(camera);
     const fighter = world.fighter;
     if (lastColor !== fighter.polarity) {
       lastColor = fighter.polarity;

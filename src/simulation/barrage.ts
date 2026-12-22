@@ -25,7 +25,7 @@ export class Barrage {
         -Math.cos(direction) * hazards.projectileSpeed,
       );
     }
-    world.emit({ type: 'VOLLEY', tick: world.tick, polarity: color });
+    world.emit({ type: 'VOLLEY', x, z, tick: world.tick, polarity: color });
   }
 
   clear() {
