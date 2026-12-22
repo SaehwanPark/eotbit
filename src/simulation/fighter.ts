@@ -398,17 +398,13 @@ export class Fighter {
     const a = this.action;
     if (a.kind !== 'DODGE') return 0;
     const distance = a.isStep ? movement.stepDistance : movement.freeDashDistance;
-    // 비록온은 고원에서 적을 스쳐 지날 때의 경로까지 보존한다.
-    if (!a.isStep) {
-      const remaining = 1 - this.age / a.duration;
-      return (distance * (2 * remaining - 1 / a.duration)) / a.duration;
-    }
-    // 초반 1/3의 이동량을 첫 박차기에 집중하고, 착지 구간의 제동 거리를 유지한다.
-    const launch = a.duration / 3;
+    // 첫 0.1초 안에서 출발에 무게를 싣고, 이후의 제동 거리와 무적 창은 유지한다.
+    const launch = ticks(movement.launch);
+    const boost = a.isStep ? 0.38 : 0.18;
     const progress = (age: number) => {
       const t = age / a.duration;
       const u = Math.min(1, age / launch);
-      return 1 - (1 - t) ** 2 + 0.38 * u * (1 - u) ** 2;
+      return 1 - (1 - t) ** 2 + boost * u * (1 - u) ** 2;
     };
     return distance * (progress(this.age + 1) - progress(this.age));
   }

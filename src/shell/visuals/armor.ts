@@ -115,7 +115,17 @@ function legs(skeleton: Group, tint: Color) {
       const cos = Math.cos(world.facing),
         sin = Math.sin(world.facing);
       const pitch = foot.pitch * (1 - kneel);
-      const ground = (world.field?.terrain.getTerrainHeight(foot.x, foot.z) ?? 0) - world.ground;
+      const terrain = world.field?.terrain;
+      const ground = (terrain?.getTerrainHeight(foot.x, foot.z) ?? 0) - world.ground;
+      const ax = 0.18 * Math.sin(foot.heading),
+        az = -0.18 * Math.cos(foot.heading);
+      const slope = terrain
+        ? Math.atan2(
+            terrain.getTerrainHeight(foot.x + ax, foot.z + az) -
+              terrain.getTerrainHeight(foot.x - ax, foot.z - az),
+            0.36,
+          )
+        : 0;
       const heel = pitch > 0 ? 0.115 : 0.245;
       const base = 0.103 * Math.cos(pitch) + heel * Math.abs(Math.sin(pitch));
       ankle.set(
@@ -125,7 +135,12 @@ function legs(skeleton: Group, tint: Color) {
       );
       ankle.lerp(axis.set(side * 0.22, 0.144, 0.56), kneel);
       shoe.position.copy(ankle);
-      shoe.rotation.set(pitch + 1.18 * kneel, world.facing - foot.heading, 0, 'YXZ');
+      shoe.rotation.set(
+        pitch + slope * (1 - kneel) + 1.18 * kneel,
+        world.facing - foot.heading,
+        0,
+        'YXZ',
+      );
       hip.set(side * 0.155, 0.893 + drop, side * twist * 0.16);
       axis.subVectors(ankle, hip);
       const length = axis.length();

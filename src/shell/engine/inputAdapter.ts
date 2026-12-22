@@ -1,5 +1,4 @@
 import { control, type Control, type Controls } from '../../simulation/controls';
-
 import type { playFocus } from './playFocus';
 
 const keys = new Map<string, Control>([

@@ -1,6 +1,5 @@
 import { collapse, react } from './reaction';
 import { contactPoint } from './beam';
-import { movement } from '../../domain/combat/constants';
 import {
   BoxGeometry,
   MathUtils,
@@ -82,7 +81,8 @@ export function createSwordsman() {
     const side = Math.sin(gait.heading - world.facing),
       forward = Math.cos(gait.heading - world.facing);
     const dash = action.kind === 'DODGE';
-    const drive = dash ? Math.max(0, 1 - fighter.age / movement.dashTicks) : 0;
+    const drive =
+      dash && world.moving ? Math.max(0, 1 - fighter.age / (action.duration * 0.65)) : 0;
     const landing = dash ? Math.min(1, (action.duration - fighter.age) / 6) : 0;
     const lean = weight * (0.14 + run * 0.27) + drive * 0.57 - brake * 0.12;
     const bob = weight * (-0.067 + 0.044 * Math.cos((phase - 0.43) * 4 * Math.PI)) + run * 0.046;
@@ -103,8 +103,9 @@ export function createSwordsman() {
     updateSaber(fighter);
     if (action.kind === 'LOCOMOTION' || dash) {
       const pull = dash ? landing : run;
-      blade.position.z += 0.5 * pull + 0.16 * swing;
-      blade.rotation.y -= 1.13 * pull;
+      blade.position.x -= 0.19 * pull * side;
+      blade.position.z += 0.5 * pull * forward + 0.16 * swing;
+      blade.rotation.y -= (1.13 * forward + 0.88 * side) * pull;
       blade.rotation.z -= 0.32 * pull;
     }
     const recoil = react(world, body, blade);

@@ -1,7 +1,7 @@
 import { resonance } from './resonance';
 import { Howl, Howler } from 'howler';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
-import { cueFor, spriteMap } from './cues';
+import { cueFor, spriteMap, type Cue } from './cues';
 import { panFrom, Voices } from './voices';
 
 const muteKey = 'eotbit.muted';
@@ -84,13 +84,21 @@ export function soundDirector(manual: boolean) {
       return;
     const cue = cueFor(event);
     if (!cue) return;
-    const slot = voices.take(cue, event.tick);
+    emit(cue, event.tick, panFrom(event, world));
+    if (
+      (event.type === 'MELEE_HIT' || event.type === 'SLASH_HIT') &&
+      event.target === world.field?.monolith.id
+    )
+      emit('stone', event.tick, panFrom(event, world));
+  }
+  function emit(cue: Cue, tick: number, pan: number) {
+    const slot = voices.take(cue, tick);
     if (slot === -1) return;
     // 디코딩한 버퍼는 공유한다. 채널별로 재생 전에 방향을 정해야 첫 프레임이 반복되지 않는다.
     const sound = (channels[slot] ??= channel());
     if (sound.state() !== 'loaded') return;
     if (sound.playing()) sound.stop();
-    if (Howler.usingWebAudio) sound.stereo(panFrom(event, world));
+    if (Howler.usingWebAudio) sound.stereo(pan);
     sound.play(cue);
   }
   function sustain(world: World) {

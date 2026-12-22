@@ -41,6 +41,7 @@ export function createContact(scene: Scene, world: World) {
     color = new Color();
   const end = new Vector3();
   let slot = 0;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let shake = -Infinity;
 
   let amplitude = 0;
@@ -140,7 +141,7 @@ export function createContact(scene: Scene, world: World) {
   function update(camera: PerspectiveCamera) {
     const { tick, barrage } = world;
     const age = tick - shake;
-    if (age < 9) {
+    if (age < 9 && !reducedMotion.matches) {
       const amount = (1 - age / 9) ** 2 * amplitude;
       camera.translateX(Math.cos(age * 2.8) * amount);
       camera.translateY(Math.sin(age * 3.4) * amount);

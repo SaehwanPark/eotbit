@@ -50,7 +50,7 @@ export const movement = {
   sprintCostPerSecond: 12,
   dodgeCost: 20,
   stepDistance: 2.8,
-  dashTicks: 12,
+  launch: seconds(0.1),
   freeDashDistance: 3.5,
   stepDuration: seconds(0.3),
   freeDashDuration: seconds(0.45),

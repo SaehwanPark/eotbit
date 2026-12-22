@@ -3,7 +3,7 @@ import type { World } from '../../simulation/worldRuntime';
 
 export function react(world: World, body: Group, blade: Group) {
   const impact = world.fighter.reaction;
-  if (!impact || impact.kind === 'GUARD_BREAK') return 0;
+  if (!impact || (impact.kind === 'GUARD_BREAK' && world.fighter.hp > 0)) return 0;
   const age = world.tick - impact.tick;
   if (age >= 15) return 0;
   const force = (1 - age / 15) ** 2;
