@@ -25,6 +25,10 @@ src/
 └── app/         # Composition Root
 ```
 
+## 개발 및 검증 환경
+
+현재 개발 대상은 Chrome과 Chromium입니다. 다른 브라우저 테스트는 생략합니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
+
 ## 기술 스택
 
 - **Core:** TypeScript (`strict`), Vite, Three.js
