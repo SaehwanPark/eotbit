@@ -195,5 +195,5 @@ export function createCourt(seed: number) {
   ruins.castShadow = true;
   ground.add(ruins);
   for (const geometry of [box, rock, pillar, base]) geometry.dispose();
-  return ground;
+  return { ground, ruins };
 }

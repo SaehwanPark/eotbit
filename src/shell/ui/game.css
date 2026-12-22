@@ -19,25 +19,35 @@ canvas {
   outline: none;
 }
 #hud {
+  --accent: #b4f8ff;
+  --ink: #0f2a37;
   position: fixed;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 45%, transparent 52%, #08182342 100%);
+  background:
+    radial-gradient(ellipse at 50% 45%, transparent 52%, #08182358 100%),
+    linear-gradient(180deg, #0a1b304d, transparent 23%, transparent 80%, #101e2a7a);
   text-shadow: 0 1px 5px #10222e;
 }
+#hud[data-color='black'] {
+  --accent: #ff80ad;
+  --ink: #2c0f28;
+}
 .location,
+.resources,
 .controls {
   position: absolute;
-  left: 3vw;
   display: flex;
   align-items: center;
 }
 .location {
   top: 5vh;
+  right: 3vw;
   gap: 0.8rem;
+  text-align: right;
 }
 .location img {
-  width: 2.7rem;
+  width: 2.5rem;
   filter: drop-shadow(0 1px 4px #152a37);
 }
 .location small {
@@ -45,25 +55,164 @@ canvas {
   font-size: 0.75rem;
 }
 h1 {
-  font-size: 1.4rem;
-  letter-spacing: 0.12em;
+  font-size: 1.22rem;
+  letter-spacing: 0.1em;
   margin: 0.15rem 0 0;
   font-weight: 600;
 }
+.resources {
+  top: 5vh;
+  left: 3.4vw;
+  gap: 1.25rem;
+}
+.sword-glyph {
+  transform: rotate(45deg);
+  background: var(--ink);
+  border: 2px solid var(--accent);
+  outline: 1px solid #cdebf6a1;
+  outline-offset: 4px;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  box-shadow:
+    0 0 15px #0f293878,
+    inset 0 0 10px #c8eff631;
+}
+.sword-glyph strong {
+  transform: rotate(-45deg);
+  font-size: 1.22rem;
+  color: var(--accent);
+}
+.bars {
+  width: clamp(12rem, 19vw, 23rem);
+}
+.values {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 0.83rem;
+  letter-spacing: 0.12em;
+  margin: 0 0.24rem 0.3rem;
+}
+.values strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+.track,
+.enemy-gauge {
+  border: 1px solid #e8fafbb3;
+  background: #071e2ab0;
+  padding: 2px;
+  height: 0.5rem;
+  transform: skew(-25deg);
+  box-shadow: 0 2px 6px #112a4059;
+}
+.track i,
+.enemy-gauge i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: #80e2bb;
+}
 .controls {
-  bottom: 5vh;
-  gap: 1rem;
-  font-size: 0.88rem;
+  bottom: 4vh;
+  left: 3vw;
+  gap: 1.14rem;
+  font-size: 0.86rem;
   font-weight: 600;
+  flex-wrap: wrap;
 }
 kbd {
   font: inherit;
   font-size: 0.8rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   border: 1px solid #e6f4f6a6;
+  border-bottom-width: 2px;
   box-shadow: 0 1px 5px #0923383a;
   border-radius: 3px;
-  padding: 0.2rem 0.36rem;
-  margin-right: 0.22rem;
+  padding: 0.22rem 0.45rem;
+  margin-right: 0.18rem;
   background: #10222e73;
+}
+.target {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.target.locked:before,
+.target.locked:after {
+  position: absolute;
+  content: '';
+  height: 0.85rem;
+  width: 0.85rem;
+  border: 2px solid #fff;
+  transform: rotate(45deg);
+  top: -0.48rem;
+  left: -0.48rem;
+  filter: drop-shadow(0 1px 2px #0e253a);
+}
+.target.locked:after {
+  border-color: transparent;
+  border-left-color: #fff;
+  border-right-color: #fff;
+  transform: scale(1.68) rotate(45deg);
+}
+.enemy-gauge {
+  position: absolute;
+  left: -3.25rem;
+  bottom: clamp(4rem, 12vh, 9rem);
+  width: 6.5rem;
+  height: 0.22rem;
+  padding: 1px;
+}
+.enemy-gauge i {
+  background: #ff8d92;
+}
+#cue {
+  position: absolute;
+  bottom: 17vh;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  white-space: pre;
+  text-shadow:
+    0 1px 5px #08131b,
+    0 1px 12px #08131b;
+  padding: 0.55rem 2rem;
+  background: linear-gradient(90deg, transparent, #0e1f307d, transparent);
+}
+@media (max-width: 760px) {
+  .resources {
+    left: 6vw;
+    gap: 0.9rem;
+  }
+  .location img {
+    display: none;
+  }
+  .bars {
+    width: 30vw;
+  }
+  .controls {
+    gap: 0.7rem;
+    right: 3vw;
+    font-size: 0.72rem;
+  }
+  kbd {
+    font-size: 0.68rem;
+  }
+  h1 {
+    font-size: 1rem;
+  }
+  .sword-glyph {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .sword-glyph strong {
+    font-size: 0.95rem;
+  }
 }

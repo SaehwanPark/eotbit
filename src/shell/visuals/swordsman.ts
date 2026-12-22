@@ -14,6 +14,7 @@ import {
   type BufferGeometry,
 } from 'three';
 import type { World } from '../../simulation/worldRuntime';
+import { createSaberMotion } from './saberMotion';
 
 function armor(color: number, metalness = 0.2) {
   return new MeshStandardMaterial({ color, metalness, roughness: 0.55, flatShading: true });
@@ -23,7 +24,13 @@ export function createSwordsman() {
   const root = new Group();
   const body = new Group();
   const blade = new Group();
-  root.add(body);
+  const pivot = new Group();
+  const skeleton = new Group();
+  root.add(pivot);
+  pivot.add(skeleton);
+  pivot.position.y = 0.9;
+  skeleton.position.y = -0.9;
+  skeleton.add(body);
   body.add(blade);
 
   const steel = armor(0x233344, 0.54);
@@ -65,7 +72,7 @@ export function createSwordsman() {
     const leg = new Group();
     leg.position.set(side * 0.144, 0.86, side * 0.07);
     leg.rotation.z = side * 0.11;
-    root.add(leg);
+    skeleton.add(leg);
     piece(leg, taper, leather, 0, -0.2, 0, 0.14, 0.4, 0.148);
     piece(leg, facet, edge, 0, -0.41, -0.05, 0.124, 0.15, 0.145);
     piece(leg, taper, steel, 0, -0.6, 0, 0.113, 0.35, 0.12).rotation.z = Math.PI;
@@ -130,21 +137,29 @@ export function createSwordsman() {
   piece(blade, taper, glow, 0, 0.979, 0, 0.069, 1.585, 0.069);
   piece(blade, taper, glow, 0, 0.979, 0, 0.1, 1.59, 0.1);
 
+  const updateSaber = createSaberMotion(root, body, blade, light, glow);
   function update(world: World) {
     const wave = world.tick / 60;
     const swing = world.moving ? Math.sin(world.stride * 3.15) : 0;
     root.position.set(world.x, 0, world.z);
     root.rotation.y = -world.facing;
+    const action = world.fighter.action;
+    const roll =
+      action.kind === 'DODGE' && !action.isStep ? world.fighter.age / action.duration : 0;
+    pivot.rotation.x = -Math.PI * 2 * roll;
+    pivot.position.y = 0.9 + Math.sin(roll * Math.PI) * 0.07;
     body.position.y = 0.015 * Math.sin(wave * 3.8) + 0.042 * Math.abs(swing);
     body.rotation.x = world.moving ? -0.12 : 0;
     body.rotation.y = 0.14 * swing;
     for (let i = 0; i < legs.length; i++) {
       const leg = legs[i];
-      if (leg) leg.rotation.x = swing * (i === 0 ? 0.55 : -0.55);
+      if (leg)
+        leg.rotation.x = roll ? Math.sin(roll * Math.PI) * 0.85 : swing * (i === 0 ? 0.55 : -0.55);
     }
     cloak.rotation.x = -(world.moving ? 0.42 : 0.12) - 0.055 * Math.sin(wave * 4);
     cloak.rotation.z = -0.13 + 0.045 * Math.sin(wave * 2.1);
     blade.rotation.set(-0.57, -0.14, -1.06 + 0.12 * swing);
+    updateSaber(world.fighter);
   }
   return { root, update };
 }
