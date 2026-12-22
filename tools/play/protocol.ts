@@ -1,0 +1,19 @@
+import { z } from 'zod';
+
+export const seedSchema = z.number().int().min(0).max(0xffffffff);
+export const stepsSchema = z.number().int().min(1).max(3600);
+export const inputSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('key'),
+    code: z.enum(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'Space', 'Tab', 'KeyE', 'KeyF']),
+    down: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal('button'),
+    button: z.enum(['left', 'middle', 'right']),
+    down: z.boolean(),
+  }),
+  z.object({ kind: z.literal('pointer'), x: z.int().min(0).max(1279), y: z.int().min(0).max(719) }),
+]);
+
+export type DeviceInput = z.infer<typeof inputSchema>;

@@ -3,7 +3,7 @@
 > **Three.js + TypeScript 기반 3D 탄막 액션 소울라이크 RPG**  
 > 소울라이크의 묵직한 광선검 근접전·성장에 *이카루가*의 흑백 속성 전환과 탄막 흡수 리듬을 결합한 웹 3D 액션 게임입니다.
 
-**구현 중입니다.** 흑백 전환·방어·기본 해방과 처치 콤보의 규칙을 화면 없이 실행할 수 있습니다. 첫 플레이 목표는 1스테이지 ‘바람의 고원’에서 15~20분 안에 필드와 두 보스를 돌파하는 경험입니다.
+**구현 중입니다.** 현재 훈련장에서 `WASD`로 검사를 움직이고 마우스로 시점을 조절할 수 있습니다. 전투 판정과 처치 콤보는 단위 테스트에서 실행합니다. 첫 플레이 목표는 1스테이지 ‘바람의 고원’에서 15~20분 안에 필드와 두 보스를 돌파하는 경험입니다.
 
 ## 핵심 특징
 
@@ -31,15 +31,23 @@ Node.js 22.13 이상(22·24·26 계열)과 npm을 사용합니다. Node.js 26.15
 
 ```sh
 npm ci
+npm run dev    # 출력된 로컬 주소를 Chrome 또는 Chromium에서 열기
+npm run play   # 로컬 MCP로 37틱 이동·정지·시점 전환 재생
 npm test       # WebGL 없이 전투·성장·시드 계약 실행
 npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
 ```
 
-현재 `npm run build`는 도메인 모듈을 `dist/domain.js`로 만듭니다. 브라우저 플레이는 [고정 틱 장면과 AI 테스트 환경](https://github.com/SaehwanPark/eotbit/issues/2)에서 연결합니다. 전체 구현 순서와 검증 기준은 [로드맵의 이슈 목록](docs/03_roadmap-and-implementation-notes.md#구현-이슈)에서 확인할 수 있습니다.
+`npm run build`로 `dist/`를 만들고 `npm run preview`로 배포 빌드를 확인합니다. 구현 순서와 검증 기준은 [로드맵의 이슈 목록](docs/03_roadmap-and-implementation-notes.md#구현-이슈)에서 확인할 수 있습니다.
 
 현재 개발 대상은 Chrome과 Chromium입니다. 다른 브라우저 테스트는 생략합니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
 
-[로드맵](docs/03_roadmap-and-implementation-notes.md#ai-테스트-플레이-도입-순서)에 따라 1주차에 MCP와 헤드리스 브라우저를 연결하고 이후 테스트 플레이 스킬을 추가할 예정입니다. 기능 검증은 AI 플레이를 우선하며, 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
+### 로컬 AI 플레이
+
+`npm run play`는 설치된 Chrome을 헤드리스로 엽니다. Chromium은 `EOTBIT_CHROMIUM` 환경 변수에 실행 파일의 절대 경로를 지정합니다. 별도 서버를 미리 띄울 필요가 없습니다. [이동 시나리오](tools/play/scenarios/movement.json)를 초기화 전후 두 번 실행해 상태·이벤트를 비교하고 `.playtest/run-…/`에 캡처와 기록을 남깁니다. 다른 시나리오나 실패 기록은 `npm run play -- 경로/record.json`으로 재생합니다.
+
+MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`와 `game_reset`으로 세션을 열거나 초기화하고 `game_input`으로 키·마우스를 보냅니다. `game_step`으로 60Hz 고정 틱을 진행하고 `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
+
+일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
 
 ## 기술 스택
 

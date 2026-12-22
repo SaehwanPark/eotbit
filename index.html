@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#182933" />
+    <meta name="description" content="흑백의 검을 쥔 검사의 3D 탄막 액션 게임 엇빛" />
+    <link rel="icon" href="/crest.svg" />
+    <title>엇빛 · 바람의 고원</title>
+  </head>
+  <body>
+    <main id="game" aria-label="엇빛">
+      <canvas aria-label="바람의 고원" tabindex="0"></canvas>
+      <div id="hud">
+        <div class="location">
+          <img src="/crest.svg" alt="" />
+          <div>
+            <small>엇빛</small>
+            <h1>바람의 고원</h1>
+          </div>
+        </div>
+        <div class="controls">
+          <span><kbd>WASD</kbd> 이동</span><span>마우스 시점</span>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>

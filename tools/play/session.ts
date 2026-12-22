@@ -1,0 +1,104 @@
+import { chromium, type Browser, type Page } from 'playwright-core';
+import { createServer, type ViteDevServer } from 'vite';
+import type { DeviceInput } from './protocol';
+
+export class PlaySession {
+  private browser?: Browser;
+  private server?: ViteDevServer;
+  private active: Page | undefined;
+  private faults: string[] = [];
+  private seed = 0;
+
+  async start(seed: number) {
+    await this.stop();
+    try {
+      this.server = await createServer({
+        logLevel: 'silent',
+        server: { host: '127.0.0.1', port: 0, hmr: false, open: false },
+      });
+      await this.server.listen();
+      const executablePath = process.env['EOTBIT_CHROMIUM'];
+      this.browser = await chromium.launch({
+        headless: true,
+        ...(executablePath ? { executablePath } : { channel: 'chrome' }),
+      });
+      return await this.reset(seed);
+    } catch (error) {
+      await this.stop();
+      throw error;
+    }
+  }
+
+  async reset(seed = this.seed) {
+    const address = this.server?.httpServer?.address();
+    if (!this.browser || !address || typeof address === 'string')
+      throw new Error('game_start가 필요합니다.');
+    // 키와 마우스의 누름 상태도 분리하기 위해 새 컨텍스트로 초기화한다.
+    await this.active?.close();
+    this.seed = seed;
+    const page = await this.browser.newPage({
+      viewport: { width: 1280, height: 720 },
+      deviceScaleFactor: 1,
+    });
+    this.active = page;
+    this.faults = [];
+    page.on('pageerror', (error) => this.faults.push(error.message));
+    await page.goto(`http://127.0.0.1:${address.port}/?playtest&seed=${seed}`);
+    await page
+      .waitForFunction(() => !!window.__EOTBIT_PLAY__, undefined, { timeout: 10000 })
+      .catch((error: unknown) => {
+        throw this.faults.length ? new Error(this.faults.join('\n')) : error;
+      });
+    // Chrome은 새 문서에서 처음 수신한 좌표부터 movementX/Y를 계산한다.
+    await page.mouse.move(640, 360);
+    return this.observe();
+  }
+
+  get page() {
+    if (!this.active || this.active.isClosed()) throw new Error('game_start가 필요합니다.');
+    if (this.faults.length) throw new Error(this.faults.join('\n'));
+    return this.active;
+  }
+
+  async input(events: DeviceInput[]) {
+    const { keyboard, mouse } = this.page;
+    for (const event of events) {
+      switch (event.kind) {
+        case 'key':
+          if (event.down) await keyboard.down(event.code);
+          else await keyboard.up(event.code);
+          break;
+        case 'button':
+          if (event.down) await mouse.down({ button: event.button });
+          else await mouse.up({ button: event.button });
+          break;
+        case 'pointer':
+          await mouse.move(event.x, event.y);
+          break;
+      }
+    }
+    return { accepted: events.length };
+  }
+
+  async observe(ticks = 0) {
+    return this.page.evaluate((steps) => {
+      const session = window.__EOTBIT_PLAY__;
+      if (!session) throw new Error('개발 전용 제어기를 찾을 수 없습니다.');
+      return steps ? session.advance(steps) : session.observe();
+    }, ticks);
+  }
+
+  async stop() {
+    const browser = this.browser;
+    const server = this.server;
+    delete this.browser;
+    delete this.server;
+    this.active = undefined;
+    try {
+      await browser?.close();
+    } finally {
+      await server?.close();
+    }
+    return { stopped: true };
+  }
+}

@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { z } from 'zod';
+import { GameClient } from './client';
+import { inputSchema, seedSchema, stepsSchema } from './protocol';
+
+const scenarioSchema = z.object({
+  seed: seedSchema,
+  steps: z
+    .array(
+      z.object({
+        input: z.array(inputSchema).max(32).optional(),
+        ticks: stepsSchema,
+        expect: z.record(z.string(), z.json()).optional(),
+        capture: z.boolean().optional(),
+      }),
+    )
+    .min(1),
+});
+const source = process.argv[2] ?? 'tools/play/scenarios/movement.json';
+const scenario = scenarioSchema.parse(JSON.parse(await readFile(source, 'utf8')));
+await mkdir('.playtest', { recursive: true });
+const folder = await mkdtemp('.playtest/run-');
+const game = new GameClient();
+const samples: [unknown[], unknown[]] = [[], []];
+
+async function play(pass: 0 | 1) {
+  const initial = await game.run(pass === 0 ? 'game_start' : 'game_reset', { seed: scenario.seed });
+  const observations = samples[pass];
+  observations.push(initial);
+  assert.equal(initial['tick'], 0);
+  if (pass === 1) assert.deepStrictEqual(initial, samples[0][0]);
+  let tick = 0;
+  for (const step of scenario.steps) {
+    if (step.input?.length) await game.run('game_input', { events: step.input });
+    const state = await game.run('game_step', { ticks: step.ticks });
+    tick += step.ticks;
+    observations.push(state);
+    if (pass === 0 && step.capture) {
+      await writeFile(`${folder}/tick-${tick}.png`, await game.capture());
+    }
+    assert.equal(state['tick'], tick);
+    if (step.expect) assert.partialDeepStrictEqual(state, step.expect);
+    if (pass === 1) assert.deepStrictEqual(state, samples[0][observations.length - 1]);
+  }
+  const final = await game.run('game_observe');
+  assert.deepStrictEqual(final, observations.at(-1));
+  console.log(`재생 ${pass + 1} · ${tick}틱`, final['player']);
+}
+
+console.log('기록', folder);
+const tools = await game.connect();
+console.log('MCP', tools.join(', '));
+try {
+  await play(0);
+  await play(1);
+  console.log('초기화 전후 상태와 이벤트 일치');
+} catch (error) {
+  await game
+    .capture()
+    .then((data) => writeFile(`${folder}/failure.png`, data))
+    .catch(() => undefined);
+  await writeFile(`${folder}/failure.txt`, String(error));
+  throw error;
+} finally {
+  try {
+    await game.close();
+  } finally {
+    await writeFile(`${folder}/record.json`, JSON.stringify({ ...scenario, samples }, null, 2));
+  }
+}

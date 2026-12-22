@@ -1,6 +1,6 @@
 {
   "name": "eotbit",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,16 +13,28 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check": "npm run format:check && npm run lint && npm test && npm run build"
+    "check": "npm run format:check && npm run lint && npm test && npm run build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "mcp": "tsx tools/play/server.ts",
+    "play": "tsx tools/play/play.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@types/node": "^22.20.8",
+    "@types/three": "^0.187.0",
     "eslint": "^10.17.0",
+    "playwright-core": "^1.66.1",
     "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.77.0",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
   }
 }

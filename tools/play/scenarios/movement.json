@@ -1,0 +1,28 @@
+{
+  "seed": 0,
+  "steps": [
+    {
+      "input": [{ "kind": "key", "code": "KeyW", "down": true }],
+      "ticks": 36,
+      "expect": { "tick": 36, "player": { "x": 0, "z": 2, "moving": true } },
+      "capture": true
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "pointer", "x": 710, "y": 340 }
+      ],
+      "ticks": 1,
+      "expect": {
+        "tick": 37,
+        "player": { "x": 0, "z": 2, "moving": false },
+        "camera": { "yaw": 0.28, "pitch": 0.43 },
+        "events": [
+          { "type": "MOVE_START", "tick": 1 },
+          { "type": "MOVE_STOP", "tick": 37 }
+        ]
+      },
+      "capture": true
+    }
+  ]
+}
