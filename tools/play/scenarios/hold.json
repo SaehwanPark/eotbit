@@ -1,0 +1,44 @@
+{
+  "seed": 22,
+  "steps": [
+    {
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "ticks": 411,
+      "capture": true,
+      "expect": {
+        "player": { "hp": 80 },
+        "events": [
+          { "type": "ABSORB", "tick": 123 },
+          { "type": "ABSORB_BEAM", "tick": 306 },
+          { "type": "BLOCK", "tick": 411 }
+        ],
+        "enemies": [{ "groggyUntil": 0 }]
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false }
+      ],
+      "ticks": 363,
+      "capture": true,
+      "expect": { "player": { "hp": 0 }, "events": [{ "type": "FALLEN", "tick": 775 }] }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1,
+      "expect": { "player": { "hp": 100, "locked": null, "gauge": 0 } }
+    }
+  ]
+}

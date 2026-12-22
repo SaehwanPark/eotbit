@@ -12,6 +12,8 @@ import {
 import type { World } from '../../simulation/worldRuntime';
 import { createHud } from '../ui/hud';
 import { createDrone } from '../visuals/drone';
+import { createProjectiles } from '../visuals/projectileRenderer';
+import { createTelegraphs } from '../visuals/telegraphs';
 import { createCourt } from '../visuals/stoneCourt';
 import { createSwordsman } from '../visuals/swordsman';
 import { positionCamera } from './cameraRig';
@@ -36,6 +38,8 @@ export function createView(canvas: HTMLCanvasElement, world: World) {
   const drones = world.enemies.map(createDrone);
   for (const drone of drones) scene.add(drone.root);
   const hud = createHud(world);
+  const shots = createProjectiles(scene, world.barrage.shots);
+  const telegraphs = createTelegraphs(scene, world);
   const sun = new DirectionalLight(0xfff0d8, 2.25);
   sun.position.set(-11, 19, -10);
   sun.castShadow = true;
@@ -53,6 +57,8 @@ export function createView(canvas: HTMLCanvasElement, world: World) {
 
   function render() {
     actor.update(world);
+    shots();
+    telegraphs();
     for (const drone of drones) drone.update(world);
     positionCamera(camera, world);
     // 훈련장 가장자리에서 검사와 카메라 사이의 석주만 걷어낸다.
@@ -60,6 +66,7 @@ export function createView(canvas: HTMLCanvasElement, world: World) {
     foreground.constant = 0.46 - foreground.normal.x * world.x - foreground.normal.z * world.z;
     renderer.render(scene, camera);
     hud(camera);
+    return renderer.info.render.calls;
   }
   function resize() {
     const width = Math.max(1, canvas.clientWidth);

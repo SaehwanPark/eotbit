@@ -84,3 +84,17 @@ export const lightAttack = {
     },
   },
 } as const;
+
+export const hazards = {
+  playerRadius: 0.45,
+  playerHeight: 1.1,
+  projectileRadius: 0.38,
+  projectileSpeed: 12,
+  projectileDamage: 20,
+  beamRadius: 0.8,
+  beamDamagePerSecond: 42,
+  beamWarning: seconds(1.1),
+  chargeDamage: 30,
+  chargeSpeed: 24,
+  chargeRadius: 0.78,
+} as const;

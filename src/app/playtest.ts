@@ -21,8 +21,29 @@ export function exposeSession(
         rhythmReady: world.fighter.rhythmReady,
         polarity: world.fighter.polarity,
         stamina: world.fighter.stamina,
+        hp: world.fighter.hp,
+        gauge: world.fighter.gauge,
+        aura: world.tick < world.fighter.auraUntil,
       },
-      enemies: world.enemies.map(({ id, x, z, polarity, hp }) => ({ id, x, z, polarity, hp })),
+      enemies: world.enemies.map(({ id, x, z, polarity, hp, groggyUntil }) => ({
+        id,
+        x,
+        z,
+        polarity,
+        hp,
+        groggyUntil,
+      })),
+      hazards: {
+        shots: world.barrage.shots.count,
+        beams: world.barrage.beams
+          .filter((beam) => beam.active)
+          .map((beam) => ({
+            color: beam.color,
+            active: world.tick >= beam.firesAt,
+            blocked: beam.blocked,
+          })),
+        charge: world.pattern.charge,
+      },
       camera: { yaw: world.yaw, pitch: world.pitch },
       events,
     };

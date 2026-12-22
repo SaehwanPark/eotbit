@@ -155,3 +155,10 @@ describe('빔 접촉', () => {
     expect(vitals).toMatchObject({ hp: 100, stamina: 0, gauge: 100 });
   });
 });
+
+it('빔 게이지가 0.4씩 누적되어 100이 되면 잔여 소수점 때문에 해방이 막히지 않는다', () => {
+  const impact = resolveDefense(guard(20), beam);
+  let vitals: Vitals = { ...full, gauge: 80 };
+  for (let i = 0; i < 50; i++) vitals = applyDefense(vitals, impact, beam.dt);
+  expect(vitals.gauge).toBe(100);
+});

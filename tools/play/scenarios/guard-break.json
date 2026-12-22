@@ -1,0 +1,52 @@
+{
+  "seed": 22,
+  "steps": [
+    {
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "ticks": 219,
+      "expect": {
+        "player": { "hp": 89, "gauge": 16 },
+        "events": [
+          { "type": "ABSORB", "tick": 123 },
+          { "type": "ABSORB", "tick": 135 },
+          { "type": "PIERCE", "tick": 201 }
+        ]
+      }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 161,
+      "capture": true,
+      "expect": {
+        "tick": 380,
+        "player": { "action": { "kind": "GUARD_BREAK" }, "stamina": 0 },
+        "events": [{ "type": "GUARD_BREAK", "tick": 380 }]
+      }
+    },
+    { "ticks": 47, "expect": { "player": { "stamina": 0 } } },
+    { "ticks": 13, "expect": { "tick": 440, "player": { "action": { "kind": "GUARD" } } } },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1,
+      "expect": {
+        "player": {
+          "x": 0,
+          "z": 5,
+          "hp": 100,
+          "gauge": 0,
+          "stamina": 100,
+          "polarity": "white",
+          "action": { "kind": "LOCOMOTION" }
+        },
+        "hazards": { "shots": 0, "beams": [], "charge": "idle" }
+      }
+    }
+  ]
+}

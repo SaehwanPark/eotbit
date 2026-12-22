@@ -1,4 +1,10 @@
 import { lightAttack, movement, stamina } from '../domain/combat/constants';
+import {
+  applyDefense,
+  resolveDefense,
+  type IncomingAttack,
+  type DefenseEvent,
+} from '../domain/combat/defense';
 import { isRhythmWindow, switchSword, type PlayerAction } from '../domain/combat/player';
 import type { Polarity } from '../domain/combat/polarity';
 import { seconds, type Seconds } from '../domain/shared/units';
@@ -18,6 +24,7 @@ type Attack = {
 };
 type Action =
   | { kind: 'LOCOMOTION' }
+  | { kind: 'GUARD_BREAK'; end: number }
   | { kind: 'DODGE'; isStep: boolean; angle: number; duration: number }
   | { kind: 'GUARD' }
   | Attack;
@@ -27,6 +34,15 @@ const ticks = (duration: Seconds) => Math.round(duration * HZ);
 const actionMask = control.switch | control.dodge | control.guard | control.attack;
 
 export class Fighter {
+  hp = 100;
+  gauge = 0;
+  auraUntil = 0;
+  lastDefense: DefenseEvent['type'] | null = null;
+  defenseAt = -Infinity;
+  lastDamage = -Infinity;
+  perfectBeamAt = -Infinity;
+  private guardRegenDue = false;
+  private guardPressedAt = 0;
   polarity: Polarity = 'white';
   stamina: number = stamina.initialMax;
   maxStamina: number = stamina.initialMax;
@@ -55,6 +71,8 @@ export class Fighter {
         return idle;
       case 'GUARD':
         return { kind: 'GUARD', elapsed: seconds(this.age / HZ) };
+      case 'GUARD_BREAK':
+        return { kind: 'GUARD_BREAK', remaining: seconds((a.end - this.now) / HZ) };
       case 'DODGE':
         return { kind: 'DODGE', elapsed: seconds(this.age / HZ), isStep: a.isStep };
       case 'ATTACK':
@@ -105,6 +123,7 @@ export class Fighter {
     if (
       (a.kind === 'DODGE' && this.age >= a.duration) ||
       (a.kind === 'ATTACK' && this.now >= a.end) ||
+      (a.kind === 'GUARD_BREAK' && this.now >= a.end) ||
       (a.kind === 'GUARD' && !(held & control.guard))
     )
       this.action = idle;
@@ -152,12 +171,13 @@ export class Fighter {
         return;
       }
       if (
-        this.action.kind === 'LOCOMOTION' &&
-        (pending.has(control.guard) || held & control.guard)
+        pending.has(control.guard) ||
+        (this.action.kind === 'LOCOMOTION' && held & control.guard)
       ) {
+        if (pending.has(control.guard)) this.guardPressedAt = this.now;
         pending.consume(control.guard);
         this.action = { kind: 'GUARD' };
-        this.started = this.now;
+        this.started = this.guardPressedAt;
         this.emit({ type: 'GUARD_START', tick: this.now });
         return;
       }
@@ -170,6 +190,7 @@ export class Fighter {
   update(tick: number, input: Controls, locked: boolean, angle: number, moving: boolean) {
     this.now = tick;
     this.expire(input.held);
+    if (input.pressed & control.guard) this.guardPressedAt = tick;
     if (input.cancelled) this.pending.clear();
     this.pending.push(input.pressed & actionMask, tick);
     this.chooseAction(input.held, locked, angle);
@@ -178,16 +199,70 @@ export class Fighter {
       !!(input.held & control.dodge) &&
       this.action.kind === 'LOCOMOTION' &&
       this.stamina > 1;
+    this.guardRegenDue = this.action.kind === 'GUARD' && tick >= this.recoverAt;
     if (this.sprinting) this.spend(movement.sprintCostPerSecond * FIXED_DT);
-    else if (tick >= this.recoverAt && this.lastRhythm !== tick) {
-      const rate =
-        this.action.kind === 'GUARD'
-          ? stamina.guardRecoveryPerSecond
-          : this.action.kind === 'LOCOMOTION'
-            ? stamina.recoveryPerSecond
-            : 0;
-      this.stamina = Math.min(this.maxStamina, this.stamina + rate * FIXED_DT);
+    else if (
+      tick >= this.recoverAt &&
+      this.lastRhythm !== tick &&
+      (this.action.kind === 'LOCOMOTION' || this.action.kind === 'GUARD_BREAK')
+    ) {
+      this.stamina = Math.min(this.maxStamina, this.stamina + stamina.recoveryPerSecond * FIXED_DT);
     }
+  }
+
+  defend(incoming: IncomingAttack, inGuardArc: boolean) {
+    const event = resolveDefense(
+      {
+        action: this.snapshot(),
+        polarity: this.polarity,
+        inGuardArc,
+        auraActive: this.now < this.auraUntil,
+      },
+      incoming,
+    );
+    const beamRecovery = incoming.kind === 'beam' && this.guardRegenDue;
+    const result = applyDefense(this, event, beamRecovery ? FIXED_DT : undefined);
+    if (beamRecovery) this.guardRegenDue = false;
+    this.hp = result.hp;
+    this.stamina = result.stamina;
+    this.gauge = result.gauge;
+    if (event.type === 'PERFECT_ABSORB') this.auraUntil = this.now + ticks(event.aura);
+    if (event.type === 'PERFECT_BEAM') this.perfectBeamAt = this.now;
+    if (event.damage > 0) this.lastDamage = this.now;
+    if (result.guardBreak) {
+      this.guardRegenDue = false;
+      this.started = this.now;
+      this.action = { kind: 'GUARD_BREAK', end: this.now + ticks(result.guardBreak.remaining) };
+      this.recoverAt = this.now + ticks(result.guardBreak.recoveryDelay);
+      this.emit({ type: 'GUARD_BREAK', tick: this.now });
+    }
+    // 빔의 매 틱 수치는 상태로 조회하고 진입 및 판정이 달라진 순간만 알린다.
+    if (
+      incoming.kind !== 'beam' ||
+      incoming.contact.kind === 'entry' ||
+      event.type !== this.lastDefense
+    ) {
+      this.emit({
+        type: event.type,
+        tick: this.now,
+        source: incoming.kind,
+        damage: event.damage,
+        stamina: this.stamina,
+        gauge: this.gauge,
+      });
+    }
+    this.defenseAt = this.now;
+    this.lastDefense = event.type;
+    return event;
+  }
+
+  finishTick() {
+    if (this.guardRegenDue)
+      this.stamina = Math.min(
+        this.maxStamina,
+        this.stamina + stamina.guardRecoveryPerSecond * FIXED_DT,
+      );
+    this.guardRegenDue = false;
   }
 
   get dodgeDistance() {

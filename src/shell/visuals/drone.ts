@@ -110,10 +110,11 @@ export function createDrone(enemy: Enemy) {
     if (!root.visible) return;
     root.position.set(enemy.x, 0, enemy.z);
     const hit = Math.max(0, 1 - (world.tick - enemy.lastHit) / 10);
-    shell.position.y = hoverHeight(world.tick, enemy.id) + hit * 0.09;
+    const stunned = world.tick < enemy.groggyUntil;
+    shell.position.y = hoverHeight(world.tick, enemy.id) + hit * 0.09 - (stunned ? 0.57 : 0);
     shell.rotation.y = Math.atan2(world.x - enemy.x, world.z - enemy.z);
     shell.rotation.z = 0.06 * Math.sin(world.tick * 0.025) + hit * 0.24;
-    shell.rotation.x = -0.19 - hit * 0.23;
+    shell.rotation.x = -0.19 - hit * 0.23 + (stunned ? 0.51 : 0);
     const accent = enemy.polarity === 'black' ? 0xff3979 : 0x8ffaff;
     rim.color.set(hit > 0.7 ? 0xffffff : accent);
     armor.emissive.set(accent).multiplyScalar(hit * 0.64);

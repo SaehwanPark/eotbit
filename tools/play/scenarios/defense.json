@@ -1,0 +1,76 @@
+{
+  "seed": 1,
+  "steps": [
+    {
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false }
+      ],
+      "ticks": 110,
+      "capture": true,
+      "expect": { "hazards": { "shots": 6 } }
+    },
+    { "ticks": 7 },
+    {
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "ticks": 6,
+      "capture": true,
+      "expect": {
+        "tick": 123,
+        "player": { "hp": 100, "aura": true, "gauge": 16 },
+        "events": [{ "tick": 123, "type": "PERFECT_ABSORB" }]
+      }
+    },
+    {
+      "ticks": 12,
+      "expect": { "tick": 135, "player": { "gauge": 24 }, "events": [{ "type": "AURA_ABSORB" }] }
+    },
+    { "ticks": 6, "expect": { "player": { "aura": false } } },
+    {
+      "ticks": 60,
+      "capture": true,
+      "expect": {
+        "tick": 201,
+        "player": { "hp": 89, "gauge": 24 },
+        "events": [{ "type": "PIERCE", "damage": 11 }]
+      }
+    },
+    {
+      "ticks": 39,
+      "capture": true,
+      "expect": { "tick": 240, "hazards": { "beams": [{ "active": false, "color": "white" }] } }
+    },
+    { "input": [{ "kind": "button", "button": "right", "down": false }], "ticks": 59 },
+    {
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "ticks": 7,
+      "capture": true,
+      "expect": {
+        "tick": 306,
+        "player": { "hp": 89, "stamina": 100 },
+        "events": [{ "type": "PERFECT_BEAM", "tick": 306 }]
+      }
+    },
+    {
+      "ticks": 68,
+      "capture": true,
+      "expect": {
+        "tick": 374,
+        "hazards": { "beams": [{ "active": true, "blocked": true }], "charge": "warning" }
+      }
+    },
+    { "ticks": 22, "expect": { "tick": 396, "hazards": { "beams": [], "charge": "rush" } } },
+    { "input": [{ "kind": "button", "button": "right", "down": false }], "ticks": 8 },
+    {
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "ticks": 7,
+      "capture": true,
+      "expect": {
+        "tick": 411,
+        "player": { "hp": 89 },
+        "events": [{ "type": "ENEMY_PARRIED", "tick": 411 }],
+        "enemies": [{ "id": 1, "groggyUntil": 561 }]
+      }
+    }
+  ]
+}

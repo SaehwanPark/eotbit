@@ -8,6 +8,7 @@ const keys = new Map<string, Control>([
   ['Tab', control.lock],
   ['ShiftLeft', control.switch],
   ['Space', control.dodge],
+  ['KeyR', control.restart],
 ]);
 const mouseButtons = [control.attack, control.lock, control.guard] as const;
 

@@ -1,6 +1,6 @@
 {
   "name": "eotbit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -17,7 +17,8 @@
     "dev": "vite",
     "preview": "vite preview",
     "mcp": "tsx tools/play/server.ts",
-    "play": "tsx tools/play/play.ts"
+    "play": "tsx tools/play/play.ts",
+    "profile": "tsx tools/play/profile.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
