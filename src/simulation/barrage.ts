@@ -6,7 +6,10 @@ import type { World } from './worldRuntime';
 
 export class Barrage {
   readonly shots = new ProjectilePool();
-  readonly beams = [new Beam(), new Beam()];
+  readonly beams: Beam[];
+  constructor(capacity = 2) {
+    this.beams = Array.from({ length: capacity }, () => new Beam());
+  }
 
   volley(world: World, x: number, z: number, angle: number, color: Polarity, fan = 2) {
     for (let i = -fan; i <= fan; i++) {
@@ -33,6 +36,7 @@ export class Barrage {
   update(world: World, prevX: number, prevZ: number, prevGround = world.ground) {
     const { shots } = this;
     for (let i = 0; i < shots.count && world.fighter.hp > 0;) {
+      if (shots.steering[i]) shots.steer(i, world.x, world.z);
       shots.move(i);
       if (
         world.field &&

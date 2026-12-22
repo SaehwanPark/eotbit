@@ -18,6 +18,7 @@ export class ProjectilePool {
   readonly damage: Float32Array;
   readonly life: Uint16Array;
   readonly black: Uint8Array;
+  readonly steering: Uint8Array;
   private readonly columns: (Float32Array | Uint16Array | Uint8Array)[];
 
   constructor(readonly capacity = 768) {
@@ -34,6 +35,7 @@ export class ProjectilePool {
     this.damage = new Float32Array(capacity);
     this.life = new Uint16Array(capacity);
     this.black = new Uint8Array(capacity);
+    this.steering = new Uint8Array(capacity);
     this.columns = [
       this.x,
       this.y,
@@ -48,6 +50,7 @@ export class ProjectilePool {
       this.damage,
       this.life,
       this.black,
+      this.steering,
     ];
   }
 
@@ -62,6 +65,7 @@ export class ProjectilePool {
     damage: number = hazards.projectileDamage,
     radius: number = hazards.projectileRadius,
     life = HZ * 3,
+    steering = 0,
   ) {
     if (this.count >= this.capacity) return false;
     const i = this.count++;
@@ -75,6 +79,7 @@ export class ProjectilePool {
     this.damage[i] = damage;
     this.radius[i] = radius;
     this.life[i] = life;
+    this.steering[i] = steering;
     return true;
   }
 
@@ -94,6 +99,27 @@ export class ProjectilePool {
     this.y[i] = this.prevY[i]! + this.vy[i]! * FIXED_DT;
     this.z[i] = this.prevZ[i]! + this.vz[i]! * FIXED_DT;
     this.life[i] = this.life[i]! - 1;
+  }
+
+  steer(i: number, targetX: number, targetZ: number) {
+    const dx = targetX - this.x[i]!,
+      dz = targetZ - this.z[i]!;
+    const distance = Math.hypot(dx, dz);
+    // 접촉 직전에는 방향을 고정한다. 회피한 탄이 등을 향해 돌아오지 않는다.
+    if (distance < 2.4) {
+      this.steering[i] = 0;
+      return;
+    }
+    this.steering[i] = this.steering[i]! - 1;
+    const vx = this.vx[i]!,
+      vz = this.vz[i]!;
+    const speed = Math.hypot(vx, vz);
+    const k = speed / distance;
+    const x = vx * 0.88 + dx * k * 0.12,
+      z = vz * 0.88 + dz * k * 0.12;
+    const scale = speed / Math.max(0.001, Math.hypot(x, z));
+    this.vx[i] = x * scale;
+    this.vz[i] = z * scale;
   }
 
   hits(i: number, prevX: number, prevZ: number, x: number, z: number, prevGround = 0, ground = 0) {

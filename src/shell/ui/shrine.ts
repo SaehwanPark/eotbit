@@ -1,4 +1,5 @@
 import { offense, stamina } from '../../domain/combat/constants';
+import { unlocked } from '../../domain/progression/journey';
 import {
   attributes,
   forgeCost,
@@ -89,7 +90,8 @@ function effects(before: Build, after: Build, key: Stat | 'forge') {
 }
 
 function preview(world: World, key: ShrineRow) {
-  const { build, bosses } = world.campaign!.data;
+  const { build } = world.campaign!.data;
+  const bosses = unlocked(world.campaign!.data);
   const required = (label: string, cost: number, stock: number) => {
     const price = line(
       '필요한 ' + label,
@@ -194,7 +196,8 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     title.textContent = names[selected];
     detail.append(title, ...preview(world, selected));
     const footer = document.createElement('footer');
-    footer.append(line(message), line('↑ ↓  선택      Enter  적용      Q  떠나기'));
+    const replay = campaign.data.bosses.eclipse ? '      R  결말' : '';
+    footer.append(line(message), line('↑ ↓  선택      Enter  적용      Q  떠나기' + replay));
     panel.replaceChildren(heading, stock, list, detail, footer);
   };
 }

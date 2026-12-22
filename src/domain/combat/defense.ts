@@ -5,6 +5,7 @@ import type { PlayerAction } from './player';
 import type { Polarity } from './polarity';
 
 export type IncomingAttack =
+  | { readonly kind: 'slam'; readonly damage: number }
   | { readonly kind: 'projectile'; readonly polarity: Polarity; readonly damage: number }
   | { readonly kind: 'charge'; readonly enemyId: EntityId; readonly damage: number }
   | {
@@ -56,7 +57,7 @@ export function resolveDefense(state: DefenseState, attack: IncomingAttack) {
   }
 
   const damage = attack.kind === 'beam' ? attack.damagePerSecond * attack.dt : attack.damage;
-  if (action.kind !== 'GUARD' || !inGuardArc) {
+  if (action.kind !== 'GUARD' || !inGuardArc || attack.kind === 'slam') {
     const scale = action.kind === 'RELEASE_MELEE' ? offense.meleeDamageTaken : 1;
     return { type: 'HIT', damage: damage * scale, staminaDelta: 0, gaugeDelta: 0 } as const;
   }

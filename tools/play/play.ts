@@ -15,25 +15,25 @@ const steps = z
     }),
   )
   .min(1);
+const setupName = z.string().regex(/^[a-z0-9-]+$/);
 const scenarioSchema = z.object({
   seed: seedSchema,
   mode: modeSchema.default('training'),
-  setup: z
-    .string()
-    .regex(/^[a-z0-9-]+$/)
-    .optional(),
+  setup: z.union([setupName, z.array(setupName).min(1)]).optional(),
   steps,
 });
 const source = process.argv[2] ?? 'tools/play/scenarios/movement.json';
 const parsed = scenarioSchema.parse(JSON.parse(await readFile(source, 'utf8')));
 // 기록에는 준비 입력도 펼쳐 넣어 나중에 공통 시나리오가 바뀌어도 그대로 재생한다.
-const setup = parsed.setup
-  ? steps.parse(
-      JSON.parse(
-        await readFile(new URL(`./scenarios/setup/${parsed.setup}.json`, import.meta.url), 'utf8'),
-      ),
-    )
-  : [];
+const setup = [];
+const names = typeof parsed.setup === 'string' ? [parsed.setup] : (parsed.setup ?? []);
+for (const name of names) {
+  const content = await readFile(
+    new URL(`./scenarios/setup/${name}.json`, import.meta.url),
+    'utf8',
+  );
+  setup.push(...steps.parse(JSON.parse(content)));
+}
 const scenario = { seed: parsed.seed, mode: parsed.mode, steps: [...setup, ...parsed.steps] };
 await mkdir('.playtest', { recursive: true });
 const folder = await mkdtemp('.playtest/run-');

@@ -42,7 +42,7 @@ export class World {
   readonly view = new CameraFrame();
   readonly releases = new Releases();
   rewards = new Rewards();
-  readonly barrage = new Barrage();
+  readonly barrage: Barrage;
   started = false;
   readonly tuning = {
     walkSpeed: Number(movement.walkSpeed),
@@ -57,9 +57,15 @@ export class World {
     saved?: Journey,
   ) {
     this.field = mode === 'field' ? new Field(seed) : null;
+    this.barrage = new Barrage(this.field ? 4 : 2);
     this.campaign = this.field ? new Campaign(saved ?? newJourney(seed), this.rewards) : null;
     this.enemies = this.field
-      ? [...this.field.enemies, this.field.monolith]
+      ? [
+          ...this.field.enemies,
+          this.field.monolith,
+          ...this.field.eclipse.drones,
+          this.field.eclipse,
+        ]
       : [
           this.pattern.enemy,
           new Enemy(entityId(2), -3, -4, 'white', 40),
@@ -276,6 +282,7 @@ export class World {
     this.swing();
     this.releases.update(this);
     this.resolveDefeats();
+    if (this.locked && this.locked.hp <= 0) this.lock(null);
     if (this.field) this.field.update(this);
     else this.pattern.update(this);
     this.barrage.update(this, prevX, prevZ, prevGround);

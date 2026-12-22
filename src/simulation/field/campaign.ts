@@ -7,7 +7,14 @@ import {
   type Core,
   type Build,
 } from '../../domain/progression/growth';
-import { canRest, echoAt, type Journey, type Shrine } from '../../domain/progression/journey';
+import {
+  canRest,
+  echoAt,
+  unlocked,
+  nextRun,
+  type Journey,
+  type Shrine,
+} from '../../domain/progression/journey';
 import type { Polarity } from '../../domain/combat/polarity';
 import { mulberry32 } from '../../domain/shared/prng';
 import { control, type Controls } from '../controls';
@@ -108,7 +115,8 @@ export class Campaign {
   }
 
   private apply(world: World, key: ShrineRow) {
-    const { bosses, build } = this.data;
+    const { build } = this.data;
+    const bosses = unlocked(this.data);
     let next: Build | null;
     switch (key) {
       case 'forgeWhite':
@@ -161,6 +169,12 @@ export class Campaign {
   }
 
   private navigate(world: World, pressed: number) {
+    if (this.data.bosses.eclipse && pressed & control.restart) {
+      this.menu = false;
+      this.update({ ending: true });
+      this.victoryAt = world.tick;
+      return;
+    }
     if (pressed & (control.interact | control.close)) {
       this.menu = false;
       world.emit({ type: 'LEAVE_SHRINE', tick: world.tick });
@@ -181,6 +195,21 @@ export class Campaign {
 
   handle(world: World, input: Controls) {
     const { pressed } = input;
+    if (this.data.ending) {
+      if (world.tick - this.victoryAt < 30) return true;
+      if (pressed & control.confirm) {
+        this.update({ ending: false });
+        world.respawn();
+      } else if (pressed & control.restart) {
+        const { heals, resonance, ...next } = nextRun(this.snapshot());
+        this.update(next);
+        this.rewards.heals = heals;
+        this.rewards.resonance = resonance;
+        world.respawn();
+        world.emit({ type: 'NEW_RUN', clears: next.clears, tick: world.tick });
+      }
+      return true;
+    }
     if (this.menu) {
       this.navigate(world, pressed);
       return true;
