@@ -16,6 +16,7 @@ export type Control = (typeof control)[keyof typeof control];
 
 export class Controls {
   held = 0;
+  cancelled = false;
   pressed = 0;
   lookX = 0;
   lookY = 0;
@@ -30,6 +31,7 @@ export class Controls {
   }
 
   endTick() {
+    this.cancelled = false;
     this.pressed = 0;
     this.lookX = 0;
     this.lookY = 0;
@@ -38,5 +40,6 @@ export class Controls {
   clear() {
     this.held = 0;
     this.endTick();
+    this.cancelled = true;
   }
 }
