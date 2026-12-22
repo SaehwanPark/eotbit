@@ -16,6 +16,7 @@ export function planBarrage(
   visible: readonly VisibleTarget[],
   powerScale = 1,
   oppositeBonus = 0,
+  oppositeMultiplier = 1,
 ) {
   const ordered = visible
     .slice()
@@ -28,7 +29,8 @@ export function planBarrage(
   const targets: (EntityId | null)[] = [];
   const power = release.projectilePower * cast.power * powerScale;
   for (const target of ordered) {
-    const damage = power * damageScale(cast.castPolarity, target.polarity, oppositeBonus);
+    const damage =
+      power * damageScale(cast.castPolarity, target.polarity, oppositeBonus, oppositeMultiplier);
     let reserved = 0;
     while (reserved < target.hp && targets.length < cast.count) {
       targets.push(target.id);

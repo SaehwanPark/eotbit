@@ -1,0 +1,331 @@
+import {
+  advanceEclipse,
+  eclipseAction,
+  openEclipse,
+  type EclipseClock,
+} from '../../domain/bosses/eclipse';
+import { hazards } from '../../domain/combat/constants';
+import { opposite, type Polarity } from '../../domain/combat/polarity';
+import { entityId } from '../../domain/shared/units';
+import type { Site } from '../../domain/world/graph';
+import { Enemy } from '../enemyRuntime';
+import type { World } from '../worldRuntime';
+import { Boss } from './boss';
+
+class ResonanceDrone extends Enemy {
+  nextShot = Infinity;
+  constructor(readonly slot: number) {
+    super(entityId(1100 + slot), 0, 0, 'black', 40, 100);
+    this.hp = 0;
+  }
+  override heightAt() {
+    return this.ground + (this.slot === 1 ? 3.7 : 2.05);
+  }
+  summon(knight: Eclipse, angle: number) {
+    const side = this.slot === 0 ? -4.4 : this.slot === 1 ? -1.5 : 3.55;
+    this.x = knight.x + Math.cos(angle) * side + Math.sin(angle) * 2;
+    this.z = knight.z + Math.sin(angle) * side - Math.cos(angle) * 2;
+    this.ground = knight.ground;
+    this.polarity = opposite(knight.polarity);
+    this.hp = this.maxHp;
+    this.lastHit = this.lastSwing = -Infinity;
+    this.groggyUntil = 0;
+  }
+}
+
+export class Eclipse extends Boss {
+  readonly drones = [new ResonanceDrone(0), new ResonanceDrone(1), new ResonanceDrone(2)];
+  private clock: EclipseClock;
+  private flankX = 0;
+  private flankZ = 0;
+  private followUp: 'none' | 'pending' | 'due' | 'aimed' = 'none';
+  moving = false;
+  stride = 0;
+  slamAt = -Infinity;
+  private takeoffX = 0;
+  private takeoffZ = 0;
+  slamX = 0;
+  slamZ = 0;
+  readonly slamRadius = 4.5;
+  waveAt = -Infinity;
+  waveAngle = 0;
+
+  constructor(arena: Site) {
+    super('eclipse', '쌍극의 바람기사 · 에클립스', arena, entityId(1200), 3000, 1500, 'white');
+    this.clock = openEclipse(0, this.maxHp);
+  }
+
+  override reset() {
+    super.reset();
+    for (const drone of this.drones) drone.hp = 0;
+    this.slamAt = this.waveAt = -Infinity;
+    this.lift = 0;
+    this.followUp = 'none';
+    this.stride = 0;
+    this.moving = false;
+  }
+
+  protected begin(world: World) {
+    this.clock = openEclipse(world.tick, this.hp);
+  }
+
+  override defeated(world: World) {
+    super.defeated(world);
+    for (const drone of this.drones) drone.hp = 0;
+    world.releases.clear();
+  }
+
+  private wave(world: World) {
+    const angle = this.aim(world);
+    this.waveAngle = angle;
+    this.waveAt = world.tick;
+    this.shoot(world, this.x, this.z, angle, 17, 12, this.polarity);
+    // 좌우 검기는 중앙보다 조금 늦게 도착하여 퍼펙트 흡수의 오라에 들어온다.
+    for (const side of [-1, 1]) {
+      const x = this.x + Math.cos(angle) * side * 2.45,
+        z = this.z + Math.sin(angle) * side * 2.45;
+      this.shoot(world, x, z, Math.atan2(world.x - x, z - world.z), 15, 7, this.polarity);
+      this.shoot(world, this.x, this.z, angle + side * 0.32, 16, 9, this.polarity);
+    }
+    world.emit({ type: 'SWORD_WAVE', tick: world.tick, polarity: this.polarity });
+  }
+
+  private summon(world: World) {
+    if (this.drones.some((d) => d.hp > 0)) return;
+    const angle = this.aim(world);
+    for (const drone of this.drones) {
+      drone.summon(this, angle);
+      drone.nextShot = world.tick + 95 + drone.slot * 38;
+    }
+    world.emit({ type: 'DRONE_TRIO', tick: world.tick, polarity: opposite(this.polarity) });
+  }
+
+  private support(world: World) {
+    for (const drone of this.drones) {
+      if (drone.hp <= 0 || world.tick < drone.nextShot) continue;
+      drone.nextShot = world.tick + 168;
+      const angle = Math.atan2(world.x - drone.x, drone.z - world.z);
+      const d = Math.max(1, Math.hypot(world.x - drone.x, world.z - drone.z));
+      world.barrage.shots.spawn(
+        drone.polarity,
+        drone.x,
+        drone.heightAt(),
+        drone.z,
+        Math.sin(angle) * 12,
+        ((world.ground + hazards.playerHeight - drone.heightAt()) * 12) / d,
+        -Math.cos(angle) * 12,
+        10,
+        0.34,
+        140,
+      );
+      world.emit({ type: 'VOLLEY', tick: world.tick, polarity: drone.polarity });
+    }
+  }
+
+  private ring(world: World, color: Polarity) {
+    const angle = this.aim(world);
+    for (let i = 0; i < 36; i++)
+      this.shoot(world, this.x, this.z, angle + (i * Math.PI) / 18, 14, 14, color);
+    world.emit({ type: 'DUAL_RING', polarity: color, tick: world.tick });
+  }
+
+  private crossBeam(world: World) {
+    const angle = this.aim(world);
+    for (let i = 0; i < 4; i++)
+      world.barrage.beams[i]!.aim(
+        world,
+        this.x,
+        this.z,
+        angle + (i * Math.PI) / 2,
+        this.polarity,
+        75,
+      );
+  }
+
+  private homing(world: World) {
+    const angle = this.aim(world);
+    const color = opposite(this.polarity);
+    for (const side of [-1, 1]) {
+      const x = this.x + side * Math.cos(angle) * 5,
+        z = this.z + side * Math.sin(angle) * 5;
+      world.barrage.shots.spawn(
+        color,
+        x,
+        this.ground + hazards.playerHeight,
+        z,
+        Math.sin(angle) * 15,
+        0,
+        -Math.cos(angle) * 15,
+        14,
+        0.36,
+        150,
+        65,
+      );
+    }
+    world.emit({ type: 'SIDE_HOMING', polarity: color, tick: world.tick });
+  }
+
+  private leap(world: World) {
+    this.takeoffX = this.x;
+    this.takeoffZ = this.z;
+    this.slamX = world.x;
+    this.slamZ = world.z;
+    this.slamAt = world.tick + 60;
+    world.emit({
+      type: 'SLAM_WARNING',
+      tick: world.tick,
+      x: this.slamX,
+      z: this.slamZ,
+      radius: this.slamRadius,
+    });
+  }
+
+  private arc(tick: number) {
+    if (tick > this.slamAt) return;
+    const t = 1 - (this.slamAt - tick) / 60;
+    const angle = Math.atan2(this.slamX - this.takeoffX, this.takeoffZ - this.slamZ);
+    const dx = this.slamX - Math.sin(angle) * 1.95 - this.takeoffX;
+    const dz = this.slamZ + Math.cos(angle) * 1.95 - this.takeoffZ;
+    this.x = this.takeoffX + dx * t;
+    this.z = this.takeoffZ + dz * t;
+    this.lift = 4.3 * 4 * t * (1 - t);
+  }
+
+  private land(world: World) {
+    if (this.slamAt !== world.tick) return;
+    world.emit({
+      type: 'SLAM',
+      tick: world.tick,
+      x: this.slamX,
+      z: this.slamZ,
+      radius: this.slamRadius,
+    });
+    if (Math.hypot(world.x - this.slamX, world.z - this.slamZ) <= this.slamRadius)
+      world.fighter.defend({ kind: 'slam', damage: 32 }, true);
+  }
+
+  private move(age: number) {
+    if (this.charge !== 'idle') return;
+    if (this.phase === 1 && age >= 220 && age < 252) {
+      this.approach(this.flankX, this.flankZ, 12);
+    } else if (
+      age < 60 ||
+      (this.phase === 1 && age >= 440 && age < 595) ||
+      (this.phase === 2 && (age < 160 || (age > 575 && age < 624)))
+    ) {
+      this.approach(this.arena.x, this.arena.z, 10);
+    }
+  }
+
+  private pattern(world: World, action: ReturnType<typeof eclipseAction>) {
+    switch (action) {
+      case 'wave':
+        this.wave(world);
+        break;
+      case 'flank': {
+        const angle = this.aim(world);
+        this.flankX = this.arena.x + Math.cos(angle) * 4.8;
+        this.flankZ = this.arena.z + Math.sin(angle) * 4.8;
+        break;
+      }
+      case 'warn':
+        this.warn(world, 42);
+        break;
+      case 'dash':
+        this.dash(world);
+        if (this.phase === 2 && this.charge === 'rush') this.followUp = 'pending';
+        break;
+      case 'summon':
+        this.summon(world);
+        break;
+      case 'whiteRing':
+        this.ring(world, 'white');
+        break;
+      case 'blackRing':
+        this.ring(world, 'black');
+        break;
+      case 'aim':
+        this.crossBeam(world);
+        break;
+      case 'homing':
+        this.homing(world);
+        break;
+      case 'leap':
+        this.leap(world);
+        break;
+      case 'land':
+        this.land(world);
+        break;
+      case 'warnAgain':
+        if (this.followUp === 'pending') this.followUp = 'due';
+        break;
+      case 'special':
+      case 'complete':
+      case null:
+        break;
+    }
+  }
+
+  private doubleDash(world: World) {
+    const { tick } = world;
+    // 방 끝까지 달려가는 1타가 끝나기 전에 2타 조준으로 덮어쓰지 않는다.
+    if (this.followUp === 'due' && this.charge === 'idle') {
+      this.followUp = 'aimed';
+      this.warn(world, 28);
+    } else if (this.followUp === 'aimed' && tick === this.warningAt + this.warningLength) {
+      this.followUp = 'none';
+      this.dash(world);
+      world.emit({ type: 'FOLLOWUP_DASH', tick });
+    }
+    if (this.charge !== 'rush') return;
+    this.advanceDash(world, 28);
+    if (this.followUp !== 'none' && this.groggyUntil > tick) {
+      this.followUp = 'none';
+      world.emit({ type: 'FOLLOWUP_CANCELLED', tick });
+    }
+  }
+
+  think(world: World) {
+    if (!this.active) return;
+    this.moving = false;
+    const { tick } = world;
+    const action = eclipseAction(this.clock, tick);
+    const completed =
+      action === 'complete' ? 'pattern' : action === 'special' ? 'special' : undefined;
+    this.clock = advanceEclipse(this.clock, tick, this.hp, this.maxHp, completed);
+    const changed = this.phase !== this.clock.phase;
+    if (changed) {
+      world.barrage.clear();
+      this.charge = 'idle';
+      this.phase = this.clock.phase;
+    }
+    if (changed || this.polarity !== this.clock.polarity) {
+      this.polarity = this.clock.polarity;
+      world.emit({
+        type: changed ? 'BOSS_PHASE' : 'BOSS_SWITCH',
+        boss: this.kind,
+        tick,
+        phase: this.phase,
+        polarity: this.polarity,
+      });
+    }
+    this.support(world);
+    if (tick < this.groggyUntil) {
+      this.charge = 'idle';
+      this.followUp = 'none';
+      this.slamAt = -Infinity;
+      this.lift = 0;
+      for (const beam of world.barrage.beams) beam.active = false;
+      return;
+    }
+    const x = this.x,
+      z = this.z;
+    if (!changed) this.pattern(world, action);
+    this.arc(tick);
+    this.move((tick - this.clock.since) % 900);
+    this.doubleDash(world);
+    const distance = Math.hypot(this.x - x, this.z - z);
+    this.moving = distance > 0.01 && this.lift === 0;
+    if (this.moving) this.stride += distance;
+  }
+}

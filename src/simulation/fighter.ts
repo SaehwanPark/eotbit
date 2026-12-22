@@ -1,6 +1,6 @@
-import { lightAttack, movement, stamina, offense, release } from '../domain/combat/constants';
+import { lightAttack, movement, stamina, release } from '../domain/combat/constants';
 import { initialBuild, attributes, type Build } from '../domain/progression/growth';
-import type { Release } from '../domain/combat/release';
+import { releaseThreshold, type Release } from '../domain/combat/release';
 import {
   applyDefense,
   resolveDefense,
@@ -35,6 +35,7 @@ type Action =
       castPolarity: Polarity;
       angle: number;
       power: number;
+      multiplier: number;
       activeAt: number;
       recoveryAt: number;
       end: number;
@@ -68,6 +69,8 @@ export class Fighter {
   sprinting = false;
   switchAt = 0;
   lastRhythm = -Infinity;
+  lastRhythmGain = 0;
+  afterimageUntil = 0;
   private recoverAt = 0;
   private chainUntil = 0;
   private nextStep: ComboStep = 1;
@@ -86,6 +89,12 @@ export class Fighter {
 
   get age() {
     return this.now - this.started;
+  }
+
+  get oppositeMultiplier() {
+    return this.now < this.afterimageUntil && this.build.cores[this.polarity] === 'afterimage'
+      ? 1.2
+      : 1;
   }
 
   // 틱 차이로 경과를 산출하므로 가드 유지 중 0.18초 창이 다시 열리지 않는다.
@@ -136,7 +145,13 @@ export class Fighter {
     if (change.isRhythm) {
       this.lastRhythm = this.now;
       this.action = idle;
-      this.stamina = Math.min(this.maxStamina, before + change.staminaGain + this.stats.rhythm);
+      const bonus = this.build.cores[this.polarity] === 'afterimage';
+      if (bonus) this.afterimageUntil = this.now + 2 * HZ;
+      this.stamina = Math.min(
+        this.maxStamina,
+        before + change.staminaGain + this.stats.rhythm + (bonus ? 6 : 0),
+      );
+      this.lastRhythmGain = this.stamina - before;
     }
     this.emit({
       type: change.type,
@@ -182,6 +197,7 @@ export class Fighter {
         kind: 'RELEASE_MELEE',
         castPolarity,
         power: result.power,
+        multiplier: this.oppositeMultiplier,
         angle,
         activeAt,
         recoveryAt,
@@ -244,7 +260,7 @@ export class Fighter {
       ) {
         const ranged = pending.has(control.ranged);
         pending.consume(control.ranged | control.melee);
-        if (this.gauge >= offense.fullGauge) {
+        if (this.gauge >= releaseThreshold(this.build.split)) {
           this.requestedRelease = ranged ? 'ranged' : 'melee';
           return;
         }

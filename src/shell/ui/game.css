@@ -611,6 +611,10 @@ kbd {
 .battling #cue {
   bottom: 17.9vh;
 }
+#boss-alert.impact {
+  color: #ffbcb3;
+  background: linear-gradient(90deg, transparent, #4a1515d9 30%, #4a1515d9 70%, transparent);
+}
 @media (max-width: 1050px), (max-height: 580px) {
   .battling .controls {
     display: none;
@@ -636,4 +640,70 @@ kbd {
     top: 4vh;
     left: 54%;
   }
+}
+#hud.split .stat:last-child .track::after {
+  content: '';
+  position: absolute;
+  top: -0.15rem;
+  bottom: -0.15rem;
+  left: 50%;
+  border-left: 2px solid #fff;
+  filter: drop-shadow(0 0 2px #072c3b);
+}
+#hud.finished > :not(#ending, #save-status) {
+  visibility: hidden;
+}
+#ending:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 14%, #35536955, transparent 52%),
+    linear-gradient(180deg, #0e2334d9, #081929ea);
+  font-size: clamp(10px, min(2.45dvh, 1.9vw), 23px);
+  line-height: 1.55;
+  color: #dbebee;
+}
+#ending img {
+  height: 3.2em;
+  margin-bottom: 1em;
+}
+#ending small:first-of-type {
+  color: #bcf5ff;
+  letter-spacing: 0.34em;
+}
+#ending h2 {
+  font-family: 'AppleMyungjo', 'Batang', serif;
+  font-weight: normal;
+  font-size: 2.42em;
+  color: #fff9e0;
+  letter-spacing: 0.17em;
+  margin: 0.33em 0 0.12em;
+}
+#ending p {
+  margin: 0.45em 0;
+}
+#ending .spoils {
+  padding: 1em 2em;
+  margin: 1.15em 0;
+  color: #ffe2a6;
+  border-block: 1px solid #e6dbc85e;
+  display: flex;
+  gap: 2em;
+}
+#ending footer {
+  display: flex;
+  gap: 2em;
+  margin: 2.65em 0 1.15em;
+}
+#ending kbd {
+  font-size: 0.92em;
+}
+#ending small:last-of-type {
+  color: #accad5;
+  font-size: 0.84em;
 }

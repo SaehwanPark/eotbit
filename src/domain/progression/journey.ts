@@ -20,6 +20,8 @@ export interface Journey {
   readonly checkpoint: Shrine;
   readonly activated: readonly Shrine[];
   readonly bosses: Bosses;
+  readonly clears: number;
+  readonly ending: boolean;
   readonly build: Build;
   readonly echo: Echo | null;
   readonly kills: number;
@@ -36,11 +38,33 @@ export function newJourney(seed: number): Journey {
     checkpoint: 'entrance',
     activated: ['entrance'],
     bosses: { monolith: false, eclipse: false },
+    clears: 0,
+    ending: false,
     build: initialBuild,
     echo: null,
     kills: 0,
     resonance: 0,
     heals: 0,
+  };
+}
+
+const allRewards: Bosses = { monolith: true, eclipse: true };
+
+// 각 회차의 격파 상태와 이미 획득한 장비·다음 스테이지 해금을 구분한다.
+export function unlocked(progress: Pick<Journey, 'bosses' | 'clears'>): Bosses {
+  return progress.clears > 0 ? allRewards : progress.bosses;
+}
+
+export function nextRun(progress: Journey): Journey {
+  const fresh = newJourney(progress.seed);
+  return {
+    ...fresh,
+    clears: progress.clears,
+    kills: progress.kills,
+    build: progress.build,
+    resonance: progress.resonance,
+    heals: progress.heals,
+    echo: progress.echo,
   };
 }
 

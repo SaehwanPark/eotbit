@@ -1,5 +1,6 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { offense } from '../../domain/combat/constants';
+import { releaseThreshold } from '../../domain/combat/release';
 import { canRest } from '../../domain/progression/journey';
 import { createShrineMenu } from './shrine';
 import type { Enemy } from '../../simulation/enemyRuntime';
@@ -128,11 +129,19 @@ function bossHud(world: World, hud: HTMLElement) {
     const value = Math.ceil(ratio * 100) + '%';
     if (percent.textContent !== value) percent.textContent = value;
     health.style.transform = 'scaleX(' + ratio + ')';
-    const message = world.tick < boss.groggyUntil ? '그로기' : boss.charge !== 'idle' ? '돌격' : '';
+    const falling = world.field!.eclipse.slamAt > world.tick;
+    const message = falling
+      ? '낙하참  ·  회피'
+      : world.tick < boss.groggyUntil
+        ? '그로기'
+        : boss.charge !== 'idle'
+          ? '돌격'
+          : '';
     if (alert.textContent !== message) {
       alert.textContent = message;
       alert.hidden = !message;
       alert.classList.toggle('warning', boss.charge !== 'idle');
+      alert.classList.toggle('impact', falling);
     }
   };
 }
@@ -176,17 +185,18 @@ function promptFor(world: World) {
   if (fighter.action.kind === 'RELEASE_RANGED') return '';
   if (fighter.rhythmReady) return 'Shift   ·   리듬 전환';
   if (tick - fighter.deniedAt < 42 && fighter.deniedAt >= fighter.defenseAt)
-    return '해방 게이지 100 필요';
+    return '해방 게이지 ' + releaseThreshold(fighter.build.split) + ' 필요';
   if (tick - world.rewards.lastTriple < 90 && world.rewards.lastTriple >= fighter.defenseAt)
     return '3콤보   ·   회복 충전 +1';
   if (tick - fighter.lastRhythm < 45 && fighter.lastRhythm >= fighter.defenseAt)
-    return '리듬 전환   +' + (offense.rhythmStamina + fighter.stats.rhythm);
+    return '리듬 전환   +' + Math.round(fighter.lastRhythmGain);
   if (tick - fighter.perfectBeamAt < 24 && fighter.lastDefense === 'ABSORB_BEAM')
     return feedback.PERFECT_BEAM;
   if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
   const campaign = world.campaign;
   if (campaign) {
-    if (tick - campaign.victoryAt < 210) return '파수꾼 격파   ·   중간 비석과 수호 코어 해금';
+    if (!campaign.data.bosses.eclipse && tick - campaign.victoryAt < 210)
+      return '파수꾼 격파   ·   중간 비석과 수호 코어 해금';
     if (tick - campaign.lastClaim < 90) return '잔향 회수   +' + campaign.claimed;
     if (tick - campaign.lastHeal < 54) return '체력 회복';
     const stone = campaign.nearby(world);
@@ -204,6 +214,7 @@ export function createHud(world: World) {
   const health = meter('health');
   const energy = meter('energy');
   const fallen = element('fallen');
+  const ending = element('ending');
   const lost = element('lost');
   const menu = createShrineMenu(world, hud, element('shrine'));
   const polarity = element('polarity');
@@ -221,6 +232,11 @@ export function createHud(world: World) {
   let previousResonance = -1;
   let previousHeals = -1;
   return (camera: PerspectiveCamera) => {
+    const finished = world.campaign?.data.ending && world.tick - world.campaign.victoryAt >= 30;
+    if (ending.hidden === !!finished) {
+      ending.hidden = !finished;
+      hud.classList.toggle('finished', !!finished);
+    }
     guide?.();
     boss();
     const fighter = world.fighter;
@@ -232,7 +248,8 @@ export function createHud(world: World) {
     stamina(fighter.stamina, fighter.maxStamina);
     health(fighter.hp, fighter.stats.maxHp);
     energy(Math.floor(fighter.gauge + 1e-8));
-    const charged = fighter.gauge >= offense.fullGauge;
+    const charged = fighter.gauge >= releaseThreshold(fighter.build.split);
+    hud.classList.toggle('split', fighter.build.split);
     hud.classList.toggle('charged', charged);
     if (ready.hidden === charged) ready.hidden = !charged;
     if (charged) {
@@ -242,7 +259,9 @@ export function createHud(world: World) {
           ? '접촉 직전 다시 가드'
           : fighter.action.kind === 'GUARD'
             ? '가드를 풀고 해방'
-            : '해방 가능';
+            : fighter.gauge < offense.fullGauge
+              ? '분할 방출 55%'
+              : '해방 가능';
       if (ready.textContent !== label) ready.textContent = label;
     }
     const rewards = world.rewards;

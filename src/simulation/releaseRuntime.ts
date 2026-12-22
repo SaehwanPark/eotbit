@@ -37,6 +37,7 @@ function selectTargets(world: World) {
 export class Releases {
   readonly shots = new ProjectilePool(shotCapacity);
   private readonly tracking = Array<Enemy | null>(shotCapacity).fill(null);
+  private readonly multiplier = new Float64Array(shotCapacity);
 
   clear() {
     this.shots.count = 0;
@@ -49,13 +50,14 @@ export class Releases {
     visible: VisibleTarget[],
   ) {
     const { homing, oppositeBonus } = world.fighter.stats;
-    const ids = planBarrage(cast, visible, homing, oppositeBonus);
+    const ids = planBarrage(cast, visible, homing, oppositeBonus, world.fighter.oppositeMultiplier);
     const { castPolarity, preferredColor } = cast;
     const { shots } = this;
     for (let i = 0; i < ids.length; i++) {
       const target = world.enemies.find((enemy) => enemy.id === ids[i]) ?? null;
       const arc = world.facing + (i - (ids.length - 1) * 0.5) * 0.48;
       this.tracking[shots.count] = target;
+      this.multiplier[shots.count] = world.fighter.oppositeMultiplier;
       shots.spawn(
         castPolarity,
         world.x,
@@ -80,6 +82,7 @@ export class Releases {
       fighter.polarity,
       fighter.gauge,
       kind === 'ranged' ? { kind, view } : { kind },
+      fighter.build.split,
     );
     if (!cast) return;
     const angle = world.locked ? world.facing : world.yaw;
@@ -128,7 +131,12 @@ export class Releases {
         const castPolarity = p.black[i] ? 'black' : 'white';
         const damage =
           p.damage[i]! *
-          damageScale(castPolarity, target.polarity, world.fighter.stats.oppositeBonus);
+          damageScale(
+            castPolarity,
+            target.polarity,
+            world.fighter.stats.oppositeBonus,
+            this.multiplier[i],
+          );
         world.emit({
           tick: world.tick,
           type: 'HOMING_HIT',
@@ -143,6 +151,7 @@ export class Releases {
       }
       p.remove(i);
       this.tracking[i] = this.tracking[p.count] ?? null;
+      this.multiplier[i] = this.multiplier[p.count]!;
       this.tracking[p.count] = null;
     }
   }
@@ -158,7 +167,7 @@ export class Releases {
     const tipX = Math.sin(angle) * release.slashReach;
     const tipZ = -Math.cos(angle) * release.slashReach;
     for (const enemy of world.enemies) {
-      if (enemy.hp <= 0 || enemy.lastSwing === fighter.started) continue;
+      if (enemy.hp <= 0 || enemy.lift > 1.5 || enemy.lastSwing === fighter.started) continue;
       const x = world.x - enemy.x,
         z = world.z - enemy.z;
       if (!segmentHitsSphere(x, 0, z, x + tipX, 0, z + tipZ, release.slashRadius)) continue;
@@ -171,11 +180,12 @@ export class Releases {
         offense.barrageSize *
         action.power *
         fighter.stats.melee *
-        damageScale(castPolarity, enemy.polarity, fighter.stats.oppositeBonus);
+        damageScale(castPolarity, enemy.polarity, fighter.stats.oppositeBonus, action.multiplier);
       world.emit({ type: 'SLASH_HIT', tick, target: enemy.id, damage, castPolarity });
       enemy.hurt(damage, tick);
       if (enemy.hp === 0) continue;
-      enemy.poise -= release.poiseDamage * fighter.stats.poise;
+      enemy.poise -=
+        release.poiseDamage * fighter.stats.poise * (action.power / offense.meleePower);
       if (enemy.poise <= 0) {
         enemy.groggyUntil = Math.max(enemy.groggyUntil, tick + Math.round(release.stagger * HZ));
         enemy.poise = enemy.maxPoise;

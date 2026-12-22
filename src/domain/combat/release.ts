@@ -18,16 +18,23 @@ export function preferredColor(saber: Polarity, { locked, combo, visible }: Targ
 type ReleaseRequest =
   { readonly kind: 'ranged'; readonly view: TargetView } | { readonly kind: 'melee' };
 
+export function releaseThreshold(split: boolean) {
+  return split ? 50 : offense.fullGauge;
+}
+
 export function beginRelease(
   action: PlayerAction,
   saber: Polarity,
   gauge: number,
   request: ReleaseRequest,
+  split = false,
 ) {
-  if (action.kind !== 'LOCOMOTION' || gauge < offense.fullGauge) return null;
+  if (action.kind !== 'LOCOMOTION' || gauge < releaseThreshold(split)) return null;
+  const partial = gauge < offense.fullGauge;
+  const power = partial ? 0.55 : 1;
   const cast = {
     castPolarity: saber,
-    gaugeCost: offense.fullGauge,
+    gaugeCost: partial ? 50 : offense.fullGauge,
     resetRecoveryDelay: true,
   } as const;
   if (request.kind === 'ranged') {
@@ -36,13 +43,13 @@ export function beginRelease(
       type: 'FIRE_HOMING_BARRAGE',
       preferredColor: preferredColor(saber, request.view),
       count: offense.barrageSize,
-      power: 1,
+      power,
     } as const;
   }
   return {
     ...cast,
     type: 'SLASH',
-    power: offense.meleePower,
+    power: offense.meleePower * power,
     superArmor: true,
     damageTaken: offense.meleeDamageTaken,
     missRecovery: offense.missRecovery,

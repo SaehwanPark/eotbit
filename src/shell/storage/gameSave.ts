@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { saveVersion, shrines, canRest, type Journey } from '../../domain/progression/journey';
+import {
+  saveVersion,
+  shrines,
+  canRest,
+  unlocked,
+  type Journey,
+} from '../../domain/progression/journey';
 import { generatorVersion, stageId } from '../../domain/world/graph';
 
 const stat = z.int().min(10).max(99);
@@ -15,6 +21,8 @@ const record = z
     checkpoint: shrine,
     activated: z.array(shrine).min(1).max(3),
     bosses: z.strictObject({ monolith: z.boolean(), eclipse: z.boolean() }),
+    clears: count.default(0),
+    ending: z.boolean().default(false),
     build: z.strictObject({
       stats: z.strictObject({ vit: stat, end: stat, str: stat, res: stat, pol: stat }),
       crystals: z.strictObject({ white: count, black: count }),
@@ -33,12 +41,14 @@ const record = z
     resonance: count,
     heals: count,
   })
-  .refine(({ checkpoint, activated, bosses, build }) => {
+  .refine(({ checkpoint, activated, bosses, build, clears, ending }) => {
     const { white, black } = build.cores;
+    const owns = unlocked({ bosses, clears });
     if (white && white === black) return false;
-    if (!bosses.monolith && (bosses.eclipse || white === 'guardian' || black === 'guardian'))
-      return false;
-    if (!bosses.eclipse && (build.split || white === 'afterimage' || black === 'afterimage'))
+    if (bosses.eclipse && (!bosses.monolith || clears === 0)) return false;
+    if (ending && !bosses.eclipse) return false;
+    if (!owns.monolith && (white === 'guardian' || black === 'guardian')) return false;
+    if (!owns.eclipse && (build.split || white === 'afterimage' || black === 'afterimage'))
       return false;
     return (
       new Set(activated).size === activated.length &&

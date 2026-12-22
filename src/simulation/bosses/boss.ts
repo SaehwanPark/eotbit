@@ -75,7 +75,14 @@ export abstract class Boss extends Enemy {
     this.charge = 'idle';
     world.barrage.clear();
     const campaign = world.campaign!;
-    campaign.update({ bosses: { ...campaign.data.bosses, [this.kind]: true } });
+    const ending = this.kind === 'eclipse';
+    campaign.update({
+      bosses: { ...campaign.data.bosses, [this.kind]: true },
+      ending,
+      clears: campaign.data.clears + Number(ending),
+    });
+    if (ending)
+      world.emit({ type: 'HIGHLAND_CLEARED', tick: world.tick, clears: campaign.data.clears });
     campaign.victoryAt = world.tick;
     world.field!.cleared.add(this.arena.id);
     world.emit({ type: 'BOSS_DEFEATED', boss: this.kind, tick: world.tick });

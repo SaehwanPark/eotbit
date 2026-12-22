@@ -6,6 +6,10 @@ import type { Bosses } from '../domain/progression/growth';
 import type { ShrineRow } from './field/campaign';
 
 export type GameEvent = { tick: number } & (
+  | { type: 'DRONE_TRIO' | 'SWORD_WAVE' | 'DUAL_RING' | 'SIDE_HOMING'; polarity: Polarity }
+  | { type: 'SLAM_WARNING' | 'SLAM'; x: number; z: number; radius: number }
+  | { type: 'FOLLOWUP_CANCELLED' | 'FOLLOWUP_DASH' }
+  | { type: 'HIGHLAND_CLEARED' | 'NEW_RUN'; clears: number }
   | { type: 'BOSS_START' | 'BOSS_DEFEATED'; boss: keyof Bosses }
   | { type: 'BOSS_PHASE' | 'BOSS_SWITCH'; boss: keyof Bosses; phase: 1 | 2; polarity: Polarity }
   | { type: 'SHOCKWAVE' | 'CROSS_FIRE'; polarity: Polarity }

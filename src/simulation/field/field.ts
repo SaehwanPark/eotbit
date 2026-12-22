@@ -5,6 +5,7 @@ import { Terrain } from '../../domain/world/terrain';
 import type { World } from '../worldRuntime';
 import { FieldEnemy } from './fieldEnemy';
 import { Monolith } from '../bosses/monolith';
+import { Eclipse } from '../bosses/eclipse';
 import type { Boss } from '../bosses/boss';
 
 export class Field {
@@ -13,6 +14,7 @@ export class Field {
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
   readonly monolith: Monolith;
+  readonly eclipse: Eclipse;
   current: Site;
   readonly cleared = new Set<number>();
 
@@ -23,10 +25,11 @@ export class Field {
     this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s));
     this.current = this.layout.graph.main[0]!;
     this.monolith = new Monolith(this.layout.graph.main.find((s) => s.kind === 'monolith')!);
+    this.eclipse = new Eclipse(this.layout.graph.main.find((s) => s.kind === 'eclipse')!);
   }
 
   get boss(): Boss | null {
-    return this.monolith.active ? this.monolith : null;
+    return this.monolith.active ? this.monolith : this.eclipse.active ? this.eclipse : null;
   }
 
   reset() {
@@ -34,6 +37,7 @@ export class Field {
     this.current = this.layout.graph.main[0]!;
     for (const enemy of this.enemies) enemy.reset();
     this.monolith.reset();
+    this.eclipse.reset();
   }
 
   get next() {
@@ -85,6 +89,8 @@ export class Field {
     }
     const site = this.current;
     if (site.kind === 'monolith') this.monolith.tryEnter(world);
+    if (site.kind === 'eclipse' && world.campaign!.data.bosses.monolith)
+      this.eclipse.tryEnter(world);
     if (this.boss) {
       this.boss.think(world);
       return;

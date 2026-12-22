@@ -12,4 +12,6 @@ description: 엇빛의 플레이 가능한 변경을 로컬 Chrome·Chromium과 
 3. 다른 행동은 시나리오를 복사해 `input`, `ticks`, 부분 상태 `expect`, 캡처 여부 `capture`를 정하고 `npm run play -- 파일경로`로 실행한다. 한 단계의 입력을 모두 보낸 뒤 지정한 틱만큼 진행한다. 키·버튼은 해제할 때까지 유지된다. 해방 검증은 [유도탄 예시](../../../tools/play/scenarios/homing.json)처럼 `"setup": "parry"`를 지정하면 [공통 입력](../../../tools/play/scenarios/setup/parry.json)으로 411틱까지 게이지를 채운다. 기록에는 준비 입력까지 저장된다.
 4. 직접 관찰하며 조작하려면 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 연결한다. `game_start`로 시드를 정하고 `game_input` → `game_step` → `game_capture`와 `game_observe`를 반복한다. [도구 입력](../../../tools/play/protocol.ts)을 따른다. 고원은 `mode`를 `field`로 지정한다. [잔향 회수](../../../tools/play/scenarios/shrine-echo.json)처럼 단계에 `"reload": true`를 두거나 `game_reload`를 실행하면 저장을 유지한 채 새로고침한다. `game_reset`으로 새 컨텍스트를 만들고 끝나면 `game_stop`으로 닫는다. 별도 개발 서버는 필요 없다.
 
+두 보스가 포함된 [완주 예시](../../../tools/play/scenarios/eclipse.json)는 `"setup": ["monolith", "midpoint", "threshold"]`처럼 공통 입력을 순서대로 이어 붙인다. 호출 사이에 초기화하지 않는다. 새로고침 뒤에는 틱 번호가 0으로 돌아가므로 저장 복원 전후의 캡처를 구별한다.
+
 실패는 [eotbit-replay](../eotbit-replay/SKILL.md)로 재생한다. 헤드리스 결과로 실제 렌더링 성능이나 사람의 체감을 추정하지 않는다.

@@ -1,0 +1,239 @@
+[
+  { "ticks": 25, "input": [{ "kind": "button", "button": "right", "down": false }] },
+  {
+    "ticks": 10,
+    "input": [{ "kind": "button", "button": "right", "down": true }],
+    "capture": true,
+    "expect": {
+      "boss": { "groggyUntil": 2190 },
+      "player": { "hp": 100 },
+      "events": [
+        { "type": "CHARGE_START", "tick": 2010 },
+        { "type": "ENEMY_PARRIED", "tick": 2040 }
+      ]
+    }
+  },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "button", "button": "right", "down": false },
+      { "kind": "key", "code": "ShiftLeft", "down": true },
+      { "kind": "key", "code": "ShiftLeft", "down": false }
+    ]
+  },
+  {
+    "ticks": 15,
+    "input": [
+      { "kind": "key", "code": "KeyF", "down": true },
+      { "kind": "key", "code": "KeyF", "down": false }
+    ],
+    "capture": true,
+    "expect": {
+      "boss": { "hp": 1320 },
+      "events": [{ "type": "SLASH_HIT", "castPolarity": "black", "damage": 480 }]
+    }
+  },
+  { "ticks": 14 },
+  {
+    "ticks": 31,
+    "input": [
+      { "kind": "button", "button": "left", "down": true },
+      { "kind": "button", "button": "left", "down": false }
+    ]
+  },
+  {
+    "ticks": 31,
+    "input": [
+      { "kind": "button", "button": "left", "down": true },
+      { "kind": "button", "button": "left", "down": false }
+    ]
+  },
+  {
+    "ticks": 39,
+    "input": [
+      { "kind": "button", "button": "left", "down": true },
+      { "kind": "button", "button": "left", "down": false }
+    ]
+  },
+  {
+    "ticks": 45,
+    "input": [
+      { "kind": "button", "button": "left", "down": true },
+      { "kind": "button", "button": "left", "down": false }
+    ]
+  },
+  {
+    "ticks": 96,
+    "input": [
+      { "kind": "key", "code": "ShiftLeft", "down": true },
+      { "kind": "key", "code": "ShiftLeft", "down": false }
+    ]
+  },
+  { "ticks": 134, "input": [{ "kind": "button", "button": "right", "down": true }] },
+  { "ticks": 23, "input": [{ "kind": "button", "button": "right", "down": false }] },
+  { "ticks": 136, "input": [{ "kind": "button", "button": "right", "down": true }] },
+  { "ticks": 25, "input": [{ "kind": "button", "button": "right", "down": false }] },
+  { "ticks": 10, "input": [{ "kind": "button", "button": "right", "down": true }] },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "button", "button": "right", "down": false },
+      { "kind": "key", "code": "ShiftLeft", "down": true },
+      { "kind": "key", "code": "ShiftLeft", "down": false }
+    ]
+  },
+  {
+    "ticks": 15,
+    "input": [
+      { "kind": "key", "code": "KeyF", "down": true },
+      { "kind": "key", "code": "KeyF", "down": false }
+    ],
+    "capture": true,
+    "expect": {
+      "boss": { "phase": 2, "hp": 644, "polarity": "black" },
+      "events": [{ "type": "BOSS_PHASE", "tick": 2658 }]
+    }
+  },
+  { "ticks": 16 },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "key", "code": "ShiftLeft", "down": true },
+      { "kind": "key", "code": "ShiftLeft", "down": false }
+    ]
+  },
+  {
+    "ticks": 28,
+    "input": [
+      { "kind": "button", "button": "left", "down": true },
+      { "kind": "button", "button": "left", "down": false }
+    ]
+  },
+  {
+    "ticks": 31,
+    "input": [
+      { "kind": "button", "button": "left", "down": true },
+      { "kind": "button", "button": "left", "down": false }
+    ]
+  },
+  {
+    "ticks": 39,
+    "input": [
+      { "kind": "button", "button": "left", "down": true },
+      { "kind": "button", "button": "left", "down": false }
+    ]
+  },
+  {
+    "ticks": 54,
+    "input": [
+      { "kind": "button", "button": "left", "down": true },
+      { "kind": "button", "button": "left", "down": false }
+    ]
+  },
+  {
+    "ticks": 141,
+    "input": [
+      { "kind": "key", "code": "ShiftLeft", "down": true },
+      { "kind": "key", "code": "ShiftLeft", "down": false },
+      { "kind": "button", "button": "right", "down": true }
+    ],
+    "capture": true,
+    "expect": {
+      "player": { "hp": 100, "gauge": 48 },
+      "events": [{ "type": "SHOCKWAVE" }, { "type": "CROSS_FIRE" }, { "type": "CROSS_FIRE" }]
+    }
+  },
+  { "ticks": 11, "input": [{ "kind": "button", "button": "right", "down": false }] },
+  {
+    "ticks": 68,
+    "input": [{ "kind": "button", "button": "right", "down": true }],
+    "capture": true
+  },
+  {
+    "ticks": 27,
+    "expect": { "boss": { "phase": 2, "charge": "warning" }, "player": { "gauge": 100 } },
+    "capture": false
+  },
+  { "ticks": 25, "input": [{ "kind": "button", "button": "right", "down": false }] },
+  {
+    "ticks": 11,
+    "input": [{ "kind": "button", "button": "right", "down": true }],
+    "capture": true,
+    "expect": {
+      "boss": { "groggyUntil": 3257 },
+      "events": [
+        { "type": "CHARGE_START", "tick": 3077 },
+        { "tick": 3107, "type": "ENEMY_PARRIED" }
+      ]
+    }
+  },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "button", "button": "right", "down": false },
+      { "kind": "key", "code": "ShiftLeft", "down": true },
+      { "kind": "key", "code": "ShiftLeft", "down": false }
+    ]
+  },
+  {
+    "ticks": 16,
+    "input": [
+      { "kind": "key", "code": "KeyF", "down": true },
+      { "kind": "key", "code": "KeyF", "down": false }
+    ],
+    "capture": true,
+    "expect": {
+      "boss": null,
+      "events": [
+        { "type": "SLASH_HIT", "castPolarity": "white", "tick": 3126, "damage": 480 },
+        { "type": "BOSS_DEFEATED", "boss": "monolith" }
+      ]
+    }
+  },
+  {
+    "ticks": 168,
+    "capture": true,
+    "expect": { "boss": null, "journey": { "bosses": { "monolith": true }, "resonance": 1170 } }
+  },
+  { "ticks": 721, "input": [{ "kind": "key", "code": "KeyW", "down": true }], "capture": true },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "key", "code": "KeyW", "down": false },
+      { "kind": "key", "code": "KeyQ", "down": true },
+      { "kind": "key", "code": "KeyQ", "down": false }
+    ],
+    "capture": true,
+    "expect": { "shrine": { "menu": true }, "journey": { "checkpoint": "midpoint" } }
+  },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "key", "code": "ArrowUp", "down": true },
+      { "kind": "key", "code": "ArrowUp", "down": false }
+    ]
+  },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "key", "code": "ArrowUp", "down": true },
+      { "kind": "key", "code": "ArrowUp", "down": false }
+    ]
+  },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "key", "code": "ArrowUp", "down": true },
+      { "kind": "key", "code": "ArrowUp", "down": false }
+    ]
+  },
+  {
+    "ticks": 1,
+    "input": [
+      { "kind": "key", "code": "Enter", "down": true },
+      { "kind": "key", "code": "Enter", "down": false }
+    ],
+    "capture": true,
+    "expect": { "journey": { "build": { "cores": { "white": "guardian" } } } }
+  }
+]
