@@ -1,0 +1,24 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "expedition": "wind",
+  "steps": [
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": {
+          "airborne": false
+        },
+        "events": [
+          {
+            "type": "JUMP"
+          },
+          {
+            "type": "MELEE_HIT"
+          }
+        ]
+      }
+    }
+  ]
+}

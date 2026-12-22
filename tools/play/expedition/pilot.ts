@@ -45,6 +45,14 @@ export class Pilot {
   readonly field = this.world.field!;
   readonly campaign = this.world.campaign!;
   readonly time = { boss: 0, combat: 0, platform: 0, travel: 0, rest: 0 };
+  readonly checkpoints: {
+    length: number;
+    site: number;
+    hp: number;
+    checkpoint: string;
+    cleared: boolean;
+    echo: boolean;
+  }[] = [];
   readonly steps: ScenarioStep[] = [];
   private readonly controls = new Controls();
   private readonly held = new Set<Action>();
@@ -89,6 +97,14 @@ export class Pilot {
     const step = this.steps.at(-1)!;
     const { kills, clears, ending, bosses, checkpoint, echo } = this.campaign.data;
     const { hp, polarity } = this.world.fighter;
+    this.checkpoints.push({
+      length: this.steps.length,
+      site: this.field.current.id,
+      hp,
+      checkpoint,
+      cleared: this.field.cleared.has(this.field.current.id),
+      echo: !!echo,
+    });
     step.expect = {
       ...(ending ? { endingVisible: true, unlockedStage: 2 } : {}),
       field: { site: this.field.current.id },

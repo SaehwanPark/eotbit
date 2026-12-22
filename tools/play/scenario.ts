@@ -18,6 +18,20 @@ const setupName = z.string().regex(/^[a-z0-9-]+$/);
 const scenarioSchema = z.object({
   seed: seedSchema,
   mode: modeSchema.default('training'),
+  expedition: z
+    .enum([
+      'field-trio',
+      'field-leash',
+      'shrine-echo',
+      'monolith',
+      'monolith-fall',
+      'eclipse',
+      'eclipse-fall',
+      'formation',
+      'wind',
+      'corridor',
+    ])
+    .optional(),
   setup: z.union([setupName, z.array(setupName).min(1)]).optional(),
   steps,
 });
@@ -29,7 +43,12 @@ export async function readScenario(source: string) {
       : JSON.parse(await readFile(source, 'utf8')),
   );
   // 기록에는 준비 입력도 펼쳐 넣어 나중에 공통 시나리오가 바뀌어도 그대로 재생한다.
-  const setup = [];
+  const setup: ScenarioStep[] = [];
+  if (parsed.expedition) {
+    if (parsed.mode !== 'field' || parsed.seed !== 2026)
+      throw Error('고원 입력표는 시드 2026 전용입니다.');
+    setup.push(...(await import('./expedition/checkpoints')).planCheckpoint(parsed.expedition));
+  }
   const names = typeof parsed.setup === 'string' ? [parsed.setup] : (parsed.setup ?? []);
   for (const name of names) {
     const content = await readFile(

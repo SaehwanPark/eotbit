@@ -5,7 +5,7 @@ import { fight } from './boss';
 import { travel, cross } from './encounter';
 import { Pilot } from './pilot';
 
-function rest(pilot: Pilot, upgrades: ShrineRow[]) {
+export function rest(pilot: Pilot, upgrades: ShrineRow[]) {
   const { campaign } = pilot;
   pilot.act(12, [], ['interact']);
   assert(campaign.menu, '비석에 닿지 못했습니다.');
@@ -21,7 +21,7 @@ function rest(pilot: Pilot, upgrades: ShrineRow[]) {
   pilot.checkpoint(true);
 }
 
-function retry(pilot: Pilot) {
+export function retry(pilot: Pilot) {
   assert.equal(pilot.world.fighter.hp, 0);
   pilot.act(1, [], ['restart']);
   pilot.checkpoint();
@@ -105,5 +105,5 @@ export function planJourney(optional = true) {
     kills: campaign.data.kills,
     parry: count('ENEMY_PARRIED'),
   });
-  return { seed: world.seed, mode: world.mode, steps: pilot.steps };
+  return { seed: world.seed, mode: world.mode, steps: pilot.steps, checkpoints: pilot.checkpoints };
 }

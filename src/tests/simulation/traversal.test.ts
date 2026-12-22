@@ -1,0 +1,189 @@
+import { expect, it } from 'vitest';
+import { offset, stoneAt, type Stone } from '../../domain/world/crossings';
+import { newJourney } from '../../domain/progression/journey';
+import { World, type GameEvent } from '../../simulation/worldRuntime';
+import { control, Controls } from '../../simulation/controls';
+import { supports } from '../../simulation/field/traversal';
+import { GameSave } from '../../shell/storage/gameSave';
+
+function scene() {
+  const events: GameEvent[] = [];
+  const world = new World(2026, (e) => events.push(e), 'field');
+  const field = world.field!,
+    path = field.traversal,
+    input = new Controls();
+  const advance = (n = 1) => {
+    for (let i = 0; i < n; i++) world.advance(input);
+  };
+  function stand(s: Stone) {
+    world.x = s.x;
+    world.z = s.z;
+    world.ground = s.y;
+    path.advance(world);
+  }
+  return { world, path, input, events, advance, stand, field };
+}
+
+it.each([7, 8])('걸어 나온 지 %i틱에 한 번만 도약을 시도한다', (gap) => {
+  const { world, path, input, advance, stand } = scene();
+  const c = path.sections[0]!;
+  stand(c.stones[0]!);
+  Object.assign(world, offset(c, -c.extent + 1.72, 0));
+  advance(gap);
+  input.set(control.jump, true);
+  advance();
+  expect(world.fighter.launched).toBe(gap === 7);
+  input.set(control.jump, false);
+  advance();
+  input.set(control.jump, true);
+  advance();
+  expect(world.fighter.launched).toBe(false);
+});
+it.each([1, 9, 100])('필수 추락은 체력 %i에서 최대 15만 잃고 전투와 잔향을 보존한다', (hp) => {
+  const { world, path, field, advance, stand, events } = scene();
+  const c = path.sections[0]!;
+  const entry = c.stones[0]!;
+  stand(entry);
+  world.fighter.hp = hp;
+  field.enemies[0]!.hp = 0;
+  world.campaign!.update({ echo: { x: 0, z: 0, amount: 40 } });
+  Object.assign(world, offset(c, 0, 3.7));
+  advance(46);
+  expect(world.fighter.hp).toBe(Math.max(1, hp - 15));
+  expect(events.filter((e) => e.type === 'RETRY')).toHaveLength(1);
+  expect(world.x).toBe(entry.x);
+  expect(field.enemies[0]!.hp).toBe(0);
+  expect(world.campaign!.data.echo?.amount).toBe(40);
+});
+it('공명판은 일치할 때만 지지하고 이탈 후 입구로 돌아와 한 번만 보상한다', () => {
+  const { world, path, stand, input, advance, events } = scene();
+  const c = path.sections.find((s) => s.name === '공명 회랑')!;
+  const [entry, white] = c.stones;
+  stand(entry!);
+  stand(white!);
+  input.set(control.switch, true);
+  advance();
+  expect(world.fighter.airborne).toBe(true);
+  advance(44);
+  expect(world.x).toBe(entry!.x);
+  expect(world.fighter.hp).toBe(100);
+  for (let round = 0; round < 2; round++)
+    for (const s of c.stones) {
+      world.fighter.polarity = s.kind === 'black' ? 'black' : 'white';
+      stand(s);
+    }
+  expect(events.filter((e) => e.type === 'CORRIDOR_REWARD')).toHaveLength(1);
+  const saved = world.campaign!.snapshot();
+  expect(saved.resonance).toBe(500);
+  const restored = new World(2026, () => {}, 'field', saved);
+  expect(restored.campaign!.data.corridorClaimed).toBe(true);
+  expect(restored.rewards.resonance).toBe(500);
+});
+it('이동석 끝점에서 방향을 바꾸고 이탈과 재탑승 후에도 고정석을 복귀점으로 쓴다', () => {
+  const { world, path, stand, advance } = scene();
+  const c = path.sections.find((c) => c.name === '부유석 회랑')!;
+  for (const s of c.stones.filter((s) => s.kind === 'ferry' || s.kind === 'lift')) {
+    const fixed = c.stones[0]!;
+    stand(fixed);
+    const start = stoneAt(c, s, world.tick);
+    stand(start);
+    for (const delta of [60, 1, 119, 60]) {
+      advance(delta);
+      const target = stoneAt(c, s, world.tick);
+      expect(world.x).toBeCloseTo(target.x);
+      expect(world.z).toBeCloseTo(target.z);
+      expect(world.ground).toBeCloseTo(target.y);
+      expect(path.safe.x).toBe(fixed.x);
+    }
+    stand(fixed);
+    advance(5);
+    stand(stoneAt(c, s, world.tick));
+    advance();
+    expect(path.standing?.stone).toBe(s);
+  }
+});
+it('붕괴석은 예고 뒤에 무너지고 재시도 또는 180틱 뒤 복구된다', () => {
+  const { world, path, stand, advance } = scene();
+  const c = path.sections.find((c) => c.name === '무너지는 사원')!;
+  const stone = c.stones[1]!;
+  stand(c.stones[0]!);
+  stand(stone);
+  advance(64);
+  expect(world.fighter.airborne).toBe(false);
+  advance();
+  expect(world.fighter.airborne).toBe(true);
+  expect(supports(stone, 'white', 244)).toBe(false);
+  expect(supports(stone, 'white', 245)).toBe(true);
+  advance(45);
+  expect(path.broken.has(stone)).toBe(false);
+  expect(world.fighter.hp).toBe(100);
+});
+it('이전 생성기의 협곡 위 잔향은 입구에 복원하고 장착과 성장 상태를 유지한다', () => {
+  const { path } = scene();
+  const c = path.sections[0]!;
+  const data = {
+    ...newJourney(2026),
+    generatorVersion: 1,
+    echo: { x: c.x, z: c.z, amount: 73 },
+    corridorClaimed: undefined,
+    clears: 1,
+    build: { ...newJourney(2026).build, split: true, saber: 4 },
+  };
+  const store = new GameSave(() => ({ getItem: () => JSON.stringify(data), setItem: () => {} }));
+  const saved = store.read()!;
+  expect(saved.generatorVersion).toBe(2);
+  const restored = new World(2026, () => {}, 'field', saved);
+  expect(restored.campaign!.data.echo).toEqual({
+    x: c.stones[0]!.x,
+    z: c.stones[0]!.z,
+    amount: 73,
+  });
+  expect(restored.fighter.build).toEqual(data.build);
+});
+
+it('협곡 사망 후 직전 지면의 잔향을 회수하고 다시 로드해도 지급은 한 번이다', () => {
+  const { world, field, path, advance } = scene();
+  field.current = field.layout.graph.main[1]!;
+  const site = field.current;
+  world.x = site.x + site.flatRadius;
+  world.z = site.z;
+  world.ground = site.elevation;
+  world.rewards.resonance = 303;
+  advance();
+  const safe = { ...path.safe };
+  world.x += 3;
+  advance(46);
+  expect(world.fighter.hp).toBe(0);
+  expect(world.campaign!.data.echo).toEqual({ x: safe.x, z: safe.z, amount: 303 });
+  const again = new World(2026, () => {}, 'field', world.campaign!.snapshot());
+  again.x = safe.x;
+  again.z = safe.z;
+  again.ground = safe.y;
+  again.advance(new Controls());
+  const reload = new World(2026, () => {}, 'field', again.campaign!.snapshot());
+  expect(reload.campaign!.data.echo).toBeNull();
+  expect(reload.rewards.resonance).toBe(303);
+});
+
+it('두 색 모두 기류를 타고 사수 석단까지 올라가고 아래쪽으로 실제 착지한다', () => {
+  for (const color of ['white', 'black'] as const) {
+    const { world, field, path, input, advance } = scene();
+    const t = path.terraces[0]!;
+    for (const e of field.enemies) e.hp = 0;
+    world.fighter.polarity = color;
+    Object.assign(world, t.wind);
+    world.yaw = Math.atan2(t.ux, -t.uz);
+    world.ground = t.y - 3.15;
+    input.set(control.jump, true);
+    input.set(control.forward, true);
+    advance(37);
+    input.set(control.forward, false);
+    advance(24);
+    expect(world.ground).toBeCloseTo(t.y);
+    expect(world.fighter.airborne).toBe(false);
+    input.set(control.back, true);
+    advance(65);
+    expect(world.fighter.airborne).toBe(false);
+    expect(world.ground).toBeCloseTo(t.y - 3.15);
+  }
+});

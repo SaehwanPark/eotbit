@@ -39,7 +39,7 @@ export function incoming(world: World) {
   return { time, color };
 }
 
-function clear(pilot: Pilot, site: Site) {
+export function clear(pilot: Pilot, site: Site) {
   const { world, field } = pilot;
   const cadence = 10;
   const captures = new Set<string>();
@@ -160,9 +160,9 @@ function clear(pilot: Pilot, site: Site) {
   while (world.fighter.action.kind !== 'LOCOMOTION') pilot.act(1);
 }
 
-export function cross(pilot: Pilot, section: Crossing) {
+export function cross(pilot: Pilot, section: Crossing, reverse = false) {
   const { world, field } = pilot;
-  const stones = section.stones;
+  const stones = reverse ? [...section.stones].reverse() : section.stones;
   pilot.walk(stones[0]!, 0.35);
   pilot.act(15);
   pilot.checkpoint(true);

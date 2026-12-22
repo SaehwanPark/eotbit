@@ -1,83 +1,28 @@
 {
   "seed": 2026,
   "mode": "field",
+  "expedition": "field-trio",
   "steps": [
     {
       "ticks": 1,
-      "input": [
-        { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "KeyV", "down": true }
-      ],
-      "capture": true,
-      "expect": { "mode": "field", "field": { "version": 1, "stage": 1, "site": 0 } }
-    },
-    { "ticks": 299, "capture": true, "expect": { "field": { "site": 1 } } },
-    {
-      "ticks": 73,
-      "input": [{ "kind": "key", "code": "KeyV", "down": false }],
-      "capture": true,
-      "expect": { "events": [{ "type": "CHARGE_WARNING" }] }
-    },
-    {
-      "ticks": 26,
-      "input": [{ "kind": "button", "button": "right", "down": true }],
-      "capture": true,
-      "expect": { "player": { "gauge": 24, "hp": 100 } }
-    },
-    { "ticks": 6, "input": [{ "kind": "button", "button": "right", "down": false }] },
-    {
-      "ticks": 12,
-      "input": [{ "kind": "button", "button": "right", "down": true }],
       "capture": true,
       "expect": {
-        "player": { "gauge": 39, "hp": 100 },
-        "events": [{ "type": "ENEMY_PARRIED", "tick": 413 }]
-      }
-    },
-    {
-      "ticks": 1,
-      "input": [
-        { "kind": "button", "button": "right", "down": false },
-        { "kind": "key", "code": "ShiftLeft", "down": true },
-        { "kind": "key", "code": "ShiftLeft", "down": false }
-      ]
-    },
-    {
-      "ticks": 27,
-      "input": [
-        { "kind": "button", "button": "left", "down": true },
-        { "kind": "button", "button": "left", "down": false }
-      ],
-      "capture": true,
-      "expect": { "progression": { "combo": { "count": 1, "polarity": "white" } } }
-    },
-    { "ticks": 58 },
-    {
-      "ticks": 11,
-      "input": [
-        { "kind": "button", "button": "left", "down": true },
-        { "kind": "button", "button": "left", "down": false }
-      ],
-      "capture": true,
-      "expect": {
-        "events": [{ "type": "COMBO_3_COMPLETED" }, { "type": "ARENA_CLEARED", "site": 1 }],
-        "field": { "cleared": [1] },
-        "progression": { "resonance": 450, "heals": 1 }
-      }
-    },
-    { "ticks": 16 },
-    { "ticks": 300, "input": [{ "kind": "key", "code": "KeyV", "down": true }], "capture": true },
-    {
-      "ticks": 190,
-      "input": [{ "kind": "key", "code": "KeyV", "down": false }],
-      "capture": true,
-      "expect": {
-        "field": { "site": 3, "cleared": [1] },
-        "player": { "hp": 100, "gauge": 54, "ground": 1 },
-        "enemies": [
-          { "id": 10, "hp": 0 },
-          { "id": 11, "hp": 0 },
-          { "id": 12, "hp": 0 }
+        "field": {
+          "version": 2,
+          "site": 1
+        },
+        "journey": {
+          "kills": 3,
+          "resonance": 450
+        },
+        "events": [
+          {
+            "type": "COMBO_3_COMPLETED"
+          },
+          {
+            "type": "ARENA_CLEARED",
+            "site": 1
+          }
         ]
       }
     }

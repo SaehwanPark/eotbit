@@ -20,7 +20,7 @@
       "expect": { "player": { "polarity": "black" } }
     },
     {
-      "ticks": 64,
+      "ticks": 56,
       "input": [
         { "kind": "key", "code": "Tab", "down": true },
         { "kind": "key", "code": "Tab", "down": false },

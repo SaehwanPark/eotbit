@@ -1,128 +1,29 @@
 {
   "seed": 2026,
   "mode": "field",
-  "setup": "monolith",
+  "expedition": "monolith-fall",
   "steps": [
     {
-      "ticks": 35,
-      "capture": true,
-      "expect": {
-        "boss": { "phase": 1, "groggyUntil": 0 },
-        "events": [{ "tick": 2040, "type": "BLOCK", "damage": 10.2 }]
-      }
-    },
-    {
-      "ticks": 446,
-      "input": [
-        { "kind": "key", "code": "ShiftLeft", "down": true },
-        { "kind": "key", "code": "ShiftLeft", "down": false }
-      ],
-      "capture": true,
-      "expect": { "events": [{ "type": "GUARD_BREAK", "tick": 2424 }] }
-    },
-    { "ticks": 91, "capture": true, "expect": { "tick": 2581 } },
-    { "ticks": 1, "capture": true, "expect": { "tick": 2582 } },
-    { "ticks": 24, "capture": true, "expect": { "tick": 2606 } },
-    {
-      "ticks": 30,
-      "capture": true,
-      "expect": { "tick": 2636, "events": [{ "type": "BLADE_DROP", "tick": 2636 }] }
-    },
-    { "ticks": 30, "capture": true, "expect": { "tick": 2666 } },
-    {
-      "ticks": 664,
-      "capture": true,
-      "expect": {
-        "player": { "hp": 0, "gauge": 0 },
-        "journey": { "echo": { "amount": 450 }, "resonance": 0 },
-        "events": [{ "type": "FALLEN", "tick": 2582 }]
-      }
-    },
-    {
       "ticks": 1,
-      "input": [
-        { "kind": "button", "button": "right", "down": false },
-        { "kind": "key", "code": "KeyR", "down": true },
-        { "kind": "key", "code": "KeyR", "down": false }
-      ],
       "capture": true,
       "expect": {
-        "boss": null,
-        "field": { "site": 0 },
-        "journey": { "bosses": { "monolith": false }, "echo": { "amount": 450 } },
-        "player": { "hp": 100 }
+        "boss": {
+          "kind": "monolith",
+          "phase": 1,
+          "hp": 1800
+        },
+        "journey": {
+          "echo": null
+        },
+        "events": [
+          {
+            "type": "FALLEN"
+          },
+          {
+            "type": "ECHO_RECOVERED"
+          }
+        ]
       }
-    },
-    {
-      "ticks": 1,
-      "input": [
-        { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "KeyV", "down": true }
-      ],
-      "reload": true,
-      "expect": {
-        "boss": null,
-        "field": { "site": 0 },
-        "journey": { "bosses": { "monolith": false }, "echo": { "amount": 450 } }
-      }
-    },
-    { "ticks": 299 },
-    { "ticks": 73, "input": [{ "kind": "key", "code": "KeyV", "down": false }] },
-    { "ticks": 26, "input": [{ "kind": "button", "button": "right", "down": true }] },
-    { "ticks": 6, "input": [{ "kind": "button", "button": "right", "down": false }] },
-    { "ticks": 12, "input": [{ "kind": "button", "button": "right", "down": true }] },
-    {
-      "ticks": 1,
-      "input": [
-        { "kind": "button", "button": "right", "down": false },
-        { "kind": "key", "code": "ShiftLeft", "down": true },
-        { "kind": "key", "code": "ShiftLeft", "down": false }
-      ]
-    },
-    {
-      "ticks": 27,
-      "input": [
-        { "kind": "button", "button": "left", "down": true },
-        { "kind": "button", "button": "left", "down": false }
-      ]
-    },
-    { "ticks": 58 },
-    {
-      "ticks": 11,
-      "input": [
-        { "kind": "button", "button": "left", "down": true },
-        { "kind": "button", "button": "left", "down": false }
-      ]
-    },
-    { "ticks": 16 },
-    { "ticks": 300, "input": [{ "kind": "key", "code": "KeyV", "down": true }] },
-    { "ticks": 190, "input": [{ "kind": "key", "code": "KeyV", "down": false }] },
-    { "ticks": 460, "input": [{ "kind": "key", "code": "KeyV", "down": true }] },
-    {
-      "ticks": 36,
-      "input": [
-        { "kind": "key", "code": "KeyV", "down": false },
-        { "kind": "key", "code": "KeyD", "down": true }
-      ],
-      "capture": true
-    },
-    {
-      "ticks": 79,
-      "input": [{ "kind": "key", "code": "KeyD", "down": false }],
-      "capture": true,
-      "expect": {
-        "boss": null,
-        "journey": { "echo": null, "resonance": 900 },
-        "events": [{ "type": "ECHO_RECOVERED", "amount": 450 }]
-      }
-    },
-    {
-      "ticks": 56,
-      "expect": {
-        "boss": { "phase": 1, "hp": 1800, "polarity": "white" },
-        "journey": { "resonance": 900 }
-      },
-      "capture": true
     }
   ]
 }

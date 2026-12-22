@@ -6,7 +6,7 @@ import type { Action, Pilot } from './pilot';
 
 type Tactic = 'range' | 'melee' | 'kite' | 'parry' | 'counter';
 
-function enter(pilot: Pilot, boss: Boss) {
+export function enter(pilot: Pilot, boss: Boss) {
   const { world, campaign } = pilot;
   if (world.locked) pilot.act(4, [], ['lock']);
   const echo = campaign.data.echo;
