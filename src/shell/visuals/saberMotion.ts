@@ -14,7 +14,12 @@ export function createSaberMotion(
   const swing = createBladeTrail(actor, body, blade);
   const pulse = new Mesh(
     new RingGeometry(0.87, 0.92, 48),
-    new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
+    new MeshBasicMaterial({
+      side: DoubleSide,
+      transparent: true,
+      forceSinglePass: true,
+      depthWrite: false,
+    }),
   );
   pulse.rotation.x = -Math.PI / 2;
   pulse.position.y = 0.035;

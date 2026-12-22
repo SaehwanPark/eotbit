@@ -14,6 +14,7 @@ import { hazards } from '../../domain/combat/constants';
 import { beamFx } from './beam';
 import type { World } from '../../simulation/worldRuntime';
 
+// 단색 전조는 뒷면과 앞면을 나눠 그려도 같은 색이 겹친다.
 function translucent(tint: number, opacity: number) {
   return new MeshBasicMaterial({
     color: tint,
@@ -21,6 +22,7 @@ function translucent(tint: number, opacity: number) {
     opacity,
     depthWrite: false,
     side: DoubleSide,
+    forceSinglePass: true,
   });
 }
 

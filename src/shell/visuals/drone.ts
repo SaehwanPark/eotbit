@@ -102,6 +102,7 @@ export function createDrones(scene: Scene, world: World) {
       transparent: true,
       opacity: 0.68,
       side: DoubleSide,
+      forceSinglePass: true,
       depthWrite: false,
     }),
   );

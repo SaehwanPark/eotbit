@@ -105,6 +105,7 @@ export function createBossCourt(scene: Scene, field: Field, boss: Boss, foregrou
   const marks = paving(arena.flatRadius);
   marks.position.set(arena.x, arena.elevation + 0.014, arena.z);
   marks.material.transparent = true;
+  marks.material.forceSinglePass = true;
   marks.material.opacity = 0.52;
   marks.material.depthWrite = false;
   const edge = arena.flatRadius - 0.6;
@@ -116,6 +117,7 @@ export function createBossCourt(scene: Scene, field: Field, boss: Boss, foregrou
       depthWrite: false,
       opacity: 0.14,
       side: DoubleSide,
+      forceSinglePass: true,
     }),
   );
   boundary.position.set(arena.x, arena.elevation + 0.43, arena.z);

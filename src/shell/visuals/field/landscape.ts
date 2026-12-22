@@ -1,13 +1,13 @@
 import { createBossCourt } from './bossCourt';
 import { ridges } from './ridges';
 import {
+  BatchedMesh,
   BufferGeometry,
   Color,
   DoubleSide,
   EquirectangularReflectionMapping,
   Float32BufferAttribute,
   FogExp2,
-  Mesh,
   MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
@@ -15,6 +15,7 @@ import {
   type Scene,
   type Texture,
   type Plane,
+  type Vector3,
 } from 'three';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { tileSize, type Terrain } from '../../../domain/world/terrain';
@@ -120,23 +121,33 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   scene.fog = new FogExp2(new Color(0x859eaf), 0.0125);
   const material = terrainMaterial(stone, grass, normal);
   const terrain = field.terrain;
-  const tiles: Mesh[] = [];
+  const count = ((terrain.maxX - terrain.minX) * (terrain.maxZ - terrain.minZ)) / tileSize ** 2;
+  // 안개 거리와 타일별 시야 판정은 유지하고, 보이는 석판을 한 번에 그린다.
+  const floor = new BatchedMesh(
+    count,
+    count * (tileSize + 1) ** 2,
+    count * tileSize ** 2 * 6,
+    material,
+  );
+  floor.receiveShadow = true;
+  floor.sortObjects = false;
+  const centers: Vector3[] = [];
   for (let x = terrain.minX; x < terrain.maxX; x += tileSize)
     for (let z = terrain.minZ; z < terrain.maxZ; z += tileSize) {
-      const tile = new Mesh(makeTile(terrain, x, z), material);
-      tile.receiveShadow = true;
-      scene.add(tile);
-      tiles.push(tile);
+      const tile = makeTile(terrain, x, z);
+      const id = floor.addInstance(floor.addGeometry(tile));
+      centers[id] = tile.boundingSphere!.center;
     }
+  scene.add(floor);
   scene.add(ridges(field, grass));
   placeRocks(scene, field, foreground, grass);
   const wind = placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
   const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
-    for (const tile of tiles) {
-      const center = tile.geometry.boundingSphere!.center;
-      tile.visible = (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214;
+    for (let i = 0; i < centers.length; i++) {
+      const center = centers[i]!;
+      floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
     wind(world);
     court(world.z);

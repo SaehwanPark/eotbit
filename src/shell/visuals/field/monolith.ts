@@ -196,6 +196,7 @@ export function createMonolith(scene: Scene, world: World) {
     orbit(),
     new MeshBasicMaterial({
       side: DoubleSide,
+      forceSinglePass: true,
       transparent: true,
       opacity: 0.57,
       depthWrite: false,
