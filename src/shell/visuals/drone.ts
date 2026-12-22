@@ -3,7 +3,11 @@ import {
   type BufferGeometry,
   CircleGeometry,
   DoubleSide,
-  Group,
+  Color,
+  DynamicDrawUsage,
+  InstancedMesh,
+  Object3D,
+  type Scene,
   IcosahedronGeometry,
   Mesh,
   MeshBasicMaterial,
@@ -14,16 +18,13 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Enemy } from '../../simulation/enemyRuntime';
+import { FieldEnemy } from '../../simulation/field/fieldEnemy';
 import type { World } from '../../simulation/worldRuntime';
 
 export const hoverHeight = (tick: number, enemy: Enemy) =>
   enemy.heightAt(tick) + 0.09 * Math.sin(tick * 0.052 + enemy.id);
 
-export function createDrone(enemy: Enemy) {
-  const root = new Group();
-  const shell = new Group();
-  root.add(shell);
-  const black = enemy.polarity === 'black';
+function shellParts(black: boolean) {
   const rim = new MeshBasicMaterial();
   const armor = new MeshStandardMaterial({
     color: black ? 0x405766 : 0x8ca7b4,
@@ -77,7 +78,7 @@ export function createDrone(enemy: Enemy) {
   }
   const hull = new Mesh(mergeGeometries(wings), armor);
   hull.castShadow = true;
-  shell.add(
+  return [
     core,
     hull,
     new Mesh(mergeGeometries(trims), plate),
@@ -88,8 +89,10 @@ export function createDrone(enemy: Enemy) {
       ]),
       rim,
     ),
-  );
+  ];
+}
 
+export function createDrones(scene: Scene, world: World) {
   const circle = new Mesh(
     new RingGeometry(0.77, 0.788, 56),
     new MeshBasicMaterial({
@@ -104,26 +107,88 @@ export function createDrone(enemy: Enemy) {
     new CircleGeometry(0.73, 24),
     new MeshBasicMaterial({ color: 0x16212a, opacity: 0.31, transparent: true, depthWrite: false }),
   );
-  circle.rotation.x = shadow.rotation.x = -Math.PI / 2;
-  circle.position.y = shadow.position.y = 0.015;
-  root.add(circle, shadow);
-
-  function update(world: World) {
-    root.visible = enemy.hp > 0;
-    if (!root.visible) return;
-    root.position.set(enemy.x, 0, enemy.z);
-    const hit = Math.max(0, 1 - (world.tick - enemy.lastHit) / 10);
-    const stunned = world.tick < enemy.groggyUntil;
-    shell.scale.setScalar(enemy === world.pattern.enemy ? 1 : 0.72);
-    shell.position.y = hoverHeight(world.tick, enemy) + hit * 0.09;
-    shell.rotation.y = Math.atan2(world.x - enemy.x, world.z - enemy.z);
-    shell.rotation.z = 0.06 * Math.sin(world.tick * 0.025) + hit * 0.24;
-    shell.rotation.x = -0.19 - hit * 0.23 + (stunned ? 0.51 : 0);
-    const accent = enemy.polarity === 'black' ? 0xff3979 : 0x8ffaff;
-    rim.color.set(hit > 0.7 ? 0xffffff : accent);
-    armor.emissive.set(accent).multiplyScalar(hit * 0.64);
-    core.rotation.y = world.tick * 0.017;
-    circle.visible = world.locked === enemy;
+  circle.rotation.x = -Math.PI / 2;
+  scene.add(circle);
+  const batches: InstancedMesh[] = [];
+  function batch(model: Mesh) {
+    const mesh = new InstancedMesh(model.geometry, model.material, world.enemies.length);
+    mesh.castShadow = model.castShadow;
+    mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    batches.push(mesh);
+    return mesh;
   }
-  return { root, update };
+  const packs = { white: shellParts(false).map(batch), black: shellParts(true).map(batch) };
+  const shadows = batch(shadow);
+  const metal = new MeshStandardMaterial({
+    color: 0xc6d9e0,
+    metalness: 0.42,
+    roughness: 0.37,
+    flatShading: true,
+  });
+  const horns = [-1, 1].map((side) =>
+    new OctahedronGeometry()
+      .scale(0.16, 0.72, 0.22)
+      .rotateZ(-side * 0.23)
+      .translate(0.52 * side, 0.61, 0.29),
+  );
+  const fins = [-1, 1].map((side) =>
+    new OctahedronGeometry().scale(0.83, 0.13, 0.28).translate(0.77 * side, 0, 0),
+  );
+  const roles = {
+    ram: batch(new Mesh(mergeGeometries(horns), metal)),
+    sentry: batch(new Mesh(mergeGeometries(fins), metal)),
+    elite: batch(new Mesh(new TorusGeometry(1.22, 0.077, 6, 12), metal)),
+    gunner: null,
+  };
+  const pose = new Object3D();
+  const tint = new Color();
+  return () => {
+    for (const mesh of batches) mesh.count = 0;
+    circle.visible = false;
+    for (const enemy of world.enemies) {
+      if (enemy.hp <= 0 || Math.hypot(enemy.x - world.x, enemy.z - world.z) > 48) continue;
+      const role = enemy instanceof FieldEnemy ? enemy.spawn.role : null;
+      const size =
+        enemy === world.pattern.enemy ? 1 : role === 'elite' ? 1.28 : role === 'ram' ? 0.9 : 0.76;
+      const hit = Math.max(0, 1 - (world.tick - enemy.lastHit) / 10);
+      const stunned = world.tick < enemy.groggyUntil;
+      const accent = enemy.polarity === 'black' ? 0xff3979 : 0x8ffaff;
+      pose.position.set(enemy.x, hoverHeight(world.tick, enemy) + hit * 0.09, enemy.z);
+      pose.rotation.set(
+        -0.19 - hit * 0.23 + (stunned ? 0.51 : 0),
+        Math.atan2(world.x - enemy.x, world.z - enemy.z),
+        0.06 * Math.sin(world.tick * 0.025) + hit * 0.24,
+      );
+      pose.scale.setScalar(size);
+      pose.updateMatrix();
+      if (role) {
+        const detail = roles[role];
+        if (detail) detail.setMatrixAt(detail.count++, pose.matrix);
+      }
+      for (const mesh of packs[enemy.polarity]) {
+        mesh.setMatrixAt(mesh.count, pose.matrix);
+        if (mesh.material instanceof MeshBasicMaterial) tint.set(hit > 0.7 ? 0xffffff : accent);
+        else tint.set(0xffffff).multiplyScalar(1 + hit * 3.2);
+        mesh.setColorAt(mesh.count++, tint);
+      }
+      pose.position.set(enemy.x, enemy.ground + 0.024, enemy.z);
+      pose.rotation.set(-Math.PI / 2, 0, 0);
+      pose.updateMatrix();
+      shadows.setMatrixAt(shadows.count++, pose.matrix);
+      if (enemy === world.locked) {
+        circle.visible = true;
+        circle.position.copy(pose.position);
+        circle.position.y += 0.01;
+        circle.scale.setScalar(size);
+      }
+    }
+    for (const mesh of batches) {
+      mesh.visible = mesh.count > 0;
+      if (!mesh.visible) continue;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+  };
 }

@@ -13,14 +13,17 @@ import { Enemy } from './enemyRuntime';
 import type { Emit } from './events';
 import { Fighter } from './fighter';
 import { FIXED_DT } from './fixedLoop';
+import { Field } from './field/field';
 
 export type { GameEvent } from './events';
 export const ROOM_RADIUS = 13;
+export type GameMode = 'field' | 'training';
 
 export class World {
   tick = 0;
   x = 0;
   z = 5;
+  ground = 0;
   yaw = 0;
   pitch = 0.49;
   facing = 0;
@@ -30,12 +33,8 @@ export class World {
   fighter: Fighter;
   readonly pattern = new TrainingPattern(new Enemy(entityId(1), 0, -2.5, 'black', 260));
   // 같은 틱의 처치 보상은 공격 방식이나 투사체 슬롯에 무관하게 ID 순으로 처리한다.
-  readonly enemies = [
-    this.pattern.enemy,
-    new Enemy(entityId(2), -3, -4, 'white', 40),
-    new Enemy(entityId(3), -5.3, -1.8, 'white', 40),
-    new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
-  ];
+  readonly enemies: Enemy[];
+  readonly field: Field | null;
   readonly view = new CameraFrame();
   readonly releases = new Releases();
   rewards = new Rewards();
@@ -50,7 +49,16 @@ export class World {
   constructor(
     readonly seed: number,
     readonly emit: Emit,
+    readonly mode: GameMode = 'training',
   ) {
+    this.field = mode === 'field' ? new Field(seed) : null;
+    this.enemies = this.field?.enemies ?? [
+      this.pattern.enemy,
+      new Enemy(entityId(2), -3, -4, 'white', 40),
+      new Enemy(entityId(3), -5.3, -1.8, 'white', 40),
+      new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
+    ];
+    if (this.field) this.pitch = 0.35;
     this.fighter = new Fighter(emit);
     this.view.update(this);
   }
@@ -67,7 +75,9 @@ export class World {
   private restart() {
     this.x = this.facing = this.yaw = this.stride = 0;
     this.z = 5;
-    this.pitch = 0.49;
+    this.pitch = this.field ? 0.35 : 0.49;
+    this.ground = 0;
+    this.field?.reset();
     this.started = this.moving = false;
     this.locked = null;
     this.fighter = new Fighter(this.emit);
@@ -87,13 +97,27 @@ export class World {
   }
 
   private look(input: Controls) {
+    if (
+      this.locked &&
+      this.field &&
+      Math.hypot(this.locked.x - this.x, this.locked.z - this.z) > 34
+    )
+      this.lock(null);
     if (input.pressed & control.lock && this.locked) {
       this.lock(null);
     } else if (input.pressed & (control.lock | control.cycle)) {
       const after = this.locked?.id ?? 0;
-      const target =
-        this.enemies.find((enemy) => enemy.id > after && enemy.hp > 0) ??
-        this.enemies.find((enemy) => enemy.hp > 0);
+      const available = this.enemies.filter(
+        (enemy) =>
+          enemy.hp > 0 && (!this.field || Math.hypot(enemy.x - this.x, enemy.z - this.z) <= 28),
+      );
+      if (this.field && !after)
+        available.sort(
+          (a, b) =>
+            Math.hypot(a.x - this.x, a.z - this.z) - Math.hypot(b.x - this.x, b.z - this.z) ||
+            a.id - b.id,
+        );
+      const target = available.find((enemy) => enemy.id > after) ?? available[0];
       if (target && target !== this.locked) this.lock(target);
     }
     if (this.locked) {
@@ -131,6 +155,8 @@ export class World {
     const distance = dodging
       ? this.fighter.dodgeDistance
       : speed * FIXED_DT * (action.kind === 'GUARD' ? 0.45 : 1);
+    const previousX = this.x,
+      previousZ = this.z;
     this.x += Math.sin(direction) * distance;
     this.z -= Math.cos(direction) * distance;
     for (const enemy of this.enemies) {
@@ -144,7 +170,8 @@ export class World {
       }
     }
     const radius = Math.hypot(this.x, this.z);
-    if (radius > ROOM_RADIUS) {
+    if (this.field) this.field.move(this, previousX, previousZ);
+    else if (radius > ROOM_RADIUS) {
       this.x *= ROOM_RADIUS / radius;
       this.z *= ROOM_RADIUS / radius;
     }
@@ -203,10 +230,11 @@ export class World {
       return;
     }
     if (input.pressed) this.started = true;
-    if (this.started) this.pattern.start(this.tick);
+    if (this.started && !this.field) this.pattern.start(this.tick);
     const prevX = this.x,
-      prevZ = this.z;
-    for (const enemy of this.enemies) enemy.update(this.tick);
+      prevZ = this.z,
+      prevGround = this.ground;
+    if (!this.field) for (const enemy of this.enemies) enemy.update(this.tick);
     this.look(input);
     const horizontal =
       Number(!!(input.held & control.right)) - Number(!!(input.held & control.left));
@@ -223,8 +251,9 @@ export class World {
     this.swing();
     this.releases.update(this);
     this.resolveDefeats();
-    this.pattern.update(this);
-    this.barrage.update(this, prevX, prevZ);
+    if (this.field) this.field.update(this);
+    else this.pattern.update(this);
+    this.barrage.update(this, prevX, prevZ, prevGround);
     this.fighter.finishTick();
     if (this.fighter.hp <= 0) {
       this.moving = false;

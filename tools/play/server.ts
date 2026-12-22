@@ -1,7 +1,7 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
-import { inputSchema, seedSchema, stepsSchema } from './protocol';
+import { inputSchema, seedSchema, stepsSchema, modeSchema } from './protocol';
 import { PlaySession } from './session';
 
 const server = new McpServer({ name: 'eotbit-play', version: '1.0.0' });
@@ -27,9 +27,9 @@ server.registerTool(
   {
     description:
       '로컬 Chrome을 열고 시드로 틱 0에서 시작합니다. 포인터 초기 위치는 (640,360)입니다.',
-    inputSchema: { seed: seedSchema },
+    inputSchema: { seed: seedSchema, mode: modeSchema.optional() },
   },
-  ({ seed }) => respond(() => session.start(seed)),
+  ({ seed, mode }) => respond(() => session.start(seed, mode)),
 );
 
 server.registerTool(

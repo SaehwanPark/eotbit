@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const seedSchema = z.number().int().min(0).max(0xffffffff);
+export const modeSchema = z.enum(['training', 'field']);
 export const stepsSchema = z.number().int().min(1).max(3600);
 export const inputSchema = z.discriminatedUnion('kind', [
   z.object({

@@ -10,14 +10,21 @@ if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
 
 const params = new URLSearchParams(location.search);
 const manual = import.meta.env.DEV && params.has('playtest');
+const training = manual
+  ? !params.has('field')
+  : params.has('training') || (import.meta.env.DEV && (params.has('stress') || params.has('tune')));
 const seed = manual ? Number(params.get('seed')) >>> 0 : 2026;
 const input = new Controls();
 const events: GameEvent[] = [];
-const world = new World(seed, (event) => {
-  if (manual) events.push(event);
-  onEvent(event);
-});
-const { render, onEvent } = createView(canvas, world);
+const world = new World(
+  seed,
+  (event) => {
+    if (manual) events.push(event);
+    onEvent(event);
+  },
+  training ? 'training' : 'field',
+);
+const { render, onEvent } = await createView(canvas, world);
 const stress =
   import.meta.env.DEV && !manual && params.has('stress')
     ? (await import('./stress')).stressScene(world)
@@ -27,6 +34,11 @@ const step = () => {
   stress?.tick();
 };
 connectInput(canvas, input);
+if (!manual)
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyT' && !event.altKey && !event.metaKey && !event.ctrlKey && !event.repeat)
+      location.assign(training ? '?field' : '?training');
+  });
 if (import.meta.env.DEV && !manual && params.has('tune')) {
   const { Pane } = await import('tweakpane');
   const pane = new Pane({ title: '훈련장 설정' });

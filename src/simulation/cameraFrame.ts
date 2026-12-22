@@ -40,7 +40,7 @@ export class CameraFrame {
     this.focusX = x + lead * forwardX - offset * forwardZ;
     this.focusZ = z + lead * forwardZ + offset * forwardX;
     this.x = this.focusX - forwardX * distance;
-    this.y = 0.9 + radius * Math.sin(this.pitch);
+    this.y = world.ground + 0.9 + radius * Math.sin(this.pitch);
     this.z = this.focusZ - forwardZ * distance;
   }
 

@@ -1,6 +1,7 @@
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
 import type { DeviceInput } from './protocol';
+import type { GameMode } from '../../src/simulation/worldRuntime';
 
 export class PlaySession {
   private browser?: Browser;
@@ -8,9 +9,11 @@ export class PlaySession {
   private active: Page | undefined;
   private faults: string[] = [];
   private seed = 0;
+  private mode: GameMode = 'training';
 
-  async start(seed: number) {
+  async start(seed: number, mode: GameMode = 'training') {
     await this.stop();
+    this.mode = mode;
     try {
       this.server = await createServer({
         logLevel: 'silent',
@@ -43,7 +46,7 @@ export class PlaySession {
     this.active = page;
     this.faults = [];
     page.on('pageerror', (error) => this.faults.push(error.message));
-    await page.goto(`http://127.0.0.1:${address.port}/?playtest&seed=${seed}`);
+    await page.goto(`http://127.0.0.1:${address.port}/?playtest&seed=${seed}&${this.mode}`);
     await page
       .waitForFunction(() => !!window.__EOTBIT_PLAY__, undefined, { timeout: 10000 })
       .catch((error: unknown) => {

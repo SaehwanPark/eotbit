@@ -4,6 +4,7 @@ import { HZ } from './fixedLoop';
 
 export class Enemy {
   hp: number;
+  ground = 0;
   poise = 100;
   lastHit = -Infinity;
   groggyUntil = 0;
@@ -22,7 +23,7 @@ export class Enemy {
   }
 
   heightAt(tick: number) {
-    return tick < this.groggyUntil ? 0.85 : 1.42;
+    return this.ground + (tick < this.groggyUntil ? 0.85 : 1.42);
   }
 
   hurt(damage: number, tick: number) {

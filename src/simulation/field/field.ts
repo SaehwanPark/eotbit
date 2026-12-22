@@ -1,0 +1,74 @@
+import { planHighland, type Highland } from '../../domain/world/highland';
+import type { Site } from '../../domain/world/graph';
+import { Terrain } from '../../domain/world/terrain';
+import type { World } from '../worldRuntime';
+import { FieldEnemy } from './fieldEnemy';
+
+export class Field {
+  readonly layout: Highland;
+  readonly terrain: Terrain;
+  readonly enemies: FieldEnemy[];
+  current: Site;
+  readonly cleared = new Set<number>();
+
+  constructor(seed: number) {
+    this.layout = planHighland(seed);
+    this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed);
+    this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s));
+    this.current = this.layout.graph.main[0]!;
+  }
+
+  reset() {
+    this.cleared.clear();
+    this.current = this.layout.graph.main[0]!;
+    for (const enemy of this.enemies) enemy.reset();
+  }
+
+  get next() {
+    const graph = this.layout.graph;
+    return graph.main.find((site) => site.id > this.current.id);
+  }
+
+  canStand(x: number, z: number, radius = 0.45) {
+    if (!this.terrain.walkable(x, z)) return false;
+    for (const p of this.layout.props) {
+      if (Math.abs(p.x - x) > 3 || Math.abs(p.z - z) > 3) continue;
+      if ((p.x - x) ** 2 + (p.z - z) ** 2 < (radius + p.radius) ** 2) return false;
+    }
+    return true;
+  }
+
+  move(world: World, previousX: number, previousZ: number) {
+    if (!this.canStand(world.x, world.z)) {
+      if (this.canStand(world.x, previousZ)) world.z = previousZ;
+      else if (this.canStand(previousX, world.z)) world.x = previousX;
+      else {
+        world.x = previousX;
+        world.z = previousZ;
+      }
+    }
+    world.ground = this.terrain.getTerrainHeight(world.x, world.z);
+  }
+
+  update(world: World) {
+    const { tick, x, z } = world;
+    for (const site of this.layout.graph.sites) {
+      if (Math.hypot(site.x - x, site.z - z) > site.flatRadius + 2) continue;
+      if (this.current !== site) {
+        this.current = site;
+        world.emit({ type: 'ENTER_SITE', site: site.id, tick });
+      }
+      break;
+    }
+    const site = this.current;
+    let alive = false;
+    for (const enemy of this.enemies) {
+      if (enemy.spawn.site === site && enemy.hp > 0) alive = true;
+      enemy.think(world, this);
+    }
+    if (!alive && (site.kind === 'arena' || site.kind === 'branch') && !this.cleared.has(site.id)) {
+      this.cleared.add(site.id);
+      world.emit({ type: 'ARENA_CLEARED', site: site.id, tick });
+    }
+  }
+}

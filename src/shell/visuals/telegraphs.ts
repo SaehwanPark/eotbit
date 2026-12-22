@@ -44,7 +44,9 @@ function beamFx(scene: Scene, beam: Beam) {
     const length = beam.blocked
       ? Math.max(0.3, (world.x - beam.x) * direction.x + (world.z - beam.z) * direction.z - 0.84)
       : 30;
-    root.position.set(beam.x, hazards.playerHeight, beam.z).addScaledVector(direction, length / 2);
+    root.position
+      .set(beam.x, beam.ground + hazards.playerHeight, beam.z)
+      .addScaledVector(direction, length / 2);
     root.quaternion.setFromUnitVectors(axis, direction);
     root.scale.set(1, length, 1);
     const radius = active ? hazards.beamRadius : 0.05;
@@ -57,8 +59,7 @@ function beamFx(scene: Scene, beam: Beam) {
   };
 }
 
-export function createTelegraphs(scene: Scene, world: World) {
-  const beams = world.barrage.beams.map((beam) => beamFx(scene, beam));
+function chargeSignal(scene: Scene) {
   const charge = new Group();
   const signal = new Mesh(
     new TorusGeometry(1, 0.036, 5, 56),
@@ -71,6 +72,22 @@ export function createTelegraphs(scene: Scene, world: World) {
   );
   charge.add(signal, halo, second);
 
+  scene.add(charge);
+  return {
+    charge,
+    show(x: number, y: number, z: number, angle: number, elapsed: number, duration: number) {
+      charge.visible = true;
+      charge.position.set(x, y, z);
+      charge.rotation.y = -angle;
+      charge.scale.setScalar(1.55 - Math.min(1, elapsed / duration) * 0.48);
+      halo.material.opacity = 0.3 + 0.13 * Math.sin(elapsed * 0.58);
+    },
+  };
+}
+
+export function createTelegraphs(scene: Scene, world: World) {
+  const beams = world.barrage.beams.map((beam) => beamFx(scene, beam));
+  const warnings = Array.from({ length: world.field ? 8 : 1 }, () => chargeSignal(scene));
   const guard = new Group();
   const shield = new Mesh(
     new SphereGeometry(1.28, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.29),
@@ -84,19 +101,35 @@ export function createTelegraphs(scene: Scene, world: World) {
   flash.material.blending = AdditiveBlending;
   flash.position.z = -1;
   guard.add(shield, boundary, aura, flash);
-  scene.add(guard, charge);
+  scene.add(guard);
 
   return () => {
     for (const show of beams) show(world);
     const { pattern, tick, fighter } = world;
-    charge.visible = pattern.charge === 'warning' || pattern.charge === 'rush';
-    if (charge.visible) {
-      charge.position.set(pattern.enemy.x, 1.36, pattern.enemy.z);
-      charge.rotation.y = -pattern.angle;
-      const elapsed = tick - pattern.warningAt;
-      const scale = 1.55 - Math.min(1, elapsed / 30) * 0.48;
-      charge.scale.setScalar(scale);
-      halo.material.opacity = 0.3 + 0.13 * Math.sin(elapsed * 0.58);
+    for (const warning of warnings) warning.charge.visible = false;
+    if (world.field) {
+      let i = 0;
+      for (const enemy of world.field.enemies) {
+        if (enemy.hp > 0 && (enemy.mode === 'warning' || enemy.mode === 'rush')) {
+          warnings[i++]?.show(
+            enemy.x,
+            enemy.ground + 1.36,
+            enemy.z,
+            enemy.angle,
+            tick - enemy.warningAt,
+            36,
+          );
+        }
+      }
+    } else if (pattern.charge === 'warning' || pattern.charge === 'rush') {
+      warnings[0]?.show(
+        pattern.enemy.x,
+        1.36,
+        pattern.enemy.z,
+        pattern.angle,
+        tick - pattern.warningAt,
+        30,
+      );
     }
     const guarding = fighter.action.kind === 'GUARD';
     const active = tick < fighter.auraUntil;
@@ -104,7 +137,7 @@ export function createTelegraphs(scene: Scene, world: World) {
     const impact = elapsed < 10 && fighter.lastDefense !== 'HIT' && fighter.lastDefense !== 'EVADE';
     guard.visible = (guarding || active || impact) && fighter.hp > 0;
     if (!guard.visible) return;
-    guard.position.set(world.x, hazards.playerHeight, world.z);
+    guard.position.set(world.x, world.ground + hazards.playerHeight, world.z);
     guard.rotation.y = -world.facing;
     const color = fighter.polarity === 'white' ? 0x51e6ff : 0xff2d78;
     shield.visible = boundary.visible = guarding;

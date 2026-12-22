@@ -10,6 +10,7 @@ export class Beam {
   color: Polarity = 'white';
   x = 0;
   z = 0;
+  ground = 0;
   endX = 0;
   endZ = 0;
   firesAt = 0;
@@ -23,6 +24,7 @@ export class Beam {
     this.color = color;
     this.x = x;
     this.z = z;
+    this.ground = world.field?.terrain.getTerrainHeight(x, z) ?? 0;
     this.endX = x + Math.sin(angle) * 30;
     this.endZ = z - Math.cos(angle) * 30;
     this.firesAt = world.tick + Math.round(hazards.beamWarning * HZ);
@@ -47,10 +49,10 @@ export class Beam {
     if (
       !segmentHitsSphere(
         dx,
-        0,
+        this.ground - world.ground,
         dz,
         this.endX - world.x,
-        0,
+        this.ground - world.ground,
         this.endZ - world.z,
         hazards.playerRadius + hazards.beamRadius,
       )

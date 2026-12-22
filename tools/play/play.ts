@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { GameClient } from './client';
-import { inputSchema, seedSchema, stepsSchema } from './protocol';
+import { inputSchema, seedSchema, stepsSchema, modeSchema } from './protocol';
 
 const steps = z
   .array(
@@ -16,6 +16,7 @@ const steps = z
   .min(1);
 const scenarioSchema = z.object({
   seed: seedSchema,
+  mode: modeSchema.default('training'),
   setup: z
     .string()
     .regex(/^[a-z0-9-]+$/)
@@ -32,14 +33,17 @@ const setup = parsed.setup
       ),
     )
   : [];
-const scenario = { seed: parsed.seed, steps: [...setup, ...parsed.steps] };
+const scenario = { seed: parsed.seed, mode: parsed.mode, steps: [...setup, ...parsed.steps] };
 await mkdir('.playtest', { recursive: true });
 const folder = await mkdtemp('.playtest/run-');
 const game = new GameClient();
 const samples: [unknown[], unknown[]] = [[], []];
 
 async function play(pass: 0 | 1) {
-  const initial = await game.run(pass === 0 ? 'game_start' : 'game_reset', { seed: scenario.seed });
+  const initial =
+    pass === 0
+      ? await game.run('game_start', { seed: scenario.seed, mode: scenario.mode })
+      : await game.run('game_reset', { seed: scenario.seed });
   const observations = samples[pass];
   observations.push(initial);
   assert.equal(initial['tick'], 0);

@@ -15,7 +15,7 @@ export class Barrage {
       this.shots.spawn(
         tint,
         x,
-        hazards.playerHeight,
+        hazards.playerHeight + (world.field?.terrain.getTerrainHeight(x, z) ?? 0),
         z,
         Math.sin(direction) * hazards.projectileSpeed,
         0,
@@ -30,11 +30,16 @@ export class Barrage {
     for (const beam of this.beams) beam.active = false;
   }
 
-  update(world: World, prevX: number, prevZ: number) {
+  update(world: World, prevX: number, prevZ: number, prevGround = world.ground) {
     const { shots } = this;
     for (let i = 0; i < shots.count && world.fighter.hp > 0;) {
       shots.move(i);
-      if (shots.hits(i, prevX, prevZ, world.x, world.z)) {
+      if (
+        world.field &&
+        shots.y[i]! <= world.field.terrain.getTerrainHeight(shots.x[i]!, shots.z[i]!)
+      ) {
+        shots.remove(i);
+      } else if (shots.hits(i, prevX, prevZ, world.x, world.z, prevGround, world.ground)) {
         // 가드 방향은 관통 뒤 위치가 아닌 입사 방향으로 정한다.
         world.fighter.defend(
           {
