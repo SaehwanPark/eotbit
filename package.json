@@ -7,7 +7,7 @@
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "npm run typecheck && vite build && tsx tools/credits.ts",
+    "build": "npm run typecheck && vite build",
     "typecheck": "tsc -p tsconfig.domain.json && tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

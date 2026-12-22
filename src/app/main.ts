@@ -6,6 +6,7 @@ import { createFixedLoop, HitStop } from '../simulation/fixedLoop';
 import { World, type GameEvent } from '../simulation/worldRuntime';
 import { GameSave } from '../shell/storage/gameSave';
 import { soundDirector } from '../shell/audio/soundDirector';
+import { connectGuide } from '../shell/ui/guide';
 
 const canvas = document.querySelector('canvas');
 if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
@@ -83,13 +84,17 @@ if (manual) {
   const { exposeSession } = await import('./playtest');
   exposeSession(world, events, step, render);
 } else {
+  const guide = connectGuide(input);
   const advance = createFixedLoop(step, impact);
   let last = performance.now();
   function frame(now: number) {
-    advance((now - last) / 1000);
+    const delta = now - last;
     last = now;
-    const draws = render();
-    stress?.rendered(draws);
+    if (!guide.open) {
+      advance(delta / 1000);
+      const draws = render();
+      stress?.rendered(draws);
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

@@ -1,0 +1,110 @@
+#guide {
+  box-sizing: border-box;
+  width: min(43rem, 95vw);
+  max-height: 92dvh;
+  padding: 0;
+  border: 1px solid #bde6ea70;
+  background: linear-gradient(137deg, #19313d, #0c1e2a);
+  color: #e7f2f5;
+  box-shadow: 0 1.3rem 5rem #07111d85;
+  font-size: clamp(0.85rem, 2.2vh, 1rem);
+  word-break: keep-all;
+}
+#guide::backdrop {
+  background: #071523a8;
+  backdrop-filter: blur(5px);
+}
+#guide[open] {
+  display: flex;
+  flex-direction: column;
+}
+#guide header,
+#guide footer {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+#guide header {
+  padding: 1em 1.6em;
+  background: #eafaff08;
+  border-bottom: 1px solid #bde6ea38;
+}
+#guide img {
+  width: 2em;
+}
+#guide h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.18em;
+  letter-spacing: 0.12em;
+}
+#guide button,
+#guide summary {
+  background: none;
+  border: 0;
+  color: #b6eaf1;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.5em 0.2em;
+}
+#guide article {
+  padding: 0.6em 1.8em 1.1em;
+  line-height: 1.7;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#guide .lesson {
+  font-weight: bold;
+  letter-spacing: 0.03em;
+  margin: 0.55em 0 1.05em;
+}
+#guide dl {
+  display: grid;
+  gap: 1em 1.4em;
+  grid-template-columns: max-content 1fr;
+}
+#guide dt {
+  color: #a7c3cf;
+  font-weight: 700;
+}
+#guide dd {
+  margin: 0;
+}
+#guide .white-signal {
+  color: #b8f8ff;
+}
+#guide .black-signal {
+  color: #ff96bd;
+}
+#guide .rush-signal {
+  color: #ffda83;
+}
+#guide kbd {
+  font-size: 0.87em;
+  white-space: nowrap;
+  padding: 0.1em 0.3em;
+}
+#guide footer {
+  flex-wrap: wrap;
+  padding: 1em 0 0.4em;
+  border-top: 1px solid #bde6ea38;
+  font-size: 0.91em;
+  row-gap: 0.25em;
+}
+#guide pre {
+  white-space: pre-wrap;
+  user-select: text;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  font:
+    0.84em/1.6 system-ui,
+    sans-serif;
+}
+@media (max-width: 530px) {
+  #guide dl {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  #guide dd {
+    margin-bottom: 0.7em;
+  }
+}
