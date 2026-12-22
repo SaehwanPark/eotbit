@@ -48,10 +48,10 @@ function showSaveWarning() {
         : '저장소를 사용할 수 없어 이번 진행은 저장되지 않습니다.';
 }
 showSaveWarning();
-const { render, onEvent } = await createView(canvas, world);
+const { render, onEvent, memory } = await createView(canvas, world);
 const stress =
   import.meta.env.DEV && !manual && params.has('stress')
-    ? (await import('./stress')).stressScene(world)
+    ? (await import('./stress')).stressScene(world, memory)
     : undefined;
 const step = () => {
   world.advance(input);

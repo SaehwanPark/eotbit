@@ -121,6 +121,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   resize();
   return {
     render,
+    memory: renderer.info.memory,
     onEvent(event: GameEvent) {
       shatter.onEvent(event);
       contact.onEvent(event);
