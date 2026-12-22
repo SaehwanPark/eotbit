@@ -5,6 +5,7 @@ import { Controls } from '../simulation/controls';
 import { createFixedLoop, HitStop } from '../simulation/fixedLoop';
 import { World, type GameEvent } from '../simulation/worldRuntime';
 import { GameSave } from '../shell/storage/gameSave';
+import { soundDirector } from '../shell/audio/soundDirector';
 
 const canvas = document.querySelector('canvas');
 if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
@@ -22,11 +23,13 @@ const saved = save?.read() ?? undefined;
 const input = new Controls();
 const events: GameEvent[] = [];
 const impact = manual ? undefined : new HitStop();
+const playSound = soundDirector(manual);
 const world = new World(
   saved?.seed ?? seed,
   (event) => {
     if (manual) events.push(event);
     impact?.onEvent(event.type);
+    playSound(event, world);
     onEvent(event);
   },
   training ? 'training' : 'field',

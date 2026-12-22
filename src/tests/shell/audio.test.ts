@@ -1,0 +1,59 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { cueFor, cues, spriteMap, type Cue } from '../../shell/audio/cues';
+import { maxVoices, panFrom, Voices } from '../../shell/audio/voices';
+
+it('네 갈래 빔에서 조준과 발사 소리를 한 번씩 내고 한쪽 패링이 겹쳐도 돌격을 재생한다', () => {
+  const voices = new Voices();
+  const aims = Array.from({ length: 4 }, () => voices.take('whiteAim', 1));
+  const fire = Array.from({ length: 4 }, () => voices.take('beam', 67));
+  expect(aims.filter((i) => i >= 0)).toHaveLength(1);
+  expect(fire.filter((i) => i >= 0)).toHaveLength(1);
+  expect(voices.take('parry', 67)).toBeGreaterThanOrEqual(0);
+  expect(voices.take('charge', 67)).toBeGreaterThanOrEqual(0);
+  expect(voices.take('charge', 68)).toBe(-1);
+  voices.clear();
+  expect(voices.take('charge', 68)).toBe(0);
+});
+
+it('동시 발음 한도를 넘으면 낮은 우선순위만 교체한다', () => {
+  const voices = new Voices();
+  const busy: Cue[] = ['swing', 'slash', 'white', 'black', 'spark', 'absorb', 'barrage', 'perfect'];
+  expect(busy).toHaveLength(maxVoices);
+  busy.forEach((name, i) => expect(voices.take(name, 1)).toBe(i));
+  expect(voices.take('step', 2)).toBe(-1);
+  expect(voices.take('charge', 2)).toBe(0);
+  expect(voices.take('step', 80)).toBe(0);
+});
+
+it('흑백 전조와 금속음은 서로 다르고 고개를 돌리면 음원 좌우가 바뀐다', () => {
+  const source = { type: 'VOLLEY', x: -5, z: 0, tick: 12 } as const;
+  const event = { ...source, polarity: 'white' } as const;
+  expect(cueFor(event)).toBe('white');
+  expect(cueFor({ ...source, polarity: 'black' })).toBe('black');
+  expect(cueFor({ ...source, type: 'CHARGE_WARNING' })).toBe('charge');
+  expect(panFrom(event, { x: 0, z: 0, yaw: 0 })).toBeCloseTo(-0.8);
+  expect(panFrom(event, { x: 0, z: 0, yaw: Math.PI })).toBeCloseTo(0.8);
+});
+
+it('배포용 PCM의 각 구간이 유효하며 다음 소리 전에는 무음이다', () => {
+  const data = readFileSync('public/highland/resonance.wav');
+  expect(data.subarray(0, 4).toString()).toBe('RIFF');
+  expect(data.readUInt32LE(24)).toBe(24000);
+  const map = spriteMap();
+  expect(Object.keys(map)).toEqual(Object.keys(cues));
+  for (const [name, [start, length]] of Object.entries(map)) {
+    const offset = start * 48 + 44,
+      end = offset + length * 48;
+    const part = data.subarray(offset, end);
+    expect(part.length, name).toBe(length * 48);
+    expect(
+      part.some((sample) => sample !== 0),
+      name,
+    ).toBe(true);
+    expect(
+      data.subarray(end, end + 24 * 48).every((sample) => sample === 0),
+      name,
+    ).toBe(true);
+  }
+});

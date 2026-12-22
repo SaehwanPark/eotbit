@@ -4,7 +4,7 @@ const credits = (await readFile('CREDITS.md', 'utf8'))
   .split('<!--')[0]!
   .replaceAll('public/licenses/', 'licenses/');
 const notices = await Promise.all(
-  ['three', 'postprocessing', 'simplex-noise', 'zod'].map(
+  ['three', 'howler', 'postprocessing', 'simplex-noise', 'zod'].map(
     async (name) =>
       '## ' + name + '\n\n' + (await readFile('public/licenses/' + name + '.txt', 'utf8')),
   ),

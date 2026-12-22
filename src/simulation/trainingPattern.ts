@@ -123,7 +123,7 @@ export class TrainingPattern {
         this.charge = 'warning';
         this.angle = aim;
         this.warningAt = tick;
-        world.emit({ type: 'CHARGE_WARNING', tick });
+        world.emit({ type: 'CHARGE_WARNING', x, z, tick });
         break;
       case 396:
         if (this.charge !== 'warning') break;

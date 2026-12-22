@@ -50,7 +50,7 @@ export class Monolith extends Boss {
     const angle = this.aim(world);
     for (let i = -5; i <= 5; i++)
       this.shoot(world, this.x, this.z, angle + i * 0.17, 13, 13, this.polarity);
-    world.emit({ type: 'VOLLEY', tick: world.tick, polarity: this.polarity });
+    world.emit({ type: 'VOLLEY', x: this.x, z: this.z, tick: world.tick, polarity: this.polarity });
   }
 
   private shock(world: World) {

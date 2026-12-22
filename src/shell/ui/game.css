@@ -771,3 +771,11 @@ kbd {
   border: 0.22rem solid currentColor;
   background: #301d08;
 }
+#sound-key.muted {
+  color: #ffc995;
+}
+@media (max-width: 1150px) {
+  #sound-state {
+    display: none;
+  }
+}

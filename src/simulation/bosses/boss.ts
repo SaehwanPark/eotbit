@@ -100,7 +100,7 @@ export abstract class Boss extends Enemy {
     this.warningAt = world.tick;
     this.warningLength = length;
     this.charge = 'warning';
-    world.emit({ tick: world.tick, type: 'CHARGE_WARNING' });
+    world.emit({ tick: world.tick, type: 'CHARGE_WARNING', x: this.x, z: this.z });
   }
 
   protected dash(world: World) {

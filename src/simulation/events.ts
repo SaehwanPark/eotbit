@@ -45,8 +45,9 @@ export type GameEvent = { tick: number } & (
   | { type: 'SLASH'; castPolarity: Polarity }
   | { type: 'HOMING_HIT' | 'SLASH_HIT'; target: EntityId; damage: number; castPolarity: Polarity }
   | { type: 'RELEASE_DENIED' | 'SLASH_MISSED' }
-  | { type: 'GUARD_BREAK' | 'FALLEN' | 'RESTART' | 'CHARGE_WARNING' | 'CHARGE_START' }
-  | { type: 'VOLLEY' | 'BEAM_WARNING' | 'BEAM_START'; polarity: Polarity }
+  | { type: 'GUARD_BREAK' | 'FALLEN' | 'RESTART' | 'CHARGE_START' }
+  | { type: 'CHARGE_WARNING'; x: number; z: number }
+  | { type: 'VOLLEY' | 'BEAM_WARNING' | 'BEAM_START'; polarity: Polarity; x: number; z: number }
   | {
       type: DefenseEvent['type'];
       source: IncomingAttack['kind'];

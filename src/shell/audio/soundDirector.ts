@@ -1,0 +1,88 @@
+import { Howl, Howler } from 'howler';
+import type { GameEvent, World } from '../../simulation/worldRuntime';
+import { cueFor, spriteMap } from './cues';
+import { panFrom, Voices } from './voices';
+
+const muteKey = 'eotbit.muted';
+
+function readMuted() {
+  try {
+    return localStorage.getItem(muteKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function soundDirector(manual: boolean) {
+  const status = document.getElementById('sound-state')!;
+  const voices = new Voices();
+  const channels: Howl[] = [];
+  let muted = manual || readMuted();
+  let failed = false;
+  const show = () => {
+    status.textContent = failed ? '소리 없음' : muted ? '소리 켜기' : '음소거';
+    status.parentElement?.classList.toggle('muted', muted || failed);
+  };
+  function channel() {
+    return new Howl({
+      src: ['/highland/resonance.wav'],
+      format: ['wav'],
+      volume: 0.56,
+      pool: 1,
+      sprite: spriteMap(),
+      onloaderror: () => {
+        failed = true;
+        show();
+      },
+    });
+  }
+  const bank = channel();
+  channels.push(bank);
+  show();
+  function stop() {
+    for (const sound of channels) if (sound.state() === 'loaded') sound.stop();
+    voices.clear();
+  }
+  function unlock() {
+    if (!muted && Howler.ctx?.state === 'suspended') void Howler.ctx.resume().catch(() => {});
+  }
+  window.addEventListener('pointerdown', unlock);
+  window.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (event.code === 'KeyM') {
+      muted = !muted;
+      stop();
+      if (!manual) {
+        try {
+          localStorage.setItem(muteKey, muted ? '1' : '0');
+        } catch {
+          /* 이 탭에서만 유지 */
+        }
+      }
+      show();
+    }
+    unlock();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  });
+  return (event: GameEvent, world: World) => {
+    if (event.type === 'RESTART') {
+      stop();
+      return;
+    }
+    if (muted || failed || document.hidden || bank.state() !== 'loaded') return;
+    // 이전 틱의 소리를 재생 가능 시점까지 줄 세우지 않는다.
+    if (Howler.usingWebAudio && Howler.ctx.state !== 'running') return;
+    const cue = cueFor(event);
+    if (!cue) return;
+    const slot = voices.take(cue, event.tick);
+    if (slot === -1) return;
+    // 디코딩한 버퍼는 공유한다. 채널별로 재생 전에 방향을 정해야 첫 프레임이 반복되지 않는다.
+    const sound = (channels[slot] ??= channel());
+    if (sound.state() !== 'loaded') return;
+    if (sound.playing()) sound.stop();
+    if (Howler.usingWebAudio) sound.stereo(panFrom(event, world));
+    sound.play(cue);
+  };
+}
