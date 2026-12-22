@@ -29,6 +29,8 @@ src/
 
 현재 개발 대상은 Chrome과 Chromium입니다. 다른 브라우저 테스트는 생략합니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
 
+[로드맵](docs/03_roadmap-and-implementation-notes.md#ai-테스트-플레이-도입-순서)에 따라 1주차에 MCP와 헤드리스 브라우저를 연결하고 이후 테스트 플레이 스킬을 추가할 예정입니다. 기능 검증은 AI 플레이를 우선하며, 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
+
 ## 기술 스택
 
 - **Core:** TypeScript (`strict`), Vite, Three.js
