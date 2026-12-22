@@ -1,5 +1,7 @@
 import { control, type Control, type Controls } from '../../simulation/controls';
 
+import type { playFocus } from './playFocus';
+
 const keys = new Map<string, Control>([
   ['KeyW', control.forward],
   ['KeyS', control.back],
@@ -23,11 +25,16 @@ const keys = new Map<string, Control>([
 ]);
 const mouseButtons = [control.attack, control.lock, control.guard] as const;
 
-export function connectInput(canvas: HTMLCanvasElement, input: Controls) {
+export function connectInput(
+  canvas: HTMLCanvasElement,
+  input: Controls,
+  focus?: ReturnType<typeof playFocus>,
+) {
   const abort = new AbortController();
   const options = { signal: abort.signal };
 
   function keyboard(event: KeyboardEvent) {
+    if (focus && !focus.active) return;
     const button = keys.get(event.code);
     if (!button) return;
     if (event.type === 'keydown' && (event.metaKey || event.ctrlKey || event.altKey)) return;
@@ -38,6 +45,12 @@ export function connectInput(canvas: HTMLCanvasElement, input: Controls) {
   window.addEventListener('keydown', keyboard, options);
   window.addEventListener('keyup', keyboard, options);
   function mouse(event: MouseEvent) {
+    if (
+      focus &&
+      (!focus.mouse ||
+        (event.type === 'mouseup' && !(input.held & (mouseButtons[event.button] ?? 0))))
+    )
+      return;
     const button = mouseButtons[event.button];
     if (!button) return;
     event.preventDefault();
@@ -51,6 +64,7 @@ export function connectInput(canvas: HTMLCanvasElement, input: Controls) {
   canvas.addEventListener(
     'mousemove',
     (event) => {
+      if (focus && !focus.motion()) return;
       input.lookX += event.movementX;
       input.lookY += event.movementY;
     },

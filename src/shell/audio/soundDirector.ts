@@ -66,7 +66,7 @@ export function soundDirector(manual: boolean) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
-  return (event: GameEvent, world: World) => {
+  function playSound(event: GameEvent, world: World) {
     if (event.type === 'RESTART') {
       stop();
       return;
@@ -84,5 +84,6 @@ export function soundDirector(manual: boolean) {
     if (sound.playing()) sound.stop();
     if (Howler.usingWebAudio) sound.stereo(panFrom(event, world));
     sound.play(cue);
-  };
+  }
+  return { playSound, stop };
 }

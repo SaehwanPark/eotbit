@@ -789,3 +789,15 @@ kbd {
     display: none;
   }
 }
+#resume:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 52vh;
+  background: linear-gradient(transparent 56%, #061420d9 76%, transparent 95%);
+  color: #e0fbff;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  pointer-events: none;
+}

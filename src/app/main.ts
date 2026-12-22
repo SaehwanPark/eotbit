@@ -1,4 +1,5 @@
 import '../shell/ui/game.css';
+import { playFocus } from '../shell/engine/playFocus';
 import { connectInput } from '../shell/engine/inputAdapter';
 import { createView } from '../shell/engine/renderer';
 import { Controls } from '../simulation/controls';
@@ -26,7 +27,7 @@ const saved = save?.read() ?? undefined;
 const input = new Controls();
 const events: GameEvent[] = [];
 const impact = manual ? undefined : new HitStop();
-const playSound = soundDirector(manual);
+const { playSound, stop } = soundDirector(manual);
 const world = new World(
   saved?.seed ?? seed,
   (event) => {
@@ -54,17 +55,20 @@ const { render, onEvent, memory } = await createView(canvas, world);
 const stress = profiling
   ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
   : undefined;
+const focus = manual || profiling ? undefined : playFocus(canvas, input, stop);
 const step = () => {
+  if (focus && !focus.active) return;
   if (stress?.waiting) return;
   stress?.beforeStep?.();
   world.advance(input);
+  focus?.menu(!!world.campaign?.menu);
   if (save && world.campaign?.dirty) {
     world.campaign.dirty = false;
     if (!save.warning && !save.write(world.campaign.snapshot())) showSaveWarning();
   }
   stress?.tickShots();
 };
-connectInput(canvas, input);
+connectInput(canvas, input, focus);
 if (!manual)
   window.addEventListener('keydown', (event) => {
     if (event.code === 'KeyT' && !event.altKey && !event.metaKey && !event.ctrlKey && !event.repeat)
@@ -87,14 +91,14 @@ if (manual) {
   const { exposeSession } = await import('./playtest');
   exposeSession(world, events, step, render);
 } else {
-  const guide = connectGuide(input);
+  const guide = connectGuide(input, focus?.pause);
   const advance = createFixedLoop(step, impact);
   let last = performance.now();
   function frame(now: number) {
     const delta = now - last;
     last = now;
-    if (!guide.open) {
-      advance(delta / 1000);
+    if (!guide.open && (!focus || focus.active)) {
+      advance((focus?.elapsed(delta) ?? delta) / 1000);
       const draws = render();
       stress?.rendered(draws);
     }

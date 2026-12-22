@@ -1,7 +1,7 @@
 import type { Controls } from '../../simulation/controls';
 import './guide.css';
 
-export function connectGuide(input: Controls) {
+export function connectGuide(input: Controls, pause?: () => void) {
   const guide = document.querySelector<HTMLDialogElement>('#guide')!;
   const content = guide.querySelector('article')!;
   const notices = guide.querySelector('details')!;
@@ -17,6 +17,7 @@ export function connectGuide(input: Controls) {
       if (guide.open) {
         guide.close();
       } else {
+        pause?.();
         notices.open = false;
         guide.showModal();
         content.scrollTop = 0;
