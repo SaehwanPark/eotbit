@@ -1,3 +1,4 @@
+import { createBloom } from './bloom';
 import { createEclipse } from '../visuals/field/eclipse';
 import { VERTICAL_FOV } from '../../simulation/cameraFrame';
 import {
@@ -11,11 +12,13 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three';
-import type { World } from '../../simulation/worldRuntime';
+import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { createHud } from '../ui/hud';
 import { createDrones } from '../visuals/drone';
 import { createShatter } from '../visuals/shatter';
+import { createContact } from '../visuals/contact';
 import { createProjectiles } from '../visuals/projectileRenderer';
+import { createShotTrails } from '../visuals/shotTrails';
 import { createTelegraphs } from '../visuals/telegraphs';
 import { createCourt } from '../visuals/stoneCourt';
 import { createLandscape } from '../visuals/field/landscape';
@@ -27,7 +30,7 @@ import { positionCamera } from './cameraRig';
 export async function createView(canvas: HTMLCanvasElement, world: World) {
   const renderer = new WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: false,
     powerPreference: 'high-performance',
   });
   renderer.shadowMap.enabled = true;
@@ -51,8 +54,10 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   const drones = createDrones(scene, world);
   const hud = createHud(world);
   const shots = createProjectiles(scene, world.barrage.shots, world.releases.shots);
+  const trails = createShotTrails(scene, world);
   const telegraphs = createTelegraphs(scene, world);
   const shatter = createShatter(scene, world.enemies.length);
+  const contact = createContact(scene, world);
   const sun = new DirectionalLight(0xfff0d8, 2.25);
   sun.position.set(-11, 19, -10);
   sun.castShadow = true;
@@ -67,6 +72,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   sun.shadow.normalBias = 0.023;
   sun.shadow.mapSize.set(1536, 1536);
   scene.add(new HemisphereLight(0xc8ecff, 0x8793ac, 1.67), sun, sun.target, actor.root);
+  const composer = createBloom(renderer, scene, camera);
 
   function render() {
     if (landscape) {
@@ -79,14 +85,17 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     }
     actor.update(world);
     shots();
+    trails();
     telegraphs();
     shatter.update(world.tick);
     drones();
     positionCamera(camera, world);
+    contact.update(camera);
     // 검사와 카메라 사이의 석주만 걷어낸다.
     foreground.normal.set(Math.sin(world.yaw), 0, -Math.cos(world.yaw));
     foreground.constant = 0.46 - foreground.normal.x * world.x - foreground.normal.z * world.z;
-    renderer.render(scene, camera);
+    renderer.info.reset();
+    composer.render(0);
     hud(camera);
     return renderer.info.render.calls;
   }
@@ -97,11 +106,17 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     world.view.aspect = camera.aspect;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-    renderer.setSize(width, height, false);
+    composer.setSize(width, height, false);
     render();
   }
 
   window.addEventListener('resize', resize);
   resize();
-  return { render, onEvent: shatter.onEvent };
+  return {
+    render,
+    onEvent(event: GameEvent) {
+      shatter.onEvent(event);
+      contact.onEvent(event);
+    },
+  };
 }

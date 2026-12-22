@@ -7,7 +7,7 @@
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "npm run typecheck && vite build",
+    "build": "npm run typecheck && vite build && tsx tools/credits.ts",
     "typecheck": "tsc -p tsconfig.domain.json && tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -38,6 +38,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "postprocessing": "6.39.6",
     "simplex-noise": "4.0.3",
     "three": "^0.187.0",
     "zod": "4.6.7"

@@ -20,7 +20,7 @@
 
 ## 런타임 라이브러리
 
-게임에 포함되는 [Three.js](public/licenses/three.txt), [simplex-noise](public/licenses/simplex-noise.txt), [Zod](public/licenses/zod.txt)의 MIT 고지를 배포 파일에 함께 둔다.
+게임에 포함되는 [Three.js](public/licenses/three.txt), [simplex-noise](public/licenses/simplex-noise.txt), [Zod](public/licenses/zod.txt)의 MIT 고지와 Raoul van Rüschen의 [postprocessing 6.39.6](public/licenses/postprocessing.txt) 라이선스를 배포 파일에 함께 둔다.
 
 <!-- 첫 도입 시 위 문장을 교체한다. 같은 출처와 조건의 파일은 묶어도 된다.
 ### 작품명 — 제작자 및 지정된 표시 대상

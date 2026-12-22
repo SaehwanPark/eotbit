@@ -34,7 +34,8 @@ export function createSaberMotion(
     const { action, age, now, polarity } = fighter;
     const black = polarity === 'black';
     const accent = black ? 0xff286b : 0x52eaff;
-    light.color.set(black ? 0x180820 : 0xf2ffff);
+    light.color.set(black ? 0x180820 : 0xcfffff).multiplyScalar(black ? 1 : 2.1);
+    blade.position.set(0.476, 0.94, -0.252);
     glow.color.set(accent);
     glow.opacity = black ? 0.37 : 0.22;
     trail.visible = false;
@@ -69,7 +70,8 @@ export function createSaberMotion(
       blade.rotation.z = -1.83;
     } else if (action.kind === 'GUARD') {
       body.rotation.y = 0.25;
-      blade.rotation.set(-0.24, 0.22, 0.73);
+      blade.position.set(0.49, 1.31, -0.6);
+      blade.rotation.set(-0.32, -0.14, 1.19);
     } else if (action.kind === 'ATTACK') {
       const side = action.comboStep === 2 ? -1 : 1;
       const wind = Math.min(1, age / (action.activeAt - fighter.started));

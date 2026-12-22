@@ -1,3 +1,4 @@
+import { emitLight } from '../engine/bloom';
 import {
   Color,
   ConeGeometry,
@@ -31,7 +32,7 @@ function createBatch(black: boolean, capacity: number) {
       varying float facing;
       void main() {
         edge=barycentric;
-        vec4 mv=modelViewMatrix*instanceMatrix*vec4(position,1.0);
+        vec4 mv=modelViewMatrix*(instanceMatrix*vec4(position,1.0));
         vec3 n=normalize(normalMatrix*mat3(instanceMatrix)*normal);
         facing=max(dot(n,normalize(-mv.xyz)),0.0);
         gl_Position=projectionMatrix*mv;
@@ -43,9 +44,9 @@ function createBatch(black: boolean, capacity: number) {
       void main() {
         #ifdef DARK_SHOT
           float rim = 1.0-smoothstep(0.0,0.14,min(edge.x,min(edge.y,edge.z)));
-          vec3 tint=mix(vec3(0.008,0.003,0.024)+0.045*facing,vec3(1.0,0.018,0.18),rim);
+          vec3 tint=mix(vec3(0.008,0.003,0.024)+0.045*facing,vec3(2.65,0.016,0.27),rim);
         #else
-          vec3 tint=mix(vec3(0.015,0.62,1.0),vec3(1.0),smoothstep(0.32,0.9,facing));
+          vec3 tint=mix(vec3(0.025,0.84,2.3),vec3(1.2,1.62,1.82),smoothstep(0.32,0.9,facing));
         #endif
         gl_FragColor=vec4(tint,1.0);
         #include <colorspace_fragment>
@@ -64,6 +65,7 @@ export function createProjectiles(scene: Scene, hostile: ProjectilePool, homing:
   const capacity = hostile.capacity + homing.capacity;
   const white = createBatch(false, capacity);
   const black = createBatch(true, capacity);
+  emitLight(white, black);
   // 아군 유도탄만 속도 방향으로 가늘어지는 꼬리를 붙인다.
   const streaks = new InstancedMesh(
     new ConeGeometry(0.13, 1.2, 8).rotateZ(Math.PI).translate(0, -0.6, 0),

@@ -1,3 +1,4 @@
+import { emitLight } from '../engine/bloom';
 import {
   BoxGeometry,
   Color,
@@ -61,6 +62,7 @@ export function createSwordsman() {
     d: number,
   ) {
     const mesh = new Mesh(geometry, material);
+    if (material === light) emitLight(mesh);
     mesh.position.set(x, y, z);
     mesh.scale.set(w, h, d);
     // 얇은 장식과 발광체를 빼고 몸과 망토의 실루엣으로 그림자를 만든다.

@@ -1,3 +1,4 @@
+import { emitLight } from '../../engine/bloom';
 import {
   BoxGeometry,
   DoubleSide,
@@ -205,6 +206,7 @@ export function createMonolith(scene: Scene, world: World) {
   const rim = new Mesh(new TorusGeometry(0.46, 0.061, 6, 40), glow);
   rim.position.z = 0.48;
   root.add(body, fragments, inlay, runes, core, rim);
+  emitLight(core, inlay, rim);
   scene.add(root);
   return () => {
     const tick = world.tick;

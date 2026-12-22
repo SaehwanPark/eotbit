@@ -1,3 +1,4 @@
+import { emitLight } from '../engine/bloom';
 import {
   BoxGeometry,
   type BufferGeometry,
@@ -113,6 +114,7 @@ export function createDrones(scene: Scene, world: World) {
   const batches: InstancedMesh[] = [];
   function batch(model: Mesh) {
     const mesh = new InstancedMesh(model.geometry, model.material, world.enemies.length);
+    if (model.material instanceof MeshBasicMaterial && !model.material.transparent) emitLight(mesh);
     mesh.castShadow = model.castShadow;
     mesh.instanceMatrix.setUsage(DynamicDrawUsage);
     mesh.frustumCulled = false;
