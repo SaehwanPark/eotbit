@@ -18,7 +18,8 @@
     "preview": "vite preview",
     "mcp": "tsx tools/play/server.ts",
     "play": "tsx tools/play/play.ts",
-    "profile": "tsx tools/play/profile.ts"
+    "profile": "tsx tools/play/profile.ts",
+    "test:world": "tsx tools/check-world.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
