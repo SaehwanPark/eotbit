@@ -14,7 +14,7 @@ export class Monolith extends Boss {
   private clock: MonolithClock = { phase: 1, since: 0 };
 
   constructor(arena: Site) {
-    super('monolith', '고원의 모노리스 파수꾼', arena, entityId(1000), 1800, 720, 'white');
+    super('monolith', '선돌지기', arena, entityId(1000), 1800, 720, 'white');
   }
 
   override heightAt(tick: number) {

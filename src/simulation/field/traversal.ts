@@ -158,7 +158,7 @@ export class Traversal {
     if (stone.kind === 'fragile' && (!this.broken.has(stone) || this.age(stone, world.tick) >= 245))
       this.broken.set(stone, world.tick);
     if (stone.kind === 'fixed') this.safe = { x: stone.x, z: stone.z, y: stone.y };
-    if (section.name !== '공명 회랑') return;
+    if (section.kind !== 'resonance') return;
     if (index === 0) this.sequence = 0;
     else if (index === this.sequence + 1) this.sequence = index;
     else if (index !== this.sequence) this.sequence = 0;

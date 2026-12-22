@@ -797,12 +797,17 @@ kbd {
 #sound-key.muted {
   color: #ffc995;
 }
+@media (min-width: 1051px) and (max-width: 1350px) {
+  .controls kbd {
+    padding-inline: 0.28rem;
+  }
+}
 @media (max-width: 1230px) {
   #sound-state {
     display: none;
   }
 }
-@media (min-width: 901px) and (max-width: 1170px) {
+@media (min-width: 901px) and (max-width: 1210px) {
   .cycle-key {
     display: none;
   }

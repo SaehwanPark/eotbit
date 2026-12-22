@@ -60,7 +60,7 @@ export function generateGraph(seed: number): Graph {
       control: { x: (from.x + to.x) / 2 - dz * amount, z: (from.z + to.z) / 2 + dx * amount },
     });
   }
-  let last = site('entrance', '고원 초입', 0, 0, 0, 10);
+  let last = site('entrance', '바람마루 들머리', 0, 0, 0, 10);
   function advance(kind: SiteKind, name: string, radius: number, spacing: number) {
     const first = last.kind === 'entrance';
     const x = first ? 0 : Math.round((next() - 0.5) * 26);
@@ -89,12 +89,12 @@ export function generateGraph(seed: number): Graph {
     if (count === 3) advance('arena', names[2], 18, 70);
   }
 
-  stretch(['바람길', '절벽 초원', '갈라진 석문'], '안개 너울');
-  advance('monolith', '파수꾼의 문', 22, 74);
+  stretch(['바람길', '벼랑 위 풀밭', '갈라진 돌문'], '안개너울');
+  advance('monolith', '선돌지기의 문', 22, 74);
   advance('midpoint', '구름다리', 10, 50);
-  stretch(['잿빛 능선', '바람의 제단', '새벽 경계'], '메아리 절벽');
-  advance('threshold', '일식의 문', 10, 58);
-  advance('eclipse', '고원의 끝', 24, 50);
+  stretch(['잿빛 등성이', '바람터', '동틀녘 고개'], '메아리벼랑');
+  advance('threshold', '해가림문', 10, 58);
+  advance('eclipse', '바람마루 끝', 24, 50);
   return { sites, routes, main };
 }
 

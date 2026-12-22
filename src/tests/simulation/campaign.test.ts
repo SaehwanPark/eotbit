@@ -26,7 +26,7 @@ it('레벨 비용을 한 번만 쓰며 비석에서 나온 뒤 최대 체력과 
   tap(control.interact);
   tap(control.confirm);
   tap(control.confirm);
-  expect(campaign.message).toBe('공명치가 부족합니다');
+  expect(campaign.message).toBe('울림이 부족합니다');
   expect(campaign.snapshot()).toMatchObject({ resonance: 0, build: { stats: { vit: 11 } } });
   tap(control.close);
   expect(world.fighter.hp).toBe(110);

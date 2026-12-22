@@ -55,7 +55,7 @@ try {
     ),
   );
   await page.locator('#resume').waitFor();
-  assert.equal(await site.innerText(), '고원 초입');
+  assert.equal(await site.innerText(), '바람마루 들머리');
   await resume();
   await key('KeyQ');
   await stone.waitFor();
@@ -99,7 +99,7 @@ try {
   await key('KeyT');
   await page.waitForURL(home + '?field', { waitUntil: 'networkidle' });
   await page.locator('#resume').waitFor();
-  assert.equal(await site.innerText(), '고원 초입');
+  assert.equal(await site.innerText(), '바람마루 들머리');
   assert.equal(await saved(), fresh);
   await key('KeyI');
   await guide.waitFor();

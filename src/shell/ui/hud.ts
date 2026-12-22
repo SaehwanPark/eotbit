@@ -1,6 +1,7 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { contactTicks, parryTicks } from '../../simulation/charge';
 import { releaseThreshold, releaseBudget } from '../../domain/combat/release';
+import { crossingNames } from '../../domain/world/crossings';
 import { canRest } from '../../domain/progression/journey';
 import { createShrineMenu } from './shrine';
 import { threatMarkers } from './threats';
@@ -124,7 +125,7 @@ function bossHud(world: World, hud: HTMLElement) {
       name.textContent = boss.name;
       bar.hidden = false;
     }
-    const label = boss.phase + '페이즈  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
+    const label = boss.phase + '단계  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
     if (phase.textContent !== label) {
       phase.textContent = label;
       bar.dataset['color'] = boss.polarity;
@@ -141,9 +142,9 @@ function bossHud(world: World, hud: HTMLElement) {
     const message = falling
       ? '낙하참  ·  회피'
       : world.tick < boss.groggyUntil
-        ? '그로기'
+        ? '무방비'
         : contact <= parryTicks
-          ? '패링  ·  다시 가드'
+          ? '쳐내기  ·  다시 우클릭'
           : Number.isFinite(contact)
             ? '돌격'
             : '';
@@ -173,14 +174,14 @@ function meter(name: string) {
 
 const feedback = {
   ABSORB: '흡수',
-  PERFECT_ABSORB: '퍼펙트 흡수',
-  AURA_ABSORB: '오라 흡수',
-  PIERCE: '가드 관통',
+  PERFECT_ABSORB: '완벽 흡수',
+  AURA_ABSORB: '자동 흡수',
+  PIERCE: '방어 관통',
   HIT: '',
   EVADE: '회피',
   BLOCK: '돌격 방어',
-  ENEMY_PARRIED: '패링  ·  그로기',
-  PERFECT_BEAM: '퍼펙트 진입',
+  ENEMY_PARRIED: '쳐내기 성공  ·  무방비',
+  PERFECT_BEAM: '빔 완벽 흡수',
   ABSORB_BEAM: '빔 흡수',
 };
 
@@ -193,35 +194,36 @@ function promptFor(world: World) {
     return '';
   }
   if (fighter.action.kind === 'RELEASE_RANGED') return '';
-  if (fighter.rhythmReady) return 'Shift   ·   리듬 전환';
+  if (fighter.rhythmReady) return 'Shift   ·   칼 바꾸기';
   if (tick - fighter.deniedAt < 42 && fighter.deniedAt >= fighter.defenseAt)
     return '해방 게이지 ' + releaseThreshold + ' 필요';
   if (tick - world.rewards.lastTriple < 90 && world.rewards.lastTriple >= fighter.defenseAt)
     return '3콤보   ·   회복 충전 +1';
   if (tick - fighter.lastRhythm < 45 && fighter.lastRhythm >= fighter.defenseAt)
-    return '리듬 전환   +' + Math.round(fighter.lastRhythmGain);
+    return '전환 성공   ·   기력 +' + Math.round(fighter.lastRhythmGain);
   if (tick - fighter.perfectBeamAt < 24 && fighter.lastDefense === 'ABSORB_BEAM')
     return feedback.PERFECT_BEAM;
   if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
   const campaign = world.campaign;
   if (campaign) {
     const traversal = world.field!.traversal;
-    if (tick - traversal.rewardedAt < 120) return '공명 회랑   ·   공명치 +500';
-    if (traversal.wind(world) && !fighter.airborne) return '바람의 우물   ·   Space 상승';
+    if (tick - traversal.rewardedAt < 120) return crossingNames.resonance + '   ·   울림 +500';
+    if (traversal.wind(world) && !fighter.airborne) return '바람샘   ·   Space 상승';
     if (traversal.active) {
       const { name, optional } = traversal.active;
-      if (name === '공명 회랑') return '공명 회랑   ·   백 → 흑 → 백   ·   공중 Shift';
+      if (traversal.active.kind === 'resonance')
+        return name + '   ·   백 → 흑 → 백   ·   공중 Shift';
       return name + (optional ? '   ·   선택 도전' : '   ·   Space 점프');
     }
     if (!campaign.data.bosses.eclipse && tick - campaign.victoryAt < 210)
-      return '파수꾼 격파   ·   중간 비석과 수호 코어 해금';
-    if (tick - campaign.lastClaim < 90) return '잔향 회수   +' + campaign.claimed;
+      return '선돌지기 처치   ·   구름다리 비석 개방   ·   지킴빛씨 획득';
+    if (tick - campaign.lastClaim < 90) return '메아리 회수   ·   울림 +' + campaign.claimed;
     if (tick - campaign.lastHeal < 54) return '체력 회복';
     const stone = campaign.nearby(world);
     if (stone && fighter.action.kind === 'LOCOMOTION')
       return canRest(stone.kind, campaign.data.bosses)
         ? 'Q   ·   비석에서 휴식과 성장'
-        : '파수꾼 격파 후 해금';
+        : '선돌지기 처치 후 이용 가능';
   }
   return '';
 }
@@ -275,8 +277,8 @@ export function createHud(world: World) {
     if (charged) {
       const label =
         fighter.action.kind === 'GUARD'
-          ? '가드를 풀고 해방'
-          : (fighter.build.split ? '분할 ' : '해방 ') +
+          ? '막기를 풀고 해방'
+          : (fighter.build.split ? '갈래빛 ' : '해방 ') +
             Math.round(releaseBudget(fighter.gauge, fighter.build.split).power * 100) +
             '%';
       if (ready.textContent !== label) ready.textContent = label;
@@ -304,7 +306,7 @@ export function createHud(world: World) {
       fallen.hidden = fighter.hp > 0;
       const echo = world.campaign?.data.echo;
       lost.hidden = !echo;
-      if (echo) lost.textContent = '잔향에 남은 공명치   ' + echo.amount;
+      if (echo) lost.textContent = '메아리에 남은 울림   ' + echo.amount;
     }
     menu?.();
     const reaction = fighter.reaction;

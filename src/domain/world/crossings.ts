@@ -15,7 +15,17 @@ export interface Stone extends Point {
   readonly width: number;
   readonly kind: StoneKind;
 }
+export const crossingNames = {
+  bridge: '끊긴 돌다리',
+  resonance: '울림길',
+  fragile: '허물어지는 절터',
+  steps: '옛 돌계단',
+  floating: '뜬돌길',
+  ledge: '벼랑길',
+};
+type CrossingKind = keyof typeof crossingNames;
 export interface Crossing extends Point {
+  readonly kind: CrossingKind;
   readonly name: string;
   readonly optional: boolean;
   readonly route: Route;
@@ -65,30 +75,30 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
   const midpoint = graph.main.find((s) => s.kind === 'midpoint')!;
   for (const route of graph.routes) {
     const { from, to } = route;
-    let name: string, kinds: StoneKind[];
+    let kind: CrossingKind, kinds: StoneKind[];
     const optional = to.kind === 'branch';
     if (from.kind === 'entrance') {
-      name = '붕괴한 석교';
+      kind = 'bridge';
       kinds = ['fixed', 'fixed', 'fixed'];
     } else if (optional) {
       if (from.id < midpoint.id) {
-        name = '공명 회랑';
+        kind = 'resonance';
         kinds = ['fixed', 'white', 'black', 'white', 'fixed'];
       } else {
-        name = '무너지는 사원';
+        kind = 'fragile';
         kinds = ['fixed', 'fragile', 'fixed', 'fragile', 'fixed'];
       }
     } else if (to.kind === 'monolith') {
-      name = '계단식 유적';
+      kind = 'steps';
       kinds = ['fixed', 'fixed', 'fixed', 'fixed', 'fixed'];
     } else if (ferryFirst ? from.kind === 'midpoint' : to.kind === 'threshold') {
-      name = '부유석 회랑';
+      kind = 'floating';
       kinds =
         next() < 0.5
           ? ['fixed', 'lift', 'fixed', 'ferry', 'fixed']
           : ['fixed', 'ferry', 'fixed', 'lift', 'fixed'];
     } else if (ferryFirst ? to.kind === 'threshold' : from.kind === 'midpoint') {
-      name = '절벽 잔도';
+      kind = 'ledge';
       kinds = ['fixed', 'fixed', 'fixed', 'fixed'];
     } else continue;
     const length = Math.hypot(to.x - from.x, to.z - from.z);
@@ -103,32 +113,33 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
       uz,
     };
     const sign = next() < 0.5 ? -1 : 1;
-    const step = name === '절벽 잔도' ? 2.4 : 3.45;
+    const step = kind === 'ledge' ? 2.4 : 3.45;
     const extent = ((kinds.length - 1) * step) / 2;
     const entry = offset(center, -extent, 0),
       exit = offset(center, extent, 0);
     const start = terrain.getTerrainHeight(entry.x, entry.z),
       end = terrain.getTerrainHeight(exit.x, exit.z);
     function layout(scale: number) {
-      return kinds.map((kind, i) => {
+      return kinds.map((stoneKind, i) => {
         const t = i / (kinds.length - 1),
           arch = Math.min(t, 1 - t) * 2;
         const along = i * step - extent;
         const edge = i === 0 || i === kinds.length - 1;
-        const side = sign * arch * scale * (name === '절벽 잔도' ? 1.6 : 0.58);
+        const side = sign * arch * scale * (kind === 'ledge' ? 1.6 : 0.58);
         return {
           ...offset(center, along, side),
-          kind,
-          y: start + (end - start) * t + arch * scale * (name === '계단식 유적' ? 1.42 : 0.25),
-          half: edge ? 1.45 : name === '절벽 잔도' ? 1.26 : 1.16,
-          width: edge ? 3.85 : name === '붕괴한 석교' ? 3.2 : name === '절벽 잔도' ? 1.05 : 1.68,
+          kind: stoneKind,
+          y: start + (end - start) * t + arch * scale * (kind === 'steps' ? 1.42 : 0.25),
+          half: edge ? 1.45 : kind === 'ledge' ? 1.26 : 1.16,
+          width: edge ? 3.85 : kind === 'bridge' ? 3.2 : kind === 'ledge' ? 1.05 : 1.68,
         };
       });
     }
+    const name = crossingNames[kind];
     let stones = layout(0.72 + next() * 0.28);
     if (!feasible(stones)) stones = layout(0);
     if (!feasible(stones)) throw Error('도약 범위 밖의 구간 ' + name);
-    plans.push({ ...center, name, route, optional, extent, stones });
+    plans.push({ ...center, kind, name, route, optional, extent, stones });
   }
   return plans;
 }

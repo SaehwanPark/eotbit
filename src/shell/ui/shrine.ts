@@ -16,16 +16,16 @@ import type { World } from '../../simulation/worldRuntime';
 const names: Record<ShrineRow, string> = {
   vit: '생명력',
   end: '지구력',
-  str: '검기',
-  res: '공명',
-  pol: '극성',
-  forgeWhite: '강화 · 백결정',
-  forgeBlack: '강화 · 흑결정',
-  white: '백검 코어',
-  black: '흑검 코어',
-  chip: '방출 칩',
+  str: '칼힘',
+  res: '흡수력',
+  pol: '엇빛',
+  forgeWhite: '강화 · 흰 결정',
+  forgeBlack: '강화 · 검은 결정',
+  white: '흰칼 빛씨',
+  black: '검은칼 빛씨',
+  chip: '해방 방식',
 };
-const cores: Record<Core, string> = { guardian: '수호', afterimage: '잔심' };
+const cores: Record<Core, string> = { guardian: '지킴', afterimage: '그늘바람' };
 
 function line(text: string, value?: string) {
   const item = document.createElement('div');
@@ -49,7 +49,7 @@ function value(build: Build, key: ShrineRow) {
     case 'forgeBlack':
       return '+' + build.saber;
     case 'chip':
-      return build.split ? '분할 방출' : '비어 있음';
+      return build.split ? '갈래빛' : '비어 있음';
     default:
       return String(build.stats[key]);
   }
@@ -68,7 +68,7 @@ function effects(before: Build, after: Build, key: Stat | 'forge') {
       return [diff('최대 체력', (s) => String(s.maxHp)), diff('회복량', (s) => String(s.heal))];
     case 'end':
       return [
-        diff('최대 스태미나', (s) => String(s.maxStamina)),
+        diff('최대 기력', (s) => String(s.maxStamina)),
         diff('초당 회복', (s) => decimal(stamina.recoveryPerSecond * s.regen)),
       ];
     case 'str':
@@ -77,12 +77,12 @@ function effects(before: Build, after: Build, key: Stat | 'forge') {
       return [
         diff('흡수 효율', (s) => percent(s.absorption)),
         diff('유도탄 위력', (s) => percent(s.homing)),
-        diff('리듬 회복', (s) => String(offense.rhythmStamina + s.rhythm)),
+        diff('전환 시 기력 회복', (s) => String(offense.rhythmStamina + s.rhythm)),
       ];
     case 'pol':
       return [
         diff('반대 색 피해', (s) => decimal(2 + s.oppositeBonus) + '배'),
-        diff('퍼펙트 추가 게이지', (s) => '+' + s.perfectBonus),
+        diff('완벽 흡수 보너스', (s) => '+' + s.perfectBonus),
       ];
     case 'forge':
       return [melee(), diff('흡수 소모량', (s) => percent(s.stability))];
@@ -106,10 +106,10 @@ function preview(world: World, key: ShrineRow) {
       if (build.saber >= 10) return [line('최대 강화에 도달했습니다.')];
       const white = key === 'forgeWhite';
       return [
-        line('흑·백 공용 광선검', '+' + build.saber + ' → +' + (build.saber + 1)),
+        line('흑·백 공용 빛칼', '+' + build.saber + ' → +' + (build.saber + 1)),
         ...effects(build, { ...build, saber: build.saber + 1 }, 'forge'),
         required(
-          white ? '백결정' : '흑결정',
+          white ? '흰 결정' : '검은 결정',
           forgeCost(build.saber),
           white ? build.crystals.white : build.crystals.black,
         ),
@@ -117,20 +117,20 @@ function preview(world: World, key: ShrineRow) {
     }
     case 'white':
     case 'black':
-      if (!bosses.monolith) return [line('첫 코어를 얻으려면 파수꾼을 쓰러뜨리세요.')];
+      if (!bosses.monolith) return [line('선돌지기를 쓰러뜨리면 지킴빛씨를 얻습니다.')];
       return [
-        line('수호 · 빔 흡수 소모량 −20%, 퍼펙트 흡수 게이지 +20%'),
+        line('지킴빛씨 · 빔 흡수 시 기력 소모 −20%, 완벽 흡수 시 추가 충전량 +20%'),
         ...(bosses.eclipse
-          ? [line('잔심 · 리듬 전환 시 스태미나 +6, 2초간 반대 색 피해 +20%')]
+          ? [line('그늘바람의 빛씨 · 적중 직후 칼을 바꾸면 기력 +6, 2초간 반대 색 피해 +20%')]
           : []),
-        line('Enter로 코어를 바꾸거나 해제합니다. 이미 장착한 코어는 이쪽으로 옮깁니다.'),
+        line('Enter로 빛씨를 바꾸거나 뺍니다. 다른 칼에 꽂힌 빛씨는 이쪽으로 옮깁니다.'),
       ];
     case 'chip':
       return [
         line(
           bosses.eclipse
-            ? '20부터 절반을 써서 소비량의 110% 위력으로 해방합니다.'
-            : '에클립스를 쓰러뜨리면 분할 방출 칩을 얻습니다.',
+            ? '갈래빛 · 해방 게이지가 20 이상이면 절반만 씁니다. 쓴 양의 110%만큼 위력을 냅니다.'
+            : '그늘바람을 쓰러뜨리면 갈래빛을 얻습니다.',
         ),
       ];
     default: {
@@ -140,7 +140,7 @@ function preview(world: World, key: ShrineRow) {
         ? [
             line('능력치', build.stats[key] + ' → ' + next.build.stats[key]),
             ...effects(build, next.build, key),
-            required('공명치', cost, world.rewards.resonance),
+            required('울림', cost, world.rewards.resonance),
           ]
         : [line('최대 능력치에 도달했습니다.')];
     }
@@ -180,9 +180,9 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     );
     const stock = document.createElement('aside');
     stock.append(
-      line('공명치', String(world.rewards.resonance)),
-      line('백결정', String(build.crystals.white)),
-      line('흑결정', String(build.crystals.black)),
+      line('울림', String(world.rewards.resonance)),
+      line('흰 결정', String(build.crystals.white)),
+      line('검은 결정', String(build.crystals.black)),
     );
     const list = document.createElement('section');
     rows.forEach((key, index) => {

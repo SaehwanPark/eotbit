@@ -57,7 +57,7 @@ it.each([1, 9, 100])('필수 추락은 체력 %i에서 최대 15만 잃고 전�
 });
 it('공명판은 일치할 때만 지지하고 이탈 후 입구로 돌아와 한 번만 보상한다', () => {
   const { world, path, stand, input, advance, events } = scene();
-  const c = path.sections.find((s) => s.name === '공명 회랑')!;
+  const c = path.sections.find((s) => s.kind === 'resonance')!;
   const [entry, white] = c.stones;
   stand(entry!);
   stand(white!);
@@ -84,7 +84,7 @@ it('공명판은 일치할 때만 지지하고 이탈 후 입구로 돌아와 �
 });
 it('이동석 끝점에서 방향을 바꾸고 이탈과 재탑승 후에도 고정석을 복귀점으로 쓴다', () => {
   const { world, path, stand, advance } = scene();
-  const c = path.sections.find((c) => c.name === '부유석 회랑')!;
+  const c = path.sections.find((c) => c.kind === 'floating')!;
   for (const s of c.stones.filter((s) => s.kind === 'ferry' || s.kind === 'lift')) {
     const fixed = c.stones[0]!;
     stand(fixed);
@@ -107,7 +107,7 @@ it('이동석 끝점에서 방향을 바꾸고 이탈과 재탑승 후에도 고
 });
 it('붕괴석은 예고 뒤에 무너지고 재시도 또는 180틱 뒤 복구된다', () => {
   const { world, path, stand, advance } = scene();
-  const c = path.sections.find((c) => c.name === '무너지는 사원')!;
+  const c = path.sections.find((c) => c.kind === 'fragile')!;
   const stone = c.stones[1]!;
   stand(c.stones[0]!);
   stand(stone);
@@ -193,7 +193,7 @@ it('두 색 모두 기류를 타고 사수 석단까지 올라가고 아래쪽�
 
 it.each([0, 1])('흑색판을 지나기 전까지만 전환으로 착지한다 (지연 %i틱)', (delay) => {
   const { world, path, stand, advance, input } = scene();
-  const c = path.sections.find((s) => s.name === '공명 회랑')!;
+  const c = path.sections.find((s) => s.kind === 'resonance')!;
   stand(c.stones[0]!);
   const s = c.stones[2]!;
   world.x = s.x;
