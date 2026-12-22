@@ -1,0 +1,57 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "setup": "monolith",
+  "steps": [
+    {
+      "ticks": 35,
+      "capture": true,
+      "expect": {
+        "boss": { "phase": 1, "groggyUntil": 0 },
+        "events": [{ "tick": 2040, "type": "BLOCK", "damage": 10.2 }]
+      }
+    },
+    {
+      "ticks": 446,
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "capture": true,
+      "expect": { "events": [{ "type": "GUARD_BREAK", "tick": 2424 }] }
+    },
+    {
+      "ticks": 840,
+      "capture": true,
+      "expect": {
+        "player": { "hp": 0, "gauge": 0 },
+        "journey": { "echo": { "amount": 450 }, "resonance": 0 },
+        "events": [{ "type": "FALLEN", "tick": 2582 }]
+      }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "capture": true,
+      "expect": {
+        "boss": null,
+        "field": { "site": 0 },
+        "journey": { "bosses": { "monolith": false }, "echo": { "amount": 450 } },
+        "player": { "hp": 100 }
+      }
+    },
+    {
+      "reload": true,
+      "ticks": 1,
+      "expect": {
+        "boss": null,
+        "field": { "site": 0 },
+        "journey": { "bosses": { "monolith": false }, "echo": { "amount": 450 } }
+      }
+    }
+  ]
+}

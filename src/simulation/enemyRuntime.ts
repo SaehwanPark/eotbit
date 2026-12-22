@@ -18,8 +18,10 @@ export class Enemy {
     public polarity: Polarity,
     readonly maxHp: number,
     readonly baseResonance = 100,
+    readonly maxPoise = 100,
   ) {
     this.hp = maxHp;
+    this.poise = maxPoise;
   }
 
   heightAt(tick: number) {
