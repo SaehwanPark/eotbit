@@ -48,6 +48,13 @@ const ticks = (duration: Seconds) => Math.round(duration * HZ);
 const actionMask =
   control.switch | control.dodge | control.guard | control.attack | control.ranged | control.melee;
 
+// 첫 0.1초에 출발을 가속하되 그 뒤의 이동 거리와 무적 창은 유지한다.
+function dashProgress(age: number, duration: number, boost: number) {
+  const t = age / duration;
+  const u = Math.min(1, age / ticks(movement.launch));
+  return 1 - (1 - t) ** 2 + boost * u * (1 - u) ** 2;
+}
+
 export class Fighter {
   hp = 100;
   requestedRelease: 'ranged' | 'melee' | null = null;
@@ -74,6 +81,7 @@ export class Fighter {
   started = 0;
   now = 0;
   sprinting = false;
+  private winded = false;
   switchAt = 0;
   lastRhythm = -Infinity;
   lastRhythmGain = 0;
@@ -292,13 +300,16 @@ export class Fighter {
       this.sprinting = false;
       return;
     }
-    this.sprinting =
-      moving &&
-      !!(input.held & control.dodge) &&
-      this.action.kind === 'LOCOMOTION' &&
-      this.stamina > 1;
+    const wantsSprint =
+      moving && !!(input.held & control.dodge) && this.action.kind === 'LOCOMOTION';
+    const sprintCost = movement.sprintCostPerSecond * FIXED_DT;
+    // 소진 뒤 Space 유지 중에 회복 한 틱마다 보폭이 바뀌지 않도록 1초분을 모은다.
+    if (!(input.held & control.dodge) || this.stamina >= movement.sprintCostPerSecond)
+      this.winded = false;
+    else if (wantsSprint && this.stamina <= sprintCost + 1e-8) this.winded = true;
+    this.sprinting = wantsSprint && !this.winded;
     this.guardRegenDue = this.action.kind === 'GUARD' && tick >= this.recoverAt;
-    if (this.sprinting) this.spend(movement.sprintCostPerSecond * FIXED_DT);
+    if (this.sprinting) this.spend(sprintCost);
     else if (
       tick >= this.recoverAt &&
       this.lastRhythm !== tick &&
@@ -398,14 +409,10 @@ export class Fighter {
     const a = this.action;
     if (a.kind !== 'DODGE') return 0;
     const distance = a.isStep ? movement.stepDistance : movement.freeDashDistance;
-    // 첫 0.1초 안에서 출발에 무게를 싣고, 이후의 제동 거리와 무적 창은 유지한다.
-    const launch = ticks(movement.launch);
     const boost = a.isStep ? 0.38 : 0.18;
-    const progress = (age: number) => {
-      const t = age / a.duration;
-      const u = Math.min(1, age / launch);
-      return 1 - (1 - t) ** 2 + boost * u * (1 - u) ** 2;
-    };
-    return distance * (progress(this.age + 1) - progress(this.age));
+    return (
+      distance *
+      (dashProgress(this.age + 1, a.duration, boost) - dashProgress(this.age, a.duration, boost))
+    );
   }
 }

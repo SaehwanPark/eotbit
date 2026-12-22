@@ -2,10 +2,25 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
+declare global {
+  interface Window {
+    focusProbe: () => {
+      tick: number;
+      position: number[];
+      hp: number;
+      action: string;
+      locked: number | null;
+      held: number;
+      shots: number;
+      attacks: number;
+    };
+  }
+}
+
 // 실제 requestPointerLock과 rAF를 쓰는 일반 실행에서만 관찰한다. 배포 코드에는 계측을 넣지 않는다.
 const server = await createServer({
   cacheDir: '.playtest/focus-vite',
-  server: { host: '127.0.0.1', port: 0, open: false },
+  server: { host: '127.0.0.1', port: 0, open: false, hmr: false },
   plugins: [
     {
       name: 'measure-focus',
@@ -13,9 +28,17 @@ const server = await createServer({
       transform(code, id) {
         if (!id.endsWith('/src/app/main.ts')) return;
         return (
-          code +
+          code.replace(
+            'world.advance(input);',
+            "world.advance(input); if(world.fighter.action.kind==='ATTACK') attacks++;",
+          ) +
           `
-      window.sample = () => JSON.stringify([world.tick,world.x,world.z,world.yaw,world.pitch,world.fighter.hp,world.fighter.action.kind,world.locked?.id,world.barrage.shots.count,input.held]);
+      let attacks=0;
+      window.focusProbe = () => ({
+        tick:world.tick,position:[world.x,world.z,world.yaw,world.pitch],
+        hp:world.fighter.hp,action:world.fighter.action.kind,locked:world.locked?.id??null,
+        shots:world.barrage.shots.count,held:input.held,attacks
+      });
     `
         );
       },
@@ -34,20 +57,20 @@ try {
   await page.bringToFront();
   page.setDefaultTimeout(6000);
   await page.goto(server.resolvedUrls!.local[0] + '?training', { waitUntil: 'networkidle' });
-  const sample = async () =>
-    page.evaluate(() => JSON.parse(Reflect.get(window, 'sample')()) as (number | string | null)[]);
+  const sample = () => page.evaluate(() => window.focusProbe());
   const overlay = page.locator('#resume');
   const resume = async (button: 'left' | 'middle' | 'right') => {
     await overlay.waitFor();
+    const before = await sample();
     await page.mouse.click(550, 360, { button });
     await page.waitForFunction(() => !!document.pointerLockElement);
     await overlay.waitFor({ state: 'hidden' });
-    await page.waitForFunction(
-      () => JSON.parse(Reflect.get(window, 'sample')())[6] === 'LOCOMOTION',
-    );
+    await page.waitForFunction((t) => window.focusProbe().tick > t, before.tick);
     const state = await sample();
-    assert.equal(state[7], null);
-    assert.equal(state[9], 0);
+    assert.equal(state.action, 'LOCOMOTION');
+    assert.equal(state.locked, null);
+    assert.equal(state.held, 0);
+    assert.equal(state.attacks, 0);
     return state;
   };
   await page.evaluate(() => {
@@ -64,7 +87,7 @@ try {
   for (const reason of ['unlock', 'blur', 'tab', 'hidden', 'escape']) {
     await page.keyboard.down('w');
     await page.mouse.down({ button: 'right' });
-    await page.waitForFunction(() => JSON.parse(Reflect.get(window, 'sample')())[6] === 'GUARD');
+    await page.waitForFunction(() => window.focusProbe().action === 'GUARD');
     if (reason === 'tab') {
       const other = await page.context().newPage();
       await other.bringToFront();
@@ -91,11 +114,26 @@ try {
     const restored = await resume(
       reason === 'tab' ? 'middle' : reason === 'blur' ? 'right' : 'left',
     );
-    assert.deepEqual(restored.slice(1, 6), frozen.slice(1, 6));
-    console.log(reason, frozen, restored);
+    assert.deepEqual(restored.position, frozen.position);
+    assert.equal(restored.hp, frozen.hp);
+    console.log(reason, frozen.tick, restored.tick, restored.position, restored.hp);
   }
+  // 잠금 전 좌표와 첫 이동을 버리고 연속 상대 이동으로 한 바퀴 이상 회전한다.
+  await page.evaluate(() => {
+    const canvas = document.querySelector('canvas')!;
+    for (let i = 0; i < 24; i++)
+      canvas.dispatchEvent(new MouseEvent('mousemove', { movementX: 90 }));
+  });
+  await page.waitForFunction(() => window.focusProbe().position[2]! > Math.PI * 2);
   await page.mouse.click(550, 360);
-  await page.waitForFunction(() => JSON.parse(Reflect.get(window, 'sample')())[6] === 'ATTACK');
+  await page.waitForFunction(() => window.focusProbe().action === 'ATTACK');
+  await page.waitForFunction(() => window.focusProbe().shots > 0);
+  await page.keyboard.press('Escape');
+  await overlay.waitFor();
+  const live = await sample();
+  assert(live.shots > 0);
+  await page.waitForTimeout(300);
+  assert.deepEqual(await sample(), live);
 } finally {
   await browser.close();
   await server.close();

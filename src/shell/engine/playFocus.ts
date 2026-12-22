@@ -3,12 +3,12 @@ import type { Controls } from '../../simulation/controls';
 // 전투로 돌아가는 경로는 캔버스에서 새로 시작한 잠금 요청 하나뿐이다.
 export function playFocus(canvas: HTMLCanvasElement, input: Controls, stopSound: () => void) {
   const prompt = document.getElementById('resume')!;
-  let state: 'paused' | 'requesting' | 'playing' | 'menu' = 'paused';
+  let state: 'paused' | 'requesting' | 'playing' | 'menu' | 'pausedMenu' = 'paused';
   let fresh = true;
   let discardMotion = false;
   const locked = () => document.pointerLockElement === canvas;
   function pause() {
-    state = 'paused';
+    state = state === 'menu' || state === 'pausedMenu' ? 'pausedMenu' : 'paused';
     input.clear();
     stopSound();
     prompt.hidden = false;
@@ -47,7 +47,16 @@ export function playFocus(canvas: HTMLCanvasElement, input: Controls, stopSound:
     if (state === 'playing') return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (state !== 'paused' || document.hidden) return;
+    if (document.hidden) return;
+    // 도움말을 닫자마자 Esc를 눌러도 전투로 돌아가지 않고 비석에서 나간다.
+    if (state === 'pausedMenu') {
+      input.clear();
+      state = 'menu';
+      prompt.hidden = true;
+      fresh = true;
+      return;
+    }
+    if (state !== 'paused') return;
     state = 'requesting';
     try {
       void canvas.requestPointerLock()?.catch(denied);
@@ -79,7 +88,10 @@ export function playFocus(canvas: HTMLCanvasElement, input: Controls, stopSound:
         input.clear();
         state = 'menu';
         document.exitPointerLock();
-      } else if (!open && state === 'menu') pause();
+      } else if (!open && state === 'menu') {
+        state = 'paused';
+        pause();
+      }
     },
   };
 }

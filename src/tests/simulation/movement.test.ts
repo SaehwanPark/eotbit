@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Controls, control } from '../../simulation/controls';
 import { World, ROOM_RADIUS, type GameEvent } from '../../simulation/worldRuntime';
+import { room } from './room';
 
 it('대각선 이동을 정규화하고 입력이 바뀌는 틱만 기록한다', () => {
   const events: GameEvent[] = [];
@@ -70,6 +71,8 @@ it.each([true, false])('록온 %s 대시의 거리와 무적, 다음 행동을 �
     for (let tick = 1; tick <= end; tick++) {
       world.advance(input);
       expect(world.fighter.action.kind).toBe('DODGE');
+      if (locked) expect(world.locked).toBe(world.enemies[0]);
+      if (tick === 1) expect(world.stride).toBeGreaterThan(0.32);
       if (tick === 15 || tick === 16) {
         const result = world.fighter.defend(
           { kind: 'projectile', polarity: 'black', damage: 5 },
@@ -84,6 +87,47 @@ it.each([true, false])('록온 %s 대시의 거리와 무적, 다음 행동을 �
     world.advance(input);
     expect(world.fighter.action.kind).toBe('GUARD');
   }
+});
+
+it.each([true, false])('록온 %s 대시는 적 앞에서 멈추고 종료 틱에 공격을 잇는다', (locked) => {
+  const { world, input, run, tap } = room();
+  if (locked) tap(control.lock);
+  tap(control.dodge);
+  run(locked ? 17 : 26);
+  tap(control.attack);
+  run();
+  expect(world.fighter.action.kind).toBe('DODGE');
+  expect(world.z).toBeCloseTo(world.enemies[0]!.z + 1.45);
+  expect(world.moving).toBe(false);
+  expect(input.held).toBe(0);
+  run();
+  expect(world.fighter.action.kind).toBe('ATTACK');
+});
+
+it('벽에 막힌 대시는 남은 거리만큼 발소리와 변위를 더하지 않는다', () => {
+  const { world, input, run, tap, events } = room(ROOM_RADIUS - 0.5);
+  input.set(control.back, true);
+  tap(control.dodge);
+  run(48);
+  expect(world.z).toBeCloseTo(ROOM_RADIUS);
+  expect(world.stride).toBeCloseTo(0.5);
+  expect(events.some((e) => e.type === 'FOOTFALL')).toBe(false);
+});
+
+it('스태미나가 소진되면 걸으면서 회복하고 Space 유지로 대시 없이 다시 달린다', () => {
+  const { world, input, fighter, run, events } = room(5);
+  fighter.stamina = 22;
+  input.set(control.right, true);
+  input.set(control.dodge, true);
+  run(37);
+  expect(fighter.sprinting).toBe(false);
+  const start = world.x;
+  run(30);
+  expect(world.x - start).toBeCloseTo(2.5);
+  expect(fighter.sprinting).toBe(false);
+  run(10);
+  expect(fighter.sprinting).toBe(true);
+  expect(events.filter((e) => e.type === 'DODGE')).toHaveLength(1);
 });
 
 it('질주 60틱에는 양발이 뜨고 Space를 놓으면 기본 속도로 돌아간다', () => {

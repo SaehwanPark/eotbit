@@ -170,8 +170,8 @@ export function createDrones(scene: Scene, world: World) {
         Math.atan2(world.x - enemy.x, world.z - enemy.z),
         0.06 * Math.sin(world.tick * 0.025) + hit * 0.24,
       );
-      pose.position.x += enemy.forceX * hit * 1;
-      pose.position.z += enemy.forceZ * hit * 1;
+      pose.position.x += enemy.forceX * hit;
+      pose.position.z += enemy.forceZ * hit;
       pose.scale.setScalar(size);
       pose.updateMatrix();
       if (role) {

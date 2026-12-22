@@ -300,10 +300,12 @@ export function createHud(world: World) {
       const a = reaction.angle - world.yaw;
       const dx = Math.sin(a),
         dy = -Math.cos(a);
-      const edge = 46 / Math.max(Math.abs(dx), Math.abs(dy));
+      // 피해 방향이 닿는 가장자리를 따라 배치해 하단 조작키와 상단 경로를 비운다.
+      const edge = 48 / Math.max(Math.abs(dx), Math.abs(dy));
+      const normal = Math.round(a / (Math.PI / 2)) * 90;
       impact.style.left = 50 + dx * edge + '%';
       impact.style.top = 50 + dy * edge + '%';
-      impact.style.transform = 'translate(-50%,-50%) rotate(' + a + 'rad)';
+      impact.style.transform = 'translate(-50%,-50%) rotate(' + normal + 'deg)';
       impact.dataset['kind'] = reaction.kind;
       impact.style.opacity = String(1 - (world.tick - reaction.tick) / 18);
     }

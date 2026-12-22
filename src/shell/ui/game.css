@@ -205,7 +205,7 @@ h1 {
   --hit: #ff4861;
   position: absolute;
   width: clamp(58px, 8vw, 124px);
-  height: 22px;
+  height: min(22px, 3dvh, 3vw);
   background: linear-gradient(to bottom, var(--hit), transparent);
   clip-path: polygon(0 72%, 50% 0, 100% 72%, 50% 48%);
 }

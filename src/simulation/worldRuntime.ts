@@ -230,7 +230,8 @@ export class World {
         enemy.z - this.z,
         action.comboStep === 3 ? 0.33 : 0.18,
       );
-      if (first) this.fighter.strike = { tick: this.tick, ...contact };
+      if (first)
+        this.fighter.strike = { tick: this.tick, x: contact.x, y: contact.y, z: contact.z };
       this.emit({
         type: 'MELEE_HIT',
         tick: this.tick,
@@ -299,11 +300,12 @@ export class World {
       dz = this.z - prevZ;
     const distance = Math.hypot(dx, dz);
     this.stride += distance;
-    if (this.moving !== distance > 0.0005) {
-      this.moving = !this.moving;
+    const moved = distance > 0.0005;
+    if (this.moving !== moved) {
+      this.moving = moved;
       this.emit({ type: this.moving ? 'MOVE_START' : 'MOVE_STOP', tick: this.tick });
     }
-    this.gait.advance(this, dx, dz);
+    this.gait.advance(this, dx, dz, distance);
     this.campaign?.collect(this);
     this.swing();
     this.releases.update(this);

@@ -78,8 +78,16 @@ try {
   await guide.waitFor({ state: 'hidden' });
   assert(await stone.isVisible());
   await resume();
+  assert(await page.evaluate(() => !document.pointerLockElement));
   await key('Escape');
   await stone.waitFor({ state: 'hidden' });
+  await page.locator('#resume').waitFor();
+  await resume();
+  await key('KeyQ');
+  await stone.waitFor();
+  await key('KeyQ');
+  await stone.waitFor({ state: 'hidden' });
+  await page.locator('#resume').waitFor();
   await key('KeyT');
   await page.waitForURL(home + '?training', { waitUntil: 'networkidle' });
   assert.equal(await site.innerText(), '훈련장');

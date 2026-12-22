@@ -23,11 +23,10 @@ export class Footwork {
   private walking = false;
   private initialized = false;
 
-  advance(world: World, dx: number, dz: number) {
+  advance(world: World, dx: number, dz: number, distance = 0) {
     const { fighter, facing, x, z } = world;
     const dash = fighter.action.kind === 'DODGE';
-    const distance = Math.hypot(dx, dz);
-    const walking = !dash && distance > 0.0005;
+    const walking = !dash && world.moving;
     const guard = fighter.action.kind === 'GUARD';
     this.run += (Number(walking && fighter.sprinting) - this.run) * 0.3;
     this.weight += (Number(walking) - this.weight) * 0.32;
