@@ -87,6 +87,22 @@ src/
 | **7주** | **쉐이더·Bloom·오디오** | Selective Bloom, 광선검 트레일, 빔 확장 쉐이더, 황금빛 돌격 링, 히트스톱(40ms), `soundDirector` | 밝은 곳과 그늘에서 전조 시작 후 0.2초 내 캡처로 AI가 속성·전조를 구별 |
 | **8주** | **프로파일링·밸런싱** | 10분 연속 전투 메모리·GC·드로우콜(100 이하) 점검, 레벨 곡선·스태미나 튜닝, AI 완주 및 회귀 확인 | 배포 가능한 웹 버티컬 슬라이스 빌드 완성 |
 
+### 구현 이슈
+
+이슈마다 확인할 결과와 구현 순서, 선행 작업, 완료 기준을 기록한다. 각 링크에서 현재 진행 상황과 병합된 PR을 확인할 수 있다.
+
+| 주차 | GitHub 이슈 |
+|---|---|
+| 1주 | [#1 전투·처치 콤보 판정](https://github.com/SaehwanPark/eotbit/issues/1) |
+| 1주 후반~2주 초 | [#2 로컬 AI 플레이 환경과 재현 스킬](https://github.com/SaehwanPark/eotbit/issues/2) |
+| 2주 | [#3 록온·회피·약공격·리듬 전환](https://github.com/SaehwanPark/eotbit/issues/3) |
+| 3주 | [#4 탄막·빔·돌격 방어](https://github.com/SaehwanPark/eotbit/issues/4) → [#5 두 해방과 처치 보상](https://github.com/SaehwanPark/eotbit/issues/5) |
+| 4주 | [#6 고원 생성과 트리오 전투](https://github.com/SaehwanPark/eotbit/issues/6) |
+| 5주 | [#7 비석·성장·잔향·복원](https://github.com/SaehwanPark/eotbit/issues/7) → [#8 파수꾼과 첫 코어](https://github.com/SaehwanPark/eotbit/issues/8) |
+| 6주 | [#9 에클립스와 스테이지 완주](https://github.com/SaehwanPark/eotbit/issues/9) |
+| 7주 | [#10 전조·시인성·사운드](https://github.com/SaehwanPark/eotbit/issues/10) |
+| 8주 | [#11 성능·밸런스·웹 빌드](https://github.com/SaehwanPark/eotbit/issues/11) |
+
 ### AI 테스트 플레이 도입 순서
 
 1. **환경부터 연결한다.** 1주차에는 평면과 이동 가능한 임시 캐릭터만 둔다. 개발 전용 MCP로 로컬 게임을 열고 시드 초기화, 키·마우스 입력, 고정 틱 진행, 화면 캡처, 상태·이벤트 조회와 종료를 지원한다. 실제 게임 입력 경로를 거치며 상태 조회는 판정 확인에 쓴다. 제어 도구는 배포 빌드에서 제외한다.
