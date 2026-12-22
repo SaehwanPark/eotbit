@@ -39,3 +39,4 @@ src/
 - [02. 기술 아키텍처 및 ADT 모델링](docs/02_technical-architecture.md)
 - [03. 개발 로드맵 및 구현 특이점](docs/03_roadmap-and-implementation-notes.md)
 - [04. 참고 게임 벤치마크 분석](docs/04_reference-games-benchmark.md)
+- [05. 바람의 고원 비주얼 가이드와 컨셉아트 3장](docs/05_visual-guide.md)
