@@ -22,6 +22,8 @@ export class CameraFrame {
 
   update(world: World, reset = false) {
     const { yaw, x, z, locked, tick } = world;
+    const forwardX = Math.sin(yaw),
+      forwardZ = -Math.cos(yaw);
     // 돌격이 코앞까지 오면 머리 너머로 표적이 보이게 한다. 처치 직후는 천천히 돌아온다.
     if (reset || this.sampled !== tick) {
       const range = locked ? Math.hypot(locked.x - x, locked.z - z) : Infinity;
@@ -34,22 +36,42 @@ export class CameraFrame {
       const pitch = locked
         ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21
         : world.pitch;
+      const behind = { x: x - 3.5 * forwardX, z: z - 3.5 * forwardZ };
+      const rim =
+        world.field &&
+        !boss &&
+        (world.field.terrain.edgeDistance(behind.x, behind.z) > -0.6 ||
+          world.field.traversal.gap(behind));
+      // 보행 적이 등 뒤의 시선을 가릴 때 검과 발밑이 보일 만큼만 시점을 올린다.
+      const crowded =
+        !boss &&
+        world.field?.enemies.some((e) => {
+          if (!e.walking || e.hp <= 0 || Math.abs(e.ground - world.ground) > 1.8) return false;
+          const dx = x - e.x,
+            dz = z - e.z;
+          const back = dx * forwardX + dz * forwardZ;
+          return back > 0.6 && back < 3.7 && Math.abs(dx * forwardZ - dz * forwardX) < 1.05;
+        });
+      const minPitch = crowded ? 0.94 : rim ? 0.81 : world.fighter.airborne ? 0.68 : 0;
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
-      this.pitch += (pitch - this.pitch) * blend;
+      this.pitch += (Math.max(minPitch, pitch) - this.pitch) * blend;
       this.radius +=
-        (8.6 - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) * blend;
+        (8.6 + (rim ? 1.4 : 0) - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) *
+        blend;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;
       const shoulder = (locked ? 0.28 + wide * 1.02 : 0.62) + world.barrage.pressure * 0.67;
       this.offset += (shoulder - this.offset) * blend;
       this.sampled = tick;
     }
     this.yaw = yaw;
-    const forwardX = Math.sin(yaw),
-      forwardZ = -Math.cos(yaw);
     const { radius, lead, offset } = this;
     const distance = radius * Math.cos(this.pitch);
     this.focusX = x + lead * forwardX - offset * forwardZ;
-    this.focusY = world.ground + 0.9 + this.lift * 0.51;
+    this.focusY =
+      world.ground +
+      0.9 +
+      this.lift * 0.51 +
+      (locked ? Math.min(1.9, Math.max(0, locked.ground - world.ground) * 0.6) : 0);
     this.focusZ = z + lead * forwardZ + offset * forwardX;
     this.x = this.focusX - forwardX * distance;
     this.y = this.focusY + radius * Math.sin(this.pitch);

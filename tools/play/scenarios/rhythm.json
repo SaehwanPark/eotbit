@@ -12,7 +12,7 @@
       "capture": true
     },
     {
-      "input": [{ "kind": "key", "code": "Space", "down": true }],
+      "input": [{ "kind": "key", "code": "KeyV", "down": true }],
       "ticks": 8,
       "expect": { "player": { "action": { "kind": "DODGE", "isStep": true }, "stamina": 80 } },
       "capture": true
@@ -20,7 +20,7 @@
     {
       "input": [
         { "kind": "key", "code": "KeyW", "down": false },
-        { "kind": "key", "code": "Space", "down": false }
+        { "kind": "key", "code": "KeyV", "down": false }
       ],
       "ticks": 10
     },

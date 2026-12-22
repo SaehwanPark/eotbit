@@ -81,7 +81,7 @@ it.each([true, false])('록온 %s 대시의 거리와 무적, 다음 행동을 �
         expect(result.type).toBe(tick === 15 ? 'EVADE' : 'HIT');
       }
     }
-    expect(Math.hypot(world.x, world.z - 5)).toBeCloseTo(locked ? 2.8 : 3.5);
+    expect(Math.hypot(world.x, world.z - 5)).toBeCloseTo(locked ? 3.5 : 4.2);
     expect(world.fighter.stamina).toBe(80);
     input.set(control.guard, true);
     world.advance(input);
@@ -114,7 +114,7 @@ it('벽에 막힌 대시는 남은 거리만큼 발소리와 변위를 더하지
   expect(events.some((e) => e.type === 'FOOTFALL')).toBe(false);
 });
 
-it('스태미나가 소진되면 걸으면서 회복하고 Space 유지로 대시 없이 다시 달린다', () => {
+it('스태미나가 소진되면 걸으면서 회복하고 대시 키 유지로 대시 없이 다시 달린다', () => {
   const { world, input, fighter, run, events } = room(5);
   fighter.stamina = 22;
   input.set(control.right, true);
@@ -130,9 +130,10 @@ it('스태미나가 소진되면 걸으면서 회복하고 Space 유지로 대�
   expect(events.filter((e) => e.type === 'DODGE')).toHaveLength(1);
 });
 
-it('질주 60틱에는 양발이 뜨고 Space를 놓으면 기본 속도로 돌아간다', () => {
+it('질주 60틱에는 양발이 뜨고 대시 키를 놓으면 기본 속도로 돌아간다', () => {
   const world = new World(0, () => {}),
     input = new Controls();
+  world.z = 0;
   input.set(control.right, true);
   input.set(control.dodge, true);
   for (let i = 0; i < 27; i++) world.advance(input);

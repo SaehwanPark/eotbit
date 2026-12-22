@@ -6,10 +6,7 @@ import { readScenario } from './scenario';
 
 // 구름은 30초 주기로 움직인다. 입구에서 15초 차이로 출발해 같은 전투를 비교한다.
 const startAt = [720, 1620];
-const shots = [
-  1061, 1080, 1088, 1104, 1679, 1730, 1741, 1822, 1878, 1894, 1990, 2010, 2040, 2058, 2866, 2931,
-  2987, 3005, 3057, 3107, 3126,
-];
+
 const sample = z.object({
   tick: z.number(),
   player: z.object({
@@ -26,6 +23,12 @@ const sample = z.object({
   ),
 });
 const scenario = await readScenario('tools/play/scenarios/monolith.json');
+// 경로에 포함된 전조·방어·착지 캡처를 기준으로 비교한다.
+let elapsed = 0;
+const shots = scenario.steps.flatMap((step) => {
+  elapsed += step.ticks;
+  return step.capture && !step.reload ? [elapsed] : [];
+});
 const game = new GameClient();
 await mkdir('.playtest', { recursive: true });
 const dir = await mkdtemp('.playtest/visibility-');

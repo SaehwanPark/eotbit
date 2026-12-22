@@ -98,7 +98,11 @@ export class Campaign {
 
   fall(world: World) {
     // 잔향은 하나만 남긴다. 재사망 시 손에 든 공명치가 없다면 이전 잔향도 사라진다.
-    const echo = echoAt(world.field!.layout.graph, world.x, world.z, this.rewards.resonance);
+    const p =
+      world.fighter.airborne || world.field!.traversal.standing
+        ? world.field!.traversal.safe
+        : world;
+    const echo = echoAt(world.field!.layout.graph, p.x, p.z, this.rewards.resonance);
     this.rewards.resonance = 0;
     this.update({ echo });
     if (echo) world.emit({ type: 'ECHO_DROPPED', tick: world.tick, ...echo });
@@ -106,7 +110,12 @@ export class Campaign {
 
   collect(world: World) {
     const { echo } = this.data;
-    if (!echo || Math.hypot(world.x - echo.x, world.z - echo.z) > 1.8) return;
+    if (
+      !echo ||
+      Math.hypot(world.x - echo.x, world.z - echo.z) > 1.8 ||
+      Math.abs(world.field!.traversal.echoHeight(echo) - world.ground) > 1.8
+    )
+      return;
     this.rewards.resonance += echo.amount;
     this.update({ echo: null });
     this.lastClaim = world.tick;
@@ -214,7 +223,7 @@ export class Campaign {
       this.navigate(world, pressed);
       return true;
     }
-    if (world.fighter.action.kind !== 'LOCOMOTION') return false;
+    if (world.fighter.airborne || world.fighter.action.kind !== 'LOCOMOTION') return false;
     if (pressed & control.interact) {
       const stone = this.nearby(world);
       if (stone && canRest(stone.kind, this.data.bosses)) {

@@ -16,7 +16,7 @@
     {
       "input": [
         { "kind": "key", "code": "KeyA", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "ticks": 1,
       "capture": true
@@ -28,7 +28,7 @@
     { "ticks": 4, "capture": true },
     { "ticks": 42, "capture": true, "expect": { "player": { "sprinting": true } } },
     {
-      "input": [{ "kind": "key", "code": "Space", "down": false }],
+      "input": [{ "kind": "key", "code": "KeyV", "down": false }],
       "ticks": 6,
       "expect": { "player": { "sprinting": false } }
     },

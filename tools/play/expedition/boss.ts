@@ -1,3 +1,4 @@
+import { contactTicks } from '../../../src/simulation/charge';
 import assert from 'node:assert/strict';
 import type { Boss } from '../../../src/simulation/bosses/boss';
 import { incoming } from './encounter';
@@ -5,7 +6,7 @@ import type { Action, Pilot } from './pilot';
 
 type Tactic = 'range' | 'melee' | 'kite' | 'parry' | 'counter';
 
-function enter(pilot: Pilot, boss: Boss) {
+export function enter(pilot: Pilot, boss: Boss) {
   const { world, campaign } = pilot;
   if (world.locked) pilot.act(4, [], ['lock']);
   const echo = campaign.data.echo;
@@ -30,6 +31,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
   const readLeap = tactic === 'kite' || tactic === 'parry' || tactic === 'counter';
   let lastAction = 0,
     lastLock = 0;
+  const captures = new Set<string>();
   while (world.fighter.hp > 0 && boss.active) {
     const { tick, fighter, locked, barrage } = world;
     assert(tick - start < 24000, boss.name + ' 시간 초과');
@@ -40,6 +42,21 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
     const { action, hp, stats, gauge, stamina, polarity } = fighter;
     const distance = pilot.distance(boss);
     const threat = incoming(world);
+    const shot = world.barrage.absorbing
+      ? 'beam'
+      : boss.charge === 'rush'
+        ? 'rush'
+        : world.barrage.waves.length
+          ? 'wave'
+          : field.eclipse.drones.some((d) => d.hp > 0)
+            ? 'drones'
+            : world.barrage.shots.count > 8
+              ? 'fan'
+              : '';
+    if (shot && !captures.has(shot)) {
+      pilot.checkpoint(true);
+      captures.add(shot);
+    }
     const charging = boss.charge === 'rush',
       warning = boss.charge === 'warning';
     const danger = threat.time < 0.35 || charging || warning;
@@ -49,6 +66,16 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
     let move: Action[] = [];
     const tap: Action[] = [];
     if (ready && hp <= stats.maxHp - 38 && world.rewards.heals) tap.push('heal');
+    const left = contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - tick);
+    if (left <= 10 && (charging || warning) && !captures.has('contact')) {
+      pilot.checkpoint(true);
+      captures.add('contact');
+    }
+    if ((charging || warning) && left <= 12 && ready) {
+      if (action.kind === 'GUARD') pilot.act(1);
+      pilot.act(Math.max(1, left - (action.kind === 'GUARD' ? 1 : 0)), ['guard']);
+      continue;
+    }
     if (!ready) {
       if (fighter.rhythmReady && stamina < 25) tap.push('switch');
     } else if (readLeap && field.eclipse.slamAt > tick) {
@@ -81,7 +108,10 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
         if (distance < 6 && ranged && !beam && !charging && !warning) move.push('back');
         if (readLeap && warning && !beam) move = [];
       }
-    } else if (gauge >= 100 && tick - lastAction >= 20) {
+    } else if (
+      (gauge >= 100 || (boss.groggyUntil > tick && gauge >= 20 && distance < 2.8)) &&
+      tick - lastAction >= 20
+    ) {
       if (polarity === locked.polarity) tap.push('switch');
       else {
         tap.push(distance <= 2.9 && !ranged ? 'melee' : 'ranged');
@@ -97,7 +127,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       move = ['back'];
     else if (distance > (ranged ? 13 : 2.5)) move = ['forward'];
     else move = ['left'];
-    pilot.act(cadence, move, tap);
+    pilot.act(charging || warning ? Math.min(cadence, Math.max(1, left - 9)) : cadence, move, tap);
   }
   // 최종 격파 0.5초 뒤에 뜨는 엔딩 패널까지 캡처한다.
   if (pilot.campaign.data.ending) pilot.act(30);

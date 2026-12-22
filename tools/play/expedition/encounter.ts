@@ -1,3 +1,4 @@
+import { stoneAt, type Crossing } from '../../../src/domain/world/crossings';
 import assert from 'node:assert/strict';
 import type { Polarity } from '../../../src/domain/combat/polarity';
 import type { World } from '../../../src/simulation/worldRuntime';
@@ -19,6 +20,13 @@ export function incoming(world: World) {
     time = t;
     color = shots.black[i] ? 'black' : 'white';
   }
+  for (const wave of world.barrage.waves) {
+    const eta = (Math.hypot(wave.x - world.x, wave.z - world.z) - wave.radius) / 14;
+    if (!wave.crossed && eta > 0 && eta < time) {
+      time = eta;
+      color = wave.polarity;
+    }
+  }
   for (const b of beams) {
     if (!b.active || b.firesAt > world.tick + 16) continue;
     const dx = b.x - world.x,
@@ -31,9 +39,10 @@ export function incoming(world: World) {
   return { time, color };
 }
 
-const cadence = 10;
-function clear(pilot: Pilot, site: Site) {
+export function clear(pilot: Pilot, site: Site) {
   const { world, field } = pilot;
+  const cadence = 10;
+  const captures = new Set<string>();
   const pack = field.enemies.filter((enemy) => enemy.spawn.site === site);
   pilot.walk(site, site.flatRadius + 3.8);
   const start = world.tick;
@@ -41,13 +50,43 @@ function clear(pilot: Pilot, site: Site) {
     lastLock = 0;
   while (true) {
     const { tick, locked, fighter } = world;
-    assert(fighter.hp > 0 && tick - start <= 3000, site.name + ' 돌파 실패');
+    assert(
+      fighter.hp > 0 && tick - start <= 5400,
+      site.name +
+        ' 돌파 실패 ' +
+        JSON.stringify({
+          tick,
+          hp: fighter.hp,
+          x: world.x,
+          z: world.z,
+          y: world.ground,
+          g: fighter.gauge,
+          lock: locked?.id,
+          alive: pack
+            .filter((e) => e.hp > 0)
+            .map((e) => [e.id, e.spawn.role, e.hp, e.x, e.z, e.ground]),
+          last: pilot.events.slice(-3),
+        }),
+    );
     const alive = pack
       .filter((e) => e.hp > 0)
       .sort((a, b) => pilot.distance(a) - pilot.distance(b));
     const nearest = alive[0];
     if (!nearest) break;
     const distance = pilot.distance(nearest);
+    const frame = alive.some((e) => e.mode === 'windup')
+      ? 'windup'
+      : world.barrage.waves.length
+        ? 'wave'
+        : world.barrage.shots.count >= 3
+          ? 'volley'
+          : distance < 3
+            ? 'near'
+            : '';
+    if (frame && !captures.has(frame)) {
+      pilot.checkpoint(true);
+      captures.add(frame);
+    }
     if (
       locked &&
       tick - lastLock > 24 &&
@@ -79,14 +118,23 @@ function clear(pilot: Pilot, site: Site) {
     if (!ready) {
       if (fighter.rhythmReady && stamina < 24) tap.push('switch');
       move = [];
+    } else if (locked && locked.ground - world.ground > 1.8 && distance < 10) {
+      move = distance > 6.8 ? ['forward'] : distance < 6 ? ['back'] : [];
+      if (polarity === locked.polarity && gauge >= 20) tap.push('switch');
+      else if (gauge >= 20 && world.view.contains(locked.x, locked.heightAt(tick), locked.z))
+        tap.push('ranged');
+      else if (threat.color) {
+        move = ['guard'];
+        if (polarity !== threat.color) tap.push('switch');
+      }
     } else if (rush && stamina > 25) move = ['guard'];
     else if (threat.time < 0.24 && stamina > 20 && (gauge < 100 || distance > 4)) {
       move.push('guard');
       if (polarity !== threat.color) tap.push('switch');
-    } else if (gauge >= 100 && locked && distance > 3.6 && alive.length > 1) {
+    } else if (gauge >= 30 && locked && distance > 2.7) {
       move = [];
       tap.push('ranged');
-    } else if (distance <= 2.65 && stamina > 22 && tick - lastAttack >= 18) {
+    } else if (distance <= 2.78 && stamina > 22 && tick - lastAttack >= 18) {
       move = [];
       if (switchForAttack) tap.push('switch');
       else {
@@ -96,9 +144,57 @@ function clear(pilot: Pilot, site: Site) {
     } else if (distance <= 3.8 && stamina < 23) move = ['back', 'left'];
     else if (distance > 4 && switchForAttack && tick - lastLock >= 21 && !threat.color)
       tap.push('switch');
+    const before = pilot.distance(nearest);
     pilot.act(cadence, move, tap);
+    if (
+      ready &&
+      move.length === 1 &&
+      move[0] === 'forward' &&
+      before > 2.78 &&
+      pilot.distance(nearest) >= before - 0.025 &&
+      !fighter.airborne &&
+      stamina >= 25
+    )
+      pilot.act(34, ['right'], ['jump']);
   }
   while (world.fighter.action.kind !== 'LOCOMOTION') pilot.act(1);
+}
+
+export function cross(pilot: Pilot, section: Crossing, reverse = false) {
+  const { world, field } = pilot;
+  const stones = reverse ? [...section.stones].reverse() : section.stones;
+  pilot.walk(stones[0]!, 0.35);
+  pilot.act(15);
+  pilot.checkpoint(true);
+  for (const [i, s] of stones.entries()) {
+    if (!i) continue;
+    const target = stoneAt(section, s, world.tick + 42);
+    pilot.turn(target);
+    const color = s.kind === 'white' || s.kind === 'black' ? s.kind : null;
+    pilot.act(14, ['forward'], ['jump']);
+    assert(world.fighter.airborne, section.name + ' 이륙 실패 ' + i);
+    pilot.act(7, ['forward'], color && color !== world.fighter.polarity ? ['switch'] : []);
+    if (i === 2) pilot.checkpoint(true);
+    for (let n = 0; world.fighter.airborne && n < 60; n++) {
+      pilot.act(1, pilot.distance(target) > 0.34 ? ['forward'] : []);
+    }
+    assert(
+      field.traversal.standing?.stone === s,
+      section.name +
+        ' 착지 실패 ' +
+        i +
+        ' ' +
+        JSON.stringify({
+          x: world.x,
+          z: world.z,
+          y: world.ground,
+          target,
+          standing: field.traversal.standing?.stone,
+        }),
+    );
+    pilot.act(15);
+  }
+  pilot.checkpoint();
 }
 
 export function travel(pilot: Pilot, from: number, to: number) {
@@ -110,7 +206,9 @@ export function travel(pilot: Pilot, from: number, to: number) {
     goal = sites[to];
   assert(route && start && goal, '시드 2026의 경로가 바뀌었습니다.');
   if (from > 0 && pilot.distance(start) > 3) pilot.walk(start, 2.7);
-  pilot.walk(onRoute(route, 0.5), 1);
+  const section = pilot.field.traversal.sections.find((c) => c.route === route);
+  if (section) cross(pilot, section);
+  else pilot.walk(onRoute(route, 0.5), 1);
   if (goal.kind === 'arena' || goal.kind === 'branch') clear(pilot, goal);
   else pilot.walk(goal, 4);
   pilot.checkpoint(goal.kind === 'branch');

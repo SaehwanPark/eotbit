@@ -1,6 +1,9 @@
+import { contactTicks, parryTicks } from '../../simulation/charge';
+import { createWaves } from './waves';
 import { emitLight } from '../engine/bloom';
 import {
   AdditiveBlending,
+  BoxGeometry,
   DoubleSide,
   Group,
   Mesh,
@@ -26,7 +29,7 @@ function translucent(tint: number, opacity: number) {
   });
 }
 
-function chargeSignal(scene: Scene) {
+function chargeSignal(scene: Scene, world: World) {
   const charge = new Group();
   const signal = new Mesh(
     new TorusGeometry(1, 0.036, 5, 56),
@@ -37,7 +40,9 @@ function chargeSignal(scene: Scene) {
     new TorusGeometry(0.84, 0.014, 5, 56),
     new MeshBasicMaterial({ color: 0xffedb0 }),
   );
-  charge.add(signal, halo, second);
+  const streak = new Mesh(new BoxGeometry(0.045, 0.045, 1), translucent(0xffb428, 0.86));
+  const other = streak.clone();
+  charge.add(signal, halo, second, streak, other);
   emitLight(signal);
 
   scene.add(charge);
@@ -51,19 +56,37 @@ function chargeSignal(scene: Scene) {
       elapsed: number,
       duration: number,
       size = 1,
+      fieldEnemy = false,
     ) {
       charge.visible = true;
       charge.position.set(x, y, z);
       charge.rotation.y = -angle;
-      charge.scale.setScalar((1.55 - Math.min(1, elapsed / duration) * 0.48) * size);
-      halo.material.opacity = 0.3 + 0.13 * Math.sin(elapsed * 0.58);
+      const left = contactTicks(world, charge.position, angle, duration - elapsed, fieldEnemy);
+      const rush = elapsed >= duration;
+      const flash = left <= parryTicks;
+      const r = 1.55 - Math.min(1, elapsed / duration) * 0.48;
+      charge.scale.setScalar(size);
+      signal.visible = halo.visible = second.visible = Number.isFinite(left);
+      signal.scale.setScalar(r);
+      halo.scale.setScalar(r);
+      second.scale.setScalar((r - Math.min(0.49, Math.max(0, left - parryTicks) * 0.025)) / 0.84);
+      signal.material.color.setHex(flash ? 0xfffbd2 : 0xffbd32);
+      halo.material.opacity = flash ? 0.84 : 0.21 + 0.1 * Math.sin(elapsed * 0.58);
+      const length = Math.min(4, (elapsed - duration + 1) * 0.4) / size;
+      streak.visible = other.visible = rush;
+      if (rush)
+        for (const trail of [streak, other]) {
+          trail.position.set(trail === streak ? -1 : 1, 0, length / 2);
+          trail.scale.z = length;
+        }
     },
   };
 }
 
 export function createTelegraphs(scene: Scene, world: World) {
+  const waves = createWaves(scene, world);
   const beams = world.barrage.beams.map((beam) => beamFx(scene, beam));
-  const warnings = Array.from({ length: world.field ? 8 : 1 }, () => chargeSignal(scene));
+  const warnings = Array.from({ length: world.field ? 8 : 1 }, () => chargeSignal(scene, world));
   const guard = new Group();
   const shield = new Mesh(
     new SphereGeometry(1.28, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.29),
@@ -82,6 +105,7 @@ export function createTelegraphs(scene: Scene, world: World) {
   scene.add(guard);
 
   return () => {
+    waves();
     for (const show of beams) show(world);
     const { pattern, tick, fighter } = world;
     for (const warning of warnings) warning.charge.visible = false;
@@ -111,6 +135,8 @@ export function createTelegraphs(scene: Scene, world: World) {
             enemy.angle,
             tick - enemy.warningAt,
             36,
+            1,
+            true,
           );
         }
       }

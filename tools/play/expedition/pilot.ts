@@ -16,7 +16,8 @@ const keys = {
   turnRight: 'ArrowRight',
   lock: 'Tab',
   cycle: 'KeyC',
-  dodge: 'Space',
+  dodge: 'KeyV',
+  jump: 'Space',
   switch: 'ShiftLeft',
   ranged: 'KeyE',
   melee: 'KeyF',
@@ -43,6 +44,15 @@ export class Pilot {
   readonly world = new World(2026, (e) => this.events.push(e), 'field');
   readonly field = this.world.field!;
   readonly campaign = this.world.campaign!;
+  readonly time = { boss: 0, combat: 0, platform: 0, travel: 0, rest: 0 };
+  readonly checkpoints: {
+    length: number;
+    site: number;
+    hp: number;
+    checkpoint: string;
+    cleared: boolean;
+    echo: boolean;
+  }[] = [];
   readonly steps: ScenarioStep[] = [];
   private readonly controls = new Controls();
   private readonly held = new Set<Action>();
@@ -68,19 +78,40 @@ export class Pilot {
     const prev = this.steps.at(-1);
     if (!input.length && prev && !prev.expect && prev.ticks + ticks <= 3600) prev.ticks += ticks;
     else this.steps.push({ ticks, input });
-    for (let i = 0; i < ticks; i++) this.world.advance(this.controls);
+    for (let i = 0; i < ticks; i++) {
+      this.world.advance(this.controls);
+      const key = this.campaign.menu
+        ? 'rest'
+        : this.field.boss
+          ? 'boss'
+          : this.field.enemies.some((e) => e.hp > 0 && e.mode !== 'idle' && e.mode !== 'return')
+            ? 'combat'
+            : this.field.traversal.active
+              ? 'platform'
+              : 'travel';
+      this.time[key]++;
+    }
   }
 
   checkpoint(capture = false) {
     const step = this.steps.at(-1)!;
     const { kills, clears, ending, bosses, checkpoint, echo } = this.campaign.data;
     const { hp, polarity } = this.world.fighter;
+    this.checkpoints.push({
+      length: this.steps.length,
+      site: this.field.current.id,
+      hp,
+      checkpoint,
+      cleared: this.field.cleared.has(this.field.current.id),
+      echo: !!echo,
+    });
     step.expect = {
       ...(ending ? { endingVisible: true, unlockedStage: 2 } : {}),
       field: { site: this.field.current.id },
-      player: { hp, polarity },
+      player: { hp, polarity, airborne: this.world.fighter.airborne },
       journey: {
         kills,
+        corridorClaimed: this.campaign.data.corridorClaimed,
         clears,
         ending,
         bosses: { ...bosses },
@@ -125,8 +156,13 @@ export class Pilot {
         continue;
       }
       stuck++;
-      assert(stuck <= 6, '진입로가 막혔습니다.');
-      this.act(19, ['forward', 'right']);
+      assert(
+        stuck <= 6,
+        '진입로가 막혔습니다.' +
+          JSON.stringify({ x: this.world.x, z: this.world.z, y: this.world.ground, target }),
+      );
+      this.act(27, ['forward'], ['jump']);
+      this.act(18, ['forward', stuck % 2 ? 'left' : 'right']);
     }
   }
 }

@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { onRoute } from '../../../src/domain/world/graph';
+import { Pilot } from './pilot';
+import { cross, travel } from './encounter';
+import { enter } from './boss';
+import { planJourney, rest, retry } from './journey';
+
+function approach(pilot: Pilot) {
+  const { field } = pilot;
+  travel(pilot, 0, 1);
+  travel(pilot, 1, 3);
+  pilot.walk(field.layout.graph.sites[3]!, 2);
+  cross(
+    pilot,
+    field.traversal.sections.find((s) => s.route.to === field.monolith.arena)!,
+  );
+  enter(pilot, field.monolith);
+}
+function fall(pilot: Pilot) {
+  for (let i = 0; i < 360 && pilot.world.fighter.hp > 0; i++)
+    pilot.act(10, i < 45 ? ['guard'] : []);
+  assert.equal(pilot.world.fighter.hp, 0);
+  pilot.act(60);
+  pilot.checkpoint(true);
+  retry(pilot);
+}
+
+// 같은 본선 입력을 공유하되 확인할 지점 뒤의 입력은 보내지 않는다.
+function until(match: (state: Pilot['checkpoints'][number]) => boolean) {
+  const { steps, checkpoints } = planJourney(false);
+  const mark = checkpoints.find(match);
+  assert(mark, '본선 확인 지점이 없습니다.');
+  return steps.slice(0, mark.length);
+}
+
+export function planCheckpoint(name: string) {
+  if (name === 'eclipse') return planJourney(true).steps;
+  if (name === 'monolith') return until((s) => s.checkpoint === 'midpoint');
+  if (name === 'formation') return until((s) => s.site === 6 && s.cleared);
+  if (name === 'eclipse-fall') {
+    let died = false;
+    return until((s) => {
+      if (s.site === 10 && s.hp === 0) died = true;
+      return died && s.site === 10 && s.hp > 0 && !s.echo;
+    });
+  }
+  const p = new Pilot();
+  const { world, field } = p;
+  const bridge = field.traversal.sections[0]!;
+  const one = field.layout.graph.main[1]!;
+  if (name === 'monolith-fall') {
+    approach(p);
+    fall(p);
+    approach(p);
+  } else if (name === 'field-leash') {
+    cross(p, bridge);
+    p.walk(one, 17);
+    p.act(20);
+    p.checkpoint(true);
+    cross(p, bridge, true);
+    p.walk({ x: 0, z: -14 }, 0.4);
+    p.act(330);
+    p.checkpoint(true);
+    cross(p, bridge);
+    p.walk(one, 16);
+    p.act(30);
+  } else {
+    travel(p, 0, 1);
+    if (name === 'corridor') {
+      p.walk(one, 2.7);
+      const c = field.traversal.sections.find((s) => s.name === '공명 회랑')!;
+      p.walk(c.stones[0]!, 0.3);
+      if (world.fighter.polarity === 'white') p.act(20, [], ['switch']);
+      p.turn(c.stones[1]!);
+      p.act(42, ['forward'], ['jump']);
+      p.act(50);
+      p.checkpoint(true);
+      assert(p.events.some((e) => e.type === 'RETRY' && e.optional));
+      cross(p, c);
+    } else if (name === 'shrine-echo') {
+      cross(p, bridge, true);
+      p.walk({ x: 0, z: 3 }, 1);
+      rest(p, ['vit']);
+      cross(p, bridge);
+      p.walk(one, 17);
+      fall(p);
+      cross(p, bridge);
+      p.walk(p.campaign.data.echo!, 1);
+      p.act(1);
+      p.checkpoint(true);
+    } else if (name === 'wind') {
+      // 적 무리를 먼저 정리하지 않고 기류에서 사수까지 직접 뛰어든다.
+      const t = field.traversal.terraces[0]!;
+      const route = field.layout.graph.routes.find(
+        (r) => r.from === one && r.to === t.archer.spawn.site,
+      )!;
+      p.walk(one, 2.7);
+      p.walk(onRoute(route, 0.5), 1);
+      p.act(20, [], ['heal']);
+      p.walk(onRoute(route, 0.77), 1);
+      p.walk(t.wind, 0.55);
+      p.turn(t);
+      p.act(16, [], world.fighter.polarity === t.archer.polarity ? ['switch'] : []);
+      p.checkpoint(true);
+      p.act(34, ['forward'], ['jump']);
+      p.checkpoint(true);
+      p.act(7, [], ['attack']);
+      assert(world.fighter.airborne && t.archer.hp === 0, '석단 사수 공중 처치 실패');
+      p.checkpoint(true);
+      p.act(29);
+      assert(Math.abs(world.ground - t.y) < 0.1, '석단 착지 실패');
+    } else assert.equal(name, 'field-trio');
+  }
+  return p.steps;
+}

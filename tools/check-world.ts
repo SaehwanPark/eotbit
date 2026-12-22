@@ -1,3 +1,4 @@
+import { planCrossings, feasible } from '../src/domain/world/crossings';
 import assert from 'node:assert/strict';
 import { generatorVersion, onRoute, stageId, type Site } from '../src/domain/world/graph';
 import { planHighland } from '../src/domain/world/highland';
@@ -7,6 +8,7 @@ import type { Spawn } from '../src/domain/world/placement';
 
 const maxDot = Math.cos((120 * Math.PI) / 180);
 const budgets = new Set([0, 3, 6, 9]);
+const orders = new Set<string>();
 let sites = 0,
   arenas = 0,
   points = 0;
@@ -42,6 +44,29 @@ for (let seed = 0; seed < 1000; seed++) {
     assert.equal(first.terrainSeed, decorated.terrainSeed);
     const { graph, terrainSeed, props, spawns } = first;
     const terrain = new Terrain(graph, terrainSeed);
+    const sections = planCrossings(graph, terrain, first.crossingSeed);
+    assert.deepEqual(sections, planCrossings(graph, terrain, repeat.crossingSeed));
+    assert.equal(sections.length, 6);
+    orders.add(
+      sections
+        .filter((c) => !c.optional)
+        .map((c) => c.name)
+        .join(' → '),
+    );
+    assert.equal(new Set(sections.map((c) => c.name)).size, 6);
+    assert.equal(sections.filter((c) => c.optional).length, 2);
+    for (const c of sections) {
+      where = c.name;
+      assert.equal(c.optional, c.route.to.kind === 'branch');
+      assert.equal(c.stones[0]?.kind, 'fixed');
+      assert.equal(c.stones.at(-1)?.kind, 'fixed');
+      assert.ok(feasible(c.stones));
+      for (const s of c.stones) {
+        for (const p of props)
+          assert.ok(Math.hypot(p.x - s.x, p.z - s.z) > p.radius + 0.6, '발판 중앙 장애물');
+        assert.ok(terrain.walkable(s.x, s.z), '지면 경계 밖 발판');
+      }
+    }
     for (const kind of shrines) {
       const stone = shrinePoint(graph, kind);
       const site = graph.main.find((s) => s.kind === kind)!;
@@ -112,4 +137,5 @@ for (let seed = 0; seed < 1000; seed++) {
     throw error;
   }
 }
+assert.equal(orders.size, 2, '파수꾼 뒤 이동 구간 순서');
 console.log({ stageId, generatorVersion, seeds: 1000, sites, arenas, points });

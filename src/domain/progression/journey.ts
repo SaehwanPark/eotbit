@@ -24,6 +24,7 @@ export interface Journey {
   readonly ending: boolean;
   readonly build: Build;
   readonly echo: Echo | null;
+  readonly corridorClaimed: boolean;
   readonly kills: number;
   readonly resonance: number;
   readonly heals: number;
@@ -42,6 +43,7 @@ export function newJourney(seed: number): Journey {
     ending: false,
     build: initialBuild,
     echo: null,
+    corridorClaimed: false,
     kills: 0,
     resonance: 0,
     heals: 0,
@@ -60,6 +62,7 @@ export function nextRun(progress: Journey): Journey {
   return {
     ...fresh,
     clears: progress.clears,
+    corridorClaimed: progress.corridorClaimed,
     kills: progress.kills,
     build: progress.build,
     resonance: progress.resonance,

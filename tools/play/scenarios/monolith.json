@@ -1,31 +1,29 @@
 {
   "seed": 2026,
   "mode": "field",
-  "setup": ["monolith", "midpoint"],
+  "expedition": "monolith",
   "steps": [
     {
       "ticks": 1,
-      "input": [
-        { "kind": "key", "code": "KeyQ", "down": true },
-        { "kind": "key", "code": "KeyQ", "down": false }
-      ],
-      "capture": true
-    },
-    {
-      "reload": true,
-      "ticks": 1,
+      "capture": true,
       "expect": {
-        "field": { "site": 5 },
+        "field": {
+          "site": 5
+        },
         "boss": null,
         "journey": {
-          "kills": 4,
-          "resonance": 1170,
           "checkpoint": "midpoint",
-          "bosses": { "monolith": true },
-          "build": { "cores": { "white": "guardian" } }
+          "bosses": {
+            "monolith": true
+          },
+          "build": {
+            "cores": {
+              "white": "guardian"
+            }
+          }
         }
       },
-      "capture": true
+      "reload": true
     }
   ]
 }

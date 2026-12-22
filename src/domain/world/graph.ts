@@ -1,6 +1,6 @@
 import { mulberry32 } from '../shared/prng';
 
-export const generatorVersion = 1;
+export const generatorVersion = 2;
 export const stageId = 1;
 export type Point = { readonly x: number; readonly z: number };
 export type SiteKind =

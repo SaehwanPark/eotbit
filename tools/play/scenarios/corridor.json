@@ -1,0 +1,18 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "expedition": "corridor",
+  "steps": [
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "journey": {
+          "corridorClaimed": true,
+          "resonance": 950
+        }
+      },
+      "reload": true
+    }
+  ]
+}

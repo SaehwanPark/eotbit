@@ -58,6 +58,8 @@ export function exposeSession(
       player: {
         x: world.x,
         ground: world.ground,
+        airborne: world.fighter.airborne,
+        floor: world.flight.floor,
         z: world.z,
         facing: world.facing,
         moving: world.moving,

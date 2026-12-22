@@ -53,7 +53,7 @@ export type PlayerAction =
 
 export type OverdriveChip =
   | { readonly kind: 'NONE' }
-  | { readonly kind: 'SPLIT_RELEASE'; readonly minGauge: 50; readonly powerScale: 0.55 }
+  | { readonly kind: 'SPLIT_RELEASE'; readonly minGauge: 20; readonly costRatio: 0.5; readonly powerScale: 1.1 }
   | { readonly kind: 'OVERCHARGE'; readonly maxGauge: 150 }
   | { readonly kind: 'BACKFLOW_SHIELD' };
 
@@ -66,6 +66,8 @@ export type CombatEvent =
   | { readonly type: 'FIRE_HOMING_BARRAGE'; readonly castPolarity: Polarity; readonly preferredColor: Polarity; readonly count: number };
 ```
 
+[해방 규칙](../src/domain/combat/release.ts)은 게이지 20부터 현재량과 칩 장착 여부를 받아 소비량과 위력을 함께 계산한다. 발동 순간의 검 색과 위력을 탄과 참격이 보관한다. [돌격 전조](../src/simulation/charge.ts)는 발사까지 남은 시간과 충돌 반경에서 최초 접촉 틱을 예측한다. 화면 안의 링과 화면 밖 표시는 이 예측을 공유하며 방어 성공 여부는 실제 충돌 때 계산한다.
+
 ### 2.3 우선순위 입력 버퍼 (160ms)
 
 일반 실행은 [시점 잠금](../src/shell/engine/playFocus.ts)을 얻은 뒤에만 전투를 진행한다. 포커스 상실·숨김·잠금 해제 시 누름·유지·마우스 변위와 소리를 비우고, 다음 행동 선택 전에 대기 입력을 취소한다. 비석은 잠금 없이 키보드로 선택한다. 재개 클릭은 전투에 보내지 않는다.
@@ -73,7 +75,8 @@ export type CombatEvent =
 [보행](../src/simulation/footwork.ts)은 충돌 후 실제 변위로 위상을 진행한다. 지지하는 발의 월드 좌표를 고정하고 착지 틱에 소리와 먼지를 낸다. [관절](../src/shell/visuals/armor.ts)은 지면 기울기와 발목 위치에서 무릎을 역산한다. 몸과 적의 반동은 모델에만 적용한다.
 
 * 셸은 누름과 유지를 구분해 전달합니다. 매 고정 틱에 유효한 입력을 즉시 처리합니다. 160ms는 대기 입력의 수명입니다.
-* 동시 입력 우선순위는 리듬 전환 → 회피 → 가드 → 해방 → 약공격입니다. 일반 전환은 선딜·판정 잠금과 쿨타임을 검사합니다.
+* [이동 입력](../src/simulation/controls.ts)은 방향별 누름 간격을 비교한다. 13틱 이내 재입력은 대시, 이어지는 유지는 질주다. [비행](../src/simulation/flight.ts)은 발 높이와 바닥 높이를 분리한다. 걸어 나간 뒤 7틱의 유예와 착지 전 9틱의 예약은 점프에만 적용한다. 발판이 무너지거나 검을 바꿔 지지가 사라지면 유예를 주지 않는다.
+* 이륙이 가능한 점프를 먼저 처리한다. 공중에서는 검 전환과 한 번의 내려치기를 검사한다. 지상 동시 입력 우선순위는 리듬 전환 → 회피 → 가드 → 해방 → 약공격입니다. 일반 전환은 선딜·판정 잠금과 쿨타임을 검사합니다.
 * 가드 진입 시 경과 시간은 0입니다. 유지 중에는 초기화하지 않습니다. 피격 시 `elapsed <= 0.18s`이면 동색 탄·빔에는 퍼펙트 흡수, 돌격에는 패링을 적용합니다. 반대 색 탄·빔에는 저스트 보너스가 없습니다.
 
 ---
@@ -99,7 +102,13 @@ export type CombatEvent =
 2. **트리오(3마리) 단위 예산 소비:** `[돌격1+투사체2]`, `[잡졸2+엘리트1]` 등 3마리 템플릿으로만 스폰.
 3. **공간적 각도 분리:** 흑 트리오와 백 트리오 공존 시 아레나 중심 기준 최소 `100°~120°` 이상 떨어뜨려 배치하고, 적에게는 아레나 중심 기준 `flatRadius + 16m` 리시(Leash)를 걸어 타 아레나와의 혼선을 차단합니다.
 
-### 3.4 고원 생성기 1의 검증 기준
+### 3.4 고원 생성기 2의 검증 기준
+
+[고원 생성](../src/domain/world/highland.ts)은 버전 1의 경로·지면·장애물·편성 난수열을 유지하고 버전 2의 별도 난수열로 [발판](../src/domain/world/crossings.ts)을 놓는다. 시드별로 두 번째와 마지막 본선 일반 전투장에 석단과 기류를 둔다. 일반 편성에는 검병과 공명수가 추가되고 진입로를 비우도록 좌표를 조정한다. 보스방은 평지다.
+
+첫 석교와 계단 뒤에는 시드에 따라 부유석 회랑과 절벽 잔도의 순서가 달라진다. 이동석의 최대 변위와 상승 높이를 포함해 양방향 도약 거리를 계산한다. 도약 범위를 벗어나면 옆으로 휜 폭과 추가 높이를 줄인 배치로 대체하고 다시 검사한다. [구간 이동](../src/simulation/field/traversal.ts)이 지지 여부와 발판 이동, 추락·재시도, 공명 회랑의 보상을 담당한다. 지면파는 같은 지면과 발판에서 높이를 구하고 협곡의 빈 부분은 그리지 않는다.
+
+[저장소](../src/shell/storage/gameSave.ts)는 생성기 1의 기록을 읽어 버전 2로 옮긴다. 진행도·해금·장비·자원은 유지하고 새 협곡에 걸린 잔향은 진입 고정석으로 옮긴다. `corridorClaimed`가 없으면 미수령으로 시작하며 최초 수령 뒤에는 재접속과 다음 회차에도 유지한다. 호환되지 않는 기록은 덮어쓰지 않는다.
 
 같은 스테이지와 마스터 시드에서 [경로](../src/domain/world/graph.ts), [지형](../src/domain/world/terrain.ts), [배치](../src/domain/world/placement.ts)를 각각 재현한다. 경로를 1m보다 촘촘히 표본화한 뒤 높이와 경계 거리를 1m 격자에 굽는다. 각 64m 타일은 65×65개 정점을 가지며 지면 조회와 렌더링이 같은 대각선으로 두 삼각형을 나눈다.
 

@@ -255,7 +255,7 @@ h1 {
 .controls {
   bottom: 4vh;
   left: 3vw;
-  gap: clamp(0.46rem, 0.89vw, 1rem);
+  gap: clamp(0.36rem, 0.62vw, 0.86rem);
   font-size: 0.86rem;
   font-weight: 600;
   flex-wrap: wrap;
@@ -660,12 +660,12 @@ kbd {
     left: 54%;
   }
 }
-#hud.split .stat:last-child .track::after {
+#hud .stat:last-child .track::after {
   content: '';
   position: absolute;
   top: -0.15rem;
   bottom: -0.15rem;
-  left: 50%;
+  left: 20%;
   border-left: 2px solid #fff;
   filter: drop-shadow(0 0 2px #072c3b);
 }
@@ -779,6 +779,10 @@ kbd {
 }
 .threats .charge {
   color: #ffbf2c;
+}
+.threats .parry::after {
+  box-shadow: 0 0 0.7rem 0.3rem #ffbe24;
+  color: white;
 }
 .threats .charge::before {
   border-top-width: 0.32rem;

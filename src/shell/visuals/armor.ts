@@ -116,7 +116,12 @@ function legs(skeleton: Group, tint: Color) {
         sin = Math.sin(world.facing);
       const pitch = foot.pitch * (1 - kneel);
       const terrain = world.field?.terrain;
-      const ground = (terrain?.getTerrainHeight(foot.x, foot.z) ?? 0) - world.ground;
+      const ground = world.fighter.airborne
+        ? 0
+        : Math.max(
+            -0.16,
+            Math.min(0.16, (terrain?.getTerrainHeight(foot.x, foot.z) ?? 0) - world.ground),
+          );
       const ax = 0.18 * Math.sin(foot.heading),
         az = -0.18 * Math.cos(foot.heading);
       const slope = terrain

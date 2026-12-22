@@ -49,6 +49,11 @@ function stroke(
     -1.06 - (0.42 - 0.24 * side * (1 - 2 * phase)) * load,
     'YXZ',
   );
+  if (action.kind === 'ATTACK' && action.aerial) {
+    body.rotation.set(-0.46 * load, 0.23 * turn, 0);
+    blade.position.set(0.29, 1.36 + 0.32 * wind - phase * 0.71, -0.42);
+    blade.rotation.set(-0.1 - 2.65 * phase, 0, -0.24);
+  }
   const contact = Math.max(0, 1 - Math.abs(now - contactTick) / 2.4);
   if (contact > 0) {
     inverse.copy(body.quaternion).invert();

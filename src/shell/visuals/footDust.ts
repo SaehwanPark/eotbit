@@ -40,7 +40,7 @@ export function footDust(scene: Scene, world: World) {
       p.dash = event.type === 'DODGE';
       p.x = event.type === 'FOOTFALL' ? event.x : world.x;
       p.z = event.type === 'FOOTFALL' ? event.z : world.z;
-      p.y = world.field?.terrain.getTerrainHeight(p.x, p.z) ?? 0;
+      p.y = world.ground;
     },
     update() {
       dust.count = streak.count = 0;
@@ -61,7 +61,7 @@ export function footDust(scene: Scene, world: World) {
           pose.updateMatrix();
           dust.setMatrixAt(dust.count++, pose.matrix);
         }
-        if (!p.dash || t >= 0.69) continue;
+        if (!p.dash || world.tick - p.tick >= 15) continue;
         const dx = world.x - p.x,
           dz = world.z - p.z;
         const length = Math.hypot(dx, dz);
@@ -71,7 +71,7 @@ export function footDust(scene: Scene, world: World) {
           const k = 0.77 + i * 0.06;
           pose.position.set(p.x + k * dx, world.ground + 0.42 + 0.28 * i, p.z + k * dz);
           pose.rotation.y = Math.atan2(dx, dz);
-          pose.scale.set(0.17 * (1 - t), 0.05 * (1 - t * 1.4), length * (0.27 - i * 0.04));
+          pose.scale.set(0.17 * (1 - t), 0.05 * (1 - t), length * (0.27 - i * 0.04));
           pose.updateMatrix();
           streak.setMatrixAt(streak.count++, pose.matrix);
         }

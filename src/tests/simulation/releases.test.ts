@@ -89,14 +89,14 @@ it('같은 색 F는 한 번만 피해를 주고 강인도를 깎아 전조를 �
   expect(events.filter((e) => e.type === 'SLASH_HIT')).toHaveLength(1);
 });
 
-it('게이지가 100 미만이면 두 해방 모두 자원을 그대로 둔다', () => {
+it('게이지가 20 미만이면 두 해방 모두 자원을 그대로 둔다', () => {
   for (const button of [control.melee, control.ranged]) {
     const { fighter, events, tap, run } = room();
-    fighter.gauge = 99.9;
+    fighter.gauge = 19.9;
     tap(button);
     run();
     expect(events.map((e) => e.type)).toEqual(['RELEASE_DENIED']);
-    expect(fighter.gauge).toBe(99.9);
+    expect(fighter.gauge).toBe(19.9);
     expect(fighter.action.kind).toBe('LOCOMOTION');
   }
 });

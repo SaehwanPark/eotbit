@@ -129,7 +129,7 @@ function preview(world: World, key: ShrineRow) {
       return [
         line(
           bosses.eclipse
-            ? '게이지 50으로 55% 위력의 해방을 쓸 수 있습니다.'
+            ? '20부터 절반을 써서 소비량의 110% 위력으로 해방합니다.'
             : '에클립스를 쓰러뜨리면 분할 방출 칩을 얻습니다.',
         ),
       ];

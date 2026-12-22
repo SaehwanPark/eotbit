@@ -3,6 +3,7 @@ import { planHighland, type Highland } from '../../domain/world/highland';
 import type { Site } from '../../domain/world/graph';
 import { Terrain } from '../../domain/world/terrain';
 import type { World } from '../worldRuntime';
+import { Traversal } from './traversal';
 import { FieldEnemy } from './fieldEnemy';
 import { AttackOrder } from './attackOrder';
 import { Monolith } from '../bosses/monolith';
@@ -12,6 +13,7 @@ import type { Boss } from '../bosses/boss';
 export class Field {
   readonly stones;
   readonly layout: Highland;
+  readonly traversal: Traversal;
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
   readonly monolith: Monolith;
@@ -31,6 +33,8 @@ export class Field {
     }
     this.orders = Array.from(bySite.values());
     this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s, bySite.get(s.site)));
+    this.traversal = new Traversal(this);
+    for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
     this.monolith = new Monolith(this.layout.graph.main.find((s) => s.kind === 'monolith')!);
     this.eclipse = new Eclipse(this.layout.graph.main.find((s) => s.kind === 'eclipse')!);
@@ -55,7 +59,12 @@ export class Field {
   }
 
   canStand(x: number, z: number, radius = 0.45) {
-    if (!this.terrain.walkable(x, z)) return false;
+    return (
+      this.terrain.walkable(x, z) && !this.traversal.gap({ x, z }) && this.clearAt(x, z, radius)
+    );
+  }
+
+  private clearAt(x: number, z: number, radius = 0.45) {
     for (const p of this.stones) {
       if ((p.x - x) ** 2 + (p.z - z) ** 2 < (radius + 0.72) ** 2) return false;
     }
@@ -75,15 +84,21 @@ export class Field {
     )
       world.z = previousZ;
     this.boss?.confine(world);
-    if (!this.canStand(world.x, world.z)) {
-      if (this.canStand(world.x, previousZ)) world.z = previousZ;
-      else if (this.canStand(previousX, world.z)) world.x = previousX;
+    const allowed = (x: number, z: number) =>
+      this.clearAt(x, z) &&
+      (this.current.kind !== 'entrance' ||
+        z < this.current.z - this.current.flatRadius ||
+        this.terrain.walkable(x, z)) &&
+      (this.traversal.terraceHeight({ x, z }) <= world.ground + 0.25 ||
+        world.ground < this.terrain.getTerrainHeight(x, z) - 0.2);
+    if (!allowed(world.x, world.z)) {
+      if (allowed(world.x, previousZ)) world.z = previousZ;
+      else if (allowed(previousX, world.z)) world.x = previousX;
       else {
         world.x = previousX;
         world.z = previousZ;
       }
     }
-    world.ground = this.terrain.getTerrainHeight(world.x, world.z);
   }
 
   update(world: World) {

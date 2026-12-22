@@ -97,7 +97,7 @@ export function cueFor(event: GameEvent): Cue | null {
       return 'slash';
     case 'FOOTFALL':
       return 'foot';
-    case 'DODGE':
+    case 'EVADE':
       return 'step';
     case 'MELEE_HIT':
     case 'SLASH_HIT': {

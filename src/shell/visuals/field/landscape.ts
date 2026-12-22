@@ -1,3 +1,4 @@
+import { createCrossings } from './crossings';
 import { createBossCourt } from './bossCourt';
 import { ridges } from './ridges';
 import {
@@ -23,7 +24,7 @@ import type { Field } from '../../../simulation/field/field';
 import type { World } from '../../../simulation/worldRuntime';
 import { placeRocks, placeGrass } from './vegetation';
 
-function makeTile(terrain: Terrain, left: number, top: number) {
+function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
   const geometry = new BufferGeometry();
   const positions = [],
     normals = [],
@@ -35,14 +36,16 @@ function makeTile(terrain: Terrain, left: number, top: number) {
     for (let col = 0; col < width; col++) {
       const x = left + col,
         z = top + row;
-      positions.push(x, terrain.getTerrainHeight(x, z), z);
+      const cliff = terrain.edgeDistance(x, z) > 1.5 || field.traversal.gap({ x, z });
+      const cut = cliff ? 12 + Math.sin(x * 4 + z * 7) * 1.9 + Math.cos(z * 1.8 - x * 2.9) : 0;
+      positions.push(x, terrain.getTerrainHeight(x, z) - cut, z);
       // 경계를 공유하는 정점은 이웃 타일에서도 같은 차분으로 법선을 얻는다.
       const dx = terrain.getTerrainHeight(x - 1, z) - terrain.getTerrainHeight(x + 1, z);
       const dz = terrain.getTerrainHeight(x, z - 1) - terrain.getTerrainHeight(x, z + 1);
       const inv = 1 / Math.hypot(dx, 2, dz);
       normals.push(dx * inv, 2 * inv, dz * inv);
-      uv.push(x / 6.6, -z / 6.6);
-      blend.push(terrain.stoneRatio(x, z));
+      uv.push(x / 6.6, (-z + cut * 0.8) / 6.6);
+      blend.push(cliff ? -4 : terrain.stoneRatio(x, z));
       if (row === tileSize || col === tileSize) continue;
       const i = row * width + col;
       indices.push(i, i + width, i + 1, i + 1, i + width, i + width + 1);
@@ -92,6 +95,8 @@ function terrainMaterial(stone: Texture, grass: Texture, normal: Texture) {
       vec3 base=mix(moss*vec3(.59,.83,.69),rock*vec3(.53,.70,.84),amount);
       base*=mix(.54,1.22,patina);
       base*=.83+.26*smoothstep(.046,.24,moss.g);
+      float face=1.-smoothstep(-1.,0.,slate);
+      base=mix(base,rock*vec3(.13,.19,.26),face);
       diffuseColor.rgb*=mix(base,vec3(dot(base,vec3(.23,.64,.13))),.24);
     `,
         )
@@ -134,13 +139,14 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   const centers: Vector3[] = [];
   for (let x = terrain.minX; x < terrain.maxX; x += tileSize)
     for (let z = terrain.minZ; z < terrain.maxZ; z += tileSize) {
-      const tile = makeTile(terrain, x, z);
+      const tile = makeTile(terrain, x, z, field);
       const id = floor.addInstance(floor.addGeometry(tile));
       centers[id] = tile.boundingSphere!.center;
     }
   scene.add(floor);
   scene.add(ridges(field, grass));
   placeRocks(scene, field, foreground, grass);
+  const platforms = createCrossings(scene, field, stone);
   const wind = placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
   const end = createBossCourt(scene, field, field.eclipse, foreground);
@@ -149,6 +155,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       const center = centers[i]!;
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
+    platforms(world);
     wind(world);
     court(world.z);
     end(world.z);

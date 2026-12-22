@@ -20,11 +20,38 @@ export const control = {
   heal: 1 << 18,
   up: 1 << 19,
   down: 1 << 20,
+  jump: 1 << 21,
+  modifier: 1 << 22,
 } as const;
 
 export type Control = (typeof control)[keyof typeof control];
 
 export class Controls {
+  doubleTap = true;
+  private taps = new Map<number, number>();
+  private sprintKey = 0;
+
+  movement(tick: number) {
+    const directions = control.forward | control.back | control.left | control.right;
+    if (this.cancelled || !this.doubleTap) this.taps.clear();
+    if (!(this.held & this.sprintKey)) this.sprintKey = 0;
+    const ctrl = !!(this.held & control.modifier);
+    for (const key of [control.forward, control.back, control.left, control.right]) {
+      if (!(this.pressed & key)) continue;
+      const last = this.taps.get(key) ?? -Infinity;
+      if (ctrl || (this.doubleTap && tick - last <= 0.22 * 60)) {
+        this.pressed |= control.dodge;
+        this.sprintKey = key;
+        this.taps.delete(key);
+      } else if (this.doubleTap) this.taps.set(key, tick);
+    }
+    if (this.pressed & control.modifier && this.held & directions) {
+      this.pressed |= control.dodge;
+      this.sprintKey = this.held & directions;
+    }
+    return this.held | (this.held & this.sprintKey ? control.dodge : 0);
+  }
+
   held = 0;
   cancelled = false;
   pressed = 0;
@@ -48,6 +75,7 @@ export class Controls {
   }
 
   clear() {
+    this.sprintKey = 0;
     this.held = 0;
     this.endTick();
     this.cancelled = true;

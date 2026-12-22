@@ -26,7 +26,7 @@ export class Footwork {
   advance(world: World, dx: number, dz: number, distance = 0) {
     const { fighter, facing, x, z } = world;
     const dash = fighter.action.kind === 'DODGE';
-    const walking = !dash && world.moving;
+    const walking = !fighter.airborne && !dash && world.moving;
     const guard = fighter.action.kind === 'GUARD';
     this.run += (Number(walking && fighter.sprinting) - this.run) * 0.3;
     this.weight += (Number(walking) - this.weight) * 0.32;
@@ -95,6 +95,10 @@ export class Footwork {
           : foot.lift * (1 - ease);
       foot.pitch = walking ? (stance ? 0.25 : -0.46 + 0.72 * smooth(t)) : foot.pitch * (1 - ease);
       if (dash) foot.pitch = -drive * (side > 0 ? 0.48 : 0.12);
+      if (fighter.airborne) {
+        foot.lift = side > 0 ? 0.32 : 0.14;
+        foot.pitch = -0.7;
+      }
       if (stance && this.walking) {
         world.emit({ type: 'FOOTFALL', tick: world.tick, x: foot.x, z: foot.z });
       }
