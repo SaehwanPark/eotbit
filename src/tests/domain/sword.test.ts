@@ -79,7 +79,7 @@ describe('기본 해방', () => {
   it('게이지 미달이나 다른 행동 중에는 발동하지 않는다', () => {
     const use = (action: PlayerAction, gauge: number) =>
       beginRelease(action, 'black', gauge, { kind: 'melee' });
-    expect(use(idle, 99.9)).toBeNull();
+    expect(use(idle, 19.9)).toBeNull();
     expect(use(attack, 100)).toBeNull();
   });
 });

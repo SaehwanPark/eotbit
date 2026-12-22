@@ -275,7 +275,7 @@ export class Fighter {
       ) {
         const ranged = pending.has(control.ranged);
         pending.consume(control.ranged | control.melee);
-        if (this.gauge >= releaseThreshold(this.build.split)) {
+        if (this.gauge >= releaseThreshold) {
           this.requestedRelease = ranged ? 'ranged' : 'melee';
           return;
         }

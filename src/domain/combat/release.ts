@@ -18,8 +18,11 @@ export function preferredColor(saber: Polarity, { locked, combo, visible }: Targ
 type ReleaseRequest =
   { readonly kind: 'ranged'; readonly view: TargetView } | { readonly kind: 'melee' };
 
-export function releaseThreshold(split: boolean) {
-  return split ? 50 : offense.fullGauge;
+export const releaseThreshold = 20;
+
+export function releaseBudget(gauge: number, split: boolean) {
+  const gaugeCost = split ? gauge / 2 : gauge;
+  return { gaugeCost, power: (gaugeCost / offense.fullGauge) * (split ? 1.1 : 1) };
 }
 
 export function beginRelease(
@@ -29,12 +32,11 @@ export function beginRelease(
   request: ReleaseRequest,
   split = false,
 ) {
-  if (action.kind !== 'LOCOMOTION' || gauge < releaseThreshold(split)) return null;
-  const partial = gauge < offense.fullGauge;
-  const power = partial ? 0.55 : 1;
+  if (action.kind !== 'LOCOMOTION' || gauge < releaseThreshold) return null;
+  const { gaugeCost, power } = releaseBudget(gauge, split);
   const cast = {
     castPolarity: saber,
-    gaugeCost: partial ? 50 : offense.fullGauge,
+    gaugeCost,
     resetRecoveryDelay: true,
   } as const;
   if (request.kind === 'ranged') {

@@ -6,32 +6,31 @@ import { control } from '../../simulation/controls';
 import { Fighter } from '../../simulation/fighter';
 import { room } from './room';
 
-it('칩은 50부터 100 미만일 때만 분할 방출한다', () => {
-  const split = (gauge: number) =>
-    beginRelease({ kind: 'LOCOMOTION' }, 'black', gauge, { kind: 'melee' }, true);
-  expect(split(49.999)).toBeNull();
-  expect(split(50)).toMatchObject({ power: 1.1, gaugeCost: 50 });
-  expect(split(99.99)).toMatchObject({ power: 1.1, gaugeCost: 50 });
-  expect(split(100)).toMatchObject({ power: 2, gaugeCost: 100 });
+it('가드 중에는 칩이 있어도 해방하지 않는다', () => {
   expect(
     beginRelease({ kind: 'GUARD', elapsed: seconds(0) }, 'white', 90, { kind: 'melee' }, true),
   ).toBeNull();
 });
 
-it('분할 방출 E와 F는 50을 쓰고 반대 색에 132와 264 피해를 준다', () => {
-  for (const key of [control.ranged, control.melee]) {
-    const { world, run, tap, events } = room();
-    world.fighter = new Fighter(world.emit, { ...initialBuild, split: true });
-    world.fighter.gauge = 73;
-    tap(key);
-    run(40);
-    const damage = events.reduce(
-      (total, e) => (e.type === 'HOMING_HIT' || e.type === 'SLASH_HIT' ? total + e.damage : total),
-      0,
-    );
-    expect(world.fighter.gauge).toBe(23);
-    expect(damage).toBeCloseTo(key === control.ranged ? 132 : 264);
-  }
+it.each([19, 20, 50, 99, 100])('게이지 %i에서 동색 해방의 피해와 잔량을 계산한다', (gauge) => {
+  for (const split of [false, true])
+    for (const key of [control.ranged, control.melee]) {
+      const { world, run, tap, events } = room();
+      world.fighter = new Fighter(world.emit, { ...initialBuild, split });
+      world.pattern.enemy.polarity = 'white';
+      world.locked = world.pattern.enemy;
+      world.fighter.gauge = gauge;
+      tap(key);
+      run(40);
+      const damage = events.reduce(
+        (total, e) =>
+          e.type === 'HOMING_HIT' || e.type === 'SLASH_HIT' ? total + e.damage : total,
+        0,
+      );
+      const spent = gauge < 20 ? 0 : split ? gauge / 2 : gauge;
+      expect(world.fighter.gauge).toBe(gauge - spent);
+      expect(damage).toBeCloseTo(spent * (split ? 1.1 : 1) * (key === control.ranged ? 1.2 : 2.4));
+    }
 });
 
 it('잔심 색으로 리듬 전환 시 스태미나 18 회복, 120틱 동안 반대 색만 20% 추가 피해를 준다', () => {

@@ -660,12 +660,12 @@ kbd {
     left: 54%;
   }
 }
-#hud.split .stat:last-child .track::after {
+#hud .stat:last-child .track::after {
   content: '';
   position: absolute;
   top: -0.15rem;
   bottom: -0.15rem;
-  left: 50%;
+  left: 20%;
   border-left: 2px solid #fff;
   filter: drop-shadow(0 0 2px #072c3b);
 }
