@@ -22,15 +22,14 @@ const scenario = scenarioSchema.parse(JSON.parse(await readFile(source, 'utf8'))
 await mkdir('.playtest', { recursive: true });
 const folder = await mkdtemp('.playtest/run-');
 const game = new GameClient();
-const samples: unknown[][] = [[], []];
+const samples: [unknown[], unknown[]] = [[], []];
 
 async function play(pass: 0 | 1) {
   const initial = await game.run(pass === 0 ? 'game_start' : 'game_reset', { seed: scenario.seed });
   const observations = samples[pass];
-  if (!observations) throw new Error('잘못된 재생 순서입니다.');
   observations.push(initial);
   assert.equal(initial['tick'], 0);
-  if (pass === 1) assert.deepStrictEqual(initial, samples[0]?.[0]);
+  if (pass === 1) assert.deepStrictEqual(initial, samples[0][0]);
   let tick = 0;
   for (const step of scenario.steps) {
     if (step.input?.length) await game.run('game_input', { events: step.input });
@@ -42,7 +41,7 @@ async function play(pass: 0 | 1) {
     }
     assert.equal(state['tick'], tick);
     if (step.expect) assert.partialDeepStrictEqual(state, step.expect);
-    if (pass === 1) assert.deepStrictEqual(state, samples[0]?.[observations.length - 1]);
+    if (pass === 1) assert.deepStrictEqual(state, samples[0][observations.length - 1]);
   }
   const final = await game.run('game_observe');
   assert.deepStrictEqual(final, observations.at(-1));

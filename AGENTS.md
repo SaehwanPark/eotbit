@@ -7,6 +7,7 @@
 - 구현 전 [개발 원칙](docs/contributing/engineering.md)을 따른다. 코드와 런타임이 모두 그대로면 테스트·CI를 돌리지 않고 버전도 유지한다.
 - 브라우저 개발·검증은 Chrome 또는 Chromium만 대상으로 한다. 다른 브라우저 테스트는 생략한다. GitHub CI는 기본적으로 실행하지 않고 [필수 조건](docs/contributing/engineering.md#검증-범위와-github-크레딧)을 충족할 때만 최소한으로 쓴다.
 - 기능 검증은 환경 구축 후 로컬 AI 테스트 플레이를 우선한다. 별도 요청이 없으면 사람의 확인·플레이를 기다리지 않고 자율 진행하며 피드백은 GitHub 이슈로 비동기 처리한다.
+- 로컬 플레이는 [eotbit-play](.agents/skills/eotbit-play/SKILL.md), 실패 기록 재생과 수정 전후 비교는 [eotbit-replay](.agents/skills/eotbit-replay/SKILL.md)를 따른다.
 - 수직 슬라이스·GitHub 이슈는 [eotbit-slice](.agents/skills/eotbit-slice/SKILL.md)로 시작한다.
 - 판정·밸런스는 [eotbit-combat](.agents/skills/eotbit-combat/SKILL.md), 필드·복원은 [eotbit-world](.agents/skills/eotbit-world/SKILL.md), HUD·카메라·전조는 [eotbit-readability](.agents/skills/eotbit-readability/SKILL.md)를 참고한다.
 - 배경·캐릭터·전투 화면 작업 전 [비주얼 가이드](docs/05_visual-guide.md)에서 해당 장면의 컨셉아트를 확인한다.

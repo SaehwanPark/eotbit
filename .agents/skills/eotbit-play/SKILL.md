@@ -1,0 +1,15 @@
+---
+name: eotbit-play
+description: 엇빛의 플레이 가능한 변경을 로컬 Chrome·Chromium과 MCP로 조작해 화면과 이벤트를 비교할 때 사용한다.
+---
+
+# 조작으로 결과 확인하기
+
+저장소 루트에서 `npm ci`로 준비한다. 기본은 설치된 Chrome이다. Chromium을 쓰려면 실행 파일의 절대 경로를 `EOTBIT_CHROMIUM`에 지정한다.
+
+1. 확인할 행동과 예상 결과를 정한다. 첫 연결은 `npm run play`로 확인한다. [이동 시나리오](../../../tools/play/scenarios/movement.json)는 시드 0에서 W를 36틱 누른 뒤 놓고 마우스를 움직인다. 37틱의 위치는 (0, 2)이고 이동 시작·정지 이벤트는 1틱과 37틱이다.
+2. 출력된 `.playtest/run-…/`의 PNG를 열어 시점과 자세를 본다. `record.json`의 상태와 이벤트로 판정을 확인한다. 같은 구간의 화면과 상태가 어긋나면 최초로 달라지는 틱을 좁힌다.
+3. 다른 행동은 시나리오를 복사해 `input`, `ticks`, 부분 상태 `expect`, 캡처 여부 `capture`를 정하고 `npm run play -- 파일경로`로 실행한다. 한 단계의 입력을 모두 보낸 뒤 지정한 틱만큼 진행한다. 키·버튼은 해제할 때까지 유지된다.
+4. 직접 관찰하며 조작하려면 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 연결한다. `game_start`로 시드를 정하고 `game_input` → `game_step` → `game_capture`와 `game_observe`를 반복한다. [도구 입력](../../../tools/play/protocol.ts)을 따른다. `game_reset`으로 초기화하고 끝나면 `game_stop`으로 닫는다. 별도 개발 서버는 필요 없다.
+
+실패는 [eotbit-replay](../eotbit-replay/SKILL.md)로 재생한다. 헤드리스 결과로 실제 렌더링 성능이나 사람의 체감을 추정하지 않는다.

@@ -13,7 +13,8 @@ export function connectInput(canvas: HTMLCanvasElement, input: Controls) {
 
   function keyboard(event: KeyboardEvent) {
     const button = keys.get(event.code);
-    if (!button || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!button) return;
+    if (event.type === 'keydown' && (event.metaKey || event.ctrlKey || event.altKey)) return;
     event.preventDefault();
     if (!event.repeat) input.set(button, event.type === 'keydown');
   }

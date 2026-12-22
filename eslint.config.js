@@ -17,7 +17,7 @@ function restrictLayers(layers) {
 }
 
 export default defineConfig(
-  globalIgnores(['dist/', 'coverage/']),
+  globalIgnores(['dist/', 'coverage/', '.playtest/']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {
