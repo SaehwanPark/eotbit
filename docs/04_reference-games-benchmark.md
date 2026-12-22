@@ -1,6 +1,6 @@
 # 참고 게임 벤치마크 및 레퍼런스 분석
 
-> **문서 목적:** 엇빛의 3D 탄막 시인성, 광선검 타격감, 흑/백 속성 전환 리듬, 소울라이크 성장·패링 감각을 구현하고 튜닝할 때 기준으로 삼을 상용 게임 레퍼런스를 정리합니다.
+> **문서 목적:** 엇빛의 3D 탄막 시인성, 빛칼 타격감, 흑/백 속성 전환 리듬, 성장과 쳐내기 감각을 구현하고 튜닝할 때 기준으로 삼을 상용 게임 레퍼런스를 정리합니다.
 
 ---
 
@@ -79,14 +79,14 @@
 
 | 참고 요소 | 출처 | 우리 게임(`src/`) 적용 위치 및 수치 가이드 |
 |---|---|---|
-| 하이앵글 록온 카메라 | *Furi* | `shell/engine/cameraRig.ts` — 평시 피치 `25°~30°`, 록온 시 카메라 높이·거리 자동 보정 |
-| On-Press 즉시 입력 | *Furi* 개선 | `simulation/inputBuffer.ts` — `Space` 회피, `RMB` 가드 모두 누름을 기록하고 행동 가능 시 첫 고정 틱에 처리 |
+| 하이앵글 표적 고정 카메라 | *Furi* | `shell/engine/cameraRig.ts` — 평시 피치 `25°~30°`, 표적 고정 시 카메라 높이·거리 자동 보정 |
+| On-Press 즉시 입력 | *Furi* 개선 | `simulation/inputBuffer.ts` — `Space` 점프, `RMB` 막기 모두 누름을 기록하고 행동 가능 시 첫 고정 틱에 처리 |
 | 3D 탄막 속도·크기 보정 | *NieR*, *Returnal* | `domain/combat/constants.ts` — 투사체 반경 `0.35~0.45m`, 탄속 `12~18 m/s`로 근접전 인지 여유 확보 |
-| 3원칙 시인성 구분 | *Returnal*, *Outland* | `shell/visuals/` — 백(시안·구체), 흑(심홍·팔면체), 돌격(황금 링) + Selective Bloom |
+| 3원칙 시인성 구분 | *Returnal*, *Outland* | `shell/visuals/` — 백(시안·구체), 흑(심홍·팔면체), 돌격(금빛 고리) + Selective Bloom |
 | 화면 밖 위협 경고 | *Returnal* | `shell/ui/hud.ts` — 화면 밖 투사체/돌격 방향을 캐릭터 주변 반원형 아크로 표시 |
-| 가드 유지 vs 저스트 판정 | *Star Wars Jedi* | `domain/combat/defenseResolver.ts` — 가드 경과 `0.18s` 이내 동색 퍼펙트 흡수 또는 돌격 패링 |
-| 히트스톱 & 스파크 | *Star Wars Jedi*, *Sekiro* | `simulation/fixedLoop.ts` & `shell/audio/` — 패링·퍼펙트 흡수 시 `40ms` 히트스톱 + 고음 차임 |
-| 리듬 후딜 캔슬 | *Nioh* | `domain/combat/playerFsm.ts` — 적중 후 `0.20s` 창 내 `Shift` 전환 시 후딜 캔슬 + 스태미나 `+12` |
+| 막기 유지 vs 저스트 판정 | *Star Wars Jedi* | `domain/combat/defense.ts` — 막기 경과 `0.18s` 이내 동색 완벽 흡수 또는 돌격 쳐내기 |
+| 히트스톱 & 스파크 | *Star Wars Jedi*, *Sekiro* | `simulation/fixedLoop.ts` & `shell/audio/` — 쳐내기·완벽 흡수 시 `40ms` 히트스톱 + 고음 차임 |
+| 리듬 후딜 캔슬 | *Nioh* | `domain/combat/playerFsm.ts` — 적중 후 `0.20s` 창 내 `Shift` 전환 시 후딜 캔슬 + 기력 `+12` |
 
 ---
 

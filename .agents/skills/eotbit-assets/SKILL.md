@@ -9,7 +9,7 @@ description: 엇빛의 모델·텍스처·HDRI·아이콘·효과음·음악을 
 
 [비주얼 가이드](../../../docs/05_visual-guide.md)와 [시각·음향 규칙](../../../docs/02_technical-architecture.md)을 보고 플레이어가 읽어야 할 신호를 정한다. 기존 파일을 살핀 뒤 CC0·CC BY 등 무료 애셋을 적극적으로 찾아 쓴다. 직접 제작·합성하거나 허용된 소스를 가공해 섞어도 좋다.
 
-- 바람의 고원은 [Poly Haven](https://polyhaven.com/)의 흐린 하늘과 암석, [ambientCG](https://ambientcg.com/)의 석판 재질부터 찾아본다. 바닥 반사와 채도를 낮춰 흑탄 모서리가 묻히지 않게 한다.
+- 바람마루는 [Poly Haven](https://polyhaven.com/)의 흐린 하늘과 암석, [ambientCG](https://ambientcg.com/)의 석판 재질부터 찾아본다. 바닥 반사와 채도를 낮춰 흑탄 모서리가 묻히지 않게 한다.
 - 임시 모델·아이콘·효과음은 [Kenney](https://kenney.nl/assets), 바람·금속·충격음은 [Freesound](https://freesound.org/)에서 찾아본다. 금속 샘플 위에 직접 합성한 음을 얹어 백색의 고음, 흑색의 저음, 돌격의 짧은 금속음을 분리할 수 있다.
 
 ## 파일을 가져오기 전

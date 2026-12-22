@@ -1,7 +1,7 @@
 # 엇빛 작업 안내
 
-동색 탄을 가드로 흡수하고 반대 색으로 반격한다. 검을 바꿔도 처치 콤보는 유지된다.
-첫 목표는 바람의 고원에서 이 선택을 두 보스까지 이어 가는 것이다.
+동색 탄을 막기로 흡수하고 반대 색으로 반격한다. 검을 바꿔도 처치 콤보는 유지된다.
+첫 목표는 바람마루에서 이 선택을 두 보스까지 이어 가는 것이다.
 
 - 규칙은 [GDD](docs/01_project-proposal-gdd.md), 계층은 [아키텍처](docs/02_technical-architecture.md), 범위는 [로드맵](docs/03_roadmap-and-implementation-notes.md)에서 필요한 절만 읽는다.
 - 구현 전 [개발 원칙](docs/contributing/engineering.md)을 따른다. 코드와 런타임이 모두 그대로면 테스트·CI를 돌리지 않고 버전도 유지한다.
