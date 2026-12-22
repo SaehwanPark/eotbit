@@ -1,0 +1,69 @@
+:root {
+  font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  color: #f4fbfc;
+  background: #182933;
+  user-select: none;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+}
+canvas,
+#game,
+#hud {
+  display: block;
+  width: 100vw;
+  height: 100dvh;
+}
+canvas {
+  outline: none;
+}
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 52%, #08182342 100%);
+  text-shadow: 0 1px 5px #10222e;
+}
+.location,
+.controls {
+  position: absolute;
+  left: 3vw;
+  display: flex;
+  align-items: center;
+}
+.location {
+  top: 5vh;
+  gap: 0.8rem;
+}
+.location img {
+  width: 2.7rem;
+  filter: drop-shadow(0 1px 4px #152a37);
+}
+.location small {
+  letter-spacing: 0.36em;
+  font-size: 0.75rem;
+}
+h1 {
+  font-size: 1.4rem;
+  letter-spacing: 0.12em;
+  margin: 0.15rem 0 0;
+  font-weight: 600;
+}
+.controls {
+  bottom: 5vh;
+  gap: 1rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+kbd {
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  border: 1px solid #e6f4f6a6;
+  box-shadow: 0 1px 5px #0923383a;
+  border-radius: 3px;
+  padding: 0.2rem 0.36rem;
+  margin-right: 0.22rem;
+  background: #10222e73;
+}
