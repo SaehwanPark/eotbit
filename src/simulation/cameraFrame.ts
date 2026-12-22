@@ -34,10 +34,16 @@ export class CameraFrame {
       const pitch = locked
         ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21
         : world.pitch;
+      const rim =
+        world.field &&
+        !boss &&
+        world.field.terrain.edgeDistance(x - 2.6 * Math.sin(yaw), z + 2.6 * Math.cos(yaw)) > -0.6;
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
-      this.pitch += ((world.fighter.airborne ? Math.max(0.65, pitch) : pitch) - this.pitch) * blend;
+      this.pitch +=
+        ((world.fighter.airborne || rim ? Math.max(0.68, pitch) : pitch) - this.pitch) * blend;
       this.radius +=
-        (8.6 - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) * blend;
+        (8.6 + (rim ? 1.4 : 0) - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) *
+        blend;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;
       const shoulder = (locked ? 0.28 + wide * 1.02 : 0.62) + world.barrage.pressure * 0.67;
       this.offset += (shoulder - this.offset) * blend;
@@ -49,7 +55,11 @@ export class CameraFrame {
     const { radius, lead, offset } = this;
     const distance = radius * Math.cos(this.pitch);
     this.focusX = x + lead * forwardX - offset * forwardZ;
-    this.focusY = world.ground + 0.9 + this.lift * 0.51;
+    this.focusY =
+      world.ground +
+      0.9 +
+      this.lift * 0.51 +
+      (locked ? Math.min(1.9, Math.max(0, locked.ground - world.ground) * 0.6) : 0);
     this.focusZ = z + lead * forwardZ + offset * forwardX;
     this.x = this.focusX - forwardX * distance;
     this.y = this.focusY + radius * Math.sin(this.pitch);

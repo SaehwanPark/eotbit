@@ -61,6 +61,7 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane, textur
   pillars.receiveShadow = rubble.receiveShadow = true;
   for (const p of layout.props) {
     const { x, z, height, radius, yaw, pillar } = p;
+    if (terrain.edgeDistance(x, z) > 1.15 || field.traversal.gap(p)) continue;
     const mesh = pillar ? pillars : rubble;
     const y = terrain.getTerrainHeight(x, z);
     pose.position.set(x, y + height * (pillar ? 0.41 : 0.16), z);
@@ -141,7 +142,12 @@ export function placeGrass(scene: Scene, field: Field) {
     mesh.receiveShadow = true;
     for (let i = 0; i < n; i++) {
       const { x, z } = sample();
-      if (terrain.edgeDistance(x, z) > 1.5 || terrain.stoneRatio(x, z) > 0.56) continue;
+      if (
+        field.traversal.section({ x, z }) ||
+        terrain.edgeDistance(x, z) > 1.15 ||
+        terrain.stoneRatio(x, z) > 0.56
+      )
+        continue;
       pose.position.set(x, terrain.getTerrainHeight(x, z), z);
       pose.rotation.y = next() * 2 * Math.PI;
       pose.scale.setScalar(0.47 + next() * 0.82);

@@ -3,7 +3,7 @@ import { mulberry32 } from '../shared/prng';
 import { entityId, type EntityId } from '../shared/units';
 import { onRoute, type Graph, type Point, type Site } from './graph';
 
-export type Role = 'ram' | 'gunner' | 'sentry' | 'elite';
+export type Role = 'ram' | 'gunner' | 'sentry' | 'elite' | 'blade' | 'beast';
 export interface Spawn extends Point {
   readonly id: EntityId;
   readonly site: Site;
@@ -28,14 +28,20 @@ export const leashMargin = 16;
 export function populate(graph: Graph, seed: number) {
   const next = mulberry32(seed);
   const spawns: Spawn[] = [];
+  const arenas = graph.main.filter((s) => s.kind === 'arena');
   let group = 0;
   for (const site of graph.sites) {
     if (site.kind !== 'arena' && site.kind !== 'branch') continue;
     const first = site === graph.main[1];
     const later = site.z < graph.main.find((s) => s.kind === 'monolith')!.z;
-    const heading = first ? 0 : next() * 2 * Math.PI;
+    const tiered = site === arenas[1] || site === arenas.at(-1);
+    // 석단을 주 진입로에서 옆으로 빼고 트리오 전체를 같은 각도로 돌린다.
+    const roll = first ? 0 : next();
+    const heading = tiered
+      ? ((roll < 0.5 ? -1 : 1) * Math.PI) / 2 + 0.57 + 0.32 * (roll - 0.5)
+      : roll * 2 * Math.PI;
     const leading: Polarity = first || next() < 0.5 ? 'white' : 'black';
-    // 양쪽 각도를 50도 폭 안에 가둬 가장 가까운 두 적도 130도 이상 떨어진다.
+    // 석단 사수를 포함해 흑백 양쪽 사이에 120도 이상을 남긴다.
     const trios = first
       ? [1, 0]
       : site.kind === 'branch'
@@ -48,13 +54,22 @@ export function populate(graph: Graph, seed: number) {
         const elite = site.kind === 'branch' || row === 2;
         const template = groups[elite ? 2 : first ? 0 : Math.floor(next() * 2)]!;
         for (let index = 0; index < 3; index++) {
-          const radial = site.flatRadius * (0.36 + row * 0.18);
-          const angle = heading + side * Math.PI + (index - 1) * (0.38 + next() * 0.05);
+          const tower = tiered && row === 0 && side === 0 && index === 0;
+          const radial = tower ? site.flatRadius * 0.68 : site.flatRadius * (0.36 + row * 0.18);
+          const angle =
+            heading + (tower ? -0.17 : 0) + side * Math.PI + (index - 1) * (0.38 + next() * 0.05);
           spawns.push({
             site,
             group,
             polarity,
-            role: template[index]!,
+            role:
+              !first && !elite && row === 0
+                ? index === 0
+                  ? 'gunner'
+                  : index === 1
+                    ? 'blade'
+                    : 'beast'
+                : template[index]!,
             id: entityId(spawns.length + 10),
             x: site.x + radial * Math.sin(angle),
             z: site.z - radial * Math.cos(angle),

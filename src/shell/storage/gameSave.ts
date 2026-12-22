@@ -15,7 +15,10 @@ const shrine = z.enum(shrines);
 const record = z
   .strictObject({
     saveVersion: z.literal(saveVersion),
-    generatorVersion: z.literal(generatorVersion),
+    generatorVersion: z
+      .union([z.literal(1), z.literal(generatorVersion)])
+      .transform(() => generatorVersion),
+    corridorClaimed: z.boolean().default(false),
     stageId: z.literal(stageId),
     seed: z.int().min(0).max(0xffffffff),
     checkpoint: shrine,

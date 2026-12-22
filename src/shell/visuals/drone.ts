@@ -141,6 +141,8 @@ export function createDrones(scene: Scene, world: World) {
     new OctahedronGeometry().scale(0.83, 0.13, 0.28).translate(0.77 * side, 0, 0),
   );
   const roles = {
+    blade: null,
+    beast: null,
     ram: batch(new Mesh(mergeGeometries(horns), metal)),
     sentry: batch(new Mesh(mergeGeometries(fins), metal)),
     elite: batch(new Mesh(new TorusGeometry(1.22, 0.077, 6, 12), metal)),
@@ -159,6 +161,7 @@ export function createDrones(scene: Scene, world: World) {
       )
         continue;
       const role = enemy instanceof FieldEnemy ? enemy.spawn.role : null;
+      if (enemy instanceof FieldEnemy && enemy.walking) continue;
       const size =
         enemy === world.pattern.enemy ? 1 : role === 'elite' ? 1.28 : role === 'ram' ? 0.9 : 0.76;
       const hit = Math.max(0, 1 - (world.tick - enemy.lastHit) / 10);

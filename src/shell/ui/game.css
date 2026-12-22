@@ -255,7 +255,7 @@ h1 {
 .controls {
   bottom: 4vh;
   left: 3vw;
-  gap: clamp(0.46rem, 0.89vw, 1rem);
+  gap: clamp(0.36rem, 0.62vw, 0.86rem);
   font-size: 0.86rem;
   font-weight: 600;
   flex-wrap: wrap;

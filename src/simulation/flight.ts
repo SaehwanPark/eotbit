@@ -1,8 +1,7 @@
 import type { World } from './worldRuntime';
 import { HZ } from './fixedLoop';
 
-export const jumpHeight = 1.5,
-  flightTicks = 42;
+import { jumpHeight, flightTicks, airControl } from '../domain/world/crossings';
 const gravity = (8 * jumpHeight) / flightTicks ** 2;
 
 export class Flight {
@@ -28,8 +27,10 @@ export class Flight {
 
   steer(world: World, angle: number, moving: boolean) {
     const step = world.tuning.walkSpeed / HZ;
-    world.x += step * (this.takeoffX * 0.35 + (moving ? Math.sin(angle) * 0.65 : 0));
-    world.z += step * (this.takeoffZ * 0.35 - (moving ? Math.cos(angle) * 0.65 : 0));
+    world.x +=
+      step * (this.takeoffX * (1 - airControl) + (moving ? Math.sin(angle) * airControl : 0));
+    world.z +=
+      step * (this.takeoffZ * (1 - airControl) - (moving ? Math.cos(angle) * airControl : 0));
   }
 
   advance(world: World, floor: number) {

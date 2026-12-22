@@ -8,15 +8,60 @@ import type { World } from '../worldRuntime';
 import type { Field } from './field';
 import type { AttackOrder } from './attackOrder';
 
-type Mode = 'idle' | 'pursue' | 'warning' | 'rush' | 'beam' | 'return';
+type Mode = 'idle' | 'pursue' | 'warning' | 'rush' | 'beam' | 'return' | 'windup';
 const tuning = {
+  blade: { hp: 56, reward: 110, speed: 4.2, range: 1.9, cooldown: 136 },
+  beast: { hp: 76, reward: 140, speed: 4.8, range: 2.5, cooldown: 174 },
   gunner: { hp: 40, reward: 100, speed: 3.4, range: 7.5, cooldown: 200 },
   ram: { hp: 40, reward: 100, speed: 4.1, range: 4, cooldown: 230 },
   sentry: { hp: 60, reward: 120, speed: 3.8, range: 5, cooldown: 178 },
   elite: { hp: 140, reward: 240, speed: 3.6, range: 7, cooldown: 250 },
 } as const;
 
+const impulse = {
+  light: { swing: 0.3, jump: 0.8, dash: 1.5 },
+  medium: { swing: 0.15, jump: 0.5, dash: 0.7 },
+  heavy: { swing: 0, jump: 0.12, dash: 0 },
+} as const;
 export class FieldEnemy extends Enemy {
+  private pushedAt = -Infinity;
+  private dashId = -Infinity;
+  get walking() {
+    return this.spawn.role === 'blade' || this.spawn.role === 'beast';
+  }
+  get weight() {
+    return this.spawn.role === 'elite'
+      ? 'heavy'
+      : this.spawn.role === 'beast' || this.spawn.role === 'ram'
+        ? 'medium'
+        : 'light';
+  }
+
+  push(world: World, kind: 'swing' | 'jump' | 'dash', angle: number) {
+    if (!world.field || this.hp <= 0) return;
+    if (kind === 'dash') {
+      if (this.dashId === world.fighter.started) return;
+      this.dashId = world.fighter.started;
+    }
+    const distance = impulse[this.weight][kind];
+    if (!distance) return;
+    const x = this.x + Math.sin(angle) * distance,
+      z = this.z - Math.cos(angle) * distance;
+    const field = world.field;
+    if (this.walking && (!field.terrain.walkable(x, z) || field.traversal.gap({ x, z }))) {
+      this.x = x;
+      this.z = z;
+      this.hurt(this.hp, world.tick);
+      return;
+    }
+    if (this.moveTo(field, x, z)) {
+      this.pushedAt = world.tick;
+      if (this.mode === 'rush') {
+        this.mode = 'pursue';
+        this.due = world.tick + this.profile.cooldown;
+      }
+    }
+  }
   mode: Mode = 'idle';
   angle = 0;
   warningAt = 0;
@@ -46,6 +91,7 @@ export class FieldEnemy extends Enemy {
     this.poise = 100;
     this.groggyUntil = 0;
     this.volleys = 0;
+    this.dashId = this.pushedAt = -Infinity;
     this.lastHit = -Infinity;
   }
 
@@ -56,9 +102,14 @@ export class FieldEnemy extends Enemy {
 
   private moveTo(field: Field, x: number, z: number, returning = false) {
     if (!returning && !field.canStand(x, z, 0.46)) return false;
+    if (this.walking && field.traversal.terraceHeight({ x, z }) > this.ground + 0.25 && !returning)
+      return false;
     this.x = x;
     this.z = z;
-    this.ground = field.terrain.getTerrainHeight(x, z);
+    this.ground = Math.max(
+      field.terrain.getTerrainHeight(x, z),
+      field.traversal.terraceHeight(this),
+    );
     return true;
   }
 
@@ -74,6 +125,7 @@ export class FieldEnemy extends Enemy {
       step = 6 * FIXED_DT;
     if (d <= step) {
       this.reset();
+      this.ground = Math.max(this.ground, field.traversal.terraceHeight(this));
       world.emit({ tick: world.tick, type: 'HOME', target: this.id });
       return;
     }
@@ -83,7 +135,16 @@ export class FieldEnemy extends Enemy {
   private pursue(world: World, field: Field, dx: number, dz: number, distance: number) {
     const { range, speed } = this.profile;
     const advance = distance > range ? speed : 0;
-    const strafe = this.spawn.role === 'sentry' ? (this.id % 2 === 0 ? 1.7 : -1.7) : 0;
+    const strafe =
+      this.spawn.role === 'beast' && distance > 3
+        ? this.id % 2
+          ? 2.2
+          : -2.2
+        : this.spawn.role === 'sentry'
+          ? this.id % 2 === 0
+            ? 1.7
+            : -1.7
+          : 0;
     let vx = (dx * advance - dz * strafe) / distance;
     let vz = (dz * advance + dx * strafe) / distance;
     for (const other of field.enemies) {
@@ -99,7 +160,9 @@ export class FieldEnemy extends Enemy {
     }
     const x = this.x + vx * FIXED_DT,
       z = this.z + vz * FIXED_DT;
-    if (Math.hypot(world.x - x, world.z - z) >= 1.45) this.moveTo(field, x, z);
+    if (Math.hypot(world.x - x, world.z - z) < 1.45 || this.moveTo(field, x, z)) return;
+    // 석단의 모서리에서는 진행 성분 중 막히지 않은 축으로 미끄러진다.
+    if (!this.moveTo(field, x, this.z)) this.moveTo(field, this.x, z);
   }
 
   private charge(world: World, field: Field) {
@@ -142,7 +205,15 @@ export class FieldEnemy extends Enemy {
     const role = this.spawn.role;
     this.due = tick + this.profile.cooldown;
     this.volleys++;
-    if (role === 'ram' || (role === 'elite' && this.volleys % 2 === 0)) {
+    if (this.walking && this.volleys % 2 === 1) {
+      this.mode = 'windup';
+      world.emit({ type: 'WINDUP', tick, target: this.id });
+      this.angle = aim;
+      this.warningAt = tick;
+      this.due = tick + 32;
+      return;
+    }
+    if (this.walking || role === 'ram' || (role === 'elite' && this.volleys % 2 === 0)) {
       this.mode = 'warning';
       this.angle = aim;
       this.warningAt = tick;
@@ -168,7 +239,8 @@ export class FieldEnemy extends Enemy {
         this.ground + hazards.playerHeight,
         this.z,
         Math.sin(angle) * 11,
-        0,
+        ((world.ground - this.ground) * 11) /
+          Math.max(2, Math.hypot(world.x - this.x, world.z - this.z)),
         -Math.cos(angle) * 11,
         12,
         0.34,
@@ -205,13 +277,39 @@ export class FieldEnemy extends Enemy {
       this.due = Math.max(this.due, this.groggyUntil + 36);
       return;
     }
+    if (this.pushedAt === tick) return;
+    if (this.mode === 'windup') {
+      if (tick < this.due) return;
+      if (this.spawn.role === 'beast') world.barrage.shock(world, this.x, this.z, this.polarity);
+      else if (
+        distance <= 3 &&
+        Math.abs(this.ground - world.ground) < 1.8 &&
+        dx * Math.sin(this.angle) - dz * Math.cos(this.angle) > distance * 0.25
+      )
+        world.defend({ kind: 'slash', damage: 16 }, -dx, -dz);
+      this.mode = 'pursue';
+      this.due = tick + this.profile.cooldown;
+      return;
+    }
     if (this.mode === 'beam') {
       if (this.beam?.active) return;
       this.beam = null;
       this.mode = 'pursue';
     }
     if (this.mode === 'rush' || this.mode === 'warning') return this.charge(world, field);
-    if (tick >= this.due && distance < (this.spawn.role === 'ram' ? 10 : 16)) {
+    if (
+      tick >= this.due &&
+      distance <
+        (this.walking
+          ? this.volleys % 2 === 0
+            ? this.spawn.role === 'blade'
+              ? 2.8
+              : 5
+            : 10
+          : this.spawn.role === 'ram'
+            ? 10
+            : 16)
+    ) {
       const aim = Math.atan2(dx, -dz);
       if (!this.order) {
         this.attack(world, aim);
@@ -219,6 +317,7 @@ export class FieldEnemy extends Enemy {
       }
       if (this.order.reserve(tick, this, this.due, aim)) return;
     }
-    this.pursue(world, field, dx, dz, distance);
+    if (!field.traversal.terraces.some((t) => t.archer === this))
+      this.pursue(world, field, dx, dz, distance);
   }
 }

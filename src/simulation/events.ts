@@ -33,6 +33,9 @@ export type GameEvent = { tick: number } & (
   | { type: 'LOCK'; target: EntityId | null }
   | { type: 'AGGRO' | 'LEASH' | 'HOME'; target: EntityId }
   | { type: 'ENTER_SITE' | 'ARENA_CLEARED'; site: number }
+  | { type: 'WINDUP'; target: EntityId }
+  | { type: 'RETRY'; optional: boolean; damage: number }
+  | { type: 'CORRIDOR_REWARD'; amount: number }
   | { type: 'JUMP' | 'LAND' }
   | { type: 'DODGE'; isStep: boolean }
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }

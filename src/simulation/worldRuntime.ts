@@ -13,10 +13,12 @@ import { type Controls, control } from './controls';
 import { Enemy } from './enemyRuntime';
 import { Boss } from './bosses/boss';
 import type { Emit } from './events';
+import { windBoost } from '../domain/world/crossings';
 import { Flight } from './flight';
 import { Footwork } from './footwork';
 import { Fighter } from './fighter';
 import { FIXED_DT } from './fixedLoop';
+import { FieldEnemy } from './field/fieldEnemy';
 import { Field } from './field/field';
 import { Campaign } from './field/campaign';
 import { newJourney, type Journey } from '../domain/progression/journey';
@@ -80,6 +82,8 @@ export class World {
     if (this.field) this.pitch = 0.278;
     this.fighter = new Fighter(emit, this.campaign?.data.build);
     this.campaign?.place(this);
+    this.field?.traversal.reset(this);
+    this.field?.traversal.restoreEcho(this);
     this.gait.advance(this, 0, 0);
     this.view.update(this);
   }
@@ -117,6 +121,8 @@ export class World {
     }
     this.field?.reset();
     this.campaign?.place(this);
+    this.field?.traversal.reset(this);
+    this.field?.traversal.restoreEcho(this);
     this.gait.advance(this, 0, 0);
     this.view.update(this, true);
     this.emit({ type: 'RESTART', tick: this.tick });
@@ -193,10 +199,15 @@ export class World {
       if (enemy.hp <= 0 || enemy.lift > 1.5) continue;
       const dx = this.x - enemy.x,
         dz = this.z - enemy.z;
-      const separation = Math.hypot(dx, dz);
+      if (Math.abs(this.ground - enemy.ground) > 1.8) continue;
+      if (dodging && enemy instanceof FieldEnemy && Math.hypot(dx, dz) < 1.46) {
+        enemy.push(this, 'dash', action.angle);
+        if (enemy.hp <= 0) continue;
+      }
+      const separation = Math.hypot(this.x - enemy.x, this.z - enemy.z);
       if (separation > 0 && separation < 1.45) {
-        this.x = enemy.x + (dx * 1.45) / separation;
-        this.z = enemy.z + (dz * 1.45) / separation;
+        this.x = enemy.x + ((this.x - enemy.x) * 1.45) / separation;
+        this.z = enemy.z + ((this.z - enemy.z) * 1.45) / separation;
       }
     }
     const radius = Math.hypot(this.x, this.z);
@@ -238,6 +249,12 @@ export class World {
         enemy.z - this.z,
         action.comboStep === 3 ? 0.33 : 0.18,
       );
+      if (enemy instanceof FieldEnemy)
+        enemy.push(
+          this,
+          action.aerial ? 'jump' : 'swing',
+          Math.atan2(enemy.x - this.x, this.z - enemy.z),
+        );
       enemy.poise -= 10 * this.fighter.stats.poise * (action.aerial ? 1.8 : 1);
       if (enemy.poise <= 0) {
         enemy.poise = enemy.maxPoise;
@@ -296,6 +313,7 @@ export class World {
       prevZ = this.z,
       prevGround = this.ground;
     if (!this.field) for (const enemy of this.enemies) enemy.update(this.tick);
+    this.field?.traversal.carry(this);
     this.look(input);
     const horizontal =
       Number(!!(input.held & control.right)) - Number(!!(input.held & control.left));
@@ -311,13 +329,15 @@ export class World {
       combat,
       available: this.flight.available(this),
     });
-    if (this.fighter.launched) this.flight.launch(angle, moving);
+    if (this.fighter.launched)
+      this.flight.launch(angle, moving, this.field?.traversal.wind(this) ? windBoost : 1);
     if (this.fighter.requestedRelease) {
       this.view.update(this);
       this.releases.cast(this, this.fighter.requestedRelease);
     }
     this.move(angle, moving);
-    this.flight.advance(this, this.field?.terrain.getTerrainHeight(this.x, this.z) ?? 0);
+    if (this.field) this.field.traversal.advance(this);
+    else this.flight.advance(this, 0);
     const dx = this.x - prevX,
       dz = this.z - prevZ;
     const distance = Math.hypot(dx, dz);
@@ -328,7 +348,7 @@ export class World {
       this.emit({ type: this.moving ? 'MOVE_START' : 'MOVE_STOP', tick: this.tick });
     }
     this.gait.advance(this, dx, dz, distance);
-    this.campaign?.collect(this);
+    if (!this.fighter.airborne) this.campaign?.collect(this);
     this.swing();
     this.releases.update(this);
     this.resolveDefeats();

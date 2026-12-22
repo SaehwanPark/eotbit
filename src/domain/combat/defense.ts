@@ -5,6 +5,7 @@ import type { PlayerAction } from './player';
 import type { Polarity } from './polarity';
 
 export type IncomingAttack =
+  | { readonly kind: 'slash'; readonly damage: number }
   | { readonly kind: 'slam'; readonly damage: number }
   | { readonly kind: 'projectile'; readonly polarity: Polarity; readonly damage: number }
   | { readonly kind: 'charge'; readonly enemyId: EntityId; readonly damage: number }
@@ -63,6 +64,8 @@ export function resolveDefense(state: DefenseState, attack: IncomingAttack) {
   }
 
   const just = action.elapsed <= timing.just;
+  if (attack.kind === 'slash')
+    return { type: 'BLOCK', damage: 0, staminaDelta: -16, gaugeDelta: 0 } as const;
   if (attack.kind === 'charge') {
     if (just) {
       return {

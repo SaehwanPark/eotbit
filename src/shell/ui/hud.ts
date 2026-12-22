@@ -87,6 +87,8 @@ function fieldGuide(world: World) {
       branch.hidden = !spur;
       if (spur) branch.textContent = (spur.x < current.x ? '← ' : '→ ') + '곁길  ' + spur.name;
     }
+    const label = field.traversal.active?.name ?? current.name;
+    if (site.textContent !== label) site.textContent = label;
     route.hidden = !goal || !!field.boss;
     if (!goal || route.hidden) return;
     const dx = goal.x - world.x,
@@ -196,6 +198,14 @@ function promptFor(world: World) {
   if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
   const campaign = world.campaign;
   if (campaign) {
+    const traversal = world.field!.traversal;
+    if (tick - traversal.rewardedAt < 120) return '공명 회랑   ·   공명치 +500';
+    if (traversal.wind(world) && !fighter.airborne) return '바람의 우물   ·   Space 상승';
+    if (traversal.active) {
+      const { name, optional } = traversal.active;
+      if (name === '공명 회랑') return '공명 회랑   ·   백 → 흑 → 백   ·   공중 Shift';
+      return name + (optional ? '   ·   선택 도전' : '   ·   Space 점프');
+    }
     if (!campaign.data.bosses.eclipse && tick - campaign.victoryAt < 210)
       return '파수꾼 격파   ·   중간 비석과 수호 코어 해금';
     if (tick - campaign.lastClaim < 90) return '잔향 회수   +' + campaign.claimed;

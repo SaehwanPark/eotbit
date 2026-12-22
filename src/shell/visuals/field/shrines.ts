@@ -118,7 +118,7 @@ export function createShrines(scene: Scene, world: World, foreground: Plane) {
     }
     echo.visible = !!drop;
     if (!drop) return;
-    echo.position.set(drop.x, field.terrain.getTerrainHeight(drop.x, drop.z), drop.z);
+    echo.position.set(drop.x, field.traversal.echoHeight(drop), drop.z);
     core.rotation.y = t * 2;
     halo.rotation.y = -world.yaw;
     halo.scale.setScalar(1.35 + Math.sin(t * 3) * 0.08);

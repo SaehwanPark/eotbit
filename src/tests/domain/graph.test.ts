@@ -6,7 +6,7 @@ it('생성기 버전, 스테이지, 마스터 시드가 초기 배치를 구분�
   expect(new Set(Object.values(seeds)).size).toBe(4);
   expect(seeds).not.toEqual(worldSeeds(1));
   expect(seeds).not.toEqual(worldSeeds(0, 2));
-  expect(seeds).not.toEqual(worldSeeds(0, 1, 2));
+  expect(seeds).not.toEqual(worldSeeds(0, 1, 1));
   expect(generateGraph(seeds.graph)).toEqual(generateGraph(worldSeeds(0).graph));
 });
 

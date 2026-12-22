@@ -15,6 +15,7 @@ import {
 } from 'three';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { createHud } from '../ui/hud';
+import { createWalkers } from '../visuals/walkers';
 import { createDrones } from '../visuals/drone';
 import { createShatter } from '../visuals/shatter';
 import { createContact } from '../visuals/contact';
@@ -52,6 +53,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   }
   const camera = new PerspectiveCamera(VERTICAL_FOV, 1, 0.1, 180);
   const actor = createSwordsman();
+  const walkers = createWalkers(scene, world);
   const drones = createDrones(scene, world);
   const hud = createHud(world);
   const shots = createProjectiles(scene, world.barrage.shots, world.releases.shots);
@@ -98,6 +100,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     trails();
     telegraphs();
     shatter.update(world.tick);
+    walkers();
     drones();
     positionCamera(camera, world);
     contact.update(camera);
