@@ -6,6 +6,7 @@ import type { World } from '../simulation/worldRuntime';
 type GpuResources = { geometries: number; textures: number };
 type ResourceSample = GpuResources & {
   elapsed: number;
+  tick: number;
   hp: number;
   heals: number;
   resonance: number;
@@ -74,6 +75,7 @@ declare global {
   interface Window {
     __EOTBIT_SAMPLE__?: {
       waiting: boolean;
+      intervals?: Float64Array;
       shots: number;
       draws: number;
       tick: number;
@@ -93,7 +95,7 @@ declare global {
 
 function measure(duration: number) {
   return new Promise<{
-    intervals: number[];
+    stalls: { elapsed: number; tick: number; ms: number }[];
     minShots: number;
     maxShots: number;
     maxDraws: number;
@@ -106,6 +108,7 @@ function measure(duration: number) {
     renders: number;
   }>((resolve) => {
     const intervals = new Float64Array(240 * duration);
+    const stalls: { elapsed: number; tick: number; ms: number }[] = [];
     const resources: ResourceSample[] = [];
     let firstTick = 0,
       firstFrame = 0;
@@ -133,12 +136,17 @@ function measure(duration: number) {
         firstTick = info?.tick ?? 0;
         firstFrame = info?.frames ?? 0;
         if (info) info.waiting = false;
-      } else intervals[index++] = now - prev;
+      } else {
+        const ms = now - prev;
+        intervals[index++] = ms;
+        if (ms > 50 && info) stalls.push({ elapsed: now - start, tick: info.tick, ms });
+      }
       prev = now;
       const done = now - start >= duration * 1000 || index === intervals.length || !!info?.clears;
       if (info && (now - start >= resources.length * 10000 || done))
         resources.push({
           elapsed: now - start,
+          tick: info.tick,
           ...info.memory,
           hp: info.hp,
           heals: info.heals,
@@ -146,8 +154,10 @@ function measure(duration: number) {
           clears: info.clears,
         });
       if (done) {
+        // 긴 배열을 Playwright로 직렬화하는 비용은 마지막 힙 표본과 GC에서 제외한다.
+        if (info) info.intervals = intervals.subarray(0, index);
         resolve({
-          intervals: Array.from(intervals.subarray(0, index)),
+          stalls,
           minShots,
           maxShots,
           maxDraws,

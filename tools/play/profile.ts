@@ -74,11 +74,16 @@ try {
   }, seconds);
   clearInterval(progress);
   const { gc, heap } = await endTrace();
+  const intervals = await page.evaluate(() => {
+    const data = window.__EOTBIT_SAMPLE__?.intervals;
+    if (!data) throw new Error('프레임 간격 기록을 찾지 못했습니다.');
+    return Array.from(data);
+  });
   if (route) {
     if (samples.resources.at(-1)?.clears) await page.locator('#ending').waitFor();
     await page.screenshot({ path: folder + '/last.png' });
   }
-  const sorted = samples.intervals.slice().sort((a, b) => a - b);
+  const sorted = intervals.slice().sort((a, b) => a - b);
   const summary = {
     scene,
     route: route ? (process.argv[4] ?? 'eclipse') : undefined,
@@ -117,7 +122,7 @@ try {
   await writeFile(
     folder + '/result.json',
     JSON.stringify(
-      { summary, intervals: samples.intervals, resources: samples.resources, gc, heap },
+      { summary, intervals, stalls: samples.stalls, resources: samples.resources, gc, heap },
       null,
       2,
     ),
@@ -129,6 +134,7 @@ try {
     seconds * 60 >= route.reduce((sum, step) => sum + step.ticks, 0);
   if (
     !samples.visible ||
+    intervals.length !== samples.renders ||
     summary.fps < 60 ||
     samples.framesOver100 > 0 ||
     (fullRoute && summary.last?.clears !== 1) ||
