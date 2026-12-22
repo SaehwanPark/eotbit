@@ -3,13 +3,15 @@
 > **Three.js + TypeScript 기반 3D 탄막 액션 소울라이크 RPG**  
 > 소울라이크의 묵직한 광선검 근접전·성장에 *이카루가*의 흑백 속성 전환과 탄막 흡수 리듬을 결합한 웹 3D 액션 게임입니다.
 
-**구현 중입니다.** 현재 바람의 고원 훈련장에서 드론을 상대로 록온·스텝·약공격과 리듬 전환을 연습할 수 있습니다. 첫 스테이지의 목표는 15~20분 안에 필드와 두 보스를 돌파하는 경험입니다.
+**구현 중입니다.** 현재 바람의 고원 훈련장에서 드론을 상대로 록온·스텝·약공격·리듬 전환과 탄막 흡수·돌격 패링을 연습할 수 있습니다. 첫 스테이지의 목표는 15~20분 안에 필드와 두 보스를 돌파하는 경험입니다.
 
 ## 훈련장
 
 `WASD`와 마우스로 이동·시점 조절, `Tab` 또는 휠 클릭으로 록온을 전환합니다. `Space`를 누르면 록온 중에는 스텝, 해제 중에는 구르기가 나갑니다. 이동하면서 계속 누르면 질주합니다.
 
 드론 가까이에서 좌클릭으로 약공격을 잇습니다. 맞힌 뒤 발밑에 흰 원이 뜰 때 `왼쪽 Shift`를 누르면 검의 색이 바뀌고 후딜을 끊으며 스태미나 12를 회복합니다. 드론은 파괴 2초 뒤 다시 나타납니다. 개발 서버의 `/?tune`에서 이동 속도·사거리·시점 감도를 조정할 수 있습니다.
+
+첫 입력 후 드론이 혼합 탄막, 빔, 돌격 순서로 공격합니다. 검과 같은 색의 탄·빔을 향해 우클릭을 유지하면 흡수하고, 다른 색은 가드를 관통합니다. 황금색 링이 보이면 빔이 끝나는 순간 가드를 풀고 돌격이 닿기 직전에 다시 눌러 패링합니다. `R`은 훈련장을 처음 상태로 되돌립니다.
 
 ## 핵심 특징
 
@@ -41,6 +43,9 @@ npm run dev    # 출력된 로컬 주소를 Chrome 또는 Chromium에서 열기
 npm run play   # 로컬 MCP로 37틱 이동·정지·시점 전환 재생
 npm run play -- tools/play/scenarios/rhythm.json     # 록온·스텝·적중·리듬 전환
 npm run play -- tools/play/scenarios/miss-roll.json  # 헛스윙·구르기·질주
+npm run play -- tools/play/scenarios/defense.json    # 퍼펙트 흡수·오라·관통·빔·패링
+npm run play -- tools/play/scenarios/hold.json       # 일반 가드와 체력 소진 후 재시작
+npm run play -- tools/play/scenarios/guard-break.json # 탈진과 회복
 npm test       # WebGL 없이 전투·성장·시드 계약 실행
 npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
 ```
@@ -56,6 +61,12 @@ npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
 MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`와 `game_reset`으로 세션을 열거나 초기화하고 `game_input`으로 키·마우스를 보냅니다. `game_step`으로 60Hz 고정 틱을 진행하고 `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
 
 일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
+
+### 300발 렌더링 측정
+
+`npm run profile`은 로컬 Chrome 창에서 1280×720, 1배 해상도로 5초간 준비한 뒤 30초간 측정합니다. `npm run profile -- 60`처럼 초 단위를 바꿀 수 있습니다. 훈련장 양옆에서 탄 300발을 순환시키며 이동·수명·충돌 검사·렌더링을 실행합니다. 조작은 하지 않고 창을 보이는 상태로 둡니다.
+
+`.playtest/profile-…/result.json`에 실제 렌더 호출과 고정 틱 수, 프레임 간격, 드로우콜, Chrome 트레이스의 MinorGC·MajorGC를 기록합니다. 이 구간의 GC 스파이크는 한 번의 회수가 4ms 이상인 경우로 정하고, 25ms를 넘는 프레임 간격도 별도로 셉니다. 전체 전투와 10분 연속 측정은 [#11](https://github.com/SaehwanPark/eotbit/issues/11)에서 따로 확인합니다.
 
 ## 기술 스택
 
