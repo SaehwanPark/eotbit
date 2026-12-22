@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import type { Boss } from '../../../src/simulation/bosses/boss';
+import { incoming } from './encounter';
+import type { Action, Pilot } from './pilot';
+
+type Tactic = 'range' | 'melee' | 'kite' | 'parry' | 'counter';
+
+function enter(pilot: Pilot, boss: Boss) {
+  const { world, campaign } = pilot;
+  if (world.locked) pilot.act(4, [], ['lock']);
+  const echo = campaign.data.echo;
+  if (echo && pilot.distance(echo) < 30) pilot.walk(echo, 1);
+  const start = world.tick;
+  if (!boss.active) pilot.turn(boss.arena);
+  while (!boss.active) {
+    assert(world.tick - start < 2000 && world.fighter.hp > 0, boss.name + ' 진입 실패');
+    pilot.act(6, ['forward']);
+  }
+  assert.equal(campaign.data.echo, null, '입장 전 잔향을 놓쳤습니다.');
+  pilot.checkpoint();
+  pilot.act(10, [], ['lock']);
+}
+
+// 공격법을 바꿔 재도전한다. 첫 시도에는 원거리 방출만 쓰고 이후 도약 회피와 드론 전환을 더한다.
+export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
+  const { world, field } = pilot;
+  enter(pilot, boss);
+  const start = world.tick;
+  const ranged = tactic === 'range' || tactic === 'kite';
+  const readLeap = tactic === 'kite' || tactic === 'parry' || tactic === 'counter';
+  let lastAction = 0,
+    lastLock = 0;
+  while (world.fighter.hp > 0 && boss.active) {
+    const { tick, fighter, locked, barrage } = world;
+    assert(tick - start < 24000, boss.name + ' 시간 초과');
+    if (!locked) {
+      pilot.act(6, [], ['lock']);
+      continue;
+    }
+    const { action, hp, stats, gauge, stamina, polarity } = fighter;
+    const distance = pilot.distance(boss);
+    const threat = incoming(world);
+    const charging = boss.charge === 'rush',
+      warning = boss.charge === 'warning';
+    const danger = threat.time < 0.35 || charging || warning;
+    const beam = barrage.beams.some((b) => b.active && b.firesAt <= tick + 30);
+    const ready = action.kind === 'LOCOMOTION' || action.kind === 'GUARD';
+    const tired = stamina < 30;
+    let move: Action[] = [];
+    const tap: Action[] = [];
+    if (ready && hp <= stats.maxHp - 38 && world.rewards.heals) tap.push('heal');
+    if (!ready) {
+      if (fighter.rhythmReady && stamina < 25) tap.push('switch');
+    } else if (readLeap && field.eclipse.slamAt > tick) {
+      move = ['back'];
+      if (field.eclipse.slamAt - tick <= 14) tap.push('dodge');
+    } else if (
+      tactic === 'counter' &&
+      field.eclipse.drones.some((d) => d.hp > 0) &&
+      gauge >= 100 &&
+      !danger
+    ) {
+      if (locked === boss) {
+        tap.push('cycle');
+        lastLock = tick;
+      } else if (polarity === locked.polarity) tap.push('switch');
+      else if (tick - lastLock > 8) {
+        tap.push('ranged');
+        lastAction = tick;
+      }
+    } else if (readLeap && charging) {
+      if (distance < 5) move = ['guard'];
+    } else if (danger || beam) {
+      if (polarity !== (threat.color ?? boss.polarity)) tap.push('switch');
+      if (charging && distance > 4 && !ranged) move = [];
+      else if (tired && !beam && stamina > 23) {
+        move = ['right'];
+        tap.push('dodge');
+      } else {
+        move = ['guard'];
+        if (distance < 6 && ranged && !beam && !charging && !warning) move.push('back');
+        if (readLeap && warning && !beam) move = [];
+      }
+    } else if (gauge >= 100 && tick - lastAction >= 20) {
+      if (polarity === locked.polarity) tap.push('switch');
+      else {
+        tap.push(distance <= 2.9 && !ranged ? 'melee' : 'ranged');
+        lastAction = tick;
+      }
+    } else if (distance <= 2.5 && !tired && tick - lastAction >= 18 && !ranged) {
+      if (polarity === locked.polarity) tap.push('switch');
+      else {
+        tap.push('attack');
+        lastAction = tick;
+      }
+    } else if (distance < (ranged ? 9 : 3.5) && !(distance < 2.8 && !ranged && !tired))
+      move = ['back'];
+    else if (distance > (ranged ? 13 : 2.5)) move = ['forward'];
+    else move = ['left'];
+    pilot.act(cadence, move, tap);
+  }
+  pilot.checkpoint(boss.hp <= 0 || tactic === 'range');
+  return boss.hp <= 0;
+}

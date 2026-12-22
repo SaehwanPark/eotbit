@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import { control, Controls } from '../../../src/simulation/controls';
+import { World, type GameEvent } from '../../../src/simulation/worldRuntime';
+import type { Point } from '../../../src/domain/world/graph';
+import type { DeviceInput } from '../protocol';
+import type { ScenarioStep } from '../scenario';
+
+// 테스트 입력은 조작표에 적힌 물리 키로 고정해 브라우저 바인딩이 달라지면 실패하게 한다.
+const keys = {
+  forward: 'KeyW',
+  back: 'KeyS',
+  left: 'KeyA',
+  right: 'KeyD',
+  turnLeft: 'ArrowLeft',
+  turnRight: 'ArrowRight',
+  lock: 'Tab',
+  cycle: 'KeyC',
+  dodge: 'Space',
+  switch: 'ShiftLeft',
+  ranged: 'KeyE',
+  melee: 'KeyF',
+  interact: 'KeyQ',
+  heal: 'KeyH',
+  confirm: 'Enter',
+  up: 'ArrowUp',
+  down: 'ArrowDown',
+  restart: 'KeyR',
+  close: 'Escape',
+} as const;
+
+export type Action = keyof typeof keys | 'guard' | 'attack';
+
+function event(action: Action, down: boolean): DeviceInput {
+  if (action === 'guard' || action === 'attack')
+    return { kind: 'button', button: action === 'guard' ? 'right' : 'left', down };
+  return { kind: 'key', code: keys[action], down };
+}
+
+// 별도의 시뮬레이션에서 전투를 읽고 키 입력표만 만든다. 실제 재생은 새 브라우저에서 한다.
+export class Pilot {
+  readonly events: GameEvent[] = [];
+  readonly world = new World(2026, (e) => this.events.push(e), 'field');
+  readonly field = this.world.field!;
+  readonly campaign = this.world.campaign!;
+  readonly steps: ScenarioStep[] = [];
+  private readonly controls = new Controls();
+  private readonly held = new Set<Action>();
+
+  act(ticks: number, hold: Action[] = [], tap: Action[] = []) {
+    assert(
+      ticks > 0 && ticks <= 3600 && this.world.tick < 90000,
+      '탐색 경로가 제한 시간을 넘었습니다.',
+    );
+    const input: DeviceInput[] = [];
+    const press = (key: Action, down: boolean) => {
+      input.push(event(key, down));
+      this.controls.set(control[key], down);
+      if (down) this.held.add(key);
+      else this.held.delete(key);
+    };
+    for (const key of this.held) if (!hold.includes(key)) press(key, false);
+    for (const key of tap) {
+      press(key, true);
+      press(key, false);
+    }
+    for (const key of hold) if (!this.held.has(key)) press(key, true);
+    const prev = this.steps.at(-1);
+    if (!input.length && prev && !prev.expect && prev.ticks + ticks <= 3600) prev.ticks += ticks;
+    else this.steps.push({ ticks, input });
+    for (let i = 0; i < ticks; i++) this.world.advance(this.controls);
+  }
+
+  checkpoint(capture = false) {
+    const step = this.steps.at(-1)!;
+    const { kills, clears, ending, bosses, checkpoint, echo } = this.campaign.data;
+    const { hp, polarity } = this.world.fighter;
+    step.expect = {
+      field: { site: this.field.current.id },
+      player: { hp, polarity },
+      journey: {
+        kills,
+        clears,
+        ending,
+        bosses: { ...bosses },
+        checkpoint,
+        echo: echo ? { amount: echo.amount } : null,
+      },
+      progression: { resonance: this.world.rewards.resonance, heals: this.world.rewards.heals },
+    };
+    if (capture) step.capture = true;
+  }
+
+  distance(point: Point) {
+    return Math.hypot(this.world.x - point.x, this.world.z - point.z);
+  }
+
+  private bearing(point: Point) {
+    const { x, z, yaw } = this.world;
+    const diff = Math.atan2(point.x - x, z - point.z) - yaw;
+    return Math.atan2(Math.sin(diff), Math.cos(diff));
+  }
+
+  turn(target: Point) {
+    if (this.world.locked) this.act(6, [], ['lock']);
+    const delta = this.bearing(target);
+    const ticks = Math.round(Math.abs(delta) / 0.04);
+    if (ticks) this.act(ticks, [delta < 0 ? 'turnLeft' : 'turnRight']);
+  }
+
+  walk(target: Point, stop: number) {
+    if (this.distance(target) <= stop) return;
+    this.turn(target);
+    let stuck = 0;
+    while (this.distance(target) > stop) {
+      assert(this.world.fighter.hp > 0, '이동 중 쓰러졌습니다.');
+      const before = this.distance(target);
+      if (Math.abs(this.bearing(target)) > 0.25) this.turn(target);
+      this.act(Math.min(30, Math.max(2, Math.ceil((before - stop) / 0.08333))), ['forward']);
+      if (this.distance(target) < before - 0.025) {
+        stuck = 0;
+        continue;
+      }
+      assert(++stuck <= 6, '진입로가 막혔습니다.');
+      this.act(19, ['forward', 'right']);
+    }
+  }
+}
