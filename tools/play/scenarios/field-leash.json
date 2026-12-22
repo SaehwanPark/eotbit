@@ -1,0 +1,72 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "steps": [
+    {
+      "ticks": 312,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "capture": true,
+      "expect": { "field": { "site": 1 }, "events": [{ "type": "AGGRO", "target": 10 }] }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "Space", "down": false }
+      ]
+    },
+    {
+      "ticks": 207,
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "capture": true,
+      "expect": {
+        "events": [{ "type": "LEASH", "tick": 515 }],
+        "field": { "mobs": [{ "id": 11, "mode": "return" }] }
+      }
+    },
+    {
+      "ticks": 180,
+      "input": [
+        { "kind": "key", "code": "Space", "down": false },
+        { "kind": "key", "code": "KeyS", "down": false }
+      ],
+      "capture": true,
+      "expect": {
+        "enemies": [
+          { "id": 10, "x": -2.285103641411469, "z": -55.67738508012342 },
+          { "id": 11, "x": 0, "z": -56.12 },
+          { "id": 12, "x": 2.547545429953127, "z": -55.56456757370462 }
+        ],
+        "events": [{ "type": "HOME", "tick": 687, "target": 11 }],
+        "field": {
+          "mobs": [
+            { "id": 10, "mode": "idle" },
+            { "id": 11, "mode": "idle" },
+            { "id": 12, "mode": "idle" }
+          ]
+        }
+      }
+    },
+    {
+      "ticks": 205,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "capture": true,
+      "expect": {
+        "field": { "site": 1, "mobs": [{ "id": 11, "mode": "warning" }] },
+        "events": [
+          { "type": "AGGRO", "tick": 804 },
+          { "type": "CHARGE_WARNING", "tick": 884 }
+        ]
+      }
+    }
+  ]
+}

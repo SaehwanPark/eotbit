@@ -10,8 +10,32 @@ export function exposeSession(
     return {
       seed: world.seed,
       tick: world.tick,
+      mode: world.mode,
+      field: world.field
+        ? {
+            stage: world.field.layout.stageId,
+            version: world.field.layout.generatorVersion,
+            site: world.field.current.id,
+            cleared: [...world.field.cleared],
+            sites: world.field.layout.graph.sites,
+            links: world.field.layout.graph.routes.map(({ from, to, control }) => ({
+              from: from.id,
+              to: to.id,
+              control,
+            })),
+            mobs: world.field.enemies.map(({ id, mode, spawn }) => ({
+              id,
+              mode,
+              role: spawn.role,
+              site: spawn.site.id,
+              homeX: spawn.x,
+              homeZ: spawn.z,
+            })),
+          }
+        : null,
       player: {
         x: world.x,
+        ground: world.ground,
         z: world.z,
         facing: world.facing,
         moving: world.moving,
@@ -31,10 +55,11 @@ export function exposeSession(
         heals: world.rewards.heals,
       },
       homing: world.releases.shots.count,
-      enemies: world.enemies.map(({ id, x, z, polarity, hp, poise, groggyUntil }) => ({
+      enemies: world.enemies.map(({ id, x, z, ground, polarity, hp, poise, groggyUntil }) => ({
         id,
         x,
         z,
+        ground,
         polarity,
         hp,
         poise,

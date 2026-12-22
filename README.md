@@ -3,7 +3,15 @@
 > **Three.js + TypeScript 기반 3D 탄막 액션 소울라이크 RPG**  
 > 소울라이크의 묵직한 광선검 근접전·성장에 *이카루가*의 흑백 속성 전환과 탄막 흡수 리듬을 결합한 웹 3D 액션 게임입니다.
 
-**바람의 고원 훈련장까지 구현했습니다.** 검의 색을 바꿔 탄막을 흡수한 뒤, 백색 드론 세 기를 유도탄으로 정리하거나 돌격을 패링하고 근접 참격으로 반격할 수 있습니다. 필드와 두 보스는 [후속 구현 이슈](docs/03_roadmap-and-implementation-notes.md#구현-이슈)에 정리했습니다.
+**바람의 고원 필드와 훈련장을 구현했습니다.** `npm ci` 후 `npm run dev`로 시작합니다. 현재 필드에서는 곁길을 포함한 두 능선을 탐색하고 색별로 모인 적들과 싸울 수 있습니다. 비석·성장·저장과 두 보스는 [후속 구현 이슈](docs/03_roadmap-and-implementation-notes.md#구현-이슈)에 정리했습니다.
+
+## 고원 탐색
+
+기본 경로는 고원 초입입니다. 상단의 화살표는 다음 구역의 방향과 거리를 가리킵니다. 갈림길에서는 옆길 이름도 표시합니다. 마우스나 `←`·`→`로 시점을 돌리고 `WASD`로 이동합니다. `T`를 누르면 훈련장과 고원을 오갑니다. 현재는 장면을 바꾸거나 `R`을 누르면 해당 장면을 처음부터 시작합니다.
+
+첫 구역에는 백색 사수 두 기와 돌격병 한 기가 있습니다. 백검으로 날아오는 탄을 흡수하고 뿔 달린 적이 황금 링을 띄우면 돌격에 맞춰 다시 가드합니다. 패링 후 흑검으로 바꿔 근접 공격하면 세 기를 연달아 처치할 수 있습니다. 날개가 긴 적은 옆으로 이동하며 쏘고, 큰 고리가 달린 엘리트는 빔과 돌격을 번갈아 씁니다.
+
+필드는 생성기 1, 스테이지 1, 시드 2026으로 시작합니다. 같은 시드로 다시 시작하면 지도와 적의 위치가 같습니다. 구역에서 충분히 멀어지면 살아 있는 적만 제자리로 돌아갑니다.
 
 ## 훈련장
 
@@ -57,6 +65,9 @@ npm run play -- tools/play/scenarios/homing.json     # 가드·패링으로 충�
 npm run play -- tools/play/scenarios/combo-override.json # 백 2콤보에서 흑 록온과 처치
 npm run play -- tools/play/scenarios/slash.json      # 패링 직후 F 적중
 npm run play -- tools/play/scenarios/slash-miss.json # 방향을 돌려 F 실패 후 0.4초 후딜
+npm run play -- tools/play/scenarios/field-trio.json # 첫 구역 3콤보와 다음 구역 진입
+npm run play -- tools/play/scenarios/field-leash.json # 추격 한계, 제자리 복귀와 재진입
+npm run test:world # 생성기 1의 0~999 시드 검사
 npm test       # WebGL 없이 전투·성장·시드 계약 실행
 npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
 ```
@@ -69,7 +80,7 @@ npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
 
 `npm run play`는 설치된 Chrome을 헤드리스로 엽니다. Chromium은 `EOTBIT_CHROMIUM` 환경 변수에 실행 파일의 절대 경로를 지정합니다. 별도 서버를 미리 띄울 필요가 없습니다. [이동 시나리오](tools/play/scenarios/movement.json)를 초기화 전후 두 번 실행해 상태·이벤트를 비교하고 `.playtest/run-…/`에 캡처와 기록을 남깁니다. 다른 시나리오나 실패 기록은 `npm run play -- 경로/record.json`으로 재생합니다.
 
-MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`와 `game_reset`으로 세션을 열거나 초기화하고 `game_input`으로 키·마우스를 보냅니다. `game_step`으로 60Hz 고정 틱을 진행하고 `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
+MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`로 세션을 열고 `game_reset`으로 초기화합니다. 도구 기본값은 훈련장입니다. 필드는 `game_start`나 재생 파일에 `"mode": "field"`를 지정하며 초기화할 때 모드가 유지됩니다. `game_input`으로 키·마우스를 보내고 `game_step`으로 60Hz 고정 틱을 진행합니다. `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
 
 일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
 

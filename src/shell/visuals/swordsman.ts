@@ -143,7 +143,7 @@ export function createSwordsman() {
   function update(world: World) {
     const wave = world.tick / 60;
     const swing = world.moving ? Math.sin(world.stride * 3.15) : 0;
-    root.position.set(world.x, 0, world.z);
+    root.position.set(world.x, world.ground, world.z);
     root.rotation.y = -world.facing;
     const action = world.fighter.action;
     const roll =

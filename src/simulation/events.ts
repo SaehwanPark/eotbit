@@ -5,6 +5,8 @@ import type { EntityId } from '../domain/shared/units';
 export type GameEvent = { tick: number } & (
   | { type: 'MOVE_START' | 'MOVE_STOP' | 'GUARD_START' }
   | { type: 'LOCK'; target: EntityId | null }
+  | { type: 'AGGRO' | 'LEASH' | 'HOME'; target: EntityId }
+  | { type: 'ENTER_SITE' | 'ARENA_CLEARED'; site: number }
   | { type: 'DODGE'; isStep: boolean }
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }
   | { type: 'MELEE_HIT'; target: EntityId; damage: number; comboStep: 1 | 2 | 3 }

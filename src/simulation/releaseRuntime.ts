@@ -19,10 +19,11 @@ function selectTargets(world: World) {
   for (const enemy of world.enemies) {
     if (enemy.hp <= 0 || !world.view.contains(enemy.x, enemy.heightAt(world.tick), enemy.z))
       continue;
-    if (world.locked === enemy) locked = enemy.polarity;
-    visible[enemy.polarity] = true;
     const dx = enemy.x - world.x,
       dz = enemy.z - world.z;
+    if (world.field && dx * dx + dz * dz > 30 * 30) continue;
+    if (world.locked === enemy) locked = enemy.polarity;
+    visible[enemy.polarity] = true;
     targets.push({
       id: enemy.id,
       hp: enemy.hp,
@@ -57,7 +58,7 @@ export class Releases {
       shots.spawn(
         castPolarity,
         world.x,
-        1.15,
+        world.ground + 1.15,
         world.z,
         Math.sin(arc) * 14,
         4 + (i % 3),
@@ -107,7 +108,10 @@ export class Releases {
       const height = target?.heightAt(world.tick) ?? 0;
       if (target && target.hp > 0) this.guide(i, target, height);
       p.move(i);
+      const grounded =
+        world.field && p.y[i]! <= world.field.terrain.getTerrainHeight(p.x[i]!, p.z[i]!);
       if (
+        !grounded &&
         target &&
         target.hp > 0 &&
         segmentHitsSphere(
@@ -130,7 +134,7 @@ export class Releases {
           damage,
         });
         target.hurt(damage, world.tick);
-      } else if (p.life[i] && (!target || target.hp > 0)) {
+      } else if (!grounded && p.life[i] && (!target || target.hp > 0)) {
         i++;
         continue;
       }

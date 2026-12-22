@@ -10,7 +10,17 @@
 
 ## 게임에 사용한 외부 애셋
 
-아직 등록된 외부 애셋이 없다.
+아래 자료는 2026-12-22에 확인한 [Poly Haven의 CC0 자료](https://polyhaven.com/license)다. [CC0 1.0 원문](https://creativecommons.org/publicdomain/zero/1.0/legalcode)에 따라 원본을 `public/highland/`에 넣었다. 다운로드한 파일은 그대로 두고 게임의 조명과 셰이더에서 색과 혼합 비율을 조정한다.
+
+| 작품과 제작자 | 사용 위치 | 파일 |
+|---|---|---|
+| [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) · Sergej Majboroda 원본, Jarod Guest 하늘 편집 | 고원 하늘 | `overcast_soil_puresky_1k.hdr` |
+| [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02) · Amal Kumar | 가장자리의 풀과 암석 | `rocky_terrain_02_diff_1k.jpg` |
+| [Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02) · Charlotte Baglioni | 전투 구역과 길의 석판 | `stone_tiles_02_diff_1k.jpg`, `stone_tiles_02_nor_gl_1k.jpg` |
+
+## 런타임 라이브러리
+
+게임에 포함되는 [Three.js](public/licenses/three.txt)와 [simplex-noise](public/licenses/simplex-noise.txt)의 MIT 고지를 배포 파일에 함께 둔다.
 
 <!-- 첫 도입 시 위 문장을 교체한다. 같은 출처와 조건의 파일은 묶어도 된다.
 ### 작품명 — 제작자 및 지정된 표시 대상

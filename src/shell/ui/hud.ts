@@ -23,6 +23,12 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement) {
   const top = new Vector3();
   let previousHp = 0;
   return (world: World, camera: PerspectiveCamera) => {
+    const locked = world.locked === enemy;
+    const recent = world.tick - enemy.lastHit < 100;
+    if (!locked && !recent) {
+      if (!marker.hidden) marker.hidden = true;
+      return;
+    }
     const height = hoverHeight(world.tick, enemy);
     point.set(enemy.x, height, enemy.z).project(camera);
     marker.hidden =
@@ -32,19 +38,56 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement) {
       Math.abs(point.x) > 1 ||
       Math.abs(point.y) > 1;
     if (marker.hidden) return;
-    const locked = world.locked === enemy;
-    const recent = world.tick - enemy.lastHit < 100;
     marker.classList.toggle('locked', locked);
-    gauge.hidden = !locked && !recent;
-    if (!gauge.hidden) {
-      top.set(enemy.x, height + 1.28, enemy.z).project(camera);
-      gauge.style.bottom = `${Math.min(45 * (1 - point.y), Math.max(6, (top.y - point.y) * 50 + 2))}dvh`;
-    }
+    top.set(enemy.x, height + 1.28, enemy.z).project(camera);
+    gauge.style.bottom = `${Math.min(45 * (1 - point.y), Math.max(6, (top.y - point.y) * 50 + 2))}dvh`;
     if (enemy.hp !== previousHp) {
       health.style.transform = `scaleX(${enemy.hp / enemy.maxHp})`;
       previousHp = enemy.hp;
     }
     marker.style.transform = `translate(${(1 + point.x) * 50}vw,${(1 - point.y) * 50}dvh)`;
+  };
+}
+
+function fieldGuide(world: World) {
+  const route = element('route');
+  const site = element('site');
+  const destination = element('destination');
+  const bearing = element('bearing');
+  const distance = element('distance');
+  const branch = element('branch');
+  const field = world.field;
+  if (!field) return null;
+  element('mode').textContent = '훈련장';
+  element('fallen-title').textContent = '쓰러졌습니다';
+  let lastSite = -1;
+  let lastDistance = -1;
+  let lastTick = -1;
+  return () => {
+    if (world.tick === lastTick) return;
+    lastTick = world.tick;
+    const current = field.current;
+    const goal = field.next;
+    if (current.id !== lastSite) {
+      lastSite = current.id;
+      site.textContent = current.name;
+      route.hidden = !goal;
+      destination.textContent = goal?.name ?? '';
+      const spur = field.layout.graph.routes.find(
+        (r) => r.from === current && r.to.kind === 'branch',
+      )?.to;
+      branch.hidden = !spur;
+      if (spur) branch.textContent = (spur.x < current.x ? '← ' : '→ ') + '곁길  ' + spur.name;
+    }
+    if (!goal) return;
+    const dx = goal.x - world.x,
+      dz = goal.z - world.z;
+    const meters = Math.round(Math.hypot(dx, dz));
+    if (meters !== lastDistance) {
+      lastDistance = meters;
+      distance.textContent = meters + ' m';
+    }
+    bearing.style.transform = 'rotate(' + (Math.atan2(dx, -dz) - world.yaw) + 'rad)';
   };
 }
 
@@ -109,12 +152,14 @@ export function createHud(world: World) {
   const resonance = element('resonance');
   const heals = element('heals');
   const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud));
+  const guide = fieldGuide(world);
   let lastCue = '';
   let lastColor = '';
   let previousCombo: typeof world.rewards.combo | undefined;
   let previousResonance = -1;
   let previousHeals = -1;
   return (camera: PerspectiveCamera) => {
+    guide?.();
     const fighter = world.fighter;
     if (lastColor !== fighter.polarity) {
       lastColor = fighter.polarity;

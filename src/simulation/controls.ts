@@ -12,6 +12,8 @@ export const control = {
   attack: 1 << 10,
   restart: 1 << 11,
   cycle: 1 << 12,
+  turnLeft: 1 << 13,
+  turnRight: 1 << 14,
 } as const;
 
 export type Control = (typeof control)[keyof typeof control];

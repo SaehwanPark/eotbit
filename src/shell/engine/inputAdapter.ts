@@ -12,6 +12,8 @@ const keys = new Map<string, Control>([
   ['KeyE', control.ranged],
   ['KeyF', control.melee],
   ['KeyC', control.cycle],
+  ['ArrowLeft', control.turnLeft],
+  ['ArrowRight', control.turnRight],
 ]);
 const mouseButtons = [control.attack, control.lock, control.guard] as const;
 

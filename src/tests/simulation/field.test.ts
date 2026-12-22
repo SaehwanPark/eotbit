@@ -1,0 +1,82 @@
+import { expect, it } from 'vitest';
+import { onRoute } from '../../domain/world/graph';
+import { control, Controls } from '../../simulation/controls';
+import { World, type GameEvent } from '../../simulation/worldRuntime';
+
+function fieldRoom(seed: number) {
+  const events: GameEvent[] = [];
+  const world = new World(seed, (e) => events.push(e), 'field');
+  const field = world.field!;
+  const input = new Controls();
+  const run = (steps = 1) => {
+    for (let j = 0; j < steps; j++) world.advance(input);
+  };
+  return { world, field, events, input, run };
+}
+
+it('측면으로 구르고 달려도 절벽 밖으로 빠지지 않는다', () => {
+  for (const seed of [0, 12, 2026, 0xffffffff]) {
+    const { world, field, input, run } = fieldRoom(seed);
+    input.set(control.right, true);
+    input.set(control.dodge, true);
+    run(200);
+    expect(field.canStand(world.x, world.z)).toBe(true);
+    expect(world.x).toBeGreaterThan(4);
+    expect(world.x).toBeLessThan(12);
+    expect(world.ground).toBe(field.terrain.getTerrainHeight(world.x, world.z));
+  }
+});
+
+it('높은 지면의 정지 탄이 검사에게 닿고 땅 아래 탄은 소멸한다', () => {
+  const { world, field, run } = fieldRoom(2026);
+  const path = field.layout.graph.routes.find((r) => r.to.kind === 'branch')!;
+  const point = onRoute(path, 0.65);
+  world.x = point.x;
+  world.z = point.z;
+  world.ground = field.terrain.getTerrainHeight(world.x, world.z);
+  expect(world.ground).toBeGreaterThan(1.1);
+  const pool = world.barrage.shots;
+  pool.spawn('white', world.x, 1.1, world.z, 0, 0, 0);
+  run();
+  expect(pool.count).toBe(0);
+  expect(world.fighter.hp).toBe(100);
+  pool.spawn('black', world.x, world.ground + 1.1, world.z, 0, 0, 0);
+  run();
+  expect(world.fighter.hp).toBe(80);
+});
+
+it('목표가 범위 밖에 있으면 록온하지 않고 처치한 적은 훈련장 부활 규칙에서 제외한다', () => {
+  const { world, field, input, run } = fieldRoom(2026);
+  input.set(control.lock, true);
+  run();
+  expect(world.locked).toBeNull();
+  const enemy = field.enemies[0]!;
+  enemy.hurt(enemy.maxHp, world.tick);
+  run(260);
+  expect(enemy.hp).toBe(0);
+  input.set(control.restart, true);
+  run();
+  expect(enemy.hp).toBe(enemy.maxHp);
+  expect(enemy.x).toBe(enemy.spawn.x);
+  expect(enemy.z).toBe(enemy.spawn.z);
+});
+
+it('곁길 엘리트가 조준 중 추격 한계를 벗어나면 빔을 끄고 제자리로 복귀한다', () => {
+  const { field, world, run, events } = fieldRoom(2026);
+  const elite = field.enemies.find((e) => e.spawn.role === 'elite')!;
+  const site = elite.spawn.site;
+  world.x = site.x;
+  world.z = site.z;
+  world.ground = site.elevation;
+  for (let j = 0; j < 180 && elite.mode !== 'beam'; j++) run();
+  expect(elite.mode).toBe('beam');
+  expect(world.barrage.beams.some((beam) => beam.active)).toBe(true);
+  world.x = 0;
+  world.z = 5;
+  world.ground = 0;
+  run(160);
+  expect(world.barrage.beams.every((beam) => !beam.active)).toBe(true);
+  expect(events).toContainEqual(expect.objectContaining({ type: 'LEASH', target: elite.id }));
+  expect(elite.mode).toBe('idle');
+  expect([elite.x, elite.z]).toEqual([elite.spawn.x, elite.spawn.z]);
+});

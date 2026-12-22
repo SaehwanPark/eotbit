@@ -96,13 +96,13 @@ export class ProjectilePool {
     this.life[i] = this.life[i]! - 1;
   }
 
-  hits(i: number, prevX: number, prevZ: number, x: number, z: number) {
+  hits(i: number, prevX: number, prevZ: number, x: number, z: number, prevGround = 0, ground = 0) {
     return segmentHitsSphere(
       this.prevX[i]! - prevX,
-      this.prevY[i]! - hazards.playerHeight,
+      this.prevY[i]! - hazards.playerHeight - prevGround,
       this.prevZ[i]! - prevZ,
       this.x[i]! - x,
-      this.y[i]! - hazards.playerHeight,
+      this.y[i]! - hazards.playerHeight - ground,
       this.z[i]! - z,
       this.radius[i]! + hazards.playerRadius,
     );
