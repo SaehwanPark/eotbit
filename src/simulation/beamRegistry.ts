@@ -73,7 +73,9 @@ export class Beam {
       dz,
     );
     this.entered = true;
-    this.blocked = impact.type === 'ABSORB_BEAM' || impact.type === 'PERFECT_BEAM';
+    this.blocked =
+      world.fighter.action.kind === 'GUARD' &&
+      (impact.type === 'ABSORB_BEAM' || impact.type === 'PERFECT_BEAM');
     if (impact.type === 'PERFECT_BEAM') this.perfectAt = tick;
   }
 }

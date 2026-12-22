@@ -71,3 +71,43 @@ it('탈진은 60틱이고 48틱부터 회복하며 가드 유지로 저스트가
   expect(world.fighter.lastDefense).toBe('ABSORB');
   expect(world.fighter.gauge).toBe(8);
 });
+
+it('게이지 포화 뒤에도 동색 빔만 막고, 놓고 다시 받아도 퍼펙트는 한 번이다', () => {
+  const { world, input, advance, events } = training();
+  const beam = world.barrage.beams[0]!;
+  beam.aim(world, 0, -2.5, Math.PI, 'white', 25);
+  advance(60);
+  input.set(control.guard, true);
+  world.fighter.gauge = 100;
+  advance(6);
+  expect(world.barrage.absorbing).toBe(true);
+  expect(world.barrage.absorbedAt).toBe(66);
+  expect(world.fighter.gauge).toBe(100);
+  input.set(control.guard, false);
+  advance(1);
+  expect(beam.blocked).toBe(false);
+  expect(world.barrage.absorbing).toBe(false);
+  input.set(control.guard, true);
+  advance(1);
+  expect(beam.blocked).toBe(true);
+  expect(world.barrage.absorbedAt).toBe(68);
+  expect(events.filter((e) => e.type === 'PERFECT_BEAM')).toHaveLength(1);
+  input.set(control.switch, true);
+  advance(1);
+  expect(world.fighter.lastDefense).toBe('PIERCE');
+  expect(world.barrage.absorbing).toBe(false);
+  advance(11);
+  expect(world.barrage.pressure).toBe(0);
+});
+
+it('같은 틱의 두 번째 빔이 가드를 깨면 먼저 막았던 접점도 사라진다', () => {
+  const { world, input, advance } = training();
+  for (const beam of world.barrage.beams) beam.aim(world, 0, -2.5, Math.PI, 'white', 30);
+  input.set(control.guard, true);
+  advance(65);
+  world.fighter.stamina = 0.7;
+  advance(1);
+  expect(world.fighter.action.kind).toBe('GUARD_BREAK');
+  expect(world.barrage.absorbing).toBe(false);
+  expect(world.barrage.beams.every((b) => !b.blocked)).toBe(true);
+});

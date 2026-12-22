@@ -7,6 +7,9 @@ import type { World } from './worldRuntime';
 export class Barrage {
   readonly shots = new ProjectilePool();
   readonly beams: Beam[];
+  absorbing = false;
+  absorbedAt = -Infinity;
+  pressure = 0;
   constructor(capacity = 2) {
     this.beams = Array.from({ length: capacity }, () => new Beam());
   }
@@ -29,8 +32,11 @@ export class Barrage {
   }
 
   clear() {
+    this.absorbing = false;
+    this.absorbedAt = -Infinity;
+    this.pressure = 0;
     this.shots.count = 0;
-    for (const beam of this.beams) beam.active = false;
+    for (const beam of this.beams) beam.active = beam.blocked = false;
   }
 
   update(world: World, prevX: number, prevZ: number, prevGround = world.ground) {
@@ -61,5 +67,14 @@ export class Barrage {
     for (const beam of this.beams) {
       if (world.fighter.hp > 0 && beam.active) beam.advance(world);
     }
+    // 십자 빔에서 뒤에 처리한 광선이 가드를 깨면 먼저 막았던 접점도 그 틱에 지운다.
+    let blocked = false;
+    for (const beam of this.beams) {
+      if (!beam.active || world.fighter.action.kind !== 'GUARD') beam.blocked = false;
+      blocked ||= beam.blocked;
+    }
+    if (blocked && !this.absorbing) this.absorbedAt = world.tick;
+    this.absorbing = blocked;
+    this.pressure = blocked ? 1 : Math.max(0, this.pressure - 1 / 10);
   }
 }

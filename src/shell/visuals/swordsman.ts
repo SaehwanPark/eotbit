@@ -1,8 +1,11 @@
 import { collapse, react } from './reaction';
-import { MathUtils } from 'three';
+import { contactPoint } from './beam';
 import { movement } from '../../domain/combat/constants';
 import {
   BoxGeometry,
+  MathUtils,
+  Vector3,
+  Quaternion,
   Color,
   CylinderGeometry,
   Group,
@@ -63,6 +66,9 @@ export function createSwordsman() {
   beam.position.y = edge.position.y = 0.984;
   blade.add(beam, edge);
   emitLight(beam, visor);
+  const point = new Vector3(),
+    up = new Vector3(0, 1, 0),
+    inverse = new Quaternion();
   const updateSaber = createSaberMotion(root, body, blade, light, glow);
   function update(world: World) {
     const wave = world.tick / 60;
@@ -102,6 +108,22 @@ export function createSwordsman() {
       blade.rotation.z -= 0.32 * pull;
     }
     const recoil = react(world, body, blade);
+    const { pressure, absorbing } = world.barrage;
+    if (guard) {
+      body.rotation.y -= 0.58 * pressure;
+      body.position.y -= 0.105 * pressure;
+      body.rotation.x -= 0.18 * pressure;
+      if (absorbing) {
+        // 검에 닿은 곳에서 손잡이로 공명이 흘러간다.
+        contactPoint(point, world);
+        inverse.copy(body.quaternion).invert();
+        point.y -= body.position.y + 0.89;
+        point.applyQuaternion(inverse);
+        point.y += 0.89;
+        blade.position.set(0.29, 1.24, -0.52);
+        blade.quaternion.setFromUnitVectors(up, point.sub(blade.position).normalize());
+      }
+    }
     const age = world.tick - fighter.fallenAt;
     const fallen = fighter.hp <= 0;
     const kneel = fallen ? collapse(age, body, blade) : 0;
@@ -112,7 +134,7 @@ export function createSwordsman() {
     beam.scale.y = edge.scale.y = lit;
     beam.position.y = edge.position.y = 0.204 + 0.78 * lit;
     glow.opacity *= lit;
-    pose(world, swing * (1 - kneel), landing, kneel, recoil);
+    pose(world, swing * (1 - kneel), Math.max(landing, guard ? pressure : 0), kneel, recoil);
     // 상체를 골반 높이에서 기울여 허리와 다리가 떨어지지 않도록 한다.
     body.updateMatrix();
     body.position.x -= body.matrix.elements[4]! * 0.89;

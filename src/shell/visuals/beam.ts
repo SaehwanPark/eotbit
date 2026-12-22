@@ -9,12 +9,18 @@ export function beamRadiusAt(tick: number, firesAt: number) {
   return tick < firesAt ? 0.05 : hazards.beamRadius;
 }
 
+// 검, 막, 중심광과 불꽃이 같은 검사 로컬 좌표를 사용한다.
+export function contactPoint(out: Vector3, world: World) {
+  const age = world.tick - world.barrage.absorbedAt;
+  const crush = Math.max(0, 1 - age / 12);
+  return out.set(0.84, 1.45 - 0.09 * crush, -1.1 + 0.18 * crush);
+}
+
+const up = new Vector3(0, 1, 0);
 export function beamEndpoint(out: Vector3, world: World, beam: Beam) {
   if (!beam.blocked) return out.set(beam.endX, beam.ground + hazards.playerHeight, beam.endZ);
-  out.set(beam.endX - beam.x, 0, beam.endZ - beam.z).normalize();
-  const d = Math.max(0.3, (world.x - beam.x) * out.x + (world.z - beam.z) * out.z - 0.92);
-  // 흡수 중에는 가드 곡면에서 중심광과 불꽃을 함께 끝낸다.
-  return out.set(beam.x + out.x * d, world.ground + 1.51, beam.z + out.z * d);
+  contactPoint(out, world).applyAxisAngle(up, -world.facing);
+  return out.set(out.x + world.x, out.y + world.ground, out.z + world.z);
 }
 
 export function beamFx(scene: Scene, beam: Beam) {

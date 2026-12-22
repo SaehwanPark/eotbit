@@ -94,7 +94,6 @@ export function createContact(scene: Scene, world: World) {
       }
       case 'ENEMY_PARRIED':
       case 'PERFECT_ABSORB':
-      case 'PERFECT_BEAM':
       case 'ABSORB':
         if (event.type === 'ENEMY_PARRIED') kick(event.tick, 0.05);
         spot.center.set(
@@ -116,15 +115,23 @@ export function createContact(scene: Scene, world: World) {
       const t = sustained ? ((age + i * 3) % life) / life : age / life;
       const a = 2.4 * i + (sustained ? Math.floor((age + i * 3) / life) * 2 : 0);
       const along = (i % 5) * 0.24 - 0.48;
-      const distance = (0.09 + t * (1.04 + 0.16 * (i % 6))) * (sustained ? 0.73 : 1);
+      const stream = sustained && i % 3 !== 0;
+      const distance = stream
+        ? 0.16 * Math.sin(t * Math.PI)
+        : (0.09 + t * (1.04 + 0.16 * (i % 6))) * (sustained ? 0.38 : 1);
       direction.set(Math.cos(a), Math.sin(a), along).applyAxisAngle(up, -world.facing);
       ray.position.copy(center).addScaledVector(direction, distance * power);
-      ray.position.y -= 0.36 * t * t;
+      if (stream) {
+        direction.set(-0.39, -0.34, 0.62).applyAxisAngle(up, -world.facing);
+        ray.position.addScaledVector(direction, t);
+      } else ray.position.y -= 0.36 * t * t;
       ray.quaternion.setFromUnitVectors(up, direction.normalize());
-      const size = (1 - 0.78 * t) * power;
+      const size = (sustained ? 1.63 - 0.86 * t : 1 - 0.78 * t) * power;
       ray.scale.set(0.017 * size, (0.08 + 0.029 * (i % 4)) * size, 0.013 * size);
       ray.updateMatrix();
-      color.setHex(i % 4 === 0 ? 0xfff3cd : tint).multiplyScalar(2.6);
+      color
+        .setHex(stream && tint === cyan ? 0x10cfff : i % 4 === 0 ? 0xfff3cd : tint)
+        .multiplyScalar(2.6);
       fragments.setColorAt(fragments.count, color);
       fragments.setMatrixAt(fragments.count++, ray.matrix);
     }
@@ -146,7 +153,12 @@ export function createContact(scene: Scene, world: World) {
     for (const b of barrage.beams) {
       if (!b.active || !b.blocked) continue;
       beamEndpoint(end, world, b);
-      burst(end, tick - b.firesAt, b.color === 'black' ? red : cyan, true);
+      const tint = b.color === 'black' ? red : cyan;
+      burst(end, tick - b.firesAt, tint, true);
+      const entry = tick - world.fighter.perfectBeamAt;
+      if (entry < life && world.fighter.perfectBeamAt >= barrage.absorbedAt)
+        burst(end, entry, tint, false, 1.12);
+      break;
     }
     const loss = tick - world.fighter.fallenAt;
     if (world.fighter.hp <= 0 && world.campaign?.data.echo && loss >= 52 && loss < 102) {

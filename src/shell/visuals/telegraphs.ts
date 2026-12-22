@@ -11,7 +11,7 @@ import {
   type Scene,
 } from 'three';
 import { hazards } from '../../domain/combat/constants';
-import { beamFx } from './beam';
+import { beamFx, contactPoint } from './beam';
 import type { World } from '../../simulation/worldRuntime';
 
 // 단색 전조는 뒷면과 앞면을 나눠 그려도 같은 색이 겹친다.
@@ -76,7 +76,9 @@ export function createTelegraphs(scene: Scene, world: World) {
   const flash = new Mesh(new RingGeometry(0.8, 1, 32), translucent(0xc8ffff, 0.8));
   flash.material.blending = AdditiveBlending;
   flash.position.z = -1;
-  guard.add(shield, boundary, aura, flash);
+  const lens = new Group();
+  lens.add(shield, boundary, flash);
+  guard.add(lens, aura);
   scene.add(guard);
 
   return () => {
@@ -125,7 +127,15 @@ export function createTelegraphs(scene: Scene, world: World) {
     const guarding = fighter.action.kind === 'GUARD';
     const active = tick < fighter.auraUntil;
     const elapsed = tick - fighter.defenseAt;
-    const impact = elapsed < 10 && fighter.lastDefense !== 'HIT' && fighter.lastDefense !== 'EVADE';
+    const { absorbing, absorbedAt } = world.barrage;
+    const age = tick - fighter.perfectBeamAt;
+    const perfect = absorbing && fighter.perfectBeamAt >= absorbedAt && age < 18;
+    const impact =
+      elapsed < 10 &&
+      fighter.lastDefense !== 'HIT' &&
+      fighter.lastDefense !== 'EVADE' &&
+      fighter.lastDefense !== 'ABSORB_BEAM' &&
+      fighter.lastDefense !== 'PERFECT_BEAM';
     guard.visible = (guarding || active || impact) && fighter.hp > 0;
     if (!guard.visible) return;
     guard.position.set(world.x, world.ground + hazards.playerHeight, world.z);
@@ -136,9 +146,19 @@ export function createTelegraphs(scene: Scene, world: World) {
     boundary.material.color.set(color);
     aura.visible = active;
     aura.material.color.set(color);
-    flash.visible = impact;
-    flash.scale.setScalar(0.23 + elapsed * 0.088);
+    if (absorbing) {
+      contactPoint(lens.position, world);
+      lens.position.y -= hazards.playerHeight;
+      lens.position.z += 1.28;
+    } else lens.position.set(0, 0, 0);
+    shield.material.opacity = absorbing ? 0.064 : 0.1;
+    boundary.material.opacity = absorbing ? 0.45 : 0.85;
+    lens.scale.z = absorbing ? 0.73 : 1;
+    if (absorbing) lens.position.z -= 1.28 * (1 - lens.scale.z);
+    flash.visible = absorbing ? perfect : impact;
+    flash.position.z = absorbing ? -1.28 : -1;
+    flash.scale.setScalar(perfect ? 0.61 + age * 0.059 : 0.23 + elapsed * 0.088);
     flash.material.color.set(color);
-    flash.material.opacity = Math.max(0, 0.96 - elapsed * 0.09);
+    flash.material.opacity = perfect ? 1 - age / 18 : Math.max(0, 0.96 - elapsed * 0.09);
   };
 }

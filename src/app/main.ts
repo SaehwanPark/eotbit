@@ -27,7 +27,7 @@ const saved = save?.read() ?? undefined;
 const input = new Controls();
 const events: GameEvent[] = [];
 const impact = manual ? undefined : new HitStop();
-const { playSound, stop } = soundDirector(manual);
+const { playSound, stop, sustain } = soundDirector(manual);
 const world = new World(
   saved?.seed ?? seed,
   (event) => {
@@ -61,6 +61,7 @@ const step = () => {
   if (stress?.waiting) return;
   stress?.beforeStep?.();
   world.advance(input);
+  if (!manual) sustain(world);
   focus?.menu(!!world.campaign?.menu);
   if (save && world.campaign?.dirty) {
     world.campaign.dirty = false;

@@ -1,3 +1,4 @@
+import { resonance } from './resonance';
 import { Howl, Howler } from 'howler';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { cueFor, spriteMap } from './cues';
@@ -15,6 +16,7 @@ function readMuted() {
 
 export function soundDirector(manual: boolean) {
   const status = document.getElementById('sound-state')!;
+  const hum = resonance();
   const voices = new Voices();
   const channels: Howl[] = [];
   let muted = manual || readMuted();
@@ -41,6 +43,7 @@ export function soundDirector(manual: boolean) {
   show();
   function stop() {
     for (const sound of channels) if (sound.state() === 'loaded') sound.stop();
+    hum.stop();
     voices.clear();
   }
   function unlock() {
@@ -90,5 +93,17 @@ export function soundDirector(manual: boolean) {
     if (Howler.usingWebAudio) sound.stereo(panFrom(event, world));
     sound.play(cue);
   }
-  return { playSound, stop };
+  function sustain(world: World) {
+    const sounding = world.barrage.absorbing && !muted && !failed && !document.hidden;
+    if (!sounding) {
+      hum.sync(null, false);
+      return;
+    }
+    const warning =
+      world.pattern.charge === 'warning' ||
+      world.field?.boss?.charge === 'warning' ||
+      world.field?.enemies.some((e) => e.mode === 'warning');
+    hum.sync(world.fighter.polarity, !!warning);
+  }
+  return { playSound, stop, sustain };
 }
