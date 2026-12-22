@@ -72,7 +72,7 @@ export class World {
           new Enemy(entityId(3), -5.3, -1.8, 'white', 40),
           new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
         ];
-    if (this.field) this.pitch = 0.35;
+    if (this.field) this.pitch = 0.278;
     this.fighter = new Fighter(emit, this.campaign?.data.build);
     this.campaign?.place(this);
     this.view.update(this);
@@ -90,7 +90,7 @@ export class World {
   respawn() {
     this.x = this.facing = this.yaw = this.stride = 0;
     this.z = 5;
-    this.pitch = this.field ? 0.35 : 0.49;
+    this.pitch = this.field ? 0.278 : 0.49;
     this.ground = 0;
     this.started = this.moving = false;
     this.locked = null;
@@ -145,7 +145,10 @@ export class World {
       const turn =
         Number(!!(input.held & control.turnRight)) - Number(!!(input.held & control.turnLeft));
       this.yaw += input.lookX * this.tuning.sensitivity + turn * 2.4 * FIXED_DT;
-      this.pitch = Math.max(0.28, Math.min(0.95, this.pitch + input.lookY * 0.003));
+      this.pitch = Math.max(
+        this.field ? 0.19 : 0.28,
+        Math.min(0.95, this.pitch + input.lookY * 0.003),
+      );
     }
   }
 

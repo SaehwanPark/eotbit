@@ -71,11 +71,18 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   });
   sun.shadow.normalBias = 0.023;
   sun.shadow.mapSize.set(1536, 1536);
-  scene.add(new HemisphereLight(0xc8ecff, 0x8793ac, 1.67), sun, sun.target, actor.root);
+  const skyLight = new HemisphereLight(0xc8ecff, 0x8793ac, 1.67);
+  scene.add(skyLight, sun, sun.target, actor.root);
   const composer = createBloom(renderer, scene, camera);
 
   function render() {
     if (landscape) {
+      // 얇은 구름의 그림자가 능선을 통과한다. 같은 위치에서 900틱 후에는 명암이 반전된다.
+      const clear =
+        0.5 + 0.5 * Math.cos(Math.PI * 2 * (world.tick / 1800 + world.z / 200 + world.x / 98));
+      sun.intensity = 0.48 + clear * 2.18;
+      skyLight.intensity = 0.91 + 0.48 * clear;
+      scene.backgroundIntensity = 0.22 + 0.28 * clear;
       sun.position.set(world.x - 11, world.ground + 19, world.z - 10);
       sun.target.position.set(world.x, world.ground, world.z);
       landscape(world);
