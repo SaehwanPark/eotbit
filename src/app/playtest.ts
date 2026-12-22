@@ -11,6 +11,18 @@ export function exposeSession(
       seed: world.seed,
       tick: world.tick,
       mode: world.mode,
+      boss: world.field?.boss
+        ? {
+            kind: world.field.boss.kind,
+            phase: world.field.boss.phase,
+            hp: world.field.boss.hp,
+            x: world.field.boss.x,
+            z: world.field.boss.z,
+            polarity: world.field.boss.polarity,
+            charge: world.field.boss.charge,
+            groggyUntil: world.field.boss.groggyUntil,
+          }
+        : null,
       journey: world.campaign?.snapshot() ?? null,
       shrine: world.campaign
         ? {

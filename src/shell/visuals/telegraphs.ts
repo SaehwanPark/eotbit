@@ -44,11 +44,15 @@ function beamFx(scene: Scene, beam: Beam) {
     const length = beam.blocked
       ? Math.max(0.3, (world.x - beam.x) * direction.x + (world.z - beam.z) * direction.z - 0.84)
       : 30;
-    root.position
-      .set(beam.x, beam.ground + hazards.playerHeight, beam.z)
-      .addScaledVector(direction, length / 2);
+    const source = world.field?.boss;
+    const startY = source?.heightAt(world.tick) ?? beam.ground + hazards.playerHeight;
+    const drop = beam.ground + hazards.playerHeight - startY;
+    direction.multiplyScalar(length);
+    direction.y = drop;
+    root.position.set(beam.x, startY, beam.z).addScaledVector(direction, 0.5);
+    direction.normalize();
     root.quaternion.setFromUnitVectors(axis, direction);
-    root.scale.set(1, length, 1);
+    root.scale.set(1, Math.hypot(length, drop), 1);
     const radius = active ? hazards.beamRadius : 0.05;
     core.scale.set(radius * 0.44, 1, radius * 0.44);
     mantle.scale.set(radius, 1, radius);
@@ -75,11 +79,19 @@ function chargeSignal(scene: Scene) {
   scene.add(charge);
   return {
     charge,
-    show(x: number, y: number, z: number, angle: number, elapsed: number, duration: number) {
+    show(
+      x: number,
+      y: number,
+      z: number,
+      angle: number,
+      elapsed: number,
+      duration: number,
+      size = 1,
+    ) {
       charge.visible = true;
       charge.position.set(x, y, z);
       charge.rotation.y = -angle;
-      charge.scale.setScalar(1.55 - Math.min(1, elapsed / duration) * 0.48);
+      charge.scale.setScalar((1.55 - Math.min(1, elapsed / duration) * 0.48) * size);
       halo.material.opacity = 0.3 + 0.13 * Math.sin(elapsed * 0.58);
     },
   };
@@ -109,6 +121,17 @@ export function createTelegraphs(scene: Scene, world: World) {
     for (const warning of warnings) warning.charge.visible = false;
     if (world.field) {
       let i = 0;
+      const boss = world.field.boss;
+      if (boss && boss.charge !== 'idle')
+        warnings[i++]!.show(
+          boss.x,
+          boss.heightAt(tick),
+          boss.z,
+          boss.angle,
+          tick - boss.warningAt,
+          boss.warningLength,
+          boss.kind === 'monolith' ? 2.6 : 1.7,
+        );
       for (const enemy of world.field.enemies) {
         if (enemy.hp > 0 && (enemy.mode === 'warning' || enemy.mode === 'rush')) {
           warnings[i++]?.show(

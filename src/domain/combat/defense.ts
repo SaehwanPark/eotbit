@@ -1,5 +1,5 @@
 import { type EntityId, type Seconds, assertNever } from '../shared/units';
-import type { attributes } from '../progression/growth';
+import type { attributes, Core } from '../progression/growth';
 import { defense, offense, stamina, timing } from './constants';
 import type { PlayerAction } from './player';
 import type { Polarity } from './polarity';
@@ -132,6 +132,7 @@ export function applyDefense(
   event: DefenseEvent,
   guardDuration?: Seconds,
   stats?: ReturnType<typeof attributes>,
+  core?: Core | null,
 ) {
   const recovery = (guardDuration ?? 0) * stamina.guardRecoveryPerSecond * (stats?.regen ?? 1);
   const absorb =
@@ -140,13 +141,23 @@ export function applyDefense(
     event.type === 'PERFECT_ABSORB' ||
     event.type === 'PERFECT_BEAM' ||
     event.type === 'ENEMY_PARRIED';
+  const guardian = core === 'guardian';
+  const beam = event.type === 'ABSORB_BEAM' || event.type === 'PERFECT_BEAM';
+  const stability = absorb ? (stats?.stability ?? 1) : 1;
   const next =
-    vitals.stamina + event.staminaDelta * (absorb ? (stats?.stability ?? 1) : 1) + recovery;
+    vitals.stamina + event.staminaDelta * stability * (guardian && beam ? 0.8 : 1) + recovery;
   // 60Hz에서 1/3씩 소모하면 정확히 5초인 지점에 미세한 반올림 잔차가 남는다.
   const broken = event.staminaDelta < 0 && next < 1e-9;
+  // 수호 코어는 빔 최초 진입 보너스만 증폭한다. 지속 충전과 돌격 패링은 그대로다.
+  const bonus =
+    event.type === 'PERFECT_BEAM'
+      ? defense.perfectBeamBonus
+      : event.type === 'PERFECT_ABSORB'
+        ? defense.perfectGauge
+        : 0;
   const gauge =
     vitals.gauge +
-    event.gaugeDelta * (stats?.absorption ?? 1) +
+    (event.gaugeDelta + (guardian ? bonus * 0.2 : 0)) * (stats?.absorption ?? 1) +
     (perfect ? (stats?.perfectBonus ?? 0) : 0);
   return {
     hp: Math.max(0, vitals.hp - event.damage),

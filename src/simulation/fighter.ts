@@ -299,7 +299,13 @@ export class Fighter {
       incoming,
     );
     const beamRecovery = incoming.kind === 'beam' && this.guardRegenDue;
-    const result = applyDefense(this, event, beamRecovery ? FIXED_DT : undefined, this.stats);
+    const result = applyDefense(
+      this,
+      event,
+      beamRecovery ? FIXED_DT : undefined,
+      this.stats,
+      this.build.cores[this.polarity],
+    );
     if (beamRecovery) this.guardRegenDue = false;
     this.hp = result.hp;
     this.stamina = result.stamina;

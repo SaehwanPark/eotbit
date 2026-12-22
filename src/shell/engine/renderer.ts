@@ -19,6 +19,7 @@ import { createTelegraphs } from '../visuals/telegraphs';
 import { createCourt } from '../visuals/stoneCourt';
 import { createLandscape } from '../visuals/field/landscape';
 import { createShrines } from '../visuals/field/shrines';
+import { createMonolith } from '../visuals/field/monolith';
 import { createSwordsman } from '../visuals/swordsman';
 import { positionCamera } from './cameraRig';
 
@@ -37,6 +38,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   scene.fog = new FogExp2(0xadc6d5, 0.025);
   const landscape = world.field ? await createLandscape(scene, world.field, foreground) : null;
   const shrines = world.field ? createShrines(scene, world, foreground) : null;
+  const monolith = world.field ? createMonolith(scene, world) : null;
   if (!world.field) {
     const { ground, ruins } = createCourt(world.seed);
     ruins.material.clippingPlanes = [foreground];
@@ -70,6 +72,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
       sun.target.position.set(world.x, world.ground, world.z);
       landscape(world);
       shrines?.();
+      monolith?.();
     }
     actor.update(world);
     shots();

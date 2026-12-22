@@ -10,6 +10,7 @@ import { Releases } from './releaseRuntime';
 import { TrainingPattern } from './trainingPattern';
 import { type Controls, control } from './controls';
 import { Enemy } from './enemyRuntime';
+import { Boss } from './bosses/boss';
 import type { Emit } from './events';
 import { Fighter } from './fighter';
 import { FIXED_DT } from './fixedLoop';
@@ -57,12 +58,14 @@ export class World {
   ) {
     this.field = mode === 'field' ? new Field(seed) : null;
     this.campaign = this.field ? new Campaign(saved ?? newJourney(seed), this.rewards) : null;
-    this.enemies = this.field?.enemies ?? [
-      this.pattern.enemy,
-      new Enemy(entityId(2), -3, -4, 'white', 40),
-      new Enemy(entityId(3), -5.3, -1.8, 'white', 40),
-      new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
-    ];
+    this.enemies = this.field
+      ? [...this.field.enemies, this.field.monolith]
+      : [
+          this.pattern.enemy,
+          new Enemy(entityId(2), -3, -4, 'white', 40),
+          new Enemy(entityId(3), -5.3, -1.8, 'white', 40),
+          new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
+        ];
     if (this.field) this.pitch = 0.35;
     this.fighter = new Fighter(emit, this.campaign?.data.build);
     this.campaign?.place(this);
@@ -83,22 +86,22 @@ export class World {
     this.z = 5;
     this.pitch = this.field ? 0.35 : 0.49;
     this.ground = 0;
-    this.field?.reset();
     this.started = this.moving = false;
     this.locked = null;
     this.fighter = new Fighter(this.emit, this.campaign?.data.build);
     this.pattern.reset();
     this.barrage.clear();
     this.releases.clear();
-    if (this.campaign) this.campaign.place(this);
-    else this.rewards = new Rewards();
+    if (!this.campaign) this.rewards = new Rewards();
     for (const enemy of this.enemies) {
       enemy.hp = enemy.maxHp;
-      enemy.poise = 100;
+      enemy.poise = enemy.maxPoise;
       enemy.groggyUntil = 0;
       enemy.lastSwing = enemy.lastHit = -Infinity;
       enemy.respawnAt = Infinity;
     }
+    this.field?.reset();
+    this.campaign?.place(this);
     this.view.update(this, true);
     this.emit({ type: 'RESTART', tick: this.tick });
   }
@@ -225,6 +228,7 @@ export class World {
         z: enemy.z,
       });
       this.rewards.onDefeat(this, enemy);
+      if (enemy instanceof Boss) enemy.defeated(this);
       if (this.locked === enemy) this.lock(null);
     }
   }

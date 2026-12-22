@@ -2,9 +2,13 @@ import type { Polarity } from '../domain/combat/polarity';
 import type { DefenseEvent, IncomingAttack } from '../domain/combat/defense';
 import type { EntityId } from '../domain/shared/units';
 import type { Shrine } from '../domain/progression/journey';
+import type { Bosses } from '../domain/progression/growth';
 import type { ShrineRow } from './field/campaign';
 
 export type GameEvent = { tick: number } & (
+  | { type: 'BOSS_START' | 'BOSS_DEFEATED'; boss: keyof Bosses }
+  | { type: 'BOSS_PHASE' | 'BOSS_SWITCH'; boss: keyof Bosses; phase: 1 | 2; polarity: Polarity }
+  | { type: 'SHOCKWAVE' | 'CROSS_FIRE'; polarity: Polarity }
   | { type: 'REST'; shrine: Shrine }
   | { type: 'LEAVE_SHRINE' }
   | { type: 'UPGRADE'; key: ShrineRow }

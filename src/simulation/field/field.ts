@@ -4,12 +4,15 @@ import type { Site } from '../../domain/world/graph';
 import { Terrain } from '../../domain/world/terrain';
 import type { World } from '../worldRuntime';
 import { FieldEnemy } from './fieldEnemy';
+import { Monolith } from '../bosses/monolith';
+import type { Boss } from '../bosses/boss';
 
 export class Field {
   readonly stones;
   readonly layout: Highland;
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
+  readonly monolith: Monolith;
   current: Site;
   readonly cleared = new Set<number>();
 
@@ -19,12 +22,18 @@ export class Field {
     this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed);
     this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s));
     this.current = this.layout.graph.main[0]!;
+    this.monolith = new Monolith(this.layout.graph.main.find((s) => s.kind === 'monolith')!);
+  }
+
+  get boss(): Boss | null {
+    return this.monolith.active ? this.monolith : null;
   }
 
   reset() {
     this.cleared.clear();
     this.current = this.layout.graph.main[0]!;
     for (const enemy of this.enemies) enemy.reset();
+    this.monolith.reset();
   }
 
   get next() {
@@ -45,6 +54,14 @@ export class Field {
   }
 
   move(world: World, previousX: number, previousZ: number) {
+    // 절벽 쪽 가장자리만 따라가서 문을 통과하지 않고 다음 능선으로 건너가는 것을 막는다.
+    if (
+      !this.monolith.active &&
+      !world.campaign!.data.bosses.monolith &&
+      world.z < this.monolith.arena.z
+    )
+      world.z = previousZ;
+    this.boss?.confine(world);
     if (!this.canStand(world.x, world.z)) {
       if (this.canStand(world.x, previousZ)) world.z = previousZ;
       else if (this.canStand(previousX, world.z)) world.x = previousX;
@@ -67,6 +84,11 @@ export class Field {
       break;
     }
     const site = this.current;
+    if (site.kind === 'monolith') this.monolith.tryEnter(world);
+    if (this.boss) {
+      this.boss.think(world);
+      return;
+    }
     let alive = false;
     for (const enemy of this.enemies) {
       if (enemy.spawn.site === site && enemy.hp > 0) alive = true;

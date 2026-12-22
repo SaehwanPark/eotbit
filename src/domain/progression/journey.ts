@@ -1,4 +1,11 @@
-import { generatorVersion, stageId, onRoute, type Graph, type Point } from '../world/graph';
+import {
+  generatorVersion,
+  stageId,
+  onRoute,
+  type Graph,
+  type Point,
+  type Site,
+} from '../world/graph';
 import { initialBuild, type Bosses, type Build } from './growth';
 
 export const saveVersion = 1;
@@ -47,15 +54,21 @@ export function shrinePoint(graph: Graph, kind: Shrine): Point {
   return { x: site.x - 2.4, z: site.z + 3 };
 }
 
-// 진입로가 휘어져 있어도 잔향은 문 밖 통로 한가운데 놓는다.
+// 문과 잔향 모두 휘어진 진입로의 중심선을 따른다.
+export function bossDoor(graph: Graph, arena: Site, offset = 0) {
+  const route = graph.routes.find((r) => r.to === arena);
+  if (!route) throw Error('보스방 진입로를 찾지 못했습니다.');
+  const length = Math.hypot(arena.x - route.from.x, arena.z - route.from.z);
+  return onRoute(route, 1 - (arena.flatRadius + offset) / length);
+}
+
 export function echoAt(graph: Graph, x: number, z: number, amount: number): Echo | null {
   if (amount <= 0) return null;
   for (const route of graph.routes) {
     const site = route.to;
     if (site.kind !== 'monolith' && site.kind !== 'eclipse') continue;
     if (Math.hypot(site.x - x, site.z - z) > site.flatRadius) continue;
-    const length = Math.hypot(site.x - route.from.x, site.z - route.from.z);
-    return { ...onRoute(route, 1 - (site.flatRadius + 2.5) / length), amount };
+    return { ...bossDoor(graph, site, 2.5), amount };
   }
   return { x, z, amount };
 }

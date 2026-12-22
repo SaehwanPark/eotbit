@@ -3,6 +3,7 @@ import { offense } from '../../domain/combat/constants';
 import { canRest } from '../../domain/progression/journey';
 import { createShrineMenu } from './shrine';
 import type { Enemy } from '../../simulation/enemyRuntime';
+import { Boss } from '../../simulation/bosses/boss';
 import type { World } from '../../simulation/worldRuntime';
 import { hoverHeight } from '../visuals/drone';
 
@@ -16,6 +17,7 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement) {
   const marker = document.createElement('div');
   marker.className = 'target';
   const gauge = document.createElement('div');
+  gauge.hidden = enemy instanceof Boss;
   gauge.className = 'enemy-gauge';
   const health = document.createElement('i');
   gauge.append(health);
@@ -76,7 +78,6 @@ function fieldGuide(world: World) {
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
-      route.hidden = !goal;
       destination.textContent = goal?.name ?? '';
       const spur = field.layout.graph.routes.find(
         (r) => r.from === current && r.to.kind === 'branch',
@@ -84,7 +85,8 @@ function fieldGuide(world: World) {
       branch.hidden = !spur;
       if (spur) branch.textContent = (spur.x < current.x ? '← ' : '→ ') + '곁길  ' + spur.name;
     }
-    if (!goal) return;
+    route.hidden = !goal || !!field.boss;
+    if (!goal || route.hidden) return;
     const dx = goal.x - world.x,
       dz = goal.z - world.z;
     const meters = Math.round(Math.hypot(dx, dz));
@@ -93,6 +95,45 @@ function fieldGuide(world: World) {
       distance.textContent = meters + ' m';
     }
     bearing.style.transform = 'rotate(' + (Math.atan2(dx, -dz) - world.yaw) + 'rad)';
+  };
+}
+
+function bossHud(world: World, hud: HTMLElement) {
+  const bar = element('boss-bar'),
+    name = element('boss-name'),
+    phase = element('boss-phase');
+  const health = element('boss-health'),
+    percent = element('boss-percent'),
+    alert = element('boss-alert');
+  return () => {
+    const boss = world.field?.boss;
+    if (!boss || world.fighter.hp <= 0) {
+      if (!bar.hidden) {
+        hud.classList.remove('battling');
+        bar.hidden = alert.hidden = true;
+      }
+      return;
+    }
+    if (bar.hidden) {
+      hud.classList.add('battling');
+      name.textContent = boss.name;
+      bar.hidden = false;
+    }
+    const label = boss.phase + '페이즈  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
+    if (phase.textContent !== label) {
+      phase.textContent = label;
+      bar.dataset['color'] = boss.polarity;
+    }
+    const ratio = boss.hp / boss.maxHp;
+    const value = Math.ceil(ratio * 100) + '%';
+    if (percent.textContent !== value) percent.textContent = value;
+    health.style.transform = 'scaleX(' + ratio + ')';
+    const message = world.tick < boss.groggyUntil ? '그로기' : boss.charge !== 'idle' ? '돌격' : '';
+    if (alert.textContent !== message) {
+      alert.textContent = message;
+      alert.hidden = !message;
+      alert.classList.toggle('warning', boss.charge !== 'idle');
+    }
   };
 }
 
@@ -145,6 +186,7 @@ function promptFor(world: World) {
   if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
   const campaign = world.campaign;
   if (campaign) {
+    if (tick - campaign.victoryAt < 210) return '파수꾼 격파   ·   중간 비석과 수호 코어 해금';
     if (tick - campaign.lastClaim < 90) return '잔향 회수   +' + campaign.claimed;
     if (tick - campaign.lastHeal < 54) return '체력 회복';
     const stone = campaign.nearby(world);
@@ -172,6 +214,7 @@ export function createHud(world: World) {
   const heals = element('heals');
   const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud));
   const guide = fieldGuide(world);
+  const boss = bossHud(world, hud);
   let lastCue = '';
   let lastColor = '';
   let previousCombo: typeof world.rewards.combo | undefined;
@@ -179,6 +222,7 @@ export function createHud(world: World) {
   let previousHeals = -1;
   return (camera: PerspectiveCamera) => {
     guide?.();
+    boss();
     const fighter = world.fighter;
     if (lastColor !== fighter.polarity) {
       lastColor = fighter.polarity;
@@ -192,7 +236,13 @@ export function createHud(world: World) {
     hud.classList.toggle('charged', charged);
     if (ready.hidden === charged) ready.hidden = !charged;
     if (charged) {
-      const label = fighter.action.kind === 'GUARD' ? '가드를 풀고 해방' : '해방 가능';
+      const incoming = world.field?.boss?.charge;
+      const label =
+        incoming === 'warning' || incoming === 'rush'
+          ? '접촉 직전 다시 가드'
+          : fighter.action.kind === 'GUARD'
+            ? '가드를 풀고 해방'
+            : '해방 가능';
       if (ready.textContent !== label) ready.textContent = label;
     }
     const rewards = world.rewards;

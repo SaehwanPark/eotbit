@@ -178,7 +178,7 @@ export class Releases {
       enemy.poise -= release.poiseDamage * fighter.stats.poise;
       if (enemy.poise <= 0) {
         enemy.groggyUntil = Math.max(enemy.groggyUntil, tick + Math.round(release.stagger * HZ));
-        enemy.poise = 100;
+        enemy.poise = enemy.maxPoise;
       }
     }
   }

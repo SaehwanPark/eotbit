@@ -27,6 +27,7 @@ export class Campaign {
   lastHeal = -Infinity;
   lastClaim = -Infinity;
   claimed = 0;
+  victoryAt = -Infinity;
 
   constructor(
     saved: Journey,
@@ -72,6 +73,7 @@ export class Campaign {
     this.rewards.combo = emptyCombo;
     this.rewards.lastTriple = -Infinity;
     this.lastClaim = this.lastHeal = -Infinity;
+    this.victoryAt = -Infinity;
   }
 
   reward(world: World, polarity: Polarity, triple: boolean) {

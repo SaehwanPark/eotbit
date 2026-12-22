@@ -24,12 +24,16 @@ export class CameraFrame {
     if (reset || this.sampled !== tick) {
       const range = locked ? Math.hypot(locked.x - x, locked.z - z) : Infinity;
       const close = Math.max(0, 1 - range / 7);
-      const pitch = locked ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 : world.pitch;
+      const boss = locked && locked === world.field?.boss;
+      const wide = boss ? Math.min(1, Math.max(0, (range - 3) / 8)) : 0;
+      const pitch = locked
+        ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21
+        : world.pitch;
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
       this.pitch += (pitch - this.pitch) * blend;
-      this.radius += (8.6 - close * 1.7 - this.radius) * blend;
+      this.radius += (8.6 - close * 1.7 + (boss ? 1.15 : 0) - this.radius) * blend;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;
-      this.offset += ((locked ? 0.28 : 0.62) - this.offset) * blend;
+      this.offset += ((locked ? 0.28 + wide * 1.02 : 0.62) - this.offset) * blend;
       this.sampled = tick;
     }
     this.yaw = yaw;
