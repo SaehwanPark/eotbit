@@ -19,6 +19,7 @@ export const cues = {
   slash: [334, 8, 2],
   barrage: [360, 8, 2],
   swing: [162, 5, 1],
+  foot: [113, 5, 1],
   step: [171, 5, 1],
   spark: [161, 5, 1],
   hurt: [220, 9, 2],
@@ -82,6 +83,8 @@ export function cueFor(event: GameEvent): Cue | null {
       return 'barrage';
     case 'SLASH':
       return 'slash';
+    case 'FOOTFALL':
+      return 'foot';
     case 'DODGE':
       return 'step';
     case 'MELEE_HIT':

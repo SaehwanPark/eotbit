@@ -1,3 +1,4 @@
+import { footDust } from '../visuals/footDust';
 import { createBloom } from './bloom';
 import { createEclipse } from '../visuals/field/eclipse';
 import { VERTICAL_FOV } from '../../simulation/cameraFrame';
@@ -57,6 +58,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   const trails = createShotTrails(scene, world);
   const telegraphs = createTelegraphs(scene, world);
   const shatter = createShatter(scene, world.enemies.length);
+  const dust = footDust(scene, world);
   const contact = createContact(scene, world);
   const sun = new DirectionalLight(0xfff0d8, 2.25);
   sun.position.set(-11, 19, -10);
@@ -91,6 +93,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
       eclipse?.();
     }
     actor.update(world);
+    dust.update();
     shots();
     trails();
     telegraphs();
@@ -125,6 +128,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     onEvent(event: GameEvent) {
       shatter.onEvent(event);
       contact.onEvent(event);
+      dust.onEvent(event);
     },
   };
 }

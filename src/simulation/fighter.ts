@@ -236,7 +236,7 @@ export class Fighter {
           kind: 'DODGE',
           isStep: locked,
           angle,
-          duration: ticks(locked ? movement.stepDuration : movement.rollDuration),
+          duration: ticks(locked ? movement.stepDuration : movement.freeDashDuration),
         };
         this.started = this.now;
         this.chainUntil = 0;
@@ -368,9 +368,15 @@ export class Fighter {
   get dodgeDistance() {
     const a = this.action;
     if (a.kind !== 'DODGE') return 0;
-    const distance = a.isStep ? movement.stepDistance : movement.rollDistance;
+    const distance = a.isStep ? movement.stepDistance : movement.freeDashDistance;
     // 앞쪽 가속이 강하고 착지할수록 짧아진다. 각 틱의 이동 합계는 고정이다.
-    const remaining = 1 - this.age / a.duration;
-    return (distance * (2 * remaining - 1 / a.duration)) / a.duration;
+    // 초반 1/3의 이동량을 첫 박차기에 집중하고, 착지 구간의 제동 거리를 유지한다.
+    const launch = a.duration / 3;
+    const progress = (age: number) => {
+      const t = age / a.duration;
+      const u = Math.min(1, age / launch);
+      return 1 - (1 - t) ** 2 + 0.38 * u * (1 - u) ** 2;
+    };
+    return distance * (progress(this.age + 1) - progress(this.age));
   }
 }

@@ -34,7 +34,7 @@ export function createSaberMotion(
     blade.position.set(0.476, 0.94, -0.252);
     glow.color.set(accent);
     glow.opacity = black ? 0.37 : 0.22;
-    body.rotation.z = 0;
+
     swing(fighter);
     slash(fighter, glow);
     const sinceSwitch = now - fighter.lastRhythm;
@@ -54,13 +54,6 @@ export function createSaberMotion(
       pulse.material.color.set(accent);
       pulse.material.opacity = 1 - phase;
       pulse.scale.setScalar(1 + phase * 1.8);
-    } else if (action.kind === 'DODGE') {
-      const scale = age / action.duration;
-      const ease = Math.sin(scale * Math.PI);
-      body.rotation.x -= ease * (action.isStep ? 0.39 : 1.02);
-      body.position.y -= ease * (action.isStep ? 0.14 : 0.27);
-      blade.rotation.z -= ease * 0.72;
-      if (!action.isStep) blade.rotation.z = -1.58;
     } else if (action.kind === 'GUARD_BREAK') {
       body.rotation.x = -0.52;
       body.position.y -= 0.19;

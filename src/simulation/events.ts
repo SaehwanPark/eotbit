@@ -20,6 +20,7 @@ export type GameEvent = { tick: number } & (
   | { type: 'HEAL' | 'ECHO_RECOVERED'; amount: number }
   | { type: 'ECHO_DROPPED'; amount: number; x: number; z: number }
   | { type: 'MOVE_START' | 'MOVE_STOP' | 'GUARD_START' }
+  | { type: 'FOOTFALL'; x: number; z: number }
   | { type: 'LOCK'; target: EntityId | null }
   | { type: 'AGGRO' | 'LEASH' | 'HOME'; target: EntityId }
   | { type: 'ENTER_SITE' | 'ARENA_CLEARED'; site: number }

@@ -14,7 +14,7 @@ function fieldRoom(seed: number) {
   return { world, field, events, input, run };
 }
 
-it('측면으로 구르고 달려도 절벽 밖으로 빠지지 않는다', () => {
+it('측면으로 대시하고 달려도 절벽 밖으로 빠지지 않는다', () => {
   for (const seed of [0, 12, 2026, 0xffffffff]) {
     const { world, field, input, run } = fieldRoom(seed);
     input.set(control.right, true);

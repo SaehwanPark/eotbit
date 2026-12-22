@@ -9,6 +9,7 @@ import {
   type BufferGeometry,
   type Color,
 } from 'three';
+import type { World } from '../../simulation/worldRuntime';
 import { Facets } from './facets';
 
 const steel = 0x283e51,
@@ -71,22 +72,73 @@ function plates(parent: Group, tint: Color) {
 
 function legs(skeleton: Group, tint: Color) {
   return [-1, 1].map((side) => {
-    const leg = new Group();
-    leg.position.set(side * 0.144, 0.886, side * 0.075);
-    skeleton.add(leg);
-    const { stamp, finish } = plates(leg, tint);
-    stamp(taper, black, 0, -0.212, 0, 0.134, 0.43, 0.141, Math.PI);
-    stamp(taper, steel, 0, -0.205, -0.031, 0.131, 0.25, 0.138, Math.PI);
-    stamp(point, silver, 0, -0.428, -0.066, 0.139, 0.169, 0.148);
-    stamp(point, steel, 0, -0.44, -0.082, 0.136, 0.157, 0.145);
-    stamp(taper, black, 0, -0.616, 0.01, 0.11, 0.337, 0.116, Math.PI);
-    stamp(taper, steel, 0, -0.62, -0.017, 0.099, 0.28, 0.128, Math.PI);
-    for (const y of [-0.52, -0.733]) stamp(band, silver, 0, y, 0, 0.117, 0.028, 0.13);
-    stamp(block, black, 0, -0.794, -0.055, 0.188, 0.151, 0.315);
-    stamp(point, steel, 0, -0.81, -0.164, 0.123, 0.108, 0.135);
-    stamp(block, 0x0c1723, 0, -0.866, -0.065, 0.213, 0.046, 0.36);
-    finish();
-    return leg;
+    const thigh = plates(skeleton, tint),
+      shin = plates(skeleton, tint),
+      sole = plates(skeleton, tint);
+    thigh.stamp(taper, black, 0, -0.212, 0, 0.134, 0.43, 0.141, Math.PI);
+    thigh.stamp(taper, steel, 0, -0.205, -0.031, 0.131, 0.25, 0.138, Math.PI);
+    shin.stamp(point, silver, 0, -0.428, -0.066, 0.139, 0.169, 0.148);
+    shin.stamp(point, steel, 0, -0.44, -0.082, 0.136, 0.157, 0.145);
+    shin.stamp(taper, black, 0, -0.616, 0.01, 0.11, 0.337, 0.116, Math.PI);
+    shin.stamp(taper, steel, 0, -0.62, -0.017, 0.099, 0.28, 0.128, Math.PI);
+    for (const y of [-0.52, -0.733]) shin.stamp(band, silver, 0, y, 0, 0.117, 0.028, 0.13);
+    sole.stamp(block, black, 0, -0.794, -0.055, 0.188, 0.151, 0.315);
+    sole.stamp(point, steel, 0, -0.81, -0.164, 0.123, 0.108, 0.135);
+    sole.stamp(block, 0x0c1723, 0, -0.866, -0.065, 0.213, 0.046, 0.36);
+    const upper = thigh.finish(),
+      lower = shin.finish(),
+      shoe = sole.finish();
+    lower.geometry.translate(0, 0.43, 0);
+    shoe.geometry.translate(0, 0.79, 0);
+    const hip = new Vector3(),
+      ankle = new Vector3(),
+      knee = new Vector3(),
+      axis = new Vector3(),
+      bend = new Vector3();
+    function align(mesh: Mesh, start: Vector3, end: Vector3, length: number) {
+      axis.subVectors(end, start);
+      mesh.position.copy(start);
+      mesh.scale.y = axis.length() / length;
+      mesh.quaternion.setFromUnitVectors(down, axis.normalize());
+    }
+    return (
+      world: World,
+      drop: number,
+      twist: number,
+      brace: number,
+      kneel: number,
+      recoil: number,
+    ) => {
+      const foot = world.gait.feet[side < 0 ? 0 : 1]!;
+      const dx = foot.x - world.x,
+        dz = foot.z - world.z;
+      const cos = Math.cos(world.facing),
+        sin = Math.sin(world.facing);
+      const pitch = foot.pitch * (1 - kneel);
+      const ground = (world.field?.terrain.getTerrainHeight(foot.x, foot.z) ?? 0) - world.ground;
+      const heel = pitch > 0 ? 0.115 : 0.245;
+      const base = 0.103 * Math.cos(pitch) + heel * Math.abs(Math.sin(pitch));
+      ankle.set(
+        dx * cos + dz * sin + side * brace * 0.082,
+        ground + base + foot.lift,
+        -dx * sin + dz * cos + side * (brace * 0.16 + recoil),
+      );
+      ankle.lerp(axis.set(side * 0.22, 0.12, 0.51), kneel);
+      shoe.position.copy(ankle);
+      shoe.rotation.set(pitch - 1.18 * kneel, world.facing - foot.heading, 0, 'YXZ');
+      hip.set(side * 0.155, 0.893 + drop, side * twist * 0.16);
+      axis.subVectors(ankle, hip);
+      const length = axis.length();
+      axis.normalize();
+      bend.set(side * 0.22 + 0.64 * Math.sin(foot.heading - world.facing), 0, -1);
+      bend.addScaledVector(axis, -bend.dot(axis)).normalize();
+      knee
+        .lerpVectors(hip, ankle, 0.52)
+        .addScaledVector(bend, Math.sqrt(Math.max(0, 0.42 ** 2 - length ** 2 * 0.25)));
+      knee.lerp(bend.set(side * 0.233, 0.147, -0.085), kneel);
+      align(upper, hip, knee, 0.43);
+      align(lower, knee, ankle, 0.36);
+    };
   });
 }
 
@@ -180,16 +232,17 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
   const right = arm(body, tint, 1),
     left = arm(body, tint, -1);
   const hand = new Vector3();
-  return (guard: boolean, roll: boolean, stride: number) => {
-    for (let i = 0; i < boots.length; i++) {
-      const side = i === 0 ? -1 : 1,
-        leg = boots[i]!;
-      leg.rotation.x = roll ? stride : side * (stride + (guard ? 0.22 : 0.086));
-      leg.rotation.z = side * (guard ? 0.226 : 0.115);
-    }
+  return (world: World, swing: number, brace: number, kneel: number, recoil: number) => {
+    for (const leg of boots) leg(world, body.position.y, -body.rotation.y, brace, kneel, recoil);
     right(blade.position);
-    if (guard) hand.copy(blade.position).addScaledVector(down, 0.08).setX(0.108);
-    else hand.set(-0.454, 1.025 + Math.abs(stride) * 0.1, -0.241 + stride * 0.28);
+    if (world.fighter.action.kind === 'GUARD')
+      hand.set(0, -0.15, 0).applyQuaternion(blade.quaternion).add(blade.position);
+    else
+      hand.set(
+        -0.454,
+        1.025 + Math.abs(swing) * 0.1 + 0.2 * world.gait.run,
+        -0.241 + swing * (0.28 + world.gait.run * 0.24),
+      );
     left(hand);
   };
 }

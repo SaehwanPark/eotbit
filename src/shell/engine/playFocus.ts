@@ -22,6 +22,9 @@ export function playFocus(canvas: HTMLCanvasElement, input: Controls, stopSound:
   }
   pause();
   window.addEventListener('blur', pause);
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'Escape' && state === 'playing') pause();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
   });

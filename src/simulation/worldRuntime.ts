@@ -12,6 +12,7 @@ import { type Controls, control } from './controls';
 import { Enemy } from './enemyRuntime';
 import { Boss } from './bosses/boss';
 import type { Emit } from './events';
+import { Footwork } from './footwork';
 import { Fighter } from './fighter';
 import { FIXED_DT } from './fixedLoop';
 import { Field } from './field/field';
@@ -32,6 +33,7 @@ export class World {
   facing = 0;
   moving = false;
   stride = 0;
+  gait = new Footwork();
   locked: Enemy | null = null;
   fighter: Fighter;
   readonly pattern = new TrainingPattern(new Enemy(entityId(1), 0, -2.5, 'black', 260));
@@ -75,6 +77,7 @@ export class World {
     if (this.field) this.pitch = 0.278;
     this.fighter = new Fighter(emit, this.campaign?.data.build);
     this.campaign?.place(this);
+    this.gait.advance(this, 0, 0);
     this.view.update(this);
   }
 
@@ -89,6 +92,7 @@ export class World {
 
   respawn() {
     this.x = this.facing = this.yaw = this.stride = 0;
+    this.gait = new Footwork();
     this.z = 5;
     this.pitch = this.field ? 0.278 : 0.49;
     this.ground = 0;
@@ -108,6 +112,7 @@ export class World {
     }
     this.field?.reset();
     this.campaign?.place(this);
+    this.gait.advance(this, 0, 0);
     this.view.update(this, true);
     this.emit({ type: 'RESTART', tick: this.tick });
   }
@@ -157,10 +162,6 @@ export class World {
     const dodging = action.kind === 'DODGE';
     const moving =
       dodging || (wantsMove && (action.kind === 'LOCOMOTION' || action.kind === 'GUARD'));
-    if (moving !== this.moving) {
-      this.moving = moving;
-      this.emit({ type: moving ? 'MOVE_START' : 'MOVE_STOP', tick: this.tick });
-    }
     if (action.kind === 'RELEASE_MELEE') this.facing = action.angle;
     else if (!this.locked) {
       if (
@@ -196,7 +197,6 @@ export class World {
       this.x *= ROOM_RADIUS / radius;
       this.z *= ROOM_RADIUS / radius;
     }
-    this.stride += distance;
   }
 
   private swing() {
@@ -281,6 +281,15 @@ export class World {
       this.releases.cast(this, this.fighter.requestedRelease);
     }
     this.move(angle, moving);
+    const dx = this.x - prevX,
+      dz = this.z - prevZ;
+    const distance = Math.hypot(dx, dz);
+    this.stride += distance;
+    if (this.moving !== distance > 0.0005) {
+      this.moving = !this.moving;
+      this.emit({ type: this.moving ? 'MOVE_START' : 'MOVE_STOP', tick: this.tick });
+    }
+    this.gait.advance(this, dx, dz);
     this.campaign?.collect(this);
     this.swing();
     this.releases.update(this);

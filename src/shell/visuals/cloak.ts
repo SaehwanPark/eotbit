@@ -61,10 +61,11 @@ export function createCloak(body: Group) {
   cape.castShadow = cape.receiveShadow = true;
   cape.position.set(0, 1.492, 0.064);
   body.add(cape);
-  return (time: number, moving: boolean) => {
+  return (time: number, motion: number, sideways: number) => {
     phase.value = time * 3.19;
-    wind.value = moving ? 1 : 0;
-    cape.rotation.x = -(moving ? 0.236 : 0.102) - 0.04 * Math.sin(time * 4);
+    wind.value = motion;
+    cape.rotation.y = -0.55 * sideways;
+    cape.rotation.x = -(0.102 + motion * 0.14) - 0.04 * Math.sin(time * 4);
     cape.rotation.z = -0.081 + 0.052 * Math.sin(time * 2.1);
   };
 }
