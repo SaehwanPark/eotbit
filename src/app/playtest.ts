@@ -87,6 +87,9 @@ export function exposeSession(
         poise,
         groggyUntil,
       })),
+      threats: Array.from(document.querySelectorAll('.threats i'), (marker) =>
+        marker.hasAttribute('hidden') ? null : marker.className,
+      ),
       hazards: {
         shots: world.barrage.shots.count,
         beams: world.barrage.beams

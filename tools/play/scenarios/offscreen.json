@@ -1,0 +1,78 @@
+{
+  "seed": 2026,
+  "steps": [
+    { "ticks": 78, "input": [{ "kind": "key", "code": "ArrowRight", "down": true }] },
+    {
+      "ticks": 18,
+      "input": [{ "kind": "key", "code": "ArrowRight", "down": false }],
+      "capture": true,
+      "expect": {
+        "tick": 96,
+        "hazards": { "shots": 5 },
+        "threats": [null, null, null, null, null, null, "white", null, null, null, null, null]
+      }
+    },
+    { "ticks": 21, "input": [{ "kind": "pointer", "x": 2, "y": 360 }] },
+    { "ticks": 18, "input": [{ "kind": "button", "button": "right", "down": true }] },
+    {
+      "ticks": 38,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "pointer", "x": 640, "y": 360 }
+      ],
+      "capture": true,
+      "expect": {
+        "tick": 173,
+        "player": { "hp": 100 },
+        "threats": [null, null, null, null, null, null, "black", null, null, null, null, null]
+      }
+    },
+    { "ticks": 21, "input": [{ "kind": "pointer", "x": 2, "y": 360 }] },
+    { "ticks": 9, "input": [{ "kind": "button", "button": "right", "down": true }] },
+    {
+      "ticks": 42,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "pointer", "x": 640, "y": 360 },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "capture": true,
+      "expect": {
+        "tick": 245,
+        "player": { "hp": 100 },
+        "hazards": { "beams": [{ "color": "white", "active": false }] },
+        "threats": [null, null, null, null, null, null, "beam-white", null, null, null, null, null]
+      }
+    },
+    {
+      "ticks": 126,
+      "capture": true,
+      "expect": {
+        "tick": 371,
+        "hazards": { "charge": "warning" },
+        "threats": [null, null, null, null, null, null, "charge", null, null, null, null, null]
+      }
+    },
+    {
+      "ticks": 25,
+      "capture": true,
+      "expect": {
+        "tick": 396,
+        "hazards": { "charge": "rush" },
+        "threats": [null, null, null, null, null, null, "charge", null, null, null, null, null]
+      }
+    },
+    {
+      "ticks": 20,
+      "capture": true,
+      "expect": {
+        "tick": 416,
+        "events": [{ "type": "HIT", "source": "charge" }],
+        "threats": [null, null, null, null, null, null, null, null, null, null, null, null]
+      }
+    }
+  ]
+}
