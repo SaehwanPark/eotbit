@@ -68,7 +68,7 @@ export function planCheckpoint(name: string) {
     travel(p, 0, 1);
     if (name === 'corridor') {
       p.walk(one, 2.7);
-      const c = field.traversal.sections.find((s) => s.name === '공명 회랑')!;
+      const c = field.traversal.sections.find((s) => s.kind === 'resonance')!;
       p.walk(c.stones[0]!, 0.3);
       if (world.fighter.polarity === 'white') p.act(20, [], ['switch']);
       p.turn(c.stones[1]!);

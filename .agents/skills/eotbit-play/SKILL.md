@@ -10,10 +10,10 @@ description: 엇빛의 플레이 가능한 변경을 로컬 Chrome·Chromium과 
 1. 확인할 행동과 예상 결과를 정한다. 첫 연결은 `npm run play`로 확인한다. [이동 시나리오](../../../tools/play/scenarios/movement.json)는 시드 0에서 W를 36틱 누른 뒤 놓고 마우스를 움직인다. 37틱의 위치는 (0, 2)이고 이동 시작·정지 이벤트는 1틱과 37틱이다.
 2. 출력된 `.playtest/run-…/`의 PNG를 열어 시점과 자세를 본다. `record.json`의 상태와 이벤트로 판정을 확인한다. 같은 구간의 화면과 상태가 어긋나면 최초로 달라지는 틱을 좁힌다.
 3. 다른 행동은 시나리오를 복사해 `input`, `ticks`, 부분 상태 `expect`, 캡처 여부 `capture`를 정하고 `npm run play -- 파일경로`로 실행한다. 한 단계의 입력을 모두 보낸 뒤 지정한 틱만큼 진행한다. 키·버튼은 해제할 때까지 유지된다. 해방 검증은 [유도탄 예시](../../../tools/play/scenarios/homing.json)처럼 `"setup": "parry"`를 지정하면 [공통 입력](../../../tools/play/scenarios/setup/parry.json)으로 411틱까지 게이지를 채운다. 기록에는 준비 입력까지 저장된다.
-4. 직접 관찰하며 조작하려면 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 연결한다. `game_start`로 시드를 정하고 `game_input` → `game_step` → `game_capture`와 `game_observe`를 반복한다. [도구 입력](../../../tools/play/protocol.ts)을 따른다. 고원은 `mode`를 `field`로 지정한다. [잔향 회수](../../../tools/play/scenarios/shrine-echo.json)처럼 단계에 `"reload": true`를 두거나 `game_reload`를 실행하면 저장을 유지한 채 새로고침한다. `game_reset`으로 새 컨텍스트를 만들고 끝나면 `game_stop`으로 닫는다. 별도 개발 서버는 필요 없다.
+4. 직접 관찰하며 조작하려면 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 연결한다. `game_start`로 시드를 정하고 `game_input` → `game_step` → `game_capture`와 `game_observe`를 반복한다. [도구 입력](../../../tools/play/protocol.ts)을 따른다. 바람마루는 `mode`를 `field`로 지정한다. [메아리 회수](../../../tools/play/scenarios/shrine-echo.json)처럼 단계에 `"reload": true`를 두거나 `game_reload`를 실행하면 저장을 유지한 채 새로고침한다. `game_reset`으로 새 컨텍스트를 만들고 끝나면 `game_stop`으로 닫는다. 별도 개발 서버는 필요 없다.
 
-두 보스가 포함된 [완주 예시](../../../tools/play/scenarios/eclipse.json)는 `"expedition": "eclipse"`로 [고원 입력](../../../tools/play/expedition/checkpoints.ts)을 만든 뒤 후속 단계를 이어 붙인다. 호출 사이에 초기화하지 않는다. 새로고침 뒤에는 틱 번호가 0으로 돌아가므로 저장 복원 전후의 캡처를 구별한다.
+두 보스가 포함된 [완주 예시](../../../tools/play/scenarios/eclipse.json)는 `"expedition": "eclipse"`로 [바람마루 입력](../../../tools/play/expedition/checkpoints.ts)을 만든 뒤 후속 단계를 이어 붙인다. 호출 사이에 초기화하지 않는다. 새로고침 뒤에는 틱 번호가 0으로 돌아가므로 저장 복원 전후의 캡처를 구별한다.
 
-`npm run play -- journey`로 두 곁길과 비석 강화, 두 보스까지 재생한다. `npm run play -- main-route`는 곁길을 건너뛰며 에클립스 사망과 잔향 회수도 포함한다. 첫 실행 시 [입력표](../../../tools/play/expedition/journey.ts)를 생성한 뒤 같은 입력으로 두 번 플레이한다. 500단계가 넘는 경로에서 기대값과 캡처가 없는 중간 단계는 `game_step`의 `brief` 옵션으로 틱 번호만 기록한다. 다음 확인 지점에서 그동안 쌓인 이벤트를 모두 확인한다. 전후 비교에는 생성된 `record.json`을 재사용한다.
+`npm run play -- journey`로 두 곁길과 비석 강화, 두 보스까지 재생한다. `npm run play -- main-route`는 곁길을 건너뛰며 그늘바람 사망과 메아리 회수도 포함한다. 첫 실행 시 [입력표](../../../tools/play/expedition/journey.ts)를 생성한 뒤 같은 입력으로 두 번 플레이한다. 500단계가 넘는 경로에서 기대값과 캡처가 없는 중간 단계는 `game_step`의 `brief` 옵션으로 틱 번호만 기록한다. 다음 확인 지점에서 그동안 쌓인 이벤트를 모두 확인한다. 전후 비교에는 생성된 `record.json`을 재사용한다.
 
 실패는 [eotbit-replay](../eotbit-replay/SKILL.md)로 재생한다. 헤드리스 결과로 실제 렌더링 성능이나 사람의 체감을 추정하지 않는다.

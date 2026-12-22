@@ -2,13 +2,13 @@
 
 ## 개발 참고 자료
 
-[바람의 고원 컨셉아트 3장](docs/05_visual-guide.md)은 프로젝트 소유자가 제공한 시각 참고 자료다. 게임 배포용 애셋과 구분하며 CC0·CC BY로 간주하지 않는다.
+[바람마루 컨셉아트 3장](docs/05_visual-guide.md)은 프로젝트 소유자가 제공한 시각 참고 자료다. 게임 배포용 애셋과 구분하며 CC0·CC BY로 간주하지 않는다.
 
 ## 직접 제작한 리소스
 
 훈련장 석판·석주·절벽, 검사와 검, 훈련용 드론은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
-모노리스 파수꾼, 에클립스와 공명 드론, 비석과 고원의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음을 포함한 효과음 38개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔의 [지속 공명](src/shell/audio/resonance.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `npm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
+선돌지기, 그늘바람과 공명 드론, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음을 포함한 효과음 38개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔의 [지속 공명](src/shell/audio/resonance.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `npm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
 
 ## 게임에 사용한 외부 애셋
 
@@ -16,7 +16,7 @@
 
 | 작품과 제작자 | 사용 위치 | 파일 |
 |---|---|---|
-| [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) · Sergej Majboroda 원본, Jarod Guest 하늘 편집 | 고원 하늘 | `overcast_soil_puresky_1k.hdr` |
+| [Overcast Soil (Pure Sky)](https://polyhaven.com/a/overcast_soil_puresky) · Sergej Majboroda 원본, Jarod Guest 하늘 편집 | 바람마루 하늘 | `overcast_soil_puresky_1k.hdr` |
 | [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02) · Amal Kumar | 가장자리의 풀과 암석 | `rocky_terrain_02_diff_1k.jpg` |
 | [Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02) · Charlotte Baglioni | 전투 구역과 길의 석판 | `stone_tiles_02_diff_1k.jpg`, `stone_tiles_02_nor_gl_1k.jpg` |
 

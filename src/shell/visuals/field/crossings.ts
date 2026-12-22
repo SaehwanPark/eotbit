@@ -140,7 +140,7 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
           );
         }
         if (
-          c.name === '공명 회랑' &&
+          c.kind === 'resonance' &&
           s === c.stones.at(-1) &&
           !world.campaign?.data.corridorClaimed
         )

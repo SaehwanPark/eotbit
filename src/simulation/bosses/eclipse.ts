@@ -51,7 +51,7 @@ export class Eclipse extends Boss {
   waveAngle = 0;
 
   constructor(arena: Site) {
-    super('eclipse', '쌍극의 바람기사 · 에클립스', arena, entityId(1200), 3000, 1500, 'white');
+    super('eclipse', '해를 가린 자 · 그늘바람', arena, entityId(1200), 3000, 1500, 'white');
     this.clock = openEclipse(0, this.maxHp);
   }
 

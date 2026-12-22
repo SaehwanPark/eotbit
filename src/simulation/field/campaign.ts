@@ -97,7 +97,7 @@ export class Campaign {
   }
 
   fall(world: World) {
-    // 잔향은 하나만 남긴다. 재사망 시 손에 든 공명치가 없다면 이전 잔향도 사라진다.
+    // 잔향은 하나만 남긴다. 재사망 시 손에 든 울림이 없다면 이전 잔향도 사라진다.
     const p =
       world.fighter.airborne || world.field!.traversal.standing
         ? world.field!.traversal.safe
@@ -132,7 +132,7 @@ export class Campaign {
       case 'forgeBlack':
         next = forge(build, key === 'forgeWhite' ? 'white' : 'black');
         this.message = next
-          ? '광선검 강화 완료'
+          ? '빛칼 강화 완료'
           : build.saber >= 10
             ? '최대 강화'
             : '결정이 부족합니다';
@@ -143,27 +143,27 @@ export class Campaign {
         if (bosses.monolith) owned.push('guardian');
         if (bosses.eclipse) owned.push('afterimage');
         if (owned.length === 0) {
-          this.message = '파수꾼 격파 후 해금';
+          this.message = '선돌지기 처치 후 이용 가능';
           return;
         }
         const active = build.cores[key];
         const core = owned[active === null ? 0 : owned.indexOf(active) + 1] ?? null;
         next = equipCore(build, bosses, key, core);
-        this.message = core ? '코어 장착' : '코어 해제';
+        this.message = core ? '빛씨 장착' : '빛씨 해제';
         break;
       }
       case 'chip':
         if (!bosses.eclipse) {
-          this.message = '에클립스 격파 후 해금';
+          this.message = '그늘바람 처치 후 이용 가능';
           return;
         }
         next = { ...build, split: !build.split };
-        this.message = next.split ? '분할 방출 장착' : '분할 방출 해제';
+        this.message = next.split ? '갈래빛 장착' : '갈래빛 해제';
         break;
       default: {
         const result = levelUp(build, key, this.rewards.resonance);
         if (!result) {
-          this.message = build.stats[key] >= 99 ? '최대 능력치' : '공명치가 부족합니다';
+          this.message = build.stats[key] >= 99 ? '최대 능력치' : '울림이 부족합니다';
           return;
         }
         this.rewards.resonance = result.balance;
