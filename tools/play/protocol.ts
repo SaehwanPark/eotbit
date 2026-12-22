@@ -5,7 +5,18 @@ export const stepsSchema = z.number().int().min(1).max(3600);
 export const inputSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('key'),
-    code: z.enum(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'Space', 'Tab', 'KeyE', 'KeyF']),
+    code: z.enum([
+      'KeyW',
+      'KeyA',
+      'KeyS',
+      'KeyD',
+      'ShiftLeft',
+      'Space',
+      'Tab',
+      'KeyE',
+      'KeyF',
+      'KeyR',
+    ]),
     down: z.boolean(),
   }),
   z.object({

@@ -2,6 +2,8 @@ import { lightAttack, movement } from '../domain/combat/constants';
 import { damageScale } from '../domain/combat/polarity';
 import { entityId } from '../domain/shared/units';
 import { withinSwing } from './collisionSweep';
+import { Barrage } from './barrage';
+import { TrainingPattern } from './trainingPattern';
 import { type Controls, control } from './controls';
 import { Enemy } from './enemyRuntime';
 import type { Emit } from './events';
@@ -21,8 +23,11 @@ export class World {
   moving = false;
   stride = 0;
   locked: Enemy | null = null;
-  readonly fighter: Fighter;
-  readonly enemies = [new Enemy(entityId(1), 0, -2.5, 'black', 260)];
+  fighter: Fighter;
+  readonly pattern = new TrainingPattern(new Enemy(entityId(1), 0, -2.5, 'black', 260));
+  readonly enemies = [this.pattern.enemy];
+  readonly barrage = new Barrage();
+  started = false;
   readonly tuning = {
     walkSpeed: Number(movement.walkSpeed),
     reach: Number(lightAttack.reach),
@@ -39,6 +44,28 @@ export class World {
   private lock(enemy: Enemy | null) {
     this.locked = enemy;
     this.emit({ tick: this.tick, type: 'LOCK', target: enemy?.id ?? null });
+  }
+
+  inFront(dx: number, dz: number) {
+    return dx * Math.sin(this.facing) - dz * Math.cos(this.facing) >= 0;
+  }
+
+  private restart() {
+    this.x = this.facing = this.yaw = this.stride = 0;
+    this.z = 5;
+    this.pitch = 0.49;
+    this.started = this.moving = false;
+    this.locked = null;
+    this.fighter = new Fighter(this.emit);
+    this.pattern.reset();
+    this.barrage.clear();
+    for (const enemy of this.enemies) {
+      enemy.hp = enemy.maxHp;
+      enemy.groggyUntil = 0;
+      enemy.lastSwing = enemy.lastHit = -Infinity;
+      enemy.respawnAt = Infinity;
+    }
+    this.emit({ type: 'RESTART', tick: this.tick });
   }
 
   private look(input: Controls) {
@@ -137,6 +164,19 @@ export class World {
 
   advance(input: Controls) {
     this.tick++;
+    if (input.pressed & control.restart) {
+      this.restart();
+      input.clear();
+      return;
+    }
+    if (this.fighter.hp <= 0) {
+      input.endTick();
+      return;
+    }
+    if (input.pressed) this.started = true;
+    if (this.started) this.pattern.start(this.tick);
+    const prevX = this.x,
+      prevZ = this.z;
     for (const enemy of this.enemies) enemy.update(this.tick);
     this.look(input);
     const horizontal =
@@ -148,6 +188,14 @@ export class World {
     this.fighter.update(this.tick, input, !!this.locked, angle, moving);
     this.move(angle, moving);
     this.swing();
+    this.pattern.update(this);
+    this.barrage.update(this, prevX, prevZ);
+    this.fighter.finishTick();
+    if (this.fighter.hp <= 0) {
+      this.moving = false;
+      this.barrage.clear();
+      this.emit({ type: 'FALLEN', tick: this.tick });
+    }
     input.endTick();
   }
 }

@@ -1,0 +1,75 @@
+import { hazards } from '../domain/combat/constants';
+import type { Polarity } from '../domain/combat/polarity';
+import { seconds } from '../domain/shared/units';
+import { segmentHitsSphere } from './collisionSweep';
+import { FIXED_DT, HZ } from './fixedLoop';
+import type { World } from './worldRuntime';
+
+export class Beam {
+  active = false;
+  color: Polarity = 'white';
+  x = 0;
+  z = 0;
+  endX = 0;
+  endZ = 0;
+  firesAt = 0;
+  stopsAt = 0;
+  blocked = false;
+  private entered = false;
+  private perfectAt: number | null = null;
+
+  aim(world: World, x: number, z: number, angle: number, color: Polarity, duration: number) {
+    this.active = true;
+    this.color = color;
+    this.x = x;
+    this.z = z;
+    this.endX = x + Math.sin(angle) * 30;
+    this.endZ = z - Math.cos(angle) * 30;
+    this.firesAt = world.tick + Math.round(hazards.beamWarning * HZ);
+    this.stopsAt = this.firesAt + duration;
+    this.blocked = false;
+    this.entered = false;
+    this.perfectAt = null;
+    world.emit({ type: 'BEAM_WARNING', polarity: color, tick: world.tick });
+  }
+
+  advance(world: World) {
+    const { tick, fighter } = world;
+    this.blocked = false;
+    if (!this.active || tick < this.firesAt) return;
+    if (tick >= this.stopsAt) {
+      this.active = false;
+      return;
+    }
+    if (tick === this.firesAt) world.emit({ type: 'BEAM_START', polarity: this.color, tick });
+    const dx = this.x - world.x,
+      dz = this.z - world.z;
+    if (
+      !segmentHitsSphere(
+        dx,
+        0,
+        dz,
+        this.endX - world.x,
+        0,
+        this.endZ - world.z,
+        hazards.playerRadius + hazards.beamRadius,
+      )
+    )
+      return;
+    // 같은 빔에 재진입해도 첫 접촉의 저스트 보너스를 반복 지급하지 않는다.
+    const sincePerfect = this.perfectAt === null ? null : seconds((tick - this.perfectAt) / HZ);
+    const impact = fighter.defend(
+      {
+        kind: 'beam',
+        polarity: this.color,
+        dt: FIXED_DT,
+        damagePerSecond: hazards.beamDamagePerSecond,
+        contact: this.entered ? { kind: 'sustain', sincePerfect } : { kind: 'entry' },
+      },
+      world.inFront(dx, dz),
+    );
+    this.entered = true;
+    this.blocked = impact.type === 'ABSORB_BEAM' || impact.type === 'PERFECT_BEAM';
+    if (impact.type === 'PERFECT_BEAM') this.perfectAt = tick;
+  }
+}

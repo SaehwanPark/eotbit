@@ -5,6 +5,7 @@ import { HZ } from './fixedLoop';
 export class Enemy {
   hp: number;
   lastHit = -Infinity;
+  groggyUntil = 0;
   lastSwing = -Infinity;
   respawnAt = Infinity;
 

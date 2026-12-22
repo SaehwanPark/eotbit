@@ -10,6 +10,7 @@ export const control = {
   ranged: 1 << 8,
   melee: 1 << 9,
   attack: 1 << 10,
+  restart: 1 << 11,
 } as const;
 
 export type Control = (typeof control)[keyof typeof control];
