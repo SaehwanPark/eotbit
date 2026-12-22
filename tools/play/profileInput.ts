@@ -22,8 +22,9 @@ export async function combatLoop(): Promise<Playback> {
   return loop;
 }
 
-export async function quickRoute(): Promise<Playback> {
-  const { steps } = await readScenario('tools/play/scenarios/eclipse.json');
+export async function fieldRoute(source = 'tools/play/scenarios/eclipse.json'): Promise<Playback> {
+  const { steps, mode, seed } = await readScenario(source);
+  if (mode !== 'field' || seed !== 2026) throw new Error('시드 2026의 필드 시나리오가 필요합니다.');
   const route: Playback = [];
   for (const step of steps) {
     if (step.reload) break;

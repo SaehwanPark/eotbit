@@ -55,6 +55,7 @@ const stress = profiling
   ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
   : undefined;
 const step = () => {
+  if (stress?.waiting) return;
   stress?.beforeStep?.();
   world.advance(input);
   if (save && world.campaign?.dirty) {

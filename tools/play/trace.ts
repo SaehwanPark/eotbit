@@ -33,7 +33,7 @@ export async function traceMemory(cdp: CDPSession) {
     traceConfig: {
       includedCategories: ['devtools.timeline'],
       excludedCategories: ['*'],
-      traceBufferSizeInKb: 256 * 1024,
+      traceBufferSizeInKb: 512 * 1024,
     },
     transferMode: 'ReportEvents',
   });
@@ -42,6 +42,7 @@ export async function traceMemory(cdp: CDPSession) {
   const timer = setInterval(() => {
     void sample().catch(() => clearInterval(timer));
   }, 5000);
+  timer.unref();
   return async () => {
     clearInterval(timer);
     await sample();

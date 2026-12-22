@@ -19,6 +19,8 @@ export function stressScene(world: World, memory: GpuResources, scene: string) {
   let serial = 0;
   const travel = 100;
   const sample: NonNullable<Window['__EOTBIT_SAMPLE__']> = {
+    // 필드의 낮밤과 적의 공격 순서가 준비 시간에 따라 바뀌지 않도록 첫 입력과 함께 출발한다.
+    waiting: scene === 'field',
     shots: 0,
     draws: 0,
     tick: 0,
@@ -71,6 +73,7 @@ export function stressScene(world: World, memory: GpuResources, scene: string) {
 declare global {
   interface Window {
     __EOTBIT_SAMPLE__?: {
+      waiting: boolean;
       shots: number;
       draws: number;
       tick: number;
@@ -129,9 +132,11 @@ function measure(duration: number) {
         start = now;
         firstTick = info?.tick ?? 0;
         firstFrame = info?.frames ?? 0;
+        if (info) info.waiting = false;
       } else intervals[index++] = now - prev;
       prev = now;
-      if (info && (now - start >= resources.length * 10000 || now - start >= duration * 1000))
+      const done = now - start >= duration * 1000 || index === intervals.length || !!info?.clears;
+      if (info && (now - start >= resources.length * 10000 || done))
         resources.push({
           elapsed: now - start,
           ...info.memory,
@@ -140,7 +145,7 @@ function measure(duration: number) {
           resonance: info.resonance,
           clears: info.clears,
         });
-      if (now - start >= duration * 1000 || index === intervals.length) {
+      if (done) {
         resolve({
           intervals: Array.from(intervals.subarray(0, index)),
           minShots,

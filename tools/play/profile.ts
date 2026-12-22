@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 import { z } from 'zod';
-import { combatLoop, quickRoute, startPlayback } from './profileInput';
+import { combatLoop, fieldRoute, startPlayback } from './profileInput';
 import { traceMemory } from './trace';
 
 const seconds = z.coerce
@@ -12,6 +12,7 @@ const seconds = z.coerce
   .max(1800)
   .parse(process.argv[2] ?? 30);
 const scene = z.enum(['shots', 'duel', 'field']).parse(process.argv[3] ?? 'shots');
+const route = scene === 'field' ? await fieldRoute(process.argv[4]) : undefined;
 const executablePath = process.env['EOTBIT_CHROMIUM'];
 const browser = await chromium.launch({
   headless: false,
@@ -54,17 +55,30 @@ try {
     });
   await page.screenshot({ path: folder + '/scene.png' });
   await page.waitForTimeout(5000);
+  if (route) await startPlayback(page, route, false);
   const cdp = await page.context().newCDPSession(page);
   const endTrace = await traceMemory(cdp);
-  if (scene === 'field') await startPlayback(page, await quickRoute(), false);
+  const progress = setInterval(() => {
+    void page
+      .evaluate(() => {
+        const { tick, hp, resonance, heals, clears } = window.__EOTBIT_SAMPLE__!;
+        return { tick, hp, resonance, heals, clears };
+      })
+      .then((value) => console.log('진행', value))
+      .catch(() => clearInterval(progress));
+  }, 60000);
+  progress.unref();
   const samples = await page.evaluate((duration) => {
     if (!window.__EOTBIT_SAMPLE__) throw new Error('측정 장면이 준비되지 않았습니다.');
     return window.__EOTBIT_SAMPLE__.measure(duration);
   }, seconds);
+  clearInterval(progress);
   const { gc, heap } = await endTrace();
+  if (route) await page.screenshot({ path: folder + '/last.png' });
   const sorted = samples.intervals.slice().sort((a, b) => a - b);
   const summary = {
     scene,
+    route: route ? (process.argv[4] ?? 'eclipse') : undefined,
     seed: 2026,
     browser: browser.version(),
     gpu,
@@ -105,9 +119,21 @@ try {
       2,
     ),
   );
+  // 짧은 측정도 허용한다. 기본 완주 경로 전체를 지정하면 제한 시간 안에 엔딩이 필요하다.
+  const fullRoute =
+    route &&
+    (!process.argv[4] || process.argv[4] === 'journey') &&
+    seconds * 60 >= route.reduce((sum, step) => sum + step.ticks, 0);
   if (
     !samples.visible ||
-    (scene === 'shots' && (samples.minShots !== 300 || samples.maxShots !== 300)) ||
+    summary.fps < 60 ||
+    samples.framesOver100 > 0 ||
+    (fullRoute && summary.last?.clears !== 1) ||
+    (scene === 'shots' &&
+      (samples.minShots !== 300 ||
+        samples.maxShots !== 300 ||
+        summary.collections === 0 ||
+        summary.gcOver4ms > 0)) ||
     (scene === 'duel' &&
       (summary.last?.hp !== 100 ||
         summary.last.heals - summary.first!.heals < Math.floor(samples.ticks / 600))) ||
