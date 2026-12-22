@@ -4,6 +4,7 @@ import type { Site } from '../../domain/world/graph';
 import { Terrain } from '../../domain/world/terrain';
 import type { World } from '../worldRuntime';
 import { FieldEnemy } from './fieldEnemy';
+import { AttackOrder } from './attackOrder';
 import { Monolith } from '../bosses/monolith';
 import { Eclipse } from '../bosses/eclipse';
 import type { Boss } from '../bosses/boss';
@@ -17,12 +18,19 @@ export class Field {
   readonly eclipse: Eclipse;
   current: Site;
   readonly cleared = new Set<number>();
+  private readonly orders: AttackOrder[];
 
   constructor(seed: number) {
     this.layout = planHighland(seed);
     this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
     this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed);
-    this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s));
+    const bySite = new Map<Site, AttackOrder>();
+    for (const site of this.layout.graph.sites) {
+      const count = this.layout.spawns.filter((spawn) => spawn.site === site).length;
+      if (count > 6) bySite.set(site, new AttackOrder());
+    }
+    this.orders = Array.from(bySite.values());
+    this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s, bySite.get(s.site)));
     this.current = this.layout.graph.main[0]!;
     this.monolith = new Monolith(this.layout.graph.main.find((s) => s.kind === 'monolith')!);
     this.eclipse = new Eclipse(this.layout.graph.main.find((s) => s.kind === 'eclipse')!);
@@ -34,6 +42,7 @@ export class Field {
 
   reset() {
     this.cleared.clear();
+    for (const order of this.orders) order.reset();
     this.current = this.layout.graph.main[0]!;
     for (const enemy of this.enemies) enemy.reset();
     this.monolith.reset();
@@ -100,6 +109,7 @@ export class Field {
       if (enemy.spawn.site === site && enemy.hp > 0) alive = true;
       enemy.think(world, this);
     }
+    for (const order of this.orders) order.fire(world);
     if (!alive && (site.kind === 'arena' || site.kind === 'branch') && !this.cleared.has(site.id)) {
       this.cleared.add(site.id);
       world.emit({ type: 'ARENA_CLEARED', site: site.id, tick });
