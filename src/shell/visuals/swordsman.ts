@@ -63,7 +63,9 @@ export function createSwordsman() {
     const mesh = new Mesh(geometry, material);
     mesh.position.set(x, y, z);
     mesh.scale.set(w, h, d);
-    mesh.castShadow = material !== glow;
+    // 얇은 장식과 발광체를 빼고 몸과 망토의 실루엣으로 그림자를 만든다.
+    mesh.castShadow =
+      material !== glow && material !== light && material !== brass && material !== edge;
     mesh.receiveShadow = true;
     group.add(mesh);
     return mesh;

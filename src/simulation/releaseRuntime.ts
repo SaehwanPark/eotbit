@@ -165,12 +165,13 @@ export class Releases {
         action.power *
         damageScale(castPolarity, enemy.polarity);
       world.emit({ type: 'SLASH_HIT', tick, target: enemy.id, damage, castPolarity });
+      enemy.hurt(damage, tick);
+      if (enemy.hp === 0) continue;
       enemy.poise -= release.poiseDamage;
       if (enemy.poise <= 0) {
         enemy.groggyUntil = Math.max(enemy.groggyUntil, tick + Math.round(release.stagger * HZ));
         enemy.poise = 100;
       }
-      enemy.hurt(damage, tick);
     }
   }
 

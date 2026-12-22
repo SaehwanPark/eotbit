@@ -13,6 +13,7 @@ import {
 import type { World } from '../../simulation/worldRuntime';
 import { createHud } from '../ui/hud';
 import { createDrone } from '../visuals/drone';
+import { createShatter } from '../visuals/shatter';
 import { createProjectiles } from '../visuals/projectileRenderer';
 import { createTelegraphs } from '../visuals/telegraphs';
 import { createCourt } from '../visuals/stoneCourt';
@@ -39,8 +40,9 @@ export function createView(canvas: HTMLCanvasElement, world: World) {
   const drones = world.enemies.map(createDrone);
   for (const drone of drones) scene.add(drone.root);
   const hud = createHud(world);
-  const shots = createProjectiles(scene, world.barrage.shots);
+  const shots = createProjectiles(scene, world.barrage.shots, world.releases.shots);
   const telegraphs = createTelegraphs(scene, world);
+  const shatter = createShatter(scene, world.enemies.length);
   const sun = new DirectionalLight(0xfff0d8, 2.25);
   sun.position.set(-11, 19, -10);
   sun.castShadow = true;
@@ -60,6 +62,7 @@ export function createView(canvas: HTMLCanvasElement, world: World) {
     actor.update(world);
     shots();
     telegraphs();
+    shatter.update(world.tick);
     for (const drone of drones) drone.update(world);
     positionCamera(camera, world);
     // 훈련장 가장자리에서 검사와 카메라 사이의 석주만 걷어낸다.
@@ -82,5 +85,5 @@ export function createView(canvas: HTMLCanvasElement, world: World) {
 
   window.addEventListener('resize', resize);
   resize();
-  return render;
+  return { render, onEvent: shatter.onEvent };
 }

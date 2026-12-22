@@ -9,7 +9,7 @@ export type GameEvent = { tick: number } & (
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }
   | { type: 'MELEE_HIT'; target: EntityId; damage: number; comboStep: 1 | 2 | 3 }
   | { type: 'POLARITY_SWITCHED'; to: Polarity; isRhythm: boolean; staminaGain: number }
-  | { type: 'DEFEATED'; target: EntityId; polarity: Polarity }
+  | { type: 'DEFEATED'; target: EntityId; polarity: Polarity; x: number; y: number; z: number }
   | {
       type: 'COMBO_ADVANCED' | 'COMBO_3_COMPLETED';
       polarity: Polarity;

@@ -13,19 +13,30 @@ export class CameraFrame {
   aspect = 16 / 9;
   private yaw = 0;
   private pitch = 0;
+  private radius = 8.6;
+  private offset = 0.62;
+  private lead = 2.2;
+  private sampled = -1;
 
-  update(world: World) {
-    const { yaw, x, z, locked } = world;
-    const range = locked ? Math.hypot(locked.x - x, locked.z - z) : Infinity;
-    const close = locked ? Math.min(1, Math.max(0, 1 - range / 7)) : 0;
-    this.pitch = locked ? 0.51 + close * 0.28 : world.pitch;
+  update(world: World, reset = false) {
+    const { yaw, x, z, locked, tick } = world;
+    // 돌격이 코앞까지 오면 머리 너머로 표적이 보이게 한다. 처치 직후는 천천히 돌아온다.
+    if (reset || this.sampled !== tick) {
+      const range = locked ? Math.hypot(locked.x - x, locked.z - z) : Infinity;
+      const close = Math.max(0, 1 - range / 7);
+      const pitch = locked ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 : world.pitch;
+      const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
+      this.pitch += (pitch - this.pitch) * blend;
+      this.radius += (8.6 - close * 1.7 - this.radius) * blend;
+      this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;
+      this.offset += ((locked ? 0.28 : 0.62) - this.offset) * blend;
+      this.sampled = tick;
+    }
     this.yaw = yaw;
     const forwardX = Math.sin(yaw),
       forwardZ = -Math.cos(yaw);
-    const radius = 8.6 - close * 1.7;
+    const { radius, lead, offset } = this;
     const distance = radius * Math.cos(this.pitch);
-    const lead = locked ? Math.min(2.4, range * 0.48) : 2.2;
-    const offset = locked ? 0.28 : 0.62;
     this.focusX = x + lead * forwardX - offset * forwardZ;
     this.focusZ = z + lead * forwardZ + offset * forwardX;
     this.x = this.focusX - forwardX * distance;

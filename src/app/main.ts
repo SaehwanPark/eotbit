@@ -15,8 +15,9 @@ const input = new Controls();
 const events: GameEvent[] = [];
 const world = new World(seed, (event) => {
   if (manual) events.push(event);
+  onEvent(event);
 });
-const render = createView(canvas, world);
+const { render, onEvent } = createView(canvas, world);
 const stress =
   import.meta.env.DEV && !manual && params.has('stress')
     ? (await import('./stress')).stressScene(world)

@@ -35,6 +35,8 @@ canvas {
 }
 .location,
 .resources,
+.rewards,
+.releases,
 .controls {
   position: absolute;
   display: flex;
@@ -53,6 +55,55 @@ canvas {
 .location small {
   letter-spacing: 0.36em;
   font-size: 0.75rem;
+}
+.rewards {
+  top: calc(5vh + 3.8rem);
+  right: 3vw;
+  font-size: 0.8rem;
+  gap: 1.1rem;
+  font-weight: 600;
+  background: linear-gradient(90deg, transparent, #10243152 35%, #10243142);
+  padding: 0.3rem 0.6rem 0.3rem 1.4rem;
+}
+.rewards b {
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.32rem;
+  color: #fff4cf;
+}
+#combo {
+  color: #b5fbff;
+  font-size: 0.96rem;
+}
+#combo[data-color='black'] {
+  color: #ffabca;
+}
+.releases {
+  bottom: 4vh;
+  right: 3vw;
+  gap: 1rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.releases small {
+  position: absolute;
+  bottom: 2.15rem;
+  right: 0;
+  color: #fff4cf;
+  white-space: nowrap;
+  font-size: 0.86rem;
+  letter-spacing: 0.12em;
+}
+#hud.charged .releases kbd {
+  color: #0b2131;
+  background: #fff4cf;
+  border-color: white;
+  box-shadow: 0 0 12px #ffdc8485;
+  text-shadow: none;
+}
+#hud.charged #energy {
+  background: #fff4cf;
+  box-shadow: 0 0 12px #ffdc8485;
 }
 h1 {
   font-size: 1.22rem;
@@ -152,6 +203,12 @@ h1 {
   font-size: 0.86rem;
   font-weight: 600;
   flex-wrap: wrap;
+  right: calc(3vw + 12.5rem);
+  row-gap: 1.2rem;
+}
+.controls span,
+.releases span {
+  white-space: nowrap;
 }
 kbd {
   font: inherit;
@@ -215,6 +272,35 @@ kbd {
   padding: 0.55rem 2rem;
   background: linear-gradient(90deg, transparent, #0e1f307d, transparent);
 }
+@media (max-width: 1050px) {
+  .controls,
+  .releases {
+    font-size: 0.77rem;
+    column-gap: 0.7rem;
+  }
+  kbd {
+    font-size: 0.7rem;
+    padding: 0.16rem 0.35rem;
+  }
+  .controls {
+    right: calc(3vw + 11rem);
+  }
+}
+@media (max-width: 900px) {
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    width: fit-content;
+    row-gap: 0.95rem;
+  }
+  .rewards {
+    gap: 0.75rem;
+    top: calc(5vh + 3rem);
+  }
+  #cue {
+    bottom: 21vh;
+  }
+}
 @media (max-width: 760px) {
   .resources {
     left: 6vw;
@@ -227,8 +313,7 @@ kbd {
     width: 30vw;
   }
   .controls {
-    gap: 0.7rem;
-    right: 3vw;
+    column-gap: 0.7rem;
     font-size: 0.72rem;
   }
   kbd {
@@ -243,5 +328,28 @@ kbd {
   }
   .sword-glyph strong {
     font-size: 0.95rem;
+  }
+}
+@media (max-width: 560px) {
+  .controls {
+    grid-template-columns: repeat(2, auto);
+    row-gap: 0.75rem;
+  }
+  .rewards {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2rem;
+    padding: 0;
+  }
+  .releases {
+    flex-direction: column;
+    align-items: baseline;
+  }
+  .releases small {
+    bottom: 4.4rem;
+  }
+  #cue {
+    bottom: max(22vh, 8rem);
+    font-size: 0.85rem;
   }
 }

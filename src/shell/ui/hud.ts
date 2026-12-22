@@ -1,4 +1,5 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
+import { offense } from '../../domain/combat/constants';
 import type { Enemy } from '../../simulation/enemyRuntime';
 import type { World } from '../../simulation/worldRuntime';
 import { hoverHeight } from '../visuals/drone';
@@ -22,7 +23,7 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement) {
   const top = new Vector3();
   let previousHp = 0;
   return (world: World, camera: PerspectiveCamera) => {
-    const height = hoverHeight(world.tick, enemy.id) - (world.tick < enemy.groggyUntil ? 0.57 : 0);
+    const height = hoverHeight(world.tick, enemy);
     point.set(enemy.x, height, enemy.z).project(camera);
     marker.hidden =
       enemy.hp <= 0 ||
@@ -77,7 +78,16 @@ function promptFor(world: World) {
   const { fighter, tick } = world;
   if (fighter.hp <= 0) return '';
   if (fighter.action.kind === 'GUARD_BREAK') return '탈진';
+  if (fighter.action.kind === 'RELEASE_MELEE') {
+    if (tick >= fighter.action.recoveryAt && !fighter.action.hit) return '빗나감';
+    return '';
+  }
+  if (fighter.action.kind === 'RELEASE_RANGED') return '';
   if (fighter.rhythmReady) return 'Shift   ·   리듬 전환';
+  if (tick - fighter.deniedAt < 42 && fighter.deniedAt >= fighter.defenseAt)
+    return '해방 게이지 100 필요';
+  if (tick - world.rewards.lastTriple < 90 && world.rewards.lastTriple >= fighter.defenseAt)
+    return '3콤보   ·   회복 충전 +1';
   if (tick - fighter.lastRhythm < 45 && fighter.lastRhythm >= fighter.defenseAt)
     return '리듬 전환   +12';
   if (tick - fighter.perfectBeamAt < 24 && fighter.lastDefense === 'ABSORB_BEAM')
@@ -94,9 +104,16 @@ export function createHud(world: World) {
   const fallen = element('fallen');
   const polarity = element('polarity');
   const cue = element('cue');
+  const ready = element('ready');
+  const combo = element('combo');
+  const resonance = element('resonance');
+  const heals = element('heals');
   const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud));
   let lastCue = '';
   let lastColor = '';
+  let previousCombo: typeof world.rewards.combo | undefined;
+  let previousResonance = -1;
+  let previousHeals = -1;
   return (camera: PerspectiveCamera) => {
     const fighter = world.fighter;
     if (lastColor !== fighter.polarity) {
@@ -107,6 +124,32 @@ export function createHud(world: World) {
     stamina(fighter.stamina, fighter.maxStamina);
     health(fighter.hp);
     energy(Math.floor(fighter.gauge + 1e-8));
+    const charged = fighter.gauge >= offense.fullGauge;
+    hud.classList.toggle('charged', charged);
+    if (ready.hidden === charged) ready.hidden = !charged;
+    if (charged) {
+      const label = fighter.action.kind === 'GUARD' ? '가드를 풀고 해방' : '해방 가능';
+      if (ready.textContent !== label) ready.textContent = label;
+    }
+    const rewards = world.rewards;
+    if (previousCombo !== rewards.combo) {
+      const current = rewards.combo;
+      combo.hidden = current.count === 0;
+      if (current.count !== 0) {
+        combo.dataset['color'] = current.polarity;
+        combo.textContent =
+          (current.polarity === 'white' ? '백' : '흑') + ' ' + current.count + '콤보';
+      }
+      previousCombo = current;
+    }
+    if (previousResonance !== rewards.resonance) {
+      previousResonance = rewards.resonance;
+      resonance.textContent = String(previousResonance);
+    }
+    if (previousHeals !== rewards.heals) {
+      previousHeals = rewards.heals;
+      heals.textContent = String(previousHeals);
+    }
     if (fallen.hidden !== fighter.hp > 0) fallen.hidden = fighter.hp > 0;
     hud.classList.toggle('hurt', world.tick - fighter.lastDamage < 10);
     const message = promptFor(world);

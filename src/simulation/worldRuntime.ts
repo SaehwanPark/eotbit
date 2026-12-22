@@ -82,7 +82,7 @@ export class World {
       enemy.lastSwing = enemy.lastHit = -Infinity;
       enemy.respawnAt = Infinity;
     }
-    this.view.update(this);
+    this.view.update(this, true);
     this.emit({ type: 'RESTART', tick: this.tick });
   }
 
@@ -116,7 +116,8 @@ export class World {
       this.moving = moving;
       this.emit({ type: moving ? 'MOVE_START' : 'MOVE_STOP', tick: this.tick });
     }
-    if (!this.locked) {
+    if (action.kind === 'RELEASE_MELEE') this.facing = action.angle;
+    else if (!this.locked) {
       if (
         action.kind === 'GUARD' ||
         (action.kind === 'ATTACK' && this.fighter.started === this.tick)
@@ -176,7 +177,15 @@ export class World {
   private resolveDefeats() {
     for (const enemy of this.enemies) {
       if (enemy.hp > 0 || enemy.lastHit !== this.tick) continue;
-      this.emit({ type: 'DEFEATED', tick: this.tick, target: enemy.id, polarity: enemy.polarity });
+      this.emit({
+        type: 'DEFEATED',
+        tick: this.tick,
+        target: enemy.id,
+        polarity: enemy.polarity,
+        x: enemy.x,
+        y: enemy.heightAt(this.tick),
+        z: enemy.z,
+      });
       this.rewards.onDefeat(this, enemy);
       if (this.locked === enemy) this.lock(null);
     }
