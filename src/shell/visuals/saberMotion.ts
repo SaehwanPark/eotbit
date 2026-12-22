@@ -50,6 +50,10 @@ export function createSaberMotion(
       body.position.y -= ease * (action.isStep ? 0.14 : 0.27);
       blade.rotation.z -= ease * 0.72;
       if (!action.isStep) blade.rotation.z = -1.58;
+    } else if (action.kind === 'GUARD_BREAK') {
+      body.rotation.x = -0.52;
+      body.position.y -= 0.19;
+      blade.rotation.z = -1.83;
     } else if (action.kind === 'GUARD') {
       body.rotation.y = 0.25;
       blade.rotation.set(-0.24, 0.22, 0.73);

@@ -131,11 +131,12 @@ export function applyDefense(vitals: Vitals, event: DefenseEvent, guardDuration?
   const next = vitals.stamina + event.staminaDelta + recovery;
   // 60Hz에서 1/3씩 소모하면 정확히 5초인 지점에 미세한 반올림 잔차가 남는다.
   const broken = event.staminaDelta < 0 && next < 1e-9;
+  const gauge = vitals.gauge + event.gaugeDelta;
   return {
     hp: Math.max(0, vitals.hp - event.damage),
     stamina: broken ? 0 : Math.min(vitals.maxStamina, next),
     maxStamina: vitals.maxStamina,
-    gauge: Math.min(offense.fullGauge, vitals.gauge + event.gaugeDelta),
+    gauge: gauge >= offense.fullGauge - 1e-9 ? offense.fullGauge : gauge,
     guardBreak: broken
       ? { remaining: stamina.guardBreak, recoveryDelay: stamina.recoveryDelay }
       : null,

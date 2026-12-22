@@ -22,7 +22,8 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement) {
   const top = new Vector3();
   let previousHp = 0;
   return (world: World, camera: PerspectiveCamera) => {
-    point.set(enemy.x, hoverHeight(world.tick, enemy.id), enemy.z).project(camera);
+    const height = hoverHeight(world.tick, enemy.id) - (world.tick < enemy.groggyUntil ? 0.57 : 0);
+    point.set(enemy.x, height, enemy.z).project(camera);
     marker.hidden =
       enemy.hp <= 0 ||
       point.z >= 1 ||
@@ -35,7 +36,7 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement) {
     marker.classList.toggle('locked', locked);
     gauge.hidden = !locked && !recent;
     if (!gauge.hidden) {
-      top.set(enemy.x, hoverHeight(world.tick, enemy.id) + 1.28, enemy.z).project(camera);
+      top.set(enemy.x, height + 1.28, enemy.z).project(camera);
       gauge.style.bottom = `${Math.min(45 * (1 - point.y), Math.max(6, (top.y - point.y) * 50 + 2))}dvh`;
     }
     if (enemy.hp !== previousHp) {
@@ -46,14 +47,54 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement) {
   };
 }
 
+function meter(name: string) {
+  const fill = element(name);
+  const value = element(name + '-value');
+  let previous = -1;
+  return (amount: number, max = 100) => {
+    const display = Math.ceil(amount - 1e-8);
+    if (previous === display) return;
+    previous = display;
+    fill.style.transform = `scaleX(${display / max})`;
+    value.textContent = String(display);
+  };
+}
+
+const feedback = {
+  ABSORB: '흡수',
+  PERFECT_ABSORB: '퍼펙트 흡수',
+  AURA_ABSORB: '오라 흡수',
+  PIERCE: '가드 관통',
+  HIT: '',
+  EVADE: '회피',
+  BLOCK: '돌격 방어',
+  ENEMY_PARRIED: '패링  ·  그로기',
+  PERFECT_BEAM: '퍼펙트 진입',
+  ABSORB_BEAM: '빔 흡수',
+};
+
+function promptFor(world: World) {
+  const { fighter, tick } = world;
+  if (fighter.hp <= 0) return '';
+  if (fighter.action.kind === 'GUARD_BREAK') return '탈진';
+  if (fighter.rhythmReady) return 'Shift   ·   리듬 전환';
+  if (tick - fighter.lastRhythm < 45 && fighter.lastRhythm >= fighter.defenseAt)
+    return '리듬 전환   +12';
+  if (tick - fighter.perfectBeamAt < 24 && fighter.lastDefense === 'ABSORB_BEAM')
+    return feedback.PERFECT_BEAM;
+  if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
+  return '';
+}
+
 export function createHud(world: World) {
   const hud = element('hud');
-  const stamina = element('stamina');
-  const amount = element('stamina-value');
+  const stamina = meter('stamina');
+  const health = meter('health');
+  const energy = meter('energy');
+  const fallen = element('fallen');
   const polarity = element('polarity');
   const cue = element('cue');
   const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud));
-  let lastAmount = -1;
   let lastCue = '';
   let lastColor = '';
   return (camera: PerspectiveCamera) => {
@@ -63,16 +104,12 @@ export function createHud(world: World) {
       hud.dataset['color'] = lastColor;
       polarity.textContent = lastColor === 'white' ? '백' : '흑';
     }
-    if (fighter.stamina !== lastAmount) {
-      lastAmount = fighter.stamina;
-      stamina.style.transform = `scaleX(${lastAmount / fighter.maxStamina})`;
-      amount.textContent = String(Math.round(lastAmount));
-    }
-    const message = fighter.rhythmReady
-      ? 'Shift   ·   리듬 전환'
-      : world.tick - fighter.lastRhythm < 45
-        ? '리듬 전환   +12'
-        : '';
+    stamina(fighter.stamina, fighter.maxStamina);
+    health(fighter.hp);
+    energy(Math.floor(fighter.gauge + 1e-8));
+    if (fallen.hidden !== fighter.hp > 0) fallen.hidden = fighter.hp > 0;
+    hud.classList.toggle('hurt', world.tick - fighter.lastDamage < 10);
+    const message = promptFor(world);
     if (message !== lastCue) {
       cue.textContent = message;
       cue.hidden = message === '';

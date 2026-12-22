@@ -17,7 +17,14 @@ const world = new World(seed, (event) => {
   if (manual) events.push(event);
 });
 const render = createView(canvas, world);
-const step = () => world.advance(input);
+const stress =
+  import.meta.env.DEV && !manual && params.has('stress')
+    ? (await import('./stress')).stressScene(world)
+    : undefined;
+const step = () => {
+  world.advance(input);
+  stress?.tick();
+};
 connectInput(canvas, input);
 if (import.meta.env.DEV && !manual && params.has('tune')) {
   const { Pane } = await import('tweakpane');
@@ -41,7 +48,8 @@ if (manual) {
   function frame(now: number) {
     advance((now - last) / 1000);
     last = now;
-    render();
+    const draws = render();
+    stress?.rendered(draws);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

@@ -40,6 +40,7 @@ export class Fighter {
   lastDefense: DefenseEvent['type'] | null = null;
   defenseAt = -Infinity;
   lastDamage = -Infinity;
+  perfectBeamAt = -Infinity;
   private guardRegenDue = false;
   private guardPressedAt = 0;
   polarity: Polarity = 'white';
@@ -226,6 +227,7 @@ export class Fighter {
     this.stamina = result.stamina;
     this.gauge = result.gauge;
     if (event.type === 'PERFECT_ABSORB') this.auraUntil = this.now + ticks(event.aura);
+    if (event.type === 'PERFECT_BEAM') this.perfectBeamAt = this.now;
     if (event.damage > 0) this.lastDamage = this.now;
     if (result.guardBreak) {
       this.guardRegenDue = false;
