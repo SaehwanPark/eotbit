@@ -185,6 +185,7 @@ function impactMarker(scene: Scene) {
       opacity: 0.21,
       depthWrite: false,
       side: DoubleSide,
+      forceSinglePass: true,
     }),
   );
   marker.rotation.x = -Math.PI / 2;
@@ -215,6 +216,7 @@ export function createEclipse(scene: Scene, world: World) {
       opacity: 0.76,
       depthWrite: false,
       side: DoubleSide,
+      forceSinglePass: true,
     }),
   );
   trail.rotation.x = -Math.PI / 2;

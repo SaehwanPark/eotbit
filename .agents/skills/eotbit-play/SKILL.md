@@ -14,4 +14,6 @@ description: 엇빛의 플레이 가능한 변경을 로컬 Chrome·Chromium과 
 
 두 보스가 포함된 [완주 예시](../../../tools/play/scenarios/eclipse.json)는 `"setup": ["monolith", "midpoint", "threshold"]`처럼 공통 입력을 순서대로 이어 붙인다. 호출 사이에 초기화하지 않는다. 새로고침 뒤에는 틱 번호가 0으로 돌아가므로 저장 복원 전후의 캡처를 구별한다.
 
+`npm run play -- journey`로 양쪽 곁길과 비석 강화, 사망·회수와 두 보스까지 재생한다. 첫 실행 시 [입력표](../../../tools/play/expedition/journey.ts)를 생성한 뒤 같은 입력으로 두 번 플레이한다. 500단계가 넘는 경로에서 기대값과 캡처가 없는 중간 단계는 `game_step`의 `brief` 옵션으로 틱 번호만 기록한다. 다음 확인 지점에서 그동안 쌓인 이벤트를 모두 확인한다. 전후 비교에는 생성된 `record.json`을 재사용한다.
+
 실패는 [eotbit-replay](../eotbit-replay/SKILL.md)로 재생한다. 헤드리스 결과로 실제 렌더링 성능이나 사람의 체감을 추정하지 않는다.

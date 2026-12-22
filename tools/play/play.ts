@@ -21,7 +21,7 @@ async function play(pass: 0 | 1) {
   if (pass === 1) assert.deepStrictEqual(initial, samples[0][0]);
   let tick = 0;
   let loads = 0;
-  for (const step of scenario.steps) {
+  for (const [index, step] of scenario.steps.entries()) {
     if (step.reload) {
       const restored = await game.run('game_reload');
       tick = 0;
@@ -31,7 +31,13 @@ async function play(pass: 0 | 1) {
       if (pass === 1) assert.deepStrictEqual(restored, samples[0][observations.length - 1]);
     }
     if (step.input?.length) await game.run('game_input', { events: step.input });
-    const state = await game.run('game_step', { ticks: step.ticks });
+    // 긴 입력표에서 누적 이벤트를 매번 복제하면 기록 용량이 입력 수의 제곱으로 커진다.
+    const brief =
+      scenario.steps.length > 500 &&
+      !step.capture &&
+      !step.expect &&
+      index < scenario.steps.length - 1;
+    const state = await game.run('game_step', { ticks: step.ticks, brief });
     tick += step.ticks;
     observations.push(state);
     if (pass === 0 && step.capture) {

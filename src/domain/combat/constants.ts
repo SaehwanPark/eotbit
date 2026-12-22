@@ -86,6 +86,7 @@ export const lightAttack = {
 } as const;
 
 export const hazards = {
+  crowdAttackSpacing: seconds(0.6),
   playerRadius: 0.45,
   playerHeight: 1.1,
   projectileRadius: 0.38,

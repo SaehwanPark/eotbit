@@ -6,6 +6,7 @@ import {
   type Vitals,
 } from '../../domain/combat/defense';
 import { entityId, seconds } from '../../domain/shared/units';
+import { attributes, initialBuild, type Build } from '../../domain/progression/growth';
 
 const shot = { kind: 'projectile', damage: 20, polarity: 'white' } as const;
 const charge = { kind: 'charge', damage: 30, enemyId: entityId(0) } as const;
@@ -135,11 +136,21 @@ describe('빔 접촉', () => {
     expect(sustain(30).staminaDelta).toBeCloseTo(-28 / 60);
   });
 
+  const threshold: Build = {
+    ...initialBuild,
+    stats: { ...initialBuild.stats, vit: 14, end: 14, res: 13 },
+    saber: 1,
+    cores: { white: 'guardian', black: null },
+  };
   it.each([
-    [0, 330],
-    [11, 300],
-  ])('가드 %d틱에 시작하면 풀 스태미나에서 %d틱에 탈진한다', (start, limit) => {
-    let vitals: Vitals = full;
+    [0, 330, initialBuild],
+    [11, 300, initialBuild],
+    [0, 620, threshold],
+    [11, 590, threshold],
+  ] as const)('가드 %d틱에 시작하면 풀 스태미나에서 %d틱에 탈진한다', (start, limit, build) => {
+    const stats = attributes(build);
+    const { maxStamina } = stats;
+    let vitals: Vitals = { ...full, stamina: maxStamina, maxStamina };
     for (let t = 0; t < limit; t++) {
       const event = resolveDefense(guard(start + t), {
         ...beam,
@@ -148,7 +159,7 @@ describe('빔 접촉', () => {
             ? beam.contact
             : { kind: 'sustain', sincePerfect: start === 0 ? seconds(t / 60) : null },
       });
-      const result = applyDefense(vitals, event, beam.dt);
+      const result = applyDefense(vitals, event, beam.dt, stats, build.cores.white);
       expect(result.guardBreak !== null).toBe(t === limit - 1);
       vitals = result;
     }

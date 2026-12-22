@@ -6,6 +6,7 @@ import { Enemy } from '../enemyRuntime';
 import { FIXED_DT, HZ } from '../fixedLoop';
 import type { World } from '../worldRuntime';
 import type { Field } from './field';
+import type { AttackOrder } from './attackOrder';
 
 type Mode = 'idle' | 'pursue' | 'warning' | 'rush' | 'beam' | 'return';
 const tuning = {
@@ -24,7 +25,10 @@ export class FieldEnemy extends Enemy {
   private beam: Beam | null = null;
   readonly profile: (typeof tuning)[keyof typeof tuning];
 
-  constructor(readonly spawn: Spawn) {
+  constructor(
+    readonly spawn: Spawn,
+    private readonly order?: AttackOrder,
+  ) {
     const { id, x, z, polarity, role, site } = spawn;
     const stats = tuning[role];
     super(id, x, z, polarity, stats.hp, stats.reward);
@@ -132,7 +136,7 @@ export class FieldEnemy extends Enemy {
     this.due = tick + this.profile.cooldown;
   }
 
-  private attack(world: World, aim: number) {
+  attack(world: World, aim: number) {
     const { tick, barrage } = world;
     const role = this.spawn.role;
     this.due = tick + this.profile.cooldown;
@@ -207,8 +211,12 @@ export class FieldEnemy extends Enemy {
     }
     if (this.mode === 'rush' || this.mode === 'warning') return this.charge(world, field);
     if (tick >= this.due && distance < (this.spawn.role === 'ram' ? 10 : 16)) {
-      this.attack(world, Math.atan2(dx, -dz));
-      return;
+      const aim = Math.atan2(dx, -dz);
+      if (!this.order) {
+        this.attack(world, aim);
+        return;
+      }
+      if (this.order.reserve(tick, this, this.due, aim)) return;
     }
     this.pursue(world, field, dx, dz, distance);
   }

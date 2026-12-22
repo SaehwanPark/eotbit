@@ -64,7 +64,7 @@
 - **3층 방어 & 리듬 전환:** 일반 흡수, 퍼펙트 흡수(360° 오라), 색상 무관 돌격 패링, 공격 직후 후딜을 캔슬하는 리듬 전환으로 공방의 호흡을 잇습니다.
 - **이원화된 에너지 해방 (`E` / `F`):** 게이지 100% 시 **원거리 표적 색 우선 유도탄(`E`)** 또는 **근접 슈퍼아머 초강력 슬래쉬(`F`)** 중 상황에 맞게 선택합니다.
 - **3콤보 성장 루프:** 같은 색 적을 3연속 처치할 때마다 경험치(공명치) 보너스와 회복 장치 충전을 얻으며, 3배수 불변 스쿼드 스포너로 처치 순서를 설계할 기회를 제공합니다.
-- **시드 고정 절차적 야외 필드:** 5개 야외 스테이지의 지형과 적 배치는 스테이지 클리어 전까지 시드가 고정되어 소울라이크 특유의 학습과 잔향 회수를 유지합니다.
+- **시드 고정 야외 필드**는 같은 지형과 배치를 반복해서 익히고 잔향을 회수할 수 있게 합니다. 다섯 지역을 계획했으며 첫 지역인 바람의 고원까지 구현했습니다.
 
 ## 프로젝트 구조
 
@@ -102,9 +102,14 @@ npm run play -- tools/play/scenarios/field-leash.json # 추격 한계, 제자리
 npm run play -- tools/play/scenarios/shrine-echo.json # 비석·장비·사망·잔향 회수·새로고침
 npm run play -- tools/play/scenarios/monolith.json # 입구부터 파수꾼 격파·코어 장착·재접속
 npm run play -- tools/play/scenarios/monolith-fall.json # 일반 방어·탈진·문 밖 회수·재도전
+npm run play -- tools/play/scenarios/formation.json # 후반 12기 밀집 구역
+npm run play -- tools/play/scenarios/eclipse-fall.json # 에클립스 문 앞 회수와 재도전
+npm run play -- tools/play/scenarios/eclipse.json # 두 보스·보상·새 회차
+npm run play:journey # 두 곁길과 강화·재도전을 포함한 탐색 완주
 npm run test:world # 생성기 1의 0~999 시드 검사
 npm test       # WebGL 없이 전투·성장·시드 계약 실행
 npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
+npm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·도움말·라이선스 확인
 ```
 
 `npm run build`로 `dist/`를 만들고 `npm run preview`로 배포 빌드를 확인합니다. 구현 순서와 검증 기준은 [로드맵의 이슈 목록](docs/03_roadmap-and-implementation-notes.md#구현-이슈)에서 확인할 수 있습니다.
@@ -123,11 +128,18 @@ MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 st
 
 일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
 
-### 300발 렌더링 측정
+### 탐색 경로와 렌더링 측정
 
-`npm run profile`은 로컬 Chrome 창에서 1280×720, 1배 해상도로 5초간 준비한 뒤 30초간 측정합니다. `npm run profile -- 60`처럼 초 단위를 바꿀 수 있습니다. 훈련장 양옆에서 탄 300발을 순환시키며 이동·수명·충돌 검사·렌더링을 실행합니다. 조작은 하지 않고 창을 보이는 상태로 둡니다.
+`npm run play:journey`는 시드 2026에서 [AI가 만든 입력](tools/play/expedition/journey.ts)을 새 게임에서 두 번 재생합니다. 여섯 구역을 돌며 두 보스에게 총 여섯 번 쓰러지고 매번 잔향을 회수한 뒤 58,814틱에 엔딩을 봅니다. 고정 60Hz 기준 16분 20초입니다. 전투 전략과 재도전 수에 따라 소요 시간이 달라집니다.
 
-`.playtest/profile-…/result.json`에 실제 렌더 호출과 고정 틱 수, 프레임 간격, 드로우콜, Chrome 트레이스의 MinorGC·MajorGC를 기록합니다. 이 구간의 GC 스파이크는 한 번의 회수가 4ms 이상인 경우로 정하고, 25ms를 넘는 프레임 간격도 별도로 셉니다. 전체 전투와 10분 연속 측정은 [#11](https://github.com/SaehwanPark/eotbit/issues/11)에서 따로 확인합니다.
+```sh
+npm run profile -- 60 shots           # 투사체 300발 유지
+npm run profile -- 600 duel           # 가드·패링·유도탄을 10분간 반복
+npm run profile -- 210 field          # 곁길을 생략한 빠른 완주
+npm run profile -- 1050 field journey # 탐색과 재도전, 엔딩에서 측정 종료
+```
+
+실제 속도 측정은 로컬 Chrome 창에서 1280×720, 1배 해상도로 진행합니다. 창을 보이는 상태로 두고 조작하지 않습니다. `.playtest/profile-…/result.json`에 렌더 호출, 고정 틱, 프레임 간격, 드로우콜, JS 힙과 GC를 남깁니다. [검증 기록](docs/06_highland-validation.md)에서 기기와 측정 조건, 부하별 결과를 비교할 수 있습니다.
 
 ## 기술 스택
 
@@ -144,6 +156,7 @@ MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 st
 - [03. 개발 로드맵 및 구현 특이점](docs/03_roadmap-and-implementation-notes.md)
 - [04. 참고 게임 벤치마크 분석](docs/04_reference-games-benchmark.md)
 - [05. 바람의 고원 비주얼 가이드와 컨셉아트 3장](docs/05_visual-guide.md)
+- [06. 바람의 고원 완주·성능·배포 검증](docs/06_highland-validation.md)
 
 ## 그래픽과 사운드
 

@@ -578,10 +578,19 @@
       "capture": true
     },
     {
-      "ticks": 119,
+      "ticks": 10,
+      "expect": { "tick": 10941, "journey": { "ending": true }, "endingVisible": false }
+    },
+    {
+      "ticks": 1,
+      "expect": { "tick": 10942, "endingVisible": true, "unlockedStage": 2 }
+    },
+    {
+      "ticks": 108,
       "capture": true,
       "expect": {
         "boss": null,
+        "endingVisible": true,
         "journey": {
           "ending": true,
           "clears": 1,
@@ -595,7 +604,11 @@
     {
       "reload": true,
       "ticks": 1,
-      "expect": { "journey": { "ending": true, "clears": 1 }, "unlockedStage": 2 }
+      "expect": {
+        "journey": { "ending": true, "clears": 1 },
+        "endingVisible": true,
+        "unlockedStage": 2
+      }
     },
     {
       "ticks": 1,
@@ -603,7 +616,7 @@
         { "kind": "key", "code": "Enter", "down": true },
         { "kind": "key", "code": "Enter", "down": false }
       ],
-      "expect": { "journey": { "ending": false }, "field": { "site": 9 } },
+      "expect": { "journey": { "ending": false }, "endingVisible": false, "field": { "site": 9 } },
       "capture": false
     },
     {
@@ -712,7 +725,7 @@
         { "kind": "key", "code": "KeyR", "down": true },
         { "kind": "key", "code": "KeyR", "down": false }
       ],
-      "expect": { "journey": { "ending": true } },
+      "expect": { "journey": { "ending": true }, "endingVisible": true },
       "capture": false
     },
     {
@@ -734,6 +747,7 @@
           }
         },
         "unlockedStage": 2,
+        "endingVisible": false,
         "field": { "site": 0 }
       },
       "capture": true

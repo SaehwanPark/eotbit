@@ -81,3 +81,34 @@ it('곁길 엘리트가 조준 중 추격 한계를 벗어나면 빔을 끄고 �
   expect(elite.mode).toBe('idle');
   expect([elite.x, elite.z]).toEqual([elite.spawn.x, elite.spawn.z]);
 });
+
+it('세 트리오 이상인 구역에서 공격 시작을 분산하고 두 돌격병에게도 차례가 돌아간다', () => {
+  const { field, world, events, run } = fieldRoom(2026);
+  const site = field.layout.graph.sites.find(
+    (s) => field.enemies.filter((e) => e.spawn.site === s).length === 12,
+  )!;
+  world.x = site.x;
+  world.z = site.z;
+  world.ground = site.elevation;
+  world.fighter.hp = 10000;
+  run(480);
+  const starts = events.filter(
+    (e) => e.type === 'VOLLEY' || e.type === 'BEAM_WARNING' || e.type === 'CHARGE_WARNING',
+  );
+  expect(starts.length).toBeGreaterThanOrEqual(12);
+  for (let i = 1; i < starts.length; i++)
+    expect(starts[i]!.tick - starts[i - 1]!.tick).toBeGreaterThanOrEqual(36);
+  expect(starts.filter((e) => e.type === 'CHARGE_WARNING')).toHaveLength(2);
+});
+
+it('첫 트리오의 두 사수는 큰 무리의 공격 간격에 묶이지 않는다', () => {
+  const { field, world, events, run } = fieldRoom(2026);
+  const site = field.layout.graph.main[1]!;
+  world.x = site.x;
+  world.z = site.z;
+  world.ground = site.elevation;
+  run(120);
+  const shots = events.filter((e) => e.type === 'VOLLEY');
+  expect(shots).toHaveLength(2);
+  expect(shots[1]!.tick - shots[0]!.tick).toBeLessThan(36);
+});

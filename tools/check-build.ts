@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { chromium, type Browser } from 'playwright-core';
+import { preview } from 'vite';
+import { z } from 'zod';
+
+const assets = await readdir('dist/assets');
+for (const file of assets.filter((file) => file.endsWith('.js'))) {
+  const code = await readFile('dist/assets/' + file, 'utf8');
+  assert(
+    !/__EOTBIT_(PLAY|SAMPLE)__|playwright|tweakpane|McpServer|eotbit\.profile\./i.test(code),
+    '개발 도구가 배포 빌드에 포함됐습니다. ' + file,
+  );
+}
+
+const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false } });
+let browser: Browser | undefined;
+try {
+  const home = server.resolvedUrls?.local[0];
+  assert(home);
+  const executablePath = process.env['EOTBIT_CHROMIUM'];
+  browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(12000);
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('response', (r) => {
+    if (!r.ok() && r.status() !== 304) errors.push(r.status() + ' ' + r.url());
+  });
+  const key = (code: string) => page.keyboard.press(code);
+  const saved = () => page.evaluate(() => localStorage.getItem('eotbit.highland'));
+  const write = (raw: string) =>
+    page.evaluate((value) => localStorage.setItem('eotbit.highland', value), raw);
+  const stone = page.locator('#shrine');
+  const site = page.locator('#site');
+  const guide = page.locator('#guide');
+  const warning = page.locator('#save-status');
+
+  // 배포본에서는 개발용 주소와 시드가 저장 슬롯이나 시작 모드를 바꿀 수 없다.
+  await page.goto(home + '?playtest&stress=shots&tune&seed=42', { waitUntil: 'networkidle' });
+  assert(
+    await page.evaluate(
+      () =>
+        !('__EOTBIT_PLAY__' in window) &&
+        !('__EOTBIT_SAMPLE__' in window) &&
+        !!document.querySelector('canvas')?.getContext('webgl2'),
+    ),
+  );
+  assert.equal(await site.innerText(), '고원 초입');
+  await key('KeyQ');
+  await stone.waitFor();
+  const fresh = await saved();
+  assert(fresh);
+  const record = z.record(z.string(), z.json()).parse(JSON.parse(fresh));
+  assert.equal(record['seed'], 2026);
+
+  await key('KeyI');
+  await guide.waitFor();
+  await key('KeyT');
+  await guide.locator('summary').click();
+  const credits = (await readFile('dist/CREDITS.txt', 'utf8')).trim();
+  assert.equal((await guide.locator('pre').innerText()).trim(), credits);
+  for (const notice of await readdir('public/licenses')) {
+    const license = await readFile('public/licenses/' + notice, 'utf8');
+    assert.equal(await readFile('dist/licenses/' + notice, 'utf8'), license);
+    assert(credits.includes(license.trim()), notice);
+  }
+  await key('Escape');
+  await guide.waitFor({ state: 'hidden' });
+  assert(await stone.isVisible());
+  await key('Escape');
+  await stone.waitFor({ state: 'hidden' });
+  await key('KeyT');
+  await page.waitForURL(home + '?training', { waitUntil: 'networkidle' });
+  assert.equal(await site.innerText(), '훈련장');
+  await key('KeyT');
+  await page.waitForURL(home + '?field', { waitUntil: 'networkidle' });
+  assert.equal(await site.innerText(), '고원 초입');
+  assert.equal(await saved(), fresh);
+
+  // 엔딩 정보가 없던 버전 1을 복원하고, 읽을 수 없는 기록은 덮어쓰지 않는다.
+  delete record['clears'];
+  delete record['ending'];
+  await write(JSON.stringify(record));
+  await page.reload({ waitUntil: 'networkidle' });
+  await key('KeyQ');
+  await stone.waitFor();
+  assert(await warning.isHidden());
+  assert.equal(await saved(), fresh);
+  const damaged = '{"saveVersion":99}';
+  await write(damaged);
+  await page.reload({ waitUntil: 'networkidle' });
+  await warning.waitFor();
+  await key('KeyQ');
+  await stone.waitFor();
+  assert.equal(await saved(), damaged);
+  assert.deepEqual(errors, []);
+  console.log('Chrome', browser.version(), '배포본 시작·비석·훈련장·저장 호환·라이선스 확인');
+} finally {
+  await browser?.close();
+  await server.close();
+}

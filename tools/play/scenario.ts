@@ -13,6 +13,7 @@ const steps = z
     }),
   )
   .min(1);
+export type ScenarioStep = z.infer<typeof steps>[number];
 const setupName = z.string().regex(/^[a-z0-9-]+$/);
 const scenarioSchema = z.object({
   seed: seedSchema,
@@ -22,7 +23,11 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
-  const parsed = scenarioSchema.parse(JSON.parse(await readFile(source, 'utf8')));
+  const parsed = scenarioSchema.parse(
+    source === 'journey'
+      ? (await import('./expedition/journey')).planJourney()
+      : JSON.parse(await readFile(source, 'utf8')),
+  );
   // 기록에는 준비 입력도 펼쳐 넣어 나중에 공통 시나리오가 바뀌어도 그대로 재생한다.
   const setup = [];
   const names = typeof parsed.setup === 'string' ? [parsed.setup] : (parsed.setup ?? []);

@@ -93,12 +93,16 @@ export class PlaySession {
     return { accepted: events.length };
   }
 
-  async observe(ticks = 0) {
-    return this.page.evaluate((steps) => {
-      const session = window.__EOTBIT_PLAY__;
-      if (!session) throw new Error('개발 전용 제어기를 찾을 수 없습니다.');
-      return steps ? session.advance(steps) : session.observe();
-    }, ticks);
+  async observe(ticks = 0, brief = false) {
+    return this.page.evaluate(
+      ({ steps, brief }) => {
+        const session = window.__EOTBIT_PLAY__;
+        if (!session) throw new Error('개발 전용 제어기를 찾을 수 없습니다.');
+        const state = steps ? session.advance(steps) : session.observe();
+        return brief ? { tick: state.tick } : state;
+      },
+      { steps: ticks, brief },
+    );
   }
 
   async stop() {

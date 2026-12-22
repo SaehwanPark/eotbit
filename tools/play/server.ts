@@ -63,10 +63,11 @@ server.registerTool(
 server.registerTool(
   'game_step',
   {
-    description: '60Hz 고정 틱으로 진행한 뒤 상태와 이벤트를 반환합니다.',
-    inputSchema: { ticks: stepsSchema },
+    description:
+      '60Hz 고정 틱으로 진행합니다. brief가 참이면 틱 번호만, 기본은 상태와 전체 이벤트를 반환합니다.',
+    inputSchema: { ticks: stepsSchema, brief: z.boolean().optional() },
   },
-  ({ ticks }) => respond(() => session.observe(ticks)),
+  ({ ticks, brief }) => respond(() => session.observe(ticks, brief)),
 );
 
 server.registerTool(
