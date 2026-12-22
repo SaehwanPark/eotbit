@@ -40,3 +40,7 @@ src/
 - [03. 개발 로드맵 및 구현 특이점](docs/03_roadmap-and-implementation-notes.md)
 - [04. 참고 게임 벤치마크 분석](docs/04_reference-games-benchmark.md)
 - [05. 바람의 고원 비주얼 가이드와 컨셉아트 3장](docs/05_visual-guide.md)
+
+## 그래픽과 사운드
+
+[애셋 도입 가이드](.agents/skills/eotbit-assets/SKILL.md)에 따라 무료 자료와 직접 제작한 리소스를 함께 활용합니다. 외부 자료의 출처와 변경 사항은 [크레딧](CREDITS.md)에 기록합니다.

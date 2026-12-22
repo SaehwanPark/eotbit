@@ -8,3 +8,4 @@
 - 수직 슬라이스·GitHub 이슈는 [eotbit-slice](.agents/skills/eotbit-slice/SKILL.md)로 시작한다.
 - 판정·밸런스는 [eotbit-combat](.agents/skills/eotbit-combat/SKILL.md), 필드·복원은 [eotbit-world](.agents/skills/eotbit-world/SKILL.md), HUD·카메라·전조는 [eotbit-readability](.agents/skills/eotbit-readability/SKILL.md)를 참고한다.
 - 배경·캐릭터·전투 화면 작업 전 [비주얼 가이드](docs/05_visual-guide.md)에서 해당 장면의 컨셉아트를 확인한다.
+- 그래픽·사운드는 [eotbit-assets](.agents/skills/eotbit-assets/SKILL.md)에 따라 CC0·CC BY 등 무료 애셋을 적극 활용한다. 직접 제작·합성과 라이선스가 허용하는 수정도 가능하다.
