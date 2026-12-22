@@ -19,14 +19,38 @@
       ]
     },
     {
-      "ticks": 207,
+      "ticks": 80,
       "input": [
         { "kind": "key", "code": "KeyS", "down": true },
         { "kind": "key", "code": "Space", "down": true }
       ],
+      "expect": { "tick": 393, "player": { "moving": true, "sprinting": false } }
+    },
+    { "ticks": 1, "expect": { "player": { "sprinting": true } } },
+    {
+      "ticks": 93,
+      "expect": {
+        "tick": 487,
+        "player": { "sprinting": false },
+        "field": { "mobs": [{ "id": 11, "mode": "pursue" }] }
+      }
+    },
+    {
+      "ticks": 1,
+      "expect": {
+        "events": [
+          { "type": "LEASH", "tick": 488, "target": 10 },
+          { "type": "LEASH", "tick": 488, "target": 11 },
+          { "type": "LEASH", "tick": 488, "target": 12 }
+        ],
+        "field": { "mobs": [{ "id": 11, "mode": "return" }] }
+      }
+    },
+    {
+      "ticks": 32,
       "capture": true,
       "expect": {
-        "events": [{ "type": "LEASH", "tick": 515 }],
+        "tick": 520,
         "field": { "mobs": [{ "id": 11, "mode": "return" }] }
       }
     },
@@ -43,7 +67,7 @@
           { "id": 11, "x": 0, "z": -56.12 },
           { "id": 12, "x": 2.547545429953127, "z": -55.56456757370462 }
         ],
-        "events": [{ "type": "HOME", "tick": 687, "target": 11 }],
+        "events": [{ "type": "HOME", "tick": 641, "target": 11 }],
         "field": {
           "mobs": [
             { "id": 10, "mode": "idle" },
@@ -61,11 +85,17 @@
       ],
       "capture": true,
       "expect": {
+        "tick": 905,
+        "field": { "site": 1, "mobs": [{ "id": 11, "mode": "pursue" }] },
+        "events": [{ "type": "AGGRO", "tick": 830, "target": 11 }]
+      }
+    },
+    {
+      "ticks": 4,
+      "capture": true,
+      "expect": {
         "field": { "site": 1, "mobs": [{ "id": 11, "mode": "warning" }] },
-        "events": [
-          { "type": "AGGRO", "tick": 804 },
-          { "type": "CHARGE_WARNING", "tick": 884 }
-        ]
+        "events": [{ "type": "CHARGE_WARNING", "tick": 909 }]
       }
     }
   ]

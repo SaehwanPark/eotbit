@@ -1,6 +1,6 @@
 {
   "name": "eotbit",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -23,7 +23,8 @@
     "test:build": "tsx tools/check-build.ts",
     "test:world": "tsx tools/check-world.ts",
     "audio": "tsx tools/sound-bank.ts",
-    "test:visibility": "tsx tools/play/visibility.ts"
+    "test:visibility": "tsx tools/play/visibility.ts",
+    "test:focus": "tsx tools/play/focus.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
