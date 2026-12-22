@@ -54,6 +54,13 @@ export class Field {
   }
 
   move(world: World, previousX: number, previousZ: number) {
+    // 절벽 쪽 가장자리만 따라가서 문을 통과하지 않고 다음 능선으로 건너가는 것을 막는다.
+    if (
+      !this.monolith.active &&
+      !world.campaign!.data.bosses.monolith &&
+      world.z < this.monolith.arena.z
+    )
+      world.z = previousZ;
     this.boss?.confine(world);
     if (!this.canStand(world.x, world.z)) {
       if (this.canStand(world.x, previousZ)) world.z = previousZ;

@@ -17,6 +17,10 @@ export class Monolith extends Boss {
     super('monolith', '고원의 모노리스 파수꾼', arena, entityId(1000), 1800, 720, 'white');
   }
 
+  override heightAt(tick: number) {
+    return this.ground + (tick < this.groggyUntil ? 1.47 : 2.24);
+  }
+
   protected begin(world: World) {
     this.clock = { phase: 1, since: world.tick };
   }

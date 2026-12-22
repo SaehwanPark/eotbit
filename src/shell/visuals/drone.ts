@@ -19,6 +19,7 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Enemy } from '../../simulation/enemyRuntime';
 import { FieldEnemy } from '../../simulation/field/fieldEnemy';
+import { Boss } from '../../simulation/bosses/boss';
 import type { World } from '../../simulation/worldRuntime';
 
 export const hoverHeight = (tick: number, enemy: Enemy) =>
@@ -148,7 +149,12 @@ export function createDrones(scene: Scene, world: World) {
     for (const mesh of batches) mesh.count = 0;
     circle.visible = false;
     for (const enemy of world.enemies) {
-      if (enemy.hp <= 0 || Math.hypot(enemy.x - world.x, enemy.z - world.z) > 48) continue;
+      if (
+        enemy.hp <= 0 ||
+        enemy instanceof Boss ||
+        Math.hypot(enemy.x - world.x, enemy.z - world.z) > 48
+      )
+        continue;
       const role = enemy instanceof FieldEnemy ? enemy.spawn.role : null;
       const size =
         enemy === world.pattern.enemy ? 1 : role === 'elite' ? 1.28 : role === 'ram' ? 0.9 : 0.76;

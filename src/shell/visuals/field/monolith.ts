@@ -1,0 +1,233 @@
+import {
+  BoxGeometry,
+  DoubleSide,
+  ExtrudeGeometry,
+  Group,
+  IcosahedronGeometry,
+  Mesh,
+  MeshBasicMaterial,
+  Matrix4,
+  Object3D,
+  RingGeometry,
+  Shape,
+  TorusGeometry,
+  type Scene,
+} from 'three';
+import type { World } from '../../../simulation/worldRuntime';
+import { Facets } from '../facets';
+
+const tau = 2 * Math.PI;
+type Outline = readonly (readonly [number, number])[];
+
+// 각 조각의 앞면을 따로 깎아 금이 간 틈 사이로 중심광이 드러난다.
+function slabs() {
+  const rock = new Facets();
+  const shape = new Object3D();
+  function plate(points: Outline, depth: number, z: number, color: number) {
+    const path = new Shape();
+    points.forEach(([x, y], i) => (i ? path.lineTo(x, y) : path.moveTo(x, y)));
+    path.closePath();
+    const geo = new ExtrudeGeometry(path, {
+      depth,
+      bevelEnabled: true,
+      bevelSegments: 1,
+      bevelSize: 0.045,
+      bevelThickness: 0.065,
+    });
+    shape.position.z = z - depth;
+    shape.updateMatrix();
+    rock.stamp(geo, shape.matrix, color);
+    geo.dispose();
+  }
+  for (const side of [-1, 1]) {
+    shape.scale.x = side;
+    plate(
+      [
+        [0.13, 0.99],
+        [0.46, 0.78],
+        [0.88, 1.03],
+        [0.69, 2.64],
+        [0.22, 2.9],
+        [0.15, 2.78],
+      ],
+      0.77,
+      0.37,
+      0x596e75,
+    );
+    plate(
+      [
+        [0.24, 1.2],
+        [0.55, 1.11],
+        [0.51, 1.75],
+        [0.31, 2.56],
+      ],
+      0.2,
+      0.46,
+      0x435a64,
+    );
+    plate(
+      [
+        [0.43, 0.72],
+        [0.82, 0.14],
+        [1.43, 0.14],
+        [1.26, 0.74],
+        [0.93, 0.91],
+      ],
+      0.95,
+      0.46,
+      0x78919a,
+    );
+    plate(
+      [
+        [1, 1.11],
+        [1.24, 0.94],
+        [1.2, 1.46],
+        [0.85, 2.28],
+      ],
+      0.51,
+      0.28,
+      0x435d68,
+    );
+    plate(
+      [
+        [0.16, -0.94],
+        [0.67, -0.65],
+        [0.93, -1],
+        [0.76, -1.44],
+        [0.24, -1.83],
+      ],
+      0.75,
+      0.33,
+      0x58717b,
+    );
+    plate(
+      [
+        [0.76, -0.54],
+        [0.9, -0.13],
+        [1.38, -0.13],
+        [1.22, -0.8],
+      ],
+      0.79,
+      0.38,
+      0x799098,
+    );
+  }
+  const body = rock.mesh();
+  body.castShadow = true;
+  return body;
+}
+
+function debris() {
+  const parts = new Facets();
+  const stone = new IcosahedronGeometry(1);
+  const pose = new Object3D();
+  for (let i = 0; i < 12; i++) {
+    const a = (tau * i) / 12;
+    const size = i % 3 === 0 ? 0.47 : 0.24;
+    pose.position.set(2.05 * Math.sin(a), 1.87 * Math.cos(a) + 0.13, 0.2 * Math.sin(3 * a));
+    pose.scale.set(size * 0.64, size * 1.22, size);
+    pose.rotation.set(a * 3, 0.24, a + 0.6);
+    pose.updateMatrix();
+    parts.stamp(stone, pose.matrix, i % 2 ? 0x547082 : 0x6a838a);
+  }
+  return parts.mesh();
+}
+
+function tracery() {
+  const lines = new Facets();
+  const bar = new BoxGeometry();
+  const pose = new Object3D();
+  for (const side of [-1, 1]) {
+    pose.position.set(0.088 * side, 0.43, 0);
+    pose.scale.set(0.06, 3.74, 0.14);
+    pose.updateMatrix();
+    lines.stamp(bar, pose.matrix, 0xffffff);
+    pose.position.set(side, 0, 0.26);
+    pose.scale.set(0.94, 0.058, 0.09);
+    pose.updateMatrix();
+    lines.stamp(bar, pose.matrix, 0xffffff);
+  }
+  const arc = new TorusGeometry(0.79, 0.044, 6, 14, Math.PI / 2 - 0.22);
+  for (let i = 0; i < 4; i++) {
+    pose.position.set(0, 0, 0.48);
+    pose.rotation.z = (i * Math.PI) / 2 + 0.11;
+    pose.scale.setScalar(1);
+    pose.updateMatrix();
+    lines.stamp(arc, pose.matrix, 0xffffff);
+  }
+  for (let i = 0; i < 52; i++) {
+    const a = (tau * i) / 52;
+    pose.position.set(0.575 * Math.cos(a), 0.575 * Math.sin(a), 0.51);
+    pose.scale.set(i % 4 === 0 ? 0.14 : 0.062, 0.024, 0.03);
+    pose.rotation.z = a;
+    pose.updateMatrix();
+    lines.stamp(bar, pose.matrix, 0xffffff);
+  }
+  return lines.mesh().geometry;
+}
+
+function orbit() {
+  const segments = new Facets();
+  const pose = new Object3D();
+  const box = new BoxGeometry();
+  const ring = new RingGeometry(2.89, 2.91, 96);
+  segments.stamp(ring, new Matrix4().makeRotationX(Math.PI / 2), 0xffffff);
+  for (let i = 0; i < 72; i++) {
+    const a = (tau * i) / 72;
+    const radius = i % 2 === 0 ? 2.98 : 3.04;
+    pose.position.set(Math.sin(a) * radius, 0, Math.cos(a) * radius);
+    pose.rotation.set(0, a, 0.31 * ((i % 3) - 1));
+    pose.scale.set(0.049, i % 4 === 0 ? 0.29 : 0.105, 0.078);
+    pose.updateMatrix();
+    segments.stamp(box, pose.matrix, 0xffffff);
+  }
+  return segments.mesh().geometry;
+}
+
+export function createMonolith(scene: Scene, world: World) {
+  const boss = world.field!.monolith;
+  const root = new Group();
+  const body = slabs(),
+    fragments = debris();
+  const glow = new MeshBasicMaterial({ side: DoubleSide });
+  const inlay = new Mesh(tracery(), glow);
+  const runes = new Mesh(
+    orbit(),
+    new MeshBasicMaterial({
+      side: DoubleSide,
+      transparent: true,
+      opacity: 0.57,
+      depthWrite: false,
+    }),
+  );
+  const core = new Mesh(new IcosahedronGeometry(0.41, 1), new MeshBasicMaterial());
+  core.position.z = 0.49;
+  const rim = new Mesh(new TorusGeometry(0.46, 0.061, 6, 40), glow);
+  rim.position.z = 0.48;
+  root.add(body, fragments, inlay, runes, core, rim);
+  scene.add(root);
+  return () => {
+    const tick = world.tick;
+    const dormant = !boss.active;
+    root.visible = !world.campaign!.data.bosses.monolith && Math.abs(world.z - boss.z) < 88;
+    if (!root.visible) return;
+    const stunned = tick < boss.groggyUntil;
+    const t = tick / 60;
+    const dark = boss.polarity === 'black';
+    const hit = Math.max(0, 1 - (tick - boss.lastHit) / 12);
+    const tilt = stunned ? 0.49 : 0;
+    root.rotation.set(tilt + hit * 0.16, Math.atan2(world.x - boss.x, world.z - boss.z), 0, 'YXZ');
+    root.position.set(boss.x, boss.heightAt(tick) + Math.sin(t * 2.5) * 0.048, boss.z);
+    root.scale.setScalar(stunned ? 0.68 : 1);
+    fragments.rotation.z = 0.13 * Math.sin(t * 0.96);
+    fragments.scale.setScalar(1 + 0.05 * Math.sin(t * 2));
+    body.material.emissive.setHex(0x99c9e0).multiplyScalar(hit);
+    runes.visible = !stunned && !dormant && boss.charge === 'idle';
+    runes.rotation.y = t * 0.54;
+    runes.position.y = Math.sin(t * 1.5) * 0.22;
+    glow.color.setHex(dormant ? 0x729098 : dark ? 0xff327b : 0x8ffbff);
+    runes.material.color.copy(glow.color);
+    core.material.color.setHex(dormant ? 0x142533 : dark ? 0x100d21 : 0xffffff);
+    core.scale.setScalar(0.92 + 0.075 * Math.sin(t * 6));
+  };
+}

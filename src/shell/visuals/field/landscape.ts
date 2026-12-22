@@ -1,3 +1,4 @@
+import { createBossCourt } from './bossCourt';
 import {
   BufferGeometry,
   Color,
@@ -115,11 +116,13 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     }
   placeRocks(scene, field, foreground);
   const wind = placeGrass(scene, field);
+  const court = createBossCourt(scene, field, field.monolith, foreground);
   return (world: World) => {
     for (const tile of tiles) {
       const center = tile.geometry.boundingSphere!.center;
       tile.visible = (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 170 * 170;
     }
     wind(world);
+    court(world.z);
   };
 }

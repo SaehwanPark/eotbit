@@ -557,3 +557,83 @@ kbd {
     font-size: 0.75rem;
   }
 }
+#boss-bar {
+  position: absolute;
+  width: min(44vw, 44rem);
+  bottom: 10.65vh;
+  left: 50%;
+  transform: translateX(-50%);
+  text-shadow:
+    0 1px 4px #071520,
+    0 1px 10px #081925;
+  --boss-color: #aff6ff;
+}
+#boss-bar[data-color='black'] {
+  --boss-color: #ff91b8;
+}
+.boss-name {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25em;
+  margin-bottom: 0.42em;
+  letter-spacing: 0.1em;
+  font-size: clamp(0.74rem, 1.95vh, 1.25rem);
+}
+#boss-name {
+  margin-right: auto;
+}
+#boss-phase {
+  color: var(--boss-color);
+  font-weight: 700;
+}
+#boss-percent {
+  font-variant-numeric: tabular-nums;
+}
+#boss-health {
+  background: var(--boss-color);
+}
+#boss-alert {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 5vh;
+  font-size: clamp(0.82rem, 2.1vh, 1.4rem);
+  color: #c6feff;
+  padding: 0.44em 2.5em;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  background: linear-gradient(90deg, transparent, #092337c7 30%, #092337c7 70%, transparent);
+}
+#boss-alert.warning {
+  color: #ffdc74;
+  background: linear-gradient(90deg, transparent, #3b2721cc 30%, #3b2721cc 70%, transparent);
+}
+.battling #cue {
+  bottom: 17.9vh;
+}
+@media (max-width: 1050px), (max-height: 580px) {
+  .battling .controls {
+    display: none;
+  }
+  .battling #boss-bar {
+    width: 60vw;
+    bottom: 6vh;
+  }
+  .battling .releases {
+    flex-direction: column;
+    align-items: baseline;
+  }
+  .battling .releases small {
+    bottom: 4.4rem;
+  }
+  .battling #cue {
+    bottom: 18vh;
+  }
+  .boss-name {
+    font-size: clamp(0.65rem, 1.5vw, 0.88rem);
+  }
+  #boss-alert {
+    top: 4vh;
+    left: 54%;
+  }
+}

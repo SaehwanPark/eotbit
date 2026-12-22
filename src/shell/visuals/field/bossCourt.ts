@@ -1,0 +1,127 @@
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  DoubleSide,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  Object3D,
+  RingGeometry,
+  type Plane,
+  type Scene,
+} from 'three';
+import { bossDoor } from '../../../domain/progression/journey';
+import type { Boss } from '../../../simulation/bosses/boss';
+import type { Field } from '../../../simulation/field/field';
+import { Facets } from '../facets';
+
+function paving(radius: number) {
+  const marks = new Facets();
+  const box = new BoxGeometry();
+  const pose = new Object3D();
+  const inset = 0x293e46,
+    edge = 0xb3c5c1;
+  function ring(r: number, width: number, tint: number) {
+    marks.stamp(
+      new RingGeometry(r - width, r, 144),
+      new Matrix4().makeRotationX(-Math.PI / 2),
+      tint,
+    );
+  }
+  for (const r of [2.2, 5.8, 10.9, 16, radius - 0.6]) {
+    ring(r, 0.075, inset);
+    ring(r + 0.14, 0.028, edge);
+  }
+  for (let i = 0; i < 64; i++) {
+    const angle = (Math.PI * i) / 32;
+    const x = Math.sin(angle),
+      z = Math.cos(angle);
+    const main = i % 8 === 0;
+    const major = i % 4 === 0;
+    pose.rotation.y = angle;
+    for (const r of [5.8, 10.9, 16]) {
+      const length = main ? 1.23 : major ? 0.52 : 0.18;
+      pose.position.set(x * (r - 0.17 - length / 2), 0, z * (r - 0.17 - length / 2));
+      pose.scale.set(main ? 0.17 : 0.065, 0.005, length);
+      pose.updateMatrix();
+      marks.stamp(box, pose.matrix, major ? edge : inset);
+    }
+    if (main) {
+      pose.position.set(x * 8.15, 0, z * 8.15);
+      pose.rotation.y = angle + Math.PI / 4;
+      pose.scale.set(0.8, 0.007, 0.8);
+      pose.updateMatrix();
+      marks.stamp(box, pose.matrix, inset);
+      pose.scale.set(0.52, 0.009, 0.52);
+      pose.updateMatrix();
+      marks.stamp(box, pose.matrix, edge);
+    }
+  }
+  return marks.mesh();
+}
+
+function gate() {
+  const parts = new Facets();
+  const box = new BoxGeometry();
+  const pose = new Object3D();
+  function piece(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    depth: number,
+    color: number,
+    angle = 0,
+  ) {
+    pose.position.set(x, y, 0);
+    pose.rotation.z = angle;
+    pose.scale.set(width, height, depth);
+    pose.updateMatrix();
+    parts.stamp(box, pose.matrix, color);
+  }
+  for (const side of [-1, 1]) {
+    const x = side * 5.9;
+    piece(x, 0.25, 2.1, 4, 1.84, 0x324b58);
+    piece(x, 2.28, 1.84, 0.18, 1.68, 0x7c979f);
+    piece(x, 4.92, 1.36, 5.14, 1.2, 0x526b75);
+    piece(x, 5.42, 0.08, 4, 1.22, 0x9bd5da);
+    piece(x, 7.51, 1.46, 0.17, 1.26, 0x7c979f);
+    piece(side * 4.8, 7.86, 4.7, 0.57, 1.35, 0x2c4759, side * -0.07);
+    piece(side * 3.8, 8.49, 4.62, 0.46, 1.1, 0x66848b, side * -0.07);
+  }
+  piece(0, 8.8, 1.14, 1.14, 0.48, 0x324b58, Math.PI / 4);
+  piece(0, 8.8, 0.7, 0.7, 0.5, 0x73babe, Math.PI / 4);
+  return parts.mesh();
+}
+
+export function createBossCourt(scene: Scene, field: Field, boss: Boss, foreground: Plane) {
+  const { arena } = boss;
+  const entry = bossDoor(field.layout.graph, arena);
+  const pillars = gate();
+  const angle = Math.atan2(entry.x - arena.x, entry.z - arena.z);
+  pillars.position.set(entry.x, arena.elevation, entry.z);
+  pillars.rotation.y = angle;
+  pillars.material.clippingPlanes = [foreground];
+  const marks = paving(arena.flatRadius);
+  marks.position.set(arena.x, arena.elevation + 0.014, arena.z);
+  marks.material.transparent = true;
+  marks.material.opacity = 0.52;
+  marks.material.depthWrite = false;
+  const edge = arena.flatRadius - 0.6;
+  const boundary = new Mesh(
+    new CylinderGeometry(edge, edge, 0.89, 96, 1, true),
+    new MeshBasicMaterial({
+      color: 0xb7e8ff,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.14,
+      side: DoubleSide,
+    }),
+  );
+  boundary.position.set(arena.x, arena.elevation + 0.43, arena.z);
+  scene.add(pillars, marks, boundary);
+  return (z: number) => {
+    boundary.visible = boss.active;
+    pillars.visible = marks.visible = Math.abs(z - arena.z) < 105;
+  };
+}
