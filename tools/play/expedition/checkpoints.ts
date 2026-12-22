@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { onRoute } from '../../../src/domain/world/graph';
 import { Pilot } from './pilot';
 import { cross, travel } from './encounter';
 import { enter } from './boss';
@@ -88,15 +89,25 @@ export function planCheckpoint(name: string) {
       p.act(1);
       p.checkpoint(true);
     } else if (name === 'wind') {
-      travel(p, 1, 3);
+      // 적 무리를 먼저 정리하지 않고 기류에서 사수까지 직접 뛰어든다.
       const t = field.traversal.terraces[0]!;
-      p.walk(t.wind, 0.4);
+      const route = field.layout.graph.routes.find(
+        (r) => r.from === one && r.to === t.archer.spawn.site,
+      )!;
+      p.walk(one, 2.7);
+      p.walk(onRoute(route, 0.5), 1);
+      p.act(20, [], ['heal']);
+      p.walk(onRoute(route, 0.77), 1);
+      p.walk(t.wind, 0.55);
       p.turn(t);
-      p.act(16);
+      p.act(16, [], world.fighter.polarity === t.archer.polarity ? ['switch'] : []);
+      p.checkpoint(true);
       p.act(34, ['forward'], ['jump']);
       p.checkpoint(true);
-      p.act(20, [], ['attack']);
-      p.act(16);
+      p.act(7, [], ['attack']);
+      assert(world.fighter.airborne && t.archer.hp === 0, '석단 사수 공중 처치 실패');
+      p.checkpoint(true);
+      p.act(29);
       assert(Math.abs(world.ground - t.y) < 0.1, '석단 착지 실패');
     } else assert.equal(name, 'field-trio');
   }

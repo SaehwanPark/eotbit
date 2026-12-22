@@ -94,8 +94,17 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
           );
           block(rock, 0x707b88, x, y - 0.93, z, 1.65 * w, 0.64, 1.6 * h, angle);
           block(rock, 0x839ba4, x, y - 1.47, z, 1.12 * w, 0.58, 1.11 * h, angle + 0.1);
+          // 아래쪽 돌과 분리된 테두리가 점프 도중에도 착지 면을 드러낸다.
+          block(inlay, tint, x + jitter, y - 0.22, z, 2 * w + 0.018, 0.048, 2 * h + 0.018, angle);
         }
         for (const side of [-1, 1]) {
+          if (s === c.stones[0] || s === c.stones.at(-1)) {
+            const px = x + side * c.uz * (w + 0.18),
+              pz = z - side * c.ux * (w + 0.18);
+            block(rock, 0x81949e, px, y - 0.2, pz, 0.58, 2.5, 0.64, angle);
+            block(rock, 0x53707a, px, y + 0.85, pz, 0.7, 0.14, 0.73, angle);
+            block(inlay, tint, px, y + 1.07, pz, 0.52, 0.042, 0.58, angle);
+          }
           block(
             inlay,
             tint,
@@ -152,6 +161,14 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
       if (Math.hypot(world.x - t.x, world.z - t.z) > 85) continue;
       const angle = Math.atan2(t.ux, t.uz);
       block(rock, 0xa6b8bf, t.x, t.y - 1.64, t.z, 3.5, 3.28, 3.6, angle);
+      block(rock, 0x68848c, t.x, t.y - 0.38, t.z, 3.66, 0.29, 3.74, angle);
+      block(inlay, 0x86dacf, t.x, t.y - 0.16, t.z, 3.52, 0.044, 3.65, angle);
+      for (const side of [-1, 1]) {
+        const x = t.x - 1.82 * t.ux + side * 1.38 * t.uz;
+        const z = t.z - 1.82 * t.uz - side * 1.38 * t.ux;
+        block(rock, 0x78919a, x, t.y - 1.97, z, 0.42, 2.94, 0.28, angle);
+        block(inlay, 0x6edbc5, x, t.y - 1.36, z, 0.085, 1.42, 0.3, angle);
+      }
       block(
         rock,
         0xadbcc7,

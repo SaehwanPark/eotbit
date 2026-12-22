@@ -10,6 +10,8 @@ it('돌격 선분이 처음 닿는 틱을 예측하고 빗나가는 경로는 �
   expect(contactTicks({ x: 0, z: -7.5 }, origin, 0, 30)).toBe(45);
   expect(contactTicks({ x: 1.24, z: -5 }, origin, 0, 4)).toBe(Infinity);
   expect(contactTicks({ x: 0, z: 3 }, origin, 0, -2)).toBe(Infinity);
+  expect(contactTicks({ x: 0, z: -2 }, origin, 0, -47, true)).toBe(Infinity);
+  expect(contactTicks({ x: 0, z: -2 }, origin, 0, -105)).toBe(Infinity);
 });
 it.each([control.forward, control.left, control.right, control.back])(
   '같은 방향 %i의 재입력은 13틱까지 유효하며 유지하면 질주한다',

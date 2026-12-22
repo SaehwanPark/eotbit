@@ -76,18 +76,19 @@ function fieldGuide(world: World) {
     if (world.tick === lastTick) return;
     lastTick = world.tick;
     const current = field.current;
-    const goal = field.next;
+    const section = field.traversal.active;
+    const goal = section?.route.to ?? field.next;
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
-      destination.textContent = goal?.name ?? '';
       const spur = field.layout.graph.routes.find(
         (r) => r.from === current && r.to.kind === 'branch',
       )?.to;
       branch.hidden = !spur;
       if (spur) branch.textContent = (spur.x < current.x ? '← ' : '→ ') + '곁길  ' + spur.name;
     }
-    const label = field.traversal.active?.name ?? current.name;
+    if (goal && destination.textContent !== goal.name) destination.textContent = goal.name;
+    const label = section?.name ?? current.name;
     if (site.textContent !== label) site.textContent = label;
     route.hidden = !goal || !!field.boss;
     if (!goal || route.hidden) return;
@@ -133,13 +134,19 @@ function bossHud(world: World, hud: HTMLElement) {
     if (percent.textContent !== value) percent.textContent = value;
     health.style.transform = 'scaleX(' + ratio + ')';
     const falling = world.field!.eclipse.slamAt > world.tick;
+    const contact =
+      boss.charge === 'idle'
+        ? Infinity
+        : contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - world.tick);
     const message = falling
       ? '낙하참  ·  회피'
       : world.tick < boss.groggyUntil
         ? '그로기'
-        : boss.charge !== 'idle'
-          ? '돌격'
-          : '';
+        : contact <= parryTicks
+          ? '패링  ·  다시 가드'
+          : Number.isFinite(contact)
+            ? '돌격'
+            : '';
     if (alert.textContent !== message) {
       alert.textContent = message;
       alert.hidden = !message;
@@ -263,19 +270,11 @@ export function createHud(world: World) {
     health(fighter.hp, fighter.stats.maxHp);
     energy(Math.floor(fighter.gauge + 1e-8));
     const charged = fighter.gauge >= releaseThreshold;
-    hud.classList.toggle('split', fighter.build.split);
     hud.classList.toggle('charged', charged);
     if (ready.hidden === charged) ready.hidden = !charged;
     if (charged) {
-      const boss = world.field?.boss;
-      const incoming =
-        boss &&
-        boss.charge !== 'idle' &&
-        contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - world.tick) <=
-          parryTicks;
-      const label = incoming
-        ? '접촉 직전 다시 가드'
-        : fighter.action.kind === 'GUARD'
+      const label =
+        fighter.action.kind === 'GUARD'
           ? '가드를 풀고 해방'
           : (fighter.build.split ? '분할 ' : '해방 ') +
             Math.round(releaseBudget(fighter.gauge, fighter.build.split).power * 100) +

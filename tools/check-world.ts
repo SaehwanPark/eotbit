@@ -8,6 +8,7 @@ import type { Spawn } from '../src/domain/world/placement';
 
 const maxDot = Math.cos((120 * Math.PI) / 180);
 const budgets = new Set([0, 3, 6, 9]);
+const orders = new Set<string>();
 let sites = 0,
   arenas = 0,
   points = 0;
@@ -46,6 +47,14 @@ for (let seed = 0; seed < 1000; seed++) {
     const sections = planCrossings(graph, terrain, first.crossingSeed);
     assert.deepEqual(sections, planCrossings(graph, terrain, repeat.crossingSeed));
     assert.equal(sections.length, 6);
+    orders.add(
+      sections
+        .filter((c) => !c.optional)
+        .map((c) => c.name)
+        .join(' → '),
+    );
+    assert.equal(new Set(sections.map((c) => c.name)).size, 6);
+    assert.equal(sections.filter((c) => c.optional).length, 2);
     for (const c of sections) {
       where = c.name;
       assert.equal(c.optional, c.route.to.kind === 'branch');
@@ -128,4 +137,5 @@ for (let seed = 0; seed < 1000; seed++) {
     throw error;
   }
 }
+assert.equal(orders.size, 2, '파수꾼 뒤 이동 구간 순서');
 console.log({ stageId, generatorVersion, seeds: 1000, sites, arenas, points });

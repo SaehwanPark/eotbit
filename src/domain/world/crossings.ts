@@ -60,6 +60,8 @@ export function feasible(stones: readonly Stone[]) {
 export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
   const next = mulberry32(seed);
   const plans: Crossing[] = [];
+  // 첫 도약과 파수꾼 전 계단은 고정하고, 이후 두 구간의 순서는 시드로 고른다.
+  const ferryFirst = (seed & 1) === 0;
   const midpoint = graph.main.find((s) => s.kind === 'midpoint')!;
   for (const route of graph.routes) {
     const { from, to } = route;
@@ -79,13 +81,13 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
     } else if (to.kind === 'monolith') {
       name = '계단식 유적';
       kinds = ['fixed', 'fixed', 'fixed', 'fixed', 'fixed'];
-    } else if (from.kind === 'midpoint') {
+    } else if (ferryFirst ? from.kind === 'midpoint' : to.kind === 'threshold') {
       name = '부유석 회랑';
       kinds =
         next() < 0.5
           ? ['fixed', 'lift', 'fixed', 'ferry', 'fixed']
           : ['fixed', 'ferry', 'fixed', 'lift', 'fixed'];
-    } else if (to.kind === 'threshold') {
+    } else if (ferryFirst ? to.kind === 'threshold' : from.kind === 'midpoint') {
       name = '절벽 잔도';
       kinds = ['fixed', 'fixed', 'fixed', 'fixed'];
     } else continue;

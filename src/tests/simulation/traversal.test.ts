@@ -64,7 +64,10 @@ it('공명판은 일치할 때만 지지하고 이탈 후 입구로 돌아와 �
   input.set(control.switch, true);
   advance();
   expect(world.fighter.airborne).toBe(true);
-  advance(44);
+  input.set(control.jump, true);
+  advance();
+  expect(world.fighter.launched).toBe(false);
+  advance(43);
   expect(world.x).toBe(entry!.x);
   expect(world.fighter.hp).toBe(100);
   for (let round = 0; round < 2; round++)
@@ -186,4 +189,66 @@ it('두 색 모두 기류를 타고 사수 석단까지 올라가고 아래쪽�
     expect(world.fighter.airborne).toBe(false);
     expect(world.ground).toBeCloseTo(t.y - 3.15);
   }
+});
+
+it.each([0, 1])('흑색판을 지나기 전까지만 전환으로 착지한다 (지연 %i틱)', (delay) => {
+  const { world, path, stand, advance, input } = scene();
+  const c = path.sections.find((s) => s.name === '공명 회랑')!;
+  stand(c.stones[0]!);
+  const s = c.stones[2]!;
+  world.x = s.x;
+  world.z = s.z;
+  world.ground = s.y + 0.001;
+  world.fighter.airborne = true;
+  advance(delay);
+  input.set(control.switch, true);
+  advance();
+  expect(world.fighter.polarity).toBe('black');
+  expect(path.standing?.stone === s).toBe(delay === 0);
+  advance(43);
+  expect(world.x).toBe(delay === 0 ? s.x : c.stones[0]!.x);
+  expect(world.fighter.hp).toBe(100);
+});
+
+it.each([0.15, 0.151])('발판 끝에서 %fm 밖에 내려오는 발은 15cm까지 보정한다', (margin) => {
+  const { world, path, stand, advance } = scene();
+  const c = path.sections[0]!;
+  const s = c.stones[1]!;
+  stand(c.stones[0]!);
+  world.x = s.x + (s.half + margin) * c.ux;
+  world.z = s.z + (s.half + margin) * c.uz;
+  world.ground = s.y + 0.001;
+  world.fighter.airborne = true;
+  advance(2);
+  expect(path.standing?.stone === s).toBe(margin <= 0.15);
+  if (margin <= 0.15) expect(world.z).toBeCloseTo(s.z + s.half * c.uz);
+});
+
+it('사수의 경사로 위에서는 지면파와 발 높이가 일치하고 낭떠러지에는 파면이 없다', () => {
+  const { world, field, path, advance } = scene();
+  for (const enemy of field.enemies) enemy.hp = 0;
+  const t = path.terraces[0]!;
+  Object.assign(world, offset(t, 4.3, 0));
+  world.ground = t.y - 1.575;
+  advance();
+  expect(path.surface(world, world)).toBeCloseTo(t.y - 1.575);
+  expect(world.flight.floor).toBeCloseTo(path.surface(world, world));
+  world.barrage.shock(world, world.x, world.z - 0.6, 'white');
+  advance(4);
+  expect(world.fighter.hp).toBe(86);
+  const c = path.sections[0]!;
+  expect(path.surface(world, offset(c, -1.8, 0))).toBe(-Infinity);
+});
+
+it('가드로 발판을 걸어 나가면 공중에서 방어가 풀린다', () => {
+  const { world, path, stand, input, advance } = scene();
+  const c = path.sections[0]!;
+  stand(c.stones[0]!);
+  input.set(control.guard, true);
+  advance(2);
+  expect(world.fighter.action.kind).toBe('GUARD');
+  Object.assign(world, offset(c, -c.extent + 1.72, 0));
+  advance(2);
+  expect(world.fighter.airborne).toBe(true);
+  expect(world.fighter.action.kind).toBe('LOCOMOTION');
 });

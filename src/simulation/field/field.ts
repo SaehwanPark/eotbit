@@ -86,7 +86,9 @@ export class Field {
     this.boss?.confine(world);
     const allowed = (x: number, z: number) =>
       this.clearAt(x, z) &&
-      (this.current.kind !== 'entrance' || this.terrain.walkable(x, z)) &&
+      (this.current.kind !== 'entrance' ||
+        z < this.current.z - this.current.flatRadius ||
+        this.terrain.walkable(x, z)) &&
       (this.traversal.terraceHeight({ x, z }) <= world.ground + 0.25 ||
         world.ground < this.terrain.getTerrainHeight(x, z) - 0.2);
     if (!allowed(world.x, world.z)) {

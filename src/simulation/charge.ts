@@ -20,6 +20,7 @@ export function contactTicks(
   if (along < 0 || Math.abs(cross) > radius) return Infinity;
   const travel = along - Math.sqrt(radius * radius - cross * cross);
   const steps = Math.max(1, Math.ceil((travel * HZ) / (fieldEnemy ? 18 : hazards.chargeSpeed)));
-  if (fieldEnemy && steps > 49) return Infinity;
+  // 첫 돌진 틱부터 필드 적은 49회, 보스는 106회까지 선분을 검사한다.
+  if (steps > (fieldEnemy ? 49 : 106) + Math.min(0, untilLaunch - 1)) return Infinity;
   return Math.max(1, untilLaunch) + steps - 1;
 }

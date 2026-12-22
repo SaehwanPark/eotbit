@@ -15,7 +15,16 @@
             "type": "JUMP"
           },
           {
-            "type": "MELEE_HIT"
+            "type": "MELEE_HIT",
+            "target": 16,
+            "damage": 56
+          },
+          {
+            "type": "DEFEATED",
+            "target": 16
+          },
+          {
+            "type": "LAND"
           }
         ]
       }

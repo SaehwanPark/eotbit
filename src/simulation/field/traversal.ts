@@ -109,8 +109,7 @@ export class Traversal {
     }
     return null;
   }
-  gap(p: Point) {
-    const c = this.section(p);
+  gap(p: Point, c = this.section(p)) {
     return !!c && Math.abs(coordinates(c, p).along) < c.extent - 0.38;
   }
   age(s: Stone, tick: number) {
@@ -126,25 +125,32 @@ export class Traversal {
     world.z += b.z - a.z;
     world.ground += b.y - a.y;
   }
-  private probe(world: World, c: Crossing): Support | null {
+  // 발판 밑을 통과한 뒤 검을 바꿔도 다시 위로 끌려오지 않는다.
+  private probe(world: World, c: Crossing, p: Point, landing = false) {
     for (const s of c.stones) {
       if (!supports(s, world.fighter.polarity, this.age(s, world.tick))) continue;
       const center = stoneAt(c, s, world.tick);
-      const dx = world.x - center.x,
-        dz = world.z - center.z;
-      const a = dx * c.ux + dz * c.uz,
-        b = dz * c.ux - dx * c.uz;
-      const da = Math.sign(a) * Math.max(0, Math.abs(a) - s.half);
-      const db = Math.sign(b) * Math.max(0, Math.abs(b) - s.width);
-      if (Math.hypot(da, db) > (world.fighter.airborne && !world.flight.rising ? 0.15 : 0))
-        continue;
-      if ((da || db) && world.ground >= center.y && world.ground - center.y < 0.16) {
-        world.x -= da * c.ux - db * c.uz;
-        world.z -= da * c.uz + db * c.ux;
-      }
-      return { section: c, stone: s };
+      if (landing && world.ground < center.y - 1e-7) continue;
+      const { along, side } = coordinates({ ...center, ux: c.ux, uz: c.uz }, p);
+      const da = Math.sign(along) * Math.max(0, Math.abs(along) - s.half);
+      const db = Math.sign(side) * Math.max(0, Math.abs(side) - s.width);
+      if (Math.hypot(da, db) > (landing ? 0.15 : 0) + 1e-7) continue;
+      return { section: c, stone: s, y: center.y, da, db };
     }
     return null;
+  }
+  // 지면파를 표시할 때에도 같은 발판, 단차와 협곡을 사용한다. 빈 공간에는 파면이 없다.
+  surface(world: World, p: Point) {
+    const c = this.section(p);
+    const hit = c && this.probe(world, c, p);
+    if (hit) return hit.y;
+    return Math.max(this.terrainHeight(p, c), this.terraceHeight(p));
+  }
+  private terrainHeight(p: Point, c: Crossing | null) {
+    const terrain = this.field.terrain;
+    return !terrain.walkable(p.x, p.z) || this.gap(p, c)
+      ? -Infinity
+      : terrain.getTerrainHeight(p.x, p.z);
   }
   private touch(world: World, hit: Support) {
     const { section, stone } = hit;
@@ -182,13 +188,11 @@ export class Traversal {
   advance(world: World) {
     const terrain = this.field.terrain;
     const c = this.section(world);
-    const hit = c ? this.probe(world, c) : null;
-    const overVoid = !terrain.walkable(world.x, world.z) || this.gap(world);
-    const base = overVoid ? -Infinity : terrain.getTerrainHeight(world.x, world.z);
+    const landing = world.fighter.airborne && !world.flight.rising;
+    const hit = c ? this.probe(world, c, world, landing) : null;
+    const base = this.terrainHeight(world, c);
     const upper = this.terraceHeight(world);
-    const floor = hit
-      ? stoneAt(hit.section, hit.stone, world.tick).y
-      : Math.max(base, upper <= world.ground + 0.25 ? upper : -Infinity);
+    const floor = hit ? hit.y : Math.max(base, upper <= world.ground + 0.25 ? upper : -Infinity);
     if (c && this.active !== c) {
       const edge = coordinates(c, world).along > 0 ? c.stones.at(-1)! : c.stones[0]!;
       this.safe = { x: edge.x, z: edge.z, y: edge.y };
@@ -196,7 +200,10 @@ export class Traversal {
     }
     if (!world.fighter.airborne || c) this.lost = c ?? this.active;
     this.active = c;
-    world.flight.advance(world, floor);
+    const previous = this.standing?.stone;
+    const lostSupport =
+      !!previous && !supports(previous, world.fighter.polarity, this.age(previous, world.tick));
+    world.flight.advance(world, floor, lostSupport);
     if (world.fighter.airborne) {
       this.standing = null;
       if (world.ground < this.safe.y - 4.5) {
@@ -206,7 +213,11 @@ export class Traversal {
       return;
     }
     this.lost = null;
-    if (hit && this.standing?.stone !== hit.stone) this.touch(world, hit);
+    if (hit && this.standing?.stone !== hit.stone) {
+      world.x -= hit.da * hit.section.ux - hit.db * hit.section.uz;
+      world.z -= hit.da * hit.section.uz + hit.db * hit.section.ux;
+      this.touch(world, hit);
+    }
     this.standing = hit;
     if (!c && terrain.edgeDistance(world.x, world.z) < 0.45)
       this.safe = { x: world.x, z: world.z, y: world.ground };

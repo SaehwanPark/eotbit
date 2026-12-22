@@ -8,6 +8,7 @@ const keys = new Map<string, Control>([
   ['KeyD', control.right],
   ['Tab', control.lock],
   ['ShiftLeft', control.switch],
+  ['ShiftRight', control.switch],
   ['Space', control.jump],
   ['ControlLeft', control.modifier],
   ['ControlRight', control.modifier],
@@ -63,7 +64,11 @@ export function connectInput(
     if (
       event.type === 'keydown' &&
       (event.metaKey ||
-        (event.ctrlKey && button !== control.modifier && button > control.right) ||
+        (event.ctrlKey &&
+          button !== control.modifier &&
+          button !== control.jump &&
+          button !== control.switch &&
+          button > control.right) ||
         event.altKey)
     )
       return;

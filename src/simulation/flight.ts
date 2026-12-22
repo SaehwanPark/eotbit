@@ -33,7 +33,7 @@ export class Flight {
       step * (this.takeoffZ * (1 - airControl) - (moving ? Math.cos(angle) * airControl : 0));
   }
 
-  advance(world: World, floor: number) {
+  advance(world: World, floor: number, lostSupport = false) {
     const { fighter, tick } = world;
     this.floor = floor;
     if (!fighter.airborne) {
@@ -41,7 +41,11 @@ export class Flight {
         world.ground = floor;
         return;
       }
-      this.leftAt = tick;
+      this.leftAt =
+        !lostSupport && (fighter.action.kind === 'LOCOMOTION' || fighter.action.kind === 'GUARD')
+          ? tick
+          : -Infinity;
+      if (fighter.action.kind === 'GUARD') fighter.action = { kind: 'LOCOMOTION' };
       this.velocity = this.takeoffX = this.takeoffZ = 0;
       fighter.airborne = true;
     }

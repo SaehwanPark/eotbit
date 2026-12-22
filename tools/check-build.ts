@@ -54,6 +54,7 @@ try {
         !!document.querySelector('canvas')?.getContext('webgl2'),
     ),
   );
+  await page.locator('#resume').waitFor();
   assert.equal(await site.innerText(), '고원 초입');
   await resume();
   await key('KeyQ');
@@ -65,6 +66,9 @@ try {
 
   await key('KeyI');
   await guide.waitFor();
+  const doubleTap = guide.locator('#double-tap');
+  assert(await doubleTap.isChecked());
+  await doubleTap.uncheck();
   await key('KeyT');
   await guide.locator('summary').click();
   const credits = (await readFile('dist/CREDITS.txt', 'utf8')).trim();
@@ -90,15 +94,24 @@ try {
   await page.locator('#resume').waitFor();
   await key('KeyT');
   await page.waitForURL(home + '?training', { waitUntil: 'networkidle' });
+  await page.locator('#resume').waitFor();
   assert.equal(await site.innerText(), '훈련장');
   await key('KeyT');
   await page.waitForURL(home + '?field', { waitUntil: 'networkidle' });
+  await page.locator('#resume').waitFor();
   assert.equal(await site.innerText(), '고원 초입');
   assert.equal(await saved(), fresh);
+  await key('KeyI');
+  await guide.waitFor();
+  assert(!(await doubleTap.isChecked()));
+  await key('Escape');
+  await guide.waitFor({ state: 'hidden' });
 
   // 엔딩 정보가 없던 버전 1을 복원하고, 읽을 수 없는 기록은 덮어쓰지 않는다.
   delete record['clears'];
   delete record['ending'];
+  delete record['corridorClaimed'];
+  record['generatorVersion'] = 1;
   await write(JSON.stringify(record));
   await page.reload({ waitUntil: 'networkidle' });
   await resume();
