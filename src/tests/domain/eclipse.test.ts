@@ -26,7 +26,7 @@ it('한 번에 60%까지 내려가면 2페이즈를 우선하고 특수기 반�
 
 it('쌍극 링은 45틱 간격으로 교차하고 두 번째 돌격에는 별도 전조를 둔다', () => {
   const p = advanceEclipse(openEclipse(0, 1000), 20, 599, 1000);
-  expect([160, 205, 250, 295, 624, 666, 725, 753].map((t) => eclipseAction(p, t + 20))).toEqual([
+  expect([160, 205, 250, 295, 624, 666, 725].map((t) => eclipseAction(p, t + 20))).toEqual([
     'whiteRing',
     'blackRing',
     'whiteRing',
@@ -34,6 +34,5 @@ it('쌍극 링은 45틱 간격으로 교차하고 두 번째 돌격에는 별도
     'warn',
     'dash',
     'warnAgain',
-    'dashAgain',
   ]);
 });

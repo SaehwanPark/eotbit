@@ -50,3 +50,32 @@ it('시드 0과 미회수 잔향을 복원하고 오래된 탭에서 새 기록�
   expect(b.warning).toBe('conflict');
   expect(new GameSave(m.storage).read()).toEqual(snapshot);
 });
+
+it('파수꾼만 잡은 이전 기록에 클리어 횟수와 엔딩 기본값을 채운다', () => {
+  const old = {
+    ...run,
+    bosses: { monolith: true, eclipse: false },
+    clears: undefined,
+    ending: undefined,
+  };
+  const m = memory(JSON.stringify(old));
+  const save = new GameSave(m.storage);
+  const restored = save.read();
+  expect(restored).toEqual({ ...old, clears: 0, ending: false });
+  expect(m.read()).toBe(JSON.stringify(old));
+});
+
+it.each([
+  { ending: true },
+  { bosses: { monolith: true, eclipse: true } },
+  { bosses: { monolith: false, eclipse: true }, clears: 1, ending: true },
+  { build: { ...run.build, split: true } },
+  { build: { ...run.build, cores: { white: 'afterimage', black: null } } },
+])('모순된 보상이나 엔딩 기록은 보존하고 사용하지 않는다 %#', (change) => {
+  const raw = JSON.stringify({ ...run, ...change });
+  const m = memory(raw);
+  const save = new GameSave(m.storage);
+  expect(save.read()).toBeNull();
+  expect(save.write(run)).toBe(false);
+  expect(m.read()).toBe(raw);
+});

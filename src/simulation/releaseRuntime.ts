@@ -167,7 +167,7 @@ export class Releases {
     const tipX = Math.sin(angle) * release.slashReach;
     const tipZ = -Math.cos(angle) * release.slashReach;
     for (const enemy of world.enemies) {
-      if (enemy.hp <= 0 || enemy.lastSwing === fighter.started) continue;
+      if (enemy.hp <= 0 || enemy.lift > 1.5 || enemy.lastSwing === fighter.started) continue;
       const x = world.x - enemy.x,
         z = world.z - enemy.z;
       if (!segmentHitsSphere(x, 0, z, x + tipX, 0, z + tipZ, release.slashRadius)) continue;

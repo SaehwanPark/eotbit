@@ -178,7 +178,7 @@ export class World {
     this.x += Math.sin(direction) * distance;
     this.z -= Math.cos(direction) * distance;
     for (const enemy of this.enemies) {
-      if (enemy.hp <= 0) continue;
+      if (enemy.hp <= 0 || enemy.lift > 1.5) continue;
       const dx = this.x - enemy.x,
         dz = this.z - enemy.z;
       const separation = Math.hypot(dx, dz);
@@ -201,7 +201,7 @@ export class World {
     if (action.kind !== 'ATTACK' || this.tick < action.activeAt || this.tick >= action.recoveryAt)
       return;
     for (const enemy of this.enemies) {
-      if (enemy.hp <= 0 || enemy.lastSwing === started) continue;
+      if (enemy.hp <= 0 || enemy.lift > 1.5 || enemy.lastSwing === started) continue;
       if (!withinSwing(enemy.x - this.x, enemy.z - this.z, this.facing, this.tuning.reach))
         continue;
       action.firstHit ??= this.tick;

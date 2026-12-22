@@ -81,8 +81,6 @@ export function eclipseAction(clock: EclipseClock, tick: number) {
       return 'dash';
     case 725:
       return 'warnAgain';
-    case 753:
-      return 'dashAgain';
     default:
       return null;
   }

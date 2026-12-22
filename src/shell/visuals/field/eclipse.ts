@@ -1,0 +1,279 @@
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  DodecahedronGeometry,
+  DoubleSide,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  Object3D,
+  OctahedronGeometry,
+  PlaneGeometry,
+  RingGeometry,
+  type BufferGeometry,
+  type Scene,
+} from 'three';
+import type { World } from '../../../simulation/worldRuntime';
+import { Facets } from '../facets';
+
+const steel = 0xbbd2da,
+  slate = 0x516478,
+  ink = 0x192332,
+  white = 0xe0eef0,
+  trim = 0xb79963;
+function knight() {
+  const root = new Group(),
+    body = new Group();
+  body.position.y = 1.07;
+  root.add(body);
+  const pose = new Object3D();
+  const box = new BoxGeometry(),
+    point = new OctahedronGeometry(1);
+  const round = new DodecahedronGeometry(1),
+    taper = new CylinderGeometry(0.8, 1, 1, 8);
+  function group(
+    parent: Group,
+    build: (
+      piece: (
+        geo: BufferGeometry,
+        tint: number,
+        x: number,
+        y: number,
+        z: number,
+        w: number,
+        h: number,
+        d: number,
+        rx?: number,
+        rz?: number,
+      ) => void,
+    ) => void,
+  ) {
+    const shape = new Facets();
+    build((geo, tint, x, y, z, w, h, d, rx = 0, rz = 0) => {
+      pose.position.set(x, y, z);
+      pose.scale.set(w, h, d);
+      pose.rotation.set(rx, 0, rz);
+      pose.updateMatrix();
+      shape.stamp(geo, pose.matrix, tint);
+    });
+    const mesh = shape.mesh();
+    mesh.castShadow = true;
+    mesh.material.roughness = 0.32;
+    mesh.material.metalness = 0.24;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  const chest = group(body, (p) => {
+    p(taper, ink, 0, 0.26, 0, 0.35, 0.68, 0.26);
+    p(taper, trim, 0, 0.09, 0, 0.36, 0.084, 0.28);
+    p(round, slate, 0, 0.48, 0, 0.42, 0.31, 0.29);
+    p(point, white, 0, 0.48, 0.22, 0.31, 0.37, 0.16);
+    for (const side of [-1, 1]) {
+      p(point, steel, 0.19 * side, 0.46, 0.22, 0.15, 0.37, 0.12, -0.12, -0.68 * side);
+      p(taper, slate, 0.28 * side, -0.1, 0, 0.181, 0.43, 0.265, 0, side * 0.37);
+      p(point, steel, 0.33 * side, -0.12, 0.06, 0.126, 0.33, 0.27, 0, side * 0.42);
+      p(round, slate, 0.445 * side, 0.54, 0, 0.27, 0.22, 0.34);
+      p(round, white, 0.46 * side, 0.61, 0, 0.27, 0.2, 0.34);
+      p(point, steel, 0.58 * side, 0.72, -0.08, 0.148, 0.36, 0.25, -0.5, -0.73 * side);
+      p(point, trim, 0.535 * side, 0.61, 0.266, 0.04, 0.18, 0.04, 0, -0.75 * side);
+    }
+    p(taper, ink, 0, 0.77, 0, 0.192, 0.27, 0.17);
+    p(round, steel, 0, 0.985, 0.067, 0.268, 0.343, 0.282);
+    p(round, ink, 0, 0.955, 0.235, 0.226, 0.22, 0.158);
+    p(point, steel, 0, 0.873, 0.333, 0.181, 0.19, 0.1, -0.22);
+    p(point, white, 0, 1.19, 0.045, 0.119, 0.42, 0.25, -0.65);
+    for (const side of [-1, 1]) {
+      p(point, white, side * 0.163, 1.104, 0.226, 0.141, 0.256, 0.147, -0.3, -side * 0.75);
+      p(point, slate, side * 0.238, 1.136, -0.02, 0.071, 0.345, 0.159, -0.76, -side * 0.44);
+    }
+  });
+  const glow = new MeshBasicMaterial({ color: 0x8afaff });
+  const visor = new Mesh(box, glow);
+  visor.position.set(0, 0.998, 0.377);
+  visor.scale.set(0.25, 0.036, 0.033);
+  body.add(visor);
+  const gem = new Mesh(point, glow);
+  gem.position.set(0, 0.45, 0.381);
+  gem.scale.set(0.084, 0.14, 0.048);
+  body.add(gem);
+  const legs = [-1, 1].map((side) => {
+    const leg = new Group();
+    root.add(leg);
+    leg.position.set(0.19 * side, 1.01, side * 0.12);
+    leg.rotation.z = 0.24 * side;
+    group(leg, (p) => {
+      p(taper, ink, 0, -0.25, 0.035, 0.16, 0.45, 0.155, -0.2);
+      p(round, slate, 0, -0.51, 0.075, 0.165, 0.16, 0.18);
+      p(point, white, 0, -0.49, 0.211, 0.14, 0.217, 0.078, -0.28);
+      p(taper, steel, 0, -0.727, 0.04, 0.137, 0.425, 0.16, Math.PI + 0.18);
+      p(round, slate, 0, -0.944, 0.084, 0.158, 0.122, 0.255);
+    });
+    return leg;
+  });
+
+  const arm = new Group();
+  arm.position.set(-0.455, 0.55, 0.027);
+  body.add(arm);
+  group(arm, (p) => {
+    p(taper, ink, 0, -0.2, 0, 0.135, 0.46, 0.14);
+    p(round, slate, 0, -0.39, 0, 0.16, 0.162, 0.17);
+    p(taper, steel, 0.047, -0.46, 0.192, 0.125, 0.43, 0.146, 1.92);
+    p(round, ink, 0.109, -0.51, 0.388, 0.132, 0.14, 0.145);
+  });
+  const left = new Group();
+  left.position.set(0.46, 0.56, 0);
+  body.add(left);
+  group(left, (p) => {
+    p(taper, ink, 0, -0.23, 0, 0.13, 0.47, 0.139);
+    p(taper, steel, 0, -0.58, 0.081, 0.129, 0.37, 0.145, Math.PI - 0.45);
+    p(round, slate, 0, -0.77, 0.16, 0.138, 0.144, 0.136);
+  });
+  const blade = new Group();
+  arm.add(blade);
+  blade.position.set(0.109, -0.51, 0.388);
+  group(blade, (p) => {
+    p(taper, ink, 0, 0, 0, 0.051, 0.56, 0.051);
+    p(box, trim, 0, 0.217, 0, 0.465, 0.063, 0.089);
+    p(taper, steel, 0, 0.273, 0, 0.081, 0.166, 0.081);
+  });
+  const edge = new Mesh(new CylinderGeometry(0.04, 0.065, 2.1, 6), glow);
+  const light = new Mesh(
+    edge.geometry,
+    new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.33 }),
+  );
+  light.scale.set(2.35, 1.02, 2.35);
+  light.position.y = edge.position.y = 1.38;
+  blade.add(edge, light);
+  const fabric = new PlaneGeometry(1, 1, 10, 10);
+  const pos = fabric.getAttribute('position');
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i),
+      v = 0.5 - pos.getY(i);
+    pos.setXYZ(
+      i,
+      x * (0.76 + v * 0.7) + v * 0.35,
+      -1.45 * v + (v === 1 ? 0.19 * Math.sin(x * 24) : 0),
+      -v * (0.6 + 0.8 * v) + 0.11 * Math.cos(18 * x),
+    );
+  }
+  fabric.computeVertexNormals();
+  const cape = new Mesh(fabric, new MeshStandardMaterial({ color: 0xc3e0e5, side: DoubleSide }));
+  cape.position.set(0, 0.72, -0.18);
+  body.add(cape);
+  return { root, body, arm, left, blade, chest, legs, glow, light, cape };
+}
+
+function impactMarker(scene: Scene) {
+  const marker = new Group();
+  const rim = new Mesh(
+    new RingGeometry(0.975, 1, 80),
+    new MeshBasicMaterial({ color: 0xff958c, side: DoubleSide }),
+  );
+  const pulse = new Mesh(
+    new RingGeometry(0.921, 0.94, 80),
+    new MeshBasicMaterial({ color: 0xffd4ca, side: DoubleSide }),
+  );
+  const fill = new Mesh(
+    new RingGeometry(0.002, 0.98, 80),
+    new MeshBasicMaterial({
+      color: 0xfb645a,
+      transparent: true,
+      opacity: 0.21,
+      depthWrite: false,
+      side: DoubleSide,
+    }),
+  );
+  marker.rotation.x = -Math.PI / 2;
+  marker.add(rim, fill, pulse);
+  scene.add(marker);
+  return (world: World) => {
+    const boss = world.field!.eclipse;
+    const left = boss.slamAt - world.tick;
+    marker.visible = boss.active && left >= -12 && left <= 60;
+    if (!marker.visible) return;
+    marker.position.set(boss.slamX, boss.ground + 0.054, boss.slamZ);
+    marker.scale.setScalar(boss.slamRadius);
+    pulse.scale.setScalar(1 - Math.max(0, left) / 70);
+    fill.material.opacity = left > 0 ? 0.17 + 0.09 * Math.cos(left * 0.55) : 0.6 * (1 + left / 12);
+    rim.material.color.setHex(left > 0 ? 0xff847a : 0xffe2cf);
+  };
+}
+
+export function createEclipse(scene: Scene, world: World) {
+  const boss = world.field!.eclipse;
+  const { root, body, arm, left, blade, chest, legs, glow, light, cape } = knight();
+  scene.add(root);
+  const impact = impactMarker(scene);
+  const trail = new Mesh(
+    new RingGeometry(1.18, 2.47, 42, 1, -1.23, 2.46),
+    new MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.76,
+      depthWrite: false,
+      side: DoubleSide,
+    }),
+  );
+  trail.rotation.x = -Math.PI / 2;
+  trail.rotation.z = Math.PI / 2;
+  trail.position.y = 1.44;
+  root.add(trail);
+  return () => {
+    impact(world);
+    root.visible = !world.campaign!.data.bosses.eclipse && Math.abs(world.z - boss.z) < 80;
+    if (!root.visible) return;
+    const { tick } = world,
+      t = tick / 60;
+    const dark = boss.polarity === 'black';
+    const air = boss.lift / 4.3;
+    const dash = boss.charge === 'rush';
+    const warning = boss.charge === 'warning';
+    const stunned = tick < boss.groggyUntil;
+    const wave = tick - boss.waveAt;
+    const land = tick - boss.slamAt;
+    const strike = wave < 25 ? Math.sin((Math.PI * wave) / 25) : 0;
+    const crouch = land >= 0 && land < 22 ? 1 - land / 22 : 0;
+    const hit = Math.max(0, 1 - (tick - boss.lastHit) / 11);
+    const step = boss.moving ? Math.sin(boss.stride * 2.6) : 0;
+    root.position.set(boss.x, boss.ground + boss.lift, boss.z);
+    root.rotation.y =
+      boss.charge === 'idle'
+        ? Math.atan2(world.x - boss.x, world.z - boss.z)
+        : Math.PI - boss.angle;
+    root.scale.setScalar(1.14);
+    body.position.y = 1.07 + 0.02 * Math.sin(t * 3.6) - 0.26 * crouch - (stunned ? 0.18 : 0);
+    body.rotation.x =
+      (stunned ? 0.94 : dash ? 0.61 : warning ? 0.28 : 0.055) + 0.41 * crouch - 0.14 * hit;
+    body.rotation.y = stunned ? 0.17 : -0.12 + strike * 0.91;
+    arm.rotation.x = stunned
+      ? 0.22
+      : dash
+        ? -1.06
+        : warning
+          ? -0.66
+          : -0.41 - 0.68 * strike - 1.62 * air;
+    arm.rotation.z = stunned ? -0.18 : -0.42 + strike * 1.23;
+    left.rotation.z = 0.3 + 0.25 * strike;
+    left.rotation.x = stunned ? 0.15 : dash ? 0.8 : -0.25 + air;
+    blade.rotation.set(
+      stunned ? 1.64 : dash ? 2.27 : warning ? 0.52 : 0.39 + strike * 1.5 + 2.15 * air,
+      0.09,
+      stunned ? 1.69 : dash ? -0.2 : 0.79 - strike * 2,
+    );
+    legs[0]!.rotation.x = 0.21 + step * 0.53 + air * 0.61;
+    legs[1]!.rotation.x = -0.18 - step * 0.53 - air * 0.58;
+    cape.rotation.x = (dash ? 0.59 : 0.08) + 0.098 * Math.sin(t * 5.2);
+    cape.rotation.y = 0.16 + 0.23 * Math.sin(t * 3.1);
+    cape.material.color.setHex(dark ? 0x57283f : 0xb4d1db);
+    chest.material.emissive.setHex(dark ? 0xff2888 : 0xb8faff).multiplyScalar(hit * 0.68);
+    glow.color.setHex(dark ? 0xff3a78 : 0xb7fbff);
+    light.material.color.setHex(dark ? 0xff1b68 : 0x4bdbff);
+    trail.visible = wave >= 0 && wave < 16;
+    if (trail.visible) {
+      trail.material.color.copy(glow.color);
+      trail.material.opacity = 0.65 * (1 - wave / 16);
+      trail.scale.setScalar(0.89 + wave * 0.069);
+    }
+  };
+}

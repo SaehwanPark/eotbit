@@ -1,3 +1,4 @@
+import { createEclipse } from '../visuals/field/eclipse';
 import { VERTICAL_FOV } from '../../simulation/cameraFrame';
 import {
   Color,
@@ -39,6 +40,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   const landscape = world.field ? await createLandscape(scene, world.field, foreground) : null;
   const shrines = world.field ? createShrines(scene, world, foreground) : null;
   const monolith = world.field ? createMonolith(scene, world) : null;
+  const eclipse = world.field ? createEclipse(scene, world) : null;
   if (!world.field) {
     const { ground, ruins } = createCourt(world.seed);
     ruins.material.clippingPlanes = [foreground];
@@ -73,6 +75,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
       landscape(world);
       shrines?.();
       monolith?.();
+      eclipse?.();
     }
     actor.update(world);
     shots();

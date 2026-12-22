@@ -357,10 +357,11 @@
     },
     { "ticks": 48 },
     {
-      "ticks": 69,
+      "ticks": 45,
       "input": [{ "kind": "button", "button": "right", "down": false }],
       "capture": true
     },
+    { "ticks": 24, "capture": true },
     {
       "ticks": 35,
       "input": [

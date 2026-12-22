@@ -9,6 +9,7 @@ export class CameraFrame {
   y = 0;
   z = 0;
   focusX = 0;
+  focusY = 0;
   focusZ = 0;
   aspect = 16 / 9;
   private yaw = 0;
@@ -16,6 +17,7 @@ export class CameraFrame {
   private radius = 8.6;
   private offset = 0.62;
   private lead = 2.2;
+  private lift = 0;
   private sampled = -1;
 
   update(world: World, reset = false) {
@@ -25,13 +27,16 @@ export class CameraFrame {
       const range = locked ? Math.hypot(locked.x - x, locked.z - z) : Infinity;
       const close = Math.max(0, 1 - range / 7);
       const boss = locked && locked === world.field?.boss;
+      // 낙하참이 시작되면 지면의 피격 범위와 뛰어오른 검을 함께 담는다.
+      this.lift += ((locked?.lift ?? 0) - this.lift) * (reset ? 1 : 0.27);
       const wide = boss ? Math.min(1, Math.max(0, (range - 3) / 8)) : 0;
       const pitch = locked
         ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21
         : world.pitch;
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
       this.pitch += (pitch - this.pitch) * blend;
-      this.radius += (8.6 - close * 1.7 + (boss ? 1.15 : 0) - this.radius) * blend;
+      this.radius +=
+        (8.6 - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) * blend;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;
       this.offset += ((locked ? 0.28 + wide * 1.02 : 0.62) - this.offset) * blend;
       this.sampled = tick;
@@ -42,9 +47,10 @@ export class CameraFrame {
     const { radius, lead, offset } = this;
     const distance = radius * Math.cos(this.pitch);
     this.focusX = x + lead * forwardX - offset * forwardZ;
+    this.focusY = world.ground + 0.9 + this.lift * 0.51;
     this.focusZ = z + lead * forwardZ + offset * forwardX;
     this.x = this.focusX - forwardX * distance;
-    this.y = world.ground + 0.9 + radius * Math.sin(this.pitch);
+    this.y = this.focusY + radius * Math.sin(this.pitch);
     this.z = this.focusZ - forwardZ * distance;
   }
 

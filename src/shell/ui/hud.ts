@@ -129,11 +129,19 @@ function bossHud(world: World, hud: HTMLElement) {
     const value = Math.ceil(ratio * 100) + '%';
     if (percent.textContent !== value) percent.textContent = value;
     health.style.transform = 'scaleX(' + ratio + ')';
-    const message = world.tick < boss.groggyUntil ? '그로기' : boss.charge !== 'idle' ? '돌격' : '';
+    const falling = world.field!.eclipse.slamAt > world.tick;
+    const message = falling
+      ? '낙하참  ·  회피'
+      : world.tick < boss.groggyUntil
+        ? '그로기'
+        : boss.charge !== 'idle'
+          ? '돌격'
+          : '';
     if (alert.textContent !== message) {
       alert.textContent = message;
       alert.hidden = !message;
       alert.classList.toggle('warning', boss.charge !== 'idle');
+      alert.classList.toggle('impact', falling);
     }
   };
 }
@@ -187,7 +195,8 @@ function promptFor(world: World) {
   if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
   const campaign = world.campaign;
   if (campaign) {
-    if (tick - campaign.victoryAt < 210) return '파수꾼 격파   ·   중간 비석과 수호 코어 해금';
+    if (!campaign.data.bosses.eclipse && tick - campaign.victoryAt < 210)
+      return '파수꾼 격파   ·   중간 비석과 수호 코어 해금';
     if (tick - campaign.lastClaim < 90) return '잔향 회수   +' + campaign.claimed;
     if (tick - campaign.lastHeal < 54) return '체력 회복';
     const stone = campaign.nearby(world);
@@ -205,6 +214,7 @@ export function createHud(world: World) {
   const health = meter('health');
   const energy = meter('energy');
   const fallen = element('fallen');
+  const ending = element('ending');
   const lost = element('lost');
   const menu = createShrineMenu(world, hud, element('shrine'));
   const polarity = element('polarity');
@@ -222,6 +232,11 @@ export function createHud(world: World) {
   let previousResonance = -1;
   let previousHeals = -1;
   return (camera: PerspectiveCamera) => {
+    const finished = world.campaign?.data.ending && world.tick - world.campaign.victoryAt >= 30;
+    if (ending.hidden === !!finished) {
+      ending.hidden = !finished;
+      hud.classList.toggle('finished', !!finished);
+    }
     guide?.();
     boss();
     const fighter = world.fighter;

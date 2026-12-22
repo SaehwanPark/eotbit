@@ -117,6 +117,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   placeRocks(scene, field, foreground);
   const wind = placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
+  const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
     for (const tile of tiles) {
       const center = tile.geometry.boundingSphere!.center;
@@ -124,5 +125,6 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     }
     wind(world);
     court(world.z);
+    end(world.z);
   };
 }

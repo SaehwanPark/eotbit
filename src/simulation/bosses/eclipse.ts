@@ -38,8 +38,12 @@ export class Eclipse extends Boss {
   private clock: EclipseClock;
   private flankX = 0;
   private flankZ = 0;
-  private followUp = false;
+  private followUp: 'none' | 'pending' | 'due' | 'aimed' = 'none';
+  moving = false;
+  stride = 0;
   slamAt = -Infinity;
+  private takeoffX = 0;
+  private takeoffZ = 0;
   slamX = 0;
   slamZ = 0;
   readonly slamRadius = 4.5;
@@ -55,7 +59,10 @@ export class Eclipse extends Boss {
     super.reset();
     for (const drone of this.drones) drone.hp = 0;
     this.slamAt = this.waveAt = -Infinity;
-    this.followUp = false;
+    this.lift = 0;
+    this.followUp = 'none';
+    this.stride = 0;
+    this.moving = false;
   }
 
   protected begin(world: World) {
@@ -159,6 +166,8 @@ export class Eclipse extends Boss {
   }
 
   private leap(world: World) {
+    this.takeoffX = this.x;
+    this.takeoffZ = this.z;
     this.slamX = world.x;
     this.slamZ = world.z;
     this.slamAt = world.tick + 60;
@@ -171,11 +180,19 @@ export class Eclipse extends Boss {
     });
   }
 
+  private arc(tick: number) {
+    if (tick > this.slamAt) return;
+    const t = 1 - (this.slamAt - tick) / 60;
+    const angle = Math.atan2(this.slamX - this.takeoffX, this.takeoffZ - this.slamZ);
+    const dx = this.slamX - Math.sin(angle) * 1.95 - this.takeoffX;
+    const dz = this.slamZ + Math.cos(angle) * 1.95 - this.takeoffZ;
+    this.x = this.takeoffX + dx * t;
+    this.z = this.takeoffZ + dz * t;
+    this.lift = 4.3 * 4 * t * (1 - t);
+  }
+
   private land(world: World) {
     if (this.slamAt !== world.tick) return;
-    const angle = Math.atan2(this.slamX - this.x, this.z - this.slamZ);
-    this.x = this.slamX - Math.sin(angle) * 1.95;
-    this.z = this.slamZ + Math.cos(angle) * 1.95;
     world.emit({
       type: 'SLAM',
       tick: world.tick,
@@ -201,7 +218,6 @@ export class Eclipse extends Boss {
   }
 
   private pattern(world: World, action: ReturnType<typeof eclipseAction>) {
-    const { tick } = world;
     switch (action) {
       case 'wave':
         this.wave(world);
@@ -213,11 +229,11 @@ export class Eclipse extends Boss {
         break;
       }
       case 'warn':
-        this.followUp = this.phase === 2;
         this.warn(world, 42);
         break;
       case 'dash':
         this.dash(world);
+        if (this.phase === 2 && this.charge === 'rush') this.followUp = 'pending';
         break;
       case 'summon':
         this.summon(world);
@@ -241,14 +257,7 @@ export class Eclipse extends Boss {
         this.land(world);
         break;
       case 'warnAgain':
-        if (this.followUp) this.warn(world, 28);
-        break;
-      case 'dashAgain':
-        if (this.followUp && this.charge === 'warning') {
-          this.followUp = false;
-          this.dash(world);
-          world.emit({ type: 'FOLLOWUP_DASH', tick });
-        }
+        if (this.followUp === 'pending') this.followUp = 'due';
         break;
       case 'special':
       case 'complete':
@@ -257,8 +266,28 @@ export class Eclipse extends Boss {
     }
   }
 
+  private doubleDash(world: World) {
+    const { tick } = world;
+    // 방 끝까지 달려가는 1타가 끝나기 전에 2타 조준으로 덮어쓰지 않는다.
+    if (this.followUp === 'due' && this.charge === 'idle') {
+      this.followUp = 'aimed';
+      this.warn(world, 28);
+    } else if (this.followUp === 'aimed' && tick === this.warningAt + this.warningLength) {
+      this.followUp = 'none';
+      this.dash(world);
+      world.emit({ type: 'FOLLOWUP_DASH', tick });
+    }
+    if (this.charge !== 'rush') return;
+    this.advanceDash(world, 28);
+    if (this.followUp !== 'none' && this.groggyUntil > tick) {
+      this.followUp = 'none';
+      world.emit({ type: 'FOLLOWUP_CANCELLED', tick });
+    }
+  }
+
   think(world: World) {
     if (!this.active) return;
+    this.moving = false;
     const { tick } = world;
     const action = eclipseAction(this.clock, tick);
     const completed =
@@ -283,19 +312,20 @@ export class Eclipse extends Boss {
     this.support(world);
     if (tick < this.groggyUntil) {
       this.charge = 'idle';
-      this.followUp = false;
+      this.followUp = 'none';
       this.slamAt = -Infinity;
+      this.lift = 0;
       for (const beam of world.barrage.beams) beam.active = false;
       return;
     }
+    const x = this.x,
+      z = this.z;
     if (!changed) this.pattern(world, action);
+    this.arc(tick);
     this.move((tick - this.clock.since) % 900);
-    if (this.charge === 'rush') {
-      this.advanceDash(world, 28);
-      if (this.followUp && this.groggyUntil > tick) {
-        this.followUp = false;
-        world.emit({ type: 'FOLLOWUP_CANCELLED', tick });
-      }
-    }
+    this.doubleDash(world);
+    const distance = Math.hypot(this.x - x, this.z - z);
+    this.moving = distance > 0.01 && this.lift === 0;
+    if (this.moving) this.stride += distance;
   }
 }
