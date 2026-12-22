@@ -38,16 +38,17 @@ export function assertNever(x: never): never {
 ```ts
 export type PlayerAction =
   | { readonly kind: 'LOCOMOTION' }
-  | { readonly kind: 'GUARD'; readonly enterTime: Seconds }
+  | { readonly kind: 'GUARD'; readonly elapsed: Seconds }
   | { readonly kind: 'DODGE'; readonly elapsed: Seconds; readonly isStep: boolean }
   | {
       readonly kind: 'ATTACK';
       readonly comboStep: 1 | 2 | 3;
       readonly elapsed: Seconds;
-      readonly hitConfirmed: boolean; // 적중 시에만 리듬 전환(0.2s) 허용
+      readonly phase: 'startup' | 'active' | 'recovery';
+      readonly sinceHit: Seconds | null; // 미적중과 방금 적중한 0초를 구분
     }
-  | { readonly kind: 'RELEASE_RANGED'; readonly elapsed: Seconds }
-  | { readonly kind: 'RELEASE_MELEE'; readonly elapsed: Seconds }
+  | { readonly kind: 'RELEASE_RANGED'; readonly castPolarity: Polarity; readonly elapsed: Seconds }
+  | { readonly kind: 'RELEASE_MELEE'; readonly castPolarity: Polarity; readonly elapsed: Seconds }
   | { readonly kind: 'GUARD_BREAK'; readonly remaining: Seconds };
 
 export type OverdriveChip =
@@ -62,29 +63,32 @@ export type CombatEvent =
   | { readonly type: 'PERFECT_ABSORB'; readonly pos: readonly [number, number, number] }
   | { readonly type: 'ENEMY_PARRIED'; readonly enemyId: EntityId; readonly groggy: Seconds }
   | { readonly type: 'COMBO_3_COMPLETED'; readonly polarity: Polarity; readonly healRefilled: boolean }
-  | { readonly type: 'FIRE_HOMING_BARRAGE'; readonly polarity: Polarity; readonly count: number };
+  | { readonly type: 'FIRE_HOMING_BARRAGE'; readonly castPolarity: Polarity; readonly preferredColor: Polarity; readonly count: number };
 ```
 
 ### 2.3 우선순위 입력 버퍼 (160ms)
-* `RMB` 가드/패링은 누르는 즉시 `GUARD(enterTime = 0)`로 진입해 입력 지연 0을 유지하고, 피격 시점의 `enterTime <= 0.18s` 여부로 퍼펙트 판정을 내립니다.
-* 버퍼 소비 우선순위: `SWITCH(리듬)` → `DODGE` → `GUARD` → `RELEASE_MELEE / RANGED` → `ATTACK`.
+* 셸은 누름과 유지를 구분해 전달합니다. 매 고정 틱에 유효한 입력을 즉시 처리합니다. 160ms는 대기 입력의 수명입니다.
+* 동시 입력 우선순위는 리듬 전환 → 회피 → 가드 → 해방 → 약공격입니다. 일반 전환은 선딜·판정 잠금과 쿨타임을 검사합니다.
+* 가드 진입 시 경과 시간은 0입니다. 유지 중에는 초기화하지 않습니다. 피격 시 `elapsed <= 0.18s`이면 동색 탄·빔에는 퍼펙트 흡수, 돌격에는 패링을 적용합니다. 반대 색 탄·빔에는 저스트 보너스가 없습니다.
 
 ---
 
 ## 3. 시드 고정 절차적 야외 지형 및 3콤보 스쿼드 스포너
 
 ### 3.1 결정론적 서브 시드 분리
-`mulberry32` PRNG를 사용하여 `masterSeed`와 `stageId`로부터 `graphRng`, `terrainRng`, `propRng`, `squadRng`를 독립 파생합니다. 이를 통해 밸런스 패치로 적 스폰 난수 호출 수가 바뀌어도 지형이 틀어지지 않으며, 세이브 데이터에는 `{ stageId, masterSeed, unlockedCheckpoints }`만 저장하면 100% 복원됩니다.
+`mulberry32` PRNG를 사용하여 `masterSeed`와 `stageId`로부터 `graphRng`, `terrainRng`, `propRng`, `squadRng`를 독립 파생합니다. 스쿼드 난수 소비량이 달라져도 지형은 유지됩니다. 같은 생성기 버전과 설정에서 `stageId`와 `masterSeed`로 초기 배치를 재현합니다. 생성 규칙이 바뀌면 기존 시드만으로 이전 배치를 보장할 수 없습니다.
+
+세이브에는 생성기 버전과 시드 외에도 활성 비석, 보스 격파·해금, 성장·장비, 미사용 공명치와 잔향 위치·금액 등 진행 상태를 따로 기록합니다. 로드 시 스키마와 버전 호환성을 확인합니다.
 
 ### 3.2 노드 그래프(DAG) + 연속 높이맵 블렌딩
-1. **스테이지 DAG 생성:** 입구 비석 → 전반 아레나(2~3) + 곁가지(1) → 중보스 아레나 → 후반 아레나(2~3) + 곁가지(1) → 보스 문 앞 비석 → 최종보스 아레나.
+1. **스테이지 DAG 생성:** 입구 비석 → 전반 아레나(2~3) + 곁가지(1) → 중보스 아레나 → 중간 비석 → 후반 아레나(2~3) + 곁가지(1) → 보스 문 앞 비석 → 최종보스 아레나.
 2. **단일 높이 함수 `getTerrainHeight(x, z)`:** 2D Simplex Noise(FBM) 위에 아레나 반경(`R_flat`) 평탄화 마스크와 베지어 통로 카빙을 `smoothstep`으로 합성합니다. 외곽 영역은 급경사 절벽/협곡으로 자연 경계벽을 형성합니다.
 3. **O(1) 지면 충돌 및 타일 메시:** `64m×64m` 타일 메시로 분할 렌더링하되, 캐릭터·적·투사체 지면 충돌은 무거운 Raycaster 대신 `getTerrainHeight(x, z)` 직접 호출로 처리합니다.
 4. **엄폐물 클리어런스 규칙:** 바위·석비(`InstancedMesh`)는 아레나 중앙 50% 반경과 통로 폭 5m 안에 절대 배치하지 않아 3D 시야와 돌격 동선을 보호합니다.
 
 ### 3.3 3배수 불변(Triple-Invariant) 스쿼드 스포너
 3콤보 시스템이 운에 좌우되지 않도록 아래 3가지 불변 조건을 강제합니다.
-1. **색상 총합 3의 배수:** 모든 아레나의 흑색 적 수와 백색 적 수는 각각 `0, 3, 6, 9` 중 하나.
+1. **색상 총합 3의 배수:** 일반 필드 아레나마다 흑색 적 수와 백색 적 수는 각각 `0, 3, 6, 9` 중 하나.
 2. **트리오(3마리) 단위 예산 소비:** `[돌격1+투사체2]`, `[잡졸2+엘리트1]` 등 3마리 템플릿으로만 스폰.
 3. **공간적 각도 분리:** 흑 트리오와 백 트리오 공존 시 아레나 중심 기준 최소 `100°~120°` 이상 떨어뜨려 배치하고, 적에게는 아레나 중심 기준 `flatRadius + 16m` 리시(Leash)를 걸어 타 아레나와의 혼선을 차단합니다.
 
@@ -98,11 +102,11 @@ export type CombatEvent =
 
 ### 4.2 기하학 기반 충돌 판정
 범용 물리 엔진 대신 해석적 기하학 검사를 수행합니다.
-* **투사체 → 플레이어:** 직전 프레임~현재 프레임 선분(`prev`→`curr`) 대 구체 검사(고속 탄막 터널링 방지).
+* **투사체 → 플레이어:** 직전 고정 틱~현재 고정 틱 선분(`prev`→`curr`) 대 구체 검사(고속 탄막 터널링 방지).
 * **빔 → 플레이어:** 빔 선분 대 구체 최단거리 검사(매 고정 틱 `dt` 비례 지속 흡수/피해).
 * **광선검 약공격 → 적:** 전방 `130°` 부채꼴 거리·내적 검사 + `hitEntitiesThisSwing` Set으로 스윙당 1회 타격 보장.
 * **근접 해방(`F`) → 적:** 전방 회전 캡슐 광역 판정.
-* **원거리 해방(`E`) 타게팅:** 시야 내 적을 `preferredColor`(록온 대상 색 > 현재 콤보 색 > 플레이어 반대 색) 1순위로 정렬하고 체력 예약(`reservedDamage`)을 걸어 유도탄이 3콤보를 깨뜨리지 않게 분배합니다.
+* **원거리 해방(`E`) 타게팅:** 시야 내 적을 `preferredColor`(록온 대상 색 > 현재 콤보 색 > 플레이어 반대 색) 기준으로 우선 탐색합니다. 예상 피해(`reservedDamage`)가 남은 체력을 채운 표적에 과잉 배정하지 않습니다. 처치 콤보는 실제 사망 이벤트에서만 갱신합니다.
 
 ---
 

@@ -1,6 +1,6 @@
 # 참고 게임 벤치마크 및 레퍼런스 분석
 
-> **문서 목적:** *Project Dual-Edge*의 3D 탄막 시인성, 광선검 타격감, 흑/백 속성 전환 리듬, 소울라이크 성장·패링 감각을 구현하고 튜닝할 때 기준으로 삼을 상용 게임 레퍼런스를 정리합니다.
+> **문서 목적:** 엇빛의 3D 탄막 시인성, 광선검 타격감, 흑/백 속성 전환 리듬, 소울라이크 성장·패링 감각을 구현하고 튜닝할 때 기준으로 삼을 상용 게임 레퍼런스를 정리합니다.
 
 ---
 
@@ -14,7 +14,7 @@
 | **스타워즈 제다이 시리즈** | 광선검 소울라이크 + 투사체 방어 | 광선검 가드 유지(스태미나 소모) vs 저스트 패링의 타격감·사운드 |
 | **NieR: Automata** | 3D 근접 콤보 + 2종 구형 탄막 | 3D 공간에서 억울하지 않은 탄막 속도 보정, 2종 구슬의 즉각적 대비 |
 | **세키로 / 인왕** | 단일 무기 깊이 + 리듬 캔슬 | 단일 검의 공방 깊이, 공통 위험 경고(`危`), 공격 후 리듬 회복(잔심) |
-| **DmC (원판, 반면교사)** | 색상 속성 적 설계의 함정 | 같은 색 공격을 무효화(튕겨냄)할 때 전투 흐름이 망가지는 사례 |
+| **DmC (원판, 반면교사)** | 색상 속성 적 설계의 함정 | 색이 맞지 않는 공격을 무효화(튕겨냄)할 때 전투 흐름이 망가지는 사례 |
 
 ---
 
@@ -73,18 +73,18 @@
 
 ---
 
-## 5. 실전 구현 번역 매트릭스 (Reference → Project Dual-Edge)
+## 5. 실전 구현 번역 매트릭스 (Reference → 엇빛)
 
 참고작에서 얻은 인사이트를 우리 게임의 구체적인 구현 항목으로 연결한 기준표입니다.
 
 | 참고 요소 | 출처 | 우리 게임(`src/`) 적용 위치 및 수치 가이드 |
 |---|---|---|
 | 하이앵글 록온 카메라 | *Furi* | `shell/engine/cameraRig.ts` — 평시 피치 `25°~30°`, 록온 시 카메라 높이·거리 자동 보정 |
-| On-Press 즉시 입력 | *Furi* 개선 | `simulation/inputBuffer.ts` — `Space` 회피, `RMB` 가드 모두 `keydown`/`mousedown` 즉시 발동 |
+| On-Press 즉시 입력 | *Furi* 개선 | `simulation/inputBuffer.ts` — `Space` 회피, `RMB` 가드 모두 누름을 기록하고 행동 가능 시 첫 고정 틱에 처리 |
 | 3D 탄막 속도·크기 보정 | *NieR*, *Returnal* | `domain/combat/constants.ts` — 투사체 반경 `0.35~0.45m`, 탄속 `12~18 m/s`로 근접전 인지 여유 확보 |
 | 3원칙 시인성 구분 | *Returnal*, *Outland* | `shell/visuals/` — 백(시안·구체), 흑(심홍·팔면체), 돌격(황금 링) + Selective Bloom |
 | 화면 밖 위협 경고 | *Returnal* | `shell/ui/hud.ts` — 화면 밖 투사체/돌격 방향을 캐릭터 주변 반원형 아크로 표시 |
-| 가드 유지 vs 저스트 판정 | *Star Wars Jedi* | `domain/combat/defenseResolver.ts` — `enterTime <= 0.18s` 퍼펙트 흡수/패링, 초과 시 일반 흡수 |
+| 가드 유지 vs 저스트 판정 | *Star Wars Jedi* | `domain/combat/defenseResolver.ts` — 가드 경과 `0.18s` 이내 동색 퍼펙트 흡수 또는 돌격 패링 |
 | 히트스톱 & 스파크 | *Star Wars Jedi*, *Sekiro* | `simulation/fixedLoop.ts` & `shell/audio/` — 패링·퍼펙트 흡수 시 `40ms` 히트스톱 + 고음 차임 |
 | 리듬 후딜 캔슬 | *Nioh* | `domain/combat/playerFsm.ts` — 적중 후 `0.20s` 창 내 `Shift` 전환 시 후딜 캔슬 + 스태미나 `+12` |
 
