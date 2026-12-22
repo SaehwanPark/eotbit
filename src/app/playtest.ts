@@ -25,6 +25,7 @@ export function exposeSession(
         : null,
       journey: world.campaign?.snapshot() ?? null,
       unlockedStage: world.campaign ? (world.campaign.data.clears > 0 ? 2 : 1) : null,
+      endingVisible: document.getElementById('ending')?.hidden === false,
       shrine: world.campaign
         ? {
             menu: world.campaign.menu,

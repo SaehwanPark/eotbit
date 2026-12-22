@@ -74,7 +74,10 @@ try {
   }, seconds);
   clearInterval(progress);
   const { gc, heap } = await endTrace();
-  if (route) await page.screenshot({ path: folder + '/last.png' });
+  if (route) {
+    if (samples.resources.at(-1)?.clears) await page.locator('#ending').waitFor();
+    await page.screenshot({ path: folder + '/last.png' });
+  }
   const sorted = samples.intervals.slice().sort((a, b) => a - b);
   const summary = {
     scene,

@@ -99,6 +99,8 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
     else move = ['left'];
     pilot.act(cadence, move, tap);
   }
+  // 최종 격파 0.5초 뒤에 뜨는 엔딩 패널까지 캡처한다.
+  if (pilot.campaign.data.ending) pilot.act(30);
   pilot.checkpoint(boss.hp <= 0 || tactic === 'range');
   return boss.hp <= 0;
 }

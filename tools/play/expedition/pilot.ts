@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { FIXED_DT } from '../../../src/simulation/fixedLoop';
 import { control, Controls } from '../../../src/simulation/controls';
 import { World, type GameEvent } from '../../../src/simulation/worldRuntime';
 import type { Point } from '../../../src/domain/world/graph';
@@ -75,6 +76,7 @@ export class Pilot {
     const { kills, clears, ending, bosses, checkpoint, echo } = this.campaign.data;
     const { hp, polarity } = this.world.fighter;
     step.expect = {
+      ...(ending ? { endingVisible: true, unlockedStage: 2 } : {}),
       field: { site: this.field.current.id },
       player: { hp, polarity },
       journey: {
@@ -103,7 +105,7 @@ export class Pilot {
   turn(target: Point) {
     if (this.world.locked) this.act(6, [], ['lock']);
     const delta = this.bearing(target);
-    const ticks = Math.round(Math.abs(delta) / 0.04);
+    const ticks = Math.round(Math.abs(delta) / (2.4 * FIXED_DT));
     if (ticks) this.act(ticks, [delta < 0 ? 'turnLeft' : 'turnRight']);
   }
 
@@ -111,16 +113,19 @@ export class Pilot {
     if (this.distance(target) <= stop) return;
     this.turn(target);
     let stuck = 0;
+    const stride = this.world.tuning.walkSpeed * FIXED_DT;
     while (this.distance(target) > stop) {
       assert(this.world.fighter.hp > 0, '이동 중 쓰러졌습니다.');
       const before = this.distance(target);
       if (Math.abs(this.bearing(target)) > 0.25) this.turn(target);
-      this.act(Math.min(30, Math.max(2, Math.ceil((before - stop) / 0.08333))), ['forward']);
+      const ticks = Math.ceil((before - stop) / stride);
+      this.act(Math.min(30, Math.max(2, ticks)), ['forward']);
       if (this.distance(target) < before - 0.025) {
         stuck = 0;
         continue;
       }
-      assert(++stuck <= 6, '진입로가 막혔습니다.');
+      stuck++;
+      assert(stuck <= 6, '진입로가 막혔습니다.');
       this.act(19, ['forward', 'right']);
     }
   }
