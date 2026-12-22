@@ -87,7 +87,7 @@
           <span class="extra-key"><kbd>WASD</kbd> 이동</span>
           <span><kbd>Tab</kbd> 록온</span>
           <span class="extra-key cycle-key"><kbd>C</kbd> 표적 변경</span>
-          <span><kbd>Space</kbd> 대시</span>
+          <span><kbd>Space</kbd> 점프</span><span><kbd>V</kbd> 대시</span>
           <span><kbd>좌클릭</kbd> 약공격</span>
           <span><kbd>우클릭</kbd> 가드</span>
           <span><kbd>Shift</kbd> 전환</span>
@@ -121,7 +121,10 @@
             <dd>
               <kbd>WASD</kbd> 이동, 마우스 또는 <kbd>← →</kbd> 시점 회전<br />
               <kbd>Tab</kbd> 록온과 해제, <kbd>C</kbd> 표적 변경<br />
-              <kbd>Space</kbd> 대시, 이동 중 계속 누르면 질주
+              <kbd>Space</kbd> 점프, 공중 좌클릭 내려치기<br />
+              <kbd>Ctrl</kbd> + 방향키 또는 <kbd>V</kbd> 대시. 방향키를 두 번 누른 뒤 유지해도
+              질주합니다. 브라우저 단축키와 겹치면 V를 사용하세요.<br />
+              <label><input type="checkbox" id="double-tap" checked /> 방향키 더블탭 대시</label>
             </dd>
             <dt>시점 잠금</dt>
             <dd>
@@ -136,14 +139,14 @@
             </dd>
             <dt>패링</dt>
             <dd>
-              <b class="rush-signal">◎ 황금 링</b>이 뜨면 돌격합니다. 가드를 풀었다가 부딪히기
-              직전에 다시 우클릭하세요. 붉은 바닥은 회피하세요.
+              <b class="rush-signal">◎ 황금 링</b>이 겹쳐 빛날 때 패링하세요. 가드를 풀었다가
+              부딪히기 직전에 다시 우클릭하세요. 붉은 바닥은 회피하세요.
             </dd>
             <dt>반격</dt>
             <dd>
               좌클릭으로 세 번까지 공격합니다. 적중 후 흰 원이 뜰 때 검을 바꾸면 스태미나가
-              회복됩니다. 게이지가 차면 가드를 풀고 <kbd>E</kbd> 유도탄이나 <kbd>F</kbd> 근접 참격을
-              쓰세요.
+              회복됩니다. 게이지가 20 이상이면 가드를 풀고 <kbd>E</kbd> 유도탄이나 <kbd>F</kbd> 근접
+              참격을 쓰세요.
             </dd>
             <dt>성장 · 회복</dt>
             <dd>

@@ -15,10 +15,10 @@
       "input": [
         { "kind": "pointer", "x": 603, "y": 360 },
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ]
     },
-    { "ticks": 33, "input": [{ "kind": "key", "code": "Space", "down": false }] },
+    { "ticks": 33, "input": [{ "kind": "key", "code": "KeyV", "down": false }] },
     {
       "ticks": 7,
       "input": [
@@ -54,7 +54,7 @@
       "input": [
         { "kind": "pointer", "x": 620, "y": 360 },
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "capture": true,
       "expect": { "boss": null, "journey": { "echo": { "amount": 74 } } }
@@ -70,7 +70,7 @@
     },
     {
       "ticks": 37,
-      "input": [{ "kind": "key", "code": "Space", "down": false }],
+      "input": [{ "kind": "key", "code": "KeyV", "down": false }],
       "capture": true,
       "expect": { "boss": { "kind": "eclipse", "phase": 1, "hp": 3000 }, "player": { "hp": 130 } }
     }

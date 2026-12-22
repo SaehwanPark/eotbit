@@ -1,0 +1,19 @@
+{
+  "seed": 0,
+  "steps": [
+    {
+      "input": [
+        { "kind": "key", "code": "ControlLeft", "down": true },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "DODGE" } } }
+    },
+    {
+      "input": [{ "kind": "key", "code": "ControlLeft", "down": false }],
+      "ticks": 27,
+      "expect": { "player": { "sprinting": true } }
+    }
+  ]
+}

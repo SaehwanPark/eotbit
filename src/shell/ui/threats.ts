@@ -1,3 +1,4 @@
+import { contactTicks, parryTicks } from '../../simulation/charge';
 import { HZ } from '../../simulation/fixedLoop';
 import { hazards } from '../../domain/combat/constants';
 import { type PerspectiveCamera, Vector3 } from 'three';
@@ -6,7 +7,7 @@ import type { Enemy } from '../../simulation/enemyRuntime';
 import type { World } from '../../simulation/worldRuntime';
 
 const sectors = 12;
-type Signal = 'white' | 'black' | 'beam-white' | 'beam-black' | 'charge';
+type Signal = 'white' | 'black' | 'beam-white' | 'beam-black' | 'charge' | 'parry';
 const beamSignal: Record<Polarity, Signal> = { white: 'beam-white', black: 'beam-black' };
 
 export class ThreatCompass {
@@ -23,12 +24,13 @@ export class ThreatCompass {
     this.signals[sector] = signal;
   }
 
-  private charge(world: World, enemy: Enemy, angle: number) {
+  private charge(world: World, enemy: Enemy, angle: number, launch: number, fieldEnemy = false) {
     if (enemy.hp <= 0 || world.view.contains(enemy.x, enemy.heightAt(world.tick), enemy.z)) return;
     const x = enemy.x - world.x,
       z = enemy.z - world.z;
-    if (x * Math.sin(angle) - z * Math.cos(angle) > 0) return;
-    if (Math.abs(x * Math.cos(angle) + z * Math.sin(angle)) <= 3.5) this.mark(x, z, 'charge', 4);
+    const left = contactTicks(world, enemy, angle, launch - world.tick, fieldEnemy);
+    if (Number.isFinite(left))
+      this.mark(x, z, left <= parryTicks ? 'parry' : 'charge', 4 + 1 / left);
   }
 
   update(world: World) {
@@ -70,13 +72,19 @@ export class ThreatCompass {
     const { field, pattern } = world;
     if (!field) {
       if (pattern.charge === 'warning' || pattern.charge === 'rush')
-        this.charge(world, pattern.enemy, pattern.angle);
+        this.charge(world, pattern.enemy, pattern.angle, pattern.warningAt + 30);
       return;
     }
     if (field.boss && field.boss.charge !== 'idle')
-      this.charge(world, field.boss, field.boss.angle);
+      this.charge(
+        world,
+        field.boss,
+        field.boss.angle,
+        field.boss.warningAt + field.boss.warningLength,
+      );
     for (const enemy of field.enemies)
-      if (enemy.mode === 'warning' || enemy.mode === 'rush') this.charge(world, enemy, enemy.angle);
+      if (enemy.mode === 'warning' || enemy.mode === 'rush')
+        this.charge(world, enemy, enemy.angle, enemy.warningAt + 36, true);
   }
 }
 
@@ -108,7 +116,8 @@ export function threatMarkers(hud: HTMLElement, world: World) {
       }
       visible = true;
       if (marker.hidden) marker.hidden = false;
-      if (marker.className !== signal) marker.className = signal;
+      const style = signal === 'parry' ? 'charge parry' : signal;
+      if (marker.className !== style) marker.className = style;
     }
     if (!visible) return;
     point.set(world.x, world.ground + 1.1, world.z).project(camera);

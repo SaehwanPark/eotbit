@@ -53,13 +53,6 @@ export class Monolith extends Boss {
     world.emit({ type: 'VOLLEY', x: this.x, z: this.z, tick: world.tick, polarity: this.polarity });
   }
 
-  private shock(world: World) {
-    const angle = this.aim(world);
-    for (let i = 0; i < 32; i++)
-      this.shoot(world, this.x, this.z, angle + (i * Math.PI) / 16, 14, 14, this.polarity);
-    world.emit({ type: 'SHOCKWAVE', tick: world.tick, polarity: this.polarity });
-  }
-
   private cross(world: World) {
     const angle = this.aim(world);
     // 좌우의 발사점에서 시작한 두 갈래가 예고한 위치에서 교차한다.
@@ -86,7 +79,7 @@ export class Monolith extends Boss {
         this.fan(world);
         break;
       case 'shock':
-        this.shock(world);
+        world.barrage.shock(world, this.x, this.z, this.polarity);
         break;
       case 'cross':
         this.cross(world);

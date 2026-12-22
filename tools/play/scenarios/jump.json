@@ -1,0 +1,26 @@
+{
+  "seed": 0,
+  "steps": [
+    {
+      "input": [{ "kind": "key", "code": "Space", "down": true }],
+      "ticks": 1,
+      "expect": { "player": { "airborne": true, "stamina": 90 } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "Space", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true }
+      ],
+      "ticks": 20,
+      "capture": true,
+      "expect": { "player": { "airborne": true, "polarity": "black" } }
+    },
+    {
+      "input": [{ "kind": "button", "button": "left", "down": true }],
+      "ticks": 7,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "ATTACK" } } }
+    },
+    { "ticks": 14, "capture": true, "expect": { "player": { "airborne": false, "ground": 0 } } }
+  ]
+}

@@ -19,6 +19,7 @@ type ComboStep = 1 | 2 | 3;
 type Attack = {
   kind: 'ATTACK';
   comboStep: ComboStep;
+  aerial: boolean;
   activeAt: number;
   recoveryAt: number;
   end: number;
@@ -222,25 +223,76 @@ export class Fighter {
     }
   }
 
-  private startAttack() {
-    const step = this.now <= this.chainUntil ? this.nextStep : 1;
+  private startAttack(aerial = false) {
+    const step = !aerial && this.now <= this.chainUntil ? this.nextStep : 1;
     const profile = lightAttack.profiles[step];
     if (this.stamina <= profile.cost) return false;
     this.spend(profile.cost);
     const activeAt = this.now + ticks(profile.startup);
     const recoveryAt = activeAt + ticks(profile.active);
     const end = recoveryAt + ticks(profile.recovery);
-    this.action = { kind: 'ATTACK', comboStep: step, activeAt, recoveryAt, end, firstHit: null };
+    this.action = {
+      kind: 'ATTACK',
+      aerial,
+      comboStep: step,
+      activeAt,
+      recoveryAt,
+      end,
+      firstHit: null,
+    };
     this.started = this.now;
-    this.chainUntil = end + ticks(lightAttack.chainGrace);
+    this.chainUntil = aerial ? 0 : end + ticks(lightAttack.chainGrace);
     this.nextStep = step === 1 ? 2 : step === 2 ? 3 : 1;
     this.pending.consume(control.attack);
     this.emit({ type: 'ATTACK_START', tick: this.now, comboStep: step });
     return true;
   }
 
+  launched = false;
+  airborne = false;
+  private attacked = false;
+  private recoverLanding = 0;
+  private jumpUntil = -1;
+
+  land() {
+    this.airborne = false;
+    if (this.now <= this.jumpUntil) this.jumpUntil = this.now + (this.attacked ? 12 : 1);
+    if (this.attacked) {
+      this.recoverLanding = this.now + 12;
+      if (this.action.kind === 'ATTACK') this.action = idle;
+    }
+    this.attacked = false;
+    this.emit({ type: 'LAND', tick: this.now });
+  }
+
+  takeOff(inCombat: boolean, canJump: boolean) {
+    if (
+      !canJump ||
+      this.now > this.jumpUntil ||
+      this.now < this.recoverLanding ||
+      this.action.kind !== 'LOCOMOTION'
+    )
+      return false;
+    if (inCombat && this.stamina < 10) return false;
+    if (inCombat) this.spend(10);
+    this.jumpUntil = -1;
+    this.airborne = true;
+    this.chainUntil = 0;
+    this.emit({ type: 'JUMP', tick: this.now });
+    return true;
+  }
+
   private chooseAction(held: number, locked: boolean, angle: number) {
     const pending = this.pending;
+    if (this.now < this.recoverLanding) return;
+    if (this.airborne) {
+      pending.consume(control.guard | control.dodge | control.ranged | control.melee);
+      if (pending.has(control.switch)) this.changeSword();
+      if (!this.attacked && pending.has(control.attack) && this.action.kind === 'LOCOMOTION')
+        this.attacked = this.startAttack(true);
+      pending.consume(control.attack);
+      return;
+    }
     if (pending.has(control.switch) && this.rhythmReady && this.changeSword()) return;
 
     if (this.action.kind === 'LOCOMOTION' || this.action.kind === 'GUARD') {
@@ -288,23 +340,36 @@ export class Fighter {
     if (pending.has(control.switch)) this.changeSword();
   }
 
-  update(tick: number, input: Controls, locked: boolean, angle: number, moving: boolean) {
+  update(
+    tick: number,
+    input: Controls,
+    locked: boolean,
+    angle: number,
+    moving: boolean,
+    jump?: { combat: boolean; available: boolean },
+  ) {
     this.now = tick;
     this.requestedRelease = null;
     this.expire(input.held);
     if (input.pressed & control.guard) this.guardPressedAt = tick;
-    if (input.cancelled) this.pending.clear();
+    if (input.cancelled) {
+      this.pending.clear();
+      this.jumpUntil = -1;
+    }
+    const held = input.movement(tick);
+    if (input.pressed & control.jump) this.jumpUntil = tick + 9;
+    this.launched = jump ? this.takeOff(jump.combat, jump.available) : false;
     this.pending.push(input.pressed & actionMask, tick);
-    this.chooseAction(input.held, locked, angle);
+    this.chooseAction(held, locked, angle);
     if (this.requestedRelease) {
       this.sprinting = false;
       return;
     }
     const wantsSprint =
-      moving && !!(input.held & control.dodge) && this.action.kind === 'LOCOMOTION';
+      moving && !this.airborne && !!(held & control.dodge) && this.action.kind === 'LOCOMOTION';
     const sprintCost = movement.sprintCostPerSecond * FIXED_DT;
-    // 소진 뒤 Space 유지 중에 회복 한 틱마다 보폭이 바뀌지 않도록 1초분을 모은다.
-    if (!(input.held & control.dodge) || this.stamina >= movement.sprintCostPerSecond)
+    // 소진 뒤 질주 입력 유지 중에 회복 한 틱마다 보폭이 바뀌지 않도록 1초분을 모은다.
+    if (!(held & control.dodge) || this.stamina >= movement.sprintCostPerSecond)
       this.winded = false;
     else if (wantsSprint && this.stamina <= sprintCost + 1e-8) this.winded = true;
     this.sprinting = wantsSprint && !this.winded;

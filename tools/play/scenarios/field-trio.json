@@ -6,7 +6,7 @@
       "ticks": 1,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "capture": true,
       "expect": { "mode": "field", "field": { "version": 1, "stage": 1, "site": 0 } }
@@ -14,7 +14,7 @@
     { "ticks": 299, "capture": true, "expect": { "field": { "site": 1 } } },
     {
       "ticks": 73,
-      "input": [{ "kind": "key", "code": "Space", "down": false }],
+      "input": [{ "kind": "key", "code": "KeyV", "down": false }],
       "capture": true,
       "expect": { "events": [{ "type": "CHARGE_WARNING" }] }
     },
@@ -66,10 +66,10 @@
       }
     },
     { "ticks": 16 },
-    { "ticks": 300, "input": [{ "kind": "key", "code": "Space", "down": true }], "capture": true },
+    { "ticks": 300, "input": [{ "kind": "key", "code": "KeyV", "down": true }], "capture": true },
     {
       "ticks": 190,
-      "input": [{ "kind": "key", "code": "Space", "down": false }],
+      "input": [{ "kind": "key", "code": "KeyV", "down": false }],
       "capture": true,
       "expect": {
         "field": { "site": 3, "cleared": [1] },

@@ -1,4 +1,5 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
+import { contactTicks, parryTicks } from '../../simulation/charge';
 import { releaseThreshold, releaseBudget } from '../../domain/combat/release';
 import { canRest } from '../../domain/progression/journey';
 import { createShrineMenu } from './shrine';
@@ -256,15 +257,19 @@ export function createHud(world: World) {
     hud.classList.toggle('charged', charged);
     if (ready.hidden === charged) ready.hidden = !charged;
     if (charged) {
-      const incoming = world.field?.boss?.charge;
-      const label =
-        incoming === 'warning' || incoming === 'rush'
-          ? '접촉 직전 다시 가드'
-          : fighter.action.kind === 'GUARD'
-            ? '가드를 풀고 해방'
-            : (fighter.build.split ? '분할 ' : '해방 ') +
-              Math.round(releaseBudget(fighter.gauge, fighter.build.split).power * 100) +
-              '%';
+      const boss = world.field?.boss;
+      const incoming =
+        boss &&
+        boss.charge !== 'idle' &&
+        contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - world.tick) <=
+          parryTicks;
+      const label = incoming
+        ? '접촉 직전 다시 가드'
+        : fighter.action.kind === 'GUARD'
+          ? '가드를 풀고 해방'
+          : (fighter.build.split ? '분할 ' : '해방 ') +
+            Math.round(releaseBudget(fighter.gauge, fighter.build.split).power * 100) +
+            '%';
       if (ready.textContent !== label) ready.textContent = label;
     }
     const rewards = world.rewards;

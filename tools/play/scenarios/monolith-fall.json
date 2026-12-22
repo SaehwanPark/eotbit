@@ -57,7 +57,7 @@
       "ticks": 1,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "reload": true,
       "expect": {
@@ -67,7 +67,7 @@
       }
     },
     { "ticks": 299 },
-    { "ticks": 73, "input": [{ "kind": "key", "code": "Space", "down": false }] },
+    { "ticks": 73, "input": [{ "kind": "key", "code": "KeyV", "down": false }] },
     { "ticks": 26, "input": [{ "kind": "button", "button": "right", "down": true }] },
     { "ticks": 6, "input": [{ "kind": "button", "button": "right", "down": false }] },
     { "ticks": 12, "input": [{ "kind": "button", "button": "right", "down": true }] },
@@ -95,13 +95,13 @@
       ]
     },
     { "ticks": 16 },
-    { "ticks": 300, "input": [{ "kind": "key", "code": "Space", "down": true }] },
-    { "ticks": 190, "input": [{ "kind": "key", "code": "Space", "down": false }] },
-    { "ticks": 460, "input": [{ "kind": "key", "code": "Space", "down": true }] },
+    { "ticks": 300, "input": [{ "kind": "key", "code": "KeyV", "down": true }] },
+    { "ticks": 190, "input": [{ "kind": "key", "code": "KeyV", "down": false }] },
+    { "ticks": 460, "input": [{ "kind": "key", "code": "KeyV", "down": true }] },
     {
       "ticks": 36,
       "input": [
-        { "kind": "key", "code": "Space", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
         { "kind": "key", "code": "KeyD", "down": true }
       ],
       "capture": true

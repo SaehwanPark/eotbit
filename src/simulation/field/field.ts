@@ -83,7 +83,6 @@ export class Field {
         world.z = previousZ;
       }
     }
-    world.ground = this.terrain.getTerrainHeight(world.x, world.z);
   }
 
   update(world: World) {

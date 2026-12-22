@@ -3,14 +3,14 @@
     "ticks": 1,
     "input": [
       { "kind": "key", "code": "KeyW", "down": true },
-      { "kind": "key", "code": "Space", "down": true }
+      { "kind": "key", "code": "KeyV", "down": true }
     ],
     "expect": { "mode": "field", "field": { "version": 1, "stage": 1, "site": 0 } }
   },
   { "ticks": 299, "expect": { "field": { "site": 1 } } },
   {
     "ticks": 73,
-    "input": [{ "kind": "key", "code": "Space", "down": false }],
+    "input": [{ "kind": "key", "code": "KeyV", "down": false }],
     "expect": { "events": [{ "type": "CHARGE_WARNING" }] }
   },
   {
@@ -57,10 +57,10 @@
     "capture": true
   },
   { "ticks": 16 },
-  { "ticks": 300, "input": [{ "kind": "key", "code": "Space", "down": true }] },
+  { "ticks": 300, "input": [{ "kind": "key", "code": "KeyV", "down": true }] },
   {
     "ticks": 190,
-    "input": [{ "kind": "key", "code": "Space", "down": false }],
+    "input": [{ "kind": "key", "code": "KeyV", "down": false }],
     "expect": {
       "field": { "site": 3, "cleared": [1] },
       "player": { "hp": 100, "gauge": 54, "ground": 1 },
@@ -73,7 +73,7 @@
   },
   {
     "ticks": 426,
-    "input": [{ "kind": "key", "code": "Space", "down": true }],
+    "input": [{ "kind": "key", "code": "KeyV", "down": true }],
     "expect": { "player": { "sprinting": true } }
   },
   { "ticks": 1, "expect": { "player": { "sprinting": false, "moving": true } } },
@@ -81,7 +81,7 @@
   { "ticks": 12 },
   {
     "ticks": 146,
-    "input": [{ "kind": "key", "code": "Space", "down": false }],
+    "input": [{ "kind": "key", "code": "KeyV", "down": false }],
     "capture": true,
     "expect": {
       "field": { "site": 4 },

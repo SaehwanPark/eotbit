@@ -25,8 +25,8 @@
         { "kind": "key", "code": "Tab", "down": true },
         { "kind": "key", "code": "Tab", "down": false },
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true },
-        { "kind": "key", "code": "Space", "down": false },
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false },
         { "kind": "pointer", "x": 455, "y": 360 }
       ]
     },

@@ -32,8 +32,8 @@
       "input": [
         { "kind": "key", "code": "Tab", "down": true },
         { "kind": "key", "code": "Tab", "down": false },
-        { "kind": "key", "code": "Space", "down": true },
-        { "kind": "key", "code": "Space", "down": false }
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
       ],
       "ticks": 16,
       "expect": { "player": { "locked": null, "action": { "kind": "LOCOMOTION" } } }
@@ -41,7 +41,7 @@
     {
       "input": [
         { "kind": "key", "code": "KeyA", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "ticks": 14,
       "expect": { "player": { "action": { "kind": "DODGE", "isStep": false } } },

@@ -35,7 +35,7 @@ export class CameraFrame {
         ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21
         : world.pitch;
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
-      this.pitch += (pitch - this.pitch) * blend;
+      this.pitch += ((world.fighter.airborne ? Math.max(0.65, pitch) : pitch) - this.pitch) * blend;
       this.radius +=
         (8.6 - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) * blend;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;

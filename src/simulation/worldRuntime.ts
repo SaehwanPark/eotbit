@@ -13,6 +13,7 @@ import { type Controls, control } from './controls';
 import { Enemy } from './enemyRuntime';
 import { Boss } from './bosses/boss';
 import type { Emit } from './events';
+import { Flight } from './flight';
 import { Footwork } from './footwork';
 import { Fighter } from './fighter';
 import { FIXED_DT } from './fixedLoop';
@@ -34,6 +35,7 @@ export class World {
   facing = 0;
   moving = false;
   stride = 0;
+  flight = new Flight();
   gait = new Footwork();
   locked: Enemy | null = null;
   fighter: Fighter;
@@ -94,6 +96,7 @@ export class World {
 
   respawn() {
     this.x = this.facing = this.yaw = this.stride = 0;
+    this.flight = new Flight();
     this.gait = new Footwork();
     this.z = 5;
     this.pitch = this.field ? 0.278 : 0.49;
@@ -173,7 +176,7 @@ export class World {
         this.facing = this.yaw;
       else if (moving) this.facing = dodging ? action.angle : angle;
     }
-    if (!moving) return;
+    if (!moving && !this.fighter.airborne) return;
     const direction = dodging ? action.angle : angle;
     const speed = sprinting ? movement.sprintSpeed : this.tuning.walkSpeed;
     const distance = dodging
@@ -181,8 +184,11 @@ export class World {
       : speed * FIXED_DT * (action.kind === 'GUARD' ? 0.45 : 1);
     const previousX = this.x,
       previousZ = this.z;
-    this.x += Math.sin(direction) * distance;
-    this.z -= Math.cos(direction) * distance;
+    if (this.fighter.airborne) this.flight.steer(this, angle, wantsMove);
+    else {
+      this.x += Math.sin(direction) * distance;
+      this.z -= Math.cos(direction) * distance;
+    }
     for (const enemy of this.enemies) {
       if (enemy.hp <= 0 || enemy.lift > 1.5) continue;
       const dx = this.x - enemy.x,
@@ -209,11 +215,13 @@ export class World {
       if (enemy.hp <= 0 || enemy.lift > 1.5 || enemy.lastSwing === started) continue;
       if (!withinSwing(enemy.x - this.x, enemy.z - this.z, this.facing, this.tuning.reach))
         continue;
+      if (Math.abs(enemy.ground + enemy.lift - this.ground) > 1.8) continue;
       const first = action.firstHit === null;
       action.firstHit ??= this.tick;
       enemy.lastSwing = started;
       const damage =
         lightAttack.profiles[action.comboStep].power *
+        (action.aerial ? 1.4 : 1) *
         this.fighter.stats.melee *
         damageScale(
           polarity,
@@ -230,6 +238,11 @@ export class World {
         enemy.z - this.z,
         action.comboStep === 3 ? 0.33 : 0.18,
       );
+      enemy.poise -= 10 * this.fighter.stats.poise * (action.aerial ? 1.8 : 1);
+      if (enemy.poise <= 0) {
+        enemy.poise = enemy.maxPoise;
+        enemy.groggyUntil = Math.max(enemy.groggyUntil, this.tick + 75);
+      }
       if (first)
         this.fighter.strike = { tick: this.tick, x: contact.x, y: contact.y, z: contact.z };
       this.emit({
@@ -290,12 +303,21 @@ export class World {
       Number(!!(input.held & control.forward)) - Number(!!(input.held & control.back));
     const angle = this.yaw + Math.atan2(horizontal, forward);
     const moving = horizontal !== 0 || forward !== 0;
-    this.fighter.update(this.tick, input, !!this.locked, angle, moving);
+    const combat =
+      !this.field ||
+      !!this.field.boss ||
+      this.field.enemies.some((e) => e.hp > 0 && e.mode !== 'idle' && e.mode !== 'return');
+    this.fighter.update(this.tick, input, !!this.locked, angle, moving, {
+      combat,
+      available: this.flight.available(this),
+    });
+    if (this.fighter.launched) this.flight.launch(angle, moving);
     if (this.fighter.requestedRelease) {
       this.view.update(this);
       this.releases.cast(this, this.fighter.requestedRelease);
     }
     this.move(angle, moving);
+    this.flight.advance(this, this.field?.terrain.getTerrainHeight(this.x, this.z) ?? 0);
     const dx = this.x - prevX,
       dz = this.z - prevZ;
     const distance = Math.hypot(dx, dz);

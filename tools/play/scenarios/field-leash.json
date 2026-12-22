@@ -6,7 +6,7 @@
       "ticks": 312,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "capture": true,
       "expect": { "field": { "site": 1 }, "events": [{ "type": "AGGRO", "target": 10 }] }
@@ -15,14 +15,14 @@
       "ticks": 1,
       "input": [
         { "kind": "key", "code": "KeyW", "down": false },
-        { "kind": "key", "code": "Space", "down": false }
+        { "kind": "key", "code": "KeyV", "down": false }
       ]
     },
     {
       "ticks": 80,
       "input": [
         { "kind": "key", "code": "KeyS", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "expect": { "tick": 393, "player": { "moving": true, "sprinting": false } }
     },
@@ -57,7 +57,7 @@
     {
       "ticks": 180,
       "input": [
-        { "kind": "key", "code": "Space", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
         { "kind": "key", "code": "KeyS", "down": false }
       ],
       "capture": true,
@@ -81,7 +81,7 @@
       "ticks": 205,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "capture": true,
       "expect": {

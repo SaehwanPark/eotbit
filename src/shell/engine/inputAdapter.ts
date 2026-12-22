@@ -8,7 +8,10 @@ const keys = new Map<string, Control>([
   ['KeyD', control.right],
   ['Tab', control.lock],
   ['ShiftLeft', control.switch],
-  ['Space', control.dodge],
+  ['Space', control.jump],
+  ['ControlLeft', control.modifier],
+  ['ControlRight', control.modifier],
+  ['KeyV', control.dodge],
   ['KeyR', control.restart],
   ['KeyE', control.ranged],
   ['KeyF', control.melee],
@@ -32,11 +35,38 @@ export function connectInput(
   const abort = new AbortController();
   const options = { signal: abort.signal };
 
+  const toggle = document.querySelector<HTMLInputElement>('#double-tap');
+  try {
+    input.doubleTap = localStorage.getItem('eotbit.doubleTap') !== 'off';
+  } catch {
+    /* 세션 설정만 사용 */
+  }
+  if (toggle) {
+    toggle.checked = input.doubleTap;
+    toggle.addEventListener(
+      'change',
+      () => {
+        input.doubleTap = toggle.checked;
+        try {
+          localStorage.setItem('eotbit.doubleTap', input.doubleTap ? 'on' : 'off');
+        } catch {
+          /* 세션 설정만 사용 */
+        }
+      },
+      options,
+    );
+  }
   function keyboard(event: KeyboardEvent) {
     if (focus && !focus.active) return;
     const button = keys.get(event.code);
     if (!button) return;
-    if (event.type === 'keydown' && (event.metaKey || event.ctrlKey || event.altKey)) return;
+    if (
+      event.type === 'keydown' &&
+      (event.metaKey ||
+        (event.ctrlKey && button !== control.modifier && button > control.right) ||
+        event.altKey)
+    )
+      return;
     event.preventDefault();
     if (!event.repeat) input.set(button, event.type === 'keydown');
   }

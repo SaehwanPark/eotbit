@@ -1,3 +1,5 @@
+import { timing } from '../../domain/combat/constants';
+import { HZ } from '../../simulation/fixedLoop';
 import { collapse, react } from './reaction';
 import { contactPoint } from './beam';
 import {
@@ -51,6 +53,14 @@ export function createSwordsman() {
     blade = new Group();
   const shade = footShadow();
   root.add(body, shade);
+  const trails = Array.from({ length: 3 }, (_, i) => {
+    const ghost = new Mesh(
+      new CylinderGeometry(0.21, 0.39, 1.22, 7),
+      new MeshBasicMaterial({ transparent: true, opacity: 0.21 - i * 0.055, depthWrite: false }),
+    );
+    root.add(ghost);
+    return ghost;
+  });
   body.add(blade);
   const rim = new Color();
   const pose = outfit(root, body, blade, rim);
@@ -74,6 +84,9 @@ export function createSwordsman() {
     const { gait, fighter } = world;
     const { phase, weight, run, brake, wind } = gait;
     const swing = weight * Math.cos(phase * 2 * Math.PI);
+    shade.visible = !fighter.airborne || Number.isFinite(world.flight.floor);
+    shade.position.y =
+      0.047 + (fighter.airborne && shade.visible ? world.flight.floor - world.ground : 0);
     root.position.set(world.x, world.ground, world.z);
     root.rotation.y = -world.facing;
     const action = fighter.action;
@@ -81,6 +94,15 @@ export function createSwordsman() {
     const side = Math.sin(gait.heading - world.facing),
       forward = Math.cos(gait.heading - world.facing);
     const dash = action.kind === 'DODGE';
+    trails.forEach((ghost, i) => {
+      ghost.visible = dash && fighter.age < timing.dodgeInvincibility * HZ && world.moving;
+      if (!dash || !ghost.visible) return;
+      const angle = action.angle - world.facing;
+      const length = (i + 1) * 0.4;
+      ghost.position.set(-Math.sin(angle) * length, 0.76, Math.cos(angle) * length);
+      ghost.rotation.set(-0.45 * Math.cos(angle), 0, -0.45 * Math.sin(angle));
+      ghost.material.color.setHex(fighter.polarity === 'white' ? 0x85faff : 0xff397b);
+    });
     const drive =
       dash && world.moving ? Math.max(0, 1 - fighter.age / (action.duration * 0.65)) : 0;
     const landing = dash ? Math.min(1, (action.duration - fighter.age) / 6) : 0;
@@ -91,6 +113,8 @@ export function createSwordsman() {
       bob + 0.013 * Math.sin(wave * 3.8) - 0.1 * brake - (guard ? 0.09 : 0) - landing * 0.215,
       0,
     );
+    if (dash && action.isStep && forward < -0.5)
+      body.position.y += 0.35 * Math.sin((Math.PI * fighter.age) / action.duration);
     body.rotation.set(-lean * forward, 0.19 * swing, -lean * side, 'YXZ');
     cloak(
       wave,

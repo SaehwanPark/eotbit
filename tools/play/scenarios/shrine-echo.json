@@ -6,7 +6,7 @@
       "ticks": 1,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "capture": true,
       "expect": { "mode": "field", "field": { "version": 1, "stage": 1, "site": 0 } }
@@ -14,7 +14,7 @@
     { "ticks": 299, "capture": true, "expect": { "field": { "site": 1 } } },
     {
       "ticks": 73,
-      "input": [{ "kind": "key", "code": "Space", "down": false }],
+      "input": [{ "kind": "key", "code": "KeyV", "down": false }],
       "capture": true,
       "expect": { "events": [{ "type": "CHARGE_WARNING" }] }
     },
@@ -71,7 +71,7 @@
       "input": [
         { "kind": "key", "code": "KeyW", "down": false },
         { "kind": "key", "code": "KeyS", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "expect": { "shrine": { "nearby": "entrance" } },
       "capture": true
@@ -80,7 +80,7 @@
       "ticks": 1,
       "input": [
         { "kind": "key", "code": "KeyS", "down": false },
-        { "kind": "key", "code": "Space", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
         { "kind": "key", "code": "KeyQ", "down": true },
         { "kind": "key", "code": "KeyQ", "down": false }
       ],
@@ -154,7 +154,7 @@
       "ticks": 330,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "capture": true
     },
@@ -162,7 +162,7 @@
       "ticks": 1060,
       "input": [
         { "kind": "key", "code": "KeyW", "down": false },
-        { "kind": "key", "code": "Space", "down": false }
+        { "kind": "key", "code": "KeyV", "down": false }
       ],
       "expect": {
         "player": { "hp": 0, "gauge": 0 },
@@ -188,7 +188,7 @@
       "ticks": 288,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "expect": { "journey": { "echo": { "amount": 250 }, "resonance": 0 } },
       "capture": true
@@ -206,7 +206,7 @@
       "ticks": 1,
       "input": [
         { "kind": "key", "code": "KeyW", "down": false },
-        { "kind": "key", "code": "Space", "down": false }
+        { "kind": "key", "code": "KeyV", "down": false }
       ]
     },
     {
@@ -228,7 +228,7 @@
       "ticks": 330,
       "input": [
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "expect": { "journey": { "echo": null, "resonance": 250 }, "player": { "hp": 110 } },
       "capture": true

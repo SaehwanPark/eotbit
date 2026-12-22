@@ -33,6 +33,7 @@ export type GameEvent = { tick: number } & (
   | { type: 'LOCK'; target: EntityId | null }
   | { type: 'AGGRO' | 'LEASH' | 'HOME'; target: EntityId }
   | { type: 'ENTER_SITE' | 'ARENA_CLEARED'; site: number }
+  | { type: 'JUMP' | 'LAND' }
   | { type: 'DODGE'; isStep: boolean }
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }
   | (Contact & { type: 'MELEE_HIT'; comboStep: 1 | 2 | 3; first: boolean })

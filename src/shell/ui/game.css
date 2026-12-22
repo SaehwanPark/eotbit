@@ -780,6 +780,10 @@ kbd {
 .threats .charge {
   color: #ffbf2c;
 }
+.threats .parry::after {
+  box-shadow: 0 0 0.7rem 0.3rem #ffbe24;
+  color: white;
+}
 .threats .charge::before {
   border-top-width: 0.32rem;
 }

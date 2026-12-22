@@ -15,12 +15,12 @@
       "input": [
         { "kind": "pointer", "x": 603, "y": 360 },
         { "kind": "key", "code": "KeyW", "down": true },
-        { "kind": "key", "code": "Space", "down": true }
+        { "kind": "key", "code": "KeyV", "down": true }
       ],
       "expect": { "boss": { "kind": "eclipse", "phase": 1, "polarity": "white" } },
       "capture": true
     },
-    { "ticks": 33, "input": [{ "kind": "key", "code": "Space", "down": false }] },
+    { "ticks": 33, "input": [{ "kind": "key", "code": "KeyV", "down": false }] },
     {
       "ticks": 7,
       "input": [
@@ -365,8 +365,8 @@
     {
       "ticks": 35,
       "input": [
-        { "kind": "key", "code": "Space", "down": true },
-        { "kind": "key", "code": "Space", "down": false }
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
       ],
       "expect": {
         "events": [
@@ -476,8 +476,8 @@
     {
       "ticks": 35,
       "input": [
-        { "kind": "key", "code": "Space", "down": true },
-        { "kind": "key", "code": "Space", "down": false }
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
       ]
     },
     { "ticks": 70 },
@@ -562,8 +562,8 @@
     {
       "ticks": 35,
       "input": [
-        { "kind": "key", "code": "Space", "down": true },
-        { "kind": "key", "code": "Space", "down": false }
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
       ]
     },
     { "ticks": 70 },

@@ -111,20 +111,20 @@
   },
   {
     "ticks": 140,
-    "input": [{ "kind": "key", "code": "Space", "down": true }],
+    "input": [{ "kind": "key", "code": "KeyV", "down": true }],
     "expect": { "field": { "site": 6 } },
     "capture": true
   },
   { "ticks": 250, "input": [{ "kind": "pointer", "x": 650, "y": 360 }] },
-  { "ticks": 270, "input": [{ "kind": "key", "code": "Space", "down": false }] },
+  { "ticks": 270, "input": [{ "kind": "key", "code": "KeyV", "down": false }] },
   {
     "ticks": 150,
-    "input": [{ "kind": "key", "code": "Space", "down": true }],
+    "input": [{ "kind": "key", "code": "KeyV", "down": true }],
     "expect": { "field": { "site": 8 } },
     "capture": true
   },
   { "ticks": 250, "input": [{ "kind": "pointer", "x": 576, "y": 360 }] },
-  { "ticks": 200, "input": [{ "kind": "key", "code": "Space", "down": false }] },
+  { "ticks": 200, "input": [{ "kind": "key", "code": "KeyV", "down": false }] },
   { "ticks": 70, "input": [{ "kind": "key", "code": "KeyA", "down": true }] },
   {
     "ticks": 1,

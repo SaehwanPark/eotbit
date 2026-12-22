@@ -1,10 +1,48 @@
 import { hazards } from '../domain/combat/constants';
 import { opposite, type Polarity } from '../domain/combat/polarity';
+import { HZ } from './fixedLoop';
 import { Beam } from './beamRegistry';
 import { ProjectilePool } from './projectilePool';
 import type { World } from './worldRuntime';
 
+export interface Wave {
+  x: number;
+  z: number;
+  start: number;
+  radius: number;
+  polarity: Polarity;
+  crossed: boolean;
+}
+export const waveTop = 0.48;
 export class Barrage {
+  readonly waves: Wave[] = [];
+  shock(world: World, x: number, z: number, polarity: Polarity) {
+    this.waves.push({ x, z, start: world.tick, radius: 0, polarity, crossed: false });
+    world.emit({ type: 'SHOCKWAVE', tick: world.tick, polarity });
+  }
+
+  private propagate(world: World, prevX: number, prevZ: number) {
+    for (let i = this.waves.length - 1; i >= 0; i--) {
+      const wave = this.waves[i]!;
+      const dx = wave.x - world.x,
+        dz = wave.z - world.z;
+      const before = Math.hypot(wave.x - prevX, wave.z - prevZ) - wave.radius;
+      wave.radius = ((world.tick - wave.start + 1) * 14) / HZ;
+      if (wave.radius > 40) {
+        this.waves.splice(i, 1);
+        continue;
+      }
+      if (
+        wave.crossed ||
+        before < -hazards.playerRadius ||
+        Math.hypot(dx, dz) > wave.radius + hazards.playerRadius
+      )
+        continue;
+      wave.crossed = true;
+      if (world.ground - world.flight.floor > waveTop || world.fighter.hp <= 0) continue;
+      world.defend({ kind: 'projectile', polarity: wave.polarity, damage: 14 }, dx, dz);
+    }
+  }
   readonly shots = new ProjectilePool();
   readonly beams: Beam[];
   absorbing = false;
@@ -35,11 +73,13 @@ export class Barrage {
     this.absorbing = false;
     this.absorbedAt = -Infinity;
     this.pressure = 0;
+    this.waves.length = 0;
     this.shots.count = 0;
     for (const beam of this.beams) beam.active = beam.blocked = false;
   }
 
   update(world: World, prevX: number, prevZ: number, prevGround = world.ground) {
+    this.propagate(world, prevX, prevZ);
     const { shots } = this;
     for (let i = 0; i < shots.count && world.fighter.hp > 0;) {
       if (shots.steering[i]) shots.steer(i, world.x, world.z);
