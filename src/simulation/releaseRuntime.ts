@@ -48,7 +48,8 @@ export class Releases {
     cast: Extract<Release, { type: 'FIRE_HOMING_BARRAGE' }>,
     visible: VisibleTarget[],
   ) {
-    const ids = planBarrage(cast, visible);
+    const { homing, oppositeBonus } = world.fighter.stats;
+    const ids = planBarrage(cast, visible, homing, oppositeBonus);
     const { castPolarity, preferredColor } = cast;
     const { shots } = this;
     for (let i = 0; i < ids.length; i++) {
@@ -63,7 +64,7 @@ export class Releases {
         Math.sin(arc) * 14,
         4 + (i % 3),
         -Math.cos(arc) * 14,
-        cast.power * release.projectilePower,
+        cast.power * release.projectilePower * homing,
         0.19,
         target ? flightTicks : 16,
       );
@@ -125,7 +126,9 @@ export class Releases {
         )
       ) {
         const castPolarity = p.black[i] ? 'black' : 'white';
-        const damage = p.damage[i]! * damageScale(castPolarity, target.polarity);
+        const damage =
+          p.damage[i]! *
+          damageScale(castPolarity, target.polarity, world.fighter.stats.oppositeBonus);
         world.emit({
           tick: world.tick,
           type: 'HOMING_HIT',
@@ -167,11 +170,12 @@ export class Releases {
         release.projectilePower *
         offense.barrageSize *
         action.power *
-        damageScale(castPolarity, enemy.polarity);
+        fighter.stats.melee *
+        damageScale(castPolarity, enemy.polarity, fighter.stats.oppositeBonus);
       world.emit({ type: 'SLASH_HIT', tick, target: enemy.id, damage, castPolarity });
       enemy.hurt(damage, tick);
       if (enemy.hp === 0) continue;
-      enemy.poise -= release.poiseDamage;
+      enemy.poise -= release.poiseDamage * fighter.stats.poise;
       if (enemy.poise <= 0) {
         enemy.groggyUntil = Math.max(enemy.groggyUntil, tick + Math.round(release.stagger * HZ));
         enemy.poise = 100;

@@ -1,4 +1,5 @@
 import { type EntityId, type Seconds, assertNever } from '../shared/units';
+import type { attributes } from '../progression/growth';
 import { defense, offense, stamina, timing } from './constants';
 import type { PlayerAction } from './player';
 import type { Polarity } from './polarity';
@@ -126,12 +127,27 @@ export interface Vitals {
 }
 
 // 빔은 접촉 구간의 가드 회복과 소모를 함께 정산한다. 정지 상태에서 별도로 회복을 더하지 않는다.
-export function applyDefense(vitals: Vitals, event: DefenseEvent, guardDuration?: Seconds) {
-  const recovery = (guardDuration ?? 0) * stamina.guardRecoveryPerSecond;
-  const next = vitals.stamina + event.staminaDelta + recovery;
+export function applyDefense(
+  vitals: Vitals,
+  event: DefenseEvent,
+  guardDuration?: Seconds,
+  stats?: ReturnType<typeof attributes>,
+) {
+  const recovery = (guardDuration ?? 0) * stamina.guardRecoveryPerSecond * (stats?.regen ?? 1);
+  const absorb =
+    event.type === 'ABSORB' || event.type === 'ABSORB_BEAM' || event.type === 'PERFECT_BEAM';
+  const perfect =
+    event.type === 'PERFECT_ABSORB' ||
+    event.type === 'PERFECT_BEAM' ||
+    event.type === 'ENEMY_PARRIED';
+  const next =
+    vitals.stamina + event.staminaDelta * (absorb ? (stats?.stability ?? 1) : 1) + recovery;
   // 60Hz에서 1/3씩 소모하면 정확히 5초인 지점에 미세한 반올림 잔차가 남는다.
   const broken = event.staminaDelta < 0 && next < 1e-9;
-  const gauge = vitals.gauge + event.gaugeDelta;
+  const gauge =
+    vitals.gauge +
+    event.gaugeDelta * (stats?.absorption ?? 1) +
+    (perfect ? (stats?.perfectBonus ?? 0) : 0);
   return {
     hp: Math.max(0, vitals.hp - event.damage),
     stamina: broken ? 0 : Math.min(vitals.maxStamina, next),

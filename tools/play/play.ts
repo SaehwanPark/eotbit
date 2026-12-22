@@ -11,6 +11,7 @@ const steps = z
       ticks: stepsSchema,
       expect: z.record(z.string(), z.json()).optional(),
       capture: z.boolean().optional(),
+      reload: z.boolean().optional(),
     }),
   )
   .min(1);
@@ -49,13 +50,23 @@ async function play(pass: 0 | 1) {
   assert.equal(initial['tick'], 0);
   if (pass === 1) assert.deepStrictEqual(initial, samples[0][0]);
   let tick = 0;
+  let loads = 0;
   for (const step of scenario.steps) {
+    if (step.reload) {
+      const restored = await game.run('game_reload');
+      tick = 0;
+      loads++;
+      observations.push(restored);
+      assert.equal(restored['tick'], 0);
+      if (pass === 1) assert.deepStrictEqual(restored, samples[0][observations.length - 1]);
+    }
     if (step.input?.length) await game.run('game_input', { events: step.input });
     const state = await game.run('game_step', { ticks: step.ticks });
     tick += step.ticks;
     observations.push(state);
     if (pass === 0 && step.capture) {
-      await writeFile(`${folder}/tick-${tick}.png`, await game.capture());
+      const prefix = loads ? 'load-' + loads + '-' : '';
+      await writeFile(`${folder}/${prefix}tick-${tick}.png`, await game.capture());
     }
     assert.equal(state['tick'], tick);
     if (step.expect) assert.partialDeepStrictEqual(state, step.expect);

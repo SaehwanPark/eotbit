@@ -1,8 +1,16 @@
 import type { Polarity } from '../domain/combat/polarity';
 import type { DefenseEvent, IncomingAttack } from '../domain/combat/defense';
 import type { EntityId } from '../domain/shared/units';
+import type { Shrine } from '../domain/progression/journey';
+import type { ShrineRow } from './field/campaign';
 
 export type GameEvent = { tick: number } & (
+  | { type: 'REST'; shrine: Shrine }
+  | { type: 'LEAVE_SHRINE' }
+  | { type: 'UPGRADE'; key: ShrineRow }
+  | { type: 'CRYSTAL'; polarity: Polarity }
+  | { type: 'HEAL' | 'ECHO_RECOVERED'; amount: number }
+  | { type: 'ECHO_DROPPED'; amount: number; x: number; z: number }
   | { type: 'MOVE_START' | 'MOVE_STOP' | 'GUARD_START' }
   | { type: 'LOCK'; target: EntityId | null }
   | { type: 'AGGRO' | 'LEASH' | 'HOME'; target: EntityId }

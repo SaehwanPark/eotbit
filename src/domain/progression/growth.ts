@@ -93,11 +93,10 @@ export function equipCore(
 ): Build | null {
   if ((core === 'guardian' && !bosses.monolith) || (core === 'afterimage' && !bosses.eclipse))
     return null;
-  const other = slot === 'white' ? 'black' : 'white';
   // 획득한 코어는 하나뿐이라 반대 슬롯으로 옮기면 이전 슬롯이 비워진다.
-  const previous = build.cores[other];
-  return {
-    ...build,
-    cores: { [slot]: core, [other]: previous === core ? null : previous } as Build['cores'],
-  };
+  const cores = { ...build.cores };
+  const other = slot === 'white' ? 'black' : 'white';
+  if (cores[other] === core) cores[other] = null;
+  cores[slot] = core;
+  return { ...build, cores };
 }

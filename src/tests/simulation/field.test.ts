@@ -54,6 +54,7 @@ it('목표가 범위 밖에 있으면 록온하지 않고 처치한 적은 훈�
   enemy.hurt(enemy.maxHp, world.tick);
   run(260);
   expect(enemy.hp).toBe(0);
+  world.fighter.hp = 0;
   input.set(control.restart, true);
   run();
   expect(enemy.hp).toBe(enemy.maxHp);

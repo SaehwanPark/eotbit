@@ -1,0 +1,221 @@
+import { emptyCombo } from '../../domain/progression/combo';
+import {
+  forge,
+  levelUp,
+  equipCore,
+  statKeys,
+  type Core,
+  type Build,
+} from '../../domain/progression/growth';
+import {
+  canRest,
+  echoAt,
+  shrinePoint,
+  shrines,
+  type Journey,
+  type Shrine,
+} from '../../domain/progression/journey';
+import type { Polarity } from '../../domain/combat/polarity';
+import { mulberry32 } from '../../domain/shared/prng';
+import type { Graph } from '../../domain/world/graph';
+import { control, type Controls } from '../controls';
+import type { Rewards } from '../rewards';
+import type { World } from '../worldRuntime';
+import { Fighter } from '../fighter';
+
+export const rows = [...statKeys, 'forgeWhite', 'forgeBlack', 'white', 'black', 'chip'] as const;
+export type ShrineRow = (typeof rows)[number];
+
+export class Campaign {
+  readonly stones;
+  data: Omit<Journey, 'resonance' | 'heals'>;
+  menu = false;
+  cursor = 0;
+  message = '';
+  dirty = false;
+  lastHeal = -Infinity;
+  lastClaim = -Infinity;
+  claimed = 0;
+
+  constructor(
+    saved: Journey,
+    graph: Graph,
+    private readonly rewards: Rewards,
+  ) {
+    const { resonance, heals, ...progress } = saved;
+    rewards.resonance = resonance;
+    rewards.heals = heals;
+    this.data = progress;
+    this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(graph, kind) }));
+  }
+
+  snapshot(): Journey {
+    return { ...this.data, resonance: this.rewards.resonance, heals: this.rewards.heals };
+  }
+
+  update(change: Partial<Campaign['data']>) {
+    this.data = { ...this.data, ...change };
+    this.dirty = true;
+  }
+
+  nearby(world: World) {
+    for (const stone of this.stones) {
+      if ((world.x - stone.x) ** 2 + (world.z - stone.z) ** 2 <= 4.5 ** 2) return stone;
+    }
+    return null;
+  }
+
+  private activate(kind: Shrine) {
+    const { activated } = this.data;
+    this.update({
+      checkpoint: kind,
+      activated: activated.includes(kind) ? activated : [...activated, kind],
+    });
+  }
+
+  place(world: World) {
+    const field = world.field!;
+    const site = field.layout.graph.main.find((s) => s.kind === this.data.checkpoint)!;
+    field.current = site;
+    world.x = site.x;
+    world.z = site.z + 5;
+    world.ground = site.elevation;
+    this.rewards.combo = emptyCombo;
+    this.rewards.lastTriple = -Infinity;
+    this.lastClaim = this.lastHeal = -Infinity;
+  }
+
+  reward(world: World, polarity: Polarity, triple: boolean) {
+    const { kills, seed, build } = this.data;
+    const crystals = build.crystals;
+    const drop = triple || mulberry32(seed ^ Math.imul(kills + 1, 0x27d4eb2d))() < 0.2;
+    this.update({
+      kills: kills + 1,
+      build: drop
+        ? { ...build, crystals: { ...crystals, [polarity]: crystals[polarity] + 1 } }
+        : build,
+    });
+    if (drop) world.emit({ type: 'CRYSTAL', tick: world.tick, polarity });
+  }
+
+  fall(world: World) {
+    // 잔향은 하나만 남긴다. 재사망 시 손에 든 공명치가 없다면 이전 잔향도 사라진다.
+    const echo = echoAt(world.field!.layout.graph, world.x, world.z, this.rewards.resonance);
+    this.rewards.resonance = 0;
+    this.update({ echo });
+    if (echo) world.emit({ type: 'ECHO_DROPPED', tick: world.tick, ...echo });
+  }
+
+  collect(world: World) {
+    const { echo } = this.data;
+    if (!echo || Math.hypot(world.x - echo.x, world.z - echo.z) > 1.8) return;
+    this.rewards.resonance += echo.amount;
+    this.update({ echo: null });
+    this.lastClaim = world.tick;
+    this.claimed = echo.amount;
+    world.emit({ type: 'ECHO_RECOVERED', tick: world.tick, amount: echo.amount });
+  }
+
+  private apply(world: World, key: ShrineRow) {
+    const { bosses, build } = this.data;
+    let next: Build | null = null;
+    switch (key) {
+      case 'forgeWhite':
+      case 'forgeBlack':
+        next = forge(build, key === 'forgeWhite' ? 'white' : 'black');
+        this.message = next
+          ? '광선검 강화 완료'
+          : build.saber >= 10
+            ? '최대 강화'
+            : '결정이 부족합니다';
+        break;
+      case 'white':
+      case 'black': {
+        const owned: Core[] = [];
+        if (bosses.monolith) owned.push('guardian');
+        if (bosses.eclipse) owned.push('afterimage');
+        if (owned.length === 0) {
+          this.message = '파수꾼 격파 후 해금';
+          return;
+        }
+        const active = build.cores[key];
+        const core = owned[active === null ? 0 : owned.indexOf(active) + 1] ?? null;
+        next = equipCore(build, bosses, key, core);
+        this.message = core ? '코어 장착' : '코어 해제';
+        break;
+      }
+      case 'chip':
+        if (!bosses.eclipse) {
+          this.message = '에클립스 격파 후 해금';
+          return;
+        }
+        next = { ...build, split: !build.split };
+        this.message = next.split ? '분할 방출 장착' : '분할 방출 해제';
+        break;
+      default: {
+        const result = levelUp(build, key, this.rewards.resonance);
+        if (!result) {
+          this.message = build.stats[key] >= 99 ? '최대 능력치' : '공명치가 부족합니다';
+          return;
+        }
+        this.rewards.resonance = result.balance;
+        next = result.build;
+        this.message = '능력치 상승';
+      }
+    }
+    if (!next) return;
+    this.update({ build: next });
+    world.fighter = new Fighter(world.emit, next);
+    world.emit({ type: 'UPGRADE', tick: world.tick, key });
+  }
+
+  private navigate(world: World, pressed: number) {
+    if (pressed & (control.interact | control.close)) {
+      this.menu = false;
+      world.emit({ type: 'LEAVE_SHRINE', tick: world.tick });
+      return;
+    }
+    const direction =
+      pressed & (control.forward | control.up)
+        ? -1
+        : pressed & (control.back | control.down)
+          ? 1
+          : 0;
+    if (direction) {
+      this.cursor = (this.cursor + direction + rows.length) % rows.length;
+      this.message = '';
+    }
+    if (pressed & control.confirm) this.apply(world, rows[this.cursor]!);
+  }
+
+  handle(world: World, input: Controls) {
+    const { pressed } = input;
+    if (this.menu) {
+      this.navigate(world, pressed);
+      return true;
+    }
+    if (world.fighter.action.kind !== 'LOCOMOTION') return false;
+    if (pressed & control.interact) {
+      const stone = this.nearby(world);
+      if (stone && canRest(stone.kind, this.data.bosses)) {
+        this.activate(stone.kind);
+        world.respawn();
+        this.cursor = 0;
+        this.menu = true;
+        this.message = '휴식 완료';
+        world.emit({ type: 'REST', tick: world.tick, shrine: stone.kind });
+        return true;
+      }
+    }
+    const { fighter } = world;
+    if (pressed & control.heal && this.rewards.heals > 0 && fighter.hp < fighter.stats.maxHp) {
+      const amount = Math.min(fighter.stats.maxHp - fighter.hp, fighter.stats.heal);
+      fighter.hp += amount;
+      this.rewards.heals--;
+      this.lastHeal = world.tick;
+      this.dirty = true;
+      world.emit({ type: 'HEAL', tick: world.tick, amount });
+    }
+    return false;
+  }
+}

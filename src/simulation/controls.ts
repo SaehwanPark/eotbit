@@ -14,6 +14,12 @@ export const control = {
   cycle: 1 << 12,
   turnLeft: 1 << 13,
   turnRight: 1 << 14,
+  interact: 1 << 15,
+  confirm: 1 << 16,
+  close: 1 << 17,
+  heal: 1 << 18,
+  up: 1 << 19,
+  down: 1 << 20,
 } as const;
 
 export type Control = (typeof control)[keyof typeof control];

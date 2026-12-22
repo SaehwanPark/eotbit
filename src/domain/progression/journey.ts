@@ -44,7 +44,7 @@ export function canRest(shrine: Shrine, bosses: Bosses) {
 export function shrinePoint(graph: Graph, kind: Shrine): Point {
   const site = graph.sites.find((s) => s.kind === kind);
   if (!site) throw Error('비석이 없는 경로입니다.');
-  return { x: site.x, z: site.z + 3 };
+  return { x: site.x - 2.4, z: site.z + 3 };
 }
 
 // 진입로가 휘어져 있어도 잔향은 문 밖 통로 한가운데 놓는다.

@@ -1,4 +1,5 @@
 import { lightAttack, movement, stamina, offense, release } from '../domain/combat/constants';
+import { initialBuild, attributes, type Build } from '../domain/progression/growth';
 import type { Release } from '../domain/combat/release';
 import {
   applyDefense,
@@ -72,7 +73,16 @@ export class Fighter {
   private nextStep: ComboStep = 1;
   private readonly pending = new InputBuffer();
 
-  constructor(private readonly emit: Emit) {}
+  readonly stats: ReturnType<typeof attributes>;
+
+  constructor(
+    private readonly emit: Emit,
+    readonly build: Build = initialBuild,
+  ) {
+    this.stats = attributes(build);
+    this.hp = this.stats.maxHp;
+    this.stamina = this.maxStamina = this.stats.maxStamina;
+  }
 
   get age() {
     return this.now - this.started;
@@ -126,7 +136,7 @@ export class Fighter {
     if (change.isRhythm) {
       this.lastRhythm = this.now;
       this.action = idle;
-      this.stamina = Math.min(this.maxStamina, before + change.staminaGain);
+      this.stamina = Math.min(this.maxStamina, before + change.staminaGain + this.stats.rhythm);
     }
     this.emit({
       type: change.type,
@@ -271,7 +281,10 @@ export class Fighter {
       this.lastRhythm !== tick &&
       (this.action.kind === 'LOCOMOTION' || this.action.kind === 'GUARD_BREAK')
     ) {
-      this.stamina = Math.min(this.maxStamina, this.stamina + stamina.recoveryPerSecond * FIXED_DT);
+      this.stamina = Math.min(
+        this.maxStamina,
+        this.stamina + stamina.recoveryPerSecond * this.stats.regen * FIXED_DT,
+      );
     }
   }
 
@@ -286,7 +299,7 @@ export class Fighter {
       incoming,
     );
     const beamRecovery = incoming.kind === 'beam' && this.guardRegenDue;
-    const result = applyDefense(this, event, beamRecovery ? FIXED_DT : undefined);
+    const result = applyDefense(this, event, beamRecovery ? FIXED_DT : undefined, this.stats);
     if (beamRecovery) this.guardRegenDue = false;
     this.hp = result.hp;
     this.stamina = result.stamina;
@@ -325,7 +338,7 @@ export class Fighter {
     if (this.guardRegenDue)
       this.stamina = Math.min(
         this.maxStamina,
-        this.stamina + stamina.guardRecoveryPerSecond * FIXED_DT,
+        this.stamina + stamina.guardRecoveryPerSecond * this.stats.regen * FIXED_DT,
       );
     this.guardRegenDue = false;
   }
