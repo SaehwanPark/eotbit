@@ -203,7 +203,12 @@ export class World {
       const damage =
         lightAttack.profiles[action.comboStep].power *
         this.fighter.stats.melee *
-        damageScale(polarity, enemy.polarity, this.fighter.stats.oppositeBonus);
+        damageScale(
+          polarity,
+          enemy.polarity,
+          this.fighter.stats.oppositeBonus,
+          this.fighter.oppositeMultiplier,
+        );
       enemy.hurt(damage, this.tick);
       this.emit({
         type: 'MELEE_HIT',

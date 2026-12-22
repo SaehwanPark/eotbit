@@ -1,5 +1,6 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { offense } from '../../domain/combat/constants';
+import { releaseThreshold } from '../../domain/combat/release';
 import { canRest } from '../../domain/progression/journey';
 import { createShrineMenu } from './shrine';
 import type { Enemy } from '../../simulation/enemyRuntime';
@@ -176,11 +177,11 @@ function promptFor(world: World) {
   if (fighter.action.kind === 'RELEASE_RANGED') return '';
   if (fighter.rhythmReady) return 'Shift   ·   리듬 전환';
   if (tick - fighter.deniedAt < 42 && fighter.deniedAt >= fighter.defenseAt)
-    return '해방 게이지 100 필요';
+    return '해방 게이지 ' + releaseThreshold(fighter.build.split) + ' 필요';
   if (tick - world.rewards.lastTriple < 90 && world.rewards.lastTriple >= fighter.defenseAt)
     return '3콤보   ·   회복 충전 +1';
   if (tick - fighter.lastRhythm < 45 && fighter.lastRhythm >= fighter.defenseAt)
-    return '리듬 전환   +' + (offense.rhythmStamina + fighter.stats.rhythm);
+    return '리듬 전환   +' + Math.round(fighter.lastRhythmGain);
   if (tick - fighter.perfectBeamAt < 24 && fighter.lastDefense === 'ABSORB_BEAM')
     return feedback.PERFECT_BEAM;
   if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
@@ -232,7 +233,8 @@ export function createHud(world: World) {
     stamina(fighter.stamina, fighter.maxStamina);
     health(fighter.hp, fighter.stats.maxHp);
     energy(Math.floor(fighter.gauge + 1e-8));
-    const charged = fighter.gauge >= offense.fullGauge;
+    const charged = fighter.gauge >= releaseThreshold(fighter.build.split);
+    hud.classList.toggle('split', fighter.build.split);
     hud.classList.toggle('charged', charged);
     if (ready.hidden === charged) ready.hidden = !charged;
     if (charged) {
@@ -242,7 +244,9 @@ export function createHud(world: World) {
           ? '접촉 직전 다시 가드'
           : fighter.action.kind === 'GUARD'
             ? '가드를 풀고 해방'
-            : '해방 가능';
+            : fighter.gauge < offense.fullGauge
+              ? '분할 방출 55%'
+              : '해방 가능';
       if (ready.textContent !== label) ready.textContent = label;
     }
     const rewards = world.rewards;
