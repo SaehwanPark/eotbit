@@ -20,8 +20,8 @@ it('중량별 세 변위와 대시당 한 번 밀기를 확인한다', () => {
     const e = field.enemies.find((e) => e.weight === weight)!;
     for (const [i, kind] of (['swing', 'jump', 'dash'] as const).entries()) {
       e.x = 0;
-      e.z = -50;
-      e.ground = 0;
+      e.z = field.layout.graph.main[1]!.z;
+      e.ground = field.layout.graph.main[1]!.elevation;
       e.push(world, kind, Math.PI / 2);
       if (kind === 'dash') e.push(world, kind, Math.PI / 2);
       expect(e.x).toBeCloseTo(table[weight][i]!);

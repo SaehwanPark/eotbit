@@ -74,6 +74,7 @@ it('해금된 중간 비석과 코어는 복귀·재접속 뒤에도 유지한�
   const stone = world.field!.stones.find((s) => s.kind === 'midpoint')!;
   world.x = stone.x;
   world.z = stone.z;
+  world.ground = world.field!.terrain.getTerrainHeight(stone.x, stone.z);
   tap(control.interact);
   tap(control.up);
   tap(control.up);

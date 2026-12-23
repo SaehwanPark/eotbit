@@ -44,9 +44,12 @@ export class Terrain {
       for (let j = 0; j <= samples; j++) {
         const t = j / samples;
         const p = onRoute(route, t);
-        const alpha = smooth(
-          (distance * t - from.flatRadius) / (distance - from.flatRadius - to.flatRadius),
-        );
+        // 도약 구간을 수평으로 남기고 앞뒤 비탈에 고도 차를 나눈다.
+        const span = distance - from.flatRadius - to.flatRadius;
+        const d = distance * t - from.flatRadius;
+        const shelf = Math.min(10, span / 4);
+        const ramp = span / 2 - shelf;
+        const alpha = 0.5 * (smooth(d / ramp) + smooth((d - ramp - 2 * shelf) / ramp));
         this.stamp(
           p.x,
           p.z,

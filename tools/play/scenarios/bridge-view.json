@@ -1,0 +1,15 @@
+{
+  "mode": "field",
+  "seed": 2026,
+  "expedition": "monolith",
+  "steps": [
+    { "ticks": 108, "reload": true, "input": [{ "kind": "key", "code": "KeyW", "down": true }] },
+    { "ticks": 86, "input": [{ "kind": "pointer", "x": 514, "y": 502 }] },
+    {
+      "ticks": 28,
+      "input": [{ "kind": "key", "code": "KeyW", "down": false }],
+      "expect": { "field": { "site": 5 }, "player": { "airborne": false } },
+      "capture": true
+    }
+  ]
+}

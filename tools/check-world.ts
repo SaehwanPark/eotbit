@@ -1,6 +1,12 @@
 import { planCrossings, feasible } from '../src/domain/world/crossings';
 import assert from 'node:assert/strict';
-import { generatorVersion, onRoute, stageId, type Site } from '../src/domain/world/graph';
+import {
+  generatorVersion,
+  onRoute,
+  departure,
+  stageId,
+  type Site,
+} from '../src/domain/world/graph';
 import { planHighland } from '../src/domain/world/highland';
 import { Terrain } from '../src/domain/world/terrain';
 import { echoAt, shrinePoint, shrines } from '../src/domain/progression/journey';
@@ -71,14 +77,14 @@ for (let seed = 0; seed < 1000; seed++) {
       const stone = shrinePoint(graph, kind);
       const site = graph.main.find((s) => s.kind === kind)!;
       where = '비석 ' + site.id;
-      const distance = Math.hypot(site.x - stone.x, site.z + 5 - stone.z);
+      const { ux, uz } = departure(graph, site);
+      const x = site.x - 5 * ux,
+        z = site.z - 5 * uz;
+      const distance = Math.hypot(x - stone.x, z - stone.z);
       assert.ok(distance > 1.17 && distance < 4.5, '복귀 직후 비석 상호작용');
-      assert.ok(
-        terrain.walkable(stone.x, stone.z) && terrain.walkable(site.x, site.z + 5),
-        '비석 지면',
-      );
+      assert.ok(terrain.walkable(stone.x, stone.z) && terrain.walkable(x, z), '비석 지면');
       for (const p of props) {
-        assert.ok(Math.hypot(p.x - site.x, p.z - site.z - 5) > p.radius + 0.45, '복귀 위치가 막힘');
+        assert.ok(Math.hypot(p.x - x, p.z - z) > p.radius + 0.45, '복귀 위치가 막힘');
         assert.ok(Math.hypot(p.x - stone.x, p.z - stone.z) > p.radius + 0.9, '비석 중첩');
       }
     }
@@ -117,13 +123,14 @@ for (let seed = 0; seed < 1000; seed++) {
     }
     for (const route of graph.routes) {
       where = route.from.id + '→' + route.to.id;
-      const nearby = props.filter(
-        (p) => Math.min(Math.abs(p.z - route.from.z), Math.abs(p.z - route.to.z)) < 42,
-      );
+      const nearby = props;
       let previous = route.from.elevation;
-      for (let n = 0; n <= 100; n++) {
+      const samples = Math.ceil(
+        Math.hypot(route.to.x - route.from.x, route.to.z - route.from.z) * 2,
+      );
+      for (let n = 0; n <= samples; n++) {
         points++;
-        const { x, z } = onRoute(route, n / 100);
+        const { x, z } = onRoute(route, n / samples);
         assert.ok(terrain.edgeDistance(x, z) < -2.5, '통로 폭 부족');
         const now = terrain.getTerrainHeight(x, z);
         assert.ok(Math.abs(previous - now) < 0.55, '통로 단차');

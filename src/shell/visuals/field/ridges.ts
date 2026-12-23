@@ -19,19 +19,19 @@ function smooth(value: number) {
 export function ridges(field: Field, stone: Texture) {
   const { terrain, layout } = field;
   const noise = createNoise2D(mulberry32(layout.terrainSeed ^ 0x48776a));
-  const end = field.eclipse.arena.z;
+  const end = terrain.minZ;
   const geometry = new BufferGeometry();
   const points = [],
     uv = [],
     colors = [],
     indices = [];
   const tint = new Color();
-  const width = 143,
+  const width = Math.ceil((terrain.maxX - terrain.minX + 300) / 3),
     step = 3;
   let row = 0;
-  for (let z = end - 189; z <= 191; z += step, row++) {
+  for (let z = end - 189; z <= terrain.maxZ + 150; z += step, row++) {
     for (let j = 0; j < width; j++) {
-      const x = step * (j - (width - 1) / 2);
+      const x = terrain.minX - 150 + step * j;
       const edge = terrain.edgeDistance(x, z);
       const range = Math.max(Math.abs(x), z, end - z);
       const rim = noise(x / 38, z / 54);

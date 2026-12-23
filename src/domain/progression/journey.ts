@@ -2,6 +2,7 @@ import {
   generatorVersion,
   stageId,
   onRoute,
+  departure,
   type Graph,
   type Point,
   type Site,
@@ -81,7 +82,8 @@ export function canRest(shrine: Shrine, bosses: Bosses) {
 export function shrinePoint(graph: Graph, kind: Shrine): Point {
   const site = graph.sites.find((s) => s.kind === kind);
   if (!site) throw Error('비석이 없는 경로입니다.');
-  return { x: site.x - 2.4, z: site.z + 3 };
+  const { ux, uz } = departure(graph, site);
+  return { x: site.x - 3 * ux + 2.4 * uz, z: site.z - 3 * uz - 2.4 * ux };
 }
 
 // 문과 잔향 모두 휘어진 진입로의 중심선을 따른다.

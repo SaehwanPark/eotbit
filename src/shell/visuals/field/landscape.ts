@@ -36,15 +36,17 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
     for (let col = 0; col < width; col++) {
       const x = left + col,
         z = top + row;
-      const cliff = terrain.edgeDistance(x, z) > 1.5 || field.traversal.gap({ x, z });
+      const gap = field.traversal.gap({ x, z });
+      const cliff = terrain.edgeDistance(x, z) > 1.5 || gap;
       const cut = cliff ? 12 + Math.sin(x * 4 + z * 7) * 1.9 + Math.cos(z * 1.8 - x * 2.9) : 0;
-      positions.push(x, terrain.getTerrainHeight(x, z) - cut, z);
+      const y = gap ? -19 : terrain.getTerrainHeight(x, z) - cut;
+      positions.push(x, y, z);
       // 경계를 공유하는 정점은 이웃 타일에서도 같은 차분으로 법선을 얻는다.
       const dx = terrain.getTerrainHeight(x - 1, z) - terrain.getTerrainHeight(x + 1, z);
       const dz = terrain.getTerrainHeight(x, z - 1) - terrain.getTerrainHeight(x, z + 1);
       const inv = 1 / Math.hypot(dx, 2, dz);
       normals.push(dx * inv, 2 * inv, dz * inv);
-      uv.push(x / 6.6, (-z + cut * 0.8) / 6.6);
+      uv.push(x / 6.6, (-z + (cliff ? y : 0)) / 6.6);
       blend.push(cliff ? -4 : terrain.stoneRatio(x, z));
       if (row === tileSize || col === tileSize) continue;
       const i = row * width + col;
@@ -123,7 +125,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   scene.background = sky;
   scene.environment = sky;
   scene.environmentIntensity = 0.37;
-  scene.fog = new FogExp2(new Color(0x859eaf), 0.0125);
+  scene.fog = new FogExp2(new Color(0x859eaf), 0.0064);
   const material = terrainMaterial(stone, grass, normal);
   const terrain = field.terrain;
   const count = ((terrain.maxX - terrain.minX) * (terrain.maxZ - terrain.minZ)) / tileSize ** 2;

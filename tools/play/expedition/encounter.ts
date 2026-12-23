@@ -45,6 +45,7 @@ export function clear(pilot: Pilot, site: Site) {
   const captures = new Set<string>();
   const pack = field.enemies.filter((enemy) => enemy.spawn.site === site);
   pilot.walk(site, site.flatRadius + 3.8);
+
   const start = world.tick;
   let lastAttack = 0,
     lastLock = 0;
@@ -127,6 +128,9 @@ export function clear(pilot: Pilot, site: Site) {
         move = ['guard'];
         if (polarity !== threat.color) tap.push('switch');
       }
+    } else if (locked && alive.length >= 6 && distance < 3.8 && gauge >= 40 && !rush) {
+      move = [];
+      tap.push(switchForAttack ? 'switch' : 'melee');
     } else if (rush && stamina > 25) move = ['guard'];
     else if (threat.time < 0.24 && stamina > 20 && (gauge < 100 || distance > 4)) {
       move.push('guard');
@@ -210,6 +214,12 @@ export function travel(pilot: Pilot, from: number, to: number) {
   if (section) cross(pilot, section);
   else pilot.walk(onRoute(route, 0.5), 1);
   if (goal.kind === 'arena' || goal.kind === 'branch') clear(pilot, goal);
-  else pilot.walk(goal, 4);
+  else {
+    pilot.walk(goal, 2);
+    pilot.walk(
+      pilot.field.stones.find((p) => p.kind === goal.kind)!,
+      2.5,
+    );
+  }
   pilot.checkpoint(goal.kind === 'branch');
 }

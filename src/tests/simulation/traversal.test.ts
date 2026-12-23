@@ -121,7 +121,7 @@ it('붕괴석은 예고 뒤에 무너지고 재시도 또는 180틱 뒤 복구�
   expect(path.broken.has(stone)).toBe(false);
   expect(world.fighter.hp).toBe(100);
 });
-it('이전 생성기의 협곡 위 잔향은 입구에 복원하고 장착과 성장 상태를 유지한다', () => {
+it('이전 생성기의 협곡 위 잔향은 활성 비석 구역에 복원하고 장착과 성장 상태를 유지한다', () => {
   const { path } = scene();
   const c = path.sections[0]!;
   const data = {
@@ -134,11 +134,11 @@ it('이전 생성기의 협곡 위 잔향은 입구에 복원하고 장착과 �
   };
   const store = new GameSave(() => ({ getItem: () => JSON.stringify(data), setItem: () => {} }));
   const saved = store.read()!;
-  expect(saved.generatorVersion).toBe(2);
+  expect(saved.generatorVersion).toBe(3);
   const restored = new World(2026, () => {}, 'field', saved);
   expect(restored.campaign!.data.echo).toEqual({
-    x: c.stones[0]!.x,
-    z: c.stones[0]!.z,
+    x: 0,
+    z: 0,
     amount: 73,
   });
   expect(restored.fighter.build).toEqual(data.build);
@@ -148,13 +148,13 @@ it('협곡 사망 후 직전 지면의 잔향을 회수하고 다시 로드해�
   const { world, field, path, advance } = scene();
   field.current = field.layout.graph.main[1]!;
   const site = field.current;
-  world.x = site.x + site.flatRadius;
+  world.x = site.x - site.flatRadius;
   world.z = site.z;
   world.ground = site.elevation;
   world.rewards.resonance = 303;
   advance();
   const safe = { ...path.safe };
-  world.x += 3;
+  world.x -= 3;
   advance(46);
   expect(world.fighter.hp).toBe(0);
   expect(world.campaign!.data.echo).toEqual({ x: safe.x, z: safe.z, amount: 303 });

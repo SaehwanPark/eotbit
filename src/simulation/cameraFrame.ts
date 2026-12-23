@@ -1,7 +1,6 @@
 import type { World } from './worldRuntime';
 
 export const VERTICAL_FOV = 49;
-const halfHeight = Math.tan((VERTICAL_FOV * Math.PI) / 360);
 
 // 화면에 그리는 구도와 E의 시야 검사를 같은 시점에서 계산한다.
 export class CameraFrame {
@@ -11,6 +10,7 @@ export class CameraFrame {
   focusX = 0;
   focusY = 0;
   focusZ = 0;
+  fov = VERTICAL_FOV;
   aspect = 16 / 9;
   private yaw = 0;
   private pitch = 0;
@@ -52,7 +52,7 @@ export class CameraFrame {
           const back = dx * forwardX + dz * forwardZ;
           return back > 0.6 && back < 3.7 && Math.abs(dx * forwardZ - dz * forwardX) < 1.05;
         });
-      const minPitch = crowded ? 0.94 : rim ? 0.81 : world.fighter.airborne ? 0.68 : 0;
+      const minPitch = crowded ? 0.94 : rim ? 0.81 : world.fighter.airborne ? 0.68 : -0.5;
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
       this.pitch += (Math.max(minPitch, pitch) - this.pitch) * blend;
       this.radius +=
@@ -64,6 +64,7 @@ export class CameraFrame {
       this.sampled = tick;
     }
     this.yaw = yaw;
+    this.fov = VERTICAL_FOV + Math.max(0, -this.pitch) * 64;
     const { radius, lead, offset } = this;
     const distance = radius * Math.cos(this.pitch);
     this.focusX = x + lead * forwardX - offset * forwardZ;
@@ -76,6 +77,12 @@ export class CameraFrame {
     this.x = this.focusX - forwardX * distance;
     this.y = this.focusY + radius * Math.sin(this.pitch);
     this.z = this.focusZ - forwardZ * distance;
+    if (this.pitch < 0 && world.field) {
+      // 올려다볼 때 지면 밑으로 카메라가 내려가지 않게 어깨 뒤에서 회전한다.
+      const rise = -radius * Math.sin(this.pitch);
+      this.y += rise;
+      this.focusY += rise;
+    }
     // 다리 아래에서 뛰어도 시선이 상판을 통과하지 않게 한다.
     const deck = world.field?.traversal.deck(world) ?? -Infinity;
     if (world.ground < deck - 0.25) {
@@ -86,6 +93,7 @@ export class CameraFrame {
   }
 
   contains(x: number, y: number, z: number) {
+    const halfHeight = Math.tan((this.fov * Math.PI) / 360);
     const dx = x - this.x,
       dy = y - this.y,
       dz = z - this.z;

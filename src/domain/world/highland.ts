@@ -2,7 +2,7 @@ import { generateGraph, generatorVersion, stageId, worldSeeds } from './graph';
 import { decorate, populate } from './placement';
 
 export function planHighland(masterSeed: number, propAttempts = 19) {
-  // 1의 그래프·지면·스폰 좌표를 보존하고 새 지형만 독립된 난수열로 만든다.
+  // 편성과 장식 난수열을 보존해 고정 경로의 영향을 분리한다.
   const seeds = worldSeeds(masterSeed, stageId, 1);
   const graph = generateGraph(seeds.graph);
   return {
@@ -10,7 +10,7 @@ export function planHighland(masterSeed: number, propAttempts = 19) {
     generatorVersion,
     stageId,
     graph,
-    crossingSeed: worldSeeds(masterSeed).terrain,
+    crossingSeed: worldSeeds(masterSeed, stageId, 2).terrain,
     terrainSeed: seeds.terrain,
     props: decorate(graph, seeds.props, propAttempts),
     spawns: populate(graph, seeds.squads),

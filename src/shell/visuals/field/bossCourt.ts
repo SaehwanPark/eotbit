@@ -7,6 +7,8 @@ import {
   MeshBasicMaterial,
   Object3D,
   RingGeometry,
+  SphereGeometry,
+  Group,
   type Plane,
   type Scene,
 } from 'three';
@@ -122,6 +124,21 @@ export function createBossCourt(scene: Scene, field: Field, boss: Boss, foregrou
   );
   boundary.position.set(arena.x, arena.elevation + 0.43, arena.z);
   scene.add(pillars, marks, boundary);
+  // 들머리에서 봤던 일식이 정상의 문 바로 위에 남는다.
+  if (boss.kind === 'eclipse') {
+    const sun = new Group();
+    const shadow = new Mesh(
+      new SphereGeometry(5, 32, 24),
+      new MeshBasicMaterial({ color: 0x162332 }),
+    );
+    const corona = new MeshBasicMaterial({ color: 0xffedbf, side: DoubleSide });
+    sun.add(shadow, new Mesh(new RingGeometry(5.05, 5.48, 96), corona));
+    for (let i = 0; i < 4; i++)
+      sun.add(new Mesh(new RingGeometry(6.4, 6.54, 96, 1, (i * Math.PI) / 2, 1.33), corona));
+    sun.position.set(arena.x - 10, arena.elevation + 37, arena.z);
+    sun.lookAt(0, 0, 0);
+    scene.add(sun);
+  }
   return (z: number) => {
     boundary.visible = boss.active;
     pillars.visible = marks.visible = Math.abs(z - arena.z) < 105;

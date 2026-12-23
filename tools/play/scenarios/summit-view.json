@@ -1,0 +1,5 @@
+{
+  "mode": "field",
+  "seed": 2026,
+  "steps": [{ "ticks": 40, "input": [{ "kind": "pointer", "x": 1005, "y": 48 }], "capture": true }]
+}

@@ -6,7 +6,7 @@ import {
   unlocked,
   type Journey,
 } from '../../domain/progression/journey';
-import { generatorVersion, stageId } from '../../domain/world/graph';
+import { generatorVersion, stageId, generateGraph, worldSeeds } from '../../domain/world/graph';
 
 const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
@@ -15,9 +15,7 @@ const shrine = z.enum(shrines);
 const record = z
   .strictObject({
     saveVersion: z.literal(saveVersion),
-    generatorVersion: z
-      .union([z.literal(1), z.literal(generatorVersion)])
-      .transform(() => generatorVersion),
+    generatorVersion: z.union([z.literal(1), z.literal(2), z.literal(generatorVersion)]),
     corridorClaimed: z.boolean().default(false),
     stageId: z.literal(stageId),
     seed: z.int().min(0).max(0xffffffff),
@@ -37,8 +35,8 @@ const record = z
       .strictObject({
         layer: z.enum(['upper', 'lower']).optional(),
         amount: z.int().positive(),
-        x: z.number().min(-150).max(150),
-        z: z.number().min(-800).max(45),
+        x: z.number().min(-250).max(300),
+        z: z.number().min(-800).max(180),
       })
       .nullable(),
     kills: count,
@@ -60,6 +58,17 @@ const record = z
       activated.includes(checkpoint) &&
       activated.every((s) => canRest(s, bosses))
     );
+  })
+  .transform((data) => {
+    if (data.generatorVersion === generatorVersion) return data;
+    // 직선 경로의 좌표는 나선형 능선에서 허공이 될 수 있다.
+    const graph = generateGraph(worldSeeds(data.seed).graph);
+    const { x, z } = graph.main.find((s) => s.kind === data.checkpoint)!;
+    return {
+      ...data,
+      generatorVersion,
+      echo: data.echo ? { x, z, amount: data.echo.amount } : null,
+    };
   });
 
 export type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;

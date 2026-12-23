@@ -7,8 +7,8 @@ it('높이 조회는 타일 경계를 공유하고 경사에서 그려지는 두
   const plan = planHighland(2026);
   const t = new Terrain(plan.graph, plan.terrainSeed);
   const height = (x: number, z: number) => t.getTerrainHeight(x, z);
-  for (const x of [-65, -1, 0, 63]) {
-    for (let z = -463; z < -25; z += 37) {
+  for (const x of [-1, 0, 63, 127, 191]) {
+    for (let z = t.minZ; z < t.maxZ; z += 37) {
       const a = height(x, z),
         b = height(x + 1, z),
         c = height(x, z + 1),
