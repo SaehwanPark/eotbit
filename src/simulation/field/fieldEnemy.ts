@@ -406,20 +406,21 @@ export class FieldEnemy extends Enemy {
     if (
       this.mode === 'idle' &&
       this.hp === this.maxHp &&
-      (road
-        ? range > site.flatRadius - 1 || world.fighter.airborne
-        : range > site.flatRadius + 3 || homeDistance > 26)
+      (field.traversal.active ||
+        (road
+          ? range > site.flatRadius - 1 || world.fighter.airborne
+          : range > site.flatRadius + 3 || homeDistance > 26))
     ) {
       if (range < 65) this.watch(field, tick);
       return;
     }
-    // 전투장을 달려 나가도 다음 순찰 지점이나 도약대까지 양쪽 무리가 겹치지 않는다.
+    // 전투장을 달려 나가도 다음 순찰 지점까지 양쪽 무리가 겹치지 않는다.
     const outside = road
       ? range > site.flatRadius + 0.5
       : range > site.flatRadius + leashMargin ||
         homeDistance > site.flatRadius * 1.6 + leashMargin ||
         (range > site.flatRadius + 3 && field.onApproach(world));
-    if (this.mode === 'return' || outside) {
+    if (field.traversal.active || this.mode === 'return' || outside) {
       if (this.mode !== 'idle' || this.hp < this.maxHp) this.returnHome(world, field);
       return;
     }

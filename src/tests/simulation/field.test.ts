@@ -186,6 +186,25 @@ it('통로 적은 양쪽에서 착지한 뒤에만 발견하고 다음 구역 �
   }
 });
 
+it('메아리벼랑에서 날아오던 탄과 지면파는 바람 절터 입구 고정석까지 따라오지 않는다', () => {
+  const { world, field, run } = fieldRoom(2026);
+  const section = field.traversal.sections.find((c) => c.route.to.id === 7)!;
+  const stone = section.stones[0]!;
+  Object.assign(world, { x: stone.x, z: stone.z, ground: stone.y });
+  const gunner = field.enemies.find(
+    (e) => e.spawn.site === section.route.from && e.spawn.role === 'gunner',
+  )!;
+  gunner.mode = 'pursue';
+  world.barrage.shots.spawn('white', stone.x, stone.y + 1.1, stone.z, 0, 0, 0);
+  world.barrage.shock(world, gunner.x, gunner.z, 'white');
+  run();
+  expect(field.traversal.active).toBe(section);
+  expect(gunner.mode).not.toBe('pursue');
+  expect(world.barrage.shots.count).toBe(0);
+  expect(world.barrage.waves).toHaveLength(0);
+  expect(world.fighter.hp).toBe(100);
+});
+
 it('바람길을 지나치면 안개너울 통로의 공명수가 발견하기 전에 첫 무리가 돌아선다', () => {
   const { world, field, events, run } = fieldRoom(2026);
   const post = field.posts.find((p) => p.site.route.to.id === 2)!;

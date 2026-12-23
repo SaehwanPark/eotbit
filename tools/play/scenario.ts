@@ -43,13 +43,15 @@ const scenarioSchema = z.object({
 
 export async function readScenario(source: string) {
   const parsed = scenarioSchema.parse(
-    ['journey', 'main-route', 'journey-skip', 'main-route-skip'].includes(source)
-      ? (await import('./expedition/journey')).planJourney(
-          source.startsWith('journey'),
-          undefined,
-          source.endsWith('-skip'),
-        )
-      : JSON.parse(await readFile(source, 'utf8')),
+    source === 'main-route-rush' || source === 'journey-rush'
+      ? (await import('./expedition/rush')).planRush(source === 'journey-rush')
+      : ['journey', 'main-route', 'journey-skip', 'main-route-skip'].includes(source)
+        ? (await import('./expedition/journey')).planJourney(
+            source.startsWith('journey'),
+            undefined,
+            source.endsWith('-skip'),
+          )
+        : JSON.parse(await readFile(source, 'utf8')),
   );
   // 기록에는 준비 입력도 펼쳐 넣어 나중에 공통 시나리오가 바뀌어도 그대로 재생한다.
   const setup: ScenarioStep[] = [];

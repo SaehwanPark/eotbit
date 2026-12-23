@@ -166,12 +166,11 @@ function checkGate(world: World) {
 }
 
 // 거리 계산만으로는 착지하는 틱에 움직이는 돌을 놓치는 결함을 찾을 수 없다.
-// 전투장과 관문만 비우고 통로 순찰은 살려 둔 채 양쪽 입구에서 이동·점프·검 전환을 재생한다.
+// 관문만 열고 전투장과 통로 적을 모두 살려 둔 채 양쪽 입구에서 이동·점프·검 전환을 재생한다.
 function checkJumps(seed: number) {
   const pilot = new Pilot(seed);
   const { field, world } = pilot;
   pilot.campaign.update({ bosses: { monolith: true, eclipse: false } });
-  for (const enemy of field.enemies) if (enemy.spawn.site.kind !== 'passage') enemy.hp = 0;
   for (const c of field.traversal.sections) {
     for (const reverse of [false, true]) {
       const entry = reverse ? c.stones.at(-1)! : c.stones[0]!;

@@ -158,7 +158,7 @@ export class Field {
       if ((post.x - world.x) ** 2 + (post.z - world.z) ** 2 < (post.site.flatRadius + 3) ** 2)
         return true;
     }
-    return this.traversal.section(world) !== null;
+    return false;
   }
 
   update(world: World) {
