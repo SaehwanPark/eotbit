@@ -21,6 +21,8 @@ import { World } from '../src/simulation/worldRuntime';
 import { rideTicks } from '../src/simulation/field/shortcut';
 import { echoAt, shrinePoint, shrines } from '../src/domain/progression/journey';
 import type { Spawn } from '../src/domain/world/placement';
+import { Pilot } from './play/expedition/pilot';
+import { cross } from './play/expedition/encounter';
 
 const maxDot = Math.cos((120 * Math.PI) / 180);
 const budgets = new Set([0, 3, 6, 9]);
@@ -30,7 +32,9 @@ let replacements = 0;
 let firstReplacement: (Rejection & { seed: number }) | undefined;
 let sites = 0,
   arenas = 0,
-  points = 0;
+  points = 0,
+  traversals = 0,
+  jumps = 0;
 function checkSquad(site: Site, squad: Spawn[]) {
   arenas++;
   const white = squad.filter((s) => s.polarity === 'white'),
@@ -157,6 +161,31 @@ function checkGate(world: World) {
   }
   assert.equal(world.field!.current, upper.site);
   assert.equal(world.ground, upper.y);
+}
+
+// 거리 계산만으로는 착지하는 틱에 움직이는 돌을 놓치는 결함을 찾을 수 없다.
+// 적과 관문을 정리한 뒤 각 구간의 양쪽 입구에서 실제 이동·점프·검 전환을 재생한다.
+function checkJumps(seed: number) {
+  const pilot = new Pilot(seed);
+  const { field, world } = pilot;
+  pilot.campaign.update({ bosses: { monolith: true, eclipse: false } });
+  for (const enemy of field.enemies) enemy.hp = 0;
+  for (const c of field.traversal.sections) {
+    for (const reverse of [false, true]) {
+      const entry = reverse ? c.stones.at(-1)! : c.stones[0]!;
+      field.current = reverse ? c.route.to : c.route.from;
+      world.x = entry.x;
+      world.z = entry.z;
+      world.ground = entry.y;
+      world.yaw = Math.atan2(c.ux, -c.uz) + (reverse ? Math.PI : 0);
+      field.traversal.reset(world);
+      world.view.update(world, true);
+      cross(pilot, c, reverse);
+      traversals++;
+    }
+  }
+  assert.ok(!pilot.events.some((e) => e.type === 'RETRY'), '발판 재시도');
+  jumps += pilot.events.filter((e) => e.type === 'JUMP').length;
 }
 
 for (let seed = 0; seed < 1000; seed++) {
@@ -298,6 +327,8 @@ for (let seed = 0; seed < 1000; seed++) {
           assert.ok((p.x - x) ** 2 + (p.z - z) ** 2 > (2.5 + p.radius) ** 2, '통로 장애물');
       }
     }
+    where = '발판 양방향 입력';
+    checkJumps(seed);
   } catch (error) {
     console.error({ stageId, generatorVersion, seed, where });
     throw error;
@@ -312,6 +343,8 @@ console.log({
   sites,
   arenas,
   points,
+  traversals,
+  jumps,
   shapes: shapes.size,
   replacements,
   firstReplacement,

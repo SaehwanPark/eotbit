@@ -189,7 +189,9 @@ export class Traversal {
     for (const s of c.stones) {
       if (!supports(s, world.fighter.polarity, this.age(s, world.tick))) continue;
       const center = stoneAt(c, s, world.tick);
-      if (world.ground < center.y - (world.fighter.airborne ? 1e-7 : 0.25)) continue;
+      // 발은 아직 직전 틱 높이다. 그 사이에 상승한 돌이 발을 지나쳐도 착지한다.
+      const before = landing && s.kind === 'lift' ? stoneAt(c, s, world.tick - 1).y : center.y;
+      if (world.ground < before - (world.fighter.airborne ? 1e-7 : 0.25)) continue;
       const { along, side } = coordinates({ ...center, ux: c.ux, uz: c.uz }, p);
       const da = Math.sign(along) * Math.max(0, Math.abs(along) - s.half);
       const db = Math.sign(side) * Math.max(0, Math.abs(side) - s.width);

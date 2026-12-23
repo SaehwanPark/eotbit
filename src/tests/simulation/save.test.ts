@@ -144,3 +144,26 @@ it.each([3, 4])('생성기 %i의 다리가 돌아가도 같은 층에서만 메�
     expect(world.rewards.resonance).toBe(327);
   }
 });
+
+it('이전 도로에 생긴 협곡 안의 메아리를 입구 고정석에서 한 번만 회수한다', () => {
+  const seed = 4;
+  const field = new World(seed, () => {}, 'field').field!;
+  const bridge = field.traversal.sections.find((s) => s.kind === 'causeway')!;
+  const [entry, second] = bridge.stones;
+  const echo = { x: (entry!.x + second!.x) / 2, z: (entry!.z + second!.z) / 2, amount: 209 };
+  expect(field.traversal.gap(echo)).toBe(true);
+  const m = memory(JSON.stringify({ ...newJourney(seed), generatorVersion: 4, echo }));
+  const port = new GameSave(m.storage);
+  const restored = new World(seed, () => {}, 'field', port.read()!);
+  const { x, z, y } = entry!;
+  expect(restored.campaign!.data.echo).toEqual({ x, z, amount: 209 });
+  Object.assign(restored, { x, z, ground: y });
+  restored.campaign!.collect(restored);
+  restored.campaign!.collect(restored);
+  expect(port.write(restored.campaign!.snapshot())).toBe(true);
+  expect(new GameSave(m.storage).read()).toMatchObject({
+    generatorVersion,
+    echo: null,
+    resonance: 209,
+  });
+});
