@@ -27,8 +27,8 @@ export function retry(pilot: Pilot) {
   pilot.checkpoint();
 }
 
-export function reachMidpoint(optional: boolean) {
-  const pilot = new Pilot();
+export function reachMidpoint(optional: boolean, seed?: number) {
+  const pilot = new Pilot(seed);
   const { field, campaign } = pilot;
   const { sites } = field.layout.graph;
   travel(pilot, 0, 1);
@@ -76,16 +76,16 @@ export function climb(pilot: Pilot, optional: boolean) {
   travel(pilot, 8, 9);
 }
 
-export function reachThreshold(optional: boolean) {
-  const pilot = reachMidpoint(optional);
+export function reachThreshold(optional: boolean, seed?: number) {
+  const pilot = reachMidpoint(optional, seed);
   climb(pilot, optional);
   rest(pilot, ['vit', 'end']);
 
   return pilot;
 }
 
-export function planJourney(optional = true) {
-  const pilot = reachThreshold(optional);
+export function planJourney(optional = true, seed?: number) {
+  const pilot = reachThreshold(optional, seed);
   const { field, world, campaign } = pilot;
   const attempts = [
     ['range', 12],

@@ -3,7 +3,7 @@ import { FIXED_DT } from '../../../src/simulation/fixedLoop';
 import { control, Controls } from '../../../src/simulation/controls';
 import { World, type GameEvent } from '../../../src/simulation/worldRuntime';
 import type { Journey } from '../../../src/domain/progression/journey';
-import type { Point } from '../../../src/domain/world/graph';
+import { referenceSeed, type Point } from '../../../src/domain/world/graph';
 import type { DeviceInput } from '../protocol';
 import type { ScenarioStep } from '../scenario';
 
@@ -46,8 +46,10 @@ export class Pilot {
   readonly field;
   readonly campaign;
 
-  constructor(saved?: Journey) {
-    this.world = new World(2026, (e) => this.events.push(e), 'field', saved);
+  constructor(start: number | Journey = referenceSeed) {
+    const seed = typeof start === 'number' ? start : start.seed;
+    const saved = typeof start === 'number' ? undefined : start;
+    this.world = new World(seed, (e) => this.events.push(e), 'field', saved);
     this.field = this.world.field!;
     this.campaign = this.world.campaign!;
   }

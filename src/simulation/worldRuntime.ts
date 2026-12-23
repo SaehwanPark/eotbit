@@ -365,6 +365,7 @@ export class World {
     if (this.field && !this.field.boss) {
       this.field.update(this);
       this.resolveDefeats();
+      this.field.checkClear(this);
     } else {
       this.resolveDefeats();
       if (this.field) this.field.update(this);

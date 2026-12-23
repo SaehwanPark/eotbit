@@ -6,7 +6,13 @@ import {
   unlocked,
   type Journey,
 } from '../../domain/progression/journey';
-import { generatorVersion, stageId, generateGraph, worldSeeds } from '../../domain/world/graph';
+import {
+  generatorVersion,
+  stageId,
+  referenceSeed,
+  generateGraph,
+  worldSeeds,
+} from '../../domain/world/graph';
 
 const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
@@ -15,7 +21,12 @@ const shrine = z.enum(shrines);
 const record = z
   .strictObject({
     saveVersion: z.literal(saveVersion),
-    generatorVersion: z.union([z.literal(1), z.literal(2), z.literal(generatorVersion)]),
+    generatorVersion: z.union([
+      z.literal(1),
+      z.literal(2),
+      z.literal(3),
+      z.literal(generatorVersion),
+    ]),
     corridorClaimed: z.boolean().default(false),
     shortcutOpen: z.boolean().default(false),
     stageId: z.literal(stageId),
@@ -63,7 +74,9 @@ const record = z
   })
   .transform((data) => {
     if (data.generatorVersion === generatorVersion) return data;
-    // 직선 경로의 좌표는 나선형 능선에서 허공이 될 수 있다.
+    if (data.generatorVersion === 3 && data.seed === referenceSeed)
+      return { ...data, generatorVersion };
+    // 다른 경로에서는 기존 좌표가 허공이 될 수 있다.
     const graph = generateGraph(worldSeeds(data.seed).graph);
     const { x, z } = graph.main.find((s) => s.kind === data.checkpoint)!;
     return {

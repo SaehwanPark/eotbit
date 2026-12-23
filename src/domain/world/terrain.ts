@@ -1,13 +1,9 @@
+import { roadRadius, landingSpan } from './connections';
 import { createNoise2D } from 'simplex-noise';
 import { mulberry32 } from '../shared/prng';
-import { onRoute, type Graph } from './graph';
+import type { Graph, Route } from './graph';
 
 export const tileSize = 64;
-export const roadRadius = 4;
-// 양쪽 경사로에 거리의 절반 이상을 남긴다.
-export function landingSpan(span: number) {
-  return Math.min(14, span / 4);
-}
 const skirt = 16;
 const down = (v: number) => Math.floor((v - 48) / tileSize) * tileSize;
 const up = (v: number) => Math.ceil((v + 48) / tileSize) * tileSize;
@@ -40,29 +36,7 @@ export class Terrain {
     this.paving = new Float32Array(size);
     for (const { x, z, elevation, flatRadius } of graph.sites)
       this.stamp(x, z, elevation, flatRadius, flatRadius * 0.76);
-    for (const route of graph.routes) {
-      const { from, to } = route;
-      const distance = Math.hypot(from.x - to.x, from.z - to.z);
-      // 1m 격자 간격보다 촘촘히 찍고 평탄부 사이에서만 높이를 섞는다.
-      const samples = Math.ceil(distance * 1.6);
-      for (let j = 0; j <= samples; j++) {
-        const t = j / samples;
-        const p = onRoute(route, t);
-        // 도약 구간을 수평으로 남기고 앞뒤 비탈에 고도 차를 나눈다.
-        const span = distance - from.flatRadius - to.flatRadius;
-        const d = distance * t - from.flatRadius;
-        const shelf = landingSpan(span);
-        const ramp = span / 2 - shelf;
-        const alpha = 0.5 * (smooth(d / ramp) + smooth((d - ramp - 2 * shelf) / ramp));
-        this.stamp(
-          p.x,
-          p.z,
-          from.elevation + alpha * (to.elevation - from.elevation),
-          roadRadius,
-          2,
-        );
-      }
-    }
+    for (const route of graph.routes) this.road(route);
     const noise = createNoise2D(mulberry32(seed));
     for (let z = this.minZ; z <= this.maxZ; z++) {
       for (let x = this.minX; x <= this.maxX; x++) {
@@ -88,18 +62,61 @@ export class Terrain {
     for (let z = Math.floor(cz - extent); z <= cz + extent; z++) {
       for (let x = Math.floor(cx - extent); x <= cx + extent; x++) {
         const distance = Math.sqrt((x - cx) ** 2 + (z - cz) ** 2);
-        const i = this.index(x, z);
-        const edge = distance - radius;
-        if (edge < this.edges[i]!) {
-          this.edges[i] = edge;
-          this.heights[i] = height;
-        }
-        this.paving[i] = Math.max(
-          this.paving[i]!,
-          Math.max(0, Math.min(1.5, (paved - distance) / 2 + 0.5)),
+        this.paint(x, z, distance, height, radius, paved);
+      }
+    }
+  }
+
+  // 도로의 가장 가까운 지점에 격자를 투영한다. 경사면에서 표본을 반올림하면 계단이 생긴다.
+  private road({ from, to }: Route) {
+    const dx = to.x - from.x,
+      dz = to.z - from.z;
+    const length = Math.hypot(dx, dz);
+    const span = length - from.flatRadius - to.flatRadius;
+    const shelf = landingSpan(span);
+    const ramp = span / 2 - shelf;
+    const extent = roadRadius + skirt;
+    const right = Math.max(from.x, to.x) + extent;
+    const bottom = Math.max(from.z, to.z) + extent;
+    for (let z = Math.floor(Math.min(from.z, to.z) - extent); z <= bottom; z++) {
+      for (let x = Math.floor(Math.min(from.x, to.x) - extent); x <= right; x++) {
+        const u = x - from.x,
+          v = z - from.z;
+        const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (length * length)));
+        const distance = Math.sqrt((u - t * dx) ** 2 + (v - t * dz) ** 2);
+        if (distance >= extent) continue;
+        const d = length * t - from.flatRadius;
+        const alpha = 0.5 * (smooth(d / ramp) + smooth((d - ramp - 2 * shelf) / ramp));
+        this.paint(
+          x,
+          z,
+          distance,
+          from.elevation + alpha * (to.elevation - from.elevation),
+          roadRadius,
+          2,
         );
       }
     }
+  }
+
+  private paint(
+    x: number,
+    z: number,
+    distance: number,
+    height: number,
+    radius: number,
+    paved: number,
+  ) {
+    const i = this.index(x, z);
+    const edge = distance - radius;
+    if (edge < this.edges[i]!) {
+      this.edges[i] = edge;
+      this.heights[i] = height;
+    }
+    this.paving[i] = Math.max(
+      this.paving[i]!,
+      Math.max(0, Math.min(1.5, (paved - distance) / 2 + 0.5)),
+    );
   }
 
   private sample(data: Float32Array, x: number, z: number, outside: number) {

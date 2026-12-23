@@ -3,6 +3,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { chromium, type Browser } from 'playwright-core';
 import { preview } from 'vite';
 import { z } from 'zod';
+import { generateGraph, worldSeeds, generatorVersion } from '../src/domain/world/graph';
+import { newJourney } from '../src/domain/progression/journey';
 
 const assets = await readdir('dist/assets');
 for (const file of assets.filter((file) => file.endsWith('.js'))) {
@@ -111,6 +113,7 @@ try {
   delete record['clears'];
   delete record['ending'];
   delete record['corridorClaimed'];
+  delete record['shortcutOpen'];
   record['generatorVersion'] = 1;
   await write(JSON.stringify(record));
   await page.reload({ waitUntil: 'networkidle' });
@@ -119,6 +122,32 @@ try {
   await stone.waitFor();
   assert(await warning.isHidden());
   assert.equal(await saved(), fresh);
+  const base = newJourney(0);
+  const previous = {
+    ...base,
+    generatorVersion: 3,
+    activated: ['entrance', 'midpoint'],
+    checkpoint: 'midpoint',
+    bosses: { monolith: true, eclipse: false },
+    shortcutOpen: true,
+    kills: 21,
+    corridorClaimed: true,
+    build: { ...base.build, saber: 3, cores: { white: 'guardian', black: null } },
+    echo: { x: 160, z: 35, amount: 307 },
+  };
+  await write(JSON.stringify(previous));
+  await page.reload({ waitUntil: 'networkidle' });
+  await resume();
+  assert.equal(await site.innerText(), '구름다리');
+  await key('KeyQ');
+  await stone.waitFor();
+  const checkpoint = generateGraph(worldSeeds(0).graph).main.find((s) => s.kind === 'midpoint')!;
+  assert.deepEqual(JSON.parse((await saved())!), {
+    ...previous,
+    generatorVersion,
+    echo: { x: checkpoint.x, z: checkpoint.z, amount: 307 },
+  });
+
   const damaged = '{"saveVersion":99}';
   await write(damaged);
   await page.reload({ waitUntil: 'networkidle' });

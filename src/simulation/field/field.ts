@@ -162,15 +162,16 @@ export class Field {
       this.boss.think(world);
       return;
     }
-    let alive = false;
-    for (const enemy of this.enemies) {
-      if (enemy.spawn.site === site && enemy.hp > 0) alive = true;
-      enemy.think(world, this);
-    }
+    for (const enemy of this.enemies) enemy.think(world, this);
     for (const order of this.orders) order.fire(world);
-    if (!alive && (site.kind === 'arena' || site.kind === 'branch') && !this.cleared.has(site.id)) {
+  }
+
+  checkClear(world: World) {
+    const site = this.current;
+    if ((site.kind !== 'arena' && site.kind !== 'branch') || this.cleared.has(site.id)) return;
+    if (!this.enemies.some((e) => e.spawn.site === site && e.hp > 0)) {
       this.cleared.add(site.id);
-      world.emit({ type: 'ARENA_CLEARED', site: site.id, tick });
+      world.emit({ type: 'ARENA_CLEARED', site: site.id, tick: world.tick });
     }
   }
 }

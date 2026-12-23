@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import { newJourney } from '../../domain/progression/journey';
+import { generatorVersion } from '../../domain/world/graph';
+import { World } from '../../simulation/worldRuntime';
 import { GameSave } from '../../shell/storage/gameSave';
 
 function memory(start: string | null) {
@@ -80,4 +82,56 @@ it.each([
   expect(save.read()).toBeNull();
   expect(save.write(run)).toBe(false);
   expect(m.read()).toBe(raw);
+});
+
+it.each([1, 2, 3])(
+  '생성기 %i의 비석, 장비, 처치, 메아리와 개방 상태를 생성기 4에서 보존한다',
+  (version) => {
+    const progress = {
+      ...run,
+      generatorVersion: version,
+      checkpoint: 'midpoint',
+      activated: ['entrance', 'midpoint'],
+      bosses: { monolith: true, eclipse: false },
+      clears: 1,
+      kills: 75,
+      corridorClaimed: true,
+      heals: 3,
+      resonance: 430,
+      shortcutOpen: version === 3 ? true : undefined,
+      build: {
+        ...run.build,
+        saber: 4,
+        split: true,
+        cores: { white: 'guardian', black: 'afterimage' },
+      },
+      echo: { x: 160, z: -146, amount: 325, layer: 'lower' },
+    };
+    const m = memory(JSON.stringify(progress));
+    const port = new GameSave(m.storage);
+    const saved = port.read()!;
+    const world = new World(saved.seed, () => {}, 'field', saved);
+    const site = world.field!.current;
+    expect(site.kind).toBe('midpoint');
+    expect(world.campaign!.snapshot()).toEqual({
+      ...progress,
+      generatorVersion,
+      shortcutOpen: version === 3,
+      echo: { x: site.x, z: site.z, amount: 325 },
+    });
+    expect(world.fighter.build).toEqual(progress.build);
+    world.x = site.x;
+    world.z = site.z;
+    world.campaign!.collect(world);
+    expect(port.write(world.campaign!.snapshot())).toBe(true);
+    expect(new GameSave(m.storage).read()).toMatchObject({ echo: null, resonance: 755 });
+  },
+);
+
+it('기준 경로의 생성기 3은 이전 메아리의 층과 좌표까지 유지한다', () => {
+  const world = new World(2026, () => {}, 'field');
+  const { x, z } = world.field!.traversal.terraces[0]!;
+  const echo = { x, z, amount: 327, layer: 'lower' };
+  const m = memory(JSON.stringify({ ...newJourney(2026), generatorVersion: 3, echo }));
+  expect(new GameSave(m.storage).read()).toMatchObject({ generatorVersion, echo });
 });
