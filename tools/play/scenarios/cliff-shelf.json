@@ -1,0 +1,24 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "shelf",
+  "steps": [
+    { "ticks": 35, "capture": true, "input": [] },
+    {
+      "ticks": 69,
+      "capture": true,
+      "input": [],
+      "expect": { "player": { "airborne": false, "hp": 82, "ground": 60.85 } }
+    },
+    {
+      "ticks": 66,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyA", "down": true },
+        { "kind": "key", "code": "Space", "down": true }
+      ],
+      "expect": { "player": { "airborne": false, "ground": 64 } },
+      "capture": true
+    }
+  ]
+}

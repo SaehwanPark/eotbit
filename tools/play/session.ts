@@ -8,12 +8,14 @@ export class PlaySession {
   private server?: ViteDevServer;
   private active: Page | undefined;
   private faults: string[] = [];
+  private scene: string | undefined;
   private seed = 0;
   private mode: GameMode = 'training';
 
-  async start(seed: number, mode: GameMode = 'training') {
+  async start(seed: number, mode: GameMode = 'training', scene?: string) {
     await this.stop();
     this.mode = mode;
+    this.scene = scene;
     try {
       this.server = await createServer({
         logLevel: 'silent',
@@ -46,7 +48,9 @@ export class PlaySession {
     this.active = page;
     this.faults = [];
     page.on('pageerror', (error) => this.faults.push(error.message));
-    await page.goto(`http://127.0.0.1:${address.port}/?playtest&seed=${seed}&${this.mode}`);
+    await page.goto(
+      `http://127.0.0.1:${address.port}/?playtest&seed=${seed}&${this.mode}${this.scene ? '&scene=' + encodeURIComponent(this.scene) : ''}`,
+    );
     return this.waitForGame();
   }
 

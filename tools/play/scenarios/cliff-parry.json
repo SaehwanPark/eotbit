@@ -1,0 +1,14 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "cliff",
+  "steps": [
+    { "ticks": 40, "capture": true, "input": [] },
+    {
+      "ticks": 28,
+      "capture": true,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "expect": { "player": { "x": 28.5, "hp": 100 } }
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { cliffScene } from '../../app/playScenes';
 import { expect, it } from 'vitest';
 import { World, type GameEvent } from '../../simulation/worldRuntime';
 import { Controls, control } from '../../simulation/controls';
@@ -5,25 +6,7 @@ import { Controls, control } from '../../simulation/controls';
 function charge(side = 0) {
   const events: GameEvent[] = [];
   const w = new World(2026, (e) => events.push(e), 'field');
-  const field = w.field!;
-  const site = field.layout.graph.sites[6]!;
-  field.current = site;
-  const foe = field.enemies.find((e) => e.spawn.site === site && e.spawn.role === 'blade')!;
-  for (const e of field.enemies) if (e !== foe) e.hp = 0;
-  w.campaign!.update({ bosses: { monolith: true, eclipse: false } });
-  const start = site.x - 16.5;
-  Object.assign(w, {
-    x: start,
-    z: site.z + side,
-    ground: site.elevation,
-    yaw: Math.PI / 2,
-    facing: Math.PI / 2,
-  });
-  Object.assign(foe, { x: start + 5, z: w.z, ground: w.ground });
-  field.traversal.advance(w);
-  w.view.update(w, true);
-  foe.attack(w, -Math.PI / 2);
-  foe.attack(w, -Math.PI / 2);
+  const { foe, start } = cliffScene(w, side);
   const input = new Controls();
   const run = (ticks: number) => {
     for (let i = 0; i < ticks; i++) w.advance(input);
@@ -33,7 +16,7 @@ function charge(side = 0) {
 
 it.each(['hit', 'guard', 'parry', 'step'])('같은 벼랑에서 돌진에 %s 대응', (response) => {
   const { w, events, input, run, start, foe } = charge(-4);
-  w.rewards.resonance = 255;
+
   if (response === 'guard') input.set(control.guard, true);
   run(40);
   if (response === 'parry') input.set(control.guard, true);
@@ -58,4 +41,41 @@ it.each(['hit', 'guard', 'parry', 'step'])('같은 벼랑에서 돌진에 %s 대
     expect(w.fighter.hp).toBeGreaterThan(0);
     if (response === 'parry') expect(foe.groggyUntil).toBeGreaterThan(w.tick);
   }
+});
+
+it('같은 충격으로 하층에 착지한 뒤 기류로 돌아온다', () => {
+  const { w, run, input, events } = charge(4);
+  run(104);
+  expect(w.ground).toBeCloseTo(60.85);
+  expect(w.fighter.hp).toBe(82);
+  expect(events.filter((e) => e.type === 'LOWER_LANDING')).toHaveLength(1);
+  input.set(control.jump, true);
+  input.set(control.forward, true);
+  input.set(control.left, true);
+  run(66);
+  expect(w.ground).toBeCloseTo(64, 1);
+  expect(w.fighter.airborne).toBe(false);
+});
+
+it('전조가 보이지 않은 돌진은 피해만 주고 연속 충격은 한 번만 민다', () => {
+  const { w, run, events, start } = charge(-4);
+  w.yaw = -Math.PI / 2;
+  w.view.update(w, true);
+  run(65);
+  expect(w.x).toBe(start);
+  expect(w.fighter.hp).toBe(82);
+  w.field!.knockback(w, Math.PI / 2, 0.7);
+  run(6);
+  w.field!.knockback(w, Math.PI / 2, 2.5);
+  run(18);
+  expect(events.filter((e) => e.type === 'KNOCKBACK')).toHaveLength(1);
+  expect(w.x - start).toBeCloseTo(0.7);
+});
+
+it('보통 탄은 절벽에서 위치를 바꾸지 않는다', () => {
+  const { w, run, start } = charge(-4);
+  w.barrage.shots.spawn('black', w.x, w.ground + 1.1, w.z, 0, 0, 0);
+  run(4);
+  expect(w.fighter.hp).toBe(80);
+  expect(w.x).toBe(start);
 });

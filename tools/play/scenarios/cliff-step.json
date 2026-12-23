@@ -1,0 +1,22 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "cliff",
+  "steps": [
+    { "ticks": 40, "capture": true, "input": [] },
+    {
+      "ticks": 7,
+      "capture": true,
+      "input": [
+        { "kind": "key", "code": "KeyD", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ]
+    },
+    {
+      "ticks": 65,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "KeyD", "down": false }],
+      "expect": { "journey": { "kills": 1 } }
+    }
+  ]
+}

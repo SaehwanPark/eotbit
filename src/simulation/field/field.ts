@@ -17,6 +17,28 @@ export class Field {
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
   readonly exit;
+  private pushedAt = -Infinity;
+  private impulse = 0;
+  private angle = 0;
+
+  knockback(world: World, angle: number, distance: number) {
+    if (world.tick - this.pushedAt < 60 || world.fighter.hp <= 0) return;
+    this.pushedAt = world.tick;
+    this.angle = angle;
+    this.impulse = distance;
+    world.emit({ type: 'KNOCKBACK', tick: world.tick, distance });
+  }
+
+  slide(world: World) {
+    if (this.impulse <= 0) return;
+    const { x, z } = world;
+    const step = Math.min(this.impulse, 0.21);
+    world.x += Math.sin(this.angle) * step;
+    world.z -= Math.cos(this.angle) * step;
+    this.move(world, x, z);
+    this.impulse = world.x === x && world.z === z ? 0 : this.impulse - step;
+  }
+
   readonly monolith: Monolith;
   readonly eclipse: Eclipse;
   current: Site;
@@ -47,6 +69,8 @@ export class Field {
   }
 
   reset() {
+    this.impulse = 0;
+    this.pushedAt = -Infinity;
     this.cleared.clear();
     for (const order of this.orders) order.reset();
     this.current = this.layout.graph.main[0]!;
@@ -96,6 +120,9 @@ export class Field {
     this.boss?.confine(world);
     const allowed = (x: number, z: number) =>
       this.clearAt(x, z) &&
+      (!this.traversal.overShelf({ x: previousX, z: previousZ }) ||
+        !this.terrain.walkable(x, z) ||
+        this.terrain.getTerrainHeight(x, z) <= world.ground + 0.2) &&
       (this.current.kind !== 'entrance' ||
         z < this.current.z - this.current.flatRadius ||
         this.terrain.walkable(x, z)) &&

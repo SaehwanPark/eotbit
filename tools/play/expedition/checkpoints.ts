@@ -3,7 +3,7 @@ import { onRoute } from '../../../src/domain/world/graph';
 import { Pilot } from './pilot';
 import { cross, travel } from './encounter';
 import { enter } from './boss';
-import { planJourney, rest, retry } from './journey';
+import { planJourney, reachThreshold, rest, retry } from './journey';
 
 function approach(pilot: Pilot) {
   const { field } = pilot;
@@ -38,11 +38,12 @@ export function planCheckpoint(name: string) {
   if (name === 'monolith') return until((s) => s.checkpoint === 'midpoint');
   if (name === 'formation') return until((s) => s.site === 6 && s.cleared);
   if (name === 'eclipse-fall') {
-    let died = false;
-    return until((s) => {
-      if (s.site === 10 && s.hp === 0) died = true;
-      return died && s.site === 10 && s.hp > 0 && !s.echo;
-    });
+    // 본선 AI가 첫 시도에 성공해도 문 밖 회수 검증은 별도로 진행한다.
+    const pilot = reachThreshold(false);
+    enter(pilot, pilot.field.eclipse);
+    fall(pilot);
+    enter(pilot, pilot.field.eclipse);
+    return pilot.steps;
   }
   const p = new Pilot();
   const { world, field } = p;

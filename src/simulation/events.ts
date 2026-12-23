@@ -36,6 +36,8 @@ export type GameEvent = { tick: number } & (
   | { type: 'WINDUP'; target: EntityId }
   | { type: 'RETRY'; optional: boolean; damage: number }
   | { type: 'CORRIDOR_REWARD'; amount: number }
+  | { type: 'KNOCKBACK'; distance: number }
+  | { type: 'LOWER_LANDING'; drop: number }
   | { type: 'JUMP' | 'LAND' }
   | { type: 'DODGE'; isStep: boolean }
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }

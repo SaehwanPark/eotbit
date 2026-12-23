@@ -13,7 +13,11 @@ const samples: [unknown[], unknown[]] = [[], []];
 async function play(pass: 0 | 1) {
   const initial =
     pass === 0
-      ? await game.run('game_start', { seed: scenario.seed, mode: scenario.mode })
+      ? await game.run('game_start', {
+          seed: scenario.seed,
+          mode: scenario.mode,
+          scene: scenario.scene,
+        })
       : await game.run('game_reset', { seed: scenario.seed });
   const observations = samples[pass];
   observations.push(initial);

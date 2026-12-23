@@ -27,9 +27,9 @@ export function retry(pilot: Pilot) {
   pilot.checkpoint();
 }
 
-export function planJourney(optional = true) {
+export function reachThreshold(optional: boolean) {
   const pilot = new Pilot();
-  const { field, world, campaign } = pilot;
+  const { field, campaign } = pilot;
   const { sites } = field.layout.graph;
   travel(pilot, 0, 1);
   if (optional) {
@@ -72,6 +72,12 @@ export function planJourney(optional = true) {
   travel(pilot, 8, 9);
   rest(pilot, ['vit', 'end']);
 
+  return pilot;
+}
+
+export function planJourney(optional = true) {
+  const pilot = reachThreshold(optional);
+  const { field, world, campaign } = pilot;
   const attempts = [
     ['range', 12],
     ['melee', 12],
