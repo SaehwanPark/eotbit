@@ -19,7 +19,7 @@
 
 화면을 클릭하면 마우스 시점이 잠기고 플레이가 시작됩니다. `Esc`를 누르거나 다른 창·탭으로 전환하면 멈춥니다. 돌아와서 누르는 첫 클릭은 시점만 복구합니다. 잠금이 거부되면 Chrome의 사이트 권한을 확인하고 화면을 다시 클릭하세요.
 
-`I`로 일시 정지하고 조작법과 제작 정보를 엽니다. `I`나 `Esc`로 닫고 화면을 클릭해 계속합니다. `M`으로 소리를 끄거나 켜면 설정이 유지됩니다.
+`I`로 일시 정지하고 조작법과 제작 정보를 엽니다. 배경음악과 효과음의 음량을 따로 조절할 수 있습니다. `I`나 `Esc`로 닫고 화면을 클릭해 계속합니다. `M`은 전체 음소거입니다. 음량과 음소거 설정은 브라우저에 저장됩니다.
 
 바람마루 들머리에서 출발합니다. 상단 화살표가 다음 구역의 방향과 거리를 알려 줍니다. 갈림길에서는 곁길 이름도 보입니다. `T`로 훈련장과 바람마루를 오가며, 바람마루로 돌아오면 마지막으로 휴식한 비석에서 이어집니다.
 
@@ -48,7 +48,11 @@
 
 들머리에서 오른쪽을 올려다보면 [정상의 일식](docs/screenshots/summit-view.png)이 보입니다. 선돌지기를 지나 [구름다리에서 내려다본 길](docs/screenshots/bridge-view.png)을 확인해 보세요. 생성기 4의 모든 시드와 생성기 3의 시드 2026에서 이어 할 때는 다리 위아래 메아리를 새 다리의 같은 층에서 회수합니다. 새 협곡 안에 있던 메아리는 입구 고정석에서 찾으세요. 생성기 1·2와 그 밖의 생성기 3 기록은 마지막 비석 구역 중앙에서 같은 금액을 회수합니다.
 
-필드는 생성기 5, 스테이지 1, 시드 2026으로 시작합니다. 바람마루 정상 둘레의 구간은 시드에 따라 회전각과 거리, 높이가 달라집니다. 같은 시드에서는 지도와 적의 위치가 같습니다. 구역에서 멀어지면 살아 있는 적만 제자리로 돌아갑니다.
+필드는 생성기 5, 스테이지 1, 시드 2026으로 시작합니다. 바람마루 정상 둘레의 구간은 시드에 따라 회전각과 거리, 높이가 달라집니다. 같은 시드에서는 지도와 적의 배치, 순찰 순서가 같습니다. 구역에서 멀어지면 살아 있는 적만 제자리로 돌아갑니다.
+
+길목에서 [검병이 돌아서는 순간](docs/screenshots/patrol-turn.jpg)을 살펴보세요. 먼저 공격하거나 대시로 지나칠 수 있습니다. 통로 적은 기본 울림을 절반만 주지만 처치 콤보는 그대로 이어집니다. 시드 2026에서는 다층 유적 앞의 백색 사수를 처치한 뒤 유적의 백색 검병과 사수를 잡아 3콤보를 완성할 수 있습니다.
+
+빛칼을 양손으로 잡고 첫 베기에서 올려베기와 내려베기로 이어 갑니다. [선돌지기의 빔을 흡수할 때](docs/screenshots/patrol-beam.jpg) 금빛 고리가 보이면 돌격에 대비하세요. 돌격 예고와 쳐내기에 맞춰 음악이 잠시 작아집니다.
 
 ## 비석과 메아리
 
@@ -132,7 +136,7 @@ npm run play -- tools/play/scenarios/rhythm.json     # 표적 고정·스텝·�
 npm run play -- tools/play/scenarios/miss-roll.json  # 헛스윙·자유 시점 대시·질주
 npm run play -- tools/play/scenarios/defense.json    # 완벽 흡수·오라·관통·빔·쳐내기
 npm run play -- tools/play/scenarios/offscreen.json  # 뒤에서 접근하는 흑백 탄·빔·돌격
-npm run test:visibility # 시드 2026에서 구름 통과 전후 무음 캡처 15쌍과 판정 비교
+npm run test:visibility # 시드 2026에서 순찰 시각을 고정하고 명암이 다른 화면과 판정 비교
 npm run play -- tools/play/scenarios/hold.json       # 일반 막기와 체력 소진 후 재시작
 npm run play -- tools/play/scenarios/guard-break.json # 탈진과 회복
 npm run play -- tools/play/scenarios/homing.json     # 막기·쳐내기로 충전 후 E로 백색 3콤보
@@ -141,6 +145,7 @@ npm run play -- tools/play/scenarios/slash.json      # 쳐내기 직후 F 적중
 npm run play -- tools/play/scenarios/slash-miss.json # 방향을 돌려 F 실패 후 0.4초 후딜
 npm run play -- tools/play/scenarios/field-trio.json # 끊긴 돌다리와 첫 구역 3콤보
 npm run play -- tools/play/scenarios/field-leash.json # 추격 한계, 제자리 복귀와 재진입
+npm run play -- tools/play/scenarios/patrol.json # 검병의 순찰, 발견, 첫 공격, 복귀
 npm run play -- tools/play/scenarios/shrine-echo.json # 비석 강화·사망·메아리 회수·새로고침
 npm run play -- tools/play/scenarios/monolith.json # 입구부터 선돌지기 격파·빛씨 장착·재접속
 npm run play -- tools/play/scenarios/monolith-fall.json # 일반 방어·탈진·문 밖 회수·재도전
@@ -153,6 +158,10 @@ npm run play -- tools/play/scenarios/wind.json # 기류를 타고 석단 사수 
 npm run play -- tools/play/scenarios/corridor.json # 오답·재시도·울림길 보상 저장
 npm run play -- main-route # 곁길을 건너뛰고 두 보스와 엔딩까지
 npm run play:journey # 두 곁길과 강화를 포함한 탐색 완주
+npm run play -- main-route-skip # 본선에서 통로 적만 지나치기
+npm run play -- journey-skip # 두 곁길에서 통로 적만 지나치기
+npm run play -- main-route-rush # 본선에서 일반 적을 모두 지나치기
+npm run play -- journey-rush # 두 곁길에서 일반 적을 모두 지나치기
 npm run test:world # 생성기 5의 시드 0~999에서 연결과 발판 양방향 도약 검사
 npm run play -- tools/play/scenarios/seed-route.json # 시드 4의 본선과 엔딩
 npm test       # WebGL 없이 전투·성장·시드 계약 실행
@@ -178,7 +187,7 @@ MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 st
 
 ### 탐색 경로와 렌더링 측정
 
-`npm run play:journey`는 시드 2026에서 [AI가 만든 입력](tools/play/expedition/journey.ts)을 새 게임에서 두 번 재생합니다. 두 곁길을 거친 경로와 `npm run play -- main-route`의 본선을 비교합니다. 보스 재도전은 별도의 사망 시나리오로 확인합니다. [경로별 시간과 재시도 기록](docs/09-ascent-validation.md#두-경로의-시간과-난도)은 60Hz 시뮬레이션 기준이며 강화와 전투 전략에 따라 달라집니다.
+`npm run play:journey`는 시드 2026에서 [AI가 만든 입력](tools/play/expedition/journey.ts)을 새 게임에서 두 번 재생합니다. 두 곁길을 거친 경로와 `npm run play -- main-route`의 본선을 비교합니다. [여섯 가지 경로의 전투 기록](docs/10-patrol-validation.md)은 60Hz 시뮬레이션 기준이며 강화와 전투 전략에 따라 달라집니다.
 
 ```sh
 npm run profile -- 60 shots           # 투사체 300발 유지
@@ -206,8 +215,9 @@ npm run profile -- 1050 field journey # 탐색과 재도전, 엔딩에서 측정
 - [05. 바람마루 비주얼 가이드와 컨셉아트 3장](docs/05_visual-guide.md)
 - [06. 바람마루 완주·성능·배포 검증](docs/06_highland-validation.md)
 - [07. 시점·이동·전투 조작감 검증](docs/07-control-validation.md)
-- [09. 바람마루 등반과 고저차 전투 검증](docs/09-ascent-validation.md)
 - [08. 바람마루 전투·발판·저장 호환 검증](docs/08-highland-validation.md)
+- [09. 바람마루 등반과 고저차 전투 검증](docs/09-ascent-validation.md)
+- [10. 순찰과 통로 전투, 양손검과 음악 검증](docs/10-patrol-validation.md)
 
 ## 그래픽과 사운드
 
