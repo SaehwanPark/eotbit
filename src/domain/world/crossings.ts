@@ -1,6 +1,7 @@
 import { mulberry32 } from '../shared/prng';
 import { onRoute, type Graph, type Route, type Point } from './graph';
-import { landingSpan, type Terrain } from './terrain';
+import { landingSpan } from './connections';
+import type { Terrain } from './terrain';
 import type { Polarity } from '../combat/polarity';
 import { movement } from '../combat/constants';
 

@@ -1,6 +1,8 @@
+import { conflict, type Rejection } from './connections';
 import { mulberry32 } from '../shared/prng';
 
-export const generatorVersion = 3;
+export const generatorVersion = 4;
+export const referenceSeed = 2026;
 export const stageId = 1;
 export type Point = { readonly x: number; readonly z: number };
 export type SiteKind =
@@ -62,7 +64,7 @@ function connect(sites: readonly Site[]): Graph {
   return { sites, routes, main };
 }
 
-export function generateGraph(seed: number): Graph {
+export function generateGraph(seed: number, reject?: (r: Rejection) => void): Graph {
   if (!Number.isInteger(seed)) throw new RangeError('경로 시드가 정수가 아닙니다.');
   const sites = template.map(([kind, name, x, z, elevation, flatRadius], id) => ({
     id,
@@ -73,6 +75,29 @@ export function generateGraph(seed: number): Graph {
     elevation,
     flatRadius,
   }));
+  // 기본 회차는 손으로 검증한 경로다. 같은 시드의 3판 저장 좌표도 그대로 쓴다.
+  if (seed === worldSeeds(referenceSeed).graph) return connect(sites);
+  const summit = sites.at(-1)!;
+  for (const site of sites.slice(2, -1)) {
+    const next = mulberry32(seed ^ Math.imul(site.id, 0x27d4eb2d));
+    const dx = site.x - summit.x,
+      dz = site.z - summit.z;
+    // 독립된 후보 세 개를 좁혀 가며 검사한다. 모두 실패하면 직전의 검증된 연결을 유지한다.
+    for (const scale of [1, 0.5, 0.25]) {
+      const angle = Math.atan2(dz, dx) + (next() - 0.5) * 0.26 * scale;
+      const radius = Math.hypot(dx, dz) + (next() - 0.5) * 20 * scale;
+      sites[site.id] = {
+        ...site,
+        x: summit.x + Math.round(radius * Math.cos(angle)),
+        z: summit.z + Math.round(radius * Math.sin(angle)),
+        elevation: site.elevation + Math.round((next() - 0.5) * 4 * scale),
+      };
+      const error = conflict(connect(sites), site.id);
+      if (!error) break;
+      reject?.(error);
+      sites[site.id] = site;
+    }
+  }
   return connect(sites);
 }
 

@@ -1,3 +1,4 @@
+import { referenceSeed } from '../domain/world/graph';
 import '../shell/ui/game.css';
 import { playFocus } from '../shell/engine/playFocus';
 import { connectInput } from '../shell/engine/inputAdapter';
@@ -20,7 +21,7 @@ const training = manual
   : params.has('training') ||
     (profiling && params.get('stress') !== 'field') ||
     (import.meta.env.DEV && params.has('tune'));
-const seed = manual ? Number(params.get('seed')) >>> 0 : 2026;
+const seed = manual ? Number(params.get('seed')) >>> 0 : referenceSeed;
 const saveKey = manual ? 'eotbit.dev.' + seed : profiling ? 'eotbit.profile.' + seed : undefined;
 const save = training ? null : new GameSave(() => window.localStorage, saveKey);
 const saved = save?.read() ?? undefined;
