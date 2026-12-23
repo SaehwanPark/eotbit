@@ -78,8 +78,8 @@ export class Terrain {
     const extent = roadRadius + skirt;
     const right = Math.max(from.x, to.x) + extent;
     const bottom = Math.max(from.z, to.z) + extent;
-    for (let z = Math.min(from.z, to.z) - extent; z <= bottom; z++) {
-      for (let x = Math.min(from.x, to.x) - extent; x <= right; x++) {
+    for (let z = Math.floor(Math.min(from.z, to.z) - extent); z <= bottom; z++) {
+      for (let x = Math.floor(Math.min(from.x, to.x) - extent); x <= right; x++) {
         const u = x - from.x,
           v = z - from.z;
         const t = Math.max(0, Math.min(1, (u * dx + v * dz) / (length * length)));

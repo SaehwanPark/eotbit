@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { conflict, type Rejection } from '../../domain/world/connections';
 import { generateGraph, worldSeeds } from '../../domain/world/graph';
 
 it('생성기 버전, 스테이지, 마스터 시드가 초기 배치를 구분한다', () => {
@@ -40,4 +41,28 @@ it('바람마루는 다시 등을 돌려 산허리와 정상까지 두 번 감�
   expect(main.find((s) => s.kind === 'monolith')?.elevation).toBe(46);
   expect(main.at(-1)?.elevation).toBe(100);
   expect(main.every((s, i) => !i || s.elevation > main[i - 1]!.elevation)).toBe(true);
+});
+
+it('시드 0의 다층 유적 후보를 교체하고 같은 경로와 교체 사유를 재현한다', () => {
+  function trace(seed: number) {
+    const rejected: Rejection[] = [];
+    const graph = generateGraph(worldSeeds(seed).graph, (r) => rejected.push(r));
+    return { graph, rejected };
+  }
+  const { graph, rejected } = trace(0);
+  expect(trace(0)).toEqual({ graph, rejected });
+  expect(rejected[0]).toEqual({ site: 3, from: 1, to: 3, reason: '다른 구역 7' });
+  expect(conflict(graph, -1)).toBeNull();
+  const reference = trace(2026);
+  expect(reference.rejected).toHaveLength(0);
+  const summit = graph.main.at(-1)!;
+  const polar = (g: typeof graph) =>
+    g.sites.map((s) => [
+      Math.atan2(s.z - summit.z, s.x - summit.x),
+      Math.hypot(s.z - summit.z, s.x - summit.x),
+      s.elevation,
+    ]);
+  const a = polar(graph),
+    b = polar(reference.graph);
+  for (const i of [0, 1, 2]) expect(a.some((p, j) => p[i] !== b[j]![i])).toBe(true);
 });

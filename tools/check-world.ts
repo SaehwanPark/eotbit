@@ -1,20 +1,33 @@
-import { planCrossings, feasible, offset } from '../src/domain/world/crossings';
+import {
+  planCrossings,
+  feasible,
+  offset,
+  stoneAt,
+  type Crossing,
+} from '../src/domain/world/crossings';
 import assert from 'node:assert/strict';
 import {
   generatorVersion,
+  worldSeeds,
+  generateGraph,
   onRoute,
   departure,
   stageId,
   type Site,
 } from '../src/domain/world/graph';
 import { planHighland } from '../src/domain/world/highland';
-import { Terrain } from '../src/domain/world/terrain';
+import { conflict, type Rejection } from '../src/domain/world/connections';
+import { World } from '../src/simulation/worldRuntime';
+import { rideTicks } from '../src/simulation/field/shortcut';
 import { echoAt, shrinePoint, shrines } from '../src/domain/progression/journey';
 import type { Spawn } from '../src/domain/world/placement';
 
 const maxDot = Math.cos((120 * Math.PI) / 180);
 const budgets = new Set([0, 3, 6, 9]);
 const orders = new Set<string>();
+const shapes = new Set<string>();
+let replacements = 0;
+let firstReplacement: (Rejection & { seed: number }) | undefined;
 let sites = 0,
   arenas = 0,
   points = 0;
@@ -26,6 +39,11 @@ function checkSquad(site: Site, squad: Spawn[]) {
     squad.length && budgets.has(white.length) && budgets.has(black.length),
     '색별 트리오 수',
   );
+  for (const group of new Set(squad.map((s) => s.group))) {
+    const trio = squad.filter((s) => s.group === group);
+    assert.equal(trio.length, 3);
+    assert.equal(new Set(trio.map((s) => s.polarity)).size, 1, '혼색 트리오');
+  }
   for (const a of white)
     for (const b of black) {
       const x = a.x - site.x,
@@ -39,18 +57,110 @@ function checkSquad(site: Site, squad: Spawn[]) {
       if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 1.45, '스폰 중첩');
 }
 
+function checkLayers(world: World) {
+  const field = world.field!,
+    path = field.traversal;
+  for (const t of path.terraces) {
+    assert.equal(path.layer(t, t.y), 'upper');
+    const lower = field.terrain.getTerrainHeight(t.x, t.z);
+    assert.equal(path.layer(t, lower), 'lower');
+    assert.ok(t.y - lower >= 3 && field.canStand(t.x, t.z), '상판 아래 보행 공간');
+    assert.ok(field.canStand(t.wind.x, t.wind.z), '상판 기류 장애물');
+    const foot = offset(t, 6.8, 0);
+    assert.ok(field.canStand(foot.x, foot.z), '경사로 진입');
+    assert.ok(
+      Math.abs(field.terrain.getTerrainHeight(foot.x, foot.z) - lower) < 0.25,
+      '경사로 단차',
+    );
+  }
+  const shelf = path.shelf;
+  assert.ok(!field.terrain.walkable(shelf.x, shelf.z), '벼랑 아래층 간섭');
+}
+
+function checkLanding(world: World, c: Crossing) {
+  for (const tick of [60, 180]) {
+    for (let i = 1; i < c.stones.length; i++) {
+      const start = stoneAt(c, c.stones[i - 1]!, tick);
+      const goal = stoneAt(c, c.stones[i]!, tick);
+      world.x = start.x;
+      world.z = start.z;
+      world.ground = start.y;
+      world.yaw = Math.atan2(goal.x - start.x, start.z - goal.z);
+      world.field!.traversal.active = c;
+      world.view.update(world, true);
+      assert.ok(world.view.contains(goal.x, goal.y, goal.z), '다음 착지점 시야');
+    }
+  }
+  world.field!.traversal.active = null;
+}
+
+function checkGate(world: World) {
+  const field = world.field!,
+    gate = field.monolith.arena;
+  const axis = { ...gate, ...field.exit };
+  field.current = gate;
+  world.ground = gate.elevation;
+  for (let side = -14; side <= 14; side++) {
+    const prev = offset(axis, gate.flatRadius - 1.05, side);
+    const next = offset(axis, gate.flatRadius - 0.95, side);
+    if (!field.terrain.walkable(next.x, next.z)) continue;
+    Object.assign(world, next);
+    field.move(world, prev.x, prev.z);
+    assert.ok(world.x === prev.x && world.z === prev.z, '선돌지기 관문 우회');
+  }
+  const { lower, upper } = field.shortcut;
+  for (const p of [lower, upper]) {
+    assert.ok(field.canStand(p.x, p.z), '바람샘 장애물');
+    Object.assign(world, { x: p.x, z: p.z, ground: p.y });
+    assert.equal(world.campaign!.nearby(world), null, '바람샘과 비석 중첩');
+    assert.equal(field.shortcut.use(world), false, '처치 전 바람샘 우회');
+  }
+  world.campaign!.update({ bosses: { monolith: true, eclipse: false } });
+  const prev = offset(axis, gate.flatRadius - 1.05, 0);
+  const next = offset(axis, gate.flatRadius - 0.95, 0);
+  Object.assign(world, next);
+  field.move(world, prev.x, prev.z);
+  assert.ok(world.x === next.x && world.z === next.z, '처치 후 관문이 닫힘');
+  Object.assign(world, { x: lower.x, z: lower.z, ground: lower.y });
+  assert.equal(field.shortcut.use(world), false, '개방 전 탑승');
+  Object.assign(world, { x: upper.x, z: upper.z, ground: upper.y });
+  assert.ok(field.shortcut.use(world));
+  Object.assign(world, { x: lower.x, z: lower.z, ground: lower.y });
+  assert.ok(field.shortcut.use(world));
+  for (let tick = 1; tick <= rideTicks; tick++) {
+    world.tick = tick;
+    field.shortcut.advance(world);
+    assert.ok(
+      world.ground + 0.01 >= field.terrain.getTerrainHeight(world.x, world.z),
+      '지름길 지면 관통',
+    );
+  }
+  assert.equal(world.field!.current, upper.site);
+  assert.equal(world.ground, upper.y);
+}
+
 for (let seed = 0; seed < 1000; seed++) {
   let where = '초기 생성';
   try {
-    const first = planHighland(seed),
+    const world = new World(seed, () => {}, 'field');
+    const first = world.field!.layout,
       repeat = planHighland(seed),
       decorated = planHighland(seed, 3);
     assert.deepEqual(first, repeat, '시드 재현');
     assert.deepEqual(first.spawns, decorated.spawns, '장식 소비량 독립');
     assert.equal(first.terrainSeed, decorated.terrainSeed);
-    const { graph, terrainSeed, props, spawns } = first;
-    const terrain = new Terrain(graph, terrainSeed);
-    const sections = planCrossings(graph, terrain, first.crossingSeed);
+    const { graph, props, spawns } = first;
+    const terrain = world.field!.terrain;
+    const sections = world.field!.traversal.sections;
+    const traced = generateGraph(worldSeeds(seed).graph, (r) => {
+      replacements++;
+      firstReplacement ??= { seed, ...r };
+    });
+    assert.deepEqual(traced, graph);
+    assert.equal(conflict(graph, -1), null, '교체 뒤 남은 간섭');
+    shapes.add(JSON.stringify(graph.sites.map((s) => [s.x, s.z, s.elevation])));
+    where = '석단, 경사로와 하층';
+    checkLayers(world);
     assert.deepEqual(sections, planCrossings(graph, terrain, repeat.crossingSeed));
     assert.equal(sections.length, 6);
     orders.add(
@@ -67,6 +177,7 @@ for (let seed = 0; seed < 1000; seed++) {
       assert.equal(c.stones[0]?.kind, 'fixed');
       assert.equal(c.stones.at(-1)?.kind, 'fixed');
       assert.ok(feasible(c.stones));
+      checkLanding(world, c);
       for (const direction of [-1, 1]) {
         const edge = direction < 0 ? c.stones[0]! : c.stones.at(-1)!;
         const p = offset(c, direction * (c.extent + edge.half + 0.1), 0);
@@ -109,6 +220,15 @@ for (let seed = 0; seed < 1000; seed++) {
       }
       assert.equal(terrain.getTerrainHeight(site.x, site.z), site.elevation, '중심 높이');
       if (site.kind === 'monolith' || site.kind === 'eclipse') {
+        for (let i = 0; i < 32; i++) {
+          const a = (i * Math.PI) / 16;
+          const x = site.x + Math.cos(a) * (site.flatRadius - 1);
+          const z = site.z + Math.sin(a) * (site.flatRadius - 1);
+          assert.ok(
+            Math.abs(terrain.getTerrainHeight(x, z) - site.elevation) < 0.01,
+            '보스 결투장 경사',
+          );
+        }
         const echo = echoAt(graph, site.x, site.z, 1)!;
         assert.ok(
           Math.hypot(site.x - echo.x, site.z - echo.z) > site.flatRadius,
@@ -129,6 +249,17 @@ for (let seed = 0; seed < 1000; seed++) {
           spawns.filter((s) => s.site === site),
         );
     }
+    where = '관문과 바람샘';
+    checkGate(world);
+    const lower = new Set([0]);
+    for (const s of graph.sites) {
+      if (s.kind === 'monolith' || !lower.has(s.id)) continue;
+      for (const r of graph.routes) if (r.from === s) lower.add(r.to.id);
+    }
+    for (const s of graph.main.filter(
+      (s) => s.kind === 'midpoint' || s.kind === 'threshold' || s.kind === 'eclipse',
+    ))
+      assert.ok(!lower.has(s.id), '선돌지기 없는 우회 경로');
     for (const route of graph.routes) {
       where = route.from.id + '→' + route.to.id;
       const nearby = props;
@@ -153,4 +284,15 @@ for (let seed = 0; seed < 1000; seed++) {
   }
 }
 assert.equal(orders.size, 2, '파수꾼 뒤 이동 구간 순서');
-console.log({ stageId, generatorVersion, seeds: 1000, sites, arenas, points });
+assert.ok(firstReplacement && shapes.size > 1);
+console.log({
+  stageId,
+  generatorVersion,
+  seeds: 1000,
+  sites,
+  arenas,
+  points,
+  shapes: shapes.size,
+  replacements,
+  firstReplacement,
+});
