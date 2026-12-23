@@ -258,8 +258,16 @@ export function travel(pilot: Pilot, from: number, to: number, skip = false) {
   const section = pilot.field.traversal.sections.find((c) => c.route === route);
   const posts = pilot.field.posts.filter((p) => p.site.route === route);
   function sweep(after: boolean) {
-    if (skip) return;
-    for (const post of posts) if (post.site.after === after) clear(pilot, post.site);
+    for (const post of posts) {
+      if (post.site.after !== after) continue;
+      if (!skip) {
+        clear(pilot, post.site);
+        continue;
+      }
+      pilot.walk(post, Math.min(7, post.site.flatRadius));
+      pilot.turn(post);
+      pilot.act(27, ['forward'], ['dodge']);
+    }
   }
   sweep(from > to);
   if (section) cross(pilot, section, from > to);

@@ -153,6 +153,14 @@ export class Field {
     }
   }
 
+  onApproach(world: World) {
+    for (const post of this.posts) {
+      if ((post.x - world.x) ** 2 + (post.z - world.z) ** 2 < (post.site.flatRadius + 3) ** 2)
+        return true;
+    }
+    return this.traversal.section(world) !== null;
+  }
+
   update(world: World) {
     const { tick, x, z } = world;
     for (const site of this.layout.graph.sites) {

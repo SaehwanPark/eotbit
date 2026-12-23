@@ -1,0 +1,162 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "expedition": "field-trio",
+  "steps": [
+    {
+      "input": [
+        {
+          "kind": "key",
+          "code": "ArrowLeft",
+          "down": true
+        }
+      ],
+      "ticks": 13
+    },
+    {
+      "input": [
+        {
+          "kind": "key",
+          "code": "ArrowLeft",
+          "down": false
+        },
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": true
+        }
+      ],
+      "ticks": 28
+    },
+    {
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": false
+        },
+        {
+          "kind": "key",
+          "code": "ArrowRight",
+          "down": true
+        }
+      ],
+      "ticks": 20
+    },
+    {
+      "input": [
+        {
+          "kind": "key",
+          "code": "ArrowRight",
+          "down": false
+        },
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": true
+        }
+      ],
+      "ticks": 376
+    },
+    {
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": false
+        },
+        {
+          "kind": "pointer",
+          "x": 640,
+          "y": 230
+        }
+      ],
+      "ticks": 3,
+      "capture": true
+    },
+    {
+      "ticks": 94,
+      "capture": true
+    },
+    {
+      "ticks": 124,
+      "capture": true
+    },
+    {
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": true
+        }
+      ],
+      "ticks": 40,
+      "capture": true
+    },
+    {
+      "ticks": 85,
+      "capture": true,
+      "expect": {
+        "events": [
+          {
+            "type": "WINDUP",
+            "tick": 2291,
+            "target": 202
+          }
+        ]
+      },
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 20,
+      "capture": true
+    },
+    {
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyS",
+          "down": true
+        }
+      ],
+      "ticks": 120,
+      "capture": true
+    },
+    {
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyS",
+          "down": false
+        }
+      ],
+      "ticks": 140,
+      "capture": true,
+      "expect": {
+        "events": [
+          {
+            "type": "AGGRO",
+            "target": 202,
+            "tick": 2184
+          },
+          {
+            "type": "LEASH",
+            "target": 202,
+            "tick": 2352
+          },
+          {
+            "type": "HOME",
+            "target": 202,
+            "tick": 2444
+          }
+        ]
+      }
+    }
+  ]
+}

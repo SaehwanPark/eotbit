@@ -95,7 +95,25 @@ export class FieldEnemy extends Enemy {
       dz = z + pose.dz * blend - this.z;
     const d = Math.hypot(dx, dz);
     const step = Math.min(1, 0.045 / Math.max(0.001, d));
-    this.striding = d > 0.001 && this.moveTo(field, this.x + dx * step, this.z + dz * step);
+    this.striding = false;
+    if (d <= 0.001) return;
+    const px = this.x + dx * step,
+      pz = this.z + dz * step;
+    // 같은 줄에서 반대 방향으로 순찰할 때는 상대가 먼저 지나갈 때까지 멈춘다.
+    if (this.spawn.site.kind !== 'passage') {
+      for (const other of field.enemies) {
+        if (
+          other === this ||
+          other.hp <= 0 ||
+          other.spawn.site !== this.spawn.site ||
+          other.mode !== 'idle'
+        )
+          continue;
+        const next = (other.x - px) ** 2 + (other.z - pz) ** 2;
+        if (next < 1.45 ** 2 && next < (other.x - this.x) ** 2 + (other.z - this.z) ** 2) return;
+      }
+    }
+    this.striding = this.moveTo(field, px, pz);
   }
 
   constructor(
@@ -385,9 +403,6 @@ export class FieldEnemy extends Enemy {
     const range = Math.hypot(world.x - site.x, world.z - site.z);
     const homeDistance = Math.hypot(world.x - this.spawn.x, world.z - this.spawn.z);
     const road = site.kind === 'passage';
-    const outside = road
-      ? range > site.flatRadius + 0.5
-      : range > site.flatRadius + leashMargin || homeDistance > site.flatRadius * 1.6 + leashMargin;
     if (
       this.mode === 'idle' &&
       this.hp === this.maxHp &&
@@ -398,6 +413,12 @@ export class FieldEnemy extends Enemy {
       if (range < 65) this.watch(field, tick);
       return;
     }
+    // 전투장을 달려 나가도 다음 순찰 지점이나 도약대까지 양쪽 무리가 겹치지 않는다.
+    const outside = road
+      ? range > site.flatRadius + 0.5
+      : range > site.flatRadius + leashMargin ||
+        homeDistance > site.flatRadius * 1.6 + leashMargin ||
+        (range > site.flatRadius + 3 && field.onApproach(world));
     if (this.mode === 'return' || outside) {
       if (this.mode !== 'idle' || this.hp < this.maxHp) this.returnHome(world, field);
       return;

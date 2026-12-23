@@ -91,7 +91,7 @@ it('세 트리오 이상인 구역에서 보행 적과 돌격병의 공격 시�
   world.z = site.z;
   world.ground = site.elevation;
   world.fighter.hp = 10000;
-  run(480);
+  run(675);
   const starts = events.filter(
     (e) =>
       e.type === 'WINDUP' ||
@@ -101,7 +101,7 @@ it('세 트리오 이상인 구역에서 보행 적과 돌격병의 공격 시�
   );
   expect(starts.length).toBeGreaterThanOrEqual(12);
   for (let i = 1; i < starts.length; i++)
-    expect(starts[i]!.tick - starts[i - 1]!.tick).toBeGreaterThanOrEqual(36);
+    expect(starts[i]!.tick - starts[i - 1]!.tick).toBeGreaterThanOrEqual(45);
   expect(starts.some((e) => e.type === 'CHARGE_WARNING')).toBe(true);
   expect(starts.some((e) => e.type === 'WINDUP')).toBe(true);
 });
@@ -138,9 +138,29 @@ it('인식 경계 밖의 순찰과 휴식 후 같은 입력이 일치하고 석�
   expect(observe()).toEqual(before);
 });
 
+it('전투장 순찰 중에는 마주 오는 검병과 공명수가 겹치지 않는다', () => {
+  const { world, field } = fieldRoom(2026);
+  const arena = field.layout.graph.sites[6]!;
+  const pack = field.enemies.filter((e) => e.spawn.site === arena);
+  world.x = arena.x + 28;
+  world.z = arena.z;
+  let closest = Infinity;
+  for (let i = 0; i < 1000; i++) {
+    world.tick++;
+    for (const enemy of pack) enemy.think(world, field);
+    for (const a of pack)
+      for (const b of pack)
+        if (a.id < b.id) {
+          closest = Math.min(closest, Math.hypot(a.x - b.x, a.z - b.z));
+        }
+  }
+  expect(closest).toBeGreaterThanOrEqual(1.45);
+  expect(pack.every((e) => e.mode === 'idle')).toBe(true);
+});
+
 it('통로 적은 양쪽에서 착지한 뒤에만 발견하고 다음 구역 전에 복귀한다', () => {
   const { world, field, events } = fieldRoom(2026);
-  expect(new Set(field.posts.map((p) => p.site.route)).size).toBe(8);
+  expect(new Set(field.posts.map((p) => p.site.route)).size).toBe(7);
   for (const post of field.posts) {
     const enemy = field.enemies.find((e) => e.spawn === post)!;
     const { route, flatRadius } = post.site;
@@ -164,4 +184,25 @@ it('통로 적은 양쪽에서 착지한 뒤에만 발견하고 다음 구역 �
       expect(events).toContainEqual(expect.objectContaining({ type: 'HOME', target: enemy.id }));
     }
   }
+});
+
+it('바람길을 지나치면 안개너울 통로의 공명수가 발견하기 전에 첫 무리가 돌아선다', () => {
+  const { world, field, events, run } = fieldRoom(2026);
+  const post = field.posts.find((p) => p.site.route.to.id === 2)!;
+  const { from } = post.site.route;
+  world.x = from.x;
+  world.z = from.z;
+  world.ground = from.elevation;
+  run();
+  expect(events.some((e) => e.type === 'AGGRO')).toBe(true);
+  const length = Math.hypot(post.x - from.x, post.z - from.z);
+  for (let d = 0; d < length; d += 0.13) {
+    world.x = from.x + ((post.x - from.x) * d) / length;
+    world.z = from.z + ((post.z - from.z) * d) / length;
+    world.ground = field.terrain.getTerrainHeight(world.x, world.z);
+    run();
+  }
+  const release = events.find((e) => e.type === 'LEASH' && e.target === 11);
+  const discover = events.find((e) => e.type === 'AGGRO' && e.target === post.id);
+  expect(release!.tick).toBeLessThan(discover!.tick);
 });

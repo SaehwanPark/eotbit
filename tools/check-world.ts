@@ -1,4 +1,5 @@
 import { patrolPlan, patrolPose } from '../src/domain/world/patrol';
+import { primaryRole } from '../src/domain/world/passages';
 import {
   planCrossings,
   feasible,
@@ -165,7 +166,7 @@ function checkGate(world: World) {
 }
 
 // 거리 계산만으로는 착지하는 틱에 움직이는 돌을 놓치는 결함을 찾을 수 없다.
-// 적과 관문을 정리한 뒤 각 구간의 양쪽 입구에서 실제 이동·점프·검 전환을 재생한다.
+// 전투장과 관문만 비우고 통로 순찰은 살려 둔 채 양쪽 입구에서 이동·점프·검 전환을 재생한다.
 function checkJumps(seed: number) {
   const pilot = new Pilot(seed);
   const { field, world } = pilot;
@@ -192,6 +193,38 @@ function checkJumps(seed: number) {
 
 let occupied = 0,
   totalPosts = 0;
+// 동일 조합의 연속과 주력 세 번의 반복은 경로를 뒤집어도 같다.
+function checkSequence(world: World) {
+  const {
+    layout: { graph, spawns },
+    posts,
+  } = world.field!;
+  function visit(site: Site, previous: Spawn[][]) {
+    const pack = spawns.filter((s) => s.site === site);
+    const groups = pack.length ? [...previous, pack] : [];
+    if (site.kind === 'monolith' || site.kind === 'threshold') {
+      const signatures = previous.map((group) =>
+        group
+          .map((s) => s.role)
+          .sort()
+          .join(','),
+      );
+      const roles = previous.map(primaryRole);
+      for (let i = 1; i < roles.length; i++) {
+        assert.notEqual(signatures[i], signatures[i - 1], '같은 조합 연속');
+        if (i > 1 && roles[i] && roles[i] === roles[i - 1])
+          assert.notEqual(roles[i], roles[i - 2], '같은 주력 3연속');
+      }
+    }
+    for (const route of graph.routes) {
+      if (route.from !== site) continue;
+      const guards = posts.filter((s) => s.site.route === route);
+      visit(route.to, guards.length ? [...groups, guards] : groups);
+    }
+  }
+  visit(graph.main[0]!, []);
+}
+
 function checkPosts(world: World) {
   const field = world.field!;
   const { posts } = field;
@@ -208,13 +241,13 @@ function checkPosts(world: World) {
     }
     for (const site of field.layout.graph.sites)
       assert(
-        Math.hypot(site.x - post.x, site.z - post.z) >= site.flatRadius + flatRadius + 3.49,
+        Math.hypot(site.x - post.x, site.z - post.z) >= site.flatRadius + flatRadius + 6.49,
         '전투장과 통로 중첩',
       );
     for (const section of field.traversal.sections) {
       for (const stone of section.stones)
         assert(
-          Math.hypot(stone.x - post.x, stone.z - post.z) > flatRadius + stone.half + 3.49,
+          Math.hypot(stone.x - post.x, stone.z - post.z) > flatRadius + stone.half + 6.49,
           '발판에 접근',
         );
     }
@@ -226,7 +259,8 @@ function checkPosts(world: World) {
     for (const other of posts)
       if (other !== post)
         assert(
-          Math.hypot(post.x - other.x, post.z - other.z) > flatRadius + other.site.flatRadius + 1,
+          Math.hypot(post.x - other.x, post.z - other.z) >
+            flatRadius + other.site.flatRadius + 3.99,
           '통로 추격 겹침',
         );
   }
@@ -373,6 +407,8 @@ for (let seed = 0; seed < 1000; seed++) {
     }
     where = '통로 안전 거리';
     checkPosts(world);
+    where = '본선과 양쪽 갈림길 편성 순서';
+    checkSequence(world);
     where = '발판 양방향 입력';
     checkJumps(seed);
   } catch (error) {
