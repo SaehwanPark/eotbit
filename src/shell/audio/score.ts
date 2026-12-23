@@ -1,6 +1,7 @@
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 
 export type Track = 'ridge' | 'skirmish' | 'pillar' | 'umbra' | 'wind';
+export const cueLevel = 0.23;
 export class Score {
   private battleUntil = 0;
   private quietUntil = 0;
@@ -35,7 +36,7 @@ export class Score {
     const near =
       !campaign.data.bosses[gate.kind] &&
       Math.hypot(world.x - gate.arena.x, world.z - gate.arena.z) < gate.arena.flatRadius + 6;
-    const duck = tick < this.duckUntil ? 0.23 : 1;
+    const duck = tick < this.duckUntil ? cueLevel : 1;
     if (boss || near) {
       const track = boss?.kind ?? gate.kind;
       return {

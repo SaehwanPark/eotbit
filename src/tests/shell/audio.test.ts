@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { cueFor, cues, spriteMap, type Cue } from '../../shell/audio/cues';
 import { maxVoices, panFrom, Voices } from '../../shell/audio/voices';
+import { Score } from '../../shell/audio/score';
+import { World } from '../../simulation/worldRuntime';
 
 it('네 갈래 빔에서 조준과 발사 소리를 한 번씩 내고 한쪽 패링이 겹쳐도 돌격을 재생한다', () => {
   const voices = new Voices();
@@ -57,9 +59,6 @@ it('배포용 PCM의 각 구간이 유효하며 다음 소리 전에는 무음�
     ).toBe(true);
   }
 });
-
-import { Score } from '../../shell/audio/score';
-import { World } from '../../simulation/worldRuntime';
 
 it('비석과 짧은 교전, 돌격·쳐내기, 관문과 처치 후의 음량을 구별한다', () => {
   const world = new World(2026, () => {}, 'field');

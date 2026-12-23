@@ -1,5 +1,5 @@
 import { Howl, Howler } from 'howler';
-import { Score, type Track } from './score';
+import { cueLevel, Score, type Track } from './score';
 import type { World } from '../../simulation/worldRuntime';
 
 // 한 곡마다 재생 위치를 하나만 보존한다. 음량이 0인 채로 디코딩을 마쳐도 스스로 재생하지 않는다.
@@ -54,7 +54,7 @@ export function music() {
       const gain = name === 'wind' ? effects * 0.55 : bgm * 0.37;
       loop.update(
         level * gain,
-        !mix || mix.level === 0 || mix.track === 'wind' || level === 0.23 || gain === 0,
+        !mix || mix.level === 0 || mix.track === 'wind' || mix.level === cueLevel || gain === 0,
       );
     }
   }
