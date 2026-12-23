@@ -54,9 +54,15 @@ export class Releases {
     const ids = planBarrage(cast, visible, homing, oppositeBonus, world.fighter.oppositeMultiplier);
     const { castPolarity, preferredColor } = cast;
     const { shots } = this;
+    // 표적이 적을 때도 유효탄을 중앙에 놓고 남는 탄은 바깥으로 흘린다.
+    const assigned = ids.filter((id) => id !== null).length;
+    const half = (assigned - 1) / 2;
     for (let i = 0; i < ids.length; i++) {
       const target = world.enemies.find((enemy) => enemy.id === ids[i]) ?? null;
-      const arc = world.facing + (i - (ids.length - 1) * 0.5) * 0.48;
+      const slot = target
+        ? i - half
+        : (i % 2 ? 1 : -1) * (half + 1 + Math.floor((i - assigned) / 2));
+      const arc = world.facing + slot * 0.48;
       this.tracking[shots.count] = target;
       this.multiplier[shots.count] = world.fighter.oppositeMultiplier;
       shots.spawn(

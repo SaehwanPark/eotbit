@@ -44,6 +44,24 @@ it.each(['deck', 'wall', 'open'])(
   },
 );
 
+it.each([4, 12.4])('석벽 옆에 열린 사선으로 체력 %f인 사수에게 예약한 탄이 닿는다', (hp) => {
+  const { w, t, blade, input, run, path, events } = setup();
+  blade.hp = 0;
+  t.archer.hp = hp;
+  Object.assign(w, offset(t, -6.1, -2.9));
+  w.yaw = w.facing = Math.atan2(t.x - w.x, w.z - t.z);
+  w.view.update(w, true);
+  expect(path.clear(w, t.archer)).toBe(true);
+  input.set(control.lock, true);
+  run(2);
+  expect(w.locked).toBe(t.archer);
+  w.fighter.gauge = 24;
+  input.set(control.ranged, true);
+  run(60);
+  expect(events.some((e) => e.type === 'HOMING_HIT')).toBe(true);
+  expect(t.archer.hp).toBe(0);
+});
+
 it('아래층에서 근접 해방이 상판의 적을 뚫지 않는다', () => {
   const { w, t, blade, input, run } = setup();
   blade.hp = 0;
