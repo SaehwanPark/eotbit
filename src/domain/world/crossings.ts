@@ -19,6 +19,7 @@ export interface Stone extends Point {
 }
 export const crossingNames = {
   bridge: '끊긴 돌다리',
+  causeway: '굽은 징검길',
   resonance: '울림길',
   fragile: '허물어지는 절터',
   steps: '바람 돌계단',
@@ -72,18 +73,26 @@ export function feasible(stones: readonly Stone[]) {
 }
 
 export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
-  const next = mulberry32(seed);
+  const stream = mulberry32(seed);
   const plans: Crossing[] = [];
   // 넓은 석교와 기류 계단을 먼저 익히고, 이후 두 구간의 순서는 시드로 고른다.
   const ferryFirst = (seed & 1) === 0;
   const midpoint = graph.main.find((s) => s.kind === 'midpoint')!;
   for (const route of graph.routes) {
     const { from, to } = route;
+    const length = Math.hypot(to.x - from.x, to.z - from.z);
+    const shelf = landingSpan(length - from.flatRadius - to.flatRadius);
+    // 새 징검길의 세부 배치가 다른 발판의 난수열을 밀어내지 않는다.
+    const direct = from === graph.main[1] && to.kind === 'arena';
+    const next = direct ? mulberry32(seed ^ 0x75208a41) : stream;
     let kind: CrossingKind, kinds: StoneKind[];
     const optional = to.kind === 'branch';
     if (from.kind === 'entrance') {
       kind = 'bridge';
       kinds = ['fixed', 'fixed', 'fixed', 'fixed', 'fixed'];
+    } else if (direct) {
+      kind = 'causeway';
+      kinds = Array<StoneKind>(9).fill('fixed');
     } else if (optional) {
       if (from.id < midpoint.id) {
         kind = 'resonance';
@@ -94,7 +103,7 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
       }
     } else if (to.kind === 'monolith') {
       kind = 'steps';
-      kinds = ['fixed', 'fixed', 'fixed', 'fixed', 'fixed'];
+      kinds = Array<StoneKind>(shelf >= 23 ? 9 : 5).fill('fixed');
     } else if (ferryFirst ? from.kind === 'midpoint' : to.kind === 'threshold') {
       kind = 'floating';
       kinds =
@@ -105,13 +114,13 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
       kind = 'ledge';
       kinds = Array<StoneKind>(7).fill('fixed');
     } else continue;
-    const length = Math.hypot(to.x - from.x, to.z - from.z);
+    if (from.kind === 'midpoint' && shelf >= 22.3) kinds = [...kinds, ...kinds.slice(1)];
     const ux = (to.x - from.x) / length,
       uz = (to.z - from.z) / length;
     const step = kind === 'steps' ? 5.35 : 3.45;
     const extent = ((kinds.length - 1) * step) / 2;
     // 진입과 이탈 때 고정석과 비탈 사이에 턱이 생기지 않도록 끝까지 평지에 놓는다.
-    const room = landingSpan(length - from.flatRadius - to.flatRadius) - extent - 1.6;
+    const room = shelf - extent - 1.6;
     const shift = (next() * 2 - 1) * Math.max(0, Math.min(room, length * 0.014));
     const center = {
       ...onRoute(route, ((length + from.flatRadius - to.flatRadius) / 2 + shift) / length),
@@ -129,15 +138,23 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
           arch = Math.min(t, 1 - t) * 2;
         const along = i * step - extent;
         const edge = i === 0 || i === kinds.length - 1;
-        const side = sign * arch * scale * (kind === 'ledge' ? 1.6 : 0.58);
+        const long = kinds.length >= 9;
+        const bend = long && !edge ? Math.sin(2 * Math.PI * t) : arch;
+        const side =
+          sign * bend * scale * (kind === 'causeway' ? 2.1 : kind === 'ledge' ? 1.6 : 0.58);
+        const rest = long && t === 0.5;
         return {
           ...offset(center, along, side),
           kind: stoneKind,
           updraft: kind === 'steps',
           // 평지와 같은 면에 겹쳐 깜빡이지 않게 석재 윗면을 6cm 드러낸다.
-          y: start + 0.06 + (end - start) * t + arch * scale * (kind === 'steps' ? 1.42 : 0.25),
-          half: edge ? 1.45 : kind === 'ledge' ? 1.26 : 1.16,
-          width: edge ? 3.85 : kind === 'bridge' ? 3.2 : kind === 'ledge' ? 1.05 : 1.68,
+          y:
+            start +
+            0.06 +
+            (end - start) * t +
+            Math.abs(bend) * scale * (kind === 'steps' ? 1.42 : kind === 'causeway' ? 0.64 : 0.25),
+          half: edge || rest ? 1.45 : kind === 'ledge' ? 1.26 : 1.16,
+          width: edge ? 3.85 : kind === 'bridge' || rest ? 3.2 : kind === 'ledge' ? 1.05 : 1.68,
         };
       });
     }

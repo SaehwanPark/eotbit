@@ -182,14 +182,14 @@ for (let seed = 0; seed < 1000; seed++) {
     where = '석단, 경사로와 하층';
     checkLayers(world);
     assert.deepEqual(sections, planCrossings(graph, terrain, repeat.crossingSeed));
-    assert.equal(sections.length, 6);
+    assert.equal(sections.length, 7);
     orders.add(
       sections
         .filter((c) => !c.optional)
         .map((c) => c.name)
         .join(' → '),
     );
-    assert.equal(new Set(sections.map((c) => c.name)).size, 6);
+    assert.equal(new Set(sections.map((c) => c.name)).size, 7);
     assert.equal(sections.filter((c) => c.optional).length, 2);
     for (const c of sections) {
       where = c.name;

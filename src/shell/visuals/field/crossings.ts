@@ -24,8 +24,8 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
     new MeshStandardMaterial({ map: stone, roughness: 0.92 }),
     320,
   );
-  const inlay = new InstancedMesh(cube, new MeshBasicMaterial(), 420);
-  const wind = new InstancedMesh(new OctahedronGeometry(), new MeshBasicMaterial(), 420);
+  const inlay = new InstancedMesh(cube, new MeshBasicMaterial(), 560);
+  const wind = new InstancedMesh(new OctahedronGeometry(), new MeshBasicMaterial(), 560);
   const batches = [rock, inlay, wind];
   for (const mesh of batches) {
     mesh.frustumCulled = false;
