@@ -26,3 +26,18 @@ it('두 갈래 모두 다음 아레나에 합류하고 세 비석과 두 보스�
     expect(routes.filter((r) => r.from === point)).toHaveLength(1);
   }
 });
+
+it('바람마루는 다시 등을 돌려 산허리와 정상까지 두 번 감아 오른다', () => {
+  const { main } = generateGraph(worldSeeds(2026).graph);
+  const angles = main.slice(1).map((s, i) => Math.atan2(s.x - main[i]!.x, main[i]!.z - s.z));
+  let turn = 0;
+  for (let i = 1; i < angles.length; i++) {
+    const d = angles[i]! - angles[i - 1]!;
+    turn += Math.atan2(Math.sin(d), Math.cos(d));
+  }
+  expect(turn).toBeGreaterThanOrEqual(Math.PI * 3);
+  expect(turn).toBeLessThanOrEqual(Math.PI * 4);
+  expect(main.find((s) => s.kind === 'monolith')?.elevation).toBe(46);
+  expect(main.at(-1)?.elevation).toBe(100);
+  expect(main.every((s, i) => !i || s.elevation > main[i - 1]!.elevation)).toBe(true);
+});
