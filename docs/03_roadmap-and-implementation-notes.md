@@ -127,8 +127,8 @@ src/
 | 4 · 완료 | [#48 다층 유적에서 엄폐하고 열린 사선으로 반격하기](https://github.com/SaehwanPark/eotbit/issues/48) | #46 |
 | 4 · 완료 | [#49 상하층 표적을 전환하며 착지점과 절벽 경계 확인하기](https://github.com/SaehwanPark/eotbit/issues/49) | #46 |
 | 4 · 완료 | [#50 고지를 점령해 하층 적에게 내려치기로 반격하기](https://github.com/SaehwanPark/eotbit/issues/50) | #48, #49 |
-| 5 | [#51 석교에서 뜬돌길까지 점프를 익히고 울림길로 우회하기](https://github.com/SaehwanPark/eotbit/issues/51) | #46, #49 |
-| 5 | [#52 상층에서 바람샘 지름길을 열어 재등반 시간 줄이기](https://github.com/SaehwanPark/eotbit/issues/52) | #46 |
+| 5 · 완료 | [#51 석교에서 뜬돌길까지 점프를 익히고 울림길로 우회하기](https://github.com/SaehwanPark/eotbit/issues/51) | #46, #49 |
+| 5 · 완료 | [#52 상층에서 바람샘 지름길을 열어 재등반 시간 줄이기](https://github.com/SaehwanPark/eotbit/issues/52) | #46 |
 | 6 | [#53 검증한 등반 구간을 시드별로 연결하고 기존 저장 보존하기](https://github.com/SaehwanPark/eotbit/issues/53) | #47, #50, #51, #52 |
 | 7 | [#54 본선과 곁길로 정상까지 완주하고 등반 난도 조정하기](https://github.com/SaehwanPark/eotbit/issues/54) | #53 |
 
