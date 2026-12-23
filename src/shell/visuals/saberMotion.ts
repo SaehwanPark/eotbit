@@ -31,7 +31,8 @@ export function createSaberMotion(
     const black = polarity === 'black';
     const accent = black ? 0xff286b : 0x52eaff;
     light.color.set(black ? 0x180820 : 0xcfffff).multiplyScalar(black ? 1 : 2.1);
-    blade.position.set(0.476, 0.94, -0.252);
+    if (action.kind === 'RELEASE_RANGED' || action.kind === 'GUARD_BREAK')
+      blade.position.set(0.2, 1.14, -0.42);
     glow.color.set(accent);
     glow.opacity = black ? 0.37 : 0.22;
 

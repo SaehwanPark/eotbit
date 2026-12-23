@@ -32,6 +32,7 @@ export class Footwork {
   turn = 0;
   transfer = 0;
   guardPose = 0;
+  lockedPose = 0;
   tuck = 0;
   landing = 0;
   push = 0;
@@ -59,6 +60,7 @@ export class Footwork {
         : fighter.action.kind === 'LOCOMOTION' && !fighter.airborne
           ? Math.max(0, this.guardPose - 0.2)
           : 0;
+    this.lockedPose += (Number(!!world.locked) - this.lockedPose) * 0.22;
     this.jumpPose(world);
   }
 

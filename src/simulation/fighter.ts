@@ -69,6 +69,7 @@ export class Fighter {
     tick: number;
     angle: number;
   } | null = null;
+  parriedAt = -Infinity;
   strike: { tick: number; x: number; y: number; z: number } | null = null;
   fallenAt = -Infinity;
   lastDamage = -Infinity;
@@ -418,6 +419,7 @@ export class Fighter {
     this.hp = result.hp;
     this.stamina = result.stamina;
     this.gauge = result.gauge;
+    if (event.type === 'ENEMY_PARRIED') this.parriedAt = this.now;
     if (event.type === 'PERFECT_ABSORB') this.auraUntil = this.now + ticks(event.aura);
     if (event.type === 'PERFECT_BEAM') this.perfectBeamAt = this.now;
     if (event.damage > 0) this.lastDamage = this.now;

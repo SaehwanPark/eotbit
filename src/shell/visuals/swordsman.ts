@@ -1,3 +1,4 @@
+import { fitGrip } from './grip';
 import { timing } from '../../domain/combat/constants';
 import { HZ } from '../../simulation/fixedLoop';
 import { collapse, react } from './reaction';
@@ -140,25 +141,34 @@ export function createSwordsman() {
     );
     rim.setHex(fighter.polarity === 'white' ? 0x5cceed : 0xff245e);
     blade.rotation.set(-0.57, -0.14, -1.06 + 0.12 * swing);
-    updateSaber(fighter);
-    if (action.kind === 'LOCOMOTION' || dash) {
-      const pull = dash ? crouch : run + 0.22 * tuck;
-      blade.position.x -= 0.19 * pull * side;
-      blade.position.z += 0.5 * pull * forward - 0.17 * swing;
-      blade.rotation.y -= (1.13 * forward + 0.88 * side) * pull;
-      blade.rotation.z -= 0.32 * pull;
-      blade.rotation.y += 0.55 * turn;
-      blade.position.y += 0.14 * tuck + 0.12 * transfer;
-      blade.rotation.z += 0.54 * transfer;
-      blade.rotation.x -= 0.21 * gait.landing;
+    if (action.kind !== 'GUARD_BREAK' && action.kind !== 'RELEASE_RANGED') {
+      const low = dash ? crouch : run + 0.22 * tuck;
+      const aim = gait.lockedPose * (1 - low);
+      const dark = Number(fighter.polarity === 'black');
+      body.rotation.y -= 0.28 * (1 - aim) + low * 0.26;
+      blade.position.set(
+        0.23 - 0.16 * aim + 0.03 * swing,
+        1.06 + 0.16 * aim + 0.12 * tuck + 0.07 * transfer - 0.04 * dark,
+        -0.39 - 0.16 * aim + low * 0.06,
+      );
+      point.set(
+        0.86 + 0.13 * low - 0.78 * aim,
+        -0.32 + 0.56 * aim + transfer * 0.28 + 0.07 * swing,
+        -0.63 + 0.43 * low - 0.45 * aim - 0.12 * turn,
+      );
+      blade.quaternion.setFromUnitVectors(up, point.normalize());
     }
+    updateSaber(fighter);
+    const parry = Math.max(0, 1 - (world.tick - fighter.parriedAt) / 10);
     if (gait.guardPose > 0) {
       const blend = gait.guardPose;
-      body.rotation.y = MathUtils.lerp(body.rotation.y, 0.25, blend);
-      blade.position.lerp(point.set(0.49, 1.31, -0.6), blend);
-      blade.rotation.x = MathUtils.lerp(blade.rotation.x, -0.32, blend);
-      blade.rotation.y = MathUtils.lerp(blade.rotation.y, -0.14, blend);
-      blade.rotation.z = MathUtils.lerp(blade.rotation.z, 1.19, blend);
+      body.rotation.y = MathUtils.lerp(body.rotation.y, 0.28 - 0.46 * parry, blend);
+      blade.position.lerp(point.set(0.12, 1.31 + 0.12 * parry, -0.5 - 0.09 * parry), blend);
+      inverse.setFromUnitVectors(
+        up,
+        point.set(-0.62 + 0.98 * parry, 0.8, -0.26 - parry).normalize(),
+      );
+      blade.quaternion.slerp(inverse, blend);
     }
     const recoil = react(world, body, blade);
     const { pressure, absorbing } = world.barrage;
@@ -173,10 +183,11 @@ export function createSwordsman() {
         point.y -= body.position.y + 0.89;
         point.applyQuaternion(inverse);
         point.y += 0.89;
-        blade.position.set(0.29, 1.24, -0.52);
+        blade.position.set(0.14, 1.26 - pressure * 0.07, -0.49 + pressure * 0.1);
         blade.quaternion.setFromUnitVectors(up, point.sub(blade.position).normalize());
       }
     }
+    fitGrip(blade);
     const age = world.tick - fighter.fallenAt;
     const fallen = fighter.hp <= 0;
     const kneel = fallen ? collapse(age, body, blade) : 0;
@@ -187,7 +198,20 @@ export function createSwordsman() {
     beam.scale.y = edge.scale.y = lit;
     beam.position.y = edge.position.y = 0.204 + 0.78 * lit;
     glow.opacity *= lit;
-    pose(world, swing * (1 - kneel), Math.max(crouch, guard ? pressure : 0), kneel, recoil);
+    pose(
+      world,
+      swing * (1 - kneel),
+      Math.max(
+        crouch,
+        guard
+          ? 0.32 + pressure * 0.65
+          : action.kind === 'ATTACK' || action.kind === 'RELEASE_MELEE'
+            ? Math.min(1, fighter.age / 6, (action.end - world.tick) / 9) * 0.65
+            : 0,
+      ),
+      kneel,
+      recoil,
+    );
     // 상체를 골반 높이에서 기울여 허리와 다리가 떨어지지 않도록 한다.
     body.updateMatrix();
     body.position.x -= body.matrix.elements[4]! * 0.89;

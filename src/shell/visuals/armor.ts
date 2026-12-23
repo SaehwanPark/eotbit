@@ -1,3 +1,4 @@
+import { gripSpacing, shoulderHeight, shoulderWidth } from './grip';
 import {
   BoxGeometry,
   CylinderGeometry,
@@ -164,7 +165,7 @@ function legs(skeleton: Group, tint: Color) {
 
 const down = new Vector3(0, -1, 0);
 function arm(body: Group, tint: Color, side: number) {
-  const shoulder = new Vector3(side * 0.311, 1.392, 0);
+  const shoulder = new Vector3(side * shoulderWidth, shoulderHeight, 0);
   const upper = plates(body, tint),
     lower = plates(body, tint);
   upper.stamp(taper, cloth, 0, -0.146, 0, 0.102, 0.31, 0.113);
@@ -251,8 +252,7 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
   const boots = legs(skeleton, tint);
   const right = arm(body, tint, 1),
     left = arm(body, tint, -1);
-  const gripPoint = new Vector3(),
-    hand = new Vector3(),
+  const hand = new Vector3(),
     resting = new Vector3(-0.44, 1.17, -0.27);
   return (world: World, swing: number, brace: number, kneel: number, recoil: number) => {
     const hipTurn =
@@ -261,15 +261,7 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
         : -body.rotation.y;
     for (const leg of boots) leg(world, body.position.y, hipTurn, brace, kneel, recoil);
     right(blade.position);
-    hand.set(
-      -0.454,
-      1.025 + Math.abs(swing) * 0.1 + 0.2 * world.gait.run + 0.24 * world.gait.tuck,
-      -0.241 + swing * (0.32 + world.gait.run * 0.16) - 0.22 * world.gait.tuck,
-    );
-    if (world.gait.guardPose > 0) {
-      gripPoint.set(0, -0.15, 0).applyQuaternion(blade.quaternion).add(blade.position);
-      hand.lerp(gripPoint, world.gait.guardPose);
-    }
+    hand.set(0, -gripSpacing, 0).applyQuaternion(blade.quaternion).add(blade.position);
     hand.lerp(resting, kneel);
     left(hand);
   };
