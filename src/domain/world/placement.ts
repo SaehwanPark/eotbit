@@ -25,6 +25,22 @@ const groups: readonly Trio[] = [
 ];
 export const leashMargin = 16;
 
+// 사수의 벽과 옆 계단이 전투장 진출입로를 막지 않도록 한 편성을 통째로 돌린다.
+function clearHeading(graph: Graph, site: Site, heading: number) {
+  const routes = graph.routes
+    .filter((r) => r.from === site || r.to === site)
+    .map((r) => Math.atan2(r.control.x - site.x, site.z - r.control.z));
+  for (let i = 0; i <= 36; i++) {
+    for (const sign of [-1, 1]) {
+      const next = heading + (sign * i * Math.PI) / 36;
+      // 사수는 선두 각도에서 0.17rad와 편대 간격(0.38~0.43rad)만큼 왼쪽이다.
+      const deck = next - 0.17 - 0.405;
+      if (routes.every((a) => Math.cos(a - deck) < Math.cos((5 * Math.PI) / 12))) return next;
+    }
+  }
+  throw Error('사수 석단을 놓을 방향이 없습니다.');
+}
+
 export function populate(graph: Graph, seed: number) {
   const next = mulberry32(seed);
   const spawns: Spawn[] = [];
@@ -39,11 +55,12 @@ export function populate(graph: Graph, seed: number) {
     const roll = first ? 0 : next();
     const approach = graph.routes.find((r) => r.to === site)!;
     const yaw = Math.atan2(site.x - approach.control.x, approach.control.z - site.z);
-    const heading =
+    const baseHeading =
       yaw +
       (tiered
         ? ((roll < 0.5 ? -1 : 1) * Math.PI) / 2 + 0.57 + 0.32 * (roll - 0.5)
         : roll * 2 * Math.PI);
+    const heading = tiered ? clearHeading(graph, site, baseHeading) : baseHeading;
     const leading: Polarity = first || next() < 0.5 ? 'white' : 'black';
     // 석단 사수를 포함해 흑백 양쪽 사이에 120도 이상을 남긴다.
     const trios = first

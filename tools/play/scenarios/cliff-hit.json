@@ -8,7 +8,11 @@
       "ticks": 80,
       "capture": true,
       "input": [],
-      "expect": { "player": { "hp": 0 }, "journey": { "echo": { "amount": 255 } } }
+      "expect": {
+        "events": [{ "type": "CLIFF_FALL" }, { "type": "FALLEN" }],
+        "player": { "hp": 0 },
+        "journey": { "echo": { "amount": 255 } }
+      }
     }
   ]
 }

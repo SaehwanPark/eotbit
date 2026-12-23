@@ -6,13 +6,8 @@ import {
   unlocked,
   type Journey,
 } from '../../domain/progression/journey';
-import {
-  generatorVersion,
-  stageId,
-  referenceSeed,
-  generateGraph,
-  worldSeeds,
-} from '../../domain/world/graph';
+import { generatorVersion, stageId } from '../../domain/world/graph';
+import { migrate } from '../../domain/progression/migrate';
 
 const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
@@ -25,6 +20,7 @@ const record = z
       z.literal(1),
       z.literal(2),
       z.literal(3),
+      z.literal(4),
       z.literal(generatorVersion),
     ]),
     corridorClaimed: z.boolean().default(false),
@@ -72,19 +68,7 @@ const record = z
       activated.every((s) => canRest(s, bosses))
     );
   })
-  .transform((data) => {
-    if (data.generatorVersion === generatorVersion) return data;
-    if (data.generatorVersion === 3 && data.seed === referenceSeed)
-      return { ...data, generatorVersion };
-    // 다른 경로에서는 기존 좌표가 허공이 될 수 있다.
-    const graph = generateGraph(worldSeeds(data.seed).graph);
-    const { x, z } = graph.main.find((s) => s.kind === data.checkpoint)!;
-    return {
-      ...data,
-      generatorVersion,
-      echo: data.echo ? { x, z, amount: data.echo.amount } : null,
-    };
-  });
+  .transform(migrate);
 
 export type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
 export type SaveWarning = 'incompatible' | 'unavailable' | 'conflict';

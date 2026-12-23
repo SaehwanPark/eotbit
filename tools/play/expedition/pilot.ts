@@ -54,6 +54,7 @@ export class Pilot {
     this.campaign = this.world.campaign!;
   }
   readonly time = { boss: 0, combat: 0, platform: 0, travel: 0, rest: 0 };
+  combatJumps = 0;
   readonly checkpoints: {
     length: number;
     site: number;
@@ -89,6 +90,7 @@ export class Pilot {
     else this.steps.push({ ticks, input });
     for (let i = 0; i < ticks; i++) {
       this.world.advance(this.controls);
+      // 이동 중인 전투와 점프도 한 틱에 한 항목에만 넣는다.
       const key = this.campaign.menu
         ? 'rest'
         : this.field.boss
@@ -99,6 +101,7 @@ export class Pilot {
               ? 'platform'
               : 'travel';
       this.time[key]++;
+      if ((key === 'combat' || key === 'boss') && this.world.fighter.launched) this.combatJumps++;
     }
   }
 

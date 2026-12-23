@@ -8,7 +8,7 @@
       "capture": true,
       "expect": {
         "field": {
-          "version": 4,
+          "version": 5,
           "site": 1
         },
         "journey": {

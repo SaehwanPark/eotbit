@@ -7,7 +7,7 @@
       "ticks": 1,
       "capture": true,
       "expect": {
-        "field": { "version": 4, "site": 10 },
+        "field": { "version": 5, "site": 10 },
         "journey": {
           "seed": 4,
           "checkpoint": "threshold",

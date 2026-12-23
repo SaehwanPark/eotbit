@@ -5,6 +5,7 @@ import {
   type Crossing,
   type Stone,
 } from '../../domain/world/crossings';
+import { roadRadius, walkMargin } from '../../domain/world/connections';
 import { obstruction, wall } from '../../domain/world/ruins';
 import type { Echo } from '../../domain/progression/journey';
 import type { Point } from '../../domain/world/graph';
@@ -46,9 +47,9 @@ export class Traversal {
     const arenas = layout.graph.main.filter((s) => s.kind === 'arena');
     const cliff = arenas[2]!;
     this.shelf = { x: cliff.x - cliff.flatRadius - 3, z: cliff.z + 4, y: cliff.elevation - 3.15 };
-    this.terraces = [arenas[1]!, arenas.at(-1)!].map((site) => {
-      const archer = field.enemies.find((e) => e.spawn.site === site && e.spawn.role === 'gunner')!;
-      const { x, z } = archer.spawn;
+    this.terraces = layout.terraces.map((spawn) => {
+      const archer = field.enemies.find((e) => e.spawn === spawn)!;
+      const { x, z, site } = spawn;
       const d = Math.hypot(x - site.x, z - site.z);
       const ux = (x - site.x) / d,
         uz = (z - site.z) / d;
@@ -159,9 +160,11 @@ export class Traversal {
 
   section(p: Point) {
     for (const c of this.sections) {
-      if (Math.abs(p.x - c.x) > 16 || Math.abs(p.z - c.z) > 16) continue;
+      const reach = c.extent + 4;
+      if (Math.abs(p.x - c.x) > reach || Math.abs(p.z - c.z) > reach) continue;
       const { along, side } = coordinates(c, p);
-      if (Math.abs(side) < 8 && Math.abs(along) <= c.extent + 1.45) return c;
+      // 아래 도로의 협곡이 옆에 지나가는 상층 경사로까지 자르지 않는다.
+      if (Math.abs(side) <= roadRadius + walkMargin && Math.abs(along) <= c.extent + 1.45) return c;
     }
     return null;
   }
@@ -186,7 +189,9 @@ export class Traversal {
     for (const s of c.stones) {
       if (!supports(s, world.fighter.polarity, this.age(s, world.tick))) continue;
       const center = stoneAt(c, s, world.tick);
-      if (world.ground < center.y - (world.fighter.airborne ? 1e-7 : 0.25)) continue;
+      // 발은 아직 직전 틱 높이다. 그 사이에 상승한 돌이 발을 지나쳐도 착지한다.
+      const before = landing && s.kind === 'lift' ? stoneAt(c, s, world.tick - 1).y : center.y;
+      if (world.ground < before - (world.fighter.airborne ? 1e-7 : 0.25)) continue;
       const { along, side } = coordinates({ ...center, ux: c.ux, uz: c.uz }, p);
       const da = Math.sign(along) * Math.max(0, Math.abs(along) - s.half);
       const db = Math.sign(side) * Math.max(0, Math.abs(side) - s.width);
@@ -280,7 +285,10 @@ export class Traversal {
       this.standing = null;
       if (!Number.isFinite(floor) && world.ground < this.safe.y - 4.5) {
         if (this.lost) this.retry(world, this.lost);
-        else world.fighter.hp = 0;
+        else {
+          world.emit({ type: 'CLIFF_FALL', tick: world.tick });
+          world.fighter.hp = 0;
+        }
       }
       return;
     }

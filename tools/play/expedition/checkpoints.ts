@@ -196,10 +196,17 @@ export function planCheckpoint(name: string) {
         (r) => r.from === one && r.to === t.archer.spawn.site,
       )!;
       p.walk(one, 2.7);
-      p.walk(onRoute(route, 0.5), 1);
+      cross(
+        p,
+        field.traversal.sections.find((s) => s.route === route)!,
+      );
       p.act(20, [], ['heal']);
       p.walk(onRoute(route, 0.77), 1);
-      p.walk(t.wind, 0.55);
+      // 적 무리를 대시로 지나고 기류 직전에는 걸어서 공중 공격의 스태미나를 남긴다.
+      p.walk(t.wind, 20);
+      p.turn(t.wind);
+      p.act(90, ['forward', 'dodge']);
+      p.walk(t.wind, 0.45);
       p.turn(t);
       p.act(16, [], world.fighter.polarity === t.archer.polarity ? ['switch'] : []);
       p.checkpoint(true);

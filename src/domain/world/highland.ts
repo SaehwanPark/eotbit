@@ -22,6 +22,7 @@ export function planHighland(masterSeed: number, propAttempts = 19) {
     terrainSeed: seeds.terrain,
     props,
     spawns,
+    terraces,
   };
 }
 

@@ -107,6 +107,28 @@ it('공명판은 일치할 때만 지지하고 이탈 후 입구로 돌아와 �
   expect(restored.campaign!.data.corridorClaimed).toBe(true);
   expect(restored.rewards.resonance).toBe(500);
 });
+it.each([
+  { tick: 0, gap: 0.003, lands: true },
+  { tick: 0, gap: -0.003, lands: false },
+  { tick: 120, gap: -0.006, lands: false },
+])(
+  '승강석의 직전 높이와 발의 간격 $gap m에서 착지 여부는 $lands (시작 $tick 틱)',
+  ({ tick, gap, lands }) => {
+    const { world, path, advance } = scene();
+    const c = path.sections.find((c) => c.kind === 'floating')!;
+    const lift = c.stones.find((s) => s.kind === 'lift')!;
+    const before = stoneAt(c, lift, tick);
+    Object.assign(world, { x: before.x, z: before.z, ground: before.y + gap, tick });
+    world.fighter.airborne = true;
+    advance();
+    expect(world.fighter.airborne).toBe(!lands);
+    if (lands) {
+      expect(path.standing?.stone).toBe(lift);
+      expect(world.ground).toBeCloseTo(stoneAt(c, lift, tick + 1).y, 7);
+    }
+  },
+);
+
 it('이동석 끝점에서 방향을 바꾸고 이탈과 재탑승 후에도 고정석을 복귀점으로 쓴다', () => {
   const { world, path, stand, advance } = scene();
   const c = path.sections.find((c) => c.kind === 'floating')!;
@@ -159,7 +181,7 @@ it('이전 생성기의 협곡 위 잔향은 활성 비석 구역에 복원하�
   };
   const store = new GameSave(() => ({ getItem: () => JSON.stringify(data), setItem: () => {} }));
   const saved = store.read()!;
-  expect(saved.generatorVersion).toBe(4);
+  expect(saved.generatorVersion).toBe(5);
   const restored = new World(2026, () => {}, 'field', saved);
   expect(restored.campaign!.data.echo).toEqual({
     x: 0,

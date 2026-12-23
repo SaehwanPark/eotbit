@@ -1,9 +1,10 @@
 import type { Graph, Point, Route } from './graph';
 
 export const roadRadius = 4;
+export const walkMargin = 1.15;
 // 양쪽 경사로에 거리의 절반 이상을 남긴다.
 export function landingSpan(span: number) {
-  return Math.min(14, span / 4);
+  return Math.min(25, span / 4, Math.max(14, span / 2 - 20));
 }
 
 export interface Rejection {
@@ -36,13 +37,15 @@ export function conflict(graph: Graph, site: number): Rejection | null {
     const shelf = landingSpan(span);
     // 가장 긴 기류 계단과 뜬돌길, 짧은 곁길 모두 끝의 1.45m 고정석까지 받친다.
     const half =
-      to.kind === 'monolith'
-        ? 12.3
-        : to.kind === 'threshold' || from.kind === 'midpoint'
-          ? 12
-          : to.kind === 'branch' || from.kind === 'entrance'
-            ? 8.5
-            : 0;
+      from === graph.main[1] && to.kind === 'arena'
+        ? 15.4
+        : to.kind === 'monolith'
+          ? 12.3
+          : to.kind === 'threshold' || from.kind === 'midpoint'
+            ? 12
+            : to.kind === 'branch' || from.kind === 'entrance'
+              ? 8.5
+              : 0;
     if (shelf < half) return fail('발판 평탄부');
     if (rise <= 0 || 0.75 * rise > 0.9 * (span / 2 - shelf)) return fail('경사로');
     for (const other of graph.sites) {

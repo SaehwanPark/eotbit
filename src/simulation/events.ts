@@ -39,6 +39,7 @@ export type GameEvent = { tick: number } & (
   | { type: 'CORRIDOR_REWARD'; amount: number }
   | { type: 'KNOCKBACK'; distance: number }
   | { type: 'LOWER_LANDING'; drop: number }
+  | { type: 'CLIFF_FALL' }
   | { type: 'JUMP' | 'LAND' }
   | { type: 'DODGE'; isStep: boolean }
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }
