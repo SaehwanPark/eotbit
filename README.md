@@ -40,7 +40,9 @@
 
 사수 다리 밑을 걸어서 통과할 수 있습니다. 다리 위아래가 겹쳐도 메아리는 쓰러진 층에서만 회수합니다. 상판의 사수는 아래에서 `E`로 노리거나 풀잎이 솟는 바람샘에서 점프해 내려칠 수 있습니다. 울림길은 공중에서 검 색을 **백 → 흑 → 백** 순으로 맞추는 곁길입니다. 첫 완주에 울림 500을 받습니다. 곁길을 건너뛰어도 두 보스와 엔딩에 도달합니다.
 
-필드는 생성기 2, 스테이지 1, 시드 2026으로 시작합니다. 같은 시드에서는 지도와 적의 위치가 같습니다. 구역에서 멀어지면 살아 있는 적만 제자리로 돌아갑니다.
+들머리에서 오른쪽을 올려다보면 [정상의 일식](docs/screenshots/summit-view.png)이 보입니다. 선돌지기를 지나 [구름다리에서 내려다본 길](docs/screenshots/bridge-view.png)을 확인해 보세요. 생성기 1·2에서 넘어오면 기존 메아리는 마지막 비석 구역 중앙에서 회수합니다.
+
+필드는 생성기 3, 스테이지 1, 시드 2026으로 시작합니다. 같은 시드에서는 지도와 적의 위치가 같습니다. 구역에서 멀어지면 살아 있는 적만 제자리로 돌아갑니다.
 
 ## 비석과 메아리
 
@@ -144,7 +146,7 @@ npm run play -- tools/play/scenarios/wind.json # 기류를 타고 석단 사수 
 npm run play -- tools/play/scenarios/corridor.json # 오답·재시도·울림길 보상 저장
 npm run play -- main-route # 곁길을 건너뛰고 두 보스와 엔딩까지
 npm run play:journey # 두 곁길과 강화를 포함한 탐색 완주
-npm run test:world # 생성기 2의 0~999 시드 검사
+npm run test:world # 생성기 3의 0~999 시드 검사
 npm test       # WebGL 없이 전투·성장·시드 계약 실행
 npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
 npm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·도움말·라이선스 확인
@@ -168,7 +170,7 @@ MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 st
 
 ### 탐색 경로와 렌더링 측정
 
-`npm run play:journey`는 시드 2026에서 [AI가 만든 입력](tools/play/expedition/journey.ts)을 새 게임에서 두 번 재생합니다. 두 곁길을 거친 경로는 사망 없이 32,260틱(약 8분 58초), `npm run play -- main-route`는 그늘바람에게 두 번 쓰러진 뒤 메아리를 모두 회수하고 47,447틱(약 13분 11초)에 완주했습니다. 60Hz 시뮬레이션 시간이며 강화와 전투 전략에 따라 달라집니다.
+`npm run play:journey`는 시드 2026에서 [AI가 만든 입력](tools/play/expedition/journey.ts)을 새 게임에서 두 번 재생합니다. 두 곁길을 거친 경로는 사망 없이 37,677틱(약 10분 28초), `npm run play -- main-route`는 그늘바람에게 두 번 쓰러진 뒤 메아리를 모두 회수하고 55,180틱(약 15분 20초)에 완주했습니다. 60Hz 시뮬레이션 시간이며 강화와 전투 전략에 따라 달라집니다.
 
 ```sh
 npm run profile -- 60 shots           # 투사체 300발 유지

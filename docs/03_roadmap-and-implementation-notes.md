@@ -122,7 +122,7 @@ src/
 | 단계 | GitHub 이슈와 확인할 결과 | 선행 이슈 |
 |---|---|---|
 | 1 · 완료 | [#45 다리 아래를 통과하고 추락 중 처음 닿는 하층에 착지하기](https://github.com/SaehwanPark/eotbit/issues/45) | 없음 |
-| 2 | [#46 산허리의 선돌지기를 지나 정상의 그늘바람까지 오르는 고정 경로 만들기](https://github.com/SaehwanPark/eotbit/issues/46) | #45 |
+| 2 · 완료 | [#46 산허리의 선돌지기를 지나 정상의 그늘바람까지 오르는 고정 경로 만들기](https://github.com/SaehwanPark/eotbit/issues/46) | #45 |
 | 3 | [#47 벼랑에서 돌진을 막거나 흘려 적을 떨어뜨리기](https://github.com/SaehwanPark/eotbit/issues/47) | #46 |
 | 4 | [#48 다층 유적에서 엄폐하고 열린 사선으로 반격하기](https://github.com/SaehwanPark/eotbit/issues/48) | #46 |
 | 4 | [#49 상하층 표적을 전환하며 착지점과 절벽 경계 확인하기](https://github.com/SaehwanPark/eotbit/issues/49) | #46 |
