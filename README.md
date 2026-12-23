@@ -44,9 +44,9 @@
 
 끊긴 돌다리에서는 넓은 고정석을 건너세요. [바람 돌계단](docs/screenshots/wind-stairs.png)에서는 바람이 솟는 돌 위에서 `W`와 `Space`를 함께 눌러 멀리 뜁니다. 뜬돌길에는 위아래와 옆으로 움직이는 돌이 있습니다. 바람 절터 곁길에서는 주황색 돌이 무너지기 전에 뛰고 다음 돌 색에 맞춰 공중에서 검을 바꾸세요.
 
-들머리에서 오른쪽을 올려다보면 [정상의 일식](docs/screenshots/summit-view.png)이 보입니다. 선돌지기를 지나 [구름다리에서 내려다본 길](docs/screenshots/bridge-view.png)을 확인해 보세요. 생성기 1·2에서 넘어오면 기존 메아리는 마지막 비석 구역 중앙에서 회수합니다.
+들머리에서 오른쪽을 올려다보면 [정상의 일식](docs/screenshots/summit-view.png)이 보입니다. 선돌지기를 지나 [구름다리에서 내려다본 길](docs/screenshots/bridge-view.png)을 확인해 보세요. 생성기 3의 시드 2026은 기존 메아리의 층과 좌표를 유지합니다. 생성기 1·2와 다른 시드의 생성기 3은 같은 금액을 마지막 비석 구역 중앙에서 회수합니다.
 
-필드는 생성기 3, 스테이지 1, 시드 2026으로 시작합니다. 같은 시드에서는 지도와 적의 위치가 같습니다. 구역에서 멀어지면 살아 있는 적만 제자리로 돌아갑니다.
+필드는 생성기 4, 스테이지 1, 시드 2026으로 시작합니다. 바람마루 정상 둘레의 구간은 시드에 따라 회전각과 거리, 높이가 달라집니다. 같은 시드에서는 지도와 적의 위치가 같습니다. 구역에서 멀어지면 살아 있는 적만 제자리로 돌아갑니다.
 
 ## 비석과 메아리
 
@@ -151,7 +151,8 @@ npm run play -- tools/play/scenarios/wind.json # 기류를 타고 석단 사수 
 npm run play -- tools/play/scenarios/corridor.json # 오답·재시도·울림길 보상 저장
 npm run play -- main-route # 곁길을 건너뛰고 두 보스와 엔딩까지
 npm run play:journey # 두 곁길과 강화를 포함한 탐색 완주
-npm run test:world # 생성기 3의 0~999 시드 검사
+npm run test:world # 생성기 4의 0~999 시드 검사
+npm run play -- tools/play/scenarios/seed-route.json # 시드 4의 본선과 엔딩
 npm test       # WebGL 없이 전투·성장·시드 계약 실행
 npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
 npm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·도움말·라이선스 확인
