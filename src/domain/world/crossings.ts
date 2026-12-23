@@ -14,12 +14,13 @@ export interface Stone extends Point {
   readonly half: number;
   readonly width: number;
   readonly kind: StoneKind;
+  readonly updraft: boolean;
 }
 export const crossingNames = {
   bridge: '끊긴 돌다리',
   resonance: '울림길',
   fragile: '허물어지는 절터',
-  steps: '옛 돌계단',
+  steps: '바람 돌계단',
   floating: '뜬돌길',
   ledge: '벼랑길',
 };
@@ -58,9 +59,11 @@ export function feasible(stones: readonly Stone[]) {
     if (i === 0) return true;
     const a = stones[i - 1]!;
     const rise = Math.abs(b.y - a.y) + (a.kind === 'lift' || b.kind === 'lift' ? 0.32 : 0);
-    if (rise >= jumpHeight) return false;
+    const boost = a.updraft && b.updraft ? windBoost : 1;
+    const height = jumpHeight * boost ** 2;
+    if (rise >= height) return false;
     // 상승한 쪽으로 건널 때가 가장 짧다. 양 끝에 발을 놓을 여유를 남긴다.
-    const ticks = (flightTicks * (1 + Math.sqrt(1 - rise / jumpHeight))) / 2;
+    const ticks = (flightTicks * boost * (1 + Math.sqrt(1 - rise / height))) / 2;
     const drift = a.kind === 'ferry' || b.kind === 'ferry' ? 0.66 : 0;
     const gap = Math.hypot(b.x - a.x, b.z - a.z) + drift - a.half - b.half + 0.8;
     return gap < (movement.walkSpeed * ticks) / 60 && Math.min(a.width, b.width) > 0.8;
@@ -70,7 +73,7 @@ export function feasible(stones: readonly Stone[]) {
 export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
   const next = mulberry32(seed);
   const plans: Crossing[] = [];
-  // 첫 도약과 파수꾼 전 계단은 고정하고, 이후 두 구간의 순서는 시드로 고른다.
+  // 넓은 석교와 기류 계단을 먼저 익히고, 이후 두 구간의 순서는 시드로 고른다.
   const ferryFirst = (seed & 1) === 0;
   const midpoint = graph.main.find((s) => s.kind === 'midpoint')!;
   for (const route of graph.routes) {
@@ -79,14 +82,14 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
     const optional = to.kind === 'branch';
     if (from.kind === 'entrance') {
       kind = 'bridge';
-      kinds = ['fixed', 'fixed', 'fixed'];
+      kinds = ['fixed', 'fixed', 'fixed', 'fixed', 'fixed'];
     } else if (optional) {
       if (from.id < midpoint.id) {
         kind = 'resonance';
         kinds = ['fixed', 'white', 'black', 'white', 'fixed'];
       } else {
         kind = 'fragile';
-        kinds = ['fixed', 'fragile', 'fixed', 'fragile', 'fixed'];
+        kinds = ['fixed', 'fragile', 'white', 'black', 'fragile', 'white', 'fixed'];
       }
     } else if (to.kind === 'monolith') {
       kind = 'steps';
@@ -95,11 +98,11 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
       kind = 'floating';
       kinds =
         next() < 0.5
-          ? ['fixed', 'lift', 'fixed', 'ferry', 'fixed']
-          : ['fixed', 'ferry', 'fixed', 'lift', 'fixed'];
+          ? ['fixed', 'lift', 'fixed', 'ferry', 'fixed', 'lift', 'fixed']
+          : ['fixed', 'ferry', 'fixed', 'lift', 'fixed', 'ferry', 'fixed'];
     } else if (ferryFirst ? to.kind === 'threshold' : from.kind === 'midpoint') {
       kind = 'ledge';
-      kinds = ['fixed', 'fixed', 'fixed', 'fixed'];
+      kinds = Array<StoneKind>(7).fill('fixed');
     } else continue;
     const length = Math.hypot(to.x - from.x, to.z - from.z);
     const ux = (to.x - from.x) / length,
@@ -113,7 +116,7 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
       uz,
     };
     const sign = next() < 0.5 ? -1 : 1;
-    const step = kind === 'ledge' ? 2.4 : 3.45;
+    const step = kind === 'steps' ? 5.35 : 3.45;
     const extent = ((kinds.length - 1) * step) / 2;
     const entry = offset(center, -extent, 0),
       exit = offset(center, extent, 0);
@@ -129,6 +132,7 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
         return {
           ...offset(center, along, side),
           kind: stoneKind,
+          updraft: kind === 'steps',
           y: start + (end - start) * t + arch * scale * (kind === 'steps' ? 1.42 : 0.25),
           half: edge ? 1.45 : kind === 'ledge' ? 1.26 : 1.16,
           width: edge ? 3.85 : kind === 'bridge' ? 3.2 : kind === 'ledge' ? 1.05 : 1.68,

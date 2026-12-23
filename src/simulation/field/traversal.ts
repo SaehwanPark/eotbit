@@ -110,6 +110,7 @@ export class Traversal {
   }
 
   wind(p: Point) {
+    if (this.standing?.stone.updraft) return true;
     if (Math.hypot(this.shelf.x - p.x, this.shelf.z - p.z) <= 1.45) return true;
     return this.terraces.some((t) => Math.hypot(t.wind.x - p.x, t.wind.z - p.z) <= 1.45);
   }

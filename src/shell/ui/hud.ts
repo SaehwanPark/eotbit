@@ -213,11 +213,14 @@ function promptFor(world: World) {
   if (campaign) {
     const traversal = world.field!.traversal;
     if (tick - traversal.rewardedAt < 120) return crossingNames.resonance + '   ·   울림 +500';
+    if (traversal.standing?.stone.updraft) return '바람 돌계단   ·   W + Space 멀리 뛰기';
     if (traversal.wind(world) && !fighter.airborne) return '바람샘   ·   Space 상승';
     if (traversal.active) {
       const { name, optional } = traversal.active;
       if (traversal.active.kind === 'resonance')
         return name + '   ·   백 → 흑 → 백   ·   공중 Shift';
+      if (traversal.active.kind === 'fragile')
+        return name + '   ·   주황색은 붕괴   ·   공중 Shift';
       return name + (optional ? '   ·   선택 도전' : '   ·   Space 점프');
     }
     if (!campaign.data.bosses.eclipse && tick - campaign.victoryAt < 210)

@@ -25,7 +25,7 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
     320,
   );
   const inlay = new InstancedMesh(cube, new MeshBasicMaterial(), 380);
-  const wind = new InstancedMesh(new OctahedronGeometry(), new MeshBasicMaterial(), 160);
+  const wind = new InstancedMesh(new OctahedronGeometry(), new MeshBasicMaterial(), 320);
   const batches = [rock, inlay, wind];
   for (const mesh of batches) {
     mesh.frustumCulled = false;
@@ -88,6 +88,24 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
               pz = z - side * c.ux * (w - 0.46);
             block(inlay, 0xffdc88, px, y + 0.04, pz, 0.4, 0.04, 0.4, angle + Math.PI / 4);
             block(rock, 0x344351, px, y + 0.07, pz, 0.23, 0.03, 0.23, angle + Math.PI / 4);
+          }
+        }
+        if (s.updraft) {
+          for (let j = 0; j < 22; j++) {
+            const f = ((tick + j * 31) % 80) / 80;
+            const a = j * 2.4 + f * 3;
+            block(
+              wind,
+              0x8ceaff,
+              x + Math.sin(a),
+              y + 3.1 * f,
+              z + Math.cos(a),
+              0.026,
+              0.24,
+              0.018,
+              a,
+              0.42,
+            );
           }
         }
         if (active) {
