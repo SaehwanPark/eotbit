@@ -151,3 +151,17 @@ it('질주 60틱에는 양발이 뜨고 대시 키를 놓으면 기본 속도로
   world.advance(input);
   expect(world.x - last).toBeCloseTo(5 / 60);
 });
+
+it('일반 이동은 1초 동안 5m를 긴 세 걸음으로 달리고 정지 입력 즉시 멈춘다', () => {
+  const { world, input, run, events } = room(5);
+  input.set(control.right, true);
+  run(60);
+  expect(world.x).toBeCloseTo(5);
+  const feet = events.filter((e) => e.type === 'FOOTFALL');
+  expect(feet).toHaveLength(3);
+  expect(feet[2]!.x - feet[1]!.x).toBeCloseTo(1.48);
+  input.clear();
+  run();
+  expect(world.x).toBeCloseTo(5);
+  expect(world.gait.brake).toBeGreaterThan(0);
+});

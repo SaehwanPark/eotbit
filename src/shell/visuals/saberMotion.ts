@@ -62,10 +62,6 @@ export function createSaberMotion(
       blade.position.x += 0.34 * open;
       blade.position.z += 0.49 * shock;
       blade.rotation.z -= open * (1.18 - 1.74 * shock);
-    } else if (action.kind === 'GUARD') {
-      body.rotation.y = 0.25;
-      blade.position.set(0.49, 1.31, -0.6);
-      blade.rotation.set(-0.32, -0.14, 1.19);
     }
   };
 }

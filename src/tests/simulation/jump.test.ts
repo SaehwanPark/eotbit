@@ -114,3 +114,61 @@ it('같은 지면파는 한 번만 판정하고 흡수·관통·무적·높이�
     expect(events.filter((e) => 'source' in e)).toHaveLength(key === 'jump' ? 0 : 1);
   }
 });
+
+it('입력한 자유 시점은 이륙부터 착지 후까지 유지하고 높이만 완만하게 따라간다', () => {
+  const world = new World(0, () => {}, 'field');
+  const input = new Controls();
+  world.pitch = 0.19;
+  world.view.update(world, true);
+  const view = world.view;
+  const start = view.y;
+  input.set(control.jump, true);
+  for (let t = 1; t <= 65; t++) {
+    world.advance(input);
+    const pitch = Math.atan2(
+      view.y - view.focusY,
+      Math.hypot(view.x - view.focusX, view.z - view.focusZ),
+    );
+    expect(pitch).toBeCloseTo(world.pitch, 6);
+    if (t === 21) {
+      expect(view.y - start).toBeGreaterThan(0);
+      expect(view.y - start).toBeLessThan(0.65);
+    }
+  }
+  expect(view.y).toBeCloseTo(start);
+});
+
+it('도약 후 무릎을 접고 착지 때 펴며 충격을 받는 중에도 막기는 즉시 시작한다', () => {
+  const { world, run, tap, input, fighter } = room(5);
+  tap(control.jump);
+  run();
+  expect(world.gait.push).toBeGreaterThan(0);
+  run(20);
+  const peak = world.gait.feet[1]!.lift;
+  expect(peak).toBeGreaterThan(0.3);
+  run(20);
+  expect(world.gait.feet[1]!.lift).toBeLessThan(peak / 2);
+  run();
+  expect(fighter.airborne).toBe(false);
+  input.set(control.guard, true);
+  run();
+  expect(fighter.action.kind).toBe('GUARD');
+  expect(world.gait.landing).toBeGreaterThan(0);
+  expect(world.gait.guardPose).toBe(1);
+});
+
+it('같은 표적을 고정하고 제자리 점프해도 시야각과 내려다보는 각도는 유지된다', () => {
+  const ground = room(5),
+    air = room(5);
+  ground.tap(control.lock);
+  air.tap(control.lock);
+  air.tap(control.jump);
+  for (let tick = 1; tick <= 42; tick++) {
+    ground.run();
+    air.run();
+    const { view, locked } = air.world;
+    expect(locked).not.toBeNull();
+    expect(view.fov).toBeCloseTo(ground.world.view.fov);
+    expect(view.y - view.focusY).toBeCloseTo(ground.world.view.y - ground.world.view.focusY);
+  }
+});

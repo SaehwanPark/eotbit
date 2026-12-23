@@ -12,7 +12,7 @@ import type { Point } from '../../domain/world/graph';
 import type { Polarity } from '../../domain/combat/polarity';
 import type { World } from '../worldRuntime';
 import type { Field } from './field';
-import { Flight } from '../flight';
+import { Flight, landingTolerance } from '../flight';
 
 export function supports(stone: Stone, color: Polarity, age: number) {
   if (stone.kind === 'fragile') return age < 65 || age >= 245;
@@ -260,9 +260,15 @@ export class Traversal {
     const hit = c ? this.probe(world, c, world, landing) : null;
     const base = this.terrainHeight(world, c);
     const upper = this.terraceHeight(world);
+    // 수평 이동 뒤 오르막이 직전 발 높이를 지나도 비행의 착지 범위 안이면 받친다.
+    const deck = this.deck(world);
     const limit = world.ground + (world.fighter.airborne ? 1e-7 : 0.25);
+    const slopeLimit = landing ? world.ground + landingTolerance : limit;
+    // 상판 아래를 지나는 발은 위층에 붙이지 않는다.
+    const upperLimit = Number.isFinite(deck) ? limit : slopeLimit;
     const floor =
-      hit?.y ?? Math.max(base <= limit ? base : -Infinity, upper <= limit ? upper : -Infinity);
+      hit?.y ??
+      Math.max(base <= slopeLimit ? base : -Infinity, upper <= upperLimit ? upper : -Infinity);
     if (c && this.active !== c) {
       const edge = coordinates(c, world).along > 0 ? c.stones.at(-1)! : c.stones[0]!;
       this.safe = { x: edge.x, z: edge.z, y: edge.y };
@@ -274,7 +280,6 @@ export class Traversal {
     const lostSupport =
       !!previous && !supports(previous, world.fighter.polarity, this.age(previous, world.tick));
     const inAir = world.fighter.airborne;
-    const deck = this.deck(world);
     world.flight.advance(
       world,
       floor,

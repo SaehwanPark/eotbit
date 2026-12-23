@@ -18,6 +18,8 @@ export class CameraFrame {
   private offset = 0.62;
   private lead = 2.2;
   private lift = 0;
+  private followY = 0;
+  private takeoffY = 0;
   private sampled = -1;
 
   update(world: World, reset = false) {
@@ -36,35 +38,15 @@ export class CameraFrame {
       const pitch = locked
         ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21
         : world.pitch;
-      const behind = { x: x - 3.5 * forwardX, z: z - 3.5 * forwardZ };
-      const rim =
-        world.field &&
-        !boss &&
-        (world.field.terrain.edgeDistance(behind.x, behind.z) > -0.6 ||
-          world.field.traversal.gap(behind));
-      // 보행 적이 등 뒤의 시선을 가릴 때 검과 발밑이 보일 만큼만 시점을 올린다.
-      const crowded =
-        !boss &&
-        world.field?.enemies.some((e) => {
-          if (!e.walking || e.hp <= 0 || Math.abs(e.ground - world.ground) > 1.8) return false;
-          const dx = x - e.x,
-            dz = z - e.z;
-          const back = dx * forwardX + dz * forwardZ;
-          return back > 0.6 && back < 3.7 && Math.abs(dx * forwardZ - dz * forwardX) < 1.05;
-        });
-      const crossing = world.field?.traversal.active;
-      const minPitch = crowded
-        ? 0.94
-        : rim
-          ? 0.81
-          : world.fighter.airborne || crossing
-            ? 0.68
-            : -0.5;
+      // 점프 중에는 시선 각도를 유지하고 발 높이 변화만 일부 따라간다.
+      if (reset || !world.fighter.airborne) this.takeoffY = world.ground;
+      const rise = world.ground - this.takeoffY;
+      const targetY = world.ground - Math.max(0, Math.min(1.6, rise * 0.65));
+      this.followY += (targetY - this.followY) * (reset ? 1 : 0.24);
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
-      this.pitch += (Math.max(minPitch, pitch) - this.pitch) * blend;
+      this.pitch += (pitch - this.pitch) * blend;
       this.radius +=
-        (8.6 + (rim ? 1.4 : 0) - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) *
-        blend;
+        (8.6 - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) * blend;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;
       const shoulder = (locked ? 0.28 + wide * 1.02 : 0.62) + world.barrage.pressure * 0.67;
       this.offset += (shoulder - this.offset) * blend;
@@ -72,16 +54,16 @@ export class CameraFrame {
     }
     this.yaw = yaw;
     const levels =
-      locked && !world.field?.boss ? Math.min(1, Math.abs(locked.ground - world.ground) / 3) : 0;
+      locked && !world.field?.boss ? Math.min(1, Math.abs(locked.ground - this.takeoffY) / 3) : 0;
     this.fov = VERTICAL_FOV + Math.max(0, -this.pitch) * 64 + levels * 11;
     const { radius, lead, offset } = this;
     const distance = radius * Math.cos(this.pitch);
     this.focusX = x + lead * forwardX - offset * forwardZ;
     this.focusY =
-      world.ground +
+      this.followY +
       0.9 +
       this.lift * 0.51 +
-      (locked ? Math.min(1.25, Math.max(0, locked.ground - world.ground) * 0.4) : 0);
+      (locked ? Math.min(1.25, Math.max(0, locked.ground - this.followY) * 0.4) : 0);
     this.focusZ = z + lead * forwardZ + offset * forwardX;
     this.x = this.focusX - forwardX * distance;
     this.y = this.focusY + radius * Math.sin(this.pitch);
@@ -97,7 +79,6 @@ export class CameraFrame {
     if (world.ground < deck - 0.25) {
       this.y = Math.min(this.y, deck - 0.6);
       this.focusY = Math.min(this.focusY, deck - 0.7);
-      this.pitch = Math.atan2(this.y - this.focusY, distance);
     }
     if (world.field) {
       // 벽이나 상판이 검사와 렌즈 사이에 끼면 같은 시선 방향을 유지하며 당긴다.
@@ -122,8 +103,12 @@ export class CameraFrame {
       dz = z - this.z;
     const longitudinal = dx * Math.sin(this.yaw) - dz * Math.cos(this.yaw);
     const lateral = dx * Math.cos(this.yaw) + dz * Math.sin(this.yaw);
-    const depth = longitudinal * Math.cos(this.pitch) - dy * Math.sin(this.pitch);
-    const elevation = longitudinal * Math.sin(this.pitch) + dy * Math.cos(this.pitch);
+    const angle = Math.atan2(
+      this.y - this.focusY,
+      Math.hypot(this.x - this.focusX, this.z - this.focusZ),
+    );
+    const depth = longitudinal * Math.cos(angle) - dy * Math.sin(angle);
+    const elevation = longitudinal * Math.sin(angle) + dy * Math.cos(angle);
     return (
       depth > 0.1 &&
       depth < 180 &&

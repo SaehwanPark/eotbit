@@ -2,6 +2,7 @@ import type { World } from './worldRuntime';
 import { HZ } from './fixedLoop';
 
 import { jumpHeight, flightTicks, airControl } from '../domain/world/crossings';
+export const landingTolerance = 0.12;
 const gravity = (8 * jumpHeight) / flightTicks ** 2;
 
 export class Flight {
@@ -63,7 +64,7 @@ export class Flight {
       this.velocity = 0;
       return;
     }
-    if (this.velocity <= 0 && floor >= y - 1e-7 && floor <= world.ground + 0.12) {
+    if (this.velocity <= 0 && floor >= y - 1e-7 && floor <= world.ground + landingTolerance) {
       world.ground = floor;
       fighter.land();
     } else world.ground = y;
