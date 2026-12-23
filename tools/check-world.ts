@@ -1,4 +1,4 @@
-import { planCrossings, feasible } from '../src/domain/world/crossings';
+import { planCrossings, feasible, offset } from '../src/domain/world/crossings';
 import assert from 'node:assert/strict';
 import {
   generatorVersion,
@@ -67,6 +67,14 @@ for (let seed = 0; seed < 1000; seed++) {
       assert.equal(c.stones[0]?.kind, 'fixed');
       assert.equal(c.stones.at(-1)?.kind, 'fixed');
       assert.ok(feasible(c.stones));
+      for (const direction of [-1, 1]) {
+        const edge = direction < 0 ? c.stones[0]! : c.stones.at(-1)!;
+        const p = offset(c, direction * (c.extent + edge.half + 0.1), 0);
+        assert.ok(
+          Math.abs(terrain.getTerrainHeight(p.x, p.z) - edge.y) < 0.25,
+          '고정석 진출입 단차',
+        );
+      }
       for (const s of c.stones) {
         for (const p of props)
           assert.ok(Math.hypot(p.x - s.x, p.z - s.z) > p.radius + 0.6, '발판 중앙 장애물');

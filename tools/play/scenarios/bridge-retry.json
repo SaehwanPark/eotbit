@@ -1,0 +1,19 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "expedition": "bridge-retry",
+  "steps": [
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "hp": 1, "airborne": false },
+        "events": [
+          { "type": "RETRY", "optional": false, "damage": 15 },
+          { "type": "RETRY", "optional": false, "damage": 9 },
+          { "type": "RETRY", "optional": false, "damage": 0 }
+        ]
+      }
+    }
+  ]
+}

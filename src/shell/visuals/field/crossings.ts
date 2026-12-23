@@ -164,7 +164,7 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
             0.62,
             0.036,
             0.07,
-            angle + side * (active ? -0.64 : 0.64),
+            angle + side * (active ? 0.64 : -0.64),
           );
         }
         if (

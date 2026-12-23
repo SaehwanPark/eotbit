@@ -1,6 +1,6 @@
 import { mulberry32 } from '../shared/prng';
 import { onRoute, type Graph, type Route, type Point } from './graph';
-import type { Terrain } from './terrain';
+import { landingSpan, type Terrain } from './terrain';
 import type { Polarity } from '../combat/polarity';
 import { movement } from '../combat/constants';
 
@@ -89,7 +89,7 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
         kinds = ['fixed', 'white', 'black', 'white', 'fixed'];
       } else {
         kind = 'fragile';
-        kinds = ['fixed', 'fragile', 'white', 'black', 'fragile', 'white', 'fixed'];
+        kinds = ['fixed', 'fragile', 'white', 'black', 'fixed'];
       }
     } else if (to.kind === 'monolith') {
       kind = 'steps';
@@ -107,17 +107,17 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
     const length = Math.hypot(to.x - from.x, to.z - from.z);
     const ux = (to.x - from.x) / length,
       uz = (to.z - from.z) / length;
+    const step = kind === 'steps' ? 5.35 : 3.45;
+    const extent = ((kinds.length - 1) * step) / 2;
+    // 진입과 이탈 때 고정석과 비탈 사이에 턱이 생기지 않도록 끝까지 평지에 놓는다.
+    const room = landingSpan(length - from.flatRadius - to.flatRadius) - extent - 1.6;
+    const shift = (next() * 2 - 1) * Math.max(0, Math.min(room, length * 0.014));
     const center = {
-      ...onRoute(
-        route,
-        (length + from.flatRadius - to.flatRadius) / 2 / length + (next() - 0.5) * 0.028,
-      ),
+      ...onRoute(route, ((length + from.flatRadius - to.flatRadius) / 2 + shift) / length),
       ux,
       uz,
     };
     const sign = next() < 0.5 ? -1 : 1;
-    const step = kind === 'steps' ? 5.35 : 3.45;
-    const extent = ((kinds.length - 1) * step) / 2;
     const entry = offset(center, -extent, 0),
       exit = offset(center, extent, 0);
     const start = terrain.getTerrainHeight(entry.x, entry.z),

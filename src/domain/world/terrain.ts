@@ -4,6 +4,10 @@ import { onRoute, type Graph } from './graph';
 
 export const tileSize = 64;
 export const roadRadius = 4;
+// 양쪽 경사로에 거리의 절반 이상을 남긴다.
+export function landingSpan(span: number) {
+  return Math.min(14, span / 4);
+}
 const skirt = 16;
 const down = (v: number) => Math.floor((v - 48) / tileSize) * tileSize;
 const up = (v: number) => Math.ceil((v + 48) / tileSize) * tileSize;
@@ -47,7 +51,7 @@ export class Terrain {
         // 도약 구간을 수평으로 남기고 앞뒤 비탈에 고도 차를 나눈다.
         const span = distance - from.flatRadius - to.flatRadius;
         const d = distance * t - from.flatRadius;
-        const shelf = Math.min(10, span / 4);
+        const shelf = landingSpan(span);
         const ramp = span / 2 - shelf;
         const alpha = 0.5 * (smooth(d / ramp) + smooth((d - ramp - 2 * shelf) / ramp));
         this.stamp(

@@ -5,6 +5,17 @@ import { cross, travel } from './encounter';
 import { enter } from './boss';
 import { planJourney, reachThreshold, rest, retry } from './journey';
 
+function missBridge(pilot: Pilot) {
+  const bridge = pilot.field.traversal.sections[0]!;
+  pilot.walk(bridge.stones[0]!, 0.2);
+  pilot.turn(bridge.stones[1]!);
+  pilot.act(15);
+  pilot.act(23, ['forward']);
+  pilot.act(50);
+  assert.equal(pilot.field.traversal.standing?.stone, bridge.stones[0]);
+  pilot.checkpoint(true);
+}
+
 function approach(pilot: Pilot) {
   const { field } = pilot;
   travel(pilot, 0, 1);
@@ -49,7 +60,13 @@ export function planCheckpoint(name: string) {
   const { world, field } = p;
   const bridge = field.traversal.sections[0]!;
   const one = field.layout.graph.main[1]!;
-  if (name === 'monolith-fall') {
+  if (name === 'bridge-retry') {
+    for (let i = 1; i <= 8; i++) {
+      missBridge(p);
+      assert.equal(world.fighter.hp, Math.max(1, 100 - i * 15));
+    }
+    cross(p, bridge);
+  } else if (name === 'monolith-fall') {
     approach(p);
     fall(p);
     approach(p);
@@ -77,7 +94,11 @@ export function planCheckpoint(name: string) {
       p.act(50);
       p.checkpoint(true);
       assert(p.events.some((e) => e.type === 'RETRY' && e.optional));
+      assert.equal(p.campaign.data.kills, 3);
       cross(p, c);
+      cross(p, c, true);
+      cross(p, c);
+      assert.equal(p.events.filter((e) => e.type === 'CORRIDOR_REWARD').length, 1);
     } else if (name === 'shrine-echo') {
       cross(p, bridge, true);
       p.walk({ x: 0, z: 3 }, 1);
@@ -85,6 +106,9 @@ export function planCheckpoint(name: string) {
       cross(p, bridge);
       p.walk(one, 17);
       fall(p);
+      const before = p.campaign.snapshot();
+      missBridge(p);
+      assert.deepEqual(p.campaign.snapshot(), before);
       cross(p, bridge);
       p.walk(p.campaign.data.echo!, 1);
       p.act(1);

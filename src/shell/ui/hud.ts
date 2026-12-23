@@ -221,6 +221,7 @@ function promptFor(world: World) {
         return name + '   ·   백 → 흑 → 백   ·   공중 Shift';
       if (traversal.active.kind === 'fragile')
         return name + '   ·   주황색은 붕괴   ·   공중 Shift';
+      if (fighter.airborne) return name;
       return name + (optional ? '   ·   선택 도전' : '   ·   Space 점프');
     }
     if (!campaign.data.bosses.eclipse && tick - campaign.victoryAt < 210)
