@@ -11,13 +11,14 @@ export interface Wave {
   start: number;
   radius: number;
   polarity: Polarity;
+  limit: number;
   crossed: boolean;
   ground: number;
 }
 export const waveTop = 0.48;
 export class Barrage {
   readonly waves: Wave[] = [];
-  shock(world: World, x: number, z: number, polarity: Polarity, sourceGround?: number) {
+  shock(world: World, x: number, z: number, polarity: Polarity, sourceGround?: number, limit = 40) {
     this.waves.push({
       x,
       z,
@@ -25,6 +26,7 @@ export class Barrage {
       start: world.tick,
       radius: 0,
       polarity,
+      limit,
       crossed: false,
     });
     world.emit({ type: 'SHOCKWAVE', tick: world.tick, polarity });
@@ -37,7 +39,7 @@ export class Barrage {
         dz = wave.z - world.z;
       const before = Math.hypot(wave.x - prevX, wave.z - prevZ) - wave.radius;
       wave.radius = ((world.tick - wave.start + 1) * 14) / HZ;
-      if (wave.radius > 40) {
+      if (wave.radius > wave.limit) {
         this.waves.splice(i, 1);
         continue;
       }

@@ -1,3 +1,4 @@
+import type { Passage } from '../../../src/domain/world/passages';
 import { contactTicks } from '../../../src/simulation/charge';
 import { offset, stoneAt, type Crossing } from '../../../src/domain/world/crossings';
 import assert from 'node:assert/strict';
@@ -40,12 +41,19 @@ export function incoming(world: World) {
   return { time, color };
 }
 
-export function clear(pilot: Pilot, site: Site) {
+export function clear(pilot: Pilot, site: Site | Passage) {
   const { world, field } = pilot;
   const cadence = site.elevation >= 60 ? 8 : 10;
   const captures = new Set<string>();
   const pack = field.enemies.filter((enemy) => enemy.spawn.site === site);
-  pilot.walk(site, site.flatRadius + 3.8);
+  pilot.walk(
+    site,
+    site.kind === 'passage'
+      ? site.flatRadius - 1.2
+      : site.kind === 'arena' && site.elevation >= 60
+        ? site.flatRadius - 3
+        : site.flatRadius + 3.8,
+  );
 
   const start = world.tick;
   let lastAttack = 0,
@@ -146,7 +154,12 @@ export function clear(pilot: Pilot, site: Site) {
     if (!ready) {
       if (fighter.rhythmReady && stamina < 24) tap.push('switch');
       move = [];
-    } else if (locked && locked.ground - world.ground > 1.8 && distance < 10) {
+    } else if (
+      locked &&
+      site.kind !== 'passage' &&
+      locked.ground - world.ground > 1.8 &&
+      distance < 10
+    ) {
       move = distance > 6.8 ? ['forward'] : distance < 6 ? ['back'] : [];
       if (polarity === locked.polarity && gauge >= 20) tap.push('switch');
       else if (gauge >= 20 && world.view.contains(locked.x, locked.heightAt(tick), locked.z))
@@ -233,7 +246,7 @@ export function cross(pilot: Pilot, section: Crossing, reverse = false) {
   pilot.checkpoint();
 }
 
-export function travel(pilot: Pilot, from: number, to: number) {
+export function travel(pilot: Pilot, from: number, to: number, skip = false) {
   const { routes, sites } = pilot.field.layout.graph;
   const route = routes.find(
     (r) => (r.from.id === from && r.to.id === to) || (r.from.id === to && r.to.id === from),
@@ -243,8 +256,16 @@ export function travel(pilot: Pilot, from: number, to: number) {
   assert(route && start && goal, '시드 ' + pilot.world.seed + '의 경로가 바뀌었습니다.');
   if (from > 0 && pilot.distance(start) > 3) pilot.walk(start, 2.7);
   const section = pilot.field.traversal.sections.find((c) => c.route === route);
-  if (section) cross(pilot, section);
+  const posts = pilot.field.posts.filter((p) => p.site.route === route);
+  function sweep(after: boolean) {
+    if (skip) return;
+    for (const post of posts) if (post.site.after === after) clear(pilot, post.site);
+  }
+  sweep(from > to);
+  if (section) cross(pilot, section, from > to);
   else pilot.walk(onRoute(route, 0.5), 1);
+  sweep(from < to);
+  if (goal.kind === 'monolith') return;
   if (goal.kind === 'arena' || goal.kind === 'branch') clear(pilot, goal);
   else {
     pilot.walk(goal, 2);

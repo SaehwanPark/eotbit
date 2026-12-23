@@ -1,3 +1,4 @@
+import { patrolPlan, patrolPose } from '../src/domain/world/patrol';
 import {
   planCrossings,
   feasible,
@@ -169,7 +170,7 @@ function checkJumps(seed: number) {
   const pilot = new Pilot(seed);
   const { field, world } = pilot;
   pilot.campaign.update({ bosses: { monolith: true, eclipse: false } });
-  for (const enemy of field.enemies) enemy.hp = 0;
+  for (const enemy of field.enemies) if (enemy.spawn.site.kind !== 'passage') enemy.hp = 0;
   for (const c of field.traversal.sections) {
     for (const reverse of [false, true]) {
       const entry = reverse ? c.stones.at(-1)! : c.stones[0]!;
@@ -185,7 +186,50 @@ function checkJumps(seed: number) {
     }
   }
   assert.ok(!pilot.events.some((e) => e.type === 'RETRY'), '발판 재시도');
+  assert.ok(!pilot.events.some((e) => e.type === 'AGGRO'), '발판 위 선제 공격');
   jumps += pilot.events.filter((e) => e.type === 'JUMP').length;
+}
+
+let occupied = 0,
+  totalPosts = 0;
+function checkPosts(world: World) {
+  const field = world.field!;
+  const { posts } = field;
+  occupied += new Set(posts.map((p) => p.site.route)).size;
+  totalPosts += posts.length;
+  const ids = new Set(world.enemies.map((e) => e.id));
+  assert.equal(ids.size, world.enemies.length);
+  for (const post of posts) {
+    const { route, flatRadius } = post.site;
+    const plan = patrolPlan(world.seed, post);
+    for (const t of [0, plan.travel / 2, plan.travel]) {
+      const { dx, dz } = patrolPose(plan, t - plan.phase);
+      assert(field.canStand(post.x + dx, post.z + dz), '순찰 불가');
+    }
+    for (const site of field.layout.graph.sites)
+      assert(
+        Math.hypot(site.x - post.x, site.z - post.z) >= site.flatRadius + flatRadius + 3.49,
+        '전투장과 통로 중첩',
+      );
+    for (const section of field.traversal.sections) {
+      for (const stone of section.stones)
+        assert(
+          Math.hypot(stone.x - post.x, stone.z - post.z) > flatRadius + stone.half + 3.49,
+          '발판에 접근',
+        );
+    }
+    assert(
+      route.from.kind !== 'entrance' &&
+        route.from.kind !== 'monolith' &&
+        route.to.kind !== 'eclipse',
+    );
+    for (const other of posts)
+      if (other !== post)
+        assert(
+          Math.hypot(post.x - other.x, post.z - other.z) > flatRadius + other.site.flatRadius + 1,
+          '통로 추격 겹침',
+        );
+  }
 }
 
 for (let seed = 0; seed < 1000; seed++) {
@@ -327,6 +371,8 @@ for (let seed = 0; seed < 1000; seed++) {
           assert.ok((p.x - x) ** 2 + (p.z - z) ** 2 > (2.5 + p.radius) ** 2, '통로 장애물');
       }
     }
+    where = '통로 안전 거리';
+    checkPosts(world);
     where = '발판 양방향 입력';
     checkJumps(seed);
   } catch (error) {
@@ -340,6 +386,8 @@ console.log({
   stageId,
   generatorVersion,
   seeds: 1000,
+  occupied,
+  totalPosts,
   sites,
   arenas,
   points,

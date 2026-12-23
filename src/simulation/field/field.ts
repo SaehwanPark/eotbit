@@ -1,3 +1,4 @@
+import { passages } from '../../domain/world/passages';
 import { shrinePoint, shrines } from '../../domain/progression/journey';
 import { planHighland, type Highland } from '../../domain/world/highland';
 import { departure, type Site } from '../../domain/world/graph';
@@ -14,6 +15,7 @@ import type { Boss } from '../bosses/boss';
 export class Field {
   readonly stones;
   readonly layout: Highland;
+  readonly posts;
   readonly traversal: Traversal;
   readonly shortcut: Shortcut;
   readonly terrain: Terrain;
@@ -60,6 +62,13 @@ export class Field {
     this.orders = Array.from(bySite.values());
     this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s, bySite.get(s.site), seed));
     this.traversal = new Traversal(this);
+    this.posts = passages(
+      this.layout.graph,
+      this.terrain,
+      this.traversal.sections,
+      this.layout.spawns,
+    );
+    for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed));
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
     this.monolith = new Monolith(this.layout.graph.main.find((s) => s.kind === 'monolith')!);

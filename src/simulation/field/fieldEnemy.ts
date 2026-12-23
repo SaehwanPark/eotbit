@@ -89,7 +89,7 @@ export class FieldEnemy extends Enemy {
       pose.scan *
         (this.walking ? Math.PI / 2 : role === 'ram' ? 1.25 : role === 'sentry' ? 1 : 0.45);
     this.pulse = pose.pulse;
-    if (!plan.radius || field.layout.terraces.includes(this.spawn)) return;
+    if (!plan.radius || field.layout.terraces.some((s) => s === this.spawn)) return;
     const blend = Math.min(1, age / 80);
     const dx = x + pose.dx * blend - this.x,
       dz = z + pose.dz * blend - this.z;
@@ -105,7 +105,14 @@ export class FieldEnemy extends Enemy {
   ) {
     const { id, x, z, polarity, role, site } = spawn;
     const stats = tuning[role];
-    super(id, x, z, polarity, stats.hp, stats.reward);
+    super(
+      id,
+      x,
+      z,
+      polarity,
+      stats.hp,
+      site.kind === 'passage' ? Math.round(stats.reward / 2) : stats.reward,
+    );
     this.patrol = patrolPlan(seed, spawn);
     this.profile = stats;
     this.ground = site.elevation;
@@ -136,6 +143,9 @@ export class FieldEnemy extends Enemy {
   }
 
   private moveTo(field: Field, x: number, z: number, returning = false) {
+    const { site } = this.spawn;
+    if (site.kind === 'passage' && Math.hypot(x - site.x, z - site.z) > site.flatRadius)
+      return false;
     if ((!returning || this.walking) && !field.canStand(x, z, 0.46)) return false;
     const path = field.traversal;
     const top = path.terraceHeight({ x, z });
@@ -283,7 +293,9 @@ export class FieldEnemy extends Enemy {
       if (result.type === 'ENEMY_PARRIED') this.groggyUntil = tick + Math.round(result.groggy * HZ);
     }
     const site = this.spawn.site;
-    const inside = Math.hypot(x - site.x, z - site.z) <= site.flatRadius + leashMargin;
+    const inside =
+      Math.hypot(x - site.x, z - site.z) <=
+      site.flatRadius + (site.kind === 'passage' ? 0 : leashMargin);
     if (!hit && tick < this.due && inside) {
       if (this.walking && (!field.terrain.walkable(x, z) || field.traversal.gap({ x, z }))) {
         this.x = x;
@@ -333,6 +345,16 @@ export class FieldEnemy extends Enemy {
         return;
       }
     }
+    const { site } = this.spawn;
+    const life =
+      site.kind === 'passage'
+        ? Math.max(
+            1,
+            Math.floor(
+              ((site.flatRadius + 1 - Math.hypot(this.x - site.x, this.z - site.z)) * HZ) / 11,
+            ),
+          )
+        : 145;
     const fan = role === 'gunner' ? 0 : 1;
     for (let i = -fan; i <= fan; i++) {
       const angle = aim + i * 0.27;
@@ -347,7 +369,7 @@ export class FieldEnemy extends Enemy {
         -Math.cos(angle) * 11,
         12,
         0.34,
-        145,
+        life,
       );
     }
     world.emit({ type: 'VOLLEY', x: this.x, z: this.z, tick, polarity: this.polarity });
@@ -362,12 +384,16 @@ export class FieldEnemy extends Enemy {
     const { site } = this.spawn;
     const range = Math.hypot(world.x - site.x, world.z - site.z);
     const homeDistance = Math.hypot(world.x - this.spawn.x, world.z - this.spawn.z);
-    const outside =
-      range > site.flatRadius + leashMargin || homeDistance > site.flatRadius * 1.6 + leashMargin;
+    const road = site.kind === 'passage';
+    const outside = road
+      ? range > site.flatRadius + 0.5
+      : range > site.flatRadius + leashMargin || homeDistance > site.flatRadius * 1.6 + leashMargin;
     if (
       this.mode === 'idle' &&
       this.hp === this.maxHp &&
-      (range > site.flatRadius + 3 || homeDistance > 26)
+      (road
+        ? range > site.flatRadius - 1 || world.fighter.airborne
+        : range > site.flatRadius + 3 || homeDistance > 26)
     ) {
       if (range < 65) this.watch(field, tick);
       return;
@@ -381,7 +407,7 @@ export class FieldEnemy extends Enemy {
     const distance = Math.max(0.01, Math.hypot(dx, dz));
     if (this.mode === 'idle') {
       this.mode = 'pursue';
-      this.due = tick + 55 + (this.id % 5) * 17;
+      this.due = tick + (road ? 45 + (this.id % 3) * 9 : 55 + (this.id % 5) * 17);
       world.emit({ tick, type: 'AGGRO', target: this.id });
     }
     if (tick < this.groggyUntil) {
@@ -394,7 +420,14 @@ export class FieldEnemy extends Enemy {
     if (this.mode === 'windup') {
       if (tick < this.due) return;
       if (this.spawn.role === 'beast')
-        world.barrage.shock(world, this.x, this.z, this.polarity, this.ground);
+        world.barrage.shock(
+          world,
+          this.x,
+          this.z,
+          this.polarity,
+          this.ground,
+          road ? site.flatRadius + 1 - Math.hypot(this.x - site.x, this.z - site.z) : 40,
+        );
       else if (
         distance <= 3 &&
         Math.abs(this.ground - world.ground) < 1.8 &&

@@ -8,7 +8,10 @@ export function patrolPlan(seed: number, spawn: Spawn) {
   const pause = 44 + Math.floor(next() * 64);
   const period = travel + pause;
   const phase = Math.floor(next() * period * 2);
-  const heading = Math.atan2(spawn.site.x - spawn.x, spawn.site.z - spawn.z);
+  const heading =
+    spawn.site.kind === 'passage'
+      ? Math.atan2(spawn.site.route.from.x - spawn.x, spawn.site.route.from.z - spawn.z)
+      : Math.atan2(spawn.site.x - spawn.x, spawn.site.z - spawn.z);
   const radius = { blade: 1.9, beast: 2.3, gunner: 1.15, ram: 0, sentry: 0, elite: 0 }[spawn.role];
   return { period, travel, phase, heading, radius };
 }

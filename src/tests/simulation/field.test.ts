@@ -137,3 +137,31 @@ it('인식 경계 밖의 순찰과 휴식 후 같은 입력이 일치하고 석�
   world.respawn();
   expect(observe()).toEqual(before);
 });
+
+it('통로 적은 양쪽에서 착지한 뒤에만 발견하고 다음 구역 전에 복귀한다', () => {
+  const { world, field, events } = fieldRoom(2026);
+  expect(new Set(field.posts.map((p) => p.site.route)).size).toBe(8);
+  for (const post of field.posts) {
+    const enemy = field.enemies.find((e) => e.spawn === post)!;
+    const { route, flatRadius } = post.site;
+    const angle = Math.atan2(route.to.x - route.from.x, route.to.z - route.from.z);
+    for (const sign of [-1, 1]) {
+      const approach = (d: number) => {
+        world.x = post.x + sign * d * Math.sin(angle);
+        world.z = post.z + sign * d * Math.cos(angle);
+        world.ground = field.terrain.getTerrainHeight(world.x, world.z);
+        world.tick++;
+        enemy.think(world, field);
+      };
+      world.fighter.airborne = true;
+      approach(flatRadius - 2);
+      expect(enemy.mode).toBe('idle');
+      world.fighter.airborne = false;
+      approach(flatRadius - 2);
+      expect(enemy.mode).toBe('pursue');
+      for (let t = 0; t < 170; t++) approach(flatRadius + 1);
+      expect(enemy.mode).toBe('idle');
+      expect(events).toContainEqual(expect.objectContaining({ type: 'HOME', target: enemy.id }));
+    }
+  }
+});

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { rows, type ShrineRow } from '../../../src/simulation/field/campaign';
 import type { GameEvent } from '../../../src/simulation/worldRuntime';
 import { fight } from './boss';
-import { travel, cross } from './encounter';
+import { travel } from './encounter';
 import { Pilot } from './pilot';
 
 export function rest(pilot: Pilot, upgrades: ShrineRow[]) {
@@ -37,14 +37,13 @@ export function reachMidpoint(optional: boolean, seed?: number) {
     travel(pilot, 2, 3);
   } else travel(pilot, 1, 3);
   pilot.walk(sites[3]!, 2);
-  const stairs = field.traversal.sections.find((s) => s.route.to === field.monolith.arena)!;
-  cross(pilot, stairs);
+  travel(pilot, 3, 4);
   if (!fight(pilot, field.monolith, 'range')) {
     retry(pilot);
     travel(pilot, 0, 1);
     travel(pilot, 1, 3);
     pilot.walk(sites[3]!, 2);
-    cross(pilot, stairs);
+    travel(pilot, 3, 4);
     if (campaign.data.echo) pilot.walk(campaign.data.echo, 1);
     assert(fight(pilot, field.monolith, 'melee'), '모노리스 공략 실패');
   }
