@@ -39,6 +39,31 @@ it.each([7, 8])('걸어 나온 지 %i틱에 한 번만 도약을 시도한다', 
   advance();
   expect(world.fighter.launched).toBe(false);
 });
+it.each([-1, 1])('돌계단은 방향 %i에서도 W와 점프만으로 건넌다', (direction) => {
+  const { world, path, input, advance, stand, events } = scene();
+  const section = path.sections.find((s) => s.kind === 'steps')!;
+  const stones = direction > 0 ? section.stones : [...section.stones].reverse();
+  stand(stones[0]!);
+  for (const s of stones.slice(1)) {
+    const distance = () => Math.hypot(s.x - world.x, s.z - world.z);
+    expect(distance()).toBeGreaterThan(4.5);
+    world.yaw = Math.atan2(s.x - world.x, world.z - s.z);
+    advance(15);
+    expect(world.view.contains(s.x, s.y, s.z)).toBe(true);
+    input.set(control.forward, true);
+    input.set(control.jump, true);
+    advance();
+    input.set(control.jump, false);
+    for (let tick = 0; tick < 80 && world.fighter.airborne; tick++) {
+      if (distance() < 0.34) input.set(control.forward, false);
+      advance();
+    }
+    input.set(control.forward, false);
+    expect(path.standing?.stone).toBe(s);
+  }
+  expect(events.some((e) => e.type === 'RETRY')).toBe(false);
+});
+
 it.each([1, 9, 100])('필수 추락은 체력 %i에서 최대 15만 잃고 전투와 잔향을 보존한다', (hp) => {
   const { world, path, field, advance, stand, events } = scene();
   const c = path.sections[0]!;

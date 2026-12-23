@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { FIXED_DT } from '../../../src/simulation/fixedLoop';
 import { control, Controls } from '../../../src/simulation/controls';
 import { World, type GameEvent } from '../../../src/simulation/worldRuntime';
+import type { Journey } from '../../../src/domain/progression/journey';
 import type { Point } from '../../../src/domain/world/graph';
 import type { DeviceInput } from '../protocol';
 import type { ScenarioStep } from '../scenario';
@@ -41,9 +42,15 @@ function event(action: Action, down: boolean): DeviceInput {
 // 별도의 시뮬레이션에서 전투를 읽고 키 입력표만 만든다. 실제 재생은 새 브라우저에서 한다.
 export class Pilot {
   readonly events: GameEvent[] = [];
-  readonly world = new World(2026, (e) => this.events.push(e), 'field');
-  readonly field = this.world.field!;
-  readonly campaign = this.world.campaign!;
+  readonly world;
+  readonly field;
+  readonly campaign;
+
+  constructor(saved?: Journey) {
+    this.world = new World(2026, (e) => this.events.push(e), 'field', saved);
+    this.field = this.world.field!;
+    this.campaign = this.world.campaign!;
+  }
   readonly time = { boss: 0, combat: 0, platform: 0, travel: 0, rest: 0 };
   readonly checkpoints: {
     length: number;
@@ -112,6 +119,7 @@ export class Pilot {
       journey: {
         kills,
         corridorClaimed: this.campaign.data.corridorClaimed,
+        shortcutOpen: this.campaign.data.shortcutOpen,
         clears,
         ending,
         bosses: { ...bosses },

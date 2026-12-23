@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { rideTicks } from '../../simulation/field/shortcut';
 import { newJourney, type Journey } from '../../domain/progression/journey';
 import { control, Controls, type Control } from '../../simulation/controls';
 import { World, type GameEvent } from '../../simulation/worldRuntime';
@@ -90,4 +91,51 @@ it('해금된 중간 비석과 코어는 복귀·재접속 뒤에도 유지한�
   const restored = start(campaign.snapshot());
   expect(restored.world.field!.current.kind).toBe('midpoint');
   expect(restored.world.fighter.build.cores.black).toBe('guardian');
+});
+
+it('선돌지기 처치 전에는 바람샘 양쪽에서 Q를 눌러도 진행하지 않는다', () => {
+  const { world, campaign, tap } = start(newJourney(2026));
+  const spring = world.field!.shortcut;
+  for (const p of [spring.upper, spring.lower]) {
+    Object.assign(world, { x: p.x, z: p.z, ground: p.y });
+    tap(control.interact);
+    expect(spring.riding || campaign.data.shortcutOpen || campaign.menu).toBe(false);
+  }
+});
+
+it('상층에서 연 바람샘은 사망 뒤 재사용하고 도착해도 비석과 메아리는 그대로다', () => {
+  const { world, campaign, tap, fall, events } = start({
+    ...newJourney(2026),
+    checkpoint: 'midpoint',
+    activated: ['entrance', 'midpoint'],
+    bosses: { monolith: true, eclipse: false },
+    resonance: 500,
+  });
+  const spring = world.field!.shortcut;
+  const stand = (p: typeof spring.lower) => Object.assign(world, { x: p.x, z: p.z, ground: p.y });
+  stand(spring.lower);
+  tap(control.interact);
+  expect(spring.riding).toBe(false);
+  stand(spring.upper);
+  tap(control.interact);
+  tap(control.interact);
+  expect(events.filter((e) => e.type === 'SHORTCUT_OPEN')).toHaveLength(1);
+  world.x += 3;
+  fall();
+  tap(control.restart);
+  expect(campaign.data.shortcutOpen).toBe(true);
+  const restored = campaign.snapshot();
+  expect(restored.echo?.amount).toBe(500);
+  stand(spring.lower);
+  tap(control.interact);
+  for (let i = 1; i < rideTicks; i++) {
+    tap(i % 2 ? control.jump : control.interact);
+    expect(spring.riding && world.fighter.airborne).toBe(true);
+  }
+  tap();
+  expect(world.field!.current).toBe(spring.upper.site);
+  expect(world.ground).toBe(spring.upper.y);
+  expect(world.fighter.airborne || campaign.menu).toBe(false);
+  expect(campaign.snapshot()).toEqual(restored);
+  expect(world.field!.traversal.safe.y).toBe(spring.upper.y);
 });

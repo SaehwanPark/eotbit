@@ -32,6 +32,8 @@ const scenarioSchema = z.object({
       'wind',
       'underpass',
       'corridor',
+      'bridge-retry',
+      'shortcut',
     ])
     .optional(),
   setup: z.union([setupName, z.array(setupName).min(1)]).optional(),

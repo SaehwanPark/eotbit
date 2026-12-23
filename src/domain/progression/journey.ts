@@ -29,6 +29,7 @@ export interface Journey {
   readonly build: Build;
   readonly echo: Echo | null;
   readonly corridorClaimed: boolean;
+  readonly shortcutOpen: boolean;
   readonly kills: number;
   readonly resonance: number;
   readonly heals: number;
@@ -48,6 +49,7 @@ export function newJourney(seed: number): Journey {
     build: initialBuild,
     echo: null,
     corridorClaimed: false,
+    shortcutOpen: false,
     kills: 0,
     resonance: 0,
     heals: 0,
@@ -84,6 +86,13 @@ export function shrinePoint(graph: Graph, kind: Shrine): Point {
   if (!site) throw Error('비석이 없는 경로입니다.');
   const { ux, uz } = departure(graph, site);
   return { x: site.x - 3 * ux + 2.4 * uz, z: site.z - 3 * uz - 2.4 * ux };
+}
+
+// 비석과 반대편에 놓아 두 Q 상호작용의 범위를 분리한다.
+export function spring(graph: Graph, kind: 'midpoint' | 'threshold') {
+  const site = graph.main.find((s) => s.kind === kind)!;
+  const { ux, uz, yaw } = departure(graph, site);
+  return { site, x: site.x + ux - 4.6 * uz, z: site.z + uz + 4.6 * ux, y: site.elevation, yaw };
 }
 
 // 문과 잔향 모두 휘어진 진입로의 중심선을 따른다.

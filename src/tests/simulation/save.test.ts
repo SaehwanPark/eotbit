@@ -56,17 +56,19 @@ it('파수꾼만 잡은 이전 기록에 클리어 횟수와 엔딩 기본값을
     ...run,
     bosses: { monolith: true, eclipse: false },
     clears: undefined,
+    shortcutOpen: undefined,
     ending: undefined,
   };
   const m = memory(JSON.stringify(old));
   const save = new GameSave(m.storage);
   const restored = save.read();
-  expect(restored).toEqual({ ...old, clears: 0, ending: false });
+  expect(restored).toEqual({ ...old, clears: 0, ending: false, shortcutOpen: false });
   expect(m.read()).toBe(JSON.stringify(old));
 });
 
 it.each([
   { ending: true },
+  { shortcutOpen: true },
   { bosses: { monolith: true, eclipse: true } },
   { bosses: { monolith: false, eclipse: true }, clears: 1, ending: true },
   { build: { ...run.build, split: true } },

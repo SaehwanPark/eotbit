@@ -201,6 +201,11 @@ export function cross(pilot: Pilot, section: Crossing, reverse = false) {
     if (!i) continue;
     const target = stoneAt(section, s, world.tick + 42);
     pilot.turn(target);
+    const next = stoneAt(section, s, world.tick);
+    assert(
+      world.view.contains(next.x, next.y, next.z),
+      section.name + ' 다음 착지점이 화면 밖입니다.',
+    );
     const color = s.kind === 'white' || s.kind === 'black' ? s.kind : null;
     pilot.act(14, ['forward'], ['jump']);
     assert(world.fighter.airborne, section.name + ' 이륙 실패 ' + i);

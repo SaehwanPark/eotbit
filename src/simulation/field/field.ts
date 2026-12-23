@@ -3,6 +3,7 @@ import { planHighland, type Highland } from '../../domain/world/highland';
 import { departure, type Site } from '../../domain/world/graph';
 import { Terrain } from '../../domain/world/terrain';
 import type { World } from '../worldRuntime';
+import { Shortcut } from './shortcut';
 import { Traversal } from './traversal';
 import { FieldEnemy } from './fieldEnemy';
 import { AttackOrder } from './attackOrder';
@@ -14,6 +15,7 @@ export class Field {
   readonly stones;
   readonly layout: Highland;
   readonly traversal: Traversal;
+  readonly shortcut: Shortcut;
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
   readonly exit;
@@ -48,6 +50,7 @@ export class Field {
   constructor(seed: number) {
     this.layout = planHighland(seed);
     this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
+    this.shortcut = new Shortcut(this.layout.graph);
     this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed);
     const bySite = new Map<Site, AttackOrder>();
     for (const site of this.layout.graph.sites) {
@@ -72,6 +75,7 @@ export class Field {
     this.impulse = 0;
     this.pushedAt = -Infinity;
     this.cleared.clear();
+    this.shortcut.reset();
     for (const order of this.orders) order.reset();
     this.current = this.layout.graph.main[0]!;
     for (const enemy of this.enemies) enemy.reset();

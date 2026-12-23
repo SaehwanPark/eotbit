@@ -78,7 +78,9 @@ function fieldGuide(world: World) {
     lastTick = world.tick;
     const current = field.current;
     const section = field.traversal.active;
-    const goal = section?.route.to ?? field.next;
+    const goal = field.shortcut.riding
+      ? field.shortcut.upper.site
+      : (section?.route.to ?? field.next);
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
@@ -86,11 +88,20 @@ function fieldGuide(world: World) {
     const spur = field.layout.graph.routes.find(
       (r) => r.from === current && r.to.kind === 'branch',
     )?.to;
-    branch.hidden = !spur;
-    if (spur) {
+    const spring = field.shortcut.nearby(world, 16);
+    const sidePath = spring ?? spur;
+    branch.hidden = !sidePath;
+    if (sidePath) {
       const side =
-        (spur.x - world.x) * Math.cos(world.yaw) + (spur.z - world.z) * Math.sin(world.yaw);
-      const hint = (side < 0 ? '← ' : '→ ') + '곁길  ' + spur.name;
+        (sidePath.x - world.x) * Math.cos(world.yaw) + (sidePath.z - world.z) * Math.sin(world.yaw);
+      const name = spring
+        ? world.campaign!.data.shortcutOpen
+          ? '바람샘 개방'
+          : spring === field.shortcut.upper
+            ? '바람샘 열기'
+            : '바람샘 잠김'
+        : '곁길  ' + spur!.name;
+      const hint = (side < 0 ? '← ' : '→ ') + name;
       if (branch.textContent !== hint) branch.textContent = hint;
     }
     if (goal && destination.textContent !== goal.name) destination.textContent = goal.name;
@@ -211,13 +222,27 @@ function promptFor(world: World) {
   if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
   const campaign = world.campaign;
   if (campaign) {
-    const traversal = world.field!.traversal;
+    const { traversal, shortcut } = world.field!;
+    if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
+    const spring = shortcut.nearby(world);
+    if (spring && fighter.action.kind === 'LOCOMOTION') {
+      if (!campaign.data.bosses.monolith) return '선돌지기 처치 후 이용 가능';
+      if (spring === shortcut.upper)
+        return campaign.data.shortcutOpen ? '구름다리 바람샘 개방' : 'Q   ·   구름다리 바람샘 열기';
+      return campaign.data.shortcutOpen
+        ? 'Q   ·   해가림문으로 상승'
+        : '해가림문에서 바람샘을 여세요';
+    }
     if (tick - traversal.rewardedAt < 120) return crossingNames.resonance + '   ·   울림 +500';
+    if (traversal.standing?.stone.updraft) return '바람 돌계단   ·   W + Space 멀리 뛰기';
     if (traversal.wind(world) && !fighter.airborne) return '바람샘   ·   Space 상승';
     if (traversal.active) {
       const { name, optional } = traversal.active;
       if (traversal.active.kind === 'resonance')
         return name + '   ·   백 → 흑 → 백   ·   공중 Shift';
+      if (traversal.active.kind === 'fragile')
+        return name + '   ·   주황색은 붕괴   ·   공중 Shift';
+      if (fighter.airborne) return name;
       return name + (optional ? '   ·   선택 도전' : '   ·   Space 점프');
     }
     if (!campaign.data.bosses.eclipse && tick - campaign.victoryAt < 210)

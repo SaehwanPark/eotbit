@@ -109,7 +109,8 @@ export class Traversal {
     world.campaign?.update({ echo: { x: entry.x, z: entry.z, amount: echo.amount } });
   }
 
-  wind(p: Point) {
+  wind(p: World) {
+    if (this.standing?.stone.updraft) return true;
     if (Math.hypot(this.shelf.x - p.x, this.shelf.z - p.z) <= 1.45) return true;
     return this.terraces.some((t) => Math.hypot(t.wind.x - p.x, t.wind.z - p.z) <= 1.45);
   }
