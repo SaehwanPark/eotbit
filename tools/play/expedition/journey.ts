@@ -27,7 +27,7 @@ export function retry(pilot: Pilot) {
   pilot.checkpoint();
 }
 
-export function reachThreshold(optional: boolean) {
+export function reachMidpoint(optional: boolean) {
   const pilot = new Pilot();
   const { field, campaign } = pilot;
   const { sites } = field.layout.graph;
@@ -64,12 +64,21 @@ export function reachThreshold(optional: boolean) {
     'forgeWhite',
     'white',
   ]);
+  return pilot;
+}
+
+export function climb(pilot: Pilot, optional: boolean) {
   travel(pilot, 5, 6);
   if (optional) {
     travel(pilot, 6, 7);
     travel(pilot, 7, 8);
   } else travel(pilot, 6, 8);
   travel(pilot, 8, 9);
+}
+
+export function reachThreshold(optional: boolean) {
+  const pilot = reachMidpoint(optional);
+  climb(pilot, optional);
   rest(pilot, ['vit', 'end']);
 
   return pilot;

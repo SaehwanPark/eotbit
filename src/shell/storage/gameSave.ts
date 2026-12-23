@@ -17,6 +17,7 @@ const record = z
     saveVersion: z.literal(saveVersion),
     generatorVersion: z.union([z.literal(1), z.literal(2), z.literal(generatorVersion)]),
     corridorClaimed: z.boolean().default(false),
+    shortcutOpen: z.boolean().default(false),
     stageId: z.literal(stageId),
     seed: z.int().min(0).max(0xffffffff),
     checkpoint: shrine,
@@ -43,7 +44,8 @@ const record = z
     resonance: count,
     heals: count,
   })
-  .refine(({ checkpoint, activated, bosses, build, clears, ending }) => {
+  .refine(({ checkpoint, activated, bosses, build, clears, ending, shortcutOpen }) => {
+    if (shortcutOpen && !bosses.monolith) return false;
     const { white, black } = build.cores;
     const owns = unlocked({ bosses, clears });
     if (white && white === black) return false;

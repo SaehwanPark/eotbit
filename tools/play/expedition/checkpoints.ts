@@ -3,7 +3,8 @@ import { onRoute } from '../../../src/domain/world/graph';
 import { Pilot } from './pilot';
 import { cross, travel } from './encounter';
 import { enter } from './boss';
-import { planJourney, reachThreshold, rest, retry } from './journey';
+import { rideTicks } from '../../../src/simulation/field/shortcut';
+import { climb, reachMidpoint, planJourney, reachThreshold, rest, retry } from './journey';
 
 function missBridge(pilot: Pilot) {
   const bridge = pilot.field.traversal.sections[0]!;
@@ -44,7 +45,59 @@ function until(match: (state: Pilot['checkpoints'][number]) => boolean) {
   return steps.slice(0, mark.length);
 }
 
+function reload(pilot: Pilot) {
+  const restored = new Pilot(pilot.campaign.snapshot());
+  restored.act(1);
+  restored.steps[0]!.reload = true;
+  restored.checkpoint(true);
+  return restored;
+}
+
+function shortcut() {
+  const start = reachMidpoint(false);
+  start.walk(start.field.shortcut.lower, 0.2);
+  start.act(1, [], ['interact']);
+  start.checkpoint(true);
+  assert(!start.field.shortcut.riding && !start.campaign.data.shortcutOpen);
+
+  const before = reload(start);
+  climb(before, false);
+  before.walk(before.field.shortcut.upper, 0.2);
+  before.act(1);
+  before.checkpoint(true);
+  const walk = before.world.tick - 1;
+  before.act(1, [], ['interact']);
+  assert(before.campaign.data.shortcutOpen);
+  before.checkpoint(true);
+
+  const after = reload(before);
+  const { field, campaign, world } = after;
+  assert(campaign.data.shortcutOpen && field.current === field.shortcut.lower.site);
+  after.walk(field.shortcut.lower, 0.2);
+  after.act(1);
+  after.checkpoint(true);
+  after.act(1, [], ['interact']);
+  after.act(rideTicks / 2);
+  assert(field.shortcut.riding && world.fighter.airborne);
+  after.checkpoint(true);
+  after.act(rideTicks / 2);
+  after.checkpoint(true);
+  assert(after.distance(field.shortcut.upper) < 0.2 && !world.fighter.airborne);
+  const fly = world.tick - 1;
+  assert(fly < walk);
+  console.error({
+    walk,
+    combat: before.time.combat,
+    platform: before.time.platform,
+    travel: walk - before.time.platform - before.time.combat,
+    fly,
+    saved: walk - fly,
+  });
+  return [...start.steps, ...before.steps, ...after.steps];
+}
+
 export function planCheckpoint(name: string) {
+  if (name === 'shortcut') return shortcut();
   if (name === 'eclipse') return planJourney(true).steps;
   if (name === 'monolith') return until((s) => s.checkpoint === 'midpoint');
   if (name === 'formation') return until((s) => s.site === 6 && s.cleared);

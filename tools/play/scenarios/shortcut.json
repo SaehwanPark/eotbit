@@ -1,0 +1,20 @@
+{
+  "mode": "field",
+  "seed": 2026,
+  "expedition": "shortcut",
+  "steps": [
+    {
+      "ticks": 1,
+      "expect": {
+        "field": { "site": 9 },
+        "player": { "ground": 90, "airborne": false },
+        "journey": {
+          "checkpoint": "midpoint",
+          "shortcutOpen": true,
+          "bosses": { "monolith": true, "eclipse": false }
+        },
+        "events": [{ "type": "SHORTCUT_START" }, { "type": "SHORTCUT_ARRIVAL" }]
+      }
+    }
+  ]
+}

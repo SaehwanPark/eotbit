@@ -24,6 +24,7 @@ export type GameEvent = { tick: number } & (
   | { type: 'SHOCKWAVE' | 'CROSS_FIRE'; polarity: Polarity }
   | { type: 'REST'; shrine: Shrine }
   | { type: 'LEAVE_SHRINE' }
+  | { type: 'SHORTCUT_OPEN' | 'SHORTCUT_START' | 'SHORTCUT_ARRIVAL' }
   | { type: 'UPGRADE'; key: ShrineRow }
   | { type: 'CRYSTAL'; polarity: Polarity }
   | { type: 'HEAL' | 'ECHO_RECOVERED'; amount: number }

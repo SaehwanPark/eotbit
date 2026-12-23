@@ -231,8 +231,14 @@ export class Campaign {
       this.navigate(world, pressed);
       return true;
     }
+    const shortcut = world.field!.shortcut;
+    if (shortcut.riding) {
+      shortcut.advance(world);
+      return true;
+    }
     if (world.fighter.airborne || world.fighter.action.kind !== 'LOCOMOTION') return false;
     if (pressed & control.interact) {
+      if (shortcut.use(world)) return true;
       const stone = this.nearby(world);
       if (stone && canRest(stone.kind, this.data.bosses)) {
         this.activate(stone.kind);

@@ -24,8 +24,8 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
     new MeshStandardMaterial({ map: stone, roughness: 0.92 }),
     320,
   );
-  const inlay = new InstancedMesh(cube, new MeshBasicMaterial(), 380);
-  const wind = new InstancedMesh(new OctahedronGeometry(), new MeshBasicMaterial(), 320);
+  const inlay = new InstancedMesh(cube, new MeshBasicMaterial(), 420);
+  const wind = new InstancedMesh(new OctahedronGeometry(), new MeshBasicMaterial(), 420);
   const batches = [rock, inlay, wind];
   for (const mesh of batches) {
     mesh.frustumCulled = false;
@@ -183,6 +183,68 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
             0.4,
             tick * 0.05,
           );
+      }
+    }
+    const { lower, upper, riding } = field.shortcut;
+    const open = world.campaign!.data.shortcutOpen;
+    for (const p of [lower, upper]) {
+      if (Math.hypot(p.x - world.x, p.z - world.z) > 85) continue;
+      const tint = open ? 0x79f1ff : p === upper ? 0xffcd70 : 0x839aab;
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8;
+        const x = p.x + Math.sin(a) * 1.6,
+          z = p.z + Math.cos(a) * 1.6;
+        block(rock, 0x465b68, x, p.y - 0.08, z, 0.6, 0.3, 0.45, a);
+        block(inlay, tint, x, p.y + 0.09, z, 0.55, 0.03, i % 4 ? 0.09 : 0.4, a);
+      }
+      if (!open) {
+        block(
+          wind,
+          tint,
+          p.x,
+          p.y + 1.24 + 0.13 * Math.sin(tick * 0.05),
+          p.z,
+          0.38,
+          0.74,
+          0.38,
+          tick * 0.025,
+        );
+        continue;
+      }
+      for (let i = 0; i < 44; i++) {
+        const f = ((tick + 29 * i) % 90) / 90;
+        const a = i * 2.4 + f * 5.2;
+        const r = 1.45 - f * 0.51;
+        block(
+          wind,
+          tint,
+          p.x + r * Math.sin(a),
+          p.y + f * 5.5,
+          p.z + r * Math.cos(a),
+          0.028,
+          0.4,
+          0.02,
+          a + Math.PI / 2,
+          0.66,
+        );
+      }
+    }
+    if (riding) {
+      for (let i = 0; i < 30; i++) {
+        const a = i * 2.4 + tick * 0.07;
+        const f = ((tick + i * 19) % 48) / 48;
+        block(
+          wind,
+          0x90edff,
+          world.x + Math.sin(a),
+          world.ground + 2.6 * f - 1.7,
+          world.z + Math.cos(a),
+          0.025,
+          0.32,
+          0.02,
+          a + Math.PI / 2,
+          0.84,
+        );
       }
     }
     const shelf = field.traversal.shelf;

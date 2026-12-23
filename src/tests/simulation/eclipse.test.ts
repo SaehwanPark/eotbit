@@ -99,6 +99,7 @@ it('멀리 떨어져 2타 전조 시점에도 1타가 이동 중이면 충돌까
 
 it('소환 중 보스를 처치해도 드론이 사라지며 엔딩과 다음 회차에 보상이 한 번만 지급된다', () => {
   const { world, boss, events, input, until } = enter();
+  world.campaign!.update({ shortcutOpen: true });
   until(600);
   expect(boss.drones.map((d) => d.hp)).toEqual([40, 40, 40]);
   world.z = boss.arena.z + 2;
@@ -121,6 +122,7 @@ it('소환 중 보스를 처치해도 드론이 사라지며 엔딩과 다음 �
     bosses: { monolith: false, eclipse: false },
     clears: 1,
     ending: false,
+    shortcutOpen: false,
   });
   expect(unlocked(next)).toEqual({ monolith: true, eclipse: true });
   expect(world.rewards.resonance).toBe(1500);

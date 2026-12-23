@@ -133,7 +133,8 @@ export function planCrossings(graph: Graph, terrain: Terrain, seed: number) {
           ...offset(center, along, side),
           kind: stoneKind,
           updraft: kind === 'steps',
-          y: start + (end - start) * t + arch * scale * (kind === 'steps' ? 1.42 : 0.25),
+          // 평지와 같은 면에 겹쳐 깜빡이지 않게 석재 윗면을 6cm 드러낸다.
+          y: start + 0.06 + (end - start) * t + arch * scale * (kind === 'steps' ? 1.42 : 0.25),
           half: edge ? 1.45 : kind === 'ledge' ? 1.26 : 1.16,
           width: edge ? 3.85 : kind === 'bridge' ? 3.2 : kind === 'ledge' ? 1.05 : 1.68,
         };

@@ -118,6 +118,8 @@ export function cueFor(event: GameEvent): Cue | null {
       return 'clatter';
     case 'COMBO_3_COMPLETED':
       return 'triple';
+    case 'SHORTCUT_OPEN':
+    case 'SHORTCUT_ARRIVAL':
     case 'ECHO_RECOVERED':
     case 'REST':
     case 'HEAL':
