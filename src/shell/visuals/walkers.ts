@@ -61,11 +61,21 @@ export function createWalkers(scene: Scene, world: World) {
         rush = e.mode === 'rush' || e.mode === 'warning';
       const age = tick - e.warningAt;
       const load = ready ? Math.min(1, age / 28) : 0;
-      const step = e.mode === 'pursue' || e.mode === 'return' ? Math.sin(tick * 0.23 + e.id) : 0;
+      const step =
+        e.mode === 'idle' && e.striding
+          ? 0.53 * Math.sin(tick * 0.12 + e.id)
+          : e.mode === 'pursue' || e.mode === 'return'
+            ? Math.sin(tick * 0.23 + e.id)
+            : 0;
       const hit = Math.max(0, 1 - (tick - e.lastHit) / 9);
       const h = (beast ? 1 : 1.25) + Math.abs(step) * 0.07 - (e.groggyUntil > tick ? 0.43 : 0);
       root.position.set(e.x + e.forceX * hit, e.ground, e.z + e.forceZ * hit);
-      root.rotation.y = ready || rush ? -e.angle : Math.atan2(world.x - e.x, world.z - e.z);
+      root.rotation.y =
+        e.mode === 'idle'
+          ? e.look
+          : ready || rush
+            ? -e.angle
+            : Math.atan2(world.x - e.x, world.z - e.z);
       if (ready || rush) root.rotation.y += Math.PI;
       root.updateMatrix();
       tone.setHex(white ? 0xa3bfce : 0x322d45).multiplyScalar(1 + hit * 3);
@@ -77,7 +87,11 @@ export function createWalkers(scene: Scene, world: World) {
       draw(plate, 0, h - 0.34, 0, 0.46, 0.32, beast ? 1.06 : 0.34);
       draw(plate, 0, h + 0.36, beast ? 0.62 : 0, 0.26, 0.52, 0.31, beast ? 0.94 : 0);
       tone.setHex(shell).multiplyScalar(1 + hit * 2);
-      const head = h + (beast ? 0.2 : 0.58) + load * 0.24,
+      const head =
+          h -
+          (beast && e.mode === 'idle' ? 0.2 + 0.09 * e.pulse : 0) +
+          (beast ? 0.2 : 0.58) +
+          load * 0.24,
         nose = beast ? 0.89 : 0.09;
       draw(crystal, 0, head, nose, 0.55, 0.58, 0.61);
       draw(glow, 0, head, nose + 0.26, 0.37, 0.062, 0.095);

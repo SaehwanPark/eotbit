@@ -28,6 +28,5 @@ export function patrolPose(plan: ReturnType<typeof patrolPlan>, tick: number) {
     dz: -Math.sin(heading) * distance,
     scan,
     pulse,
-    moving: t < travel && radius > 0,
   };
 }

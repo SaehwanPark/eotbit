@@ -1,3 +1,4 @@
+import { patrolPlan, patrolPose } from '../../domain/world/patrol';
 import { offset, coordinates } from '../../domain/world/crossings';
 import { hazards } from '../../domain/combat/constants';
 import { leashMargin, type Spawn } from '../../domain/world/placement';
@@ -66,24 +67,56 @@ export class FieldEnemy extends Enemy {
   }
   mode: Mode = 'idle';
   angle = 0;
-  warningAt = 0;
+  warningAt = -Infinity;
   private due = 0;
   private volleys = 0;
   private beam: Beam | null = null;
   readonly profile: (typeof tuning)[keyof typeof tuning];
 
+  private readonly patrol;
+  look = 0;
+  pulse = 0;
+  striding = false;
+  private patrolStart = 0;
+
+  private watch(field: Field, tick: number) {
+    const plan = this.patrol;
+    const age = tick - this.patrolStart;
+    const pose = patrolPose(plan, age);
+    const { role, x, z } = this.spawn;
+    this.look =
+      plan.heading +
+      pose.scan *
+        (this.walking ? Math.PI / 2 : role === 'ram' ? 1.25 : role === 'sentry' ? 1 : 0.45);
+    this.pulse = pose.pulse;
+    if (!plan.radius || field.layout.terraces.includes(this.spawn)) return;
+    const blend = Math.min(1, age / 80);
+    const dx = x + pose.dx * blend - this.x,
+      dz = z + pose.dz * blend - this.z;
+    const d = Math.hypot(dx, dz);
+    const step = Math.min(1, 0.045 / Math.max(0.001, d));
+    this.striding = d > 0.001 && this.moveTo(field, this.x + dx * step, this.z + dz * step);
+  }
+
   constructor(
     readonly spawn: Spawn,
     private readonly order?: AttackOrder,
+    seed = 0,
   ) {
     const { id, x, z, polarity, role, site } = spawn;
     const stats = tuning[role];
     super(id, x, z, polarity, stats.hp, stats.reward);
+    this.patrol = patrolPlan(seed, spawn);
     this.profile = stats;
     this.ground = site.elevation;
   }
 
-  reset() {
+  reset(tick = 0) {
+    this.patrolStart = tick;
+    this.striding = false;
+    this.pulse = 0;
+    this.look = this.patrol.heading;
+    this.warningAt = -Infinity;
     this.stopBeam();
     this.mode = 'idle';
     this.x = this.spawn.x;
@@ -171,12 +204,13 @@ export class FieldEnemy extends Enemy {
     const d = Math.hypot(dx, dz),
       step = 6 * FIXED_DT;
     if (d <= step) {
-      this.reset();
+      this.reset(world.tick);
       this.ground = Math.max(this.ground, field.traversal.terraceHeight(this));
       world.emit({ tick: world.tick, type: 'HOME', target: this.id });
       return;
     }
-    this.moveTo(field, this.x + (dx * step) / d, this.z + (dz * step) / d, true);
+    if (!this.moveTo(field, this.x + (dx * step) / d, this.z + (dz * step) / d, true))
+      this.follow(field, this.spawn, 6);
   }
 
   private pursue(world: World, field: Field, dx: number, dz: number, distance: number) {
@@ -327,7 +361,18 @@ export class FieldEnemy extends Enemy {
     const { tick } = world;
     const { site } = this.spawn;
     const range = Math.hypot(world.x - site.x, world.z - site.z);
-    if (this.mode === 'return' || range > site.flatRadius + leashMargin) {
+    const homeDistance = Math.hypot(world.x - this.spawn.x, world.z - this.spawn.z);
+    const outside =
+      range > site.flatRadius + leashMargin || homeDistance > site.flatRadius * 1.6 + leashMargin;
+    if (
+      this.mode === 'idle' &&
+      this.hp === this.maxHp &&
+      (range > site.flatRadius + 3 || homeDistance > 26)
+    ) {
+      if (range < 65) this.watch(field, tick);
+      return;
+    }
+    if (this.mode === 'return' || outside) {
       if (this.mode !== 'idle' || this.hp < this.maxHp) this.returnHome(world, field);
       return;
     }
@@ -335,7 +380,6 @@ export class FieldEnemy extends Enemy {
       dz = world.z - this.z;
     const distance = Math.max(0.01, Math.hypot(dx, dz));
     if (this.mode === 'idle') {
-      if (this.hp === this.maxHp && (range > site.flatRadius + 3 || distance > 26)) return;
       this.mode = 'pursue';
       this.due = tick + 55 + (this.id % 5) * 17;
       world.emit({ tick, type: 'AGGRO', target: this.id });

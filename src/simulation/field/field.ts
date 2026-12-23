@@ -58,7 +58,7 @@ export class Field {
       if (count > 6) bySite.set(site, new AttackOrder());
     }
     this.orders = Array.from(bySite.values());
-    this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s, bySite.get(s.site)));
+    this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s, bySite.get(s.site), seed));
     this.traversal = new Traversal(this);
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
@@ -71,14 +71,14 @@ export class Field {
     return this.monolith.active ? this.monolith : this.eclipse.active ? this.eclipse : null;
   }
 
-  reset() {
+  reset(tick = 0) {
     this.impulse = 0;
     this.pushedAt = -Infinity;
     this.cleared.clear();
     this.shortcut.reset();
     for (const order of this.orders) order.reset();
     this.current = this.layout.graph.main[0]!;
-    for (const enemy of this.enemies) enemy.reset();
+    for (const enemy of this.enemies) enemy.reset(tick);
     this.monolith.reset();
     this.eclipse.reset();
   }

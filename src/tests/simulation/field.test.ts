@@ -117,3 +117,23 @@ it('첫 트리오의 두 사수는 큰 무리의 공격 간격에 묶이지 않�
   expect(shots).toHaveLength(2);
   expect(shots[1]!.tick - shots[0]!.tick).toBeLessThan(36);
 });
+
+it('인식 경계 밖의 순찰과 휴식 후 같은 입력이 일치하고 석단 사수는 남는다', () => {
+  const { world, field, events, run } = fieldRoom(2026);
+  const site = field.layout.graph.main[1]!;
+  const observe = () => {
+    world.x = site.x;
+    world.z = site.z + site.flatRadius + 3.1;
+    world.ground = field.terrain.getTerrainHeight(world.x, world.z);
+    run(130);
+    const positions = field.enemies.slice(0, 3).map((e) => [e.x - e.spawn.x, e.z - e.spawn.z]);
+    expect(positions[0]).not.toEqual(positions[2]);
+    expect(events.some((e) => e.type === 'AGGRO')).toBe(false);
+    const { archer, y } = field.traversal.terraces[0]!;
+    expect([archer.x, archer.z, archer.ground]).toEqual([archer.spawn.x, archer.spawn.z, y]);
+    return positions;
+  };
+  const before = observe();
+  world.respawn();
+  expect(observe()).toEqual(before);
+});

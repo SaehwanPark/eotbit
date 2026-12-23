@@ -119,7 +119,7 @@ export class World {
       enemy.lastSwing = enemy.lastHit = -Infinity;
       enemy.respawnAt = Infinity;
     }
-    this.field?.reset();
+    this.field?.reset(this.tick);
     this.campaign?.place(this);
     this.field?.traversal.reset(this);
     this.field?.traversal.restoreEcho(this);
