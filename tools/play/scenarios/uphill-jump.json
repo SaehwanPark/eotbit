@@ -1,0 +1,11 @@
+{
+  "seed": 0,
+  "mode": "field",
+  "steps": [
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 160, "capture": true },
+    { "input": [{ "kind": "key", "code": "Space", "down": true }], "ticks": 21, "capture": true },
+    { "ticks": 20, "capture": true },
+    { "ticks": 1, "capture": true },
+    { "ticks": 22, "capture": true, "expect": { "player": { "airborne": false, "hp": 100 } } }
+  ]
+}

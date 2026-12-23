@@ -336,3 +336,19 @@ it.each([0.2, -0.001])('상판에서 %fm 높이로 하강하면 발 아래 첫 �
   expect(world.ground).toBeCloseTo(height > 0 ? y : y - 3.15);
   expect(world.fighter.hp).toBe(100);
 });
+
+it('입구 오르막이 하강 중 발을 지나면 그 틱에 착지하고 계속 달린다', () => {
+  const world = new World(0, () => {}, 'field');
+  const input = new Controls();
+  input.set(control.forward, true);
+  for (let tick = 1; tick <= 224; tick++) {
+    if (tick === 161) input.set(control.jump, true);
+    world.advance(input);
+    if (tick === 201) expect(world.fighter.airborne).toBe(true);
+    if (tick >= 202) {
+      expect(world.fighter.airborne).toBe(false);
+      expect(world.ground).toBeCloseTo(world.field!.terrain.getTerrainHeight(world.x, world.z));
+    }
+  }
+  expect(world.fighter.hp).toBe(100);
+});
