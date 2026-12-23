@@ -118,6 +118,7 @@ export function decorate(graph: Graph, seed: number, attempts = 19) {
   const next = mulberry32(seed);
   const props: Prop[] = [];
   const segments = routeSegments(graph);
+  const cliff = graph.main.filter((s) => s.kind === 'arena')[2];
   for (const site of graph.sites) {
     for (let i = 0; i < attempts; i++) {
       const pillar = next() < 0.32;
@@ -126,6 +127,8 @@ export function decorate(graph: Graph, seed: number, attempts = 19) {
       const r = site.flatRadius * (0.85 + 0.35 * next()) + radius;
       const x = site.x + Math.sin(angle) * r,
         z = site.z + Math.cos(angle) * r;
+
+      if (site === cliff && x < site.x - 12 && Math.abs(z - site.z) < 11) continue;
       // 추가 여유 0.5m로 곡선 근사 오차와 플레이어 반경까지 비운다.
       if (distanceToRoad(x, z, segments) < 3 + radius) continue;
       if (props.some((p) => (x - p.x) ** 2 + (z - p.z) ** 2 < (radius + p.radius + 0.3) ** 2))

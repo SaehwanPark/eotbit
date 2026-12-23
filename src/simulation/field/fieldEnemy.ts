@@ -24,6 +24,7 @@ const impulse = {
   heavy: { swing: 0, jump: 0.12, dash: 0 },
 } as const;
 export class FieldEnemy extends Enemy {
+  private seenTicks = 0;
   private pushedAt = -Infinity;
   private dashId = -Infinity;
   get walking() {
@@ -168,6 +169,7 @@ export class FieldEnemy extends Enemy {
   private charge(world: World, field: Field) {
     const { tick } = world;
     if (this.mode === 'warning') {
+      if (world.view.contains(this.x, this.heightAt(tick), this.z)) this.seenTicks++;
       if (tick < this.due) return;
       this.mode = 'rush';
       this.due = tick + 48;
@@ -186,18 +188,39 @@ export class FieldEnemy extends Enemy {
       hazards.chargeRadius + hazards.playerRadius,
     );
     if (hit) {
+      const canRespond = world.fighter.action.kind !== 'GUARD_BREAK';
       const result = world.defend(
         { kind: 'charge', enemyId: this.id, damage: 18 },
         this.x - world.x,
         this.z - world.z,
       );
+      if (canRespond && this.seenTicks >= 12 && (result.type === 'HIT' || result.type === 'BLOCK'))
+        field.knockback(world, this.angle, result.type === 'HIT' ? 2.5 : 0.7);
       if (result.type === 'ENEMY_PARRIED') this.groggyUntil = tick + Math.round(result.groggy * HZ);
     }
     const site = this.spawn.site;
     const inside = Math.hypot(x - site.x, z - site.z) <= site.flatRadius + leashMargin;
-    if (!hit && tick < this.due && inside && this.moveTo(field, x, z)) return;
+    if (!hit && tick < this.due && inside) {
+      if (this.walking && (!field.terrain.walkable(x, z) || field.traversal.gap({ x, z }))) {
+        this.x = x;
+        this.z = z;
+        this.hurt(this.hp, tick);
+        return;
+      }
+      if (this.moveTo(field, x, z)) return;
+    }
     this.mode = 'pursue';
     this.due = tick + this.profile.cooldown;
+  }
+
+  warnCharge(world: World, aim: number) {
+    const { tick } = world;
+    this.seenTicks = 0;
+    this.mode = 'warning';
+    this.angle = aim;
+    this.warningAt = tick;
+    this.due = tick + 36;
+    world.emit({ type: 'CHARGE_WARNING', x: this.x, z: this.z, tick });
   }
 
   attack(world: World, aim: number) {
@@ -214,11 +237,7 @@ export class FieldEnemy extends Enemy {
       return;
     }
     if (this.walking || role === 'ram' || (role === 'elite' && this.volleys % 2 === 0)) {
-      this.mode = 'warning';
-      this.angle = aim;
-      this.warningAt = tick;
-      this.due = tick + 36;
-      world.emit({ type: 'CHARGE_WARNING', x: this.x, z: this.z, tick });
+      this.warnCharge(world, aim);
       return;
     }
     if (role === 'elite') {

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { inputSchema, seedSchema, stepsSchema, modeSchema } from './protocol';
+import { sceneSchema, inputSchema, seedSchema, stepsSchema, modeSchema } from './protocol';
 
 const steps = z
   .array(
@@ -17,6 +17,7 @@ export type ScenarioStep = z.infer<typeof steps>[number];
 const setupName = z.string().regex(/^[a-z0-9-]+$/);
 const scenarioSchema = z.object({
   seed: seedSchema,
+  scene: sceneSchema.optional(),
   mode: modeSchema.default('training'),
   expedition: z
     .enum([
@@ -58,5 +59,10 @@ export async function readScenario(source: string) {
     );
     setup.push(...steps.parse(JSON.parse(content)));
   }
-  return { seed: parsed.seed, mode: parsed.mode, steps: [...setup, ...parsed.steps] };
+  return {
+    seed: parsed.seed,
+    scene: parsed.scene,
+    mode: parsed.mode,
+    steps: [...setup, ...parsed.steps],
+  };
 }

@@ -336,6 +336,7 @@ export class World {
       this.releases.cast(this, this.fighter.requestedRelease);
     }
     this.move(angle, moving);
+    this.field?.slide(this);
     if (this.field) this.field.traversal.advance(this);
     else this.flight.advance(this, 0);
     const dx = this.x - prevX,
@@ -351,10 +352,16 @@ export class World {
     if (!this.fighter.airborne) this.campaign?.collect(this);
     this.swing();
     this.releases.update(this);
-    this.resolveDefeats();
+    // 보스와 훈련장은 처치를 먼저 반영한다. 필드는 돌진 낙사까지 모아 한 번만 정산한다.
+    if (this.field && !this.field.boss) {
+      this.field.update(this);
+      this.resolveDefeats();
+    } else {
+      this.resolveDefeats();
+      if (this.field) this.field.update(this);
+      else this.pattern.update(this);
+    }
     if (this.locked && this.locked.hp <= 0) this.lock(null);
-    if (this.field) this.field.update(this);
-    else this.pattern.update(this);
     this.barrage.update(this, prevX, prevZ, prevGround);
     this.fighter.finishTick();
     if (this.fighter.hp <= 0) {

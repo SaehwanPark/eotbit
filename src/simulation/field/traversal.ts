@@ -27,6 +27,10 @@ interface Support {
 
 export class Traversal {
   readonly sections;
+  readonly shelf;
+  overShelf(p: Point) {
+    return Math.abs(p.x - this.shelf.x) <= 4 && Math.abs(p.z - this.shelf.z) <= 5;
+  }
   readonly broken = new Map<Stone, number>();
   readonly terraces;
   standing: Support | null = null;
@@ -39,6 +43,8 @@ export class Traversal {
     const { layout, terrain } = field;
     this.sections = planCrossings(layout.graph, terrain, layout.crossingSeed);
     const arenas = layout.graph.main.filter((s) => s.kind === 'arena');
+    const cliff = arenas[2]!;
+    this.shelf = { x: cliff.x - cliff.flatRadius - 3, z: cliff.z + 4, y: cliff.elevation - 3.15 };
     this.terraces = [arenas[1]!, arenas.at(-1)!].map((site) => {
       const archer = field.enemies.find((e) => e.spawn.site === site && e.spawn.role === 'gunner')!;
       const { x, z } = archer.spawn;
@@ -78,6 +84,7 @@ export class Traversal {
     return feet < top - 0.25 ? 'lower' : 'upper';
   }
   echoHeight(p: Pick<Echo, 'x' | 'z' | 'layer'>) {
+    if (this.overShelf(p) && !this.field.terrain.walkable(p.x, p.z)) return this.shelf.y;
     if (p.layer === 'lower') return this.field.terrain.getTerrainHeight(p.x, p.z);
     const c = this.section(p);
     const fixed = c?.stones.find(
@@ -102,6 +109,7 @@ export class Traversal {
   }
 
   wind(p: Point) {
+    if (Math.hypot(this.shelf.x - p.x, this.shelf.z - p.z) <= 1.45) return true;
     return this.terraces.some((t) => Math.hypot(t.wind.x - p.x, t.wind.z - p.z) <= 1.45);
   }
   // 석단 아래에는 원래 초원이 있다. 모서리에서 걸어 나가면 그 지면까지 떨어진다.
@@ -163,6 +171,7 @@ export class Traversal {
   }
   private terrainHeight(p: Point, c: Crossing | null) {
     const terrain = this.field.terrain;
+    if (this.overShelf(p) && !terrain.walkable(p.x, p.z)) return this.shelf.y;
     return !terrain.walkable(p.x, p.z) || this.gap(p, c)
       ? -Infinity
       : terrain.getTerrainHeight(p.x, p.z);
@@ -220,6 +229,7 @@ export class Traversal {
     const previous = this.standing?.stone;
     const lostSupport =
       !!previous && !supports(previous, world.fighter.polarity, this.age(previous, world.tick));
+    const inAir = world.fighter.airborne;
     const deck = this.deck(world);
     world.flight.advance(
       world,
@@ -235,6 +245,8 @@ export class Traversal {
       }
       return;
     }
+    if (inAir && this.safe.y - world.ground > 1.9)
+      world.emit({ type: 'LOWER_LANDING', tick: world.tick, drop: this.safe.y - world.ground });
     this.lost = null;
     if (hit && this.standing?.stone !== hit.stone) {
       world.x -= hit.da * hit.section.ux - hit.db * hit.section.uz;
@@ -242,7 +254,11 @@ export class Traversal {
       this.touch(world, hit);
     }
     this.standing = hit;
-    if (!c && terrain.edgeDistance(world.x, world.z) < 0.45)
+    if (
+      !c &&
+      (terrain.edgeDistance(world.x, world.z) < 0.45 ||
+        (this.overShelf(world) && world.ground === this.shelf.y))
+    )
       this.safe = { x: world.x, z: world.z, y: world.ground };
   }
 }

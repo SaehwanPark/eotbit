@@ -1,3 +1,4 @@
+import { contactTicks } from '../../../src/simulation/charge';
 import { stoneAt, type Crossing } from '../../../src/domain/world/crossings';
 import assert from 'node:assert/strict';
 import type { Polarity } from '../../../src/domain/combat/polarity';
@@ -41,7 +42,7 @@ export function incoming(world: World) {
 
 export function clear(pilot: Pilot, site: Site) {
   const { world, field } = pilot;
-  const cadence = 10;
+  const cadence = site.elevation >= 60 ? 8 : 10;
   const captures = new Set<string>();
   const pack = field.enemies.filter((enemy) => enemy.spawn.site === site);
   pilot.walk(site, site.flatRadius + 3.8);
@@ -106,6 +107,24 @@ export function clear(pilot: Pilot, site: Site) {
     const ready = action.kind === 'LOCOMOTION' || action.kind === 'GUARD';
     const switchForAttack = (locked ?? nearest).polarity === polarity;
     const hurt = hp <= stats.maxHp - Math.min(38, stats.heal);
+    // 전조를 읽고 입력 간격 안에 닿는 돌진을 먼저 받아친다.
+    const charging = alive.find(
+      (e) =>
+        (e.mode === 'warning' || e.mode === 'rush') &&
+        contactTicks(world, e, e.angle, e.warningAt + 36 - tick, true) <= cadence + 3,
+    );
+    if (charging && ready && stamina >= 20) {
+      const front =
+        (charging.x - world.x) * Math.sin(world.facing) -
+          (charging.z - world.z) * Math.cos(world.facing) >
+        0;
+      if (!front) pilot.act(cadence, ['right'], ['dodge']);
+      else {
+        if (action.kind === 'GUARD' && tick - fighter.started > 6) pilot.act(1);
+        pilot.act(cadence, ['guard']);
+      }
+      continue;
+    }
     const rush = alive.some(
       (enemy) =>
         (enemy.mode === 'rush' && pilot.distance(enemy) < 5) ||

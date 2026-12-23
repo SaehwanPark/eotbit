@@ -90,6 +90,8 @@ if (import.meta.env.DEV && !manual && params.has('tune')) {
 
 if (manual) {
   const { exposeSession } = await import('./playtest');
+  const scene = params.get('scene');
+  if (scene && !saved) (await import('./playScenes')).setupScene(world, scene);
   exposeSession(world, events, step, render);
 } else {
   const guide = connectGuide(input, focus?.pause);

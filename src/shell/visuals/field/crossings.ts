@@ -157,6 +157,26 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
           );
       }
     }
+    const shelf = field.traversal.shelf;
+    block(rock, 0x83a7ac, shelf.x, shelf.y - 0.42, shelf.z, 8, 0.84, 10, 0);
+    block(rock, 0x445670, shelf.x, shelf.y - 1.6, shelf.z, 7.1, 1.55, 9, 0);
+    for (const side of [-1, 1])
+      block(inlay, 0x86dacf, shelf.x + side * 3.88, shelf.y + 0.02, shelf.z, 0.09, 0.04, 9.8, 0);
+    for (let j = 0; j < 24; j++) {
+      const f = ((tick + j * 31) % 108) / 108;
+      block(
+        wind,
+        0x8de5fc,
+        shelf.x + Math.sin(j * 2.4 + f * 4),
+        shelf.y + 4.5 * f,
+        shelf.z + Math.cos(j * 2.4 + f * 4),
+        0.03,
+        0.25,
+        0.02,
+        j * 2.4,
+        0.48,
+      );
+    }
     for (const t of terraces) {
       if (Math.hypot(world.x - t.x, world.z - t.z) > 85) continue;
       const angle = Math.atan2(t.ux, t.uz);
