@@ -5,7 +5,7 @@ import type { Polarity } from '../../domain/combat/polarity';
 export function resonance() {
   let active: Polarity | null = null;
   let gain: GainNode | undefined;
-  let ducked: boolean | undefined;
+  let current = -1;
   const tones: OscillatorNode[] = [];
   function stop() {
     for (const tone of tones) {
@@ -15,10 +15,10 @@ export function resonance() {
     tones.length = 0;
     gain?.disconnect();
     gain = undefined;
-    ducked = undefined;
+    current = -1;
     active = null;
   }
-  function sync(color: Polarity | null, warning: boolean) {
+  function sync(color: Polarity | null, warning: boolean, level = 1) {
     if (color !== active) stop();
     if (!color || !Howler.usingWebAudio || Howler.ctx.state !== 'running') return;
     const ctx = Howler.ctx;
@@ -36,9 +36,10 @@ export function resonance() {
         tones.push(tone);
       }
     }
-    if (warning === ducked) return;
-    ducked = warning;
-    gain.gain.setTargetAtTime(warning ? 0.005 : 0.017, ctx.currentTime, 0.024);
+    const target = level * (warning ? 0.005 : 0.017);
+    if (target === current) return;
+    current = target;
+    gain.gain.setTargetAtTime(target, ctx.currentTime, 0.024);
   }
   return { sync, stop };
 }

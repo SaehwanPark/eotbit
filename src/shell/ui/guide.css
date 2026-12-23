@@ -108,3 +108,23 @@
     margin-bottom: 0.7em;
   }
 }
+#guide .mix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.65em 1.6em;
+  margin: 1.2em 0;
+}
+#guide .mix label {
+  display: grid;
+  grid-template-columns: 4.5em 1fr 3em;
+  align-items: center;
+  color: #b6eaf1;
+}
+#guide input[type='range'] {
+  min-width: 0;
+  accent-color: #83e5ee;
+}
+#guide output {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

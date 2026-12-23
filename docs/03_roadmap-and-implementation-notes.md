@@ -136,6 +136,16 @@ src/
 
 7단계에서 [기존 두 경로](08-highland-validation.md)와 같은 시드 2026으로 로컬 Chrome에서 엔딩까지 재생했다. 발판 비중은 본선 2.4%에서 10.7%, 두 곁길 경유 5.3%에서 11.3%로 올랐다. 목표는 일반 전투 40%, 보스 20%, 발판 20%, 탐험 15%, 휴식·성장 5%다. [시간 배분과 남은 차이](09-ascent-validation.md#두-경로의-시간과-난도)에 전투 점프 집계, 하층 착지·낙사·재시도와 지름길 개방 전후를 기록했다.
 
+### 바람마루 순찰과 전투 리듬
+
+| 단계 | 완료한 작업 | 확인 방법 |
+|---|---|---|
+| 1 | [#63 역할별 순찰과 복귀](https://github.com/SaehwanPark/eotbit/issues/63) | `patrol.json`과 `field-leash.json`을 초기화 전후 재생 |
+| 2 | [#64 통로 배치와 발판 보호](https://github.com/SaehwanPark/eotbit/issues/64) | `npm run test:world`로 시드 0~999의 편성, 안전 거리, 양방향 점프 검사 |
+| 3 | [#65 양손검 자세와 궤적](https://github.com/SaehwanPark/eotbit/issues/65) | 혼합 탄막, 빔 흡수, 연속 베기의 전후 화면과 적중 틱 비교 |
+| 4 | [#66 장면 음악과 효과음 분리](https://github.com/SaehwanPark/eotbit/issues/66) | Chrome에서 반복 경계, 전조, 전환과 재시도 확인 |
+| 5 | [#67 전투 리듬 조정](https://github.com/SaehwanPark/eotbit/issues/67) | [본선과 두 곁길에서 전부 처치·통로만 통과·전부 통과 비교](10-patrol-validation.md) |
+
 ### AI 테스트 플레이 도입 순서
 
 1. **환경부터 연결한다.** 1주차에는 평면과 이동 가능한 임시 캐릭터만 둔다. 개발 전용 MCP로 로컬 게임을 열고 시드 초기화, 키·마우스 입력, 고정 틱 진행, 화면 캡처, 상태·이벤트 조회와 종료를 지원한다. 실제 게임 입력 경로를 거치며 상태 조회는 판정 확인에 쓴다. 제어 도구는 배포 빌드에서 제외한다.

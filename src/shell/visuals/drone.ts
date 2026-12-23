@@ -162,15 +162,21 @@ export function createDrones(scene: Scene, world: World) {
         continue;
       const role = enemy instanceof FieldEnemy ? enemy.spawn.role : null;
       if (enemy instanceof FieldEnemy && enemy.walking) continue;
+      const idle = enemy instanceof FieldEnemy && enemy.mode === 'idle' ? enemy : null;
+      const breathe = idle && role === 'elite' ? idle.pulse : 0;
       const size =
         enemy === world.pattern.enemy ? 1 : role === 'elite' ? 1.28 : role === 'ram' ? 0.9 : 0.76;
       const hit = Math.max(0, 1 - (world.tick - enemy.lastHit) / 10);
       const stunned = world.tick < enemy.groggyUntil;
       const accent = enemy.polarity === 'black' ? 0xff3979 : 0x8ffaff;
-      pose.position.set(enemy.x, hoverHeight(world.tick, enemy) + hit * 0.09, enemy.z);
+      pose.position.set(
+        enemy.x,
+        hoverHeight(world.tick, enemy) + breathe * 0.17 + hit * 0.09,
+        enemy.z,
+      );
       pose.rotation.set(
         -0.19 - hit * 0.23 + (stunned ? 0.51 : 0),
-        Math.atan2(world.x - enemy.x, world.z - enemy.z),
+        idle?.look ?? Math.atan2(world.x - enemy.x, world.z - enemy.z),
         0.06 * Math.sin(world.tick * 0.025) + hit * 0.24,
       );
       pose.position.x += enemy.forceX * hit;
@@ -183,7 +189,8 @@ export function createDrones(scene: Scene, world: World) {
       }
       for (const mesh of packs[enemy.polarity]) {
         mesh.setMatrixAt(mesh.count, pose.matrix);
-        if (mesh.material instanceof MeshBasicMaterial) tint.set(hit > 0.7 ? 0xffffff : accent);
+        if (mesh.material instanceof MeshBasicMaterial)
+          tint.set(hit > 0.7 ? 0xffffff : accent).multiplyScalar(1 + 0.18 * breathe);
         else tint.set(0xffffff).multiplyScalar(1 + hit * 3.2);
         mesh.setColorAt(mesh.count++, tint);
       }

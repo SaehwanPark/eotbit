@@ -1,3 +1,4 @@
+import { patrolPlan, patrolPose } from '../../domain/world/patrol';
 import { offset, coordinates } from '../../domain/world/crossings';
 import { hazards } from '../../domain/combat/constants';
 import { leashMargin, type Spawn } from '../../domain/world/placement';
@@ -66,24 +67,81 @@ export class FieldEnemy extends Enemy {
   }
   mode: Mode = 'idle';
   angle = 0;
-  warningAt = 0;
+  warningAt = -Infinity;
   private due = 0;
   private volleys = 0;
   private beam: Beam | null = null;
   readonly profile: (typeof tuning)[keyof typeof tuning];
 
+  private readonly patrol;
+  look = 0;
+  pulse = 0;
+  striding = false;
+  private patrolStart = 0;
+
+  private watch(field: Field, tick: number) {
+    const plan = this.patrol;
+    const age = tick - this.patrolStart;
+    const pose = patrolPose(plan, age);
+    const { role, x, z } = this.spawn;
+    this.look =
+      plan.heading +
+      pose.scan *
+        (this.walking ? Math.PI / 2 : role === 'ram' ? 1.25 : role === 'sentry' ? 1 : 0.45);
+    this.pulse = pose.pulse;
+    if (!plan.radius || field.layout.terraces.some((s) => s === this.spawn)) return;
+    const blend = Math.min(1, age / 80);
+    const dx = x + pose.dx * blend - this.x,
+      dz = z + pose.dz * blend - this.z;
+    const d = Math.hypot(dx, dz);
+    const step = Math.min(1, 0.045 / Math.max(0.001, d));
+    this.striding = false;
+    if (d <= 0.001) return;
+    const px = this.x + dx * step,
+      pz = this.z + dz * step;
+    // 같은 줄에서 반대 방향으로 순찰할 때는 상대가 먼저 지나갈 때까지 멈춘다.
+    if (this.spawn.site.kind !== 'passage') {
+      for (const other of field.enemies) {
+        if (
+          other === this ||
+          other.hp <= 0 ||
+          other.spawn.site !== this.spawn.site ||
+          other.mode !== 'idle'
+        )
+          continue;
+        const next = (other.x - px) ** 2 + (other.z - pz) ** 2;
+        if (next < 1.45 ** 2 && next < (other.x - this.x) ** 2 + (other.z - this.z) ** 2) return;
+      }
+    }
+    this.striding = this.moveTo(field, px, pz);
+  }
+
   constructor(
     readonly spawn: Spawn,
     private readonly order?: AttackOrder,
+    seed = 0,
   ) {
     const { id, x, z, polarity, role, site } = spawn;
     const stats = tuning[role];
-    super(id, x, z, polarity, stats.hp, stats.reward);
+    super(
+      id,
+      x,
+      z,
+      polarity,
+      stats.hp,
+      site.kind === 'passage' ? Math.round(stats.reward / 2) : stats.reward,
+    );
+    this.patrol = patrolPlan(seed, spawn);
     this.profile = stats;
     this.ground = site.elevation;
   }
 
-  reset() {
+  reset(tick = 0) {
+    this.patrolStart = tick;
+    this.striding = false;
+    this.pulse = 0;
+    this.look = this.patrol.heading;
+    this.warningAt = -Infinity;
     this.stopBeam();
     this.mode = 'idle';
     this.x = this.spawn.x;
@@ -103,6 +161,9 @@ export class FieldEnemy extends Enemy {
   }
 
   private moveTo(field: Field, x: number, z: number, returning = false) {
+    const { site } = this.spawn;
+    if (site.kind === 'passage' && Math.hypot(x - site.x, z - site.z) > site.flatRadius)
+      return false;
     if ((!returning || this.walking) && !field.canStand(x, z, 0.46)) return false;
     const path = field.traversal;
     const top = path.terraceHeight({ x, z });
@@ -171,12 +232,13 @@ export class FieldEnemy extends Enemy {
     const d = Math.hypot(dx, dz),
       step = 6 * FIXED_DT;
     if (d <= step) {
-      this.reset();
+      this.reset(world.tick);
       this.ground = Math.max(this.ground, field.traversal.terraceHeight(this));
       world.emit({ tick: world.tick, type: 'HOME', target: this.id });
       return;
     }
-    this.moveTo(field, this.x + (dx * step) / d, this.z + (dz * step) / d, true);
+    if (!this.moveTo(field, this.x + (dx * step) / d, this.z + (dz * step) / d, true))
+      this.follow(field, this.spawn, 6);
   }
 
   private pursue(world: World, field: Field, dx: number, dz: number, distance: number) {
@@ -249,7 +311,9 @@ export class FieldEnemy extends Enemy {
       if (result.type === 'ENEMY_PARRIED') this.groggyUntil = tick + Math.round(result.groggy * HZ);
     }
     const site = this.spawn.site;
-    const inside = Math.hypot(x - site.x, z - site.z) <= site.flatRadius + leashMargin;
+    const inside =
+      Math.hypot(x - site.x, z - site.z) <=
+      site.flatRadius + (site.kind === 'passage' ? 0 : leashMargin);
     if (!hit && tick < this.due && inside) {
       if (this.walking && (!field.terrain.walkable(x, z) || field.traversal.gap({ x, z }))) {
         this.x = x;
@@ -299,6 +363,16 @@ export class FieldEnemy extends Enemy {
         return;
       }
     }
+    const { site } = this.spawn;
+    const life =
+      site.kind === 'passage'
+        ? Math.max(
+            1,
+            Math.floor(
+              ((site.flatRadius + 1 - Math.hypot(this.x - site.x, this.z - site.z)) * HZ) / 11,
+            ),
+          )
+        : 145;
     const fan = role === 'gunner' ? 0 : 1;
     for (let i = -fan; i <= fan; i++) {
       const angle = aim + i * 0.27;
@@ -313,7 +387,7 @@ export class FieldEnemy extends Enemy {
         -Math.cos(angle) * 11,
         12,
         0.34,
-        145,
+        life,
       );
     }
     world.emit({ type: 'VOLLEY', x: this.x, z: this.z, tick, polarity: this.polarity });
@@ -327,7 +401,26 @@ export class FieldEnemy extends Enemy {
     const { tick } = world;
     const { site } = this.spawn;
     const range = Math.hypot(world.x - site.x, world.z - site.z);
-    if (this.mode === 'return' || range > site.flatRadius + leashMargin) {
+    const homeDistance = Math.hypot(world.x - this.spawn.x, world.z - this.spawn.z);
+    const road = site.kind === 'passage';
+    if (
+      this.mode === 'idle' &&
+      this.hp === this.maxHp &&
+      (field.traversal.active ||
+        (road
+          ? range > site.flatRadius - 1 || world.fighter.airborne
+          : range > site.flatRadius + 3 || homeDistance > 26))
+    ) {
+      if (range < 65) this.watch(field, tick);
+      return;
+    }
+    // 전투장을 달려 나가도 다음 순찰 지점까지 양쪽 무리가 겹치지 않는다.
+    const outside = road
+      ? range > site.flatRadius + 0.5
+      : range > site.flatRadius + leashMargin ||
+        homeDistance > site.flatRadius * 1.6 + leashMargin ||
+        (range > site.flatRadius + 3 && field.onApproach(world));
+    if (field.traversal.active || this.mode === 'return' || outside) {
       if (this.mode !== 'idle' || this.hp < this.maxHp) this.returnHome(world, field);
       return;
     }
@@ -335,9 +428,8 @@ export class FieldEnemy extends Enemy {
       dz = world.z - this.z;
     const distance = Math.max(0.01, Math.hypot(dx, dz));
     if (this.mode === 'idle') {
-      if (this.hp === this.maxHp && (range > site.flatRadius + 3 || distance > 26)) return;
       this.mode = 'pursue';
-      this.due = tick + 55 + (this.id % 5) * 17;
+      this.due = tick + (road ? 45 + (this.id % 3) * 9 : 55 + (this.id % 5) * 17);
       world.emit({ tick, type: 'AGGRO', target: this.id });
     }
     if (tick < this.groggyUntil) {
@@ -350,7 +442,14 @@ export class FieldEnemy extends Enemy {
     if (this.mode === 'windup') {
       if (tick < this.due) return;
       if (this.spawn.role === 'beast')
-        world.barrage.shock(world, this.x, this.z, this.polarity, this.ground);
+        world.barrage.shock(
+          world,
+          this.x,
+          this.z,
+          this.polarity,
+          this.ground,
+          road ? site.flatRadius + 1 - Math.hypot(this.x - site.x, this.z - site.z) : 40,
+        );
       else if (
         distance <= 3 &&
         Math.abs(this.ground - world.ground) < 1.8 &&

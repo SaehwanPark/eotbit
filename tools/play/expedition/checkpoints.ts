@@ -22,10 +22,7 @@ function approach(pilot: Pilot) {
   travel(pilot, 0, 1);
   travel(pilot, 1, 3);
   pilot.walk(field.layout.graph.sites[3]!, 2);
-  cross(
-    pilot,
-    field.traversal.sections.find((s) => s.route.to === field.monolith.arena)!,
-  );
+  travel(pilot, 3, 4);
   enter(pilot, field.monolith);
 }
 function fall(pilot: Pilot) {

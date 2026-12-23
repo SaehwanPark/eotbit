@@ -29,6 +29,16 @@ it('이동 방향은 카메라를 따르고 훈련장 밖으로 나가지 않는
   expect(Math.hypot(world.x, world.z)).toBeCloseTo(ROOM_RADIUS);
 });
 
+it('한 걸음의 경계에서 이동 거리의 반올림 오차로 발소리가 한 틱 밀리지 않는다', () => {
+  for (const error of [-1e-11, 1e-11]) {
+    const { world, input, run, events } = room(5);
+    world.tuning.walkSpeed = 4.44 + error;
+    input.set(control.forward, true);
+    run(16);
+    expect(events.filter((e) => e.type === 'FOOTFALL').map((e) => e.tick)).toEqual([15]);
+  }
+});
+
 it('지지발을 고정하고 벽에 막힌 거리와 발소리를 누적하지 않는다', () => {
   const events: GameEvent[] = [];
   const world = new World(0, (e) => events.push(e)),

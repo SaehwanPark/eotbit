@@ -1,3 +1,5 @@
+import { patrolPlan, patrolPose } from '../src/domain/world/patrol';
+import { primaryRole } from '../src/domain/world/passages';
 import {
   planCrossings,
   feasible,
@@ -164,12 +166,11 @@ function checkGate(world: World) {
 }
 
 // 거리 계산만으로는 착지하는 틱에 움직이는 돌을 놓치는 결함을 찾을 수 없다.
-// 적과 관문을 정리한 뒤 각 구간의 양쪽 입구에서 실제 이동·점프·검 전환을 재생한다.
+// 관문만 열고 전투장과 통로 적을 모두 살려 둔 채 양쪽 입구에서 이동·점프·검 전환을 재생한다.
 function checkJumps(seed: number) {
   const pilot = new Pilot(seed);
   const { field, world } = pilot;
   pilot.campaign.update({ bosses: { monolith: true, eclipse: false } });
-  for (const enemy of field.enemies) enemy.hp = 0;
   for (const c of field.traversal.sections) {
     for (const reverse of [false, true]) {
       const entry = reverse ? c.stones.at(-1)! : c.stones[0]!;
@@ -185,7 +186,83 @@ function checkJumps(seed: number) {
     }
   }
   assert.ok(!pilot.events.some((e) => e.type === 'RETRY'), '발판 재시도');
+  assert.ok(!pilot.events.some((e) => e.type === 'AGGRO'), '발판 위 선제 공격');
   jumps += pilot.events.filter((e) => e.type === 'JUMP').length;
+}
+
+let occupied = 0,
+  totalPosts = 0;
+// 동일 조합의 연속과 주력 세 번의 반복은 경로를 뒤집어도 같다.
+function checkSequence(world: World) {
+  const {
+    layout: { graph, spawns },
+    posts,
+  } = world.field!;
+  function visit(site: Site, previous: Spawn[][]) {
+    const pack = spawns.filter((s) => s.site === site);
+    const groups = pack.length ? [...previous, pack] : [];
+    if (site.kind === 'monolith' || site.kind === 'threshold') {
+      const signatures = previous.map((group) =>
+        group
+          .map((s) => s.role)
+          .sort()
+          .join(','),
+      );
+      const roles = previous.map(primaryRole);
+      for (let i = 1; i < roles.length; i++) {
+        assert.notEqual(signatures[i], signatures[i - 1], '같은 조합 연속');
+        if (i > 1 && roles[i] && roles[i] === roles[i - 1])
+          assert.notEqual(roles[i], roles[i - 2], '같은 주력 3연속');
+      }
+    }
+    for (const route of graph.routes) {
+      if (route.from !== site) continue;
+      const guards = posts.filter((s) => s.site.route === route);
+      visit(route.to, guards.length ? [...groups, guards] : groups);
+    }
+  }
+  visit(graph.main[0]!, []);
+}
+
+function checkPosts(world: World) {
+  const field = world.field!;
+  const { posts } = field;
+  occupied += new Set(posts.map((p) => p.site.route)).size;
+  totalPosts += posts.length;
+  const ids = new Set(world.enemies.map((e) => e.id));
+  assert.equal(ids.size, world.enemies.length);
+  for (const post of posts) {
+    const { route, flatRadius } = post.site;
+    const plan = patrolPlan(world.seed, post);
+    for (const t of [0, plan.travel / 2, plan.travel]) {
+      const { dx, dz } = patrolPose(plan, t - plan.phase);
+      assert(field.canStand(post.x + dx, post.z + dz), '순찰 불가');
+    }
+    for (const site of field.layout.graph.sites)
+      assert(
+        Math.hypot(site.x - post.x, site.z - post.z) >= site.flatRadius + flatRadius + 6.49,
+        '전투장과 통로 중첩',
+      );
+    for (const section of field.traversal.sections) {
+      for (const stone of section.stones)
+        assert(
+          Math.hypot(stone.x - post.x, stone.z - post.z) > flatRadius + stone.half + 6.49,
+          '발판에 접근',
+        );
+    }
+    assert(
+      route.from.kind !== 'entrance' &&
+        route.from.kind !== 'monolith' &&
+        route.to.kind !== 'eclipse',
+    );
+    for (const other of posts)
+      if (other !== post)
+        assert(
+          Math.hypot(post.x - other.x, post.z - other.z) >
+            flatRadius + other.site.flatRadius + 3.99,
+          '통로 추격 겹침',
+        );
+  }
 }
 
 for (let seed = 0; seed < 1000; seed++) {
@@ -327,6 +404,10 @@ for (let seed = 0; seed < 1000; seed++) {
           assert.ok((p.x - x) ** 2 + (p.z - z) ** 2 > (2.5 + p.radius) ** 2, '통로 장애물');
       }
     }
+    where = '통로 안전 거리';
+    checkPosts(world);
+    where = '본선과 양쪽 갈림길 편성 순서';
+    checkSequence(world);
     where = '발판 양방향 입력';
     checkJumps(seed);
   } catch (error) {
@@ -340,6 +421,8 @@ console.log({
   stageId,
   generatorVersion,
   seeds: 1000,
+  occupied,
+  totalPosts,
   sites,
   arenas,
   points,

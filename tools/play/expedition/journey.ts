@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { rows, type ShrineRow } from '../../../src/simulation/field/campaign';
 import type { GameEvent } from '../../../src/simulation/worldRuntime';
 import { fight } from './boss';
-import { travel, cross } from './encounter';
+import { travel } from './encounter';
 import { Pilot } from './pilot';
 
 export function rest(pilot: Pilot, upgrades: ShrineRow[]) {
@@ -27,30 +27,29 @@ export function retry(pilot: Pilot) {
   pilot.checkpoint();
 }
 
-export function reachMidpoint(optional: boolean, seed?: number) {
+export function reachMidpoint(optional: boolean, seed?: number, skip = false) {
   const pilot = new Pilot(seed);
   const { field, campaign } = pilot;
   const { sites } = field.layout.graph;
-  travel(pilot, 0, 1);
+  travel(pilot, 0, 1, skip);
   if (optional) {
-    travel(pilot, 1, 2);
-    travel(pilot, 2, 3);
-  } else travel(pilot, 1, 3);
+    travel(pilot, 1, 2, skip);
+    travel(pilot, 2, 3, skip);
+  } else travel(pilot, 1, 3, skip);
   pilot.walk(sites[3]!, 2);
-  const stairs = field.traversal.sections.find((s) => s.route.to === field.monolith.arena)!;
-  cross(pilot, stairs);
+  travel(pilot, 3, 4, skip);
   if (!fight(pilot, field.monolith, 'range')) {
     retry(pilot);
-    travel(pilot, 0, 1);
-    travel(pilot, 1, 3);
+    travel(pilot, 0, 1, skip);
+    travel(pilot, 1, 3, skip);
     pilot.walk(sites[3]!, 2);
-    cross(pilot, stairs);
+    travel(pilot, 3, 4, skip);
     if (campaign.data.echo) pilot.walk(campaign.data.echo, 1);
     assert(fight(pilot, field.monolith, 'melee'), '모노리스 공략 실패');
   }
 
   pilot.walk(field.monolith.arena, 2);
-  travel(pilot, 4, 5);
+  travel(pilot, 4, 5, skip);
   rest(pilot, [
     'vit',
     'vit',
@@ -67,25 +66,25 @@ export function reachMidpoint(optional: boolean, seed?: number) {
   return pilot;
 }
 
-export function climb(pilot: Pilot, optional: boolean) {
-  travel(pilot, 5, 6);
+export function climb(pilot: Pilot, optional: boolean, skip = false) {
+  travel(pilot, 5, 6, skip);
   if (optional) {
-    travel(pilot, 6, 7);
-    travel(pilot, 7, 8);
-  } else travel(pilot, 6, 8);
-  travel(pilot, 8, 9);
+    travel(pilot, 6, 7, skip);
+    travel(pilot, 7, 8, skip);
+  } else travel(pilot, 6, 8, skip);
+  travel(pilot, 8, 9, skip);
 }
 
-export function reachThreshold(optional: boolean, seed?: number) {
-  const pilot = reachMidpoint(optional, seed);
-  climb(pilot, optional);
+export function reachThreshold(optional: boolean, seed?: number, skip = false) {
+  const pilot = reachMidpoint(optional, seed, skip);
+  climb(pilot, optional, skip);
   rest(pilot, ['vit', 'end']);
 
   return pilot;
 }
 
-export function planJourney(optional = true, seed?: number) {
-  const pilot = reachThreshold(optional, seed);
+export function planJourney(optional = true, seed?: number, skip = false) {
+  const pilot = reachThreshold(optional, seed, skip);
   const { field, world, campaign } = pilot;
   const attempts = [
     ['range', 12],
@@ -119,6 +118,7 @@ export function planJourney(optional = true, seed?: number) {
   console.error({
     seed: world.seed,
     optional,
+    skip,
     time: pilot.time,
     ticks: world.tick,
     deaths: count('FALLEN'),

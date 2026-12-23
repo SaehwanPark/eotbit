@@ -64,10 +64,14 @@ server.registerTool(
   'game_step',
   {
     description:
-      '60Hz 고정 틱으로 진행합니다. brief가 참이면 틱 번호만, 기본은 상태와 전체 이벤트를 반환합니다.',
-    inputSchema: { ticks: stepsSchema, brief: z.boolean().optional() },
+      '60Hz 고정 틱으로 진행합니다. brief가 참이면 틱 번호만, 기본은 상태와 전체 이벤트를 반환합니다. cloudOffset은 이 화면의 구름 그림자만 지정한 틱만큼 앞당깁니다.',
+    inputSchema: {
+      ticks: stepsSchema,
+      brief: z.boolean().optional(),
+      cloudOffset: z.int().min(0).max(1799).optional(),
+    },
   },
-  ({ ticks, brief }) => respond(() => session.observe(ticks, brief)),
+  ({ ticks, brief, cloudOffset }) => respond(() => session.observe(ticks, brief, cloudOffset)),
 );
 
 server.registerTool(

@@ -10,6 +10,20 @@
 
 선돌지기, 그늘바람과 공명 드론, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음을 포함한 효과음 38개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔의 [지속 공명](src/shell/audio/resonance.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `npm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
 
+## 바람마루 음악과 바람 소리
+
+엇빛 프로젝트 · OpenAI Sound로 생성한 기악곡 네 곡과 환경음 한 개를 편집했다. 외부 후보곡의 녹음이나 샘플은 사용하지 않았다. 2026-12-23에 [생성물 약관](https://openai.com/policies/terms-of-use/)을 확인했다. 프로젝트가 보유하는 권리 범위에서 다음 다섯 파일을 각각 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 배포한다. 원본의 권리와 무관한 타사 자료에는 적용되지 않는다.
+
+| 파일 | 장면 | 원본에서 편집한 내용 |
+|---|---|---|
+| ridge.ogg | 능선 탐색과 비석 | 40초, 2.5초 교차 페이드 |
+| skirmish.ogg | 일반 교전 | 45초, 1.875초 교차 페이드 |
+| pillar.ogg | 선돌지기 | 42.667초, 1.333초 교차 페이드 |
+| umbra.ogg | 그늘바람 | 43.077초, 1.538초 교차 페이드 |
+| wind.ogg | 보스 처치 후 | 16초, 1.5초 교차 페이드 |
+
+[파일 출처](https://github.com/SaehwanPark/eotbit/tree/main/public/highland) · 모든 파일의 반복 경계와 음량을 조정하고 48kHz 스테레오 Ogg Opus로 변환했다. 재배포와 편집, 저장소 및 웹 게임 수록 시 파일명, 엇빛 프로젝트, 출처와 라이선스 링크, 변경 사항을 표시한다.
+
 ## 게임에 사용한 외부 애셋
 
 아래 자료는 2026-12-22에 확인한 [Poly Haven의 CC0 자료](https://polyhaven.com/license)다. [CC0 1.0 원문](https://creativecommons.org/publicdomain/zero/1.0/legalcode)에 따라 원본을 `public/highland/`에 넣었다. 다운로드한 파일은 그대로 두고 게임의 조명과 셰이더에서 색과 혼합 비율을 조정한다.

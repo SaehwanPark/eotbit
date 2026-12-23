@@ -1,12 +1,13 @@
+import type { Passage } from './passages';
 import { opposite, type Polarity } from '../combat/polarity';
 import { mulberry32 } from '../shared/prng';
 import { entityId, type EntityId } from '../shared/units';
 import { onRoute, type Graph, type Point, type Site } from './graph';
 
 export type Role = 'ram' | 'gunner' | 'sentry' | 'elite' | 'blade' | 'beast';
-export interface Spawn extends Point {
+export interface Spawn<T extends Site | Passage = Site | Passage> extends Point {
   readonly id: EntityId;
-  readonly site: Site;
+  readonly site: T;
   readonly role: Role;
   readonly polarity: Polarity;
   readonly group: number;
@@ -43,7 +44,7 @@ function clearHeading(graph: Graph, site: Site, heading: number) {
 
 export function populate(graph: Graph, seed: number) {
   const next = mulberry32(seed);
-  const spawns: Spawn[] = [];
+  const spawns: Spawn<Site>[] = [];
   const arenas = graph.main.filter((s) => s.kind === 'arena');
   let group = 0;
   for (const site of graph.sites) {

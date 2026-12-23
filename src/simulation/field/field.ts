@@ -1,3 +1,4 @@
+import { passages } from '../../domain/world/passages';
 import { shrinePoint, shrines } from '../../domain/progression/journey';
 import { planHighland, type Highland } from '../../domain/world/highland';
 import { departure, type Site } from '../../domain/world/graph';
@@ -14,6 +15,7 @@ import type { Boss } from '../bosses/boss';
 export class Field {
   readonly stones;
   readonly layout: Highland;
+  readonly posts;
   readonly traversal: Traversal;
   readonly shortcut: Shortcut;
   readonly terrain: Terrain;
@@ -58,8 +60,15 @@ export class Field {
       if (count > 6) bySite.set(site, new AttackOrder());
     }
     this.orders = Array.from(bySite.values());
-    this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s, bySite.get(s.site)));
+    this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s, bySite.get(s.site), seed));
     this.traversal = new Traversal(this);
+    this.posts = passages(
+      this.layout.graph,
+      this.terrain,
+      this.traversal.sections,
+      this.layout.spawns,
+    );
+    for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed));
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
     this.monolith = new Monolith(this.layout.graph.main.find((s) => s.kind === 'monolith')!);
@@ -71,14 +80,14 @@ export class Field {
     return this.monolith.active ? this.monolith : this.eclipse.active ? this.eclipse : null;
   }
 
-  reset() {
+  reset(tick = 0) {
     this.impulse = 0;
     this.pushedAt = -Infinity;
     this.cleared.clear();
     this.shortcut.reset();
     for (const order of this.orders) order.reset();
     this.current = this.layout.graph.main[0]!;
-    for (const enemy of this.enemies) enemy.reset();
+    for (const enemy of this.enemies) enemy.reset(tick);
     this.monolith.reset();
     this.eclipse.reset();
   }
@@ -142,6 +151,14 @@ export class Field {
         world.z = previousZ;
       }
     }
+  }
+
+  onApproach(world: World) {
+    for (const post of this.posts) {
+      if ((post.x - world.x) ** 2 + (post.z - world.z) ** 2 < (post.site.flatRadius + 3) ** 2)
+        return true;
+    }
+    return false;
   }
 
   update(world: World) {

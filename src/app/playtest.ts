@@ -4,7 +4,7 @@ export function exposeSession(
   world: World,
   events: GameEvent[],
   step: () => void,
-  render: () => void,
+  render: (cloudOffset: number) => void,
 ) {
   function observe() {
     return {
@@ -110,11 +110,11 @@ export function exposeSession(
   }
   const session = {
     observe,
-    advance(ticks: number) {
+    advance(ticks: number, cloudOffset = 0) {
       if (!Number.isInteger(ticks) || ticks < 1 || ticks > 3600)
         throw new RangeError('허용 범위는 1~3600틱입니다.');
       for (let i = 0; i < ticks; i++) step();
-      render();
+      render(cloudOffset);
       return observe();
     },
   };

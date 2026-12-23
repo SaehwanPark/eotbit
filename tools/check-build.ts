@@ -71,10 +71,23 @@ try {
   const doubleTap = guide.locator('#double-tap');
   assert(await doubleTap.isChecked());
   await doubleTap.uncheck();
+  const bgm = guide.locator('#bgm'),
+    effects = guide.locator('#effects');
+  await bgm.fill('0');
+  await effects.fill('35');
+  await key('KeyM');
+  assert.equal(await page.locator('#sound-state').textContent(), '소리 켜기');
   await key('KeyT');
   await guide.locator('summary').click();
   const credits = (await readFile('dist/CREDITS.txt', 'utf8')).trim();
   assert.equal((await guide.locator('pre').innerText()).trim(), credits);
+  for (const track of ['ridge', 'skirmish', 'pillar', 'umbra', 'wind']) {
+    assert(credits.includes(track + '.ogg'));
+    assert.deepEqual(
+      await readFile('public/highland/' + track + '.ogg'),
+      await readFile('dist/highland/' + track + '.ogg'),
+    );
+  }
   for (const notice of await readdir('public/licenses')) {
     const license = await readFile('public/licenses/' + notice, 'utf8');
     assert.equal(await readFile('dist/licenses/' + notice, 'utf8'), license);
@@ -106,6 +119,10 @@ try {
   await key('KeyI');
   await guide.waitFor();
   assert(!(await doubleTap.isChecked()));
+  assert.equal(await bgm.inputValue(), '0');
+  assert.equal(await effects.inputValue(), '35');
+  assert.equal(await page.locator('#sound-state').textContent(), '소리 켜기');
+  await key('KeyM');
   await key('Escape');
   await guide.waitFor({ state: 'hidden' });
 

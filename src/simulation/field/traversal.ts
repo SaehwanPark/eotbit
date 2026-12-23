@@ -270,6 +270,8 @@ export class Traversal {
       hit?.y ??
       Math.max(base <= slopeLimit ? base : -Infinity, upper <= upperLimit ? upper : -Infinity);
     if (c && this.active !== c) {
+      // 발판에 들어간 뒤에는 직전 전투장의 늦은 탄이 이륙과 재시도 지점을 덮지 않는다.
+      world.barrage.clear();
       const edge = coordinates(c, world).along > 0 ? c.stones.at(-1)! : c.stones[0]!;
       this.safe = { x: edge.x, z: edge.z, y: edge.y };
       this.sequence = 0;

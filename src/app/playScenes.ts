@@ -33,7 +33,7 @@ export function ruinsScene(world: World) {
     (e) => e.spawn.site === t.archer.spawn.site && e.spawn.role === 'blade',
   )!;
   for (const e of field.enemies) if (e !== blade && e !== t.archer) e.hp = 0;
-  field.current = blade.spawn.site;
+  field.current = field.layout.terraces[0]!.site;
   const yaw = Math.atan2(t.ux, -t.uz);
   Object.assign(world, offset(t, -7, 0), { yaw, facing: yaw, ground: t.y - 3.15 });
   Object.assign(blade, offset(t, -3, 4));

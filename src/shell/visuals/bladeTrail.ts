@@ -1,3 +1,4 @@
+import { fitGrip } from './grip';
 import {
   BufferGeometry,
   DoubleSide,
@@ -14,7 +15,8 @@ import type { Fighter } from '../../simulation/fighter';
 
 type Swing = Extract<Fighter['action'], { kind: 'ATTACK' | 'RELEASE_MELEE' }>;
 const sections = 24;
-const direction = new Vector3(),
+const ready = { hand: new Vector3(), axis: new Vector3(), torso: new Vector3() },
+  direction = new Vector3(),
   inverse = new Quaternion(),
   aim = new Quaternion(),
   up = new Vector3(0, 1, 0);
@@ -30,8 +32,9 @@ function stroke(
   contactTick: number,
 ) {
   const heavy = action.kind === 'RELEASE_MELEE';
-  const side = !heavy && action.comboStep === 2 ? -1 : 1;
-  const wind = Math.min(1, (now - started) / (action.activeAt - started));
+  const downward = !heavy && (action.aerial || action.comboStep === 3);
+  const rising = !heavy && !action.aerial && action.comboStep === 2;
+  const wind = Math.min(1, Math.max(0, (now - started) / (action.activeAt - started)));
   const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
   const settle = recovery * recovery * (3 - 2 * recovery);
   const load = wind * (1 - settle);
@@ -40,23 +43,26 @@ function stroke(
     Math.max(0, (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1)),
   );
   const arc = heavy ? release.slashHalfAngle : (lightAttack.arcDegrees * Math.PI) / 360;
-  const turn = side * (1 - 2 * phase) * arc;
-  // 선딜에 무릎을 먼저 굽히고 기존 적중 틱에 맞춰 어깨를 돌린다.
-  const brace = Math.sin(Math.PI * wind) * 0.055;
-  body.position.y = height - (heavy ? 0.127 : 0.069) * load - brace;
-  body.rotation.set(-0.134 * load, turn * 0.52 * load, -0.095 * turn * load, 'YXZ');
-  blade.position.set(0.476 - 0.25 * load, 0.94 + 0.23 * load, -0.252 - 0.294 * load);
-  blade.rotation.set(
-    -0.57 * (1 - load),
-    (Math.PI / 2 + 0.48 * turn) * load,
-    -1.06 - (0.42 - 0.24 * side * (1 - 2 * phase)) * load,
+  const sweep = (rising || heavy ? -1 : 1) * (1 - 2 * phase);
+  const turn = downward ? 0.12 * sweep : arc * sweep;
+  const brace = Math.sin(Math.PI * wind) * 0.062;
+  body.position.y = height - (heavy ? 0.135 : 0.07) * load - brace;
+  body.rotation.set(
+    -(downward ? 0.05 + phase * 0.34 : 0.13) * load + ready.torso.x * (1 - load),
+    -turn * 0.48 * load + ready.torso.y * (1 - load),
+    -0.09 * turn * load + ready.torso.z * (1 - load),
     'YXZ',
   );
-  if (action.kind === 'ATTACK' && action.aerial) {
-    body.rotation.set(-0.46 * load, 0.23 * turn, 0);
-    blade.position.set(0.29, 1.36 + 0.32 * wind - phase * 0.71, -0.42);
-    blade.rotation.set(-0.1 - 2.65 * phase, 0, -0.24);
-  }
+  const lift = downward ? 0.47 - 0.65 * phase : heavy ? 0.06 : 0.19 * sweep;
+  blade.position
+    .set(0.13 * turn, 1.25 + lift, -0.53 + 0.1 * Math.abs(sweep))
+    .lerp(ready.hand, 1 - load);
+  const pitch = downward ? 1.36 - 1.95 * phase : heavy ? 0.09 * sweep : 0.54 * sweep + 0.08;
+  const yaw = turn * 0.55;
+  direction.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  direction.lerp(ready.axis, 1 - load).normalize();
+  blade.quaternion.setFromUnitVectors(up, direction);
+  fitGrip(blade);
   const contact = Math.max(0, 1 - Math.abs(now - contactTick) / 2.4);
   if (contact > 0) {
     inverse.copy(body.quaternion).invert();
@@ -66,6 +72,7 @@ function stroke(
     direction.y += 0.89;
     direction.sub(blade.position).normalize();
     blade.quaternion.slerp(aim.setFromUnitVectors(up, direction), contact);
+    fitGrip(blade);
   }
 }
 
@@ -109,7 +116,7 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
         float tip=1.-smoothstep(.01,.088,1.-v);
         float line=pow(.5+.5*cos(52.*v+14.*u+turbulence*18.),9.)*.25;
         float shine=max(tip,ridge*.93)+line;
-        float opacity=(.76+.23*shine)*fade*smoothstep(.0,.22,u)*smoothstep(.16,.79,v+u*.34);
+        float opacity=(.48+.29*shine)*fade*smoothstep(.0,.22,u)*smoothstep(.16,.79,v+u*.34);
         gl_FragColor=vec4(mix(ink,edge,clamp(shine,0.,1.)),opacity);
         #include <colorspace_fragment>
       }
@@ -123,6 +130,9 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
     trail.visible = false;
     if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
     const heavy = action.kind === 'RELEASE_MELEE';
+    ready.hand.copy(blade.position);
+    ready.axis.copy(up).applyQuaternion(blade.quaternion);
+    ready.torso.set(body.rotation.x, body.rotation.y, body.rotation.z);
     const contactTick = strike && strike.tick >= started ? strike.tick : -Infinity;
     if (strike)
       target
@@ -130,9 +140,9 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
         .sub(root.position)
         .applyAxisAngle(up, -root.rotation.y);
     const height = body.position.y;
-    const lingering = heavy ? 6 : 4;
+    const lingering = heavy ? 5 : 3;
     const end = Math.min(now, action.recoveryAt - 1);
-    const start = Math.max(action.activeAt - 1, now - (heavy ? 7 : 4.5));
+    const start = Math.max(action.activeAt - 1, now - (heavy ? 5.5 : 3.5));
     if (now >= action.activeAt && start < end) {
       trail.visible = true;
       // 매 렌더의 이전 위치에 의존하지 않고 같은 틱 구간의 손잡이와 검끝을 다시 표본화한다.
