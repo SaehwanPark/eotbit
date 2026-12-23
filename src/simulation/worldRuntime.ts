@@ -1,5 +1,5 @@
 import type { IncomingAttack } from '../domain/combat/defense';
-import { lightAttack, movement } from '../domain/combat/constants';
+import { lightAttack, movement, plungePoise } from '../domain/combat/constants';
 import { damageScale } from '../domain/combat/polarity';
 import { emptyCombo } from '../domain/progression/combo';
 import { entityId } from '../domain/shared/units';
@@ -132,7 +132,8 @@ export class World {
     if (
       this.locked &&
       this.field &&
-      Math.hypot(this.locked.x - this.x, this.locked.z - this.z) > 34
+      (Math.hypot(this.locked.x - this.x, this.locked.z - this.z) > 34 ||
+        !this.field.traversal.clear(this, this.locked))
     )
       this.lock(null);
     if (input.pressed & control.lock && this.locked) {
@@ -141,7 +142,10 @@ export class World {
       const after = this.locked?.id ?? 0;
       const available = this.enemies.filter(
         (enemy) =>
-          enemy.hp > 0 && (!this.field || Math.hypot(enemy.x - this.x, enemy.z - this.z) <= 28),
+          enemy.hp > 0 &&
+          (!this.field ||
+            (Math.hypot(enemy.x - this.x, enemy.z - this.z) <= 28 &&
+              this.field.traversal.clear(this, enemy))),
       );
       if (this.field && !after)
         available.sort(
@@ -227,6 +231,7 @@ export class World {
       if (!withinSwing(enemy.x - this.x, enemy.z - this.z, this.facing, this.tuning.reach))
         continue;
       if (Math.abs(enemy.ground + enemy.lift - this.ground) > 1.8) continue;
+      if (this.field && !this.field.traversal.clear(this, enemy)) continue;
       const first = action.firstHit === null;
       action.firstHit ??= this.tick;
       enemy.lastSwing = started;
@@ -255,7 +260,9 @@ export class World {
           action.aerial ? 'jump' : 'swing',
           Math.atan2(enemy.x - this.x, this.z - enemy.z),
         );
-      enemy.poise -= 10 * this.fighter.stats.poise * (action.aerial ? 1.8 : 1);
+      const drop = action.aerial ? this.flight.drop(this.ground) : 0;
+      const poiseDamage = this.fighter.stats.poise * (action.aerial ? plungePoise(drop) : 10);
+      enemy.poise -= poiseDamage;
       if (enemy.poise <= 0) {
         enemy.poise = enemy.maxPoise;
         enemy.groggyUntil = Math.max(enemy.groggyUntil, this.tick + 75);
@@ -264,6 +271,8 @@ export class World {
         this.fighter.strike = { tick: this.tick, x: contact.x, y: contact.y, z: contact.z };
       this.emit({
         type: 'MELEE_HIT',
+        drop,
+        poiseDamage,
         tick: this.tick,
         ...contact,
         first,

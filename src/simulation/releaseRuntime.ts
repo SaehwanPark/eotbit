@@ -21,7 +21,8 @@ function selectTargets(world: World) {
       continue;
     const dx = enemy.x - world.x,
       dz = enemy.z - world.z;
-    if (world.field && dx * dx + dz * dz > 30 * 30) continue;
+    if (world.field && (dx * dx + dz * dz > 30 * 30 || !world.field.traversal.clear(world, enemy)))
+      continue;
     if (world.locked === enemy) locked = enemy.polarity;
     visible[enemy.polarity] = true;
     targets.push({
@@ -113,7 +114,16 @@ export class Releases {
       if (target && target.hp > 0) this.guide(i, target, height);
       p.move(i);
       const grounded =
-        world.field && p.y[i]! <= world.field.terrain.getTerrainHeight(p.x[i]!, p.z[i]!);
+        world.field &&
+        (p.y[i]! <= world.field.terrain.getTerrainHeight(p.x[i]!, p.z[i]!) ||
+          world.field.traversal.trace(
+            p.prevX[i]!,
+            p.prevY[i]!,
+            p.prevZ[i]!,
+            p.x[i]!,
+            p.y[i]!,
+            p.z[i]!,
+          ) < 1);
       if (
         !grounded &&
         target &&
@@ -168,6 +178,11 @@ export class Releases {
       const x = world.x - enemy.x,
         z = world.z - enemy.z;
       if (!segmentHitsSphere(x, 0, z, x + tipX, 0, z + tipZ, release.slashRadius)) continue;
+      if (
+        world.field &&
+        (Math.abs(enemy.ground - world.ground) > 1.8 || !world.field.traversal.clear(world, enemy))
+      )
+        continue;
       enemy.lastSwing = fighter.started;
       const first = !action.hit;
       action.hit = true;

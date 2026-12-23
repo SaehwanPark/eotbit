@@ -161,6 +161,18 @@ export class Pilot {
         '진입로가 막혔습니다.' +
           JSON.stringify({ x: this.world.x, z: this.world.z, y: this.world.ground, target }),
       );
+      if (
+        this.field.traversal.blockedAt(
+          {
+            x: this.world.x + Math.sin(this.world.yaw) * 0.4,
+            z: this.world.z - Math.cos(this.world.yaw) * 0.4,
+          },
+          0.65,
+        )
+      ) {
+        this.act(34, ['right']);
+        continue;
+      }
       this.act(27, ['forward'], ['jump']);
       this.act(18, ['forward', stuck % 2 ? 'left' : 'right']);
     }

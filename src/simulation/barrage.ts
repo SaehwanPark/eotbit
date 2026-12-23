@@ -12,12 +12,21 @@ export interface Wave {
   radius: number;
   polarity: Polarity;
   crossed: boolean;
+  ground: number;
 }
 export const waveTop = 0.48;
 export class Barrage {
   readonly waves: Wave[] = [];
-  shock(world: World, x: number, z: number, polarity: Polarity) {
-    this.waves.push({ x, z, start: world.tick, radius: 0, polarity, crossed: false });
+  shock(world: World, x: number, z: number, polarity: Polarity, sourceGround?: number) {
+    this.waves.push({
+      x,
+      z,
+      ground: sourceGround ?? world.field?.traversal.surface(world, { x, z }) ?? 0,
+      start: world.tick,
+      radius: 0,
+      polarity,
+      crossed: false,
+    });
     world.emit({ type: 'SHOCKWAVE', tick: world.tick, polarity });
   }
 
@@ -39,6 +48,12 @@ export class Barrage {
       )
         continue;
       wave.crossed = true;
+      if (
+        world.field &&
+        (!world.field.traversal.clear(wave, world) ||
+          Math.abs(world.flight.floor - wave.ground) > 1.8)
+      )
+        continue;
       if (world.ground - world.flight.floor > waveTop || world.fighter.hp <= 0) continue;
       world.defend({ kind: 'projectile', polarity: wave.polarity, damage: 14 }, dx, dz);
     }
@@ -86,7 +101,15 @@ export class Barrage {
       shots.move(i);
       if (
         world.field &&
-        shots.y[i]! <= world.field.terrain.getTerrainHeight(shots.x[i]!, shots.z[i]!)
+        (shots.y[i]! <= world.field.terrain.getTerrainHeight(shots.x[i]!, shots.z[i]!) ||
+          world.field.traversal.trace(
+            shots.prevX[i]!,
+            shots.prevY[i]!,
+            shots.prevZ[i]!,
+            shots.x[i]!,
+            shots.y[i]!,
+            shots.z[i]!,
+          ) < 1)
       ) {
         shots.remove(i);
       } else if (shots.hits(i, prevX, prevZ, world.x, world.z, prevGround, world.ground)) {

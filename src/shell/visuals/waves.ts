@@ -46,7 +46,7 @@ export function createWaves(scene: Scene, world: World) {
             const r = Math.max(0, wave.radius - (1 - k) * (edge ? 0.13 : 0.84));
             const x = wave.x + Math.sin(angle) * r,
               z = wave.z + Math.cos(angle) * r;
-            const floor = world.field?.traversal.surface(world, { x, z }) ?? 0;
+            const floor = world.field?.traversal.surface(world, { x, z }, wave) ?? 0;
             if (!Number.isFinite(floor)) {
               supported = false;
               continue;

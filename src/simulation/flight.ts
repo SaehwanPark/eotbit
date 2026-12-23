@@ -5,6 +5,10 @@ import { jumpHeight, flightTicks, airControl } from '../domain/world/crossings';
 const gravity = (8 * jumpHeight) / flightTicks ** 2;
 
 export class Flight {
+  private peak = -Infinity;
+  drop(y: number) {
+    return Math.max(0, this.peak - y);
+  }
   private velocity = 0;
   private leftAt = -Infinity;
   private takeoffX = 0;
@@ -19,6 +23,7 @@ export class Flight {
   }
 
   launch(angle: number, moving: boolean, boost = 1) {
+    this.peak = -Infinity;
     this.velocity = gravity * flightTicks * 0.5 * boost;
     this.leftAt = -Infinity;
     this.takeoffX = moving ? Math.sin(angle) : 0;
@@ -46,9 +51,11 @@ export class Flight {
           ? tick
           : -Infinity;
       if (fighter.action.kind === 'GUARD') fighter.action = { kind: 'LOCOMOTION' };
+      this.peak = world.ground;
       this.velocity = this.takeoffX = this.takeoffZ = 0;
       fighter.airborne = true;
     }
+    this.peak = Math.max(this.peak, world.ground);
     const y = world.ground + this.velocity - gravity / 2;
     this.velocity -= gravity;
     if (y > ceiling) {

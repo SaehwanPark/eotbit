@@ -1,5 +1,5 @@
 import { contactTicks } from '../../../src/simulation/charge';
-import { stoneAt, type Crossing } from '../../../src/domain/world/crossings';
+import { offset, stoneAt, type Crossing } from '../../../src/domain/world/crossings';
 import assert from 'node:assert/strict';
 import type { Polarity } from '../../../src/domain/combat/polarity';
 import type { World } from '../../../src/simulation/worldRuntime';
@@ -96,6 +96,14 @@ export function clear(pilot: Pilot, site: Site) {
     ) {
       pilot.act(5, [], ['lock']);
       lastLock = world.tick;
+      continue;
+    }
+    if (!locked && !field.traversal.clear(world, nearest)) {
+      const deck = field.traversal.terraces.find((t) => t.archer === nearest);
+      if (deck) {
+        pilot.walk(offset(deck, -7, 0), 0.6);
+        pilot.turn(nearest);
+      } else pilot.act(16, ['right']);
       continue;
     }
     if (!locked && distance <= 27.7) {

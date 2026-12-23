@@ -52,7 +52,14 @@ export class CameraFrame {
           const back = dx * forwardX + dz * forwardZ;
           return back > 0.6 && back < 3.7 && Math.abs(dx * forwardZ - dz * forwardX) < 1.05;
         });
-      const minPitch = crowded ? 0.94 : rim ? 0.81 : world.fighter.airborne ? 0.68 : -0.5;
+      const crossing = world.field?.traversal.active;
+      const minPitch = crowded
+        ? 0.94
+        : rim
+          ? 0.81
+          : world.fighter.airborne || crossing
+            ? 0.68
+            : -0.5;
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
       this.pitch += (Math.max(minPitch, pitch) - this.pitch) * blend;
       this.radius +=
@@ -64,7 +71,9 @@ export class CameraFrame {
       this.sampled = tick;
     }
     this.yaw = yaw;
-    this.fov = VERTICAL_FOV + Math.max(0, -this.pitch) * 64;
+    const levels =
+      locked && !world.field?.boss ? Math.min(1, Math.abs(locked.ground - world.ground) / 3) : 0;
+    this.fov = VERTICAL_FOV + Math.max(0, -this.pitch) * 64 + levels * 11;
     const { radius, lead, offset } = this;
     const distance = radius * Math.cos(this.pitch);
     this.focusX = x + lead * forwardX - offset * forwardZ;
@@ -72,7 +81,7 @@ export class CameraFrame {
       world.ground +
       0.9 +
       this.lift * 0.51 +
-      (locked ? Math.min(1.9, Math.max(0, locked.ground - world.ground) * 0.6) : 0);
+      (locked ? Math.min(1.25, Math.max(0, locked.ground - world.ground) * 0.4) : 0);
     this.focusZ = z + lead * forwardZ + offset * forwardX;
     this.x = this.focusX - forwardX * distance;
     this.y = this.focusY + radius * Math.sin(this.pitch);
@@ -89,6 +98,20 @@ export class CameraFrame {
       this.y = Math.min(this.y, deck - 0.6);
       this.focusY = Math.min(this.focusY, deck - 0.7);
       this.pitch = Math.atan2(this.y - this.focusY, distance);
+    }
+    if (world.field) {
+      // 벽이나 상판이 검사와 렌즈 사이에 끼면 같은 시선 방향을 유지하며 당긴다.
+      const eye = world.ground + 1.22;
+      const hit = world.field.traversal.trace(x, eye, z, this.x, this.y, this.z);
+      if (hit < 1) {
+        const factor = Math.max(0.08, hit - 0.04);
+        this.x = x + (this.x - x) * factor;
+        this.y = eye + (this.y - eye) * factor;
+        this.z = z + (this.z - z) * factor;
+        this.focusX = x + (this.focusX - x) * factor;
+        this.focusY = eye + (this.focusY - eye) * factor;
+        this.focusZ = z + (this.focusZ - z) * factor;
+      }
     }
   }
 

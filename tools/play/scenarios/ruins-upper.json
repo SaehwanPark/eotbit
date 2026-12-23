@@ -1,0 +1,51 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "ruins",
+  "steps": [
+    { "ticks": 39, "input": [{ "kind": "key", "code": "KeyW", "down": true }], "capture": true },
+    {
+      "ticks": 34,
+      "input": [
+        { "kind": "key", "code": "Space", "down": true },
+        { "kind": "key", "code": "Space", "down": false }
+      ],
+      "capture": true
+    },
+    {
+      "ticks": 7,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "capture": true
+    },
+    { "ticks": 26 },
+    { "ticks": 18, "input": [{ "kind": "key", "code": "KeyS", "down": true }] },
+    { "ticks": 10, "input": [{ "kind": "key", "code": "KeyS", "down": false }], "capture": true },
+    {
+      "ticks": 8,
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "capture": true
+    },
+    {
+      "ticks": 36,
+      "capture": true,
+      "expect": {
+        "events": [
+          { "type": "MELEE_HIT", "target": 16, "damage": 56 },
+          { "type": "MELEE_HIT", "target": 17, "damage": 56 },
+          { "type": "LOWER_LANDING" }
+        ],
+        "journey": { "kills": 2 },
+        "field": { "cleared": [3] }
+      }
+    }
+  ]
+}
