@@ -35,6 +35,7 @@ const record = z
     }),
     echo: z
       .strictObject({
+        layer: z.enum(['upper', 'lower']).optional(),
         amount: z.int().positive(),
         x: z.number().min(-150).max(150),
         z: z.number().min(-800).max(45),

@@ -29,6 +29,7 @@ const scenarioSchema = z.object({
       'eclipse-fall',
       'formation',
       'wind',
+      'underpass',
       'corridor',
     ])
     .optional(),

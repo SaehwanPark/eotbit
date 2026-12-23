@@ -90,6 +90,7 @@ export class Field {
         z < this.current.z - this.current.flatRadius ||
         this.terrain.walkable(x, z)) &&
       (this.traversal.terraceHeight({ x, z }) <= world.ground + 0.25 ||
+        this.traversal.deck({ x, z }) >= world.ground + 2.05 ||
         world.ground < this.terrain.getTerrainHeight(x, z) - 0.2);
     if (!allowed(world.x, world.z)) {
       if (allowed(world.x, previousZ)) world.z = previousZ;

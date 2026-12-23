@@ -88,6 +88,29 @@ export function planCheckpoint(name: string) {
       p.walk(p.campaign.data.echo!, 1);
       p.act(1);
       p.checkpoint(true);
+    } else if (name === 'underpass') {
+      travel(p, 1, 3);
+      const t = field.traversal.terraces[0]!;
+      p.walk(t.archer.spawn.site, 1);
+      p.walk(t.wind, 0.3);
+      p.turn(t);
+      p.act(45, ['forward']);
+      assert.equal(field.traversal.layer(world, world.ground), 'lower');
+      p.checkpoint(true);
+      p.act(15, [], ['jump']);
+      assert(world.fighter.airborne && world.ground < t.y - 1.8);
+      p.checkpoint(true);
+      p.act(35);
+      assert.equal(field.traversal.layer(world, world.ground), 'lower');
+      p.walk(t.wind, 0.2);
+      p.turn(t);
+      p.act(38, ['forward'], ['jump']);
+      p.act(25);
+      assert.equal(field.traversal.layer(world, world.ground), 'upper');
+      p.checkpoint(true);
+      p.act(68, ['back']);
+      assert(!world.fighter.airborne && Math.abs(world.ground - (t.y - 3.15)) < 0.1);
+      p.checkpoint(true);
     } else if (name === 'wind') {
       // 적 무리를 먼저 정리하지 않고 기류에서 사수까지 직접 뛰어든다.
       const t = field.traversal.terraces[0]!;

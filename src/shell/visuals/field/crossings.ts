@@ -160,8 +160,8 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
     for (const t of terraces) {
       if (Math.hypot(world.x - t.x, world.z - t.z) > 85) continue;
       const angle = Math.atan2(t.ux, t.uz);
-      block(rock, 0xa6b8bf, t.x, t.y - 1.64, t.z, 3.5, 3.28, 3.6, angle);
-      block(rock, 0x68848c, t.x, t.y - 0.38, t.z, 3.66, 0.29, 3.74, angle);
+      block(rock, 0xa6b8bf, t.x, t.y - 0.18, t.z, 3.5, 0.36, 3.6, angle);
+      block(rock, 0x68848c, t.x, t.y - 0.31, t.z, 3.66, 0.1, 3.74, angle);
       block(inlay, 0x86dacf, t.x, t.y - 0.16, t.z, 3.52, 0.044, 3.65, angle);
       for (const side of [-1, 1]) {
         const x = t.x - 1.82 * t.ux + side * 1.38 * t.uz;

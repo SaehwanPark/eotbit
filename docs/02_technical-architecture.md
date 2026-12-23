@@ -92,7 +92,7 @@ export type CombatEvent =
 
 ### 3.2 노드 그래프(DAG) + 연속 높이맵 블렌딩
 1. **스테이지 DAG 생성:** 입구 비석 → 전반 아레나(2~3) + 곁가지(1) → 중보스 아레나 → 중간 비석 → 후반 아레나(2~3) + 곁가지(1) → 보스 문 앞 비석 → 최종보스 아레나.
-2. **단일 높이 함수 `getTerrainHeight(x, z)`:** 2D Simplex Noise(FBM) 위에 아레나 반경(`R_flat`) 평탄화 마스크와 베지어 통로 카빙을 `smoothstep`으로 합성합니다. 외곽 영역은 급경사 절벽/협곡으로 자연 경계벽을 형성합니다.
+2. **기본 높이 함수 `getTerrainHeight(x, z)`:** 2D Simplex Noise(FBM) 위에 아레나 반경(`R_flat`) 평탄화 마스크와 베지어 통로 카빙을 `smoothstep`으로 합성합니다. 외곽 영역은 급경사 절벽/협곡으로 자연 경계벽을 형성합니다.
 3. **O(1) 지면 충돌 및 타일 메시:** `64m×64m` 타일 메시로 분할 렌더링하되, 캐릭터·적·투사체 지면 충돌은 무거운 Raycaster 대신 `getTerrainHeight(x, z)` 직접 호출로 처리합니다.
 4. **엄폐물 클리어런스 규칙:** 바위·석비(`InstancedMesh`)는 아레나 중앙 50% 반경과 통로 폭 5m 안에 절대 배치하지 않아 3D 시야와 돌격 동선을 보호합니다.
 
@@ -105,6 +105,8 @@ export type CombatEvent =
 ### 3.4 바람마루 생성기 2의 검증 기준
 
 [바람마루 생성](../src/domain/world/highland.ts)은 버전 1의 경로·지면·장애물·편성 난수열을 유지하고 버전 2의 별도 난수열로 [발판](../src/domain/world/crossings.ts)을 놓는다. 시드별로 두 번째와 마지막 본선 일반 전투장에 석단과 기류를 둔다. 일반 편성에는 검병과 공명수가 추가되고 진입로를 비우도록 좌표를 조정한다. 보스방은 평지다.
+
+사수 다리는 높이맵 위에 상판을 겹친다. 하강 중 발 아래에서 가장 높은 유효 지면을 고른다. 겹친 곳의 메아리는 `layer`에 `upper` 또는 `lower`를 기록한다. 기존 층 정보가 없는 기록은 원래 석단 높이를 사용한다. Chrome 재생은 `npm run play -- tools/play/scenarios/underpass.json`으로 확인한다.
 
 [발판 구간](../src/domain/world/crossings.ts)은 `kind`로 판정하고 `crossingNames`에서 표시 이름을 가져온다. 울림길의 보상과 발판 표시는 모두 `resonance`를 기준으로 삼는다. 저장 필드 `corridorClaimed`는 그대로 유지한다.
 

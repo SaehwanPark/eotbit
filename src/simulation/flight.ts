@@ -33,7 +33,7 @@ export class Flight {
       step * (this.takeoffZ * (1 - airControl) - (moving ? Math.cos(angle) * airControl : 0));
   }
 
-  advance(world: World, floor: number, lostSupport = false) {
+  advance(world: World, floor: number, lostSupport = false, ceiling = Infinity) {
     const { fighter, tick } = world;
     this.floor = floor;
     if (!fighter.airborne) {
@@ -51,6 +51,11 @@ export class Flight {
     }
     const y = world.ground + this.velocity - gravity / 2;
     this.velocity -= gravity;
+    if (y > ceiling) {
+      world.ground = ceiling;
+      this.velocity = 0;
+      return;
+    }
     if (this.velocity <= 0 && floor >= y - 1e-7 && floor <= world.ground + 0.12) {
       world.ground = floor;
       fighter.land();

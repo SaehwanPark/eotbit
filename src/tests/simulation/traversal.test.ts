@@ -252,3 +252,40 @@ it('가드로 발판을 걸어 나가면 공중에서 방어가 풀린다', () =
   expect(world.fighter.airborne).toBe(true);
   expect(world.fighter.action.kind).toBe('LOCOMOTION');
 });
+
+it.each(['upper', 'lower'])('겹치는 다리의 %s 메아리는 저장한 층에서만 회수한다', (layer) => {
+  const { world, path } = scene();
+  const { x, z, y } = path.terraces[0]!;
+  const upper = layer === 'upper';
+  Object.assign(world, { x, z, ground: upper ? y : y - 3.15 });
+  path.advance(world);
+  expect(path.safe.y).toBeCloseTo(world.ground);
+  world.rewards.resonance = 180;
+  world.fighter.airborne = true;
+  world.campaign!.fall(world);
+  let raw: string | null = null;
+  const save = new GameSave(() => ({
+    getItem: () => raw,
+    setItem: (_, value) => {
+      raw = value;
+    },
+  }));
+  expect(save.write(world.campaign!.snapshot())).toBe(true);
+  const restored = new World(2026, () => {}, 'field', save.read()!);
+  Object.assign(restored, { x, z, ground: upper ? y - 3.15 : y });
+  restored.campaign!.collect(restored);
+  expect(restored.rewards.resonance).toBe(0);
+  restored.ground = world.ground;
+  restored.campaign!.collect(restored);
+  expect(restored.rewards.resonance).toBe(180);
+});
+
+it.each([0.2, -0.001])('상판에서 %fm 높이로 하강하면 발 아래 첫 층에서 멈춘다', (height) => {
+  const { world, path } = scene();
+  const { x, z, y } = path.terraces[0]!;
+  Object.assign(world, { x, z, ground: y + height });
+  world.fighter.airborne = true;
+  for (let tick = 0; tick < 50 && world.fighter.airborne; tick++) path.advance(world);
+  expect(world.ground).toBeCloseTo(height > 0 ? y : y - 3.15);
+  expect(world.fighter.hp).toBe(100);
+});

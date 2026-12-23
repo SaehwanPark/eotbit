@@ -11,7 +11,10 @@ import { initialBuild, type Bosses, type Build } from './growth';
 export const saveVersion = 1;
 export const shrines = ['entrance', 'midpoint', 'threshold'] as const;
 export type Shrine = (typeof shrines)[number];
-export type Echo = Point & { readonly amount: number };
+export type Echo = Point & {
+  readonly amount: number;
+  readonly layer?: 'lower' | 'upper' | undefined;
+};
 export interface Journey {
   readonly saveVersion: number;
   readonly generatorVersion: number;
