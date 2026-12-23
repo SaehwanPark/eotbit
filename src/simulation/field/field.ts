@@ -1,6 +1,6 @@
 import { shrinePoint, shrines } from '../../domain/progression/journey';
 import { planHighland, type Highland } from '../../domain/world/highland';
-import type { Site } from '../../domain/world/graph';
+import { departure, type Site } from '../../domain/world/graph';
 import { Terrain } from '../../domain/world/terrain';
 import type { World } from '../worldRuntime';
 import { Traversal } from './traversal';
@@ -16,6 +16,7 @@ export class Field {
   readonly traversal: Traversal;
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
+  readonly exit;
   readonly monolith: Monolith;
   readonly eclipse: Eclipse;
   current: Site;
@@ -37,6 +38,7 @@ export class Field {
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
     this.monolith = new Monolith(this.layout.graph.main.find((s) => s.kind === 'monolith')!);
+    this.exit = departure(this.layout.graph, this.monolith.arena);
     this.eclipse = new Eclipse(this.layout.graph.main.find((s) => s.kind === 'eclipse')!);
   }
 
@@ -77,12 +79,20 @@ export class Field {
 
   move(world: World, previousX: number, previousZ: number) {
     // 절벽 쪽 가장자리만 따라가서 문을 통과하지 않고 다음 능선으로 건너가는 것을 막는다.
-    if (
-      !this.monolith.active &&
-      !world.campaign!.data.bosses.monolith &&
-      world.z < this.monolith.arena.z
-    )
-      world.z = previousZ;
+    if (!this.monolith.active && !world.campaign!.data.bosses.monolith) {
+      const { ux, uz } = this.exit,
+        arena = this.monolith.arena;
+      const dx = world.x - arena.x,
+        dz = world.z - arena.z;
+      if (
+        dx * ux + dz * uz >= arena.flatRadius - 1 &&
+        dx * ux + dz * uz < arena.flatRadius + 10 &&
+        Math.abs(dx * uz - dz * ux) < 15
+      ) {
+        world.x = previousX;
+        world.z = previousZ;
+      }
+    }
     this.boss?.confine(world);
     const allowed = (x: number, z: number) =>
       this.clearAt(x, z) &&

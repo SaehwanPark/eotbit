@@ -162,7 +162,7 @@ export class World {
         Number(!!(input.held & control.turnRight)) - Number(!!(input.held & control.turnLeft));
       this.yaw += input.lookX * this.tuning.sensitivity + turn * 2.4 * FIXED_DT;
       this.pitch = Math.max(
-        this.field ? 0.19 : 0.28,
+        this.field ? -0.5 : 0.28,
         Math.min(0.95, this.pitch + input.lookY * 0.003),
       );
     }

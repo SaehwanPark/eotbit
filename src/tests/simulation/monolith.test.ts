@@ -111,10 +111,13 @@ it('절벽 쪽 가장자리로 보스전을 건너뛰거나 문 앞에서 미리
   input.set(control.lock, true);
   world.advance(input);
   expect(world.locked).toBeNull();
-  world.x = arena.x + arena.flatRadius;
-  world.z = arena.z;
+  const { ux, uz, yaw } = world.field!.exit;
+  const d = arena.flatRadius - 1.01;
+  const x = arena.x + ux * d - uz * 8,
+    z = arena.z + uz * d + ux * 8;
+  Object.assign(world, { x, z, yaw, ground: arena.elevation });
   input.set(control.forward, true);
   world.advance(input);
-  expect(world.z).toBe(arena.z);
+  expect([world.x, world.z]).toEqual([x, z]);
   expect(world.campaign!.data.bosses.monolith).toBe(false);
 });

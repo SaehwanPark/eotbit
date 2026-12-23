@@ -1,3 +1,4 @@
+import { departure } from '../../domain/world/graph';
 import { emptyCombo } from '../../domain/progression/combo';
 import {
   forge,
@@ -74,8 +75,10 @@ export class Campaign {
     const field = world.field!;
     const site = field.layout.graph.main.find((s) => s.kind === this.data.checkpoint)!;
     field.current = site;
-    world.x = site.x;
-    world.z = site.z + 5;
+    const { ux, uz, yaw } = departure(field.layout.graph, site);
+    world.x = site.x - 5 * ux;
+    world.z = site.z - 5 * uz;
+    world.yaw = world.facing = yaw;
     world.ground = site.elevation;
     this.rewards.combo = emptyCombo;
     this.rewards.lastTriple = -Infinity;

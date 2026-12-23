@@ -33,13 +33,17 @@ export function populate(graph: Graph, seed: number) {
   for (const site of graph.sites) {
     if (site.kind !== 'arena' && site.kind !== 'branch') continue;
     const first = site === graph.main[1];
-    const later = site.z < graph.main.find((s) => s.kind === 'monolith')!.z;
+    const later = site.id > graph.main.find((s) => s.kind === 'monolith')!.id;
     const tiered = site === arenas[1] || site === arenas.at(-1);
     // 석단을 주 진입로에서 옆으로 빼고 트리오 전체를 같은 각도로 돌린다.
     const roll = first ? 0 : next();
-    const heading = tiered
-      ? ((roll < 0.5 ? -1 : 1) * Math.PI) / 2 + 0.57 + 0.32 * (roll - 0.5)
-      : roll * 2 * Math.PI;
+    const approach = graph.routes.find((r) => r.to === site)!;
+    const yaw = Math.atan2(site.x - approach.control.x, approach.control.z - site.z);
+    const heading =
+      yaw +
+      (tiered
+        ? ((roll < 0.5 ? -1 : 1) * Math.PI) / 2 + 0.57 + 0.32 * (roll - 0.5)
+        : roll * 2 * Math.PI);
     const leading: Polarity = first || next() < 0.5 ? 'white' : 'black';
     // 석단 사수를 포함해 흑백 양쪽 사이에 120도 이상을 남긴다.
     const trios = first

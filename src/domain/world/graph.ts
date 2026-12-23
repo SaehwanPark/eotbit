@@ -1,6 +1,6 @@
 import { mulberry32 } from '../shared/prng';
 
-export const generatorVersion = 2;
+export const generatorVersion = 3;
 export const stageId = 1;
 export type Point = { readonly x: number; readonly z: number };
 export type SiteKind =
@@ -33,7 +33,7 @@ export function worldSeeds(masterSeed: number, stage = stageId, version = genera
 }
 
 export function generateGraph(seed: number): Graph {
-  const next = mulberry32(seed);
+  if (!Number.isInteger(seed)) throw new RangeError('경로 시드가 정수가 아닙니다.');
   const sites: Site[] = [],
     main: Site[] = [],
     routes: Route[] = [];
@@ -60,42 +60,35 @@ export function generateGraph(seed: number): Graph {
       control: { x: (from.x + to.x) / 2 - dz * amount, z: (from.z + to.z) / 2 + dx * amount },
     });
   }
-  let last = site('entrance', '바람마루 들머리', 0, 0, 0, 10);
-  function advance(kind: SiteKind, name: string, radius: number, spacing: number) {
-    const first = last.kind === 'entrance';
-    const x = first ? 0 : Math.round((next() - 0.5) * 26);
-    const elevation = last.elevation + (first ? 0 : Math.floor(next() * 6) - 1);
-    const node = site(kind, name, x, last.z - spacing, elevation, radius);
-    connect(last, node, first ? 0 : (next() - 0.5) * 10);
-    last = node;
-    return node;
-  }
 
-  function stretch(names: readonly [string, string, string], spurName: string) {
-    const count = next() < 0.5 ? 2 : 3;
-    const a = advance('arena', names[0], 17, main.length === 1 ? 50 : 67);
-    const side = next() < 0.5 ? -1 : 1;
-    const spur = site(
-      'branch',
-      spurName,
-      a.x + side * (64 + Math.round(next() * 8)),
-      a.z - 34,
-      a.elevation + 2,
-      17,
-    );
-    const b = advance('arena', names[1], 18, 70);
-    connect(a, spur, side * 4);
-    connect(spur, b, -side * 4);
-    if (count === 3) advance('arena', names[2], 18, 70);
+  // 외곽 능선에서 안쪽으로 두 바퀴 감아 오른다. 각 갈림길은 다음 전투장에서 합류한다.
+  site('entrance', '바람마루 들머리', 0, 0, 0, 10);
+  const meadow = site('arena', '바람길', 0, -104, 12, 17);
+  const mist = site('branch', '안개너울', 66, -200, 21, 17);
+  const ruins = site('arena', '다층 유적', 162, -147, 30, 18);
+  site('monolith', '선돌지기의 문', 212, 31, 46, 22);
+  site('midpoint', '구름다리', 86, 85, 53, 10);
+  const cliff = site('arena', '메아리벼랑', 45, -46, 64, 17);
+  const temple = site('branch', '바람 절터', 85, -101, 70, 17);
+  const sky = site('arena', '공중 유적', 151, -47, 76, 18);
+  site('threshold', '해가림문', 160, 35, 90, 10);
+  site('eclipse', '바람마루 정상', 98, -6, 100, 24);
+  for (let i = 1; i < main.length; i++) connect(main[i - 1]!, main[i]!, 0);
+  for (const [a, b, c] of [
+    [meadow, mist, ruins],
+    [cliff, temple, sky],
+  ] as const) {
+    connect(a, b, 0);
+    connect(b, c, 0);
   }
-
-  stretch(['바람길', '벼랑 위 풀밭', '갈라진 돌문'], '안개너울');
-  advance('monolith', '선돌지기의 문', 22, 74);
-  advance('midpoint', '구름다리', 10, 50);
-  stretch(['잿빛 등성이', '바람터', '동틀녘 고개'], '메아리벼랑');
-  advance('threshold', '해가림문', 10, 58);
-  advance('eclipse', '바람마루 끝', 24, 50);
   return { sites, routes, main };
+}
+
+// 관문과 비석을 잇는 길의 진행 방향을 공유한다.
+export function departure(graph: Graph, site: Site) {
+  const next = graph.routes.find((r) => r.from === site && r.to.kind !== 'branch')!.control;
+  const yaw = Math.atan2(next.x - site.x, site.z - next.z);
+  return { yaw, ux: Math.sin(yaw), uz: -Math.cos(yaw) };
 }
 
 export function onRoute({ from, control, to }: Route, t: number): Point {

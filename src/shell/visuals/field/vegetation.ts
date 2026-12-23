@@ -83,7 +83,25 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane, textur
     }
   }
 
-  scene.add(pillars, rubble);
+  // 높은 능선의 단면은 같은 결의 주상절리로 나누고 길과 도약 구간은 비운다.
+  const columns = new InstancedMesh(new CylinderGeometry(0.68, 1, 1, 6), stone, 2400);
+  columns.count = 0;
+  for (let z = terrain.minZ; z < terrain.maxZ; z += 3) {
+    for (let x = terrain.minX; x < terrain.maxX; x += 3) {
+      const edge = terrain.edgeDistance(x, z);
+      if (edge < 5 || edge > 10 || field.traversal.section({ x, z })) continue;
+      const top = terrain.getTerrainHeight(x, z) - 3 - next() * 8;
+      if (top < 2 || columns.count >= columns.instanceMatrix.count) continue;
+      const radius = 1.9 + next() * 2.6;
+      pose.position.set(x, (top - 23) / 2, z);
+      pose.scale.set(radius, top + 23, radius * 0.83);
+      pose.rotation.set(0, next() * Math.PI, 0);
+      pose.updateMatrix();
+      columns.setColorAt(columns.count, tint.set(0x667989).multiplyScalar(0.52 + next() * 0.48));
+      columns.setMatrixAt(columns.count++, pose.matrix);
+    }
+  }
+  scene.add(pillars, rubble, columns);
 }
 
 function tuft(next: () => number) {

@@ -82,11 +82,16 @@ function fieldGuide(world: World) {
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
-      const spur = field.layout.graph.routes.find(
-        (r) => r.from === current && r.to.kind === 'branch',
-      )?.to;
-      branch.hidden = !spur;
-      if (spur) branch.textContent = (spur.x < current.x ? '← ' : '→ ') + '곁길  ' + spur.name;
+    }
+    const spur = field.layout.graph.routes.find(
+      (r) => r.from === current && r.to.kind === 'branch',
+    )?.to;
+    branch.hidden = !spur;
+    if (spur) {
+      const side =
+        (spur.x - world.x) * Math.cos(world.yaw) + (spur.z - world.z) * Math.sin(world.yaw);
+      const hint = (side < 0 ? '← ' : '→ ') + '곁길  ' + spur.name;
+      if (branch.textContent !== hint) branch.textContent = hint;
     }
     if (goal && destination.textContent !== goal.name) destination.textContent = goal.name;
     const label = section?.name ?? current.name;
