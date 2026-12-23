@@ -159,7 +159,7 @@ it('이전 생성기의 협곡 위 잔향은 활성 비석 구역에 복원하�
   };
   const store = new GameSave(() => ({ getItem: () => JSON.stringify(data), setItem: () => {} }));
   const saved = store.read()!;
-  expect(saved.generatorVersion).toBe(4);
+  expect(saved.generatorVersion).toBe(5);
   const restored = new World(2026, () => {}, 'field', saved);
   expect(restored.campaign!.data.echo).toEqual({
     x: 0,

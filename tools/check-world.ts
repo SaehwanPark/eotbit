@@ -61,6 +61,26 @@ function checkLayers(world: World) {
   const field = world.field!,
     path = field.traversal;
   for (const t of path.terraces) {
+    const site = t.archer.spawn.site;
+    for (const r of field.layout.graph.routes) {
+      if (r.from !== site && r.to !== site) continue;
+      const length = Math.hypot(r.control.x - site.x, r.control.z - site.z);
+      const axis = {
+        x: site.x,
+        z: site.z,
+        ux: (r.control.x - site.x) / length,
+        uz: (r.control.z - site.z) / length,
+      };
+      for (let d = 0; d <= site.flatRadius + 2; d += 0.5) {
+        for (const side of [-2.5, 0, 2.5]) {
+          const p = offset(axis, d, side);
+          assert.ok(
+            !path.blockedAt(p) && !Number.isFinite(path.terraceHeight(p)),
+            '전투장 진출입로의 벽 또는 경사로',
+          );
+        }
+      }
+    }
     assert.equal(path.layer(t, t.y), 'upper');
     const lower = field.terrain.getTerrainHeight(t.x, t.z);
     assert.equal(path.layer(t, lower), 'lower');

@@ -1,6 +1,7 @@
 import type { Graph, Point, Route } from './graph';
 
 export const roadRadius = 4;
+export const walkMargin = 1.15;
 // 양쪽 경사로에 거리의 절반 이상을 남긴다.
 export function landingSpan(span: number) {
   return Math.min(14, span / 4);

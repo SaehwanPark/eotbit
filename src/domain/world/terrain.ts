@@ -1,6 +1,6 @@
-import { roadRadius, landingSpan } from './connections';
 import { createNoise2D } from 'simplex-noise';
 import { mulberry32 } from '../shared/prng';
+import { roadRadius, walkMargin, landingSpan } from './connections';
 import type { Graph, Route } from './graph';
 
 export const tileSize = 64;
@@ -147,6 +147,6 @@ export class Terrain {
   }
 
   walkable(x: number, z: number) {
-    return this.edgeDistance(x, z) <= 1.15;
+    return this.edgeDistance(x, z) <= walkMargin;
   }
 }

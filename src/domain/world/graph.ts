@@ -1,7 +1,9 @@
 import { conflict, type Rejection } from './connections';
 import { mulberry32 } from '../shared/prng';
 
-export const generatorVersion = 4;
+export const generatorVersion = 5;
+// 5판은 사수와 발판만 다시 놓는다. 4판과 같은 능선과 난수열을 쓴다.
+const graphStream = 4;
 export const referenceSeed = 2026;
 export const stageId = 1;
 export type Point = { readonly x: number; readonly z: number };
@@ -26,7 +28,7 @@ export interface Graph {
 }
 
 // 생성기 버전과 스테이지가 같으면 한 계층에서 난수를 더 써도 다른 계층은 그대로다.
-export function worldSeeds(masterSeed: number, stage = stageId, version = generatorVersion) {
+export function worldSeeds(masterSeed: number, stage = stageId, version = graphStream) {
   const next = mulberry32(
     masterSeed ^ Math.imul(stage, 0x9e3779b1) ^ Math.imul(version, 0x85ebca6b),
   );

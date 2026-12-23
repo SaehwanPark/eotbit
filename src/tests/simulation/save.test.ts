@@ -85,7 +85,7 @@ it.each([
 });
 
 it.each([1, 2, 3])(
-  '생성기 %i의 비석, 장비, 처치, 메아리와 개방 상태를 생성기 4에서 보존한다',
+  '생성기 %i의 비석, 장비, 처치, 메아리와 개방 상태를 생성기 5에서 보존한다',
   (version) => {
     const progress = {
       ...run,
@@ -128,10 +128,19 @@ it.each([1, 2, 3])(
   },
 );
 
-it('기준 경로의 생성기 3은 이전 메아리의 층과 좌표까지 유지한다', () => {
-  const world = new World(2026, () => {}, 'field');
-  const { x, z } = world.field!.traversal.terraces[0]!;
-  const echo = { x, z, amount: 327, layer: 'lower' };
-  const m = memory(JSON.stringify({ ...newJourney(2026), generatorVersion: 3, echo }));
-  expect(new GameSave(m.storage).read()).toMatchObject({ generatorVersion, echo });
+it.each([3, 4])('생성기 %i의 다리가 돌아가도 같은 층에서만 메아리를 회수한다', (version) => {
+  for (const layer of ['lower', 'upper']) {
+    const echo = { x: 164.95827061406166, z: -135.12286924489004, amount: 327, layer };
+    const m = memory(JSON.stringify({ ...newJourney(2026), generatorVersion: version, echo }));
+    const saved = new GameSave(m.storage).read()!;
+    const world = new World(2026, () => {}, 'field', saved);
+    const { x, z, y } = world.field!.traversal.terraces[0]!;
+    expect(saved.echo).toEqual({ ...echo, x, z });
+    Object.assign(world, { x, z, ground: layer === 'upper' ? y - 3.15 : y });
+    world.campaign!.collect(world);
+    expect(world.rewards.resonance).toBe(0);
+    world.ground = layer === 'upper' ? y : y - 3.15;
+    world.campaign!.collect(world);
+    expect(world.rewards.resonance).toBe(327);
+  }
 });
