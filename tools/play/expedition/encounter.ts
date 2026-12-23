@@ -240,7 +240,7 @@ export function travel(pilot: Pilot, from: number, to: number) {
   );
   const start = sites[from],
     goal = sites[to];
-  assert(route && start && goal, '시드 2026의 경로가 바뀌었습니다.');
+  assert(route && start && goal, '시드 ' + pilot.world.seed + '의 경로가 바뀌었습니다.');
   if (from > 0 && pilot.distance(start) > 3) pilot.walk(start, 2.7);
   const section = pilot.field.traversal.sections.find((c) => c.route === route);
   if (section) cross(pilot, section);
