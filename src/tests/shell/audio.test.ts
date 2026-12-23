@@ -57,3 +57,38 @@ it('배포용 PCM의 각 구간이 유효하며 다음 소리 전에는 무음�
     ).toBe(true);
   }
 });
+
+import { Score } from '../../shell/audio/score';
+import { World } from '../../simulation/worldRuntime';
+
+it('비석과 짧은 교전, 돌격·쳐내기, 관문과 처치 후의 음량을 구별한다', () => {
+  const world = new World(2026, () => {}, 'field');
+  const score = new Score();
+  const field = world.field!;
+  expect(score.mix(world)).toEqual({ track: 'ridge', level: 0.28 });
+  world.z = -10;
+  field.enemies[0]!.mode = 'pursue';
+  expect(score.mix(world)?.track).toBe('skirmish');
+  field.enemies[0]!.mode = 'return';
+  world.tick = 80;
+  expect(score.mix(world)?.track).toBe('skirmish');
+  score.cue({ type: 'CHARGE_WARNING', tick: 80, x: 0, z: 0 });
+  expect(score.mix(world)?.level).toBeLessThan(0.3);
+  world.tick = 151;
+  expect(score.mix(world)?.track).toBe('ridge');
+  world.x = field.monolith.arena.x;
+  world.z = field.monolith.arena.z;
+  expect(score.mix(world)?.level).toBe(0);
+  field.monolith.active = true;
+  score.cue({ type: 'BOSS_START', boss: 'monolith', tick: 151 });
+  world.tick += 12;
+  expect(score.mix(world)).toEqual({ track: 'pillar', level: 1 });
+  score.cue({ type: 'BOSS_DEFEATED', boss: 'monolith', tick: world.tick });
+  field.monolith.active = false;
+  expect(score.mix(world)?.track).toBe('wind');
+  world.fighter.hp = 0;
+  expect(score.mix(world)).toBeNull();
+  score.cue({ type: 'RESTART', tick: world.tick });
+  world.respawn();
+  expect(score.mix(world)?.track).toBe('ridge');
+});

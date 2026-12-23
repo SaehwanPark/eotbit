@@ -1,3 +1,4 @@
+import { music } from './music';
 import { resonance } from './resonance';
 import { Howl, Howler } from 'howler';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
@@ -14,11 +15,45 @@ function readMuted() {
   }
 }
 
+function slider(id: string, change: (level: number) => void) {
+  const input = document.querySelector<HTMLInputElement>('#' + id)!;
+  const key = 'eotbit.' + id;
+  try {
+    const stored = localStorage.getItem(key);
+    if (stored !== null && /^([0-9]{1,2}|100)$/.test(stored)) input.value = stored;
+  } catch {
+    /* 이 탭에서만 유지 */
+  }
+  const update = () => {
+    input.nextElementSibling!.textContent = input.value + '%';
+    change(input.valueAsNumber / 100);
+  };
+  update();
+  input.addEventListener('input', () => {
+    update();
+    try {
+      localStorage.setItem(key, input.value);
+    } catch {
+      /* 이 탭에서만 유지 */
+    }
+  });
+}
+
 export function soundDirector(manual: boolean) {
   const status = document.getElementById('sound-state')!;
   const hum = resonance();
   const voices = new Voices();
   const channels: Howl[] = [];
+  const soundtrack = music();
+  let bgm = 0,
+    effects = 0;
+  slider('bgm', (level) => {
+    bgm = level;
+  });
+  slider('effects', (level) => {
+    effects = level;
+    for (const sound of channels) sound.volume(0.56 * level);
+  });
   let muted = manual || readMuted();
   let failed = false;
   const show = () => {
@@ -29,7 +64,7 @@ export function soundDirector(manual: boolean) {
     return new Howl({
       src: ['/highland/resonance.wav'],
       format: ['wav'],
-      volume: 0.56,
+      volume: 0.56 * effects,
       pool: 1,
       sprite: spriteMap(),
       onloaderror: () => {
@@ -41,7 +76,8 @@ export function soundDirector(manual: boolean) {
   const bank = channel();
   channels.push(bank);
   show();
-  function stop() {
+  function stop(reset = false) {
+    soundtrack.stop(reset);
     for (const sound of channels) if (sound.state() === 'loaded') sound.stop();
     hum.stop();
     voices.clear();
@@ -70,8 +106,9 @@ export function soundDirector(manual: boolean) {
     if (document.hidden) stop();
   });
   function playSound(event: GameEvent, world: World) {
+    soundtrack.score.cue(event);
     if (event.type === 'RESTART') {
-      stop();
+      stop(true);
       return;
     }
     if (muted || failed || document.hidden || bank.state() !== 'loaded') return;
@@ -102,6 +139,7 @@ export function soundDirector(manual: boolean) {
     sound.play(cue);
   }
   function sustain(world: World) {
+    if (!muted && !document.hidden) soundtrack.sync(world, bgm, effects);
     const sounding = world.barrage.absorbing && !muted && !failed && !document.hidden;
     if (!sounding) {
       hum.sync(null, false);
@@ -111,7 +149,7 @@ export function soundDirector(manual: boolean) {
       world.pattern.charge === 'warning' ||
       world.field?.boss?.charge === 'warning' ||
       world.field?.enemies.some((e) => e.mode === 'warning');
-    hum.sync(world.fighter.polarity, !!warning);
+    hum.sync(world.fighter.polarity, !!warning, effects);
   }
   return { playSound, stop, sustain };
 }

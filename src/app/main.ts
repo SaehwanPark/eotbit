@@ -62,7 +62,7 @@ const step = () => {
   if (stress?.waiting) return;
   stress?.beforeStep?.();
   world.advance(input);
-  if (!manual) sustain(world);
+  sustain(world);
   focus?.menu(!!world.campaign?.menu);
   if (save && world.campaign?.dirty) {
     world.campaign.dirty = false;
