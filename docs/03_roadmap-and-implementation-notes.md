@@ -123,7 +123,7 @@ src/
 |---|---|---|
 | 1 · 완료 | [#45 다리 아래를 통과하고 추락 중 처음 닿는 하층에 착지하기](https://github.com/SaehwanPark/eotbit/issues/45) | 없음 |
 | 2 · 완료 | [#46 산허리의 선돌지기를 지나 정상의 그늘바람까지 오르는 고정 경로 만들기](https://github.com/SaehwanPark/eotbit/issues/46) | #45 |
-| 3 | [#47 벼랑에서 돌진을 막거나 흘려 적을 떨어뜨리기](https://github.com/SaehwanPark/eotbit/issues/47) | #46 |
+| 3 · 완료 | [#47 벼랑에서 돌진을 막거나 흘려 적을 떨어뜨리기](https://github.com/SaehwanPark/eotbit/issues/47) | #46 |
 | 4 | [#48 다층 유적에서 엄폐하고 열린 사선으로 반격하기](https://github.com/SaehwanPark/eotbit/issues/48) | #46 |
 | 4 | [#49 상하층 표적을 전환하며 착지점과 절벽 경계 확인하기](https://github.com/SaehwanPark/eotbit/issues/49) | #46 |
 | 4 | [#50 고지를 점령해 하층 적에게 내려치기로 반격하기](https://github.com/SaehwanPark/eotbit/issues/50) | #48, #49 |
