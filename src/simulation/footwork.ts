@@ -1,3 +1,4 @@
+import { type Polarity } from '../domain/combat/polarity';
 import type { World } from './worldRuntime';
 
 const boot = (side: number) => ({
@@ -23,19 +24,79 @@ export class Footwork {
   private walking = false;
   private initialized = false;
 
+  private previousFacing = 0;
+  private polarity: Polarity = 'white';
+  private switchedAt = -Infinity;
+  private airTicks = 0;
+  private landedAt = -Infinity;
+  turn = 0;
+  transfer = 0;
+  guardPose = 0;
+  tuck = 0;
+  landing = 0;
+  push = 0;
+
+  // 입력 방향과 판정은 즉시 바뀐다. 어깨와 검만 회전의 여운을 남긴다.
+  private transition(world: World) {
+    const { fighter, facing, tick } = world;
+    const delta = facing - this.previousFacing;
+    this.previousFacing = facing;
+    this.turn =
+      this.initialized && fighter.action.kind === 'LOCOMOTION'
+        ? Math.max(
+            -0.61,
+            Math.min(0.61, this.turn + Math.atan2(Math.sin(delta), Math.cos(delta))),
+          ) * 0.78
+        : 0;
+    if (this.initialized && fighter.polarity !== this.polarity) this.switchedAt = tick;
+    this.polarity = fighter.polarity;
+    const elapsed = tick - this.switchedAt;
+    this.transfer = elapsed < 12 ? Math.sin((Math.PI * elapsed) / 12) : 0;
+    // 막기는 첫 틱에 들어 올리고 해제할 때만 짧게 내린다.
+    this.guardPose =
+      fighter.action.kind === 'GUARD'
+        ? 1
+        : fighter.action.kind === 'LOCOMOTION' && !fighter.airborne
+          ? Math.max(0, this.guardPose - 0.2)
+          : 0;
+    this.jumpPose(world);
+  }
+
+  private jumpPose(world: World) {
+    const { fighter, tick } = world;
+
+    if (fighter.airborne) {
+      if (fighter.launched) this.airTicks = 0;
+      this.airTicks++;
+      const clearance = world.ground - world.flight.floor;
+      const extend = world.flight.rising ? 1 : smooth(Math.min(1, Math.max(0, clearance / 1.2)));
+      this.tuck = smooth(Math.min(1, this.airTicks / 14)) * extend;
+      this.push = fighter.launched || world.flight.rising ? Math.max(0, 1 - this.airTicks / 8) : 0;
+      this.landing = 0;
+    } else {
+      if (this.airTicks > 3) this.landedAt = tick;
+      this.airTicks = this.tuck = this.push = 0;
+      const age = tick - this.landedAt;
+      this.landing = age < 3 ? smooth((age + 1) / 4) : 1 - smooth(Math.min(1, (age - 3) / 10));
+    }
+  }
+
   advance(world: World, dx: number, dz: number, distance = 0) {
     const { fighter, facing, x, z } = world;
+    this.transition(world);
     const dash = fighter.action.kind === 'DODGE';
     const walking = !fighter.airborne && !dash && world.moving;
     const guard = fighter.action.kind === 'GUARD';
     this.run += (Number(walking && fighter.sprinting) - this.run) * 0.3;
     this.weight += (Number(walking) - this.weight) * 0.32;
-    this.wind += ((dash ? 2 : this.weight * (1 + this.run)) - this.wind) * 0.16;
-    if (dash || walking) this.brake = 0;
+    this.wind +=
+      ((dash ? 2 : fighter.airborne ? 1.2 : this.weight * (1 + this.run)) - this.wind) * 0.16;
+    if (dash || walking || fighter.airborne) this.brake = 0;
     else if (this.walking) this.brake = 1;
     else this.brake = Math.max(0, this.brake - 0.125);
-    const half = (guard ? 0.72 : 1.02) + this.run * 0.64;
-    const support = 0.5 - 0.19 * this.run;
+    // 한 걸음의 이동 거리와 접지 비율을 함께 조절해 발이 몸에서 너무 멀어지지 않게 한다.
+    const half = guard ? 0.79 : 1.48 + this.run * 0.72;
+    const support = guard ? 0.54 : 0.43 - 0.15 * this.run;
     const reach = support * half;
     if (walking) {
       const angle = Math.atan2(dx, -dz);
@@ -49,9 +110,13 @@ export class Footwork {
     const lateral = Math.sin(this.heading - facing);
     const forward = Math.cos(this.heading - facing);
     // 횡이동에서는 양발이 교차하지 않게 진행축에 수직인 간격도 남긴다.
-    const width = guard ? 0.29 : 0.19;
+    const width = 0.19 + 0.1 * this.guardPose;
     const drive = dash && world.moving ? Math.max(0, 1 - fighter.age / 12) : 0;
-    const along = dash ? 0.26 + drive * 0.17 : 0.08;
+    const along = dash
+      ? 0.26 + drive * 0.17
+      : guard
+        ? 0.21
+        : 0.08 + this.tuck * 0.29 + this.landing * 0.12;
     for (const foot of this.feet) {
       const { side } = foot;
       const phase = (this.phase + (side > 0 ? 0.5 : 0)) % 1;
@@ -81,7 +146,14 @@ export class Footwork {
         Math.cos(dir) * progress +
         Math.sin(facing) * spread -
         Math.cos(facing) * spread * lateral;
-      const ease = !this.initialized || dash || stance ? 1 : walking ? 0.36 + 0.64 * t : 0.31;
+      const ease =
+        !this.initialized || dash || stance
+          ? 1
+          : walking
+            ? 0.36 + 0.64 * t
+            : fighter.airborne
+              ? 0.56
+              : 0.31;
       foot.x += (tx - foot.x) * ease;
       foot.z += (tz - foot.z) * ease;
       const angle =
@@ -89,15 +161,15 @@ export class Footwork {
       foot.heading +=
         Math.atan2(Math.sin(angle - foot.heading), Math.cos(angle - foot.heading)) * ease;
       foot.lift = walking
-        ? Math.sin(Math.PI * t) * (0.16 + 0.21 * this.run)
+        ? Math.sin(Math.PI * t) * (guard ? 0.09 : 0.24 + 0.17 * this.run)
         : dash
           ? drive * (side > 0 ? 0.12 : 0.045)
           : foot.lift * (1 - ease);
       foot.pitch = walking ? (stance ? 0.25 : -0.46 + 0.72 * smooth(t)) : foot.pitch * (1 - ease);
       if (dash) foot.pitch = -drive * (side > 0 ? 0.48 : 0.12);
       if (fighter.airborne) {
-        foot.lift = side > 0 ? 0.32 : 0.14;
-        foot.pitch = -0.7;
+        foot.lift = (side > 0 ? 0.38 : 0.29) * this.tuck + 0.04;
+        foot.pitch = -(0.14 + (side > 0 ? 0.67 : 0.21) * this.tuck);
       }
       if (stance && this.walking) {
         world.emit({ type: 'FOOTFALL', tick: world.tick, x: foot.x, z: foot.z });

@@ -82,8 +82,8 @@ export function createSwordsman() {
   function update(world: World) {
     const wave = world.tick / 60;
     const { gait, fighter } = world;
-    const { phase, weight, run, brake, wind } = gait;
-    const swing = weight * Math.cos(phase * 2 * Math.PI);
+    const { phase, weight, run, brake, wind, turn, tuck, push, transfer } = gait;
+    const swing = weight * Math.cos((phase - 0.035) * 2 * Math.PI);
     shade.visible = !fighter.airborne || Number.isFinite(world.flight.floor);
     shade.position.y =
       0.047 + (fighter.airborne && shade.visible ? world.flight.floor - world.ground : 0);
@@ -105,32 +105,60 @@ export function createSwordsman() {
     });
     const drive =
       dash && world.moving ? Math.max(0, 1 - fighter.age / (action.duration * 0.65)) : 0;
-    const landing = dash ? Math.min(1, (action.duration - fighter.age) / 6) : 0;
-    const lean = weight * (0.14 + run * 0.27) + drive * 0.57 - brake * 0.12;
-    const bob = weight * (-0.067 + 0.044 * Math.cos((phase - 0.43) * 4 * Math.PI)) + run * 0.046;
+    const crouch = dash ? Math.min(1, (action.duration - fighter.age) / 7) : 0;
+    const lean = weight * (guard ? 0.09 : 0.21 + run * 0.22) + drive * 0.57 - brake * 0.15;
+    // 지지발이 몸 아래를 지날 때 골반을 낮추고 발을 뗄 때 편다.
+    const bob =
+      weight *
+      (-0.069 -
+        (guard ? 0.018 : 0.052 + 0.016 * run) * Math.cos((phase - 0.2 + run * 0.07) * 4 * Math.PI));
+    const idle = (1 - weight) * Number(!fighter.airborne && action.kind === 'LOCOMOTION');
     body.position.set(
       0,
-      bob + 0.013 * Math.sin(wave * 3.8) - 0.1 * brake - (guard ? 0.09 : 0) - landing * 0.215,
+      bob +
+        0.014 * idle * Math.sin(wave * 3.8) -
+        0.115 * brake -
+        0.105 * gait.guardPose -
+        crouch * 0.215 -
+        0.19 * gait.landing -
+        0.08 * push,
       0,
     );
     if (dash && action.isStep && forward < -0.5)
       body.position.y += 0.35 * Math.sin((Math.PI * fighter.age) / action.duration);
-    body.rotation.set(-lean * forward, 0.19 * swing, -lean * side, 'YXZ');
+    body.rotation.set(
+      -lean * forward - 0.22 * tuck - 0.17 * gait.landing - 0.13 * push,
+      0.22 * swing + turn + 0.16 * tuck + idle * 0.037 * Math.sin(wave * 1.9),
+      -lean * side - 0.16 * turn + 0.034 * idle * Math.sin(wave * 1.9),
+      'YXZ',
+    );
     cloak(
       wave,
       fighter.hp > 0 ? wind : 0,
-      fighter.hp > 0 ? side * wind : 0,
+      fighter.hp > 0 ? side * wind + 0.85 * turn : 0,
       fighter.hp > 0 ? 0 : MathUtils.smoothstep(world.tick - fighter.fallenAt, 54, 84),
     );
     rim.setHex(fighter.polarity === 'white' ? 0x5cceed : 0xff245e);
     blade.rotation.set(-0.57, -0.14, -1.06 + 0.12 * swing);
     updateSaber(fighter);
     if (action.kind === 'LOCOMOTION' || dash) {
-      const pull = dash ? landing : run;
+      const pull = dash ? crouch : run + 0.22 * tuck;
       blade.position.x -= 0.19 * pull * side;
-      blade.position.z += 0.5 * pull * forward + 0.16 * swing;
+      blade.position.z += 0.5 * pull * forward - 0.17 * swing;
       blade.rotation.y -= (1.13 * forward + 0.88 * side) * pull;
       blade.rotation.z -= 0.32 * pull;
+      blade.rotation.y += 0.55 * turn;
+      blade.position.y += 0.14 * tuck + 0.12 * transfer;
+      blade.rotation.z += 0.54 * transfer;
+      blade.rotation.x -= 0.21 * gait.landing;
+    }
+    if (gait.guardPose > 0) {
+      const blend = gait.guardPose;
+      body.rotation.y = MathUtils.lerp(body.rotation.y, 0.25, blend);
+      blade.position.lerp(point.set(0.49, 1.31, -0.6), blend);
+      blade.rotation.x = MathUtils.lerp(blade.rotation.x, -0.32, blend);
+      blade.rotation.y = MathUtils.lerp(blade.rotation.y, -0.14, blend);
+      blade.rotation.z = MathUtils.lerp(blade.rotation.z, 1.19, blend);
     }
     const recoil = react(world, body, blade);
     const { pressure, absorbing } = world.barrage;
@@ -159,7 +187,7 @@ export function createSwordsman() {
     beam.scale.y = edge.scale.y = lit;
     beam.position.y = edge.position.y = 0.204 + 0.78 * lit;
     glow.opacity *= lit;
-    pose(world, swing * (1 - kneel), Math.max(landing, guard ? pressure : 0), kneel, recoil);
+    pose(world, swing * (1 - kneel), Math.max(crouch, guard ? pressure : 0), kneel, recoil);
     // 상체를 골반 높이에서 기울여 허리와 다리가 떨어지지 않도록 한다.
     body.updateMatrix();
     body.position.x -= body.matrix.elements[4]! * 0.89;

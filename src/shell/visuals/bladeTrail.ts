@@ -33,14 +33,17 @@ function stroke(
   const side = !heavy && action.comboStep === 2 ? -1 : 1;
   const wind = Math.min(1, (now - started) / (action.activeAt - started));
   const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
-  const load = wind * (1 - recovery);
+  const settle = recovery * recovery * (3 - 2 * recovery);
+  const load = wind * (1 - settle);
   const phase = Math.min(
     1,
     Math.max(0, (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1)),
   );
   const arc = heavy ? release.slashHalfAngle : (lightAttack.arcDegrees * Math.PI) / 360;
   const turn = side * (1 - 2 * phase) * arc;
-  body.position.y = height - (heavy ? 0.127 : 0.046) * load;
+  // 선딜에 무릎을 먼저 굽히고 기존 적중 틱에 맞춰 어깨를 돌린다.
+  const brace = Math.sin(Math.PI * wind) * 0.055;
+  body.position.y = height - (heavy ? 0.127 : 0.069) * load - brace;
   body.rotation.set(-0.134 * load, turn * 0.52 * load, -0.095 * turn * load, 'YXZ');
   blade.position.set(0.476 - 0.25 * load, 0.94 + 0.23 * load, -0.252 - 0.294 * load);
   blade.rotation.set(
