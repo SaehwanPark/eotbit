@@ -22,7 +22,7 @@ export function enter(pilot: Pilot, boss: Boss) {
   pilot.act(10, [], ['lock']);
 }
 
-// 공격법을 바꿔 재도전한다. 첫 시도에는 원거리 방출만 쓰고 이후 도약 회피와 드론 전환을 더한다.
+// 공격법을 바꿔 재도전한다. 평소에는 원거리에서 막고, 무방비 시간에는 반대 색 F와 약공격으로 반격한다.
 export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
   const { world, field } = pilot;
   enter(pilot, boss);
@@ -76,7 +76,20 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       pilot.act(Math.max(1, left - (action.kind === 'GUARD' ? 1 : 0)), ['guard']);
       continue;
     }
-    if (!ready) {
+    const room = boss.groggyUntil - tick;
+    if (room > 0 && !captures.has('opening')) {
+      captures.add('opening');
+      pilot.checkpoint(true);
+    }
+    if (ready && locked === boss && room > 18 && distance <= 3 && !danger && !beam) {
+      if (polarity === boss.polarity) tap.push('switch');
+      else if (gauge >= 20) {
+        tap.push('melee');
+        lastAction = tick;
+      } else if (room >= 36 && stamina >= 35 && distance < 2.78) tap.push('attack');
+      else if (distance >= 2.78) move = ['forward'];
+      else move = ['back'];
+    } else if (!ready) {
       if (fighter.rhythmReady && stamina < 25) tap.push('switch');
     } else if (readLeap && field.eclipse.slamAt > tick) {
       move = ['back'];

@@ -612,6 +612,7 @@ kbd {
   background: var(--boss-color);
 }
 #boss-alert {
+  white-space: nowrap;
   position: absolute;
   left: 50%;
   transform: translateX(-50%);

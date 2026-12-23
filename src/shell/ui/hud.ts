@@ -120,6 +120,24 @@ function fieldGuide(world: World) {
   };
 }
 
+function openingHint(world: World, boss: Boss) {
+  const { fighter, tick } = world;
+  const remaining = boss.groggyUntil - tick;
+  if (
+    remaining < 18 ||
+    fighter.airborne ||
+    (fighter.action.kind !== 'LOCOMOTION' && fighter.action.kind !== 'GUARD')
+  )
+    return '무방비';
+  if (world.locked !== boss) return '무방비';
+  const distance = Math.hypot(boss.x - world.x, boss.z - world.z);
+  const charged = fighter.gauge >= releaseThreshold;
+  if (!charged && (distance > 2.8 || remaining < 36)) return '무방비';
+  if (fighter.polarity === boss.polarity) return '무방비  ·  Shift 반대 색';
+  if (!charged) return '무방비  ·  약공격';
+  return distance <= 3 ? '무방비  ·  F 근접 반격' : '무방비  ·  E 원거리 반격';
+}
+
 function bossHud(world: World, hud: HTMLElement) {
   const bar = element('boss-bar'),
     name = element('boss-name'),
@@ -158,7 +176,7 @@ function bossHud(world: World, hud: HTMLElement) {
     const message = falling
       ? '낙하참  ·  회피'
       : world.tick < boss.groggyUntil
-        ? '무방비'
+        ? openingHint(world, boss)
         : contact <= parryTicks
           ? '쳐내기  ·  다시 우클릭'
           : Number.isFinite(contact)
