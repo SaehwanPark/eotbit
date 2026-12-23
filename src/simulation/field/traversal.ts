@@ -280,7 +280,10 @@ export class Traversal {
       this.standing = null;
       if (!Number.isFinite(floor) && world.ground < this.safe.y - 4.5) {
         if (this.lost) this.retry(world, this.lost);
-        else world.fighter.hp = 0;
+        else {
+          world.emit({ type: 'CLIFF_FALL', tick: world.tick });
+          world.fighter.hp = 0;
+        }
       }
       return;
     }

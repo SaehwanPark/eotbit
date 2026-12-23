@@ -111,12 +111,24 @@ export function planJourney(optional = true, seed?: number) {
   assert.equal(cleared.size, optional ? 6 : 4);
   assert.equal(campaign.data.corridorClaimed, optional);
   assert.equal(count('ECHO_RECOVERED'), count('FALLEN'));
+  assert.equal(
+    Object.values(pilot.time).reduce((sum, n) => sum + n, 0),
+    world.tick,
+  );
+  const retries = pilot.events.filter((e) => e.type === 'RETRY');
   console.error({
+    seed: world.seed,
     optional,
     time: pilot.time,
     ticks: world.tick,
     deaths: count('FALLEN'),
-    retries: count('RETRY'),
+    combatJumps: pilot.combatJumps,
+    lowerLandings: count('LOWER_LANDING'),
+    cliffFalls: count('CLIFF_FALL'),
+    retries: retries.filter((e) => !e.optional).length,
+    optionalRetries: retries.filter((e) => e.optional).length,
+    echoes: count('ECHO_RECOVERED'),
+    bossDefeats: pilot.events.filter((e) => e.type === 'BOSS_DEFEATED').map((e) => e.tick),
     kills: campaign.data.kills,
     parry: count('ENEMY_PARRIED'),
   });
