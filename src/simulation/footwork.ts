@@ -119,9 +119,11 @@ export class Footwork {
       : guard
         ? 0.21
         : 0.08 + this.tuck * 0.29 + this.landing * 0.12;
+    // 누적 이동량은 보존하고, 발을 딛는 경계에서만 삼각함수의 마지막 자리 오차를 없앤다.
+    const stepPhase = Math.round(this.phase * 1e9) / 1e9;
     for (const foot of this.feet) {
       const { side } = foot;
-      const phase = (this.phase + (side > 0 ? 0.5 : 0)) % 1;
+      const phase = (stepPhase + (side > 0 ? 0.5 : 0)) % 1;
       const stance = walking && phase < support;
       if (!dash && !walking && foot.planted && this.brake > 0.35) {
         foot.pitch *= 0.56;

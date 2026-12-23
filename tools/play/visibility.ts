@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { GameClient } from './client';
 import { readScenario } from './scenario';
 
-// 구름은 30초 주기로 움직인다. 입구에서 15초 차이로 출발해 같은 전투를 비교한다.
-const startAt = [720, 1620];
+// 출발을 늦추면 적의 순찰 위치도 달라진다. 같은 입력에서 30초 주기 구름만 15초 옮긴다.
+const cloudOffsets = [720, 1620];
 
 const sample = z.object({
   tick: z.number(),
@@ -34,10 +34,9 @@ await mkdir('.playtest', { recursive: true });
 const dir = await mkdtemp('.playtest/visibility-');
 
 async function compare(offset: number) {
-  if (offset === startAt[0])
+  if (offset === cloudOffsets[0])
     await game.run('game_start', { seed: scenario.seed, mode: scenario.mode });
   else await game.run('game_reset');
-  await game.run('game_step', { ticks: offset });
   let tick = 0;
   const samples = [];
   for (const step of scenario.steps) {
@@ -45,18 +44,17 @@ async function compare(offset: number) {
     const end = tick + step.ticks;
     while (tick < end) {
       const until = Math.min(end, shots[samples.length]!);
-      const state = await game.run('game_step', { ticks: until - tick });
+      const state = await game.run('game_step', {
+        ticks: until - tick,
+        brief: until !== shots[samples.length],
+        cloudOffset: offset,
+      });
       tick = until;
       if (tick !== shots[samples.length]) continue;
       const point = sample.parse(state);
-      assert.equal(point.tick, tick + offset);
-      samples.push({
-        tick,
-        player: point.player,
-        boss: point.boss,
-        events: point.events.map((event) => ({ ...event, tick: event.tick - offset })),
-      });
-      await writeFile(`${dir}/start-${offset}-tick-${tick}.png`, await game.capture());
+      assert.equal(point.tick, tick);
+      samples.push(point);
+      await writeFile(`${dir}/cloud-${offset}-tick-${tick}.png`, await game.capture());
       if (samples.length === shots.length) return samples;
     }
   }
@@ -65,10 +63,20 @@ async function compare(offset: number) {
 
 try {
   await game.connect();
-  const first = await compare(startAt[0]!);
-  const second = await compare(startAt[1]!);
-  await writeFile(dir + '/result.json', JSON.stringify({ startAt, first, second }));
-  for (let i = 0; i < shots.length; i++) assert.deepStrictEqual(first[i], second[i]);
+  const first = await compare(cloudOffsets[0]!);
+  const second = await compare(cloudOffsets[1]!);
+  assert(
+    first.at(-1)?.events.some((e) => e.type === 'BOSS_DEFEATED'),
+    '선돌지기 격파까지 재현',
+  );
+  await writeFile(dir + '/result.json', JSON.stringify({ cloudOffsets, first, second }));
+  for (const [i, tick] of shots.entries()) {
+    assert.deepStrictEqual(first[i], second[i]);
+    const images = await Promise.all(
+      cloudOffsets.map((offset) => readFile(`${dir}/cloud-${offset}-tick-${tick}.png`)),
+    );
+    assert(!images[0]!.equals(images[1]!), tick + '틱 구름 명암이 같습니다.');
+  }
   console.log(`시드 ${scenario.seed} · ${shots.length}쌍의 판정 및 이벤트 일치 · ${dir}`);
 } finally {
   await game.close();

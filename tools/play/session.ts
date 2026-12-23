@@ -97,15 +97,15 @@ export class PlaySession {
     return { accepted: events.length };
   }
 
-  async observe(ticks = 0, brief = false) {
+  async observe(ticks = 0, brief = false, cloudOffset = 0) {
     return this.page.evaluate(
-      ({ steps, brief }) => {
+      ({ steps, brief, cloudOffset }) => {
         const session = window.__EOTBIT_PLAY__;
         if (!session) throw new Error('개발 전용 제어기를 찾을 수 없습니다.');
-        const state = steps ? session.advance(steps) : session.observe();
+        const state = steps ? session.advance(steps, cloudOffset) : session.observe();
         return brief ? { tick: state.tick } : state;
       },
-      { steps: ticks, brief },
+      { steps: ticks, brief, cloudOffset },
     );
   }
 
