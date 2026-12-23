@@ -102,7 +102,9 @@ export class Campaign {
       world.fighter.airborne || world.field!.traversal.standing
         ? world.field!.traversal.safe
         : world;
-    const echo = echoAt(world.field!.layout.graph, p.x, p.z, this.rewards.resonance);
+    const drop = echoAt(world.field!.layout.graph, p.x, p.z, this.rewards.resonance);
+    const layer = world.field!.traversal.layer(p, 'y' in p ? p.y : world.ground);
+    const echo = drop && layer && drop.x === p.x && drop.z === p.z ? { ...drop, layer } : drop;
     this.rewards.resonance = 0;
     this.update({ echo });
     if (echo) world.emit({ type: 'ECHO_DROPPED', tick: world.tick, ...echo });
@@ -113,6 +115,9 @@ export class Campaign {
     if (
       !echo ||
       Math.hypot(world.x - echo.x, world.z - echo.z) > 1.8 ||
+      (echo.layer &&
+        world.field!.traversal.layer(world, world.ground) !== echo.layer &&
+        Math.abs(world.field!.traversal.echoHeight(echo) - world.ground) > 0.25) ||
       Math.abs(world.field!.traversal.echoHeight(echo) - world.ground) > 1.8
     )
       return;

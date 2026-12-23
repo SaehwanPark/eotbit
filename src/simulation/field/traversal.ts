@@ -5,6 +5,7 @@ import {
   type Crossing,
   type Stone,
 } from '../../domain/world/crossings';
+import type { Echo } from '../../domain/progression/journey';
 import type { Point } from '../../domain/world/graph';
 import type { Polarity } from '../../domain/combat/polarity';
 import type { World } from '../worldRuntime';
@@ -63,7 +64,21 @@ export class Traversal {
     this.rewardedAt = -Infinity;
     for (const e of this.field.enemies) e.ground = Math.max(e.ground, this.terraceHeight(e));
   }
-  echoHeight(p: Point) {
+  // 사수 다리 아래는 원래 높이맵을 유지한다. 경사로와 옆 계단은 속이 찬 석재다.
+  deck(p: Point) {
+    for (const t of this.terraces) {
+      const { along, side } = coordinates(t, p);
+      if (Math.abs(side) <= 1.75 && Math.abs(along) <= 1.8) return t.y;
+    }
+    return -Infinity;
+  }
+  layer(p: Point, feet: number): Echo['layer'] {
+    const top = this.deck(p);
+    if (!Number.isFinite(top)) return undefined;
+    return feet < top - 0.25 ? 'lower' : 'upper';
+  }
+  echoHeight(p: Pick<Echo, 'x' | 'z' | 'layer'>) {
+    if (p.layer === 'lower') return this.field.terrain.getTerrainHeight(p.x, p.z);
     const c = this.section(p);
     const fixed = c?.stones.find(
       (s) => s.kind === 'fixed' && Math.hypot(s.x - p.x, s.z - p.z) < 0.1,
@@ -130,7 +145,7 @@ export class Traversal {
     for (const s of c.stones) {
       if (!supports(s, world.fighter.polarity, this.age(s, world.tick))) continue;
       const center = stoneAt(c, s, world.tick);
-      if (landing && world.ground < center.y - 1e-7) continue;
+      if (world.ground < center.y - (world.fighter.airborne ? 1e-7 : 0.25)) continue;
       const { along, side } = coordinates({ ...center, ux: c.ux, uz: c.uz }, p);
       const da = Math.sign(along) * Math.max(0, Math.abs(along) - s.half);
       const db = Math.sign(side) * Math.max(0, Math.abs(side) - s.width);
@@ -192,7 +207,9 @@ export class Traversal {
     const hit = c ? this.probe(world, c, world, landing) : null;
     const base = this.terrainHeight(world, c);
     const upper = this.terraceHeight(world);
-    const floor = hit ? hit.y : Math.max(base, upper <= world.ground + 0.25 ? upper : -Infinity);
+    const limit = world.ground + (world.fighter.airborne ? 1e-7 : 0.25);
+    const floor =
+      hit?.y ?? Math.max(base <= limit ? base : -Infinity, upper <= limit ? upper : -Infinity);
     if (c && this.active !== c) {
       const edge = coordinates(c, world).along > 0 ? c.stones.at(-1)! : c.stones[0]!;
       this.safe = { x: edge.x, z: edge.z, y: edge.y };
@@ -203,10 +220,16 @@ export class Traversal {
     const previous = this.standing?.stone;
     const lostSupport =
       !!previous && !supports(previous, world.fighter.polarity, this.age(previous, world.tick));
-    world.flight.advance(world, floor, lostSupport);
+    const deck = this.deck(world);
+    world.flight.advance(
+      world,
+      floor,
+      lostSupport,
+      world.ground < deck - 0.25 ? deck - 2.05 : Infinity,
+    );
     if (world.fighter.airborne) {
       this.standing = null;
-      if (world.ground < this.safe.y - 4.5) {
+      if (!Number.isFinite(floor) && world.ground < this.safe.y - 4.5) {
         if (this.lost) this.retry(world, this.lost);
         else world.fighter.hp = 0;
       }

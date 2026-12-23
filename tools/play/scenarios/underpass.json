@@ -1,0 +1,6 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "expedition": "underpass",
+  "steps": [{ "ticks": 1, "expect": { "player": { "airborne": false } } }]
+}

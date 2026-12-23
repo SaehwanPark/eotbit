@@ -76,6 +76,13 @@ export class CameraFrame {
     this.x = this.focusX - forwardX * distance;
     this.y = this.focusY + radius * Math.sin(this.pitch);
     this.z = this.focusZ - forwardZ * distance;
+    // 다리 아래에서 뛰어도 시선이 상판을 통과하지 않게 한다.
+    const deck = world.field?.traversal.deck(world) ?? -Infinity;
+    if (world.ground < deck - 0.25) {
+      this.y = Math.min(this.y, deck - 0.6);
+      this.focusY = Math.min(this.focusY, deck - 0.7);
+      this.pitch = Math.atan2(this.y - this.focusY, distance);
+    }
   }
 
   contains(x: number, y: number, z: number) {
