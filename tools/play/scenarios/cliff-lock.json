@@ -1,0 +1,16 @@
+{
+  "mode": "field",
+  "seed": 2026,
+  "scene": "cliff",
+  "steps": [
+    { "ticks": 14, "input": [{ "kind": "key", "code": "Tab", "down": true }], "capture": true },
+    { "ticks": 8, "input": [{ "kind": "key", "code": "KeyS", "down": true }], "capture": true },
+    { "ticks": 19, "input": [{ "kind": "key", "code": "KeyS", "down": false }], "capture": true },
+    {
+      "ticks": 25,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "expect": { "events": [{ "type": "ENEMY_PARRIED" }], "player": { "hp": 100 } },
+      "capture": true
+    }
+  ]
+}

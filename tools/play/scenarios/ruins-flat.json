@@ -1,0 +1,16 @@
+{
+  "mode": "field",
+  "seed": 2026,
+  "scene": "flat",
+  "steps": [
+    { "ticks": 2 },
+    { "ticks": 29, "input": [{ "kind": "key", "code": "Space", "down": true }] },
+    {
+      "ticks": 8,
+      "input": [{ "kind": "button", "button": "left", "down": true }],
+      "capture": true,
+      "expect": { "events": [{ "type": "MELEE_HIT", "damage": 56, "poiseDamage": 18 }] }
+    },
+    { "ticks": 18, "expect": { "journey": { "kills": 1 }, "player": { "airborne": false } } }
+  ]
+}

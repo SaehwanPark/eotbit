@@ -1,0 +1,93 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "ruins",
+  "steps": [
+    {
+      "ticks": 5,
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false }
+      ],
+      "capture": true,
+      "expect": { "player": { "locked": 17 } }
+    },
+    {
+      "ticks": 5,
+      "input": [
+        { "kind": "key", "code": "KeyC", "down": true },
+        { "kind": "key", "code": "KeyC", "down": false }
+      ],
+      "capture": true,
+      "expect": { "player": { "locked": 16 } }
+    },
+    {
+      "ticks": 59,
+      "input": [
+        { "kind": "key", "code": "KeyC", "down": true },
+        { "kind": "key", "code": "KeyC", "down": false }
+      ],
+      "expect": { "player": { "locked": 17 } },
+      "capture": true
+    },
+    {
+      "ticks": 25,
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ]
+    },
+    {
+      "ticks": 28,
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ]
+    },
+    {
+      "ticks": 178,
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ]
+    },
+    {
+      "ticks": 12,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "capture": true
+    },
+    { "ticks": 187, "input": [{ "kind": "button", "button": "right", "down": false }] },
+    {
+      "ticks": 12,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "capture": true
+    },
+    {
+      "ticks": 22,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ]
+    },
+    {
+      "ticks": 90,
+      "input": [
+        { "kind": "key", "code": "KeyE", "down": true },
+        { "kind": "key", "code": "KeyE", "down": false }
+      ],
+      "expect": {
+        "events": [
+          { "type": "PERFECT_ABSORB" },
+          { "type": "FIRE_HOMING_BARRAGE" },
+          { "type": "HOMING_HIT" }
+        ],
+        "journey": { "kills": 2 },
+        "field": { "cleared": [3] }
+      },
+      "capture": true
+    }
+  ]
+}

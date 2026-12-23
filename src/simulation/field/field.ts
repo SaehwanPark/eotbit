@@ -91,6 +91,7 @@ export class Field {
   }
 
   private clearAt(x: number, z: number, radius = 0.45) {
+    if (this.traversal.blockedAt({ x, z }, radius)) return false;
     for (const p of this.stones) {
       if ((p.x - x) ** 2 + (p.z - z) ** 2 < (radius + 0.72) ** 2) return false;
     }

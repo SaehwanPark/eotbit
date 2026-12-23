@@ -18,7 +18,7 @@ export function contactPoint(out: Vector3, world: World) {
 
 const up = new Vector3(0, 1, 0);
 export function beamEndpoint(out: Vector3, world: World, beam: Beam) {
-  if (!beam.blocked) return out.set(beam.endX, beam.ground + hazards.playerHeight, beam.endZ);
+  if (!beam.blocked) return out.set(beam.endX, beam.endGround + hazards.playerHeight, beam.endZ);
   contactPoint(out, world).applyAxisAngle(up, -world.facing);
   return out.set(out.x + world.x, out.y + world.ground, out.z + world.z);
 }

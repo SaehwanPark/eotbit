@@ -1,3 +1,4 @@
+import { offset, coordinates } from '../../domain/world/crossings';
 import { hazards } from '../../domain/combat/constants';
 import { leashMargin, type Spawn } from '../../domain/world/placement';
 import type { Beam } from '../beamRegistry';
@@ -102,16 +103,56 @@ export class FieldEnemy extends Enemy {
   }
 
   private moveTo(field: Field, x: number, z: number, returning = false) {
-    if (!returning && !field.canStand(x, z, 0.46)) return false;
-    if (this.walking && field.traversal.terraceHeight({ x, z }) > this.ground + 0.25 && !returning)
-      return false;
+    if ((!returning || this.walking) && !field.canStand(x, z, 0.46)) return false;
+    const path = field.traversal;
+    const top = path.terraceHeight({ x, z });
+    const base = field.terrain.getTerrainHeight(x, z);
+    const under = path.deck({ x, z }) > this.ground + 2;
+    const ground = under ? base : Math.max(base, top);
+    if (this.walking && Math.abs(ground - this.ground) > 0.26) return false;
     this.x = x;
     this.z = z;
-    this.ground = Math.max(
-      field.terrain.getTerrainHeight(x, z),
-      field.traversal.terraceHeight(this),
-    );
+    this.ground = ground;
     return true;
+  }
+
+  // 사수 다리는 외측 경사로 하나로만 지상 보행과 이어진다.
+  private waypoint(field: Field, target: { x: number; z: number; ground: number }) {
+    if (!this.walking) return null;
+    for (const t of field.traversal.terraces) {
+      if (t.archer.spawn.site !== this.spawn.site) continue;
+      const p = coordinates(t, this),
+        goal = coordinates(t, target);
+      const above = this.ground > t.y - 3;
+      const up =
+        target.ground > t.y - 2.9 &&
+        Math.abs(goal.side) < 1.76 &&
+        goal.along >= -1.8 &&
+        goal.along <= 6.8;
+      if (up && (!above || p.along > 1.8)) {
+        if (!above && p.side > 1.46 && p.along < 1.4)
+          return offset(t, Math.min(-1.6, p.along), 0.4);
+        if (!above && Math.abs(p.side) > 1.47) {
+          if (p.along < 6.52) return offset(t, 6.68, p.side > 0 ? 1.86 : -1.86);
+          return offset(t, 6.65, 0);
+        }
+        if (!above && p.along < 1.82) return offset(t, 1.6, -2.2);
+        return offset(t, 0, 0);
+      }
+      if (!up && above) return offset(t, 6.78, 0);
+      if (!up && !above && p.along > 1.8 && goal.along < 1.8 && Math.abs(p.side) < 1.65)
+        return offset(t, 6.7, -2);
+    }
+    return null;
+  }
+
+  private follow(field: Field, point: { x: number; z: number }, speed: number) {
+    const dx = point.x - this.x,
+      dz = point.z - this.z;
+    const scale = Math.min(1, (speed * FIXED_DT) / Math.max(0.01, Math.hypot(dx, dz)));
+    const x = this.x + dx * scale,
+      z = this.z + dz * scale;
+    if (!this.moveTo(field, x, z) && !this.moveTo(field, this.x, z)) this.moveTo(field, x, this.z);
   }
 
   private returnHome(world: World, field: Field) {
@@ -119,6 +160,11 @@ export class FieldEnemy extends Enemy {
       this.stopBeam();
       this.mode = 'return';
       world.emit({ tick: world.tick, type: 'LEASH', target: this.id });
+    }
+    const next = this.waypoint(field, { ...this.spawn, ground: this.spawn.site.elevation });
+    if (next) {
+      this.follow(field, next, 6);
+      return;
     }
     const dx = this.spawn.x - this.x,
       dz = this.spawn.z - this.z;
@@ -169,7 +215,11 @@ export class FieldEnemy extends Enemy {
   private charge(world: World, field: Field) {
     const { tick } = world;
     if (this.mode === 'warning') {
-      if (world.view.contains(this.x, this.heightAt(tick), this.z)) this.seenTicks++;
+      if (
+        field.traversal.clear(this, world) &&
+        world.view.contains(this.x, this.heightAt(tick), this.z)
+      )
+        this.seenTicks++;
       if (tick < this.due) return;
       this.mode = 'rush';
       this.due = tick + 48;
@@ -187,7 +237,7 @@ export class FieldEnemy extends Enemy {
       z - world.z,
       hazards.chargeRadius + hazards.playerRadius,
     );
-    if (hit) {
+    if (hit && Math.abs(this.ground - world.ground) <= 1.8 && field.traversal.clear(this, world)) {
       const canRespond = world.fighter.action.kind !== 'GUARD_BREAK';
       const result = world.defend(
         { kind: 'charge', enemyId: this.id, damage: 18 },
@@ -244,7 +294,7 @@ export class FieldEnemy extends Enemy {
       const beam = barrage.beams.find((b) => !b.active);
       if (beam) {
         this.beam = beam;
-        beam.aim(world, this.x, this.z, aim, this.polarity, 72);
+        beam.aim(world, this.x, this.z, aim, this.polarity, 72, this.ground);
         this.mode = 'beam';
         return;
       }
@@ -299,10 +349,12 @@ export class FieldEnemy extends Enemy {
     if (this.pushedAt === tick) return;
     if (this.mode === 'windup') {
       if (tick < this.due) return;
-      if (this.spawn.role === 'beast') world.barrage.shock(world, this.x, this.z, this.polarity);
+      if (this.spawn.role === 'beast')
+        world.barrage.shock(world, this.x, this.z, this.polarity, this.ground);
       else if (
         distance <= 3 &&
         Math.abs(this.ground - world.ground) < 1.8 &&
+        field.traversal.clear(this, world) &&
         dx * Math.sin(this.angle) - dz * Math.cos(this.angle) > distance * 0.25
       )
         world.defend({ kind: 'slash', damage: 16 }, -dx, -dz);
@@ -316,8 +368,15 @@ export class FieldEnemy extends Enemy {
       this.mode = 'pursue';
     }
     if (this.mode === 'rush' || this.mode === 'warning') return this.charge(world, field);
+    const next = this.waypoint(field, world);
+    if (next) {
+      this.follow(field, next, this.profile.speed);
+      return;
+    }
     if (
       tick >= this.due &&
+      (!this.walking ||
+        (Math.abs(this.ground - world.ground) <= 1.8 && field.traversal.clear(this, world))) &&
       distance <
         (this.walking
           ? this.volleys % 2 === 0

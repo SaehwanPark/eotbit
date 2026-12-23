@@ -11,6 +11,7 @@ export class Beam {
   x = 0;
   z = 0;
   ground = 0;
+  endGround = 0;
   endX = 0;
   endZ = 0;
   firesAt = 0;
@@ -19,14 +20,51 @@ export class Beam {
   private entered = false;
   private perfectAt: number | null = null;
 
-  aim(world: World, x: number, z: number, angle: number, color: Polarity, duration: number) {
+  aim(
+    world: World,
+    x: number,
+    z: number,
+    angle: number,
+    color: Polarity,
+    duration: number,
+    sourceGround?: number,
+  ) {
     this.active = true;
     this.color = color;
     this.x = x;
     this.z = z;
-    this.ground = world.field?.terrain.getTerrainHeight(x, z) ?? 0;
+    this.ground = sourceGround ?? world.field?.terrain.getTerrainHeight(x, z) ?? 0;
+    this.endGround = this.ground;
+    if (sourceGround !== undefined)
+      this.endGround +=
+        (30 * (world.ground - this.ground)) / Math.max(1, Math.hypot(x - world.x, z - world.z));
     this.endX = x + Math.sin(angle) * 30;
     this.endZ = z - Math.cos(angle) * 30;
+    if (world.field) {
+      const y = this.ground + hazards.playerHeight;
+      let fraction = world.field.traversal.trace(
+        x,
+        y,
+        z,
+        this.endX,
+        this.endGround + hazards.playerHeight,
+        this.endZ,
+      );
+      // 상판 너머의 비탈에도 빔을 이어 그리지 않는다.
+      for (let i = 1; i < 120 * fraction; i++) {
+        const u = i / 120;
+        if (
+          world.field.terrain.getTerrainHeight(x + (this.endX - x) * u, z + (this.endZ - z) * u) >=
+          y + u * (this.endGround - this.ground)
+        ) {
+          fraction = u;
+          break;
+        }
+      }
+      this.endGround = this.ground + (this.endGround - this.ground) * fraction;
+      this.endX = x + (this.endX - x) * fraction;
+      this.endZ = z + (this.endZ - z) * fraction;
+    }
     this.firesAt = world.tick + Math.round(hazards.beamWarning * HZ);
     this.stopsAt = this.firesAt + duration;
     this.blocked = false;
@@ -53,12 +91,13 @@ export class Beam {
         this.ground - world.ground,
         dz,
         this.endX - world.x,
-        this.ground - world.ground,
+        this.endGround - world.ground,
         this.endZ - world.z,
         hazards.playerRadius + hazards.beamRadius,
       )
     )
       return;
+    if (world.field && !world.field.traversal.clear(this, world)) return;
     // 같은 빔에 재진입해도 첫 접촉의 저스트 보너스를 반복 지급하지 않는다.
     const sincePerfect = this.perfectAt === null ? null : seconds((tick - this.perfectAt) / HZ);
     const impact = world.defend(

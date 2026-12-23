@@ -1,0 +1,21 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "cover",
+  "steps": [
+    {
+      "ticks": 24,
+      "input": [{ "kind": "key", "code": "Tab", "down": true }],
+      "expect": { "player": { "locked": null } },
+      "capture": true
+    },
+    {
+      "ticks": 90,
+      "expect": {
+        "player": { "hp": 100 },
+        "events": [{ "type": "BEAM_START" }, { "type": "VOLLEY" }]
+      },
+      "capture": true
+    }
+  ]
+}

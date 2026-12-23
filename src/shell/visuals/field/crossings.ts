@@ -9,6 +9,7 @@ import {
   type Texture,
   type Scene,
 } from 'three';
+import { wall } from '../../../domain/world/ruins';
 import { emitLight } from '../../engine/bloom';
 import { stoneAt } from '../../../domain/world/crossings';
 import type { Field } from '../../../simulation/field/field';
@@ -80,6 +81,15 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
                   : s.kind === 'fixed'
                     ? 0x8bc6ce
                     : 0x51ffff;
+        const safe = field.traversal.safe;
+        if (s.kind === 'fixed' && safe.x === x && safe.z === z) {
+          for (const side of [-1, 1]) {
+            const px = x + side * c.uz * (w - 0.46),
+              pz = z - side * c.ux * (w - 0.46);
+            block(inlay, 0xffdc88, px, y + 0.04, pz, 0.4, 0.04, 0.4, angle + Math.PI / 4);
+            block(rock, 0x344351, px, y + 0.07, pz, 0.23, 0.03, 0.23, angle + Math.PI / 4);
+          }
+        }
         if (active) {
           block(
             rock,
@@ -180,6 +190,10 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
     for (const t of terraces) {
       if (Math.hypot(world.x - t.x, world.z - t.z) > 85) continue;
       const angle = Math.atan2(t.ux, t.uz);
+      const w = wall(t);
+      block(rock, 0x7a8794, w.x, w.y, w.z, w.width * 2, w.height * 2, w.half * 2, angle);
+      block(rock, 0x98a6a8, w.x, w.y + 1.45, w.z, 3.58, 0.18, 0.9, angle);
+      block(inlay, 0x639aaf, w.x, w.y + 1.18, w.z, 3.41, 0.049, 0.85, angle);
       block(rock, 0xa6b8bf, t.x, t.y - 0.18, t.z, 3.5, 0.36, 3.6, angle);
       block(rock, 0x68848c, t.x, t.y - 0.31, t.z, 3.66, 0.1, 3.74, angle);
       block(inlay, 0x86dacf, t.x, t.y - 0.16, t.z, 3.52, 0.044, 3.65, angle);

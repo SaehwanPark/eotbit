@@ -1,3 +1,4 @@
+import { offset } from '../domain/world/crossings';
 import type { World } from '../simulation/worldRuntime';
 
 // 시드 2026의 전투장에 마지막 검병 하나가 남은 상황을 고정한다.
@@ -25,10 +26,44 @@ export function cliffScene(w: World, side: number) {
   return { foe, start };
 }
 
+export function ruinsScene(world: World) {
+  const field = world.field!,
+    t = field.traversal.terraces[0]!;
+  const blade = field.enemies.find(
+    (e) => e.spawn.site === t.archer.spawn.site && e.spawn.role === 'blade',
+  )!;
+  for (const e of field.enemies) if (e !== blade && e !== t.archer) e.hp = 0;
+  field.current = blade.spawn.site;
+  const yaw = Math.atan2(t.ux, -t.uz);
+  Object.assign(world, offset(t, -7, 0), { yaw, facing: yaw, ground: t.y - 3.15 });
+  Object.assign(blade, offset(t, -3, 4));
+  field.traversal.advance(world);
+  world.view.update(world, true);
+  return { t, blade };
+}
+
 export function setupScene(world: World, name: string) {
   if (!world.field || world.seed !== 2026)
     throw Error('장면 재생에는 바람마루 시드 2026이 필요합니다.');
   switch (name) {
+    case 'flat': {
+      const { t, blade } = ruinsScene(world);
+      t.archer.hp = 0;
+      Object.assign(blade, offset(t, -5, 0));
+      break;
+    }
+    case 'cover': {
+      const { t, blade } = ruinsScene(world);
+      blade.hp = 0;
+      Object.assign(world, offset(t, -6, -3.8));
+      world.yaw = world.facing = Math.atan2(t.x - world.x, world.z - t.z);
+      world.view.update(world, true);
+      world.barrage.beams[0]!.aim(world, t.x, t.z, world.yaw + Math.PI, t.archer.polarity, 72, t.y);
+      break;
+    }
+    case 'ruins':
+      ruinsScene(world);
+      break;
     case 'cliff':
       cliffScene(world, -4);
       break;

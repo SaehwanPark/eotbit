@@ -114,3 +114,8 @@ export const release = {
   poiseDamage: 100,
   stagger: seconds(1.25),
 } as const;
+
+// 평지 도약의 1.5m까지는 기존 강인도 피해를 유지한다.
+export function plungePoise(drop: number) {
+  return 18 + Math.min(12, Math.max(0, drop - 1.5) * 6);
+}

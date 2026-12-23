@@ -5,6 +5,7 @@ import {
   type Crossing,
   type Stone,
 } from '../../domain/world/crossings';
+import { obstruction, wall } from '../../domain/world/ruins';
 import type { Echo } from '../../domain/progression/journey';
 import type { Point } from '../../domain/world/graph';
 import type { Polarity } from '../../domain/combat/polarity';
@@ -124,6 +125,37 @@ export class Traversal {
     }
     return -Infinity;
   }
+
+  blockedAt(p: Point, radius = 0.35) {
+    for (const t of this.terraces) {
+      if (Math.abs(t.x - p.x) > 9 || Math.abs(t.z - p.z) > 9) continue;
+      const { along, side } = coordinates(t, p);
+      const w = wall(t);
+      if (Math.abs(along + 3.6) < w.half + radius && Math.abs(side + 3.8) < w.width + radius)
+        return true;
+    }
+    return false;
+  }
+
+  trace(x: number, y: number, z: number, bx: number, by: number, bz: number) {
+    let first = 1;
+    for (const t of this.terraces) {
+      if (
+        t.x < Math.min(x, bx) - 8 ||
+        t.x > Math.max(x, bx) + 8 ||
+        t.z < Math.min(z, bz) - 8 ||
+        t.z > Math.max(z, bz) + 8
+      )
+        continue;
+      first = Math.min(first, obstruction(t, x, y, z, bx, by, bz));
+    }
+    return first;
+  }
+
+  clear(a: Point & { ground: number }, b: Point & { ground: number; lift?: number }) {
+    return this.trace(a.x, a.ground + 1.1, a.z, b.x, b.ground + (b.lift ?? 0) + 1.1, b.z) === 1;
+  }
+
   section(p: Point) {
     for (const c of this.sections) {
       if (Math.abs(p.x - c.x) > 16 || Math.abs(p.z - c.z) > 16) continue;
@@ -163,11 +195,17 @@ export class Traversal {
     return null;
   }
   // 지면파를 표시할 때에도 같은 발판, 단차와 협곡을 사용한다. 빈 공간에는 파면이 없다.
-  surface(world: World, p: Point) {
+  surface(world: World, p: Point, origin?: Point & { ground: number }) {
     const c = this.section(p);
     const hit = c && this.probe(world, c, p);
     if (hit) return hit.y;
-    return Math.max(this.terrainHeight(p, c), this.terraceHeight(p));
+    const base = this.terrainHeight(p, c);
+    const top = this.terraceHeight(p);
+    if (!origin) return Math.max(base, top);
+    const ground = this.deck(p) - origin.ground > 1.8 ? base : Math.max(base, top);
+    return Math.abs(origin.ground - ground) <= 1.8 && this.clear(origin, { ...p, ground })
+      ? ground
+      : -Infinity;
   }
   private terrainHeight(p: Point, c: Crossing | null) {
     const terrain = this.field.terrain;

@@ -41,7 +41,13 @@ export type GameEvent = { tick: number } & (
   | { type: 'JUMP' | 'LAND' }
   | { type: 'DODGE'; isStep: boolean }
   | { type: 'ATTACK_START'; comboStep: 1 | 2 | 3 }
-  | (Contact & { type: 'MELEE_HIT'; comboStep: 1 | 2 | 3; first: boolean })
+  | (Contact & {
+      type: 'MELEE_HIT';
+      drop: number;
+      poiseDamage: number;
+      comboStep: 1 | 2 | 3;
+      first: boolean;
+    })
   | { type: 'POLARITY_SWITCHED'; to: Polarity; isRhythm: boolean; staminaGain: number }
   | { type: 'DEFEATED'; target: EntityId; polarity: Polarity; x: number; y: number; z: number }
   | {
