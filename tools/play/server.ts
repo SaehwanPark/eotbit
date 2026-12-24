@@ -27,9 +27,15 @@ server.registerTool(
   {
     description:
       '로컬 Chrome을 열고 시드로 틱 0에서 시작합니다. 포인터 초기 위치는 (640,360)입니다.',
-    inputSchema: { seed: seedSchema, mode: modeSchema.optional(), scene: sceneSchema.optional() },
+    inputSchema: {
+      seed: seedSchema,
+      mode: modeSchema.optional(),
+      scene: sceneSchema.optional(),
+      initialSave: z.string().max(65536).optional(),
+    },
   },
-  ({ seed, mode, scene }) => respond(() => session.start(seed, mode, scene)),
+  ({ seed, mode, scene, initialSave }) =>
+    respond(() => session.start(seed, mode, scene, initialSave)),
 );
 
 server.registerTool(

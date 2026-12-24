@@ -19,6 +19,7 @@ const scenarioSchema = z.object({
   seed: seedSchema,
   scene: sceneSchema.optional(),
   mode: modeSchema.default('training'),
+  initialSave: z.record(z.string(), z.json()).optional(),
   expedition: z
     .enum([
       'main-route',
@@ -116,6 +117,7 @@ export async function readScenario(source: string) {
   }
   return {
     seed: parsed.seed,
+    initialSave: parsed.initialSave,
     scene: parsed.scene,
     mode: parsed.mode,
     steps: [...setup, ...parsed.steps],

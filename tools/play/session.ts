@@ -1,5 +1,6 @@
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
+import { GameSave } from '../../src/shell/storage/gameSave';
 import type { DeviceInput } from './protocol';
 import type { GameMode } from '../../src/simulation/worldRuntime';
 
@@ -9,14 +10,16 @@ export class PlaySession {
   private active: Page | undefined;
   private faults: string[] = [];
   private scene: string | undefined;
+  private initialSave: string | undefined;
   private readonly releases = new Map<string, DeviceInput>();
   private seed = 0;
   private mode: GameMode = 'training';
 
-  async start(seed: number, mode: GameMode = 'training', scene?: string) {
+  async start(seed: number, mode: GameMode = 'training', scene?: string, initialSave?: string) {
     await this.stop();
     this.mode = mode;
     this.scene = scene;
+    this.initialSave = initialSave;
     try {
       this.server = await createServer({
         logLevel: 'silent',
@@ -48,6 +51,19 @@ export class PlaySession {
       deviceScaleFactor: 1,
     });
     this.active = page;
+    // 시작 기록은 game_reset 때만 복사한다. game_reload에서는 실제 플레이로 저장된 값을 유지한다.
+    const raw = this.initialSave;
+    if (raw !== undefined) {
+      const saved = new GameSave(() => ({ getItem: () => raw, setItem: () => {} })).read();
+      if (!saved || saved.seed !== seed || this.mode !== 'field' || this.scene)
+        throw Error('초기 저장과 필드 시드를 확인하세요.');
+      await page.addInitScript(
+        ({ key, raw }) => {
+          if (localStorage.getItem(key) === null) localStorage.setItem(key, raw);
+        },
+        { key: 'eotbit.dev.' + seed, raw },
+      );
+    }
     this.faults = [];
     page.on('pageerror', (error) => this.faults.push(error.message));
     await page.goto(
