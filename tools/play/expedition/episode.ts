@@ -159,11 +159,14 @@ export function episode(seed: number, side: boolean, end: number, restart = fals
           ? p.events.find((e) => e.type === 'BOSS_DEFEATED' && e.boss === 'eclipse')?.tick
           : undefined;
       const finale = p.campaign.victoryAt;
+      const night = p.field.night;
       for (const s of p.steps) {
         at += s.ticks;
         const story =
           stage === 7 &&
-          (at >= finale || (sunset !== undefined && at >= sunset && at <= sunset + 390));
+          (at >= finale ||
+            (sunset !== undefined && at >= sunset && at <= sunset + 390) ||
+            (night && at >= night.shieldAt && at <= night.brokenAt));
         if (s.capture && at - last < 500 && s !== p.steps.at(-1) && !story) s.capture = false;
         else if (s.capture) last = at;
       }

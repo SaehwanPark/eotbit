@@ -32,8 +32,10 @@ export class CameraFrame {
       const close = Math.max(0, 1 - range / 7);
       // 보스에서 드론으로 표적을 옮겨도 높은 중앙 드론까지 보이도록 구도를 유지한다.
       const boss = locked && world.field?.boss;
-      // 낙하참이 시작되면 지면의 피격 범위와 뛰어오른 검을 함께 담는다.
-      this.lift += ((locked?.lift ?? 0) - this.lift) * (reset ? 1 : 0.27);
+      // 표적의 도약과 첫밤의 높은 광륜을 발밑 판정과 함께 담는다.
+      // 조준점은 몸통에 남기고 시점의 높이와 거리만 보정한다.
+      const upper = locked && locked === world.field?.night ? 1.9 : (locked?.lift ?? 0);
+      this.lift += (upper - this.lift) * (reset ? 1 : 0.27);
       const wide = boss ? Math.min(1, Math.max(0, (range - 3) / 8)) : 0;
       const pitch = locked
         ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21

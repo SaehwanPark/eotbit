@@ -254,3 +254,19 @@ it('첫 문양을 끈 직후 30틱은 후속탄을 막고 같은 색 중복 해�
   expect(volleys().at(-1)).toMatchObject({ polarity: 'black', tick: night.shieldAt + 126 });
   expect(night.extinguished.size).toBe(1);
 });
+
+it.each([1.5, 3, 5, 9, 14])(
+  '첫밤을 %sm에서 고정하면 광륜 끝과 양쪽 문양, 검사 발이 함께 보인다',
+  (distance) => {
+    const { w, night, at } = setup('night');
+    at(night.x, night.z + distance);
+    w.locked = night;
+    w.yaw = 0;
+    w.view.update(w, true);
+    expect(w.view.contains(night.x, night.ground + 5.02, night.z - 0.22)).toBe(true);
+    for (const x of [-1.93, 1.93]) {
+      expect(w.view.contains(night.x + x, night.ground + 2.37, night.z + 1.35)).toBe(true);
+    }
+    expect(w.view.contains(w.x, w.ground, w.z)).toBe(true);
+  },
+);
