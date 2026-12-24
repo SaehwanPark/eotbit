@@ -1,3 +1,4 @@
+import { riftZone } from '../domain/world/rift';
 import type { World } from './worldRuntime';
 import { HZ } from './fixedLoop';
 
@@ -10,7 +11,10 @@ export class Flight {
   private dashAngle = 0;
 
   canDash(world: World) {
-    return world.field?.layout.stageId === 6 && this.dashTick === -Infinity;
+    return (
+      (world.field?.layout.stageId === 6 || (!!world.field?.rift && riftZone(world) === 'ruins')) &&
+      this.dashTick === -Infinity
+    );
   }
 
   dash(world: World, angle: number) {

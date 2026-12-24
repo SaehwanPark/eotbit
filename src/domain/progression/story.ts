@@ -13,3 +13,6 @@ export const titles: Record<Chapter, readonly [string, string]> = {
   7: ['이곳에서 낮과 밤을 갈랐다.', '칼자국은 아직 아물지 않았다.'],
 };
 export const openingTicks = 540;
+export const sunsetSilence = 211;
+export const sunsetTicks = 390;
+export const finaleTicks = 780;

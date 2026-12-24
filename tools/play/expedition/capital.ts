@@ -5,12 +5,12 @@ import { fight } from './boss';
 import { Pilot } from './pilot';
 
 export function bridge(p: Pilot, offset = 0) {
-  const { clockwork: clock } = p.field;
+  const clock = p.field.rift ?? p.field.clockwork;
   const move = (z: number) => p.walk({ x: 1.52, z: z + offset }, 0.24);
   p.walk({ x: 0, z: -9 + offset }, 0.25);
   p.act(1);
   const time = clock!.age;
-  assert.equal(clock!.zone, 'bridge');
+  assert.equal(clock!.zone, offset ? 'slope' : 'bridge');
   for (let age = time; age < 181; age++) {
     if ([0, 1, 60, 61, 120, 121, 180].includes(age + 1)) p.checkpoint(true);
     p.act(1);

@@ -61,6 +61,10 @@ export class Fighter {
   requestedRelease: 'ranged' | 'melee' | null = null;
   deniedAt = -Infinity;
   gauge = 0;
+  storeCharge(color: Polarity, amount: number) {
+    if (this.polarity === color) this.gauge = Math.min(100, this.gauge + amount);
+    else this.reserve[color] = Math.min(100, this.reserve[color] + amount);
+  }
   private reserve = { white: 0, black: 0 };
   auraUntil = 0;
   lastDefense: DefenseEvent['type'] | null = null;
@@ -431,7 +435,7 @@ export class Fighter {
       this.build.cores[this.polarity] === 'tide'
     ) {
       const other = this.polarity === 'white' ? 'black' : 'white';
-      this.reserve[other] = Math.min(100, this.reserve[other] + 5);
+      this.storeCharge(other, 5);
     }
     if (event.type === 'PERFECT_ABSORB') this.auraUntil = this.now + ticks(event.aura);
     if (event.type === 'PERFECT_BEAM') this.perfectBeamAt = this.now;

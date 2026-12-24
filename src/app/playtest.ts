@@ -17,6 +17,13 @@ export function exposeSession(
             ...(world.field.shortcut.sky
               ? { crossing: world.field.eclipse.crossing, elevated: world.field.eclipse.elevated }
               : {}),
+            ...(world.field.night
+              ? {
+                  name: world.field.boss.name,
+                  shielding: world.field.night.shielding,
+                  extinguished: [...world.field.night.extinguished],
+                }
+              : {}),
             kind: world.field.boss.kind,
             phase: world.field.boss.phase,
             hp: world.field.boss.hp,
@@ -35,6 +42,8 @@ export function exposeSession(
         : null,
       journey: world.campaign?.snapshot() ?? null,
       unlockedStage: world.campaign ? unlockedStage(world.campaign.data) : null,
+      sunset: world.campaign?.sunsetAt != null ? world.tick - world.campaign.sunsetAt : null,
+      finale: world.campaign?.finaleAt != null ? world.tick - world.campaign.finaleAt : null,
       opening: world.campaign?.opening ?? false,
       endingVisible: document.getElementById('ending')?.hidden === false,
       shrine: world.campaign
@@ -46,6 +55,18 @@ export function exposeSession(
         : null,
       field: world.field
         ? {
+            ...(world.field.rift
+              ? {
+                  rift: {
+                    zone: world.field.rift.zone,
+                    age: world.field.rift.age,
+                    ...world.field.rift.timing,
+                    aligned: world.field.rift.aligned,
+                    linked:
+                      !!world.field.twins?.active && world.tick >= world.field.twins.brokenUntil,
+                  },
+                }
+              : {}),
             ...(world.field.clockwork
               ? {
                   clock: {

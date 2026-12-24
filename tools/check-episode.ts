@@ -1,3 +1,4 @@
+import { sealZ, mirror } from '../src/domain/world/rift';
 import { feasible, stoneAt } from '../src/domain/world/crossings';
 import { ruin } from '../src/domain/world/sky';
 import { seals } from '../src/domain/world/snow';
@@ -28,7 +29,7 @@ function verify(seed: number, stage: Chapter) {
   const world = new World(seed, () => {}, 'field', start);
   const field = world.field!;
   const { graph, spawns } = field.layout;
-  assert.equal(field.traversal.sections.length, stage === 6 ? 7 : 0);
+  assert.equal(field.traversal.sections.length, stage === 6 ? 7 : stage === 7 ? 1 : 0);
   for (const c of field.traversal.sections) {
     assert(feasible(c.stones), c.name);
     for (const stone of c.stones) {
@@ -72,10 +73,22 @@ function verify(seed: number, stage: Chapter) {
       if (stage === 4 && x >= 39 && x <= 81) {
         world.fighter.polarity = x > 62 ? 'black' : 'white';
       }
-      assert.equal(field.traversal.surface(world, { x, z }), h);
+      const surface = field.traversal.surface(world, { x, z });
+      if (field.rift?.support({ x, z })) assert(Math.abs(h - surface) < 1e-6);
+      else assert.equal(surface, h);
     }
   }
   // 가로 단면 전체에서 열린 지면으로 문을 돌아갈 수 없는지 검사한다.
+  if (stage === 7) {
+    for (const p of mirror) assert(field.canStand(p.x, p.z));
+    for (let x = -5.25; x <= 5.25; x += 0.25) {
+      world.x = x;
+      world.z = sealZ - 0.4;
+      field.move(world, x, sealZ + 0.1);
+      assert.equal(world.z, sealZ + 0.1);
+    }
+    world.campaign!.update({ mirror: true });
+  }
   const gate = field.monolith.arena;
   const before = gate.z - gate.flatRadius + 1.05;
   for (let x = field.terrain.minX; x <= field.terrain.maxX; x += 0.25) {
@@ -98,6 +111,7 @@ function verify(seed: number, stage: Chapter) {
   for (const stone of field.stones) {
     const record = {
       ...start,
+      ...(stage === 7 ? { mirror: true } : {}),
       ...(stage === 4 ? { seals } : {}),
       bosses: { monolith: true, eclipse: false },
       checkpoint: stone.kind,
@@ -110,7 +124,7 @@ function verify(seed: number, stage: Chapter) {
     assert(field.canStand(world.x, world.z));
   }
 }
-for (const stage of [1, 2, 3, 4, 5, 6] as const)
+for (const stage of [1, 2, 3, 4, 5, 6, 7] as const)
   for (let seed = 0; seed < 1000; seed++) {
     try {
       verify(seed, stage);

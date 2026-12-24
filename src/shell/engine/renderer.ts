@@ -1,3 +1,4 @@
+import { morning } from '../visuals/morning';
 import { mineLight } from '../visuals/field/gorge';
 import { footDust } from '../visuals/footDust';
 import { createBloom } from './bloom';
@@ -91,7 +92,14 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   const mine = world.field && [3, 7].includes(world.field.layout.stageId) ? mineLight(scene) : null;
   const composer = createBloom(renderer, scene, camera);
 
+  let closing: ReturnType<typeof morning> | undefined;
   function render(cloudOffset = 0) {
+    if (world.campaign?.finaleAt != null) {
+      closing ??= morning();
+      closing(renderer, camera.aspect, world.tick - world.campaign.finaleAt);
+      hud(camera);
+      return renderer.info.render.calls;
+    }
     if (landscape) {
       // 얇은 구름의 그림자가 능선을 통과한다. 같은 위치에서 900틱 후에는 명암이 반전된다.
       const cloud =
@@ -131,6 +139,12 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     walkers();
     drones();
     positionCamera(camera, world);
+    if (world.campaign?.sunsetAt != null) {
+      const arena = world.field!.eclipse.arena;
+      const age = world.tick - world.campaign.sunsetAt;
+      camera.position.set(arena.x + 2, arena.elevation + 3.7, arena.z + 18 - age * 0.023);
+      camera.lookAt(arena.x, arena.elevation + 7, arena.z - 46);
+    }
     contact.update(camera);
     // 검사와 카메라 사이의 석주만 걷어낸다.
     foreground.normal.set(Math.sin(world.yaw), 0, -Math.cos(world.yaw));

@@ -70,8 +70,10 @@ export class World {
       ? [
           ...this.field.enemies,
           this.field.monolith,
+          ...(this.field.twins ? [this.field.twins.partner] : []),
           ...this.field.eclipse.drones,
           this.field.eclipse,
+          ...(this.field.night ? [this.field.night] : []),
         ]
       : [
           this.pattern.enemy,
@@ -311,7 +313,7 @@ export class World {
         y: enemy.heightAt(this.tick),
         z: enemy.z,
       });
-      this.rewards.onDefeat(this, enemy);
+      if (enemy !== this.field?.noon) this.rewards.onDefeat(this, enemy);
       if (enemy instanceof Boss) enemy.defeated(this);
       if (this.locked === enemy) this.lock(null);
     }
@@ -367,6 +369,7 @@ export class World {
     }
     this.move(angle, moving);
     this.field?.slide(this);
+    this.field?.rift?.step(this);
     if (this.field) this.field.traversal.advance(this);
     else this.flight.advance(this, 0);
     const dx = this.x - prevX,

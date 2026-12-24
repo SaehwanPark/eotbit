@@ -83,17 +83,15 @@ function fieldGuide(world: World) {
     const current = field.current;
     const section = field.traversal.active;
     const recovery =
-      field.shortcut.sky && section && world.ground < ruin(section).y + 1.3
+      (field.shortcut.sky || field.rift) && section && world.ground < ruin(section).y + 1.3
         ? { ...ruin(section).vent, name: '복귀 바람샘' }
         : null;
     const goal = field.eclipse.crossing
       ? { ...field.eclipse.vent, name: '상승 기류' }
       : (recovery ??
-        (field.layout.stageId === 7
-          ? undefined
-          : field.shortcut.riding
-            ? field.shortcut.upper.site
-            : (field.snow?.target(world) ?? section?.route.to ?? field.next)));
+        (field.shortcut.riding
+          ? field.shortcut.upper.site
+          : (field.snow?.target(world) ?? section?.route.to ?? field.next)));
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
@@ -167,17 +165,22 @@ function bossHud(world: World, hud: HTMLElement) {
       }
       return;
     }
-    if (bar.hidden) {
+    if (bar.hidden || name.textContent !== boss.name) {
       hud.classList.add('battling');
       name.textContent = boss.name;
       bar.hidden = false;
     }
+    const twins = world.field!.twins;
     const reflection =
-      world.field!.snow &&
-      boss === world.field!.eclipse &&
-      world.field!.eclipse.drones.some((d) => d.hp > 0)
-        ? '거울 ' + ['◇', '△', '○'][world.field!.eclipse.sigil] + '   ·   '
-        : '';
+      twins && boss === twins
+        ? world.tick < twins.brokenUntil
+          ? '연결 해제   ·   '
+          : '쳐내기로 연결 끊기   ·   '
+        : world.field!.snow &&
+            boss === world.field!.eclipse &&
+            world.field!.eclipse.drones.some((d) => d.hp > 0)
+          ? '거울 ' + ['◇', '△', '○'][world.field!.eclipse.sigil] + '   ·   '
+          : '';
     const label = reflection + boss.phase + '단계  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
     if (phase.textContent !== label) {
       phase.textContent = label;
@@ -192,19 +195,35 @@ function bossHud(world: World, hud: HTMLElement) {
       boss.charge === 'idle'
         ? Infinity
         : contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - world.tick);
-    const message = falling
-      ? '낙하참  ·  회피'
-      : world.tick < boss.groggyUntil
-        ? openingHint(world, boss)
-        : contact <= parryTicks
-          ? '쳐내기  ·  다시 우클릭'
-          : Number.isFinite(contact)
-            ? '돌격'
-            : world.barrage.shots.pause.subarray(0, world.barrage.shots.count).some((n) => n > 0)
-              ? '귀환탄 · 화살표 방향'
-              : world.barrage.waves.some((w) => w.direction !== undefined && !w.crossed)
-                ? '직선 파도 · 마른 바위 또는 점프'
-                : '';
+    const night = world.field!.night;
+    const noon = world.field!.noon;
+    const message =
+      boss === night && night.shielding
+        ? '방어막   ·   ' +
+          (!night.extinguished.has('white') ? '◇ 백  ' : '') +
+          (!night.extinguished.has('black') ? '△ 흑  ' : '') +
+          '해방 적중   E / F'
+        : boss === night && night.sweepAt > world.tick
+          ? '팔 휘두르기   ·   대시'
+          : boss === night && night.brokenAt >= 0
+            ? '방어막 파괴   ·   마지막 일격'
+            : boss === noon && world.tick - noon.haloAt < 150
+              ? '금빛 두 선 사이   ·   광륜의 틈'
+              : falling
+                ? '낙하참  ·  회피'
+                : world.tick < boss.groggyUntil
+                  ? openingHint(world, boss)
+                  : contact <= parryTicks
+                    ? '쳐내기  ·  다시 우클릭'
+                    : Number.isFinite(contact)
+                      ? '돌격'
+                      : world.barrage.shots.pause
+                            .subarray(0, world.barrage.shots.count)
+                            .some((n) => n > 0)
+                        ? '귀환탄 · 화살표 방향'
+                        : world.barrage.waves.some((w) => w.direction !== undefined && !w.crossed)
+                          ? '직선 파도 · 마른 바위 또는 점프'
+                          : '';
     if (alert.textContent !== message) {
       alert.textContent = message;
       alert.hidden = !message;
@@ -310,8 +329,25 @@ function promptFor(world: World) {
         );
       if (world.field!.current.id === 3) return '등불 점화 · 갱문으로';
     }
-    if (campaign.data.stageId === 7 && world.z < 0)
-      return '다음 구간 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
+    const rift = world.field!.rift;
+    if (rift && !world.field!.boss) {
+      if (rift.zone === 'shadow' && world.z < 0)
+        return '검은칼로 표식 찾기   ·   흰칼로 주위 비추기   ·   E 또는 F로 선돌 밝히기';
+      if (rift.zone === 'slope' && world.z < -137) {
+        const { warning, down } = rift.timing;
+        return warning
+          ? (warning === 'left' ? '왼쪽' : '오른쪽') + ' 침수 예고   ·   ◇에서 대기'
+          : down
+            ? (down === 'left' ? '왼쪽' : '오른쪽') + ' 침수   ·   반대 비탈로'
+            : '양쪽 비탈이 드러났습니다';
+      }
+      if (rift.zone === 'ruins' && !campaign.data.mirror)
+        return rift.aligned ? '오른쪽 거울   ·   검은칼로 Q' : '왼쪽 거울   ·   흰칼로 Q';
+      if (traversal.active)
+        return traversal.wind(world) && world.ground < ruin(traversal.active).y + 1
+          ? '푸른 기류에서 Space'
+          : '기류에서 W + Space   ·   흰칼 → 검은칼 → 흰칼   ·   공중 V 한 번';
+    }
     if (shortcut.sky) {
       const { monolith, eclipse } = world.field!;
       if (eclipse.crossing)
@@ -420,7 +456,7 @@ export function createHud(world: World) {
   let previousHeals = -1;
   return (camera: PerspectiveCamera) => {
     story?.();
-    const finished = world.campaign?.data.ending && world.tick - world.campaign.victoryAt >= 30;
+    const finished = world.campaign?.showingExit && world.tick - world.campaign.victoryAt >= 30;
     if (ending.hidden === !!finished) {
       ending.hidden = !finished;
       hud.classList.toggle('finished', !!finished);

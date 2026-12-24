@@ -96,6 +96,43 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       pilot.act(Math.max(1, left - (action.kind === 'GUARD' ? 1 : 0)), ['guard']);
       continue;
     }
+    const night = field.night;
+    if (night === boss && night.shielding) {
+      const key = 'shield' + night.extinguished.size;
+      if (!captures.has(key)) {
+        pilot.checkpoint(true);
+        captures.add(key);
+      }
+      if (!ready) {
+        pilot.act(4);
+        continue;
+      }
+      const target = night.extinguished.has(polarity)
+        ? polarity === 'white'
+          ? 'black'
+          : 'white'
+        : polarity;
+      if (gauge >= 20) {
+        if (target !== polarity) tap.push('switch');
+        else tap.push(distance < 2.92 ? 'melee' : 'ranged');
+      } else {
+        move.push('guard');
+        if (polarity !== (threat.color ?? night.polarity)) tap.push('switch');
+      }
+      pilot.act(6, move, tap);
+      continue;
+    }
+    if (
+      night === boss &&
+      night.sweepAt > tick &&
+      night.sweepAt - tick <= 31 &&
+      ready &&
+      distance < 7.8
+    ) {
+      if (night.sweepAt - tick <= 12 && stamina > 20) tap.push('dodge');
+      pilot.act(6, ['left'], tap);
+      continue;
+    }
     const dial = field.clockwork;
     if (dial && ready && !fighter.airborne && dial.zone === boss.kind) {
       const x = world.x - boss.arena.x,
@@ -150,7 +187,10 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
     } else if (readLeap && charging) {
       if (distance < 5) move = ['guard'];
     } else if (danger || beam) {
-      if (polarity !== (threat.color ?? boss.polarity)) tap.push('switch');
+      const color = field.rift
+        ? barrage.beams.find((b) => b.active && b.firesAt <= tick + 30)?.color
+        : null;
+      if (polarity !== (threat.color ?? color ?? boss.polarity)) tap.push('switch');
       if (charging && distance > 4 && !ranged) move = [];
       else if (tired && !beam && stamina > 23) {
         move = ['right'];

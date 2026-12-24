@@ -45,37 +45,48 @@ export async function readScenario(source: string) {
   const sky = /^(sky|stair|summit|rescue)-(2026|4)$/.exec(source);
   const palace = /^palace-(2026|4)$/.exec(source);
   const rooms = /^snow-([1-6])$/.exec(source);
-  const retry = /^retry-([2-6])-(2026|4)$/.exec(source);
+  const retry = /^retry-([2-7])-(2026|4)$/.exec(source);
   const route = /^episode-([1-7])-(2026|4)(-side)?$/.exec(source);
+  const rift = /^rift-(2026|4)$/.exec(source);
+  const finale = /^(sunset|morning)-(2026|4)$/.exec(source);
   const parsed = scenarioSchema.parse(
-    sky
-      ? (await import('./expedition/sky')).skyRun(Number(sky[2]), sky[1]!)
-      : palace
-        ? (await import('./expedition/capital')).palace(Number(palace[1]))
-        : rooms
-          ? (await import('./expedition/snow')).chambers(Number(rooms[1]) - 1)
-          : retry
-            ? (await import('./expedition/episode')).retryChapter(
-                Number(retry[2]),
-                'retry-' + retry[1],
-              )
-            : route
-              ? (await import('./expedition/episode')).episode(
-                  Number(route[2]),
-                  !!route[3],
-                  Number(route[1]),
-                )
-              : source === 'plains' || source === 'plains-side'
-                ? (await import('./expedition/episode')).windcrest(2026, source === 'plains-side')
-                : source === 'main-route-rush' || source === 'journey-rush'
-                  ? (await import('./expedition/rush')).planRush(source === 'journey-rush')
-                  : ['journey', 'main-route', 'journey-skip', 'main-route-skip'].includes(source)
-                    ? (await import('./expedition/journey')).planJourney(
-                        source.startsWith('journey'),
-                        undefined,
-                        source.endsWith('-skip'),
+    finale
+      ? (await import('./expedition/finale'))[finale[1] as 'sunset' | 'morning'](Number(finale[2]))
+      : rift
+        ? (await import('./expedition/episode')).approach(Number(rift[1]))
+        : sky
+          ? (await import('./expedition/sky')).skyRun(Number(sky[2]), sky[1]!)
+          : palace
+            ? (await import('./expedition/capital')).palace(Number(palace[1]))
+            : rooms
+              ? (await import('./expedition/snow')).chambers(Number(rooms[1]) - 1)
+              : retry
+                ? (await import('./expedition/episode')).retryChapter(
+                    Number(retry[2]),
+                    'retry-' + retry[1],
+                  )
+                : route
+                  ? (await import('./expedition/episode')).episode(
+                      Number(route[2]),
+                      !!route[3],
+                      Number(route[1]),
+                    )
+                  : source === 'plains' || source === 'plains-side'
+                    ? (await import('./expedition/episode')).windcrest(
+                        2026,
+                        source === 'plains-side',
                       )
-                    : JSON.parse(await readFile(source, 'utf8')),
+                    : source === 'main-route-rush' || source === 'journey-rush'
+                      ? (await import('./expedition/rush')).planRush(source === 'journey-rush')
+                      : ['journey', 'main-route', 'journey-skip', 'main-route-skip'].includes(
+                            source,
+                          )
+                        ? (await import('./expedition/journey')).planJourney(
+                            source.startsWith('journey'),
+                            undefined,
+                            source.endsWith('-skip'),
+                          )
+                        : JSON.parse(await readFile(source, 'utf8')),
   );
   // 기록에는 준비 입력도 펼쳐 넣어 나중에 공통 시나리오가 바뀌어도 그대로 재생한다.
   const setup: ScenarioStep[] = [];

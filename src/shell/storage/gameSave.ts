@@ -15,7 +15,7 @@ import { migrate } from '../../domain/progression/migrate';
 const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
 const core = z
-  .enum(['star', 'gold', 'frost', 'ember', 'guardian', 'afterimage', 'tide'])
+  .enum(['dawn', 'star', 'gold', 'frost', 'ember', 'guardian', 'afterimage', 'tide'])
   .nullable();
 const shrine = z.enum(shrines);
 const legacy = z.strictObject({
@@ -68,6 +68,8 @@ const visit = legacy
     stageId: chapter,
     generatorVersion: z.literal([generatorVersion, plainVersion]),
     seals: z.array(z.enum(seals)).max(3).optional(),
+    mirror: z.boolean().optional(),
+    night: z.boolean().optional(),
     lamp: z.boolean().optional(),
     introSeen: z.boolean().default(true),
   });
@@ -78,6 +80,11 @@ function validVisit(v: Visit) {
         (!v.bosses.monolith || (v.seals?.length ?? 0) >= 2) &&
         (!(v.bosses.eclipse || v.activated.includes('threshold')) || v.seals?.length === 3)
       : v.seals === undefined) &&
+    (v.stageId === 7
+      ? (!v.bosses.monolith || v.mirror === true) &&
+        (!v.night || (v.bosses.monolith && v.activated.includes('threshold'))) &&
+        (!v.bosses.eclipse || v.night === true)
+      : v.mirror === undefined && v.night === undefined) &&
     (!v.lamp || v.stageId === 3) &&
     (v.stageId === 1 || v.generatorVersion === plainVersion) &&
     (!v.bosses.eclipse || v.bosses.monolith) &&
@@ -94,7 +101,7 @@ const current = legacy.extend({
   echo: legacy.shape.echo.unwrap().extend({ stageId: chapter.optional() }).nullable(),
   saveVersion: z.literal(saveVersion),
   generatorVersion: z.literal([generatorVersion, plainVersion]),
-  completions: z.literal(0),
+  completions: count,
 });
 const record = z
   .union([
@@ -121,6 +128,9 @@ const record = z
     if (all.length > 1 && !clears) return false;
     if (shortcutOpen && !bosses.monolith) return false;
     const { white, black } = build.cores;
+    if ((white === 'dawn' || black === 'dawn' || all[6]?.bosses.eclipse) && !data.completions)
+      return false;
+    if (data.completions > clears) return false;
     const owns = unlocked({ bosses, clears });
     if ((white === 'tide' || black === 'tide') && !all[1]?.bosses.eclipse) return false;
     if ((white === 'ember' || black === 'ember') && !all[2]?.bosses.eclipse) return false;

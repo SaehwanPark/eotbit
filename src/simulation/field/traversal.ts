@@ -1,4 +1,4 @@
-import { skyCrossings, gust, ruin } from '../../domain/world/sky';
+import { skyPass, skyCrossings, gust, ruin } from '../../domain/world/sky';
 import { episodeFloor } from '../../domain/world/episodeFloor';
 import { plainVersion } from '../../domain/progression/journey';
 import {
@@ -50,8 +50,17 @@ export class Traversal {
   rewardedAt = -Infinity;
   constructor(private readonly field: Field) {
     const { layout, terrain } = field;
-    this.sections =
-      layout.stageId === 6
+    this.sections = field.rift
+      ? [
+          skyPass(
+            layout.graph.routes.find((r) => r.to.id === 4)!,
+            terrain,
+            'steps',
+            ['fixed', 'white', 'black', 'white', 'fixed'],
+            '뒤집힌 유적',
+          ),
+        ]
+      : layout.stageId === 6
         ? skyCrossings(layout.graph.routes, terrain)
         : layout.generatorVersion === plainVersion
           ? []
@@ -127,7 +136,7 @@ export class Traversal {
   }
 
   wind(p: World) {
-    if (this.field.layout.stageId === 6) {
+    if (this.field.layout.stageId === 6 || this.field.rift) {
       if (this.active) {
         const { vent, y } = ruin(this.active);
         if (Math.abs(p.ground - y) < 0.25 && Math.hypot(p.x - vent.x, p.z - vent.z) <= 1.35)
@@ -265,6 +274,7 @@ export class Traversal {
     if (this.field.eclipse.onSummit(p, origin?.ground ?? world.ground))
       return this.field.eclipse.summit.elevation;
     const support =
+      this.field.rift?.support(p) ??
       this.field.clockwork?.support(world, p) ??
       episodeFloor(this.field.layout.stageId, p, world.fighter.polarity);
     if (support) return support.height;
@@ -281,7 +291,7 @@ export class Traversal {
   }
   private terrainHeight(p: Point, c: Crossing | null) {
     const terrain = this.field.terrain;
-    if (this.field.layout.stageId === 6 && c && this.gap(p, c)) {
+    if ((this.field.layout.stageId === 6 || this.field.rift) && c && this.gap(p, c)) {
       const shelf = ruin(c);
       if (Math.abs(coordinates(c, p).side) <= shelf.width) return shelf.y;
     }
@@ -329,6 +339,7 @@ export class Traversal {
     const landing = world.fighter.airborne && !world.flight.rising;
     const hit = c ? this.probe(world, c, world, landing) : null;
     const support =
+      this.field.rift?.support(world) ??
       this.field.clockwork?.support(world, world) ??
       episodeFloor(this.field.layout.stageId, world, world.fighter.polarity);
     const base = this.field.eclipse.onSummit(world, world.ground)

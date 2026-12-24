@@ -324,7 +324,10 @@ export function createEclipse(scene: Scene, world: World) {
   return () => {
     impact(world);
     copies?.();
-    root.visible = !world.campaign!.data.bosses.eclipse && Math.abs(world.z - boss.z) < 80;
+    root.visible =
+      !world.campaign!.data.night &&
+      !world.campaign!.data.bosses.eclipse &&
+      Math.abs(world.z - boss.z) < 80;
     if (!root.visible) return;
     const { tick } = world,
       t = tick / 60;

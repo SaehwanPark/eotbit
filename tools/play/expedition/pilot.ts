@@ -118,12 +118,18 @@ export class Pilot {
       echo: !!echo,
     });
     step.expect = {
-      ...(ending
+      ...(ending && this.campaign.finaleAt === null
         ? { endingVisible: true, unlockedStage: Math.min(7, this.campaign.data.stageId + 1) }
         : {}),
       field: { site: this.field.current.id },
       player: { hp, polarity, airborne: this.world.fighter.airborne },
       journey: {
+        ...(this.campaign.data.stageId === 7
+          ? {
+              ...(this.campaign.data.night ? { night: true } : {}),
+              completions: this.campaign.data.completions,
+            }
+          : {}),
         kills,
         ...(this.campaign.data.seals ? { seals: [...this.campaign.data.seals] } : {}),
         corridorClaimed: this.campaign.data.corridorClaimed,
