@@ -24,7 +24,8 @@ export class FirstNight extends Boss {
   }
   override reset() {
     super.reset();
-    this.shieldAt = this.sigilAt = this.brokenAt = this.sweepAt = -Infinity;
+    this.secondAt=this.shieldAt = this.sigilAt = this.brokenAt = this.sweepAt = -Infinity;
+    this.sweepAngle=0;
     this.extinguished.clear();
   }
   protected begin(w: World) {
