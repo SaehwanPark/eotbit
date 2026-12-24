@@ -1,9 +1,12 @@
+import { armorBatch } from './armorBatch';
 import { gripSpacing, shoulderHeight, shoulderWidth } from './grip';
 import {
   BoxGeometry,
   CylinderGeometry,
   DodecahedronGeometry,
   Group,
+  DoubleSide,
+  MeshStandardMaterial,
   Mesh,
   Object3D,
   Vector3,
@@ -24,7 +27,7 @@ const taper = new CylinderGeometry(0.78, 1, 1, 8);
 const band = new CylinderGeometry(0.98, 1, 1, 10);
 
 // 같은 관절을 따라 움직이는 판금과 가죽을 정점 색으로 묶는다.
-function plates(parent: Group, tint: Color) {
+function plates(parent: Group, material: MeshStandardMaterial) {
   const parts = new Facets(),
     pose = new Object3D();
   return {
@@ -47,35 +50,18 @@ function plates(parent: Group, tint: Color) {
       parts.stamp(shape, pose.matrix, color);
     },
     finish() {
-      const mesh = parts.mesh();
-      mesh.castShadow = true;
-      mesh.material.roughness = 0.52;
-      mesh.material.metalness = 0.29;
-      mesh.material.onBeforeCompile = (shader) => {
-        shader.uniforms['polarityTint'] = { value: tint };
-        shader.fragmentShader =
-          'uniform vec3 polarityTint;\n' +
-          shader.fragmentShader.replace(
-            '#include <opaque_fragment>',
-            `
-          vec3 eye=normalize(vViewPosition);
-          float rim=pow(1.-abs(dot(normal,eye)),3.);
-          outgoingLight += polarityTint * rim * .24;
-          #include <opaque_fragment>
-          `,
-          );
-      };
+      const mesh = parts.mesh(material);
       parent.add(mesh);
       return mesh;
     },
   };
 }
 
-function legs(skeleton: Group, tint: Color) {
+function legs(skeleton: Group, material: MeshStandardMaterial) {
   return [-1, 1].map((side) => {
-    const thigh = plates(skeleton, tint),
-      shin = plates(skeleton, tint),
-      sole = plates(skeleton, tint);
+    const thigh = plates(skeleton, material),
+      shin = plates(skeleton, material),
+      sole = plates(skeleton, material);
     thigh.stamp(taper, black, 0, -0.212, 0, 0.134, 0.43, 0.141, Math.PI);
     thigh.stamp(taper, steel, 0, -0.205, -0.031, 0.131, 0.25, 0.138, Math.PI);
     shin.stamp(point, silver, 0, -0.428, -0.066, 0.139, 0.169, 0.148);
@@ -164,10 +150,10 @@ function legs(skeleton: Group, tint: Color) {
 }
 
 const down = new Vector3(0, -1, 0);
-function arm(body: Group, tint: Color, side: number) {
+function arm(body: Group, material: MeshStandardMaterial, side: number) {
   const shoulder = new Vector3(side * shoulderWidth, shoulderHeight, 0);
-  const upper = plates(body, tint),
-    lower = plates(body, tint);
+  const upper = plates(body, material),
+    lower = plates(body, material);
   upper.stamp(taper, cloth, 0, -0.146, 0, 0.102, 0.31, 0.113);
   upper.stamp(point, silver, 0, -0.008, 0, 0.193, 0.145, 0.214, 0, -side * 0.17);
   upper.stamp(point, steel, 0, 0.022, 0, 0.201, 0.154, 0.217, 0, -side * 0.17);
@@ -204,7 +190,28 @@ function arm(body: Group, tint: Color, side: number) {
 }
 
 export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) {
-  const { stamp, finish } = plates(body, tint);
+  const material = new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.52,
+    metalness: 0.29,
+    side: DoubleSide,
+  });
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms['polarityTint'] = { value: tint };
+    shader.fragmentShader =
+      'uniform vec3 polarityTint;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+          vec3 eye=normalize(vViewPosition);
+          float rim=pow(1.-abs(dot(normal,eye)),3.);
+          outgoingLight += polarityTint * rim * .24;
+          #include <opaque_fragment>
+          `,
+      );
+  };
+
+  const { stamp, finish } = plates(body, material);
   stamp(taper, cloth, 0, 0.956, 0, 0.273, 0.275, 0.204);
   stamp(taper, steel, 0, 1.193, 0, 0.31, 0.479, 0.226, Math.PI);
   stamp(taper, black, 0, 1.024, 0, 0.282, 0.129, 0.223);
@@ -244,17 +251,17 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
   stamp(taper, 0x305063, 0, 1.527, 0, 0.276, 0.111, 0.298, 0.07, 0.11);
   stamp(band, bronze, 0, 1.485, 0, 0.292, 0.026, 0.309, 0.02, 0.097);
   finish();
-  const grip = plates(blade, tint);
+  const grip = plates(blade, material);
   grip.stamp(band, black, 0, -0.018, 0, 0.041, 0.467, 0.041);
   for (const y of [-0.218, 0.096, 0.186]) grip.stamp(band, bronze, 0, y, 0, 0.065, 0.044, 0.067);
   grip.stamp(block, silver, 0, 0.131, 0, 0.073, 0.042, 0.358);
   grip.finish();
-  const boots = legs(skeleton, tint);
-  const right = arm(body, tint, 1),
-    left = arm(body, tint, -1);
+  const boots = legs(skeleton, material);
+  const right = arm(body, material, 1),
+    left = arm(body, material, -1);
   const hand = new Vector3(),
     resting = new Vector3(-0.44, 1.17, -0.27);
-  return (world: World, swing: number, brace: number, kneel: number, recoil: number) => {
+  const pose = (world: World, swing: number, brace: number, kneel: number, recoil: number) => {
     const hipTurn =
       world.fighter.action.kind === 'LOCOMOTION'
         ? -0.31 * swing - world.gait.turn * 0.4 - world.gait.tuck * 0.31
@@ -265,4 +272,5 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
     hand.lerp(resting, kneel);
     left(hand);
   };
+  return { pose, updateArmor: armorBatch(skeleton, material) };
 }

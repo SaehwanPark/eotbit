@@ -32,15 +32,14 @@ export class Facets {
     }
   }
 
-  mesh() {
+  mesh(
+    material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: DoubleSide }),
+  ) {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
     geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
     geometry.computeVertexNormals();
-    const mesh = new Mesh(
-      geometry,
-      new MeshStandardMaterial({ vertexColors: true, roughness: 0.84, side: DoubleSide }),
-    );
+    const mesh = new Mesh(geometry, material);
     mesh.receiveShadow = true;
     return mesh;
   }
