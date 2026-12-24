@@ -68,3 +68,7 @@
 ## 하늘의 묘지
 
 보랏빛 구름과 부유석, 칼 무덤과 높은 결투장, 날개와 별 장식은 Three.js 도형으로 만들었다. OpenAI Sound에서 생성한 원곡의 관악 선율, 현악 합주와 마지막 팡파르를 진행·전투·승리용으로 나눠 페이드 후 Opus로 변환했다. 배포 경로는 `public/episode/6/{ridge,duel,victory}.ogg`다.
+
+## 엇빛의 틈
+
+무채색 파편과 거울, 결투장과 첫밤, 아침 풀밭과 종루는 Three.js 도형으로 만들었다. OpenAI Sound로 생성한 원곡에서 느린 현악 도입부와 타악기가 더해지는 전투 구간, 마지막 화음을 나눠 페이드 후 Opus로 변환했다. 배포 경로는 `public/episode/7/{ridge,duel,victory}.ogg`다.
