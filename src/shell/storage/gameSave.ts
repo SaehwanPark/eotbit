@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   saveVersion,
+  plainVersion,
   shrines,
   canRest,
   unlocked,
@@ -13,44 +14,50 @@ const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
 const core = z.enum(['guardian', 'afterimage']).nullable();
 const shrine = z.enum(shrines);
+const legacy = z.strictObject({
+  saveVersion: z.literal(1),
+  generatorVersion: z.union([
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(generatorVersion),
+  ]),
+  corridorClaimed: z.boolean().default(false),
+  shortcutOpen: z.boolean().default(false),
+  stageId: z.literal(stageId),
+  seed: z.int().min(0).max(0xffffffff),
+  checkpoint: shrine,
+  activated: z.array(shrine).min(1).max(3),
+  bosses: z.strictObject({ monolith: z.boolean(), eclipse: z.boolean() }),
+  clears: count.default(0),
+  ending: z.boolean().default(false),
+  build: z.strictObject({
+    stats: z.strictObject({ vit: stat, end: stat, str: stat, res: stat, pol: stat }),
+    crystals: z.strictObject({ white: count, black: count }),
+    saber: z.int().min(0).max(10),
+    cores: z.strictObject({ white: core, black: core }),
+    split: z.boolean(),
+  }),
+  echo: z
+    .strictObject({
+      layer: z.enum(['upper', 'lower']).optional(),
+      amount: z.int().positive(),
+      x: z.number().min(-250).max(300),
+      z: z.number().min(-800).max(180),
+    })
+    .nullable(),
+  kills: count,
+  resonance: count,
+  heals: count,
+});
+const current = legacy.extend({
+  saveVersion: z.literal(saveVersion),
+  generatorVersion: z.literal([generatorVersion, plainVersion]),
+  completions: z.literal(0),
+});
 const record = z
-  .strictObject({
-    saveVersion: z.literal(saveVersion),
-    generatorVersion: z.union([
-      z.literal(1),
-      z.literal(2),
-      z.literal(3),
-      z.literal(4),
-      z.literal(generatorVersion),
-    ]),
-    corridorClaimed: z.boolean().default(false),
-    shortcutOpen: z.boolean().default(false),
-    stageId: z.literal(stageId),
-    seed: z.int().min(0).max(0xffffffff),
-    checkpoint: shrine,
-    activated: z.array(shrine).min(1).max(3),
-    bosses: z.strictObject({ monolith: z.boolean(), eclipse: z.boolean() }),
-    clears: count.default(0),
-    ending: z.boolean().default(false),
-    build: z.strictObject({
-      stats: z.strictObject({ vit: stat, end: stat, str: stat, res: stat, pol: stat }),
-      crystals: z.strictObject({ white: count, black: count }),
-      saber: z.int().min(0).max(10),
-      cores: z.strictObject({ white: core, black: core }),
-      split: z.boolean(),
-    }),
-    echo: z
-      .strictObject({
-        layer: z.enum(['upper', 'lower']).optional(),
-        amount: z.int().positive(),
-        x: z.number().min(-250).max(300),
-        z: z.number().min(-800).max(180),
-      })
-      .nullable(),
-    kills: count,
-    resonance: count,
-    heals: count,
-  })
+  .union([current, legacy.transform((data) => ({ ...data, saveVersion, completions: 0 }))])
   .refine(({ checkpoint, activated, bosses, build, clears, ending, shortcutOpen }) => {
     if (shortcutOpen && !bosses.monolith) return false;
     const { white, black } = build.cores;

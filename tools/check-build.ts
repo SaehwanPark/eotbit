@@ -4,7 +4,7 @@ import { chromium, type Browser } from 'playwright-core';
 import { preview } from 'vite';
 import { z } from 'zod';
 import { generateGraph, worldSeeds, generatorVersion } from '../src/domain/world/graph';
-import { newJourney } from '../src/domain/progression/journey';
+import { highlandJourney } from '../src/domain/progression/journey';
 
 const assets = await readdir('dist/assets');
 for (const file of assets.filter((file) => file.endsWith('.js'))) {
@@ -132,16 +132,20 @@ try {
   delete record['corridorClaimed'];
   delete record['shortcutOpen'];
   record['generatorVersion'] = 1;
+  record['saveVersion'] = 1;
+  delete record['completions'];
   await write(JSON.stringify(record));
   await page.reload({ waitUntil: 'networkidle' });
   await resume();
   await key('KeyQ');
   await stone.waitFor();
   assert(await warning.isHidden());
-  assert.equal(await saved(), fresh);
-  const base = newJourney(0);
+  assert.deepEqual(JSON.parse((await saved())!), highlandJourney(2026));
+  const base = highlandJourney(0);
   const previous = {
     ...base,
+    saveVersion: 1,
+    completions: undefined,
     generatorVersion: 3,
     activated: ['entrance', 'midpoint'],
     checkpoint: 'midpoint',
@@ -161,9 +165,41 @@ try {
   const checkpoint = generateGraph(worldSeeds(0).graph).main.find((s) => s.kind === 'midpoint')!;
   assert.deepEqual(JSON.parse((await saved())!), {
     ...previous,
+    saveVersion: 2,
+    completions: 0,
     generatorVersion,
     echo: { x: checkpoint.x, z: checkpoint.z, amount: 307 },
   });
+
+  // 이번 회차와 누적 기록을 구분하고 읽기만 한 원본은 보존한다.
+  for (const [clears, eclipse] of [
+    [0, false],
+    [1, true],
+    [1, false],
+  ] as const) {
+    const raw = JSON.stringify({
+      ...highlandJourney(2026),
+      saveVersion: 1,
+      completions: undefined,
+      clears,
+      bosses: { monolith: eclipse, eclipse },
+      build: { ...base.build, split: clears > 0 },
+      echo: { x: 0, z: -25, amount: 123 },
+    });
+    await write(raw);
+    for (let pass = 0; pass < 2; pass++) {
+      await page.reload({ waitUntil: 'networkidle' });
+      await resume();
+      if (!pass) assert.equal(await saved(), raw);
+      await key('KeyQ');
+      await stone.waitFor();
+      assert.deepEqual(JSON.parse((await saved())!), {
+        ...JSON.parse(raw),
+        saveVersion: 2,
+        completions: 0,
+      });
+    }
+  }
 
   const damaged = '{"saveVersion":99}';
   await write(damaged);

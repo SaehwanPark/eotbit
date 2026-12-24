@@ -42,7 +42,7 @@ function clearHeading(graph: Graph, site: Site, heading: number) {
   throw Error('사수 석단을 놓을 방향이 없습니다.');
 }
 
-export function populate(graph: Graph, seed: number) {
+export function populate(graph: Graph, seed: number, decks = true) {
   const next = mulberry32(seed);
   const spawns: Spawn<Site>[] = [];
   const arenas = graph.main.filter((s) => s.kind === 'arena');
@@ -51,7 +51,7 @@ export function populate(graph: Graph, seed: number) {
     if (site.kind !== 'arena' && site.kind !== 'branch') continue;
     const first = site === graph.main[1];
     const later = site.id > graph.main.find((s) => s.kind === 'monolith')!.id;
-    const tiered = site === arenas[1] || site === arenas.at(-1);
+    const tiered = decks && (site === arenas[1] || site === arenas.at(-1));
     // 석단을 주 진입로에서 옆으로 빼고 트리오 전체를 같은 각도로 돌린다.
     const roll = first ? 0 : next();
     const approach = graph.routes.find((r) => r.to === site)!;

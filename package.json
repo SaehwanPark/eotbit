@@ -1,6 +1,6 @@
 {
   "name": "eotbit",
-  "version": "0.23.0",
+  "version": "0.24.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -21,6 +21,7 @@
     "play:journey": "tsx tools/play/play.ts journey",
     "profile": "tsx tools/play/profile.ts",
     "test:build": "tsx tools/check-build.ts",
+    "test:episode": "tsx tools/check-episode.ts",
     "test:world": "tsx tools/check-world.ts",
     "audio": "tsx tools/sound-bank.ts",
     "test:visibility": "tsx tools/play/visibility.ts",

@@ -199,7 +199,7 @@ export function clear(pilot: Pilot, site: Site | Passage) {
       !fighter.airborne &&
       stamina >= 25
     )
-      pilot.act(34, ['right'], ['jump']);
+      pilot.act(34, ['right'], field.layout.generatorVersion === 5 ? ['jump'] : []);
   }
   while (world.fighter.action.kind !== 'LOCOMOTION') pilot.act(1);
 }

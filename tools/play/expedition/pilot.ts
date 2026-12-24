@@ -186,7 +186,7 @@ export class Pilot {
         this.act(34, ['right']);
         continue;
       }
-      this.act(27, ['forward'], ['jump']);
+      if (this.field.layout.generatorVersion === 5) this.act(27, ['forward'], ['jump']);
       this.act(18, ['forward', stuck % 2 ? 'left' : 'right']);
     }
   }

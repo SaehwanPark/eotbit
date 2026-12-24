@@ -21,7 +21,7 @@ import { FIXED_DT } from './fixedLoop';
 import { FieldEnemy } from './field/fieldEnemy';
 import { Field } from './field/field';
 import { Campaign } from './field/campaign';
-import { newJourney, type Journey } from '../domain/progression/journey';
+import { highlandJourney, type Journey } from '../domain/progression/journey';
 
 export type { GameEvent } from './events';
 export const ROOM_RADIUS = 13;
@@ -63,9 +63,9 @@ export class World {
     readonly mode: GameMode = 'training',
     saved?: Journey,
   ) {
-    this.field = mode === 'field' ? new Field(seed) : null;
+    this.field = mode === 'field' ? new Field(seed, saved?.generatorVersion, saved?.stageId) : null;
     this.barrage = new Barrage(this.field ? 4 : 2);
-    this.campaign = this.field ? new Campaign(saved ?? newJourney(seed), this.rewards) : null;
+    this.campaign = this.field ? new Campaign(saved ?? highlandJourney(seed), this.rewards) : null;
     this.enemies = this.field
       ? [
           ...this.field.enemies,

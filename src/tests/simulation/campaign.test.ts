@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { rideTicks } from '../../simulation/field/shortcut';
-import { newJourney, type Journey } from '../../domain/progression/journey';
+import { highlandJourney, type Journey } from '../../domain/progression/journey';
 import { control, Controls, type Control } from '../../simulation/controls';
 import { World, type GameEvent } from '../../simulation/worldRuntime';
 
@@ -23,7 +23,11 @@ function start(save: Journey) {
 }
 
 it('레벨 비용을 한 번만 쓰며 비석에서 나온 뒤 최대 체력과 회복량을 적용한다', () => {
-  const { world, campaign, tap, events } = start({ ...newJourney(0), resonance: 200, heals: 1 });
+  const { world, campaign, tap, events } = start({
+    ...highlandJourney(0),
+    resonance: 200,
+    heals: 1,
+  });
   tap(control.interact);
   tap(control.confirm);
   tap(control.confirm);
@@ -42,7 +46,7 @@ it('레벨 비용을 한 번만 쓰며 비석에서 나온 뒤 최대 체력과 
 });
 
 it.each([0, 40])('회수 전 다시 쓰러지면 새 미사용분 %i만 잔향으로 남는다', (amount) => {
-  const { world, campaign, tap, fall } = start({ ...newJourney(2026), resonance: 250 });
+  const { world, campaign, tap, fall } = start({ ...highlandJourney(2026), resonance: 250 });
   world.z = -4;
   world.fighter.gauge = 93;
   fall();
@@ -57,7 +61,7 @@ it.each([0, 40])('회수 전 다시 쓰러지면 새 미사용분 %i만 잔향�
 
 it('복원한 잔향은 접근 시 한 번만 지급하고 다음 저장에서 제거한다', () => {
   const { world, campaign, tap, events } = start({
-    ...newJourney(2026),
+    ...highlandJourney(2026),
     echo: { x: 0, z: 4, amount: 356 },
     resonance: 40,
   });
@@ -70,7 +74,7 @@ it('복원한 잔향은 접근 시 한 번만 지급하고 다음 저장에서 �
 });
 
 it('해금된 중간 비석과 코어는 복귀·재접속 뒤에도 유지한다', () => {
-  const saved = { ...newJourney(0), bosses: { monolith: true, eclipse: false } };
+  const saved = { ...highlandJourney(0), bosses: { monolith: true, eclipse: false } };
   const { world, campaign, tap, fall } = start(saved);
   const stone = world.field!.stones.find((s) => s.kind === 'midpoint')!;
   world.x = stone.x;
@@ -94,7 +98,7 @@ it('해금된 중간 비석과 코어는 복귀·재접속 뒤에도 유지한�
 });
 
 it('선돌지기 처치 전에는 바람샘 양쪽에서 Q를 눌러도 진행하지 않는다', () => {
-  const { world, campaign, tap } = start(newJourney(2026));
+  const { world, campaign, tap } = start(highlandJourney(2026));
   const spring = world.field!.shortcut;
   for (const p of [spring.upper, spring.lower]) {
     Object.assign(world, { x: p.x, z: p.z, ground: p.y });
@@ -105,7 +109,7 @@ it('선돌지기 처치 전에는 바람샘 양쪽에서 Q를 눌러도 진행�
 
 it('상층에서 연 바람샘은 사망 뒤 재사용하고 도착해도 비석과 메아리는 그대로다', () => {
   const { world, campaign, tap, fall, events } = start({
-    ...newJourney(2026),
+    ...highlandJourney(2026),
     checkpoint: 'midpoint',
     activated: ['entrance', 'midpoint'],
     bosses: { monolith: true, eclipse: false },

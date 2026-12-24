@@ -1,3 +1,4 @@
+import { plainVersion } from '../../domain/progression/journey';
 import {
   coordinates,
   planCrossings,
@@ -31,7 +32,11 @@ export class Traversal {
   readonly sections;
   readonly shelf;
   overShelf(p: Point) {
-    return Math.abs(p.x - this.shelf.x) <= 4 && Math.abs(p.z - this.shelf.z) <= 5;
+    return (
+      this.field.layout.generatorVersion !== plainVersion &&
+      Math.abs(p.x - this.shelf.x) <= 4 &&
+      Math.abs(p.z - this.shelf.z) <= 5
+    );
   }
   readonly broken = new Map<Stone, number>();
   readonly terraces;
@@ -43,7 +48,10 @@ export class Traversal {
   rewardedAt = -Infinity;
   constructor(private readonly field: Field) {
     const { layout, terrain } = field;
-    this.sections = planCrossings(layout.graph, terrain, layout.crossingSeed);
+    this.sections =
+      layout.generatorVersion === plainVersion
+        ? []
+        : planCrossings(layout.graph, terrain, layout.crossingSeed);
     const arenas = layout.graph.main.filter((s) => s.kind === 'arena');
     const cliff = arenas[2]!;
     this.shelf = { x: cliff.x - cliff.flatRadius - 3, z: cliff.z + 4, y: cliff.elevation - 3.15 };
@@ -112,7 +120,8 @@ export class Traversal {
 
   wind(p: World) {
     if (this.standing?.stone.updraft) return true;
-    if (Math.hypot(this.shelf.x - p.x, this.shelf.z - p.z) <= 1.45) return true;
+    if (this.overShelf(p) && Math.hypot(this.shelf.x - p.x, this.shelf.z - p.z) <= 1.45)
+      return true;
     return this.terraces.some((t) => Math.hypot(t.wind.x - p.x, t.wind.z - p.z) <= 1.45);
   }
   // 석단 아래에는 원래 초원이 있다. 모서리에서 걸어 나가면 그 지면까지 떨어진다.
@@ -141,6 +150,31 @@ export class Traversal {
 
   trace(x: number, y: number, z: number, bx: number, by: number, bz: number) {
     let first = 1;
+    // 평원의 선돌은 카메라와 탄, 빔에 같은 가림 경계를 쓴다.
+    if (this.field.layout.generatorVersion === plainVersion) {
+      const dx = bx - x,
+        dz = bz - z,
+        len = dx * dx + dz * dz;
+      for (const p of this.field.layout.props) {
+        if (
+          !p.pillar ||
+          len === 0 ||
+          Math.abs(p.x - x) > Math.abs(dx) + 1 ||
+          Math.abs(p.z - z) > Math.abs(dz) + 1
+        )
+          continue;
+        const u = p.x - x,
+          v = p.z - z;
+        const mid = (u * dx + v * dz) / len;
+        const chord = p.radius ** 2 - (u - mid * dx) ** 2 - (v - mid * dz) ** 2;
+        if (chord < 0) continue;
+        const half = Math.sqrt(chord / len);
+        const t = Math.max(0, mid - half);
+        if (mid + half < 0 || t >= first) continue;
+        const height = y + (by - y) * t - this.field.terrain.getTerrainHeight(p.x, p.z);
+        if (height >= 0 && height <= p.height * 0.86) first = t;
+      }
+    }
     for (const t of this.terraces) {
       if (
         t.x < Math.min(x, bx) - 8 ||

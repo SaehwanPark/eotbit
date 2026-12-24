@@ -1,3 +1,5 @@
+import { planPlains } from '../../domain/world/plains';
+import { plainVersion } from '../../domain/progression/journey';
 import { passages } from '../../domain/world/passages';
 import { shrinePoint, shrines } from '../../domain/progression/journey';
 import { planHighland, type Highland } from '../../domain/world/highland';
@@ -49,8 +51,8 @@ export class Field {
   readonly cleared = new Set<number>();
   private readonly orders: AttackOrder[];
 
-  constructor(seed: number) {
-    this.layout = planHighland(seed);
+  constructor(seed: number, version?: number, stage = 1) {
+    this.layout = version === plainVersion ? planPlains(seed, stage) : planHighland(seed);
     this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
     this.shortcut = new Shortcut(this.layout.graph);
     this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed);
@@ -133,6 +135,7 @@ export class Field {
     }
     this.boss?.confine(world);
     const allowed = (x: number, z: number) =>
+      (this.layout.generatorVersion !== plainVersion || this.terrain.walkable(x, z)) &&
       this.clearAt(x, z) &&
       (!this.traversal.overShelf({ x: previousX, z: previousZ }) ||
         !this.terrain.walkable(x, z) ||

@@ -9,7 +9,8 @@ import {
 } from '../world/graph';
 import { initialBuild, type Bosses, type Build } from './growth';
 
-export const saveVersion = 1;
+export const saveVersion = 2;
+export const plainVersion = 6;
 export const shrines = ['entrance', 'midpoint', 'threshold'] as const;
 export type Shrine = (typeof shrines)[number];
 export type Echo = Point & {
@@ -25,6 +26,7 @@ export interface Journey {
   readonly activated: readonly Shrine[];
   readonly bosses: Bosses;
   readonly clears: number;
+  readonly completions: number;
   readonly ending: boolean;
   readonly build: Build;
   readonly echo: Echo | null;
@@ -35,7 +37,7 @@ export interface Journey {
   readonly heals: number;
 }
 
-export function newJourney(seed: number): Journey {
+export function highlandJourney(seed: number): Journey {
   return {
     saveVersion,
     generatorVersion,
@@ -45,6 +47,7 @@ export function newJourney(seed: number): Journey {
     activated: ['entrance'],
     bosses: { monolith: false, eclipse: false },
     clears: 0,
+    completions: 0,
     ending: false,
     build: initialBuild,
     echo: null,
@@ -54,6 +57,10 @@ export function newJourney(seed: number): Journey {
     resonance: 0,
     heals: 0,
   };
+}
+
+export function newJourney(seed: number): Journey {
+  return { ...highlandJourney(seed), generatorVersion: plainVersion };
 }
 
 const allRewards: Bosses = { monolith: true, eclipse: true };
@@ -68,12 +75,12 @@ export function nextRun(progress: Journey): Journey {
   return {
     ...fresh,
     clears: progress.clears,
+    completions: progress.completions,
     corridorClaimed: progress.corridorClaimed,
     kills: progress.kills,
     build: progress.build,
     resonance: progress.resonance,
     heals: progress.heals,
-    echo: progress.echo,
   };
 }
 
@@ -85,7 +92,12 @@ export function shrinePoint(graph: Graph, kind: Shrine): Point {
   const site = graph.sites.find((s) => s.kind === kind);
   if (!site) throw Error('비석이 없는 경로입니다.');
   const { ux, uz } = departure(graph, site);
-  return { x: site.x - 3 * ux + 2.4 * uz, z: site.z - 3 * uz - 2.4 * ux };
+  // 갈림길에서 진행 방향의 왼쪽에 놓으면 들어오는 길을 막는다.
+  const side =
+    kind === 'midpoint' && graph.routes.some((r) => r.from === site && r.to.kind === 'branch')
+      ? -2.4
+      : 2.4;
+  return { x: site.x - 3 * ux + side * uz, z: site.z - 3 * uz - side * ux };
 }
 
 // 비석과 반대편에 놓아 두 Q 상호작용의 범위를 분리한다.

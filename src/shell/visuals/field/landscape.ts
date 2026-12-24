@@ -37,17 +37,26 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
       const x = left + col,
         z = top + row;
       const gap = field.traversal.gap({ x, z });
-      const cliff = terrain.edgeDistance(x, z) > 1.5 || gap;
+      const meadow = field.layout.generatorVersion === 6 && field.layout.stageId === 1;
+      const cliff = !meadow && (terrain.edgeDistance(x, z) > 1.5 || gap);
       const cut = cliff ? 12 + Math.sin(x * 4 + z * 7) * 1.9 + Math.cos(z * 1.8 - x * 2.9) : 0;
       const y = gap ? -19 : terrain.getTerrainHeight(x, z) - cut;
-      positions.push(x, y, z);
+      const edge = terrain.edgeDistance(x, z);
+      positions.push(
+        x,
+        meadow && edge > 1.5
+          ? Math.sin(x * 0.18 + z * 0.06) * Math.min((edge - 1.5) * 0.36, 1.7) -
+              Math.min((edge - 1.5) * 0.12, 1)
+          : y,
+        z,
+      );
       // 경계를 공유하는 정점은 이웃 타일에서도 같은 차분으로 법선을 얻는다.
       const dx = terrain.getTerrainHeight(x - 1, z) - terrain.getTerrainHeight(x + 1, z);
       const dz = terrain.getTerrainHeight(x, z - 1) - terrain.getTerrainHeight(x, z + 1);
       const inv = 1 / Math.hypot(dx, 2, dz);
       normals.push(dx * inv, 2 * inv, dz * inv);
       uv.push(x / 6.6, (-z + (cliff ? y : 0)) / 6.6);
-      blend.push(cliff ? -4 : terrain.stoneRatio(x, z));
+      blend.push(cliff ? -4 : terrain.stoneRatio(x, z) * (meadow ? 0.54 : 1));
       if (row === tileSize || col === tileSize) continue;
       const i = row * width + col;
       indices.push(i, i + width, i + 1, i + 1, i + width, i + width + 1);
@@ -125,7 +134,10 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   scene.background = sky;
   scene.environment = sky;
   scene.environmentIntensity = 0.37;
-  scene.fog = new FogExp2(new Color(0x859eaf), 0.0064);
+  scene.fog = new FogExp2(
+    new Color(0x859eaf),
+    field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
+  );
   const material = terrainMaterial(stone, grass, normal);
   const terrain = field.terrain;
   const count = ((terrain.maxX - terrain.minX) * (terrain.maxZ - terrain.minZ)) / tileSize ** 2;

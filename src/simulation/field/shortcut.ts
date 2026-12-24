@@ -25,7 +25,13 @@ export class Shortcut {
   }
 
   nearby(world: World, range = 2) {
-    if (this.riding || world.fighter.airborne || world.field!.boss) return null;
+    if (
+      world.field!.layout.generatorVersion !== 5 ||
+      this.riding ||
+      world.fighter.airborne ||
+      world.field!.boss
+    )
+      return null;
     for (const point of [this.lower, this.upper])
       if (
         Math.abs(world.ground - point.y) <= 0.25 &&

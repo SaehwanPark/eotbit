@@ -1,3 +1,4 @@
+import { newJourney } from '../domain/progression/journey';
 import { referenceSeed } from '../domain/world/graph';
 import '../shell/ui/game.css';
 import { playFocus } from '../shell/engine/playFocus';
@@ -24,7 +25,8 @@ const training = manual
 const seed = manual ? Number(params.get('seed')) >>> 0 : referenceSeed;
 const saveKey = manual ? 'eotbit.dev.' + seed : profiling ? 'eotbit.profile.' + seed : undefined;
 const save = training ? null : new GameSave(() => window.localStorage, saveKey);
-const saved = save?.read() ?? undefined;
+const episode = manual ? params.get('scene') === 'episode' : !profiling;
+const saved = save?.read() ?? (episode && !training ? newJourney(seed) : undefined);
 const input = new Controls();
 const events: GameEvent[] = [];
 const impact = manual ? undefined : new HitStop();
@@ -66,7 +68,14 @@ const step = () => {
   focus?.menu(!!world.campaign?.menu);
   if (save && world.campaign?.dirty) {
     world.campaign.dirty = false;
-    if (!save.warning && !save.write(world.campaign.snapshot())) showSaveWarning();
+    if (!save.warning) {
+      if (!save.write(world.campaign.snapshot())) showSaveWarning();
+      else if (
+        !manual &&
+        world.field?.layout.generatorVersion !== world.campaign.data.generatorVersion
+      )
+        location.reload();
+    }
   }
   stress?.tickShots();
 };
@@ -92,7 +101,7 @@ if (import.meta.env.DEV && !manual && params.has('tune')) {
 if (manual) {
   const { exposeSession } = await import('./playtest');
   const scene = params.get('scene');
-  if (scene && !saved) (await import('./playScenes')).setupScene(world, scene);
+  if (scene && !saved && !episode) (await import('./playScenes')).setupScene(world, scene);
   exposeSession(world, events, step, render);
 } else {
   const guide = connectGuide(input, focus?.pause);

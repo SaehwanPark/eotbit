@@ -1,5 +1,6 @@
+import { windcrestExit } from '../../domain/progression/episode';
 import { expect, it } from 'vitest';
-import { newJourney } from '../../domain/progression/journey';
+import { highlandJourney } from '../../domain/progression/journey';
 import { generatorVersion } from '../../domain/world/graph';
 import { World } from '../../simulation/worldRuntime';
 import { GameSave } from '../../shell/storage/gameSave';
@@ -14,12 +15,12 @@ function memory(start: string | null) {
   });
   return { storage, read: () => current };
 }
-const run = newJourney(0);
+const run = highlandJourney(0);
 it.each([
   '{',
   '{}',
   JSON.stringify({ ...run, generatorVersion: 99 }),
-  JSON.stringify({ ...run, saveVersion: 2 }),
+  JSON.stringify({ ...run, saveVersion: 99 }),
   JSON.stringify({ ...run, kills: -2 }),
   JSON.stringify({ ...run, activated: ['entrance', 'midpoint'] }),
 ])('읽을 수 없는 기록은 보존한다 %#', (raw) => {
@@ -89,6 +90,8 @@ it.each([1, 2, 3])(
   (version) => {
     const progress = {
       ...run,
+      saveVersion: 1,
+      completions: undefined,
       generatorVersion: version,
       checkpoint: 'midpoint',
       activated: ['entrance', 'midpoint'],
@@ -115,6 +118,8 @@ it.each([1, 2, 3])(
     expect(site.kind).toBe('midpoint');
     expect(world.campaign!.snapshot()).toEqual({
       ...progress,
+      saveVersion: 2,
+      completions: 0,
       generatorVersion,
       shortcutOpen: version === 3,
       echo: { x: site.x, z: site.z, amount: 325 },
@@ -131,7 +136,15 @@ it.each([1, 2, 3])(
 it.each([3, 4])('생성기 %i의 다리가 돌아가도 같은 층에서만 메아리를 회수한다', (version) => {
   for (const layer of ['lower', 'upper']) {
     const echo = { x: 164.95827061406166, z: -135.12286924489004, amount: 327, layer };
-    const m = memory(JSON.stringify({ ...newJourney(2026), generatorVersion: version, echo }));
+    const m = memory(
+      JSON.stringify({
+        ...highlandJourney(2026),
+        saveVersion: 1,
+        completions: undefined,
+        generatorVersion: version,
+        echo,
+      }),
+    );
     const saved = new GameSave(m.storage).read()!;
     const world = new World(2026, () => {}, 'field', saved);
     const { x, z, y } = world.field!.traversal.terraces[0]!;
@@ -152,7 +165,15 @@ it('이전 도로에 생긴 협곡 안의 메아리를 입구 고정석에서 �
   const [entry, second] = bridge.stones;
   const echo = { x: (entry!.x + second!.x) / 2, z: (entry!.z + second!.z) / 2, amount: 209 };
   expect(field.traversal.gap(echo)).toBe(true);
-  const m = memory(JSON.stringify({ ...newJourney(seed), generatorVersion: 4, echo }));
+  const m = memory(
+    JSON.stringify({
+      ...highlandJourney(seed),
+      saveVersion: 1,
+      completions: undefined,
+      generatorVersion: 4,
+      echo,
+    }),
+  );
   const port = new GameSave(m.storage);
   const restored = new World(seed, () => {}, 'field', port.read()!);
   const { x, z, y } = entry!;
@@ -167,3 +188,34 @@ it('이전 도로에 생긴 협곡 안의 메아리를 입구 고정석에서 �
     resonance: 209,
   });
 });
+
+it.each([
+  { clears: 0, eclipse: false, ending: false, exit: 1 },
+  { clears: 1, eclipse: true, ending: true, exit: 2 },
+  { clears: 1, eclipse: true, ending: false, exit: 2 },
+  { clears: 1, eclipse: false, ending: false, exit: 1 },
+])(
+  '등반 저장의 두 번째 로드에도 장 해금과 완주를 분리한다 %#',
+  ({ clears, eclipse, ending, exit }) => {
+    const old = {
+      ...highlandJourney(2026),
+      saveVersion: 1,
+      completions: undefined,
+      clears,
+      ending,
+      bosses: { monolith: eclipse, eclipse },
+      echo: { x: 0, z: -25, amount: 123 },
+      build: { ...run.build, split: clears > 0 },
+    };
+    const raw = JSON.stringify(old);
+    const m = memory(raw);
+    const save = new GameSave(m.storage);
+    const migrated = save.read()!;
+    expect(m.read()).toBe(raw);
+    expect(migrated).toEqual({ ...old, saveVersion: 2, completions: 0 });
+    expect(save.write(migrated)).toBe(true);
+    const again = new GameSave(m.storage).read()!;
+    expect(again).toEqual(migrated);
+    expect(windcrestExit(again.bosses)).toBe(exit);
+  },
+);
