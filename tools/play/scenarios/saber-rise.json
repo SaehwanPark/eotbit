@@ -1,0 +1,150 @@
+{
+  "seed": 2026,
+  "steps": [
+    {
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 31,
+      "expect": { "player": { "sprinting": true, "locked": 1 } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 11,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "active" } } }
+    },
+    {
+      "ticks": 15,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "startup" } },
+        "events": [{ "type": "ATTACK_START", "tick": 59, "comboStep": 2 }]
+      }
+    },
+    { "ticks": 3, "capture": true },
+    {
+      "ticks": 3,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "active" } },
+        "events": [{ "type": "MELEE_HIT", "tick": 65, "comboStep": 2, "weak": true, "first": true }]
+      }
+    },
+    { "ticks": 2, "capture": true },
+    {
+      "ticks": 2,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "active" } } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "recovery" } }
+      }
+    },
+    {
+      "ticks": 14,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 27,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    { "ticks": 1, "capture": true, "expect": { "player": { "action": { "kind": "LOCOMOTION" } } } },
+    {
+      "ticks": 17,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "LOCOMOTION" } } }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "startup" } },
+        "events": [{ "type": "ATTACK_START", "tick": 131, "comboStep": 2 }]
+      }
+    },
+    {
+      "ticks": 6,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "active" } } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 46,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "LOCOMOTION" } } }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "startup" } },
+        "events": [{ "type": "ATTACK_START", "tick": 185, "comboStep": 1 }]
+      }
+    },
+    { "ticks": 3, "capture": true }
+  ]
+}
