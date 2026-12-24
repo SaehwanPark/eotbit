@@ -173,6 +173,8 @@ export function applyDefense(
     hp: Math.max(0, vitals.hp - event.damage),
     stamina: broken ? 0 : Math.min(vitals.maxStamina, next),
     maxStamina: vitals.maxStamina,
+    gained: gauge - vitals.gauge,
+    overflow: Math.max(0, gauge - offense.fullGauge),
     gauge: gauge >= offense.fullGauge - 1e-9 ? offense.fullGauge : gauge,
     guardBreak: broken
       ? { remaining: stamina.guardBreak, recoveryDelay: stamina.recoveryDelay }

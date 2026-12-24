@@ -42,8 +42,26 @@ function event(action: Action, down: boolean): DeviceInput {
 }
 
 // 별도의 시뮬레이션에서 전투를 읽고 키 입력표만 만든다. 실제 재생은 새 브라우저에서 한다.
-export type Strategy = 'blade' | 'ordinary' | 'counter' | 'auto';
+export type Strategy = 'blade' | 'neutral' | 'ordinary' | 'counter' | 'auto';
+export class Perfect extends Error {
+  constructor(readonly press: number) {
+    super('완벽 흡수 입력 ' + press);
+  }
+}
+export interface Policy {
+  strategy: Strategy;
+  fieldCadence: number;
+  bossCadence: number;
+  finalCadence?: number;
+  lateCadence?: number;
+  avoid: Set<number>;
+  oneAttempt?: boolean;
+}
 export class Pilot {
+  policy?: Policy;
+  private lastPress = 0;
+  overflow = 0;
+  absorbed = 0;
   strategy: Strategy = 'auto';
   fieldCadence: number | undefined;
   readonly events: GameEvent[] = [];
@@ -82,6 +100,12 @@ export class Pilot {
       ticks > 0 && ticks <= 3600 && this.world.tick < 90000,
       '탐색 경로가 제한 시간을 넘었습니다.',
     );
+    if (this.strategy === 'blade' && tap.some((k) => k === 'ranged' || k === 'melee'))
+      throw Error('해방 금지');
+    if (this.strategy === 'ordinary' && hold.includes('guard') && !this.held.has('guard')) {
+      this.lastPress = this.world.tick + 1;
+      if (this.policy?.avoid.has(this.lastPress)) hold = hold.filter((k) => k !== 'guard');
+    }
     const input: DeviceInput[] = [];
     const press = (key: Action, down: boolean) => {
       input.push(event(key, down));
@@ -99,7 +123,19 @@ export class Pilot {
     if (!input.length && prev && !prev.expect && prev.ticks + ticks <= 3600) prev.ticks += ticks;
     else this.steps.push({ ticks, input });
     for (let i = 0; i < ticks; i++) {
+      const { fighter } = this.world;
+      const { overflow, absorbed } = fighter;
+      const from = this.events.length;
       this.world.advance(this.controls);
+      this.overflow += fighter.overflow - overflow;
+      this.absorbed += fighter.absorbed - absorbed;
+      if (this.policy && this.strategy === 'ordinary') {
+        for (let j = from; j < this.events.length; j++) {
+          const type = this.events[j]!.type;
+          if (type === 'PERFECT_ABSORB' || type === 'PERFECT_BEAM')
+            throw new Perfect(this.lastPress);
+        }
+      }
       // 이동 중인 전투와 점프도 한 틱에 한 항목에만 넣는다.
       const key = this.campaign.menu
         ? 'rest'

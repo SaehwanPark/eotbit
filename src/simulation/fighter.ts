@@ -1,4 +1,4 @@
-import { lightAttack, movement, stamina, release } from '../domain/combat/constants';
+import { lightAttack, movement, stamina, release, offense } from '../domain/combat/constants';
 import { initialBuild, attributes, type Build } from '../domain/progression/growth';
 import { releaseThreshold, type Release } from '../domain/combat/release';
 import {
@@ -61,9 +61,15 @@ export class Fighter {
   requestedRelease: 'ranged' | 'melee' | null = null;
   deniedAt = -Infinity;
   gauge = 0;
+  absorbed = 0;
+  overflow = 0;
   storeCharge(color: Polarity, amount: number) {
-    if (this.polarity === color) this.gauge = Math.min(100, this.gauge + amount);
-    else this.reserve[color] = Math.min(100, this.reserve[color] + amount);
+    const current = this.polarity === color;
+    const charged = (current ? this.gauge : this.reserve[color]) + amount;
+    this.overflow += Math.max(0, charged - offense.fullGauge);
+    const kept = Math.min(offense.fullGauge, charged);
+    if (current) this.gauge = kept;
+    else this.reserve[color] = kept;
   }
   private reserve = { white: 0, black: 0 };
   auraUntil = 0;
@@ -163,7 +169,7 @@ export class Fighter {
     if (!change) return false;
     this.pending.consume(control.switch);
     this.polarity = change.to;
-    this.gauge = Math.min(100, this.gauge + this.reserve[change.to]);
+    this.storeCharge(change.to, this.reserve[change.to]);
     this.reserve[change.to] = 0;
     this.switchAt = this.now + ticks(change.cooldown);
     const before = this.stamina;
@@ -428,6 +434,8 @@ export class Fighter {
     if (beamRecovery) this.guardRegenDue = false;
     this.hp = result.hp;
     this.stamina = result.stamina;
+    this.absorbed += result.gained;
+    this.overflow += result.overflow;
     this.gauge = result.gauge;
     if (event.type === 'ENEMY_PARRIED') this.parriedAt = this.now;
     if (

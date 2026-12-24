@@ -81,7 +81,7 @@ export function snow(p: Pilot, index: number) {
     p.chambers[seal] = world.tick - entered;
     assert.deepEqual(campaign.data.seals, orders[index]!.slice(0, i + 1));
     if (i === 1) {
-      assert(fight(p, field.monolith, 'melee', 8), '서리종');
+      assert(fight(p, field.monolith, 'melee', p.policy?.bossCadence ?? 8), '서리종');
       p.walk(hub, 1);
       walk(0, -114);
       p.act(105, ['forward']);

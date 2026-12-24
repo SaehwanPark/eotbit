@@ -43,6 +43,8 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
+  if (source.startsWith('compare-'))
+    return scenarioSchema.parse((await import('./expedition/measured')).compare(source));
   if (/^(fork-|trial-)/.test(source))
     return scenarioSchema.parse((await import('./expedition/trials')).trial(source));
   const sky = /^(sky|stair|summit|rescue)-(2026|4)$/.exec(source);

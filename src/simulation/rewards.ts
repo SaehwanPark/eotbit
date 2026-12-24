@@ -1,4 +1,3 @@
-import { offense } from '../domain/combat/constants';
 import { emptyCombo, rewardKill, type KillCombo } from '../domain/progression/combo';
 import type { Enemy } from './enemyRuntime';
 import type { World } from './worldRuntime';
@@ -16,7 +15,7 @@ export class Rewards {
     const amount = world.practice ? 0 : reward.resonance;
     this.resonance += amount;
     if (!world.practice) world.campaign?.reward(world, enemy.polarity, reward.crystalDropBoosted);
-    world.fighter.gauge = Math.min(offense.fullGauge, world.fighter.gauge + reward.gaugeGain);
+    world.fighter.storeCharge(world.fighter.polarity, reward.gaugeGain);
     if (reward.type === 'COMBO_3_COMPLETED') {
       const f = world.fighter;
       if (f.build.cores[f.polarity] === 'gold')

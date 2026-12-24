@@ -4,7 +4,7 @@ import { snow } from './snow';
 import { sceneJourney } from '../../../src/app/playScenes';
 import assert from 'node:assert/strict';
 import { newJourney } from '../../../src/domain/progression/journey';
-import { Pilot } from './pilot';
+import { Pilot, type Policy } from './pilot';
 import { clear, travel } from './encounter';
 import { rest, retry } from './journey';
 import { startOver } from './return';
@@ -30,8 +30,18 @@ function grow(p: Pilot, goal: number, forge: number) {
   }
   rest(p, keys);
 }
-export function runChapter(start: Journey, side: boolean, stopBeforeFinal = false) {
+export function runChapter(
+  start: Journey,
+  side: boolean,
+  stopBeforeFinal = false,
+  policy?: Policy,
+) {
   const p = new Pilot(start);
+  if (policy) {
+    p.policy = policy;
+    p.strategy = policy.strategy;
+    p.fieldCadence = policy.fieldCadence;
+  }
   const { seed, stageId: stage } = start;
   const { field, world } = p;
   p.act(1, [], ['confirm']);
@@ -58,7 +68,14 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
       assert(p.campaign.data.mirror);
     }
     travel(p, 3, 4);
-    assert(fight(p, field.monolith, 'melee', 8), field.monolith.name);
+    const won = fight(
+      p,
+      field.monolith,
+      policy?.strategy === 'ordinary' ? 'kite' : 'melee',
+      policy?.bossCadence ?? 8,
+    );
+    if (!won && policy?.oneAttempt) return p;
+    assert(won, field.monolith.name);
     p.walk(field.monolith.arena, 2);
     if (stage === 5) {
       lockGear(p);
@@ -68,6 +85,7 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
   const forge = forgeGoals[stage - 1]!;
   if (stage === 1) rest(p, ['vit', 'vit', 'vit', 'vit', 'end', 'res', 'forgeWhite']);
   else grow(p, stage * 10 - 5, forge - 1);
+  if (policy?.lateCadence) p.fieldCadence = policy.lateCadence;
   if (stage === 4) {
     travel(p, 5, 1);
     travel(p, 1, 3);
@@ -94,9 +112,10 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
     stage <= 4 || stage === 6
       ? (['kite', 'counter', 'melee', 'parry', 'range'] as const)
       : (['counter', 'melee', 'kite', 'parry', 'range'] as const);
-  for (const tactic of tactics) {
+  for (const tactic of policy?.strategy === 'ordinary' ? (['kite'] as const) : tactics) {
     if (!world.fighter.hp) retry(p);
-    if (fight(p, field.eclipse, tactic, 8)) break;
+    if (fight(p, field.eclipse, tactic, policy?.finalCadence ?? policy?.bossCadence ?? 8)) break;
+    if (policy?.oneAttempt) return p;
   }
   if (stage === 7) {
     assert(p.campaign.data.night && p.campaign.sunsetAt !== null);
@@ -105,9 +124,9 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
       p.checkpoint(true);
     }
     assert(field.night!.active);
-    for (const tactic of tactics) {
+    for (const tactic of policy?.strategy === 'ordinary' ? (['kite'] as const) : tactics) {
       if (!world.fighter.hp) retry(p);
-      if (fight(p, field.night!, tactic, 8)) break;
+      if (fight(p, field.night!, tactic, policy?.bossCadence ?? 8)) break;
     }
     assert.equal(p.campaign.data.completions, 1);
     for (const ticks of [80, 210, 194, 131, 152]) {
@@ -119,24 +138,25 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
   p.checkpoint(true);
   if (stage === 1)
     assert(!p.steps.some((s) => s.input?.some((i) => i.kind === 'key' && i.code === 'Space')));
-  console.error({
-    seed,
-    stage,
-    hits: p.events.filter((e) => e.type === 'HIT').length,
-    heals: p.events.filter((e) => e.type === 'HEAL').length,
-    level: level(p.campaign.data.build.stats),
-    saber: p.campaign.data.build.saber,
-    balance: p.world.rewards.resonance,
-    cost: levelCost(p.campaign.data.build.stats),
-    crystals: p.campaign.data.build.crystals,
-    side,
-    tick: world.tick,
-    kills: p.campaign.data.kills,
-    time: p.time,
-    ...(stage === 4 && { chambers: p.chambers }),
-    boss: p.events.filter((e) => e.type === 'BOSS_DEFEATED'),
-    falls: p.events.filter((e) => e.type === 'FALLEN'),
-  });
+  if (!policy)
+    console.error({
+      seed,
+      stage,
+      hits: p.events.filter((e) => e.type === 'HIT').length,
+      heals: p.events.filter((e) => e.type === 'HEAL').length,
+      level: level(p.campaign.data.build.stats),
+      saber: p.campaign.data.build.saber,
+      balance: p.world.rewards.resonance,
+      cost: levelCost(p.campaign.data.build.stats),
+      crystals: p.campaign.data.build.crystals,
+      side,
+      tick: world.tick,
+      kills: p.campaign.data.kills,
+      time: p.time,
+      ...(stage === 4 && { chambers: p.chambers }),
+      boss: p.events.filter((e) => e.type === 'BOSS_DEFEATED'),
+      falls: p.events.filter((e) => e.type === 'FALLEN'),
+    });
   return p;
 }
 
