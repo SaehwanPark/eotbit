@@ -1,4 +1,6 @@
 import {
+  BufferGeometry,
+  MeshBasicMaterial,
   AdditiveBlending,
   DoubleSide,
   DynamicDrawUsage,
@@ -86,20 +88,42 @@ export function createShotTrails(scene: Scene, world: World) {
   const mesh = new Mesh(shape, material);
   mesh.frustumCulled = false;
   scene.add(mesh);
+  const arrowShape = new BufferGeometry();
+  const arrows = new Float32BufferAttribute(new Float32Array(shots.capacity * 9), 3);
+  arrowShape.setAttribute('position', arrows);
+  const warning = new Mesh(
+    arrowShape,
+    new MeshBasicMaterial({ color: 0xffedbe, side: DoubleSide }),
+  );
+  warning.frustumCulled = false;
+  scene.add(warning);
   let last = -1;
   return () => {
     if (world.tick === last) return;
     last = world.tick;
     mesh.visible = shots.count > 0;
+    warning.visible = false;
+    let n = 0;
     if (!mesh.visible) return;
     shape.instanceCount = shots.count;
     for (let i = 0; i < shots.count; i++) {
       const x = shots.x[i]!,
         z = shots.z[i]!;
       const ground = world.field?.terrain.getTerrainHeight(x, z) ?? 0;
+      if (shots.pause[i]) {
+        const yaw = Math.atan2(-shots.vx[i]!, shots.vz[i]!);
+        const y = shots.y[i]! + 0.34;
+        for (const a of [0, 2.52, -2.52]) {
+          const r = a === 0 ? 1.25 : 0.55;
+          arrows.setXYZ(n++, x + Math.sin(yaw + a) * r, y, z - Math.cos(yaw + a) * r);
+        }
+      }
       centers.setXYZW(i, x, shots.y[i]!, z, shots.black[i] ? -shots.radius[i]! : shots.radius[i]!);
       velocities.setXYZW(i, shots.vx[i]!, shots.vy[i]!, shots.vz[i]!, ground);
     }
+    warning.visible = n > 0;
+    arrowShape.setDrawRange(0, n);
+    arrows.needsUpdate = true;
     centers.needsUpdate = velocities.needsUpdate = true;
   };
 }

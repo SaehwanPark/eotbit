@@ -118,7 +118,9 @@ export class Pilot {
       echo: !!echo,
     });
     step.expect = {
-      ...(ending ? { endingVisible: true, unlockedStage: 2 } : {}),
+      ...(ending
+        ? { endingVisible: true, unlockedStage: Math.min(7, this.campaign.data.stageId + 1) }
+        : {}),
       field: { site: this.field.current.id },
       player: { hp, polarity, airborne: this.world.fighter.airborne },
       journey: {

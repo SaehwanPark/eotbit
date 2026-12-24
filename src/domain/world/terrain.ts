@@ -1,3 +1,4 @@
+import { coastHeight } from './coast';
 import { createNoise2D } from 'simplex-noise';
 import { mulberry32 } from '../shared/prng';
 import { roadRadius, walkMargin, landingSpan } from './connections';
@@ -22,7 +23,7 @@ export class Terrain {
   private readonly edges: Float32Array;
   private readonly paving: Float32Array;
 
-  constructor(graph: Graph, seed: number) {
+  constructor(graph: Graph, seed: number, stage = 1) {
     const xs = graph.sites.map((s) => s.x),
       zs = graph.sites.map((s) => s.z);
     this.minX = down(Math.min(...xs));
@@ -38,6 +39,8 @@ export class Terrain {
       this.stamp(x, z, elevation, flatRadius, flatRadius * 0.76);
     for (const route of graph.routes) this.road(route);
     const noise = createNoise2D(mulberry32(seed));
+    const gate = graph.sites[4]!,
+      shore = graph.sites[10]!;
     for (let z = this.minZ; z <= this.maxZ; z++) {
       for (let x = this.minX; x <= this.maxX; x++) {
         const i = this.index(x, z),
@@ -45,7 +48,16 @@ export class Terrain {
         const rough =
           noise(x / 28, z / 28) + 0.48 * noise(x / 10, z / 10) + 0.2 * noise(x / 4, z / 4);
         const drop = smooth((edge - 2) / 14);
-        const height = this.heights[i]!;
+        let height = this.heights[i]!;
+        if (stage === 2) {
+          height += coastHeight(x, z, gate, shore);
+          // 비탈의 절벽은 가운데에서만 끊긴다. 양끝은 낮은 물가에서 걸어 오르는 경사로다.
+          const along = Math.abs(z + 126);
+          const shelf =
+            Math.max(0, Math.min(1, (17 - along) / 6)) *
+            Math.min(1, Math.max(0, (17 - Math.abs(x)) / 5));
+          height += shelf * (x < -3 ? 1.25 : x > 4 ? -1.15 : 0);
+        }
         this.heights[i] =
           height + (rough * 7 - height - 23) * drop + smooth((edge - 0.5) / 5) * rough * 1.3;
         this.paving[i] = smooth(this.paving[i]! + rough * 0.32);

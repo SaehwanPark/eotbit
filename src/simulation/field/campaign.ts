@@ -113,7 +113,10 @@ export class Campaign {
   reward(world: World, polarity: Polarity, triple: boolean) {
     const { kills, seed, build } = this.data;
     const crystals = build.crystals;
-    const drop = triple || mulberry32(seed ^ Math.imul(kills + 1, 0x27d4eb2d))() < 0.2;
+    const drop =
+      triple ||
+      mulberry32(seed ^ Math.imul(kills + 1, 0x27d4eb2d))() <
+        (this.data.stageId === 1 ? 0.2 : 0.12);
     this.update({
       kills: kills + 1,
       build: drop
@@ -176,6 +179,8 @@ export class Campaign {
         const owned: Core[] = [];
         if (bosses.monolith) owned.push('guardian');
         if (bosses.eclipse) owned.push('afterimage');
+        if ([this.data, ...this.data.archive].some((s) => s.stageId === 2 && s.bosses.eclipse))
+          owned.push('tide');
         if (owned.length === 0) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;

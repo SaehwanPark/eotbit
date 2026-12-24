@@ -5,8 +5,21 @@ import { travel } from './encounter';
 import { rest, retry } from './journey';
 import { fight } from './boss';
 
-export function windcrest(seed: number, side: boolean) {
-  const p = new Pilot(newJourney(seed));
+import type { Journey } from '../../../src/domain/progression/journey';
+import { level, levelCost } from '../../../src/domain/progression/growth';
+import type { ShrineRow } from '../../../src/simulation/field/campaign';
+import type { ScenarioStep } from '../scenario';
+function grow(p: Pilot, goal: number, forge: number) {
+  const keys: ShrineRow[] = [];
+  const { build } = p.campaign.data;
+  const pattern = ['vit', 'str', 'res', 'vit', 'end', 'str', 'pol', 'vit', 'res', 'str'] as const;
+  for (let i = level(build.stats); i < goal; i++) keys.push(pattern[i % pattern.length]!);
+  for (let i = build.saber; i < forge; i++) keys.push(i % 2 ? 'forgeBlack' : 'forgeWhite');
+  rest(p, keys);
+}
+export function runChapter(start: Journey, side: boolean) {
+  const p = new Pilot(start);
+  const { seed, stageId: stage } = start;
   const { field, world } = p;
   p.act(1, [], ['confirm']);
   p.checkpoint(true);
@@ -16,24 +29,38 @@ export function windcrest(seed: number, side: boolean) {
     travel(p, 2, 3);
   } else travel(p, 1, 3);
   travel(p, 3, 4);
-  assert(fight(p, field.monolith, 'range'), '선돌지기');
+  assert(
+    fight(p, field.monolith, stage === 1 ? 'range' : 'melee', stage === 1 ? 12 : 8),
+    field.monolith.name,
+  );
   p.walk(field.monolith.arena, 2);
   travel(p, 4, 5);
-  rest(p, ['vit', 'vit', 'vit', 'vit', 'end', 'res', 'forgeWhite', 'white']);
+  if (stage === 1) rest(p, ['vit', 'vit', 'vit', 'vit', 'end', 'res', 'forgeWhite', 'white']);
+  else grow(p, stage * 10 - 5, stage);
   const fork = side ? 7 : 6;
   travel(p, 5, fork);
   travel(p, fork, 8);
   travel(p, 8, 9);
-  rest(p, ['vit', 'res', 'end']);
+  if (stage === 1) rest(p, ['vit', 'res', 'end']);
+  else grow(p, stage * 10, stage + 1);
   for (const tactic of ['range', 'melee', 'kite', 'parry', 'counter'] as const) {
     if (!world.fighter.hp) retry(p);
     if (fight(p, field.eclipse, tactic)) break;
   }
   assert(p.campaign.data.bosses.eclipse, '그늘바람');
   p.checkpoint(true);
-  assert(!p.steps.some((s) => s.input?.some((i) => i.kind === 'key' && i.code === 'Space')));
+  if (stage === 1)
+    assert(!p.steps.some((s) => s.input?.some((i) => i.kind === 'key' && i.code === 'Space')));
   console.error({
     seed,
+    stage,
+    hits: p.events.filter((e) => e.type === 'HIT').length,
+    heals: p.events.filter((e) => e.type === 'HEAL').length,
+    level: level(p.campaign.data.build.stats),
+    saber: p.campaign.data.build.saber,
+    balance: p.world.rewards.resonance,
+    cost: levelCost(p.campaign.data.build.stats),
+    crystals: p.campaign.data.build.crystals,
     side,
     tick: world.tick,
     kills: p.campaign.data.kills,
@@ -41,5 +68,50 @@ export function windcrest(seed: number, side: boolean) {
     boss: p.events.filter((e) => e.type === 'BOSS_DEFEATED'),
     falls: p.events.filter((e) => e.type === 'FALLEN'),
   });
-  return { seed, mode: 'field', scene: 'episode', steps: p.steps };
+  return p;
+}
+
+export function episode(seed: number, side: boolean, end: number) {
+  let start = newJourney(seed);
+  const steps: ScenarioStep[] = [];
+  for (let stage = 1; stage <= end; stage++) {
+    const p = runChapter(start, side);
+    if (stage > 1) p.steps[0]!.reload = true;
+    // 장별 입구·지형·보스·격파 캡처는 유지하고 동일 교전의 연속 표본은 이벤트로 확인한다.
+    if (end > 1) {
+      let last = -600,
+        at = 0;
+      for (const s of p.steps) {
+        at += s.ticks;
+        if (s.capture && at - last < 500 && s !== p.steps.at(-1)) s.capture = false;
+        else if (s.capture) last = at;
+      }
+    }
+    steps.push(...p.steps);
+    if (end === 1) break;
+    p.act(32);
+    p.act(1, [], ['confirm']);
+    start = p.campaign.snapshot();
+    assert.equal(start.stageId, stage + 1);
+    steps.push(...p.steps.slice(-2));
+  }
+  if (end > 1)
+    steps.push({
+      ticks: 1,
+      reload: true,
+      capture: true,
+      expect: {
+        opening: true,
+        journey: {
+          stageId: end + 1,
+          completions: 0,
+          clears: 1,
+          build: { saber: start.build.saber, stats: { ...start.build.stats } },
+        },
+      },
+    });
+  return { seed, mode: 'field', scene: 'episode', steps };
+}
+export function windcrest(seed: number, side: boolean) {
+  return episode(seed, side, 1);
 }

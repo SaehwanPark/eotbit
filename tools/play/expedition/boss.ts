@@ -57,6 +57,13 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       pilot.checkpoint(true);
       captures.add(shot);
     }
+    if (
+      barrage.shots.pause.subarray(0, barrage.shots.count).some((n) => n > 0) &&
+      !captures.has('return')
+    ) {
+      captures.add('return');
+      pilot.checkpoint(true);
+    }
     const charging = boss.charge === 'rush',
       warning = boss.charge === 'warning';
     const danger = threat.time < 0.35 || charging || warning;

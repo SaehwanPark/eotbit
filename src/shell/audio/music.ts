@@ -7,9 +7,13 @@ class Playback {
   readonly sound: Howl;
   private id: number | undefined;
   private gain = 0;
-  constructor(track: Track, onend: () => void) {
+  constructor(track: Track, stage: number, onend: () => void) {
     this.sound = new Howl({
-      src: ['/highland/' + track + '.ogg'],
+      src: [
+        (stage === 2 && track !== 'wind' ? '/episode/' + stage + '/' : '/highland/') +
+          track +
+          '.ogg',
+      ],
       format: ['opus'],
       loop: track !== 'victory',
       onend,
@@ -45,11 +49,11 @@ class Playback {
 export function music() {
   const score = new Score();
   const tracks = new Map<Track, Playback>();
-  function prepare(name: Track) {
+  function prepare(name: Track, stage: number) {
     if (tracks.has(name)) return;
     tracks.set(
       name,
-      new Playback(name, () => {
+      new Playback(name, stage, () => {
         if (name === 'victory') score.finishVictory();
       }),
     );
@@ -60,8 +64,8 @@ export function music() {
   function sync(world: World, bgm: number, effects: number) {
     if (!world.field || (Howler.usingWebAudio && Howler.ctx.state !== 'running')) return;
     const mix = score.mix(world);
-    if (mix) prepare(mix.track);
-    if (mix?.track === 'duel') prepare('victory');
+    if (mix) prepare(mix.track, world.field.layout.stageId);
+    if (mix?.track === 'duel') prepare('victory', world.field.layout.stageId);
     for (const [name, track] of tracks) {
       const active = name === mix?.track;
       const gain = name === 'wind' ? effects * 0.55 : bgm * 0.37;

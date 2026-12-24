@@ -1,3 +1,4 @@
+import { keepers } from '../../domain/progression/chapters';
 import {
   advanceMonolith,
   beamDuration,
@@ -13,8 +14,16 @@ import { Boss } from './boss';
 export class Monolith extends Boss {
   private clock: MonolithClock = { phase: 1, since: 0 };
 
-  constructor(arena: Site) {
-    super('monolith', '선돌지기', arena, entityId(1000), 1800, 720, 'white');
+  constructor(arena: Site, stage = 1) {
+    super(
+      'monolith',
+      keepers[stage - 1]!,
+      arena,
+      entityId(1000),
+      1800 + 486 * (stage - 1),
+      stage === 1 ? 720 : Math.round(1150 * stage ** 2),
+      'white',
+    );
   }
 
   override heightAt(tick: number) {
@@ -74,7 +83,13 @@ export class Monolith extends Boss {
       for (const beam of barrage.beams) beam.active = false;
       return;
     }
-    switch (monolithAction(this.clock, tick)) {
+    const action = monolithAction(this.clock, tick);
+    if (world.field!.layout.stageId === 2 && (action === 'shock' || action === 'fan')) {
+      world.barrage.tide(world, this.x, this.z, this.polarity, this.aim(world));
+      if (action === 'fan' && (tick - this.clock.since) % 600 === 45) this.fan(world);
+      return;
+    }
+    switch (action) {
       case 'fan':
         this.fan(world);
         break;

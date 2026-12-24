@@ -55,7 +55,7 @@ export class Field {
     this.layout = version === plainVersion ? planPlains(seed, stage) : planHighland(seed);
     this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
     this.shortcut = new Shortcut(this.layout.graph);
-    this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed);
+    this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed, stage);
     const bySite = new Map<Site, AttackOrder>();
     for (const site of this.layout.graph.sites) {
       const count = this.layout.spawns.filter((spawn) => spawn.site === site).length;
@@ -73,9 +73,15 @@ export class Field {
     for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed));
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
-    this.monolith = new Monolith(this.layout.graph.main.find((s) => s.kind === 'monolith')!);
+    this.monolith = new Monolith(
+      this.layout.graph.main.find((s) => s.kind === 'monolith')!,
+      stage,
+    );
     this.exit = departure(this.layout.graph, this.monolith.arena);
-    this.eclipse = new Eclipse(this.layout.graph.main.find((s) => s.kind === 'eclipse')!);
+    this.eclipse = new Eclipse(
+      this.layout.graph.main.find((s) => s.kind === 'eclipse')!,
+      stage,
+    );
   }
 
   get boss(): Boss | null {
@@ -118,7 +124,7 @@ export class Field {
   }
 
   move(world: World, previousX: number, previousZ: number) {
-    if (this.layout.stageId === 2 && world.z < -10) {
+    if (this.layout.stageId === 3 && world.z < -10) {
       world.z = previousZ;
     }
     // 절벽 쪽 가장자리만 따라가서 문을 통과하지 않고 다음 능선으로 건너가는 것을 막는다.
@@ -139,6 +145,7 @@ export class Field {
     this.boss?.confine(world);
     const allowed = (x: number, z: number) =>
       (this.layout.generatorVersion !== plainVersion || this.terrain.walkable(x, z)) &&
+      (this.layout.stageId !== 2 || this.terrain.getTerrainHeight(x, z) <= world.ground + 0.22) &&
       this.clearAt(x, z) &&
       (!this.traversal.overShelf({ x: previousX, z: previousZ }) ||
         !this.terrain.walkable(x, z) ||
@@ -182,6 +189,8 @@ export class Field {
     if (site.kind === 'eclipse' && world.campaign!.data.bosses.monolith)
       this.eclipse.tryEnter(world);
     if (this.boss) {
+      if (this.layout.stageId === 2)
+        this.boss.ground = this.terrain.getTerrainHeight(this.boss.x, this.boss.z);
       this.boss.think(world);
       return;
     }

@@ -1,3 +1,4 @@
+import { coast } from './coast';
 import { createCrossings } from './crossings';
 import { createBossCourt } from './bossCourt';
 import { ridges } from './ridges';
@@ -139,6 +140,12 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
   const material = terrainMaterial(stone, grass, normal);
+  const shore = field.layout.stageId === 2 ? coast(scene) : null;
+  if (shore) {
+    scene.fog.color.setHex(0x56778f);
+    material.color.setHex(0x8dacc9);
+    material.roughness = 0.54;
+  }
   const terrain = field.terrain;
   const count = ((terrain.maxX - terrain.minX) * (terrain.maxZ - terrain.minZ)) / tileSize ** 2;
   // 안개 거리와 타일별 시야 판정은 유지하고, 보이는 석판을 한 번에 그린다.
@@ -169,6 +176,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       const center = centers[i]!;
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
+    shore?.(world);
     platforms(world);
     wind(world);
     court(world.z);

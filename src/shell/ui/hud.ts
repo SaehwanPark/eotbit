@@ -1,3 +1,4 @@
+import { keepers } from '../../domain/progression/chapters';
 import { createStory } from './story';
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { contactTicks, parryTicks } from '../../simulation/charge';
@@ -80,7 +81,7 @@ function fieldGuide(world: World) {
     const current = field.current;
     const section = field.traversal.active;
     const goal =
-      field.layout.stageId === 2
+      field.layout.stageId === 3
         ? undefined
         : field.shortcut.riding
           ? field.shortcut.upper.site
@@ -185,7 +186,11 @@ function bossHud(world: World, hud: HTMLElement) {
           ? '쳐내기  ·  다시 우클릭'
           : Number.isFinite(contact)
             ? '돌격'
-            : '';
+            : world.barrage.shots.pause.subarray(0, world.barrage.shots.count).some((n) => n > 0)
+              ? '귀환탄 · 화살표 방향'
+              : world.barrage.waves.some((w) => w.direction !== undefined && !w.crossed)
+                ? '직선 파도 · 마른 바위 또는 점프'
+                : '';
     if (alert.textContent !== message) {
       alert.textContent = message;
       alert.hidden = !message;
@@ -245,12 +250,17 @@ function promptFor(world: World) {
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;
-    if (campaign.data.stageId === 2 && world.z < 0)
-      return '해안 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
+    if (campaign.data.stageId === 2 && world.field!.current.kind === 'entrance' && world.z < 0)
+      return campaign.data.shortcutOpen
+        ? '돌아오는 물길 · 비석에서 Tab → 중간'
+        : '비탈 오른쪽은 낮은 해안 · 양끝에서 걸어 올라갑니다';
+    if (campaign.data.stageId === 3 && world.z < 0)
+      return '다음 구간 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);
     if (spring && fighter.action.kind === 'LOCOMOTION') {
-      if (!campaign.data.bosses.monolith) return '선돌지기 처치 후 이용 가능';
+      if (!campaign.data.bosses.monolith)
+        return keepers[campaign.data.stageId - 1] + ' 처치 후 이용 가능';
       if (spring === shortcut.upper)
         return campaign.data.shortcutOpen ? '구름다리 바람샘 개방' : 'Q   ·   구름다리 바람샘 열기';
       return campaign.data.shortcutOpen
@@ -270,14 +280,16 @@ function promptFor(world: World) {
       return name + (optional ? '   ·   선택 도전' : '   ·   Space 점프');
     }
     if (!campaign.data.bosses.eclipse && tick - campaign.victoryAt < 210)
-      return '선돌지기 처치   ·   구름다리 비석 개방   ·   지킴빛씨 획득';
+      return campaign.data.stageId === 1
+        ? '선돌지기 처치   ·   중간 비석 개방   ·   지킴빛씨 획득'
+        : keepers[campaign.data.stageId - 1] + ' 격파 · 중간 비석 개방';
     if (tick - campaign.lastClaim < 90) return '메아리 회수   ·   울림 +' + campaign.claimed;
     if (tick - campaign.lastHeal < 54) return '체력 회복';
     const stone = campaign.nearby(world);
     if (stone && fighter.action.kind === 'LOCOMOTION')
       return canRest(stone.kind, campaign.data.bosses)
         ? 'Q   ·   비석에서 휴식과 성장'
-        : '선돌지기 처치 후 이용 가능';
+        : keepers[campaign.data.stageId - 1] + ' 처치 후 이용 가능';
   }
   return '';
 }

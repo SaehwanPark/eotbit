@@ -1,3 +1,4 @@
+import { locations } from '../progression/chapters';
 import { mulberry32 } from '../shared/prng';
 import { plainVersion } from '../progression/journey';
 import { worldSeeds, type Graph, type SiteKind, type Site } from './graph';
@@ -23,10 +24,10 @@ function plainsGraph(seed: number, stage: number): Graph {
   const sites = map.map(([kind, name, x, z, flatRadius], id) => ({
     id,
     kind,
-    name: stage === 2 && id === 0 ? '검은돌가 물가' : name,
+    name: locations[stage]?.[id] ?? name,
     x: x === 0 ? 0 : x + Math.round(random() * 8 - 4),
     z,
-    elevation: 0,
+    elevation: stage === 2 ? ([0, 4, 8, 2, 0, 0, 5, 1, 3, 0, 0][id] ?? 0) : 0,
     flatRadius,
   }));
   const main = sites.filter((s) => s.kind !== 'branch');
@@ -55,7 +56,11 @@ function plainsRole(s: Spawn<Site>): Spawn<Site> {
 export function planPlains(masterSeed: number, stageId = 1, attempts = 19): Highland {
   const seeds = worldSeeds(masterSeed, stageId, plainVersion);
   const graph = plainsGraph(seeds.graph, stageId);
-  const spawns = populate(graph, seeds.squads, false).map(plainsRole);
+  const spawns = populate(graph, seeds.squads, false).map((s) => {
+    if (stageId === 1) return plainsRole(s);
+    if (stageId === 2 && s.site.id === 3 && s.x < 0) return { ...s, role: 'gunner' as const };
+    return s;
+  });
   return {
     masterSeed,
     stageId,

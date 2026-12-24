@@ -13,6 +13,7 @@ export interface Wave {
   polarity: Polarity;
   limit: number;
   crossed: boolean;
+  direction?: number;
   ground: number;
 }
 export const waveTop = 0.48;
@@ -32,12 +33,20 @@ export class Barrage {
     world.emit({ type: 'SHOCKWAVE', tick: world.tick, polarity });
   }
 
+  tide(world: World, x: number, z: number, polarity: Polarity, direction: number) {
+    this.shock(world, x, z, polarity, world.field!.terrain.getTerrainHeight(x, z), 49);
+    this.waves.at(-1)!.direction = direction;
+  }
+
   private propagate(world: World, prevX: number, prevZ: number) {
     for (let i = this.waves.length - 1; i >= 0; i--) {
       const wave = this.waves[i]!;
       const dx = wave.x - world.x,
         dz = wave.z - world.z;
-      const before = Math.hypot(wave.x - prevX, wave.z - prevZ) - wave.radius;
+      const a = wave.direction;
+      const distance = (u: number, v: number) =>
+        a === undefined ? Math.hypot(u, v) : -u * Math.sin(a) + v * Math.cos(a);
+      const before = distance(wave.x - prevX, wave.z - prevZ) - wave.radius;
       wave.radius = ((world.tick - wave.start + 1) * 14) / HZ;
       if (wave.radius > wave.limit) {
         this.waves.splice(i, 1);
@@ -46,7 +55,7 @@ export class Barrage {
       if (
         wave.crossed ||
         before < -hazards.playerRadius ||
-        Math.hypot(dx, dz) > wave.radius + hazards.playerRadius
+        distance(dx, dz) > wave.radius + hazards.playerRadius
       )
         continue;
       wave.crossed = true;
@@ -56,8 +65,13 @@ export class Barrage {
           Math.abs(world.flight.floor - wave.ground) > 1.8)
       )
         continue;
+      if (a !== undefined && world.ground > wave.ground + waveTop) continue;
       if (world.ground - world.flight.floor > waveTop || world.fighter.hp <= 0) continue;
-      world.defend({ kind: 'projectile', polarity: wave.polarity, damage: 14 }, dx, dz);
+      world.defend(
+        { kind: 'projectile', polarity: wave.polarity, damage: 14 },
+        a === undefined ? dx : -Math.sin(a),
+        a === undefined ? dz : Math.cos(a),
+      );
     }
   }
   readonly shots = new ProjectilePool();
@@ -99,6 +113,13 @@ export class Barrage {
     this.propagate(world, prevX, prevZ);
     const { shots } = this;
     for (let i = 0; i < shots.count && world.fighter.hp > 0;) {
+      if (shots.tide[i] && world.field) {
+        const arena = world.field.eclipse.arena;
+        if (shots.turnAtRim(i, arena.x, arena.z, arena.flatRadius - 1)) {
+          i++;
+          continue;
+        }
+      }
       if (shots.steering[i]) shots.steer(i, world.x, world.z);
       shots.move(i);
       if (

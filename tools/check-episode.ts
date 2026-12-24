@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
 import { onRoute } from '../src/domain/world/graph';
+import { travelTo } from '../src/domain/progression/travel';
+import type { Chapter } from '../src/domain/progression/episode';
 import { newJourney } from '../src/domain/progression/journey';
 import { GameSave } from '../src/shell/storage/gameSave';
 import { World } from '../src/simulation/worldRuntime';
 
-function verify(seed: number) {
-  const start = newJourney(seed);
+function verify(seed: number, stage: Chapter) {
+  let start = newJourney(seed);
+  for (const chapter of [2, 3, 4, 5, 6, 7] as const) {
+    if (chapter > stage) break;
+    start = travelTo(
+      { ...start, introSeen: true, clears: 1, bosses: { monolith: true, eclipse: true } },
+      chapter,
+      'entrance',
+    )!;
+  }
   const world = new World(seed, () => {}, 'field', start);
   const field = world.field!;
   const { graph, spawns } = field.layout;
@@ -22,7 +32,10 @@ function verify(seed: number) {
     for (let i = 0; i <= 150; i++) {
       const { x, z } = onRoute(route, i / 150);
       assert(field.canStand(x, z), route.from.name + ' → ' + route.to.name);
-      assert.equal(field.terrain.getTerrainHeight(x, z), 0);
+      const h = field.terrain.getTerrainHeight(x, z);
+      if (stage === 1) assert.equal(h, 0);
+      assert(Number.isFinite(h));
+      assert.equal(field.traversal.surface(world, { x, z }), h);
     }
   }
   // 가로 단면 전체에서 열린 지면으로 문을 돌아갈 수 없는지 검사한다.
@@ -57,11 +70,12 @@ function verify(seed: number) {
     assert(field.canStand(world.x, world.z));
   }
 }
-for (let seed = 0; seed < 1000; seed++) {
-  try {
-    verify(seed);
-  } catch (cause) {
-    throw Error('바람마루 시드 ' + seed, { cause });
+for (const stage of [1, 2] as const)
+  for (let seed = 0; seed < 1000; seed++) {
+    try {
+      verify(seed, stage);
+    } catch (cause) {
+      throw Error(stage + '장 시드 ' + seed, { cause });
+    }
   }
-}
-console.log('시드 0~999 · 평지 연결, 관문, 양색 트리오, 비석 저장과 복귀 확인');
+console.log('시드 0~999 · 지형 연결, 관문, 양색 트리오, 비석 저장과 복귀 확인');

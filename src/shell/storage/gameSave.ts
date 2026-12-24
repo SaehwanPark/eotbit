@@ -13,7 +13,7 @@ import { migrate } from '../../domain/progression/migrate';
 
 const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
-const core = z.enum(['guardian', 'afterimage']).nullable();
+const core = z.enum(['guardian', 'afterimage', 'tide']).nullable();
 const shrine = z.enum(shrines);
 const legacy = z.strictObject({
   saveVersion: z.literal(1),
@@ -111,6 +111,7 @@ const record = z
     if (shortcutOpen && !bosses.monolith) return false;
     const { white, black } = build.cores;
     const owns = unlocked({ bosses, clears });
+    if ((white === 'tide' || black === 'tide') && !all[1]?.bosses.eclipse) return false;
     if (white && white === black) return false;
     if (bosses.eclipse && (!bosses.monolith || clears === 0)) return false;
     if (ending && !bosses.eclipse) return false;
