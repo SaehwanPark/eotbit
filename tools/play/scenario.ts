@@ -43,6 +43,8 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
+  if (source === 'coast-return')
+    return scenarioSchema.parse((await import('./expedition/fields')).coastReturn());
   if (source === 'rear-mine' || source === 'rear-bridge')
     return scenarioSchema.parse(
       (await import('./expedition/fields')).rearMarker(source === 'rear-mine'),

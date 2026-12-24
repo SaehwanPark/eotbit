@@ -15,7 +15,7 @@ export const orders: Seal[][] = [
   ['chime', 'reflection', 'switch'],
 ];
 
-export function snow(p: Pilot, index: number) {
+export function snow(p: Pilot, index: number, emptyRooms = false) {
   const { field, campaign, world } = p;
   const hub = field.monolith.arena;
   const walk = (x: number, z: number) => p.walk({ x, z }, 0.45);
@@ -29,6 +29,7 @@ export function snow(p: Pilot, index: number) {
   }
   walk(0, -54);
   for (const [i, seal] of orders[index]!.entries()) {
+    if (emptyRooms) assert.equal(world.fighter.gauge, 0);
     const entered = world.tick;
     p.act(16);
     if (seal === 'reflection') {
@@ -78,6 +79,7 @@ export function snow(p: Pilot, index: number) {
       }
       walk(0, 0);
     }
+    if (emptyRooms) assert.equal(world.fighter.gauge, 0);
     p.chambers[seal] = world.tick - entered;
     assert.deepEqual(campaign.data.seals, orders[index]!.slice(0, i + 1));
     if (i === 1) {
@@ -86,6 +88,12 @@ export function snow(p: Pilot, index: number) {
       walk(0, -114);
       p.act(105, ['forward']);
       assert(world.z >= -118 && !world.fighter.airborne);
+      if (emptyRooms) {
+        p.walk(field.stones[1]!, 2);
+        p.act(1, [], ['interact']);
+        assert(campaign.menu);
+        p.act(1, [], ['close']);
+      }
       p.checkpoint(true);
     }
     p.walk(hub, 0.6);
@@ -98,7 +106,7 @@ export function chambers(index: number) {
   const start = sceneJourney('snow', 2026)!;
   const p = new Pilot(start);
   p.act(1);
-  snow(p, index);
+  snow(p, index, true);
   p.checkpoint(true);
   return {
     seed: 2026,

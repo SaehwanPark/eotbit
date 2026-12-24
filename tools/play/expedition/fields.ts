@@ -159,3 +159,17 @@ export function rearMarker(mine: boolean) {
   });
   return { seed: initialSave.seed, initialSave, mode: 'field', steps };
 }
+
+export function coastReturn() {
+  const initialSave = { ...checkpoint(2, 'hard', 'midpoint'), checkpoint: 'entrance' as const };
+  const p = new Pilot(initialSave);
+  for (let trip = 0; trip < 2; trip++) {
+    for (const action of ['interact', 'lock', 'up', 'confirm'] as const) p.act(1, [], [action]);
+    assert.equal(p.field.current.kind, 'midpoint');
+    p.checkpoint(true);
+    for (const action of ['interact', 'lock', 'down', 'confirm'] as const) p.act(1, [], [action]);
+    assert.equal(p.field.current.kind, 'entrance');
+    p.checkpoint(true);
+  }
+  return { seed: initialSave.seed, mode: 'field', initialSave, steps: p.steps };
+}
