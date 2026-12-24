@@ -1,3 +1,6 @@
+import { duels } from '../../../src/domain/progression/practice';
+import { fight } from './boss';
+import type { ScenarioStep } from '../scenario';
 import { z } from 'zod';
 import assert from 'node:assert/strict';
 import { sceneJourney } from '../../../src/app/playScenes';
@@ -68,4 +71,81 @@ export function homecoming(seed: number) {
     build: { cores: { white: 'dawn', black: null } },
   };
   return { seed, scene: 'complete', mode: 'field', steps: [...p.steps, ...q.steps, ...r.steps] };
+}
+
+function checkPractice(p: Pilot, capture = true) {
+  const practice = p.world.practice!;
+  p.checkpoint(capture);
+  p.steps.at(-1)!.expect!['practice'] = {
+    name: practice.duel.name,
+    result: practice.result,
+    returning: practice.returning,
+  };
+}
+
+export function practice(seed: number) {
+  const saved = sceneJourney('complete', seed)!;
+  const steps: ScenarioStep[] = [];
+  let home = new Pilot(saved);
+  const indexes = seed === 2026 ? duels.map((_, i) => i) : [14, 13, 0];
+  for (const index of indexes) {
+    tap(home, 'interact');
+    tap(home, 'heal');
+    if (index === 0) {
+      tap(home, 'interact');
+      assert(home.campaign.menu && home.campaign.practiceIndex === null);
+      tap(home, 'heal');
+    }
+    const direction = index > 7 ? 'up' : 'down';
+    const n = Math.min(index, duels.length - index);
+    for (let i = 0; i < n; i++) tap(home, direction);
+    const duel = duels[index]!;
+    home.checkpoint(index === 14 || !index);
+    home.steps.at(-1)!.expect!['shrine'] = { menu: true, practiceIndex: index };
+    tap(home, 'confirm');
+    assert.equal(home.campaign.practiceRequest, index);
+    steps.push(...home.steps);
+    const p = new Pilot(saved, duel);
+    p.act(42);
+    p.steps[0]!.reload = true;
+    const boss = p.field[duel.target]!;
+    assert.equal(p.field.boss?.name, duel.name);
+    checkPractice(p);
+    if (index === 14) {
+      p.act(2200);
+      assert.equal(p.world.practice!.result, 'lost');
+      checkPractice(p);
+      if (seed === 4) {
+        tap(p, 'restart');
+        p.act(1);
+        assert.equal(p.world.fighter.hp, p.world.fighter.stats.maxHp);
+        assert.equal(p.world.rewards.heals, saved.heals);
+        checkPractice(p);
+      }
+    }
+    if (!index || (index >= 13 && seed === 4)) {
+      const win = fight(p, boss, index === 14 ? 'kite' : 'melee', index === 13 ? 8 : 6);
+      assert(win, duel.name);
+      checkPractice(p);
+      assert.equal(p.world.practice!.result, 'won');
+      assert.equal(p.campaign.finaleAt, null);
+      assert.equal(p.campaign.sunsetAt, null);
+    }
+    console.error(
+      index + 1,
+      duel.name,
+      p.world.tick,
+      p.world.practice!.result ?? 'exit',
+      p.world.rewards.heals,
+    );
+    if (index !== 1) {
+      tap(p, 'interact');
+      checkPractice(p, false);
+    }
+    steps.push(...p.steps);
+    home = loadAtShrine(saved);
+    home.checkpoint(index === 14 || index === 0);
+    home.steps.at(-1)!.expect!['journey'] = z.json().parse(saved);
+  }
+  return { seed, scene: 'complete', mode: 'field', steps: [...steps, ...home.steps] };
 }

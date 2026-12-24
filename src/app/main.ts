@@ -1,3 +1,4 @@
+import { duels } from '../domain/progression/practice';
 import { newJourney } from '../domain/progression/journey';
 import { referenceSeed } from '../domain/world/graph';
 import '../shell/ui/game.css';
@@ -28,6 +29,10 @@ const save = training ? null : new GameSave(() => window.localStorage, saveKey);
 const episode = manual ? params.get('scene') === 'episode' : !profiling;
 const scene = manual ? params.get('scene') : null;
 const previous = save?.read();
+// 주소의 결투 번호는 한 번만 소비한다. 연습 중 새로고침하면 원래 비석에서 이어간다.
+const request = /^#duel-([0-9]+)$/.exec(location.hash);
+const duel = request && previous?.completions ? duels[Number(request[1])] : undefined;
+if (request) history.replaceState(history.state, '', location.pathname + location.search);
 const saved =
   previous ??
   (episode && !training
@@ -49,6 +54,7 @@ const world = new World(
   },
   training ? 'training' : 'field',
   saved,
+  duel,
 );
 function showSaveWarning() {
   const label = document.getElementById('save-status');
@@ -67,11 +73,18 @@ const stress = profiling
   ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
   : undefined;
 const focus = manual || profiling ? undefined : playFocus(canvas, input, stop);
+let reloading = false;
 const step = () => {
+  if (reloading) return;
   if (focus && !focus.active) return;
   if (stress?.waiting) return;
   stress?.beforeStep?.();
-  if (save?.warning === 'unavailable' && world.campaign && input.pressed & control.dodge) {
+  if (
+    !world.practice &&
+    save?.warning === 'unavailable' &&
+    world.campaign &&
+    input.pressed & control.dodge
+  ) {
     input.clear();
     if (save.retry(world.campaign.snapshot())) {
       document.getElementById('save-status')!.hidden = true;
@@ -85,6 +98,26 @@ const step = () => {
     !!world.campaign &&
       (world.campaign.menu || world.campaign.showingExit || world.campaign.finaleAt !== null),
   );
+  if (world.practice) {
+    if (world.practice.returning && !manual) {
+      reloading = true;
+      location.reload();
+    }
+    return;
+  }
+  if (world.campaign?.practiceRequest != null) {
+    const index = world.campaign.practiceRequest;
+    world.campaign.practiceRequest = null;
+    if (save?.warning) {
+      world.campaign.message = '저장 상태를 확인하세요.';
+      world.campaign.practiceIndex = null;
+      return;
+    }
+    history.replaceState(history.state, '', '#duel-' + index);
+    reloading = true;
+    if (!manual) location.reload();
+    return;
+  }
   if (save && world.campaign?.dirty) {
     world.campaign.dirty = false;
     if (!save.warning) {

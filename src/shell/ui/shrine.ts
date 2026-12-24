@@ -1,3 +1,4 @@
+import { duels } from '../../domain/progression/practice';
 import { chapterNames } from '../../domain/progression/episode';
 import { offense, stamina } from '../../domain/combat/constants';
 import { unlocked, ownedCores } from '../../domain/progression/journey';
@@ -169,6 +170,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
   const campaign = world.campaign;
   if (!campaign) return;
   let previousBuild: Build | undefined;
+  let previousDuel: number | null = null;
   let previousMap: number | null = null;
   let previousCursor = -1;
   let previousMessage = '';
@@ -187,6 +189,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
       data: { build },
     } = campaign;
     if (
+      previousDuel === campaign.practiceIndex &&
       previousMap === campaign.mapIndex &&
       previousBuild === build &&
       previousCursor === cursor &&
@@ -194,6 +197,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     )
       return;
     previousBuild = build;
+    previousDuel = campaign.practiceIndex;
     previousMap = campaign.mapIndex;
     previousCursor = cursor;
     previousMessage = message;
@@ -211,6 +215,33 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
       line('검은 결정', String(build.crystals.black)),
     );
     const list = document.createElement('section');
+    if (campaign.practiceIndex !== null) {
+      const index = campaign.practiceIndex;
+      const selected = duels[index]!;
+      list.className = 'duels';
+      duels.forEach(({ stageId, name }, i) => {
+        const item = line(name.split(' · ').at(-1)!, '제' + stageId + '장');
+        if (i === index) item.setAttribute('aria-current', 'true');
+        list.append(item);
+      });
+      const detail = document.createElement('article');
+      const title = document.createElement('h2');
+      title.textContent = selected.name;
+      detail.append(
+        line(
+          '결투 연습  ·  ' + chapterNames[selected.stageId - 1],
+          index + 1 + ' / ' + duels.length,
+        ),
+        title,
+        line('현재 장비로 결투합니다. 보상은 없으며 회복 충전과 메아리는 본편에 그대로 남습니다.'),
+        line('전투 중 Q를 누르면 이 비석으로 돌아옵니다.'),
+      );
+      const footer = document.createElement('footer');
+      footer.append(line('↑ ↓  선택      Enter  연습 시작      Q  돌아가기'));
+      panel.replaceChildren(heading, stock, list, detail, footer);
+      list.children[index]?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     if (campaign.mapIndex !== null) {
       const labels = { entrance: '입구', midpoint: '중간', threshold: '문 앞' };
       const locations = campaign.destinations;
@@ -245,7 +276,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     const footer = document.createElement('footer');
     const replay =
       (campaign.data.bosses.eclipse ? '      R  출구' : '') +
-      (campaign.data.completions ? '    C  엔딩' : '');
+      (campaign.data.completions ? '    C 엔딩   H 연습' : '');
     footer.append(line(message), line('↑ ↓ 선택   Enter 적용   Tab 이동   Q 떠나기' + replay));
     panel.replaceChildren(heading, stock, list, detail, footer);
   };

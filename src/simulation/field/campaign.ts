@@ -1,3 +1,4 @@
+import { duels } from '../../domain/progression/practice';
 import { destinations, travelTo, lastPlayable } from '../../domain/progression/travel';
 import { Flight } from '../flight';
 import { openingTicks, sunsetTicks, finaleTicks } from '../../domain/progression/story';
@@ -30,6 +31,8 @@ export class Campaign {
   confirmingRun = false;
   transit = false;
   mapIndex: number | null = null;
+  practiceIndex: number | null = null;
+  practiceRequest: number | null = null;
   get destinations() {
     return destinations(this.data);
   }
@@ -223,6 +226,18 @@ export class Campaign {
   }
 
   private navigate(world: World, pressed: number) {
+    const direction =
+      pressed & (control.forward | control.up)
+        ? -1
+        : pressed & (control.back | control.down)
+          ? 1
+          : 0;
+    if (this.practiceIndex !== null) {
+      if (pressed & (control.close | control.interact | control.heal)) this.practiceIndex = null;
+      else if (pressed & control.confirm) this.practiceRequest = this.practiceIndex;
+      else this.practiceIndex = (this.practiceIndex + duels.length + direction) % duels.length;
+      return;
+    }
     if (pressed & control.lock) {
       this.mapIndex = this.mapIndex === null ? 0 : null;
       this.message = '';
@@ -232,10 +247,12 @@ export class Campaign {
       const list = this.destinations;
       if (pressed & (control.close | control.interact)) this.mapIndex = null;
       else if (pressed & control.confirm) this.travel(world, list[this.mapIndex]!);
-      else if (pressed & (control.forward | control.up | control.back | control.down))
-        this.mapIndex =
-          (this.mapIndex + list.length + (pressed & (control.forward | control.up) ? -1 : 1)) %
-          list.length;
+      else this.mapIndex = (this.mapIndex + list.length + direction) % list.length;
+      return;
+    }
+    if (this.data.completions && pressed & control.heal) {
+      this.practiceIndex = 0;
+      this.message = '';
       return;
     }
     if (this.data.completions && pressed & control.cycle) {
@@ -254,12 +271,6 @@ export class Campaign {
       world.emit({ type: 'LEAVE_SHRINE', tick: world.tick });
       return;
     }
-    const direction =
-      pressed & (control.forward | control.up)
-        ? -1
-        : pressed & (control.back | control.down)
-          ? 1
-          : 0;
     if (direction) {
       this.cursor = (this.cursor + direction + rows.length) % rows.length;
       this.message = '';

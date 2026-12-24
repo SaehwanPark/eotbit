@@ -116,9 +116,9 @@ function fieldGuide(world: World) {
       if (branch.textContent !== hint) branch.textContent = hint;
     }
     if (goal && destination.textContent !== goal.name) destination.textContent = goal.name;
-    const label = section?.name ?? current.name;
+    const label = world.practice ? '결투 연습   ·   Q 비석 복귀' : (section?.name ?? current.name);
     if (site.textContent !== label) site.textContent = label;
-    route.hidden = !goal || (!!field.boss && !field.eclipse.crossing);
+    route.hidden = !!world.practice?.result || !goal || (!!field.boss && !field.eclipse.crossing);
     if (!goal || route.hidden) return;
     const dx = goal.x - world.x,
       dz = goal.z - world.z;
@@ -504,7 +504,17 @@ export function createHud(world: World) {
       previousHeals = rewards.heals;
       heals.textContent = String(previousHeals);
     }
-    if (fallen.hidden !== fighter.hp > 0) {
+    if (world.practice) {
+      const { result } = world.practice;
+      fallen.hidden = !result;
+      if (result) {
+        element('fallen-title').textContent = result === 'won' ? '연습 승리' : '연습 패배';
+        lost.hidden = false;
+        lost.textContent = 'Q　비석 복귀';
+        element('restart-label').textContent = '같은 결투 다시 연습';
+        fallen.style.opacity = '1';
+      }
+    } else if (fallen.hidden !== fighter.hp > 0) {
       fallen.hidden = fighter.hp > 0;
       const echo = world.campaign?.data.echo;
       lost.hidden = !echo;
@@ -526,7 +536,7 @@ export function createHud(world: World) {
       impact.dataset['kind'] = reaction.kind;
       impact.style.opacity = String(1 - (world.tick - reaction.tick) / 18);
     }
-    if (fighter.hp <= 0)
+    if (!world.practice && fighter.hp <= 0)
       fallen.style.opacity = String(Math.min(1, 0.34 + (world.tick - fighter.fallenAt) / 108));
     hud.classList.toggle(
       'hurt',

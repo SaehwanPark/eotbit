@@ -1,3 +1,5 @@
+import { practiceJourney, type Duel } from '../domain/progression/practice';
+import { Practice } from './field/practice';
 import type { IncomingAttack } from '../domain/combat/defense';
 import { lightAttack, movement, plungePoise } from '../domain/combat/constants';
 import { damageScale } from '../domain/combat/polarity';
@@ -45,6 +47,7 @@ export class World {
   // 같은 틱의 처치 보상은 공격 방식이나 투사체 슬롯에 무관하게 ID 순으로 처리한다.
   readonly enemies: Enemy[];
   readonly field: Field | null;
+  readonly practice: Practice | null;
   readonly campaign: Campaign | null;
   readonly view = new CameraFrame();
   readonly releases = new Releases();
@@ -62,7 +65,11 @@ export class World {
     readonly emit: Emit,
     readonly mode: GameMode = 'training',
     saved?: Journey,
+    duel?: Duel,
   ) {
+    this.practice =
+      mode === 'field' && duel && saved?.completions ? new Practice(duel, saved.heals) : null;
+    if (this.practice && saved) saved = practiceJourney(saved, this.practice.duel);
     this.field = mode === 'field' ? new Field(seed, saved?.generatorVersion, saved?.stageId) : null;
     this.barrage = new Barrage(this.field ? 4 : 2);
     this.campaign = this.field ? new Campaign(saved ?? highlandJourney(seed), this.rewards) : null;
@@ -84,10 +91,11 @@ export class World {
     if (this.field) this.pitch = 0.278;
     this.fighter = new Fighter(emit, this.campaign?.data.build);
     this.campaign?.place(this);
+    this.practice?.place(this);
     this.field?.traversal.reset(this);
     this.field?.traversal.restoreEcho(this);
     this.gait.advance(this, 0, 0);
-    this.view.update(this);
+    this.view.update(this, true);
   }
 
   private lock(enemy: Enemy | null) {
@@ -123,6 +131,7 @@ export class World {
     }
     this.field?.reset(this.tick);
     this.campaign?.place(this);
+    this.practice?.place(this);
     this.field?.traversal.reset(this);
     this.field?.traversal.restoreEcho(this);
     this.gait.advance(this, 0, 0);
@@ -313,14 +322,22 @@ export class World {
         y: enemy.heightAt(this.tick),
         z: enemy.z,
       });
-      if (enemy !== this.field?.noon) this.rewards.onDefeat(this, enemy);
-      if (enemy instanceof Boss) enemy.defeated(this);
+      if (this.practice && enemy instanceof Boss) {
+        this.practice.won(this, enemy);
+      } else {
+        if (enemy !== this.field?.noon) this.rewards.onDefeat(this, enemy);
+        if (enemy instanceof Boss) enemy.defeated(this);
+      }
       if (this.locked === enemy) this.lock(null);
     }
   }
 
   advance(input: Controls) {
     this.tick++;
+    if (this.practice?.handle(this, input.pressed)) {
+      input.clear();
+      return;
+    }
     if (input.pressed & control.restart && (!this.field || this.fighter.hp <= 0)) {
       this.respawn();
       input.clear();
@@ -392,8 +409,8 @@ export class World {
       this.field.checkClear(this);
     } else {
       this.resolveDefeats();
-      if (this.field) this.field.update(this);
-      else this.pattern.update(this);
+      if (!this.field) this.pattern.update(this);
+      else if (!this.practice?.result) this.field.update(this);
     }
     if (this.locked && this.locked.hp <= 0) this.lock(null);
     this.barrage.update(this, prevX, prevZ, prevGround);
@@ -405,7 +422,8 @@ export class World {
       this.releases.clear();
       this.rewards.combo = emptyCombo;
       this.fighter.gauge = 0;
-      this.campaign?.fall(this);
+      if (this.practice) this.practice.result = 'lost';
+      else this.campaign?.fall(this);
       this.emit({ type: 'FALLEN', tick: this.tick });
     }
     this.view.update(this);

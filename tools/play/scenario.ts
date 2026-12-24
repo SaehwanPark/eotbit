@@ -49,10 +49,12 @@ export async function readScenario(source: string) {
   const route = /^episode-([1-7])-(2026|4)(-side)?$/.exec(source);
   const rift = /^rift-(2026|4)$/.exec(source);
   const finale = /^(sunset|morning)-(2026|4)$/.exec(source);
-  const after = /^return-(2026|4)$/.exec(source);
+  const after = /^(return|practice)-(2026|4)$/.exec(source);
   const parsed = scenarioSchema.parse(
     after
-      ? (await import('./expedition/return')).homecoming(Number(after[1]))
+      ? (await import('./expedition/return'))[after[1] === 'return' ? 'homecoming' : 'practice'](
+          Number(after[2]),
+        )
       : finale
         ? (await import('./expedition/finale'))[finale[1] as 'sunset' | 'morning'](
             Number(finale[2]),
