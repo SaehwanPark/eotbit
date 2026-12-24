@@ -9,7 +9,7 @@ import {
   type Site,
 } from '../world/graph';
 import type { Chapter } from './episode';
-import { initialBuild, type Bosses, type Build } from './growth';
+import { initialBuild, type Bosses, type Build, type Core } from './growth';
 
 export const saveVersion = 2;
 export const plainVersion = 6;
@@ -84,13 +84,30 @@ export function unlocked(progress: Pick<Journey, 'bosses' | 'clears'>): Bosses {
   return progress.clears > 0 ? allRewards : progress.bosses;
 }
 
+// 재도전 시 지도의 해금과 달리 이전 완주에서 얻은 빛씨는 계속 보유한다.
+export function ownedCores(
+  data: Pick<Journey, 'stageId' | 'bosses' | 'clears' | 'archive' | 'completions'>,
+): Core[] {
+  const bosses = unlocked(data);
+  const owned: Core[] = [];
+  if (bosses.monolith) owned.push('guardian');
+  if (bosses.eclipse) owned.push('afterimage');
+  const visits = [data, ...data.archive];
+  const prizes = ['tide', 'ember', 'frost', 'gold', 'star'] as const;
+  prizes.forEach((core, index) => {
+    if (data.completions || visits.some((s) => s.stageId === index + 2 && s.bosses.eclipse))
+      owned.push(core);
+  });
+  if (data.completions) owned.push('dawn');
+  return owned;
+}
+
 export function nextRun(progress: Journey): Journey {
   const fresh = newJourney(progress.seed);
   return {
     ...fresh,
     clears: progress.clears,
     completions: progress.completions,
-    corridorClaimed: progress.corridorClaimed,
     kills: progress.kills,
     build: progress.build,
     resonance: progress.resonance,

@@ -1,6 +1,6 @@
 import { chapterNames } from '../../domain/progression/episode';
 import { offense, stamina } from '../../domain/combat/constants';
-import { unlocked } from '../../domain/progression/journey';
+import { unlocked, ownedCores } from '../../domain/progression/journey';
 import {
   attributes,
   forgeCost,
@@ -35,6 +35,17 @@ const cores: Record<Core, string> = {
   guardian: '지킴',
   afterimage: '그늘바람',
   tide: '물결',
+};
+
+const coreDescriptions: Record<Core, string> = {
+  guardian: '지킴빛씨 · 빔 흡수 시 기력 소모 −20%, 완벽 흡수 시 추가 충전량 +20%',
+  afterimage: '그늘바람의 빛씨 · 적중 직후 칼을 바꾸면 기력 +6, 2초간 반대 색 피해 +20%',
+  tide: '물결빛씨 · 완벽 흡수 후 반대 검으로 전환할 때 게이지 +5',
+  ember: '불돌빛씨 · 내려치기 첫 적중으로 기력 5 회복',
+  frost: '서리빛씨 · 쳐내기 뒤 2초 안의 첫 약공격 강인도 피해 +30%',
+  gold: '금빛씨 · 같은 색 세 번 처치 시 체력 5% 회복',
+  star: '별빛씨 · 공중 전환 후 첫 내려치기 피해 +15%',
+  dawn: '새벽빛씨 · 해방 첫 적중 시 반대 게이지 +10',
 };
 
 function line(text: string, value?: string) {
@@ -129,38 +140,7 @@ function preview(world: World, key: ShrineRow) {
     case 'black':
       if (!bosses.monolith) return [line('선돌지기를 쓰러뜨리면 지킴빛씨를 얻습니다.')];
       return [
-        line('지킴빛씨 · 빔 흡수 시 기력 소모 −20%, 완벽 흡수 시 추가 충전량 +20%'),
-        ...(bosses.eclipse
-          ? [line('그늘바람의 빛씨 · 적중 직후 칼을 바꾸면 기력 +6, 2초간 반대 색 피해 +20%')]
-          : []),
-        ...([world.campaign!.data, ...world.campaign!.data.archive].some(
-          (v) => v.stageId === 2 && v.bosses.eclipse,
-        )
-          ? [line('물결빛씨 · 완벽 흡수 후 반대 검으로 전환할 때 게이지 +5')]
-          : []),
-        ...([world.campaign!.data, ...world.campaign!.data.archive].some(
-          (s) => s.stageId === 3 && s.bosses.eclipse,
-        )
-          ? [line('불돌빛씨 · 내려치기 첫 적중으로 기력 5 회복')]
-          : []),
-        ...([world.campaign!.data, ...world.campaign!.data.archive].some(
-          (s) => s.stageId === 4 && s.bosses.eclipse,
-        )
-          ? [line('서리빛씨 · 쳐내기 뒤 2초 안의 첫 약공격 강인도 피해 +30%')]
-          : []),
-        ...([world.campaign!.data, ...world.campaign!.data.archive].some(
-          (s) => s.stageId === 5 && s.bosses.eclipse,
-        )
-          ? [line('금빛씨 · 같은 색 세 번 처치 시 체력 5% 회복')]
-          : []),
-        ...([world.campaign!.data, ...world.campaign!.data.archive].some(
-          (s) => s.stageId === 6 && s.bosses.eclipse,
-        )
-          ? [line('별빛씨 · 공중 전환 후 첫 내려치기 피해 +15%')]
-          : []),
-        ...(world.campaign!.data.completions
-          ? [line('새벽빛씨 · 해방 첫 적중 시 반대 게이지 +10')]
-          : []),
+        ...ownedCores(world.campaign!.data).map((core) => line(coreDescriptions[core])),
         line('Enter로 빛씨를 바꾸거나 뺍니다. 다른 칼에 꽂힌 빛씨는 이쪽으로 옮깁니다.'),
       ];
     case 'chip':

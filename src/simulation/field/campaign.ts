@@ -3,18 +3,12 @@ import { Flight } from '../flight';
 import { openingTicks, sunsetTicks, finaleTicks } from '../../domain/progression/story';
 import { departure } from '../../domain/world/graph';
 import { emptyCombo } from '../../domain/progression/combo';
-import {
-  forge,
-  levelUp,
-  equipCore,
-  statKeys,
-  type Core,
-  type Build,
-} from '../../domain/progression/growth';
+import { forge, levelUp, equipCore, statKeys, type Build } from '../../domain/progression/growth';
 import {
   canRest,
   echoAt,
   unlocked,
+  ownedCores,
   type Journey,
   type Shrine,
 } from '../../domain/progression/journey';
@@ -186,20 +180,7 @@ export class Campaign {
         break;
       case 'white':
       case 'black': {
-        const owned: Core[] = [];
-        if (bosses.monolith) owned.push('guardian');
-        if (bosses.eclipse) owned.push('afterimage');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 2 && s.bosses.eclipse))
-          owned.push('tide');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 3 && s.bosses.eclipse))
-          owned.push('ember');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 4 && s.bosses.eclipse))
-          owned.push('frost');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 5 && s.bosses.eclipse))
-          owned.push('gold');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 6 && s.bosses.eclipse))
-          owned.push('star');
-        if (this.data.completions) owned.push('dawn');
+        const owned = ownedCores(this.data);
         if (owned.length === 0) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;
