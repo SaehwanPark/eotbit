@@ -7,6 +7,7 @@ import { newJourney } from '../../../src/domain/progression/journey';
 import { Pilot } from './pilot';
 import { clear, travel } from './encounter';
 import { rest, retry } from './journey';
+import { startOver } from './return';
 import { fight } from './boss';
 
 import type { Journey } from '../../../src/domain/progression/journey';
@@ -136,7 +137,7 @@ export function approach(seed: number) {
   const p = runChapter(sceneJourney('rift', seed)!, seed === 4, true);
   return { seed, scene: 'rift', mode: 'field', steps: p.steps };
 }
-export function episode(seed: number, side: boolean, end: number) {
+export function episode(seed: number, side: boolean, end: number, restart = false) {
   let start = newJourney(seed);
   const steps: ScenarioStep[] = [];
   for (let stage = 1; stage <= end; stage++) {
@@ -146,13 +147,26 @@ export function episode(seed: number, side: boolean, end: number) {
     if (end > 1) {
       let last = -600,
         at = 0;
+      const sunset =
+        stage === 7
+          ? p.events.find((e) => e.type === 'BOSS_DEFEATED' && e.boss === 'eclipse')?.tick
+          : undefined;
+      const finale = p.campaign.victoryAt;
       for (const s of p.steps) {
         at += s.ticks;
-        if (s.capture && at - last < 500 && s !== p.steps.at(-1)) s.capture = false;
+        const story =
+          stage === 7 &&
+          (at >= finale || (sunset !== undefined && at >= sunset && at <= sunset + 390));
+        if (s.capture && at - last < 500 && s !== p.steps.at(-1) && !story) s.capture = false;
         else if (s.capture) last = at;
       }
     }
     steps.push(...p.steps);
+    if (stage === 7 && restart) {
+      const before = p.steps.length;
+      const again = startOver(p);
+      steps.push(...p.steps.slice(before), ...again.steps);
+    }
     if (end === 1 || stage === 7) break;
     p.act(32);
     p.act(1, [], ['confirm']);
