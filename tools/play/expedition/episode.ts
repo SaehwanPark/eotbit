@@ -1,3 +1,4 @@
+import { sceneJourney } from '../../../src/app/playScenes';
 import assert from 'node:assert/strict';
 import { newJourney } from '../../../src/domain/progression/journey';
 import { Pilot } from './pilot';
@@ -114,4 +115,36 @@ export function episode(seed: number, side: boolean, end: number) {
 }
 export function windcrest(seed: number, side: boolean) {
   return episode(seed, side, 1);
+}
+
+export function retryChapter(seed: number, scene: string) {
+  const start = sceneJourney(scene, seed)!;
+  const first = new Pilot(start);
+  first.act(1);
+  first.checkpoint(true);
+  first.walk(first.field.eclipse.arena, 13);
+  first.act(1);
+  first.checkpoint(true);
+  for (let i = 0; i < 120 && first.world.fighter.hp > 0; i++) first.act(30);
+  assert.equal(first.world.fighter.hp, 0);
+  first.checkpoint(true);
+  const saved = first.campaign.snapshot();
+  const echo = saved.echo!;
+  assert.equal(echo.amount, 333);
+  const again = new Pilot(saved);
+  again.act(1);
+  again.steps[0]!.reload = true;
+  again.checkpoint(true);
+  again.walk(echo, 1);
+  again.checkpoint(true);
+  assert.equal(again.campaign.data.echo, null);
+  assert.equal(again.world.rewards.resonance, 333);
+  console.error({
+    scene,
+    seed,
+    fallen: first.world.fighter.fallenAt,
+    recovered: again.world.tick,
+    echo,
+  });
+  return { scene, seed, mode: 'field', steps: [...first.steps, ...again.steps] };
 }

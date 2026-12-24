@@ -1,0 +1,16 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "furnace",
+  "steps": [
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "ShiftLeft", "down": true }]
+    },
+    { "ticks": 595, "capture": true, "input": [] },
+    { "ticks": 60, "capture": true, "input": [] },
+    { "ticks": 74, "capture": true, "input": [] },
+    { "ticks": 1, "capture": true, "input": [] }
+  ]
+}

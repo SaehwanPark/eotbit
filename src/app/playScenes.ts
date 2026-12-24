@@ -1,5 +1,35 @@
+import { newJourney, type Journey } from '../domain/progression/journey';
+import { travelTo, chapters } from '../domain/progression/travel';
 import { offset } from '../domain/world/crossings';
 import type { World } from '../simulation/worldRuntime';
+
+export function sceneJourney(name: string, seed: number): Journey | undefined {
+  const stage = name.startsWith('retry-')
+    ? Number(name.slice(6))
+    : ({ mine: 3, horn: 3, furnace: 3 } as Record<string, number>)[name];
+  if (!stage) return;
+  let data = newJourney(seed);
+  for (const n of chapters.slice(1, stage)) {
+    data = travelTo(
+      { ...data, introSeen: true, clears: 1, bosses: { monolith: true, eclipse: true } },
+      n,
+      'entrance',
+    )!;
+  }
+  if (name.startsWith('retry-'))
+    return {
+      ...data,
+      introSeen: true,
+      checkpoint: 'threshold',
+      activated: ['entrance', 'midpoint', 'threshold'],
+      resonance: 333,
+      bosses: { monolith: true, eclipse: false },
+      ...(stage === 3 ? { lamp: true } : {}),
+    };
+  if (name === 'furnace')
+    data = { ...data, build: { ...data.build, stats: { ...data.build.stats, vit: 30 } } };
+  return { ...data, introSeen: true, bosses: { monolith: name === 'furnace', eclipse: false } };
+}
 
 // 시드 2026의 전투장에 마지막 검병 하나가 남은 상황을 고정한다.
 // 이후에는 일반 플레이와 같은 입력과 판정을 사용한다.
@@ -43,9 +73,27 @@ export function ruinsScene(world: World) {
 }
 
 export function setupScene(world: World, name: string) {
+  if (name.startsWith('retry-')) return;
   if (!world.field || world.seed !== 2026)
     throw Error('장면 재생에는 바람마루 시드 2026이 필요합니다.');
   switch (name) {
+    case 'mine':
+    case 'horn':
+    case 'furnace': {
+      const field = world.field!;
+      const site = field.layout.graph.sites[name === 'mine' ? 1 : name === 'horn' ? 4 : 10]!;
+      field.current = site;
+      Object.assign(world, {
+        x: site.x,
+        z: name === 'mine' ? -87 : site.z + 10,
+        ground: site.elevation,
+      });
+      if (name === 'mine') world.fighter.gauge = 100;
+      if (name === 'horn') world.yaw = Math.PI;
+
+      world.view.update(world, true);
+      break;
+    }
     case 'flat': {
       const { t, blade } = ruinsScene(world);
       t.archer.hp = 0;

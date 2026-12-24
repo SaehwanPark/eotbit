@@ -47,7 +47,9 @@ export class Campaign {
     const { resonance, heals, ...progress } = next;
     this.rewards.resonance = resonance;
     this.rewards.heals = heals;
-    this.update(progress);
+    // 장별 선택 값은 출발지에만 남긴다.
+    this.data = progress;
+    this.dirty = true;
     this.menu = false;
     this.mapIndex = null;
     if (!this.transit) world.respawn();

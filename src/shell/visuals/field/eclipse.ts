@@ -207,6 +207,21 @@ function impactMarker(scene: Scene) {
 export function createEclipse(scene: Scene, world: World) {
   const boss = world.field!.eclipse;
   const { root, body, arm, left, blade, chest, legs, glow, light, cape } = knight();
+  if (world.field!.layout.stageId === 3) {
+    chest.material.color.setHex(0xb14a28);
+    const iron = new MeshStandardMaterial({ color: 0x56231c, emissive: 0x862601, metalness: 0.72 });
+    for (const s of [-1, 1]) {
+      const plate = new Mesh(new DodecahedronGeometry(0.42), iron);
+      plate.position.set(0.45 * s, 0.73, 0);
+      plate.scale.set(1, 0.84, 1);
+      body.add(plate);
+      const vent = new Mesh(new OctahedronGeometry(0.29), iron);
+      vent.position.set(0.61 * s, 1.03, -0.15);
+      vent.scale.set(0.54, 1.75, 0.54);
+      vent.rotation.z = -s * 0.53;
+      body.add(vent);
+    }
+  }
   scene.add(root);
   const impact = impactMarker(scene);
   const trail = new Mesh(

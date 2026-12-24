@@ -26,7 +26,15 @@ const seed = manual ? Number(params.get('seed')) >>> 0 : referenceSeed;
 const saveKey = manual ? 'eotbit.dev.' + seed : profiling ? 'eotbit.profile.' + seed : undefined;
 const save = training ? null : new GameSave(() => window.localStorage, saveKey);
 const episode = manual ? params.get('scene') === 'episode' : !profiling;
-const saved = save?.read() ?? (episode && !training ? newJourney(seed) : undefined);
+const scene = manual ? params.get('scene') : null;
+const previous = save?.read();
+const saved =
+  previous ??
+  (episode && !training
+    ? newJourney(seed)
+    : import.meta.env.DEV && scene
+      ? (await import('./playScenes')).sceneJourney(scene, seed)
+      : undefined);
 const input = new Controls();
 const events: GameEvent[] = [];
 const impact = manual ? undefined : new HitStop();
@@ -109,8 +117,7 @@ if (import.meta.env.DEV && !manual && params.has('tune')) {
 
 if (manual) {
   const { exposeSession } = await import('./playtest');
-  const scene = params.get('scene');
-  if (scene && !saved && !episode) (await import('./playScenes')).setupScene(world, scene);
+  if (scene && !previous && !episode) (await import('./playScenes')).setupScene(world, scene);
   exposeSession(world, events, step, render);
 } else {
   const guide = connectGuide(input, focus?.pause);

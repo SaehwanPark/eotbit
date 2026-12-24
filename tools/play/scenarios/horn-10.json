@@ -1,0 +1,26 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "horn",
+  "steps": [
+    { "ticks": 25, "capture": true, "input": [] },
+    {
+      "ticks": 16,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "ArrowLeft", "down": true }],
+      "expect": { "boss": { "charge": "warning" } }
+    },
+    { "ticks": 63, "capture": true, "input": [] },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "ArrowLeft", "down": false }]
+    },
+    {
+      "ticks": 11,
+      "capture": true,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "expect": { "player": { "hp": 100 } }
+    }
+  ]
+}
