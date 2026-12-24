@@ -8,6 +8,7 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
     ? Number(name.slice(6))
     : (
         {
+          complete: 7,
           rift: 7,
           twins: 7,
           noon: 7,
@@ -47,6 +48,26 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
       bosses: { monolith: name === 'summit', eclipse: false },
       build: { ...data.build, stats: { vit: 24, end: 15, str: 24, pol: 14, res: 20 }, saber: 7 },
     };
+  if (name === 'complete') {
+    const night = sceneJourney('night', seed)!;
+    return {
+      ...night,
+      bosses: { monolith: true, eclipse: true },
+      completions: 1,
+      clears: 2,
+      kills: 258,
+      build: {
+        ...night.build,
+        cores: { white: 'star', black: 'dawn' },
+        crystals: { white: 30, black: 23 },
+        split: true,
+      },
+      heals: 8,
+      echo: { stageId: 2, x: 4, z: -20, amount: 456 },
+      corridorClaimed: true,
+      shortcutOpen: true,
+    };
+  }
   if (stage === 7 && !name.startsWith('retry')) {
     const late = name === 'noon' || name === 'night';
     return {
@@ -140,7 +161,7 @@ export function ruinsScene(world: World) {
 }
 
 export function setupScene(world: World, name: string) {
-  if (['rift', 'noon', 'night'].includes(name)) return;
+  if (['rift', 'noon', 'night', 'complete'].includes(name)) return;
   if (name === 'twins') {
     const b = world.field!.monolith;
     Object.assign(world, { x: b.x, z: b.z + 15, ground: b.ground });

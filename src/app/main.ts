@@ -81,7 +81,10 @@ const step = () => {
   }
   world.advance(input);
   sustain(world);
-  focus?.menu(!!world.campaign?.menu);
+  focus?.menu(
+    !!world.campaign &&
+      (world.campaign.menu || world.campaign.showingExit || world.campaign.finaleAt !== null),
+  );
   if (save && world.campaign?.dirty) {
     world.campaign.dirty = false;
     if (!save.warning) {

@@ -1,0 +1,71 @@
+import { z } from 'zod';
+import assert from 'node:assert/strict';
+import { sceneJourney } from '../../../src/app/playScenes';
+import { nextRun, type Journey } from '../../../src/domain/progression/journey';
+import { Pilot, type Action } from './pilot';
+
+function tap(p: Pilot, key: Action) {
+  p.act(1, [], [key]);
+}
+
+export function startOver(p: Pilot) {
+  const saved = p.campaign.snapshot();
+  assert(p.campaign.showingExit);
+  tap(p, 'confirm');
+  p.checkpoint(true);
+  p.steps.at(-1)!.expect!['confirmingRun'] = true;
+  tap(p, 'interact');
+  assert.deepEqual(p.campaign.snapshot(), saved);
+  p.checkpoint(true);
+  p.steps.at(-1)!.expect!['confirmingRun'] = false;
+  tap(p, 'confirm');
+  tap(p, 'confirm');
+  assert(p.campaign.transit);
+  const next = nextRun(saved);
+  assert.deepEqual(p.campaign.snapshot(), next);
+  const q = loadAtShrine(next, 135);
+  q.checkpoint(true);
+  q.steps.at(-1)!.expect = {
+    ...q.steps.at(-1)!.expect,
+    opening: true,
+    unlockedStage: 1,
+    field: { stage: 1, version: 6 },
+    journey: z.json().parse({ ...next, introSeen: true }),
+  };
+  tap(q, 'confirm');
+  tap(q, 'interact');
+  assert(q.campaign.menu);
+  q.checkpoint(true);
+  return q;
+}
+
+function loadAtShrine(data: Journey, ticks = 1) {
+  const p = new Pilot(data);
+  p.act(ticks);
+  p.steps[0]!.reload = true;
+  return p;
+}
+
+export function homecoming(seed: number) {
+  const p = new Pilot(sceneJourney('complete', seed)!);
+  tap(p, 'interact');
+  tap(p, 'restart');
+  p.act(31);
+  p.checkpoint(true);
+  const q = startOver(p);
+  for (let i = 0; i < 7; i++) tap(q, 'down');
+  tap(q, 'confirm');
+  q.checkpoint(true);
+  assert.deepEqual(q.campaign.data.build.cores, { white: 'dawn', black: null });
+  const r = loadAtShrine(q.campaign.snapshot());
+  r.checkpoint(true);
+  r.steps.at(-1)!.expect!['journey'] = {
+    stageId: 1,
+    archive: [],
+    completions: 1,
+    clears: 2,
+    echo: null,
+    build: { cores: { white: 'dawn', black: null } },
+  };
+  return { seed, scene: 'complete', mode: 'field', steps: [...p.steps, ...q.steps, ...r.steps] };
+}

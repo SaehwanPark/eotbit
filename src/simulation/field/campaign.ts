@@ -9,6 +9,7 @@ import {
   echoAt,
   unlocked,
   ownedCores,
+  nextRun,
   type Journey,
   type Shrine,
 } from '../../domain/progression/journey';
@@ -26,6 +27,7 @@ export class Campaign {
   data: Omit<Journey, 'resonance' | 'heals'>;
   menu = false;
   opening = false;
+  confirmingRun = false;
   transit = false;
   mapIndex: number | null = null;
   get destinations() {
@@ -38,7 +40,11 @@ export class Campaign {
   private travel(world: World, target: ReturnType<typeof destinations>[number]) {
     const next = travelTo(this.snapshot(), target.stageId, target.checkpoint);
     if (!next) return;
-    this.transit = target.stageId !== this.data.stageId;
+    this.transfer(world, next);
+  }
+
+  private transfer(world: World, next: Journey) {
+    this.transit = next.stageId !== this.data.stageId;
     const { resonance, heals, ...progress } = next;
     this.rewards.resonance = resonance;
     this.rewards.heals = heals;
@@ -300,7 +306,15 @@ export class Campaign {
     }
     if (this.data.ending) {
       if (world.tick - this.victoryAt < 30) return true;
-      if (pressed & control.confirm && this.data.stageId < lastPlayable) {
+      if (this.confirmingRun) {
+        if (pressed & (control.interact | control.close)) this.confirmingRun = false;
+        else if (pressed & control.confirm) {
+          this.confirmingRun = false;
+          this.transfer(world, nextRun(this.snapshot()));
+        }
+      } else if (pressed & control.confirm && this.data.stageId === 7 && this.data.completions) {
+        this.confirmingRun = true;
+      } else if (pressed & control.confirm && this.data.stageId < lastPlayable) {
         const target = this.destinations.find((d) => d.stageId === this.data.stageId + 1);
         if (target) this.travel(world, target);
       } else if (pressed & (control.interact | control.close)) {

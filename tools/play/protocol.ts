@@ -7,6 +7,7 @@ export const sceneSchema = z.enum([
   'retry-5',
   'retry-6',
   'retry-7',
+  'complete',
   'rift',
   'twins',
   'noon',

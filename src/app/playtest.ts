@@ -44,6 +44,7 @@ export function exposeSession(
       unlockedStage: world.campaign ? unlockedStage(world.campaign.data) : null,
       sunset: world.campaign?.sunsetAt != null ? world.tick - world.campaign.sunsetAt : null,
       finale: world.campaign?.finaleAt != null ? world.tick - world.campaign.finaleAt : null,
+      confirmingRun: world.campaign?.confirmingRun ?? false,
       opening: world.campaign?.opening ?? false,
       endingVisible: document.getElementById('ending')?.hidden === false,
       shrine: world.campaign
