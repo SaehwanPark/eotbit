@@ -29,7 +29,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
   enter(pilot, boss);
   const start = world.tick;
   const blade = pilot.strategy === 'blade';
-  const counter = pilot.strategy !== 'ordinary';
+  const counter = pilot.strategy !== 'ordinary' && pilot.strategy !== 'neutral';
   const ranged = !blade && (tactic === 'range' || tactic === 'kite');
   const readLeap = tactic === 'kite' || tactic === 'parry' || tactic === 'counter';
   let lastAction = 0,
@@ -165,8 +165,10 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       captures.add('opening');
       pilot.checkpoint(true);
     }
-    if (ready && locked === boss && room > 18 && distance <= 3 && !danger && !beam) {
-      if (counter && polarity === boss.polarity) tap.push('switch');
+    if (pilot.policy && !ranged && room > 36 && distance > 2.65 && !danger && ready) {
+      move = ['forward'];
+    } else if (ready && locked === boss && room > 18 && distance <= 3 && !danger && !beam) {
+      if (pilot.strategy !== 'neutral' && polarity === boss.polarity) tap.push('switch');
       else if (gauge >= 20) {
         tap.push('melee');
         lastAction = tick;

@@ -130,6 +130,8 @@ export function exposeSession(
         hp: world.fighter.hp,
         maxHp: world.fighter.stats.maxHp,
         gauge: world.fighter.gauge,
+        absorbed: world.fighter.absorbed,
+        overflow: world.fighter.overflow,
         aura: world.tick < world.fighter.auraUntil,
       },
       progression: {

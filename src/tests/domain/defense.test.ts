@@ -94,7 +94,13 @@ describe('RMB 가드', () => {
 
   it('자원 상한과 체력 하한을 지킨다', () => {
     const result = applyDefense({ ...full, gauge: 99 }, resolveDefense(guard(0), shot));
-    expect(result).toMatchObject({ stamina: 100, gauge: 100, guardBreak: null });
+    expect(result).toMatchObject({
+      stamina: 100,
+      gauge: 100,
+      gained: 16,
+      overflow: 15,
+      guardBreak: null,
+    });
     const hit = resolveDefense({ ...guard(0), action: { kind: 'LOCOMOTION' } }, shot);
     expect(applyDefense({ ...full, hp: 1 }, hit).hp).toBe(0);
   });
