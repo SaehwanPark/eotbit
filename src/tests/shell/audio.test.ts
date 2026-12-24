@@ -103,3 +103,22 @@ it('비석과 짧은 교전, 돌격·쳐내기, 관문과 처치 후의 음량�
   world.respawn();
   expect(score.mix(world)?.track).toBe('ridge');
 });
+
+it('8채널 포화 시 냉각·방전 여음부터 회수하고 네 가지 우선음을 동시에 유지한다', () => {
+  const voices = new Voices();
+  const busy: Cue[] = ['foot', 'rise', 'whiteAim', 'blackAim', 'crash', 'rebound', 'burst', 'cool'];
+  busy.forEach((name, i) => expect(voices.take(name, 1)).toBe(i));
+  expect(voices.shouldDuck(1)).toBe(true);
+  expect(voices.isTail(6, 6)).toBe(false);
+  expect(voices.take('charge', 6)).toBe(7);
+  expect(voices.isTail(6, 7)).toBe(true);
+  expect(voices.take('perfect', 7)).toBe(6);
+  expect(voices.take('parry', 7)).toBe(0);
+  expect(voices.take('rhythm', 7)).toBe(1);
+  expect(voices.take('cool', 7)).toBe(-1);
+  voices.release(2);
+  expect(voices.shouldDuck(18)).toBe(true);
+  expect(voices.shouldDuck(19)).toBe(false);
+  voices.clear();
+  expect(voices.shouldDuck(1)).toBe(false);
+});

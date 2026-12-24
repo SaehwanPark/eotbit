@@ -27,7 +27,7 @@
     "audio": "tsx tools/sound-bank.ts",
     "audio:saber": "tsx tools/prepare-saber.ts",
     "test:visibility": "tsx tools/play/visibility.ts",
-    "test:saber-audio": "tsx tools/play/saberAudio.ts",
+    "test:saber-audio": "tsx tools/play/saberAudio.ts && tsx tools/play/saberMix.ts",
     "test:focus": "tsx tools/play/focus.ts"
   },
   "devDependencies": {

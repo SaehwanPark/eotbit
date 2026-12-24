@@ -3,6 +3,7 @@ import { saberCues, spriteMap } from '../../src/shell/audio/cues';
 
 type AudioProbe = {
   starts: string[];
+  playing: string[];
   loops: number[];
   hums: string[];
   active: number;
@@ -46,7 +47,7 @@ export async function installAudioProbe(page: Page) {
         );
         return labels.size;
       };
-      const live = new Set<AudioBufferSourceNode>();
+      const live = new Map<AudioBufferSourceNode, string>();
       let outputMs = 0,
         beam = 0;
       const oscillate = OscillatorNode.prototype.start;
@@ -68,7 +69,7 @@ export async function installAudioProbe(page: Page) {
               ? Object.entries(bank).find(([, [at]]) => at === offset)?.[0]
               : pcm.key(buffer);
           starts.push(label ?? String(ms));
-          live.add(this);
+          live.set(this, label ?? String(ms));
           this.addEventListener('ended', () => live.delete(this));
           if (this.context instanceof AudioContext)
             outputMs = 1000 * (this.context.baseLatency + this.context.outputLatency);
@@ -77,13 +78,14 @@ export async function installAudioProbe(page: Page) {
       };
       window.audioProbe = () => ({
         starts: starts.map((key) => labels.get(key) ?? key),
-        hums: Array.from(live)
+        playing: Array.from(live.values(), (key) => labels.get(key) ?? key),
+        hums: Array.from(live.keys())
           .filter((source) => source.loop && source.buffer)
           .map((source) => labels.get(pcm.key(source.buffer!)) ?? '미확인'),
         active: live.size,
         beam,
         outputMs,
-        loops: Array.from(live)
+        loops: Array.from(live.keys())
           .filter((source) => source.loop)
           .map((source) => source.playbackRate.value),
       });

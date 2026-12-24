@@ -171,7 +171,14 @@ try {
   }
   await page.keyboard.press('m');
   await page.waitForFunction(() => !window.audioProbe().active);
-  console.log('반복·제동·전환·재시작·음소거', { rate, ...(await state()) });
+  const { starts, ...stopped } = await state();
+  console.log('반복·제동·전환·재시작·음소거', {
+    rate,
+    counts: Object.fromEntries(
+      Object.keys(saberCues).map((name) => [name, starts.filter((s) => s === name).length]),
+    ),
+    ...stopped,
+  });
 
   await page.goto(url + '?training', { waitUntil: 'networkidle' });
   await page.mouse.click(640, 360);

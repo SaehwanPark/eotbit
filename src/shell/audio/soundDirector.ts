@@ -7,6 +7,7 @@ import { saberHum } from './saberHum';
 import { panFrom, Voices } from './voices';
 
 const muteKey = 'eotbit.muted';
+type Voice = { sound: Howl; id: number; cue: Cue; fading: boolean };
 
 function readMuted() {
   try {
@@ -49,11 +50,22 @@ export function soundDirector(manual: boolean) {
   const bell = new Howl({ src: ['/highland/bell.ogg'], format: ['opus'], volume: 0.5 });
   const blade = saberHum();
   const samples = new Map<SaberCue, Howl>();
-  const playing: { sound: Howl; id: number }[] = [];
-  for (const cue of Object.keys(saberCues) as SaberCue[]) {
-    samples.set(cue, new Howl({ src: [`/saber/${cue}.wav`], volume: 0, pool: 1 }));
+  const playing: (Voice | undefined)[] = [];
+  // 종료 콜백이 교체보다 늦게 도착해도 새 소리를 지우지 않는다.
+  function ended(id: number) {
+    const slot = playing.findIndex((voice) => voice?.id === id);
+    if (slot < 0) return;
+    const voice = playing[slot]!;
+    if (voice.fading && voice.sound.playing(id)) voice.sound.stop(id);
+    playing[slot] = undefined;
+    voices.release(slot);
   }
-  const tails = new Map<'cool' | 'burst', number>();
+  for (const cue of Object.keys(saberCues) as SaberCue[]) {
+    samples.set(
+      cue,
+      new Howl({ src: [`/saber/${cue}.wav`], volume: 0, pool: 1, onend: ended, onfade: ended }),
+    );
+  }
   let bgm = 0,
     effects = 0;
   slider('bgm', (level) => {
@@ -78,6 +90,7 @@ export function soundDirector(manual: boolean) {
       volume: 0.56 * effects,
       pool: 1,
       sprite: spriteMap(),
+      onend: ended,
       onloaderror: () => {
         failed = true;
         show();
@@ -94,7 +107,6 @@ export function soundDirector(manual: boolean) {
     playing.length = 0;
     blade.stop();
     hum.stop();
-    tails.clear();
     voices.clear();
   }
   function unlock() {
@@ -121,12 +133,11 @@ export function soundDirector(manual: boolean) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
-  function fadeTail(cue: 'cool' | 'burst') {
-    const id = tails.get(cue);
-    if (id === undefined) return;
-    const sound = samples.get(cue)!;
-    if (sound.playing(id)) sound.fade(saberCues[cue][3] * effects, 0, 45, id);
-    tails.delete(cue);
+  function fadeTail(voice: Voice) {
+    const { sound, id, cue } = voice;
+    if (voice.fading || !isSaberCue(cue) || !sound.playing(id)) return;
+    voice.fading = true;
+    sound.fade(saberCues[cue][3] * effects, 0, 45, id);
   }
   function playSound(event: GameEvent, world: World) {
     if (event.type !== 'BOSS_DEFEATED' || (!muted && !document.hidden && bgm > 0))
@@ -148,8 +159,8 @@ export function soundDirector(manual: boolean) {
     if (!cue) return;
     const pan = panFrom(event, world);
     if (event.type === 'POLARITY_SWITCHED') {
-      fadeTail('cool');
-      fadeTail('burst');
+      for (const voice of playing)
+        if (voice?.cue === 'cool' || voice?.cue === 'burst') fadeTail(voice);
     }
     emit(cue, event.tick, pan);
     if (
@@ -175,13 +186,12 @@ export function soundDirector(manual: boolean) {
     if (slot === -1) return;
     // 디코딩한 버퍼는 공유한다. 채널별로 재생 전에 방향을 정해야 첫 프레임이 반복되지 않는다.
     const sound = sample ?? (channels[slot] ??= channel());
-    if (sound.state() !== 'loaded') return;
+    if (sound.state() !== 'loaded') return voices.release(slot);
     const old = playing[slot];
     if (old?.sound.playing(old.id)) old.sound.stop(old.id);
     if (Howler.usingWebAudio) sound.stereo(pan);
     const id = sample ? sound.play() : sound.play(cue);
-    playing[slot] = { sound, id };
-    if (cue === 'cool' || cue === 'burst') tails.set(cue, id);
+    playing[slot] = { sound, id, cue, fading: false };
   }
   function sustain(world: World, coolingStarted: boolean) {
     if (!muted && !document.hidden) {
@@ -206,7 +216,6 @@ export function soundDirector(manual: boolean) {
       return;
     }
     const { action } = world.fighter;
-    if (action.kind !== 'ATTACK' || action.comboStep !== 3) fadeTail('cool');
     if (!Howler.usingWebAudio || Howler.ctx.state === 'running') {
       if (world.gait.brakedAt === world.tick) emit('brake', world.tick, 0);
       if (coolingStarted) emit('cool', world.tick, 0);
@@ -216,8 +225,15 @@ export function soundDirector(manual: boolean) {
       world.field?.boss?.charge === 'warning' ||
       world.field?.enemies.some((e) => e.mode === 'warning');
     const beam = world.barrage.absorbing;
-    blade.sync(world, effects * (warning ? 0.18 : beam ? 0.36 : 1));
-    hum.sync(beam ? world.fighter.polarity : null, !!warning, effects);
+    const duck = !!warning || voices.shouldDuck(world.tick);
+    const cooling = action.kind === 'ATTACK' && action.comboStep === 3;
+    for (let i = 0; i < playing.length; i++) {
+      const voice = playing[i];
+      if (voice && ((!cooling && voice.cue === 'cool') || (duck && voices.isTail(i, world.tick))))
+        fadeTail(voice);
+    }
+    blade.sync(world, effects * (duck ? 0.18 : beam ? 0.36 : 1));
+    hum.sync(beam ? world.fighter.polarity : null, duck, effects);
   }
   return { playSound, stop, sustain };
 }

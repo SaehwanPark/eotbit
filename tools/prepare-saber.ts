@@ -11,6 +11,8 @@ for (const name of ['white-hum', 'black-hum', ...Object.keys(saberCues)]) {
     '-y',
     '-i',
     `docs/saber-sfx/${name}.wav`,
+    // 반발음의 저역은 남기고 작은 스피커에서 묻히던 첫 마찰음만 돋운다.
+    ...(name === 'rebound' ? ['-af', 'aformat=channel_layouts=mono,highshelf=f=600:g=10'] : []),
     '-map_metadata',
     '-1',
     '-bitexact',
