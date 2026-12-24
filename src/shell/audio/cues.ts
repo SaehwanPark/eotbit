@@ -49,6 +49,8 @@ export const saberCues = {
   slam: [380, 6, 2, 0.86],
   burst: [500, 6, 2, 0.38],
   cool: [410, 6, 1, 0.33],
+  switch: [340, 6, 2, 0.64],
+  rhythm: [320, 9, 4, 0.93],
   rebound: [340, 6, 3, 0.82],
   sear: [330, 6, 3, 0.72],
 } as const;
