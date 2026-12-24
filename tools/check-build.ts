@@ -4,6 +4,7 @@ import { chromium, type Browser } from 'playwright-core';
 import { preview } from 'vite';
 import { z } from 'zod';
 import { generateGraph, worldSeeds, generatorVersion } from '../src/domain/world/graph';
+import { sceneJourney } from '../src/app/playScenes';
 import { highlandJourney } from '../src/domain/progression/journey';
 
 const assets = await readdir('dist/assets');
@@ -247,6 +248,53 @@ try {
     () => JSON.parse(localStorage.getItem('eotbit.highland') ?? '{}').resonance === 333,
   );
   assert.equal(JSON.parse((await saved())!).echo, null);
+  // 실제 새 문서로 연습장에 다녀온 후 저장 문자열과 원래 비석을 함께 검사한다.
+  const complete = sceneJourney('complete', 4)!;
+  await write(JSON.stringify(complete));
+  await page.reload({ waitUntil: 'networkidle' });
+  await resume();
+  await key('KeyQ');
+  await stone.waitFor();
+  const untouched = await saved();
+  await key('KeyH');
+  await stone.getByText('1 / 15').waitFor();
+  await key('ArrowUp');
+  await stone.getByText('15 / 15').waitFor();
+  await key('Enter');
+  await page.waitForFunction(() =>
+    document.querySelector('#site')?.textContent?.includes('결투 연습'),
+  );
+  await resume();
+  await page.locator('#boss-name').filter({ hasText: '첫밤' }).waitFor();
+  await key('KeyQ');
+  await page.waitForFunction(() => document.querySelector('#site')?.textContent === '일몰의 문');
+  assert.equal(await saved(), untouched);
+  await resume();
+  await key('KeyQ');
+  await stone.waitFor();
+  await key('KeyR');
+  await page.locator('#ending').waitFor();
+  const atExit = await saved();
+  await key('Enter');
+  await page.getByText('새 회차를 시작할까요?').waitFor();
+  await key('KeyQ');
+  await page.getByText('저물지 않는 해', { exact: true }).waitFor();
+  assert.equal(await saved(), atExit);
+  await key('Enter');
+  await page.getByText('새 회차를 시작할까요?').waitFor();
+  await key('Enter');
+  await page.waitForFunction(
+    () => document.querySelector('#site')?.textContent === '바람마루 들머리',
+  );
+  const again = JSON.parse((await saved())!);
+  assert.deepEqual(again.build, complete.build);
+  assert.equal(again.seed, 4);
+  assert.equal(again.stageId, 1);
+  assert.equal(again.echo, null);
+  assert.equal(again.completions, 1);
+  assert.deepEqual(again.archive, []);
+  assert.deepEqual(again.activated, ['entrance']);
+
   const damaged = '{"saveVersion":99}';
   await write(damaged);
   await page.reload({ waitUntil: 'networkidle' });
@@ -258,7 +306,11 @@ try {
   await stone.waitFor();
   assert.equal(await saved(), damaged);
   assert.deepEqual(errors, []);
-  console.log('Chrome', browser.version(), '배포본 시작·비석·훈련장·저장 호환·라이선스 확인');
+  console.log(
+    'Chrome',
+    browser.version(),
+    '배포본 시작·비석·훈련장·저장 호환·결투 연습·새 회차·라이선스 확인',
+  );
 } finally {
   await browser?.close();
   await server.close();

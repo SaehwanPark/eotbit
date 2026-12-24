@@ -85,12 +85,25 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
     }
     if (c.data.ending && chapter === 7) {
       ending.querySelector('small')!.textContent = '엇빛 · EPISODE I — END';
-      ending.querySelector('h2')!.textContent = '저물지 않는 해';
-      ending.querySelector('p')!.textContent = '해가 뜨기 전의 것 · 첫밤 격파';
-      ending.querySelector('p:last-of-type')!.textContent = '완주 ' + c.data.completions + '회';
-      ending.querySelector('footer')!.textContent = 'Q　비석 복귀';
-      ending.querySelector('small:last-of-type')!.textContent =
-        '비석에서 C로 엔딩을 다시 볼 수 있습니다.';
+      const confirm = c.confirmingRun;
+      ending.querySelector('h2')!.textContent = confirm
+        ? '새 회차를 시작할까요?'
+        : '저물지 않는 해';
+      ending.querySelector('p')!.textContent = confirm
+        ? '같은 시드로 바람마루에서 다시 시작합니다.'
+        : '해가 뜨기 전의 것 · 첫밤 격파';
+      ending.querySelector('.spoils')!.textContent = confirm
+        ? '성장 · 장비 · 보유 자원 · 누적 완주 유지'
+        : '새벽빛씨';
+      ending.querySelector('p:last-of-type')!.textContent = confirm
+        ? '메아리와 모든 장의 비석, 봉인, 보스 기록은 사라집니다.'
+        : '완주 ' + c.data.completions + '회';
+      ending.querySelector('footer')!.textContent = confirm
+        ? 'Enter　시작 확정　　　Q　취소'
+        : 'Enter　새 회차　　　Q　비석 복귀';
+      ending.querySelector('small:last-of-type')!.textContent = confirm
+        ? '확정하면 이전 회차로 돌아갈 수 없습니다.'
+        : '비석에서 C로 엔딩을 다시 볼 수 있습니다.';
     } else if (c.data.ending) {
       const next = chapterNames.at(chapter);
       const enter = chapter < lastPlayable;

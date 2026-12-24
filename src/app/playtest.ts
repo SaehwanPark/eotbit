@@ -44,12 +44,23 @@ export function exposeSession(
       unlockedStage: world.campaign ? unlockedStage(world.campaign.data) : null,
       sunset: world.campaign?.sunsetAt != null ? world.tick - world.campaign.sunsetAt : null,
       finale: world.campaign?.finaleAt != null ? world.tick - world.campaign.finaleAt : null,
+      ...(world.practice
+        ? {
+            practice: {
+              name: world.practice.duel.name,
+              result: world.practice.result,
+              returning: world.practice.returning,
+            },
+          }
+        : {}),
+      confirmingRun: world.campaign?.confirmingRun ?? false,
       opening: world.campaign?.opening ?? false,
       endingVisible: document.getElementById('ending')?.hidden === false,
       shrine: world.campaign
         ? {
             menu: world.campaign.menu,
             cursor: world.campaign.cursor,
+            practiceIndex: world.campaign.practiceIndex,
             nearby: world.campaign.nearby(world)?.kind ?? null,
           }
         : null,

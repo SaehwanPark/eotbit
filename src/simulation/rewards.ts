@@ -12,8 +12,10 @@ export class Rewards {
   onDefeat(world: World, enemy: Enemy) {
     const reward = rewardKill(this.combo, enemy);
     this.combo = reward.combo;
-    this.resonance += reward.resonance;
-    world.campaign?.reward(world, enemy.polarity, reward.crystalDropBoosted);
+    // 결투 연습에서도 드론으로 콤보와 회복을 이어가되 울림과 결정은 지급하지 않는다.
+    const amount = world.practice ? 0 : reward.resonance;
+    this.resonance += amount;
+    if (!world.practice) world.campaign?.reward(world, enemy.polarity, reward.crystalDropBoosted);
     world.fighter.gauge = Math.min(offense.fullGauge, world.fighter.gauge + reward.gaugeGain);
     if (reward.type === 'COMBO_3_COMPLETED') {
       const f = world.fighter;
@@ -26,7 +28,7 @@ export class Rewards {
       type: reward.type,
       tick: world.tick,
       polarity: enemy.polarity,
-      resonance: reward.resonance,
+      resonance: amount,
       count: this.combo.count,
       heals: this.heals,
       crystalDropBoosted: reward.crystalDropBoosted,

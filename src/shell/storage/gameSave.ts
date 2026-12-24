@@ -5,7 +5,7 @@ import {
   plainVersion,
   shrines,
   canRest,
-  unlocked,
+  ownedCores,
   type Journey,
   type Visit,
 } from '../../domain/progression/journey';
@@ -128,21 +128,14 @@ const record = z
     if (all.length > 1 && !clears) return false;
     if (shortcutOpen && !bosses.monolith) return false;
     const { white, black } = build.cores;
-    if ((white === 'dawn' || black === 'dawn' || all[6]?.bosses.eclipse) && !data.completions)
-      return false;
+    if (all[6]?.bosses.eclipse && !data.completions) return false;
     if (data.completions > clears) return false;
-    const owns = unlocked({ bosses, clears });
-    if ((white === 'tide' || black === 'tide') && !all[1]?.bosses.eclipse) return false;
-    if ((white === 'ember' || black === 'ember') && !all[2]?.bosses.eclipse) return false;
-    if ((white === 'frost' || black === 'frost') && !all[3]?.bosses.eclipse) return false;
-    if ((white === 'gold' || black === 'gold') && !all[4]?.bosses.eclipse) return false;
-    if ((white === 'star' || black === 'star') && !all[5]?.bosses.eclipse) return false;
+    const owned = ownedCores(data);
+    if ((white && !owned.includes(white)) || (black && !owned.includes(black))) return false;
     if (white && white === black) return false;
     if (bosses.eclipse && (!bosses.monolith || clears === 0)) return false;
     if (ending && !bosses.eclipse) return false;
-    if (!owns.monolith && (white === 'guardian' || black === 'guardian')) return false;
-    if (!owns.eclipse && (build.split || white === 'afterimage' || black === 'afterimage'))
-      return false;
+    if (build.split && !owned.includes('afterimage')) return false;
     return true;
   })
   .transform(migrate);

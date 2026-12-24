@@ -1,20 +1,16 @@
+import { duels } from '../../domain/progression/practice';
 import { destinations, travelTo, lastPlayable } from '../../domain/progression/travel';
 import { Flight } from '../flight';
 import { openingTicks, sunsetTicks, finaleTicks } from '../../domain/progression/story';
 import { departure } from '../../domain/world/graph';
 import { emptyCombo } from '../../domain/progression/combo';
-import {
-  forge,
-  levelUp,
-  equipCore,
-  statKeys,
-  type Core,
-  type Build,
-} from '../../domain/progression/growth';
+import { forge, levelUp, equipCore, statKeys, type Build } from '../../domain/progression/growth';
 import {
   canRest,
   echoAt,
   unlocked,
+  ownedCores,
+  nextRun,
   type Journey,
   type Shrine,
 } from '../../domain/progression/journey';
@@ -32,8 +28,11 @@ export class Campaign {
   data: Omit<Journey, 'resonance' | 'heals'>;
   menu = false;
   opening = false;
+  confirmingRun = false;
   transit = false;
   mapIndex: number | null = null;
+  practiceIndex: number | null = null;
+  practiceRequest: number | null = null;
   get destinations() {
     return destinations(this.data);
   }
@@ -44,7 +43,11 @@ export class Campaign {
   private travel(world: World, target: ReturnType<typeof destinations>[number]) {
     const next = travelTo(this.snapshot(), target.stageId, target.checkpoint);
     if (!next) return;
-    this.transit = target.stageId !== this.data.stageId;
+    this.transfer(world, next);
+  }
+
+  private transfer(world: World, next: Journey) {
+    this.transit = next.stageId !== this.data.stageId;
     const { resonance, heals, ...progress } = next;
     this.rewards.resonance = resonance;
     this.rewards.heals = heals;
@@ -186,20 +189,7 @@ export class Campaign {
         break;
       case 'white':
       case 'black': {
-        const owned: Core[] = [];
-        if (bosses.monolith) owned.push('guardian');
-        if (bosses.eclipse) owned.push('afterimage');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 2 && s.bosses.eclipse))
-          owned.push('tide');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 3 && s.bosses.eclipse))
-          owned.push('ember');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 4 && s.bosses.eclipse))
-          owned.push('frost');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 5 && s.bosses.eclipse))
-          owned.push('gold');
-        if ([this.data, ...this.data.archive].some((s) => s.stageId === 6 && s.bosses.eclipse))
-          owned.push('star');
-        if (this.data.completions) owned.push('dawn');
+        const owned = ownedCores(this.data);
         if (owned.length === 0) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;
@@ -236,6 +226,18 @@ export class Campaign {
   }
 
   private navigate(world: World, pressed: number) {
+    const direction =
+      pressed & (control.forward | control.up)
+        ? -1
+        : pressed & (control.back | control.down)
+          ? 1
+          : 0;
+    if (this.practiceIndex !== null) {
+      if (pressed & (control.close | control.interact | control.heal)) this.practiceIndex = null;
+      else if (pressed & control.confirm) this.practiceRequest = this.practiceIndex;
+      else this.practiceIndex = (this.practiceIndex + duels.length + direction) % duels.length;
+      return;
+    }
     if (pressed & control.lock) {
       this.mapIndex = this.mapIndex === null ? 0 : null;
       this.message = '';
@@ -245,10 +247,12 @@ export class Campaign {
       const list = this.destinations;
       if (pressed & (control.close | control.interact)) this.mapIndex = null;
       else if (pressed & control.confirm) this.travel(world, list[this.mapIndex]!);
-      else if (pressed & (control.forward | control.up | control.back | control.down))
-        this.mapIndex =
-          (this.mapIndex + list.length + (pressed & (control.forward | control.up) ? -1 : 1)) %
-          list.length;
+      else this.mapIndex = (this.mapIndex + list.length + direction) % list.length;
+      return;
+    }
+    if (this.data.completions && pressed & control.heal) {
+      this.practiceIndex = 0;
+      this.message = '';
       return;
     }
     if (this.data.completions && pressed & control.cycle) {
@@ -267,12 +271,6 @@ export class Campaign {
       world.emit({ type: 'LEAVE_SHRINE', tick: world.tick });
       return;
     }
-    const direction =
-      pressed & (control.forward | control.up)
-        ? -1
-        : pressed & (control.back | control.down)
-          ? 1
-          : 0;
     if (direction) {
       this.cursor = (this.cursor + direction + rows.length) % rows.length;
       this.message = '';
@@ -319,7 +317,15 @@ export class Campaign {
     }
     if (this.data.ending) {
       if (world.tick - this.victoryAt < 30) return true;
-      if (pressed & control.confirm && this.data.stageId < lastPlayable) {
+      if (this.confirmingRun) {
+        if (pressed & (control.interact | control.close)) this.confirmingRun = false;
+        else if (pressed & control.confirm) {
+          this.confirmingRun = false;
+          this.transfer(world, nextRun(this.snapshot()));
+        }
+      } else if (pressed & control.confirm && this.data.stageId === 7 && this.data.completions) {
+        this.confirmingRun = true;
+      } else if (pressed & control.confirm && this.data.stageId < lastPlayable) {
         const target = this.destinations.find((d) => d.stageId === this.data.stageId + 1);
         if (target) this.travel(world, target);
       } else if (pressed & (control.interact | control.close)) {

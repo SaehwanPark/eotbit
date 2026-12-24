@@ -514,11 +514,23 @@ kbd {
   font-size: 0.95em;
   border-left: 2px solid transparent;
 }
-#shrine section div:nth-child(6),
-#shrine section div:nth-child(8) {
+#shrine section:not(.duels) div:nth-child(6),
+#shrine section:not(.duels) div:nth-child(8) {
   margin-top: 0.56em;
   padding-top: 0.43em;
   border-top: 1px solid #53919c55;
+}
+#shrine .duels div {
+  padding-block: 0.14em;
+  line-height: 1.18;
+  font-size: 0.88em;
+}
+#shrine .duels b {
+  font-size: 0.84em;
+  font-weight: 500;
+}
+#shrine .duels + article div {
+  margin-block: 1.1em;
 }
 #shrine section [aria-current] {
   font-weight: bold;
