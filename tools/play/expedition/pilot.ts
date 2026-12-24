@@ -1,3 +1,4 @@
+import type { Difficulty } from '../../../src/domain/progression/difficulty';
 import assert from 'node:assert/strict';
 import { FIXED_DT } from '../../../src/simulation/fixedLoop';
 import { control, Controls } from '../../../src/simulation/controls';
@@ -52,7 +53,13 @@ export interface Policy {
   strategy: Strategy;
   fieldCadence: number;
   bossCadence: number;
+  select?: Difficulty;
+  bladeBuild?: boolean;
+  punish?: boolean;
+  bossStyle?: 'melee' | 'kite';
+  finalStyle?: 'melee' | 'kite' | 'counter';
   finalCadence?: number;
+  nightCadence?: number;
   lateCadence?: number;
   avoid: Set<number>;
   oneAttempt?: boolean;
@@ -84,6 +91,7 @@ export class Pilot {
   combatJumps = 0;
   get healAfter() {
     const { maxHp, heal } = this.world.fighter.stats;
+    if (this.policy?.bladeBuild || this.policy?.punish) return heal;
     return this.field.layout.generatorVersion === 5 ? 38 : Math.min(heal * 0.85, maxHp * 0.42);
   }
   readonly checkpoints: {

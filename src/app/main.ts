@@ -66,7 +66,10 @@ const world = new World(
   saved,
   duel,
 );
-if (world.campaign && !previous && episode && (!manual || scene === 'rated') && !save?.warning) {
+const choose = profiling
+  ? params.has('choose')
+  : !previous && episode && (!manual || scene === 'rated');
+if (world.campaign && choose && !save?.warning) {
   world.campaign.choice = 'start';
   world.campaign.opening = false;
 }

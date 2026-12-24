@@ -36,6 +36,7 @@ const state = z.object({
 
 export interface ChapterRecord {
   chapter: number;
+  choose: boolean;
   seed: number;
   from: z.infer<typeof state>;
   initial: z.infer<typeof sample>['journey'];
@@ -50,7 +51,7 @@ export interface ChapterRecord {
 
 // 긴 입력의 중간 표본에는 틱만 있다. 저장을 다시 열 때마다 누적 이벤트가 새로 시작된다.
 export async function chaptersInRecord(path: string) {
-  const { steps, seed } = await readScenario(path);
+  const { steps, seed, scene } = await readScenario(path);
   const data = z
     .object({ samples: z.array(z.array(sample)) })
     .parse(JSON.parse(await readFile(path, 'utf8')));
@@ -99,6 +100,7 @@ export async function chaptersInRecord(path: string) {
     const settled = state.parse(end.journey);
     chapters.push({
       chapter,
+      choose: scene === 'rated' && chapter === 1,
       seed,
       from,
       initial: entry.journey,

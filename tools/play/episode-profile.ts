@@ -27,7 +27,7 @@ try {
   await server.listen();
   const home = server.resolvedUrls?.local[0];
   assert(home);
-  for (const { chapter, initial, inputs, phase, victory, seed } of visits) {
+  for (const { chapter, initial, inputs, phase, victory, seed, choose } of visits) {
     if (select && select !== 'all' && Number(select) !== chapter) continue;
     const offset = duel ? Math.max(0, Math.min(phase, victory - Math.ceil(seconds * 60) - 12)) : 0;
     const page = await browser.newPage({
@@ -40,7 +40,9 @@ try {
       (raw) => localStorage.setItem('eotbit.profile.2026', raw),
       JSON.stringify(initial),
     );
-    await page.goto(home + '?stress=field', { waitUntil: 'networkidle' });
+    await page.goto(home + '?stress=field' + (choose ? '&choose' : ''), {
+      waitUntil: 'networkidle',
+    });
     await page.waitForFunction(() => !!window.__EOTBIT_SAMPLE__);
     await page.keyboard.press('KeyZ');
     await startPlayback(page, inputs, false);

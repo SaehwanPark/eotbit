@@ -30,7 +30,8 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
   enter(pilot, boss);
   const start = world.tick;
   const blade = pilot.strategy === 'blade';
-  const counter = pilot.strategy !== 'ordinary' && pilot.strategy !== 'neutral';
+  const counter =
+    pilot.policy?.punish || (pilot.strategy !== 'ordinary' && pilot.strategy !== 'neutral');
   const ranged = !blade && (tactic === 'range' || tactic === 'kite');
   const readLeap = tactic === 'kite' || tactic === 'parry' || tactic === 'counter';
   let lastAction = 0,
@@ -106,7 +107,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
     }
     const charging = boss.charge === 'rush',
       warning = boss.charge === 'warning';
-    const danger = threat.time < 0.35 || charging || warning;
+    const danger = threat.time < (pilot.policy?.punish ? 0.42 : 0.35) || charging || warning;
     const beam = barrage.beams.some((b) => b.active && b.firesAt <= tick + 30);
     const ready = action.kind === 'LOCOMOTION' || action.kind === 'GUARD';
     const tired = stamina < 30;
@@ -280,7 +281,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
       else if (distance >= 2.78) move = ['forward'];
       else move = ['back'];
     } else if (!ready) {
-      if (fighter.rhythmReady && stamina < 25) tap.push('switch');
+      if (fighter.rhythmReady && (stamina < 25 || pilot.policy?.bladeBuild)) tap.push('switch');
     } else if (readLeap && field.eclipse.slamAt > tick) {
       move = ['back'];
       if (field.eclipse.slamAt - tick <= 14) tap.push('dodge');
