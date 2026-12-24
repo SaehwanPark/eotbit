@@ -43,6 +43,12 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
+  if (source.startsWith('sigils-'))
+    return scenarioSchema.parse(
+      (await import('./expedition/finale')).sigils(
+        z.enum(['easy', 'normal', 'hard']).parse(source.slice(7)),
+      ),
+    );
   if (source.startsWith('compare-'))
     return scenarioSchema.parse((await import('./expedition/measured')).compare(source));
   if (/^(fork-|trial-)/.test(source))

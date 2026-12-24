@@ -1,3 +1,4 @@
+import { begin, type Difficulty } from '../../../src/domain/progression/difficulty';
 import assert from 'node:assert/strict';
 import { sceneJourney } from '../../../src/app/playScenes';
 import { Pilot } from './pilot';
@@ -86,4 +87,39 @@ export function morning(seed: number) {
     completions: saved.completions,
   });
   return { seed, scene: 'night', mode: 'field', steps: [...p.steps, ...q.steps] };
+}
+
+export function sigils(difficulty: Difficulty) {
+  const seed = 2026;
+  const easy = difficulty === 'easy';
+  const initialSave = {
+    ...sceneJourney('night', seed)!,
+    rating: begin(difficulty),
+    heals: easy ? 4 : 0,
+  };
+  const p = new Pilot(initialSave);
+  p.strategy = easy ? 'blade' : 'counter';
+  p.act(1);
+  const b = p.field.night!;
+  assert(fight(p, b, 'melee', 4));
+  assert.equal(b.extinguished.size, 2);
+  assert.equal(p.campaign.data.rating.best, difficulty);
+  if (easy) {
+    assert(!p.events.some((e) => e.type === 'SLASH' || e.type === 'FIRE_HOMING_BARRAGE'));
+  } else {
+    assert(p.events.some((e) => e.tick > b.shieldAt && e.tick < b.brokenAt && e.type === 'ABSORB'));
+  }
+  console.error({
+    difficulty,
+    shield: b.shieldAt,
+    order: [...b.extinguished],
+    broken: b.brokenAt,
+    cleared: p.campaign.victoryAt,
+  });
+  for (const ticks of [80, 210, 194, 131, 152]) {
+    p.act(ticks);
+    p.checkpoint(true);
+  }
+  assert(p.campaign.showingExit);
+  return { seed, mode: 'field', initialSave, steps: p.steps };
 }
