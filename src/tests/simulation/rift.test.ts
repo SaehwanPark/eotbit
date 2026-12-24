@@ -1,3 +1,4 @@
+import { begin } from '../../domain/progression/difficulty';
 import { it, expect } from 'vitest';
 import { sceneJourney } from '../../app/playScenes';
 import { opposite, type Polarity } from '../../domain/combat/polarity';
@@ -270,3 +271,40 @@ it.each([1.5, 3, 5, 9, 14])(
     expect(w.view.contains(w.x, w.ground, w.z)).toBe(true);
   },
 );
+
+for (const difficulty of ['easy', 'normal', 'hard'] as const)
+  for (const first of ['white', 'black'] as const)
+    it(
+      difficulty + ' · ' + first + ' 약공격을 반복하고 다른 문양에 맞힐 때 해제 조건을 구분한다',
+      () => {
+        const { w, night, at, run, input } = setup('night', {
+          ...sceneJourney('night', 2026)!,
+          rating: begin(difficulty),
+        });
+        at(night.x, night.z + 2.36);
+        const threshold = night.maxHp * 0.16;
+        night.hp = threshold + 1;
+        const strike = (color: Polarity) => {
+          w.fighter.polarity = color;
+          w.fighter.stamina = w.fighter.maxStamina;
+          input.pressed = control.attack;
+          run(40);
+        };
+        strike(first);
+        expect(night.hp).toBe(threshold);
+        expect(night.shielding).toBe(true);
+        expect(night.extinguished.size).toBe(0);
+        strike(first);
+        strike(first);
+        expect([...night.extinguished]).toEqual(difficulty === 'easy' ? [first] : []);
+        strike(opposite(first));
+        expect(night.shielding).toBe(difficulty !== 'easy');
+        expect(night.hp).toBe(threshold);
+        expect(w.fighter.gauge).toBe(0);
+        if (difficulty === 'easy') {
+          night.hurt(1, w.tick + 1);
+          expect(night.hp).toBe(threshold - 1);
+          expect(night.shielding).toBe(false);
+        }
+      },
+    );

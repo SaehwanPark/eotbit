@@ -268,9 +268,14 @@ export class World {
           this.fighter.oppositeMultiplier,
         );
 
+      // 이번 일격으로 보호막이 생겼다면 다음 공격부터 문양에 맞는다.
+      const night = this.field?.night;
+      const shield = night === enemy && night.shielding;
+      if (shield && !action.aerial && this.campaign?.data.rating.difficulty === 'easy')
+        night.release(polarity, this.tick);
       const contact = enemy.contact(
         this.tick,
-        damage,
+        shield ? 0 : damage,
         polarity,
         enemy.x - this.x,
         enemy.z - this.z,

@@ -206,7 +206,9 @@ function bossHud(world: World, hud: HTMLElement) {
         ? '방어막   ·   ' +
           (!night.extinguished.has('white') ? '◇ 백  ' : '') +
           (!night.extinguished.has('black') ? '△ 흑  ' : '') +
-          '해방 적중   E / F'
+          (world.campaign!.data.rating.difficulty === 'easy'
+            ? '약공격 또는 E / F'
+            : '해방 적중   E / F')
         : boss === night && night.sweepAt > world.tick
           ? '팔 휘두르기   ·   대시'
           : boss === night && night.brokenAt >= 0

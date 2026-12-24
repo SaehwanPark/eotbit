@@ -110,6 +110,10 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       if (!captures.has(key)) {
         pilot.checkpoint(true);
         captures.add(key);
+        pilot.steps.at(-1)!.expect!['boss'] = {
+          shielding: true,
+          extinguished: [...night.extinguished],
+        };
       }
       if (!ready) {
         pilot.act(4);
@@ -120,7 +124,11 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
           ? 'black'
           : 'white'
         : polarity;
-      if (gauge >= 20) {
+      if (blade && pilot.campaign.data.rating.difficulty === 'easy') {
+        if (distance > 2.48) move.push('forward');
+        else if (polarity !== target) tap.push('switch');
+        else tap.push('attack');
+      } else if (gauge >= 20) {
         if (target !== polarity) tap.push('switch');
         else tap.push(distance < 2.92 ? 'melee' : 'ranged');
       } else {
