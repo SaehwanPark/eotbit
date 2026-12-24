@@ -25,7 +25,7 @@ it('한 번 휘두를 때 첫 접촉만 멈추며 약점과 마무리의 소리�
     }
   }
   expect(lengths).toEqual([0.045, 0, 0.045, 0, 0.09, 0]);
-  expect(sounds).toEqual(['whiteCrack', null, 'whiteCrack', null, 'whiteShatter', null]);
+  expect(sounds).toEqual(['sear', null, 'whiteCrack', null, 'whiteShatter', null]);
   expect(world.enemies[0]!.z).toBe(-2.5);
   expect(world.enemies[0]!.forceZ).toBeLessThan(0);
 });
@@ -34,7 +34,7 @@ it('헛스윙과 유도탄에는 정지가 없고 동색 접촉은 짧게 멈춘
   const { world, tap, run, events } = room(5);
   const stop = new HitStop();
   tap(control.attack);
-  run(27);
+  run(46); // 헛스윙의 연계 유예까지 보내고 다시 1격을 친다.
   for (const event of events.splice(0)) stop.register(event);
   expect(stop.consume()).toBe(0);
   world.z = 0;
@@ -46,7 +46,9 @@ it('헛스윙과 유도탄에는 정지가 없고 동색 접촉은 짧게 멈춘
   if (hit?.type !== 'MELEE_HIT') throw Error('동색 적중 필요');
   stop.register(hit);
   expect(stop.consume()).toBe(0.035);
-  expect(cueFor(hit)).toBe('blackCut');
+  expect(hit.comboStep).toBe(1);
+  expect(cueFor(hit)).toBe('rebound');
+  expect(cueFor(hit, true)).toBe('blackCut');
   for (let i = 0; i < 6; i++) stop.register({ ...hit, type: 'HOMING_HIT' });
   expect(stop.consume()).toBe(0);
 });

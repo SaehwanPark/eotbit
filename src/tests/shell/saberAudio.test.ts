@@ -24,3 +24,13 @@ it('두 험 모두 2초 반복 경계의 표본 차이가 최대 진폭의 1% �
     expect(Math.abs(samples.at(-1)! - samples[0]!) / 32768).toBeLessThan(0.01);
   }
 });
+
+it('지상 1격 스냅의 10ms 평균 제곱 음량은 첫 판정인 100ms에 가장 크다', () => {
+  const samples = pcm('snap', saberCues.snap[0]);
+  const blocks = [];
+  for (let offset = 0; offset < samples.length; offset += 480) {
+    const block = samples.subarray(offset, offset + 480);
+    blocks.push(block.reduce((sum, value) => sum + value * value, 0) / block.length);
+  }
+  expect(blocks.indexOf(Math.max(...blocks)) * 10).toBe(100);
+});

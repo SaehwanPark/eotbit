@@ -134,11 +134,13 @@ export function soundDirector(manual: boolean) {
       (world.fighter.reaction?.tick !== event.tick || world.fighter.reaction.kind !== event.type)
     )
       return;
-    const cue = cueFor(event);
+    const { action } = world.fighter;
+    const cue = cueFor(event, action.kind === 'ATTACK' && action.aerial);
     if (!cue) return;
     emit(cue, event.tick, panFrom(event, world));
     if (
       (event.type === 'MELEE_HIT' || event.type === 'SLASH_HIT') &&
+      event.first &&
       event.target === world.field?.monolith.id
     )
       emit('stone', event.tick, panFrom(event, world));

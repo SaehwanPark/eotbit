@@ -119,6 +119,37 @@ try {
   await step();
   await page.waitForFunction(() => window.audioProbe().beam === 0);
   assert.equal((await state()).loops.length, 1);
+  for (const [kind, expected] of [
+    ['반대 색', ['snap', 'sear']],
+    ['동색', ['snap', 'rebound']],
+    ['두 표적', ['snap', 'sear']],
+    ['허공', ['snap']],
+    ['공중', ['swing']],
+  ] as const) {
+    await page.keyboard.press('r');
+    await step();
+    if (kind === '동색') {
+      await page.keyboard.press('ShiftLeft');
+      await step();
+    }
+    if (kind === '두 표적') {
+      await page.keyboard.down('a');
+      await step(18);
+      await page.keyboard.up('a');
+    }
+    if (kind === '동색' || kind === '반대 색' || kind === '두 표적') {
+      await page.keyboard.down('w');
+      await page.keyboard.down('v');
+      await step(kind === '두 표적' ? 46 : 35);
+      await page.keyboard.up('v');
+      await page.keyboard.up('w');
+    }
+    if (kind === '공중') await page.keyboard.press('Space');
+    const start = (await state()).starts.length;
+    await page.mouse.click(640, 360);
+    await step(11);
+    assert.deepEqual((await state()).starts.slice(start), expected, kind);
+  }
   await page.keyboard.press('m');
   await page.waitForFunction(() => !window.audioProbe().active);
   console.log('반복·제동·전환·재시작·음소거', { rate, ...(await state()) });
