@@ -113,8 +113,8 @@ const step = () => {
   const c = world.campaign;
   pollPad(!!c && !!(c.choice || c.opening || c.menu || c.showingExit));
   world.advance(input);
-  updateActor();
-  sustain(world);
+  const coolingStarted = updateActor();
+  sustain(world, coolingStarted);
   focus?.menu(
     !!world.campaign &&
       (world.campaign.menu || world.campaign.showingExit || world.campaign.finaleAt !== null),

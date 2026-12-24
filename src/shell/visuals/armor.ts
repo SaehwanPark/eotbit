@@ -129,7 +129,12 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
         -dx * sin + dz * cos + side * (brace * 0.16 + recoil),
       );
       const unload = side < 0 ? pivot : 0;
-      ankle.lerp(axis.set(side * 0.31, ground + base, side * 0.285 + unload * 0.18), plant);
+      const { action } = world.fighter;
+      const step = action.kind === 'ATTACK' && action.comboStep === 3 ? 0.12 * (1 - pivot) : 0;
+      ankle.lerp(
+        axis.set(side * 0.31, ground + base, side * (0.285 + step) + unload * 0.18),
+        plant,
+      );
       ankle.lerp(axis.set(side * 0.22, 0.144, 0.56), kneel);
       shoe.position.copy(ankle);
       shoe.rotation.set(

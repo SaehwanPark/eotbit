@@ -114,6 +114,18 @@ const rightRest = new Pose(
   new Vector3(0.178, 1.486, -0.44),
   new Vector3(0.667, 0.603, -0.437),
 );
+const overhead = new Pose(
+  new Vector3(0.055, -0.175, -0.035),
+  -0.136,
+  new Vector3(0.108, 1.841, -0.306),
+  new Vector3(0.077, 0.963, 0.263),
+);
+const down = new Pose(
+  new Vector3(-0.435, -0.158, 0.028),
+  -0.215,
+  new Vector3(0.124, 1.157, -0.48),
+  new Vector3(0.188, -0.408, -0.893),
+);
 const strokes = {
   1: { ready: highRight, cross: snap, stop: lowLeft, recover: leftRest, hip: -0.52 },
   2: { ready: wideLeft, cross: rise, stop: collar, recover: rightRest, hip: 0.61 },
@@ -135,9 +147,23 @@ export class GroundStroke {
 
   place(fighter: Fighter, body: Group, blade: Group, length: number) {
     const { action, now, started } = fighter;
-    if (action.kind === 'ATTACK' && !action.aerial && action.comboStep !== 3) {
-      this.cut(action.comboStep, fighter.age, action.activeAt - started, action.end - started);
-      this.releaseAt = action.end;
+    if (action.kind === 'ATTACK' && !action.aerial) {
+      if (!fighter.age) {
+        this.entry.copy(this.current);
+        this.startHip = this.hip;
+        this.startPlant = this.plant;
+        this.startPivot = this.pivot;
+      }
+      const contact = action.activeAt - started,
+        end = action.end - started;
+      if (action.comboStep === 3) {
+        this.rest.read(body, blade, length);
+        this.slam(fighter.age, contact, end);
+        this.releaseAt = -Infinity;
+      } else {
+        this.cut(action.comboStep, fighter.age, contact, end);
+        this.releaseAt = action.end;
+      }
     } else if (
       action.kind === 'LOCOMOTION' &&
       !fighter.airborne &&
@@ -158,12 +184,6 @@ export class GroundStroke {
   }
 
   private cut(step: 1 | 2, age: number, contact: number, end: number) {
-    if (age === 0) {
-      this.entry.copy(this.current);
-      this.startHip = this.hip;
-      this.startPlant = this.plant;
-      this.startPivot = this.pivot;
-    }
     const stroke = strokes[step];
     this.finish = stroke.recover;
     const prepare = step === 2 ? age / (contact - 3) : smoothstep(age, 0, contact - 3);
@@ -182,6 +202,20 @@ export class GroundStroke {
       const t = (age - contact) / 4;
       this.current.mix(stroke.cross, stroke.stop, 1 - (1 - t) ** 2);
     } else this.current.mix(stroke.stop, stroke.recover, settle);
+  }
+
+  private slam(age: number, contact: number, end: number) {
+    const lift = smoothstep(age, 0, contact - 4);
+    const fall = MathUtils.clamp((age - contact + 4) / 4, 0, 1);
+    const brace = smoothstep(age, contact - 4, contact);
+    const relax = smoothstep(age, contact + 8, end - 1);
+    // 오른쪽 쇄골에서 머리 위로 모은 뒤 앞발을 짚는다. 골반 높이만 낮추고 발은 지면에 둔다.
+    this.hip = lerp(lerp(this.startHip, 0.23, lift), -0.18, brace) * (1 - relax);
+    this.pivot = lerp(this.startPivot, 1, lift) * (1 - brace);
+    this.plant = lerp(this.startPlant, 1, lift) * (1 - relax);
+    if (age < contact - 4) this.current.mix(this.entry, overhead, lift);
+    else if (age < contact) this.current.mix(overhead, down, fall * fall);
+    else this.current.mix(down, this.rest, relax);
   }
 
   // 렌더 프레임이 없어도 그 틱에 실제로 쥔 손잡이에서 다음 준비가 시작된다.

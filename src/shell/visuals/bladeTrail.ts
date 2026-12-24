@@ -79,10 +79,11 @@ export function createBladeTrail(root: Group, blade: Group) {
     trail.visible = false;
     if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
     const heavy = action.kind === 'RELEASE_MELEE';
-    const ground = action.kind === 'ATTACK' && !action.aerial && action.comboStep !== 3;
+    const ground = action.kind === 'ATTACK' && !action.aerial;
     const span = heavy ? 6 : ground && action.comboStep === 2 ? 4 : 3;
     const since = now - action.recoveryAt;
     const linger = heavy ? 5 : ground ? 2 : 3;
+    if (ground && action.comboStep === 3 && now >= action.activeAt + span) return;
     if (since >= linger || now < started || length <= 0) return;
 
     // 실제 관절 보정이 끝난 뒤 두 끝점을 월드 좌표로 보관한다. 이번 스윙의 표본만 잇는다.

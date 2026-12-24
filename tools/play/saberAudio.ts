@@ -82,6 +82,7 @@ try {
     page.waitForFunction((n) => window.audioProbe().loops.length === n, n);
   const step = (n = 1) => page.evaluate((n) => window.__EOTBIT_PLAY__!.advance(n).player, n);
   await page.goto(url + '?playtest&seed=2026', { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => !!window.__EOTBIT_PLAY__);
   await page.keyboard.press('m');
   await page.waitForFunction(() => {
     window.__EOTBIT_PLAY__!.advance(1);
@@ -108,17 +109,31 @@ try {
   assert.equal((await step()).polarity, 'white');
   await loops(1);
   await page.keyboard.press('Tab');
-  await step(320);
+  await step(299);
   await page.mouse.move(640, 360);
   await page.mouse.down({ button: 'right' });
-  await step(46);
+  await step(67);
   const absorbing = await state();
   assert.equal(absorbing.loops.length, 1);
   assert.equal(absorbing.beam, 3);
+  await step(30);
   await page.mouse.up({ button: 'right' });
-  await step();
+  await step(8);
   await page.waitForFunction(() => window.audioProbe().beam === 0);
   assert.equal((await state()).loops.length, 1);
+  await page.mouse.down({ button: 'right' });
+  await step(7);
+  await page.mouse.up({ button: 'right' });
+  const releaseAt = (await state()).starts.length;
+  await page.keyboard.press('f');
+  assert.equal((await step()).action.kind, 'RELEASE_MELEE');
+  await step(18);
+  const release = (await state()).starts.slice(releaseAt);
+  assert.deepEqual(release, ['slash', 'whiteShatter']);
+  const swordSounds = async (from: number) =>
+    (await state()).starts
+      .slice(from)
+      .filter((cue) => !['hurt', 'white', 'black', 'foot'].includes(cue));
   for (const [kind, expected] of [
     ['반대 색', ['snap', 'sear']],
     ['동색', ['snap', 'rebound']],
@@ -154,11 +169,16 @@ try {
     const second = (await state()).starts.length;
     await page.mouse.click(640, 360);
     await step(11);
-    assert.deepEqual(
-      (await state()).starts.slice(second).filter((cue) => cue !== 'hurt' && cue !== 'white'),
-      ['rise', ...expected.slice(1)],
-      kind + ' 2격',
-    );
+    assert.deepEqual(await swordSounds(second), ['rise', ...expected.slice(1)], kind + ' 2격');
+    await step(15);
+    const third = (await state()).starts.length;
+    await page.mouse.click(640, 360);
+    await step(15);
+    const contact = kind === '허공' ? ['slam'] : ['slam', ...expected.slice(1), 'burst'];
+    assert.deepEqual(await swordSounds(third), contact, kind + ' 3격 판정');
+    await step(10);
+    if (kind === '허공') contact.push('cool');
+    assert.deepEqual(await swordSounds(third), contact, kind + ' 3격 회복');
   }
   await page.keyboard.press('m');
   await page.waitForFunction(() => !window.audioProbe().active);

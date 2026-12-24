@@ -4,31 +4,41 @@ import { HitStop } from '../../simulation/fixedLoop';
 import { cueFor } from '../../shell/audio/cues';
 import { room } from './room';
 
-it('한 번 휘두를 때 첫 접촉만 멈추며 약점과 마무리의 소리와 길이가 다르다', () => {
-  const { world, events, tap, run } = room();
-  const other = world.enemies[1]!;
-  other.x = 1.2;
-  other.z = -1.8;
-  other.hp = 200;
-  const stop = new HitStop();
-  const lengths = [],
-    sounds = [];
-  for (const duration of [27, 26, 39]) {
-    tap(control.attack);
-    run(duration);
-    for (const hit of events.splice(0)) {
-      stop.register(hit);
-      if (hit.type === 'MELEE_HIT') {
-        lengths.push(stop.consume());
-        sounds.push(cueFor(hit));
+it.each([
+  ['white', 'sear', 0.045, 0.09],
+  ['black', 'rebound', 0.035, 0.075],
+] as const)(
+  '%s 검을 휘두를 때 첫 접촉만 멈추고 3격의 정지가 더 길다',
+  (color, cue, quick, finish) => {
+    const { world, events, tap, run } = room();
+    if (color === 'black') {
+      tap(control.switch);
+      run();
+    }
+    const other = world.enemies[1]!;
+    other.x = 1.2;
+    other.z = -1.8;
+    other.hp = 200;
+    const stop = new HitStop();
+    const lengths = [],
+      sounds = [];
+    for (const duration of [27, 26, 39]) {
+      tap(control.attack);
+      run(duration);
+      for (const hit of events.splice(0)) {
+        stop.register(hit);
+        if (hit.type === 'MELEE_HIT') {
+          lengths.push(stop.consume());
+          sounds.push(cueFor(hit));
+        }
       }
     }
-  }
-  expect(lengths).toEqual([0.045, 0, 0.045, 0, 0.09, 0]);
-  expect(sounds).toEqual(['sear', null, 'sear', null, 'whiteShatter', null]);
-  expect(world.enemies[0]!.z).toBe(-2.5);
-  expect(world.enemies[0]!.forceZ).toBeLessThan(0);
-});
+    expect(lengths).toEqual([quick, 0, quick, 0, finish, 0]);
+    expect(sounds).toEqual([cue, null, cue, null, cue, null]);
+    expect(world.enemies[0]!.z).toBe(-2.5);
+    expect(world.enemies[0]!.forceZ).toBeLessThan(0);
+  },
+);
 
 it('헛스윙과 유도탄에는 정지가 없고 동색 접촉은 짧게 멈춘다', () => {
   const { world, tap, run, events } = room(5);

@@ -1,4 +1,6 @@
 import { bladeBase, bladeLength, createBladeTrail } from './bladeTrail';
+import { createDischarge } from './discharge';
+import { stopBlade } from './bladeFloor';
 import { GroundStroke } from './groundStroke';
 import { carry } from './carry';
 import { fitGrip } from './grip';
@@ -86,6 +88,7 @@ export function createSwordsman() {
   const updateSaber = createSaberMotion(root, body, blade, light, glow);
   const stroke = new GroundStroke();
   const trail = createBladeTrail(root, blade);
+  const discharge = createDischarge(root, blade);
   function update(world: World) {
     const wave = world.tick / 60;
     const { gait, fighter } = world;
@@ -190,6 +193,7 @@ export function createSwordsman() {
       }
     }
     fitGrip(blade);
+    stopBlade(world, body, blade);
     stroke.remember(body, blade, reach);
     const age = world.tick - fighter.fallenAt;
     const fallen = fighter.hp <= 0;
@@ -225,6 +229,7 @@ export function createSwordsman() {
     body.position.y += (1 - body.matrix.elements[5]!) * 0.89;
     updateArmor();
     trail(fighter, length);
+    return discharge(world);
   }
   return { root, blade, update };
 }
