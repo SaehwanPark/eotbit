@@ -135,6 +135,7 @@ export function createDischarge(root: Group, blade: Group) {
     mesh.visible = false;
     if (action.kind !== 'ATTACK' || action.aerial || action.comboStep !== 3 || airborne)
       return false;
+    if (world.fighter.lastSwitch > world.fighter.started) return false;
     const cool = action.firstHit === null;
     const start = action.firstHit ?? action.recoveryAt;
     const age = now - start;

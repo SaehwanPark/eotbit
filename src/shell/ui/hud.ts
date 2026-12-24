@@ -296,7 +296,11 @@ function promptFor(world: World) {
     return '해방 게이지 ' + releaseThreshold + ' 필요';
   if (tick - world.rewards.lastTriple < 90 && world.rewards.lastTriple >= fighter.defenseAt)
     return '3콤보   ·   회복 충전 +1';
-  if (tick - fighter.lastRhythm < 45 && fighter.lastRhythm >= fighter.defenseAt)
+  if (
+    fighter.lastSwitch === fighter.lastRhythm &&
+    tick - fighter.lastRhythm < 45 &&
+    fighter.lastRhythm >= fighter.defenseAt
+  )
     return '전환 성공   ·   기력 +' + Math.round(fighter.lastRhythmGain);
   if (tick - fighter.perfectBeamAt < 24 && fighter.lastDefense === 'ABSORB_BEAM')
     return feedback.PERFECT_BEAM;

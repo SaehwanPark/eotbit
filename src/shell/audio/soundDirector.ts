@@ -53,7 +53,7 @@ export function soundDirector(manual: boolean) {
   for (const cue of Object.keys(saberCues) as SaberCue[]) {
     samples.set(cue, new Howl({ src: [`/saber/${cue}.wav`], volume: 0, pool: 1 }));
   }
-  let cooling: number | undefined;
+  const tails = new Map<'cool' | 'burst', number>();
   let bgm = 0,
     effects = 0;
   slider('bgm', (level) => {
@@ -94,7 +94,7 @@ export function soundDirector(manual: boolean) {
     playing.length = 0;
     blade.stop();
     hum.stop();
-    cooling = undefined;
+    tails.clear();
     voices.clear();
   }
   function unlock() {
@@ -121,11 +121,12 @@ export function soundDirector(manual: boolean) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
   });
-  function fadeCooling() {
-    if (cooling === undefined) return;
-    const sound = samples.get('cool')!;
-    if (sound.playing(cooling)) sound.fade(saberCues.cool[3] * effects, 0, 45, cooling);
-    cooling = undefined;
+  function fadeTail(cue: 'cool' | 'burst') {
+    const id = tails.get(cue);
+    if (id === undefined) return;
+    const sound = samples.get(cue)!;
+    if (sound.playing(id)) sound.fade(saberCues[cue][3] * effects, 0, 45, id);
+    tails.delete(cue);
   }
   function playSound(event: GameEvent, world: World) {
     if (event.type !== 'BOSS_DEFEATED' || (!muted && !document.hidden && bgm > 0))
@@ -146,7 +147,10 @@ export function soundDirector(manual: boolean) {
     const cue = cueFor(event, action.kind === 'ATTACK' && action.aerial);
     if (!cue) return;
     const pan = panFrom(event, world);
-    if (event.type === 'POLARITY_SWITCHED') fadeCooling();
+    if (event.type === 'POLARITY_SWITCHED') {
+      fadeTail('cool');
+      fadeTail('burst');
+    }
     emit(cue, event.tick, pan);
     if (
       event.type === 'MELEE_HIT' &&
@@ -177,7 +181,7 @@ export function soundDirector(manual: boolean) {
     if (Howler.usingWebAudio) sound.stereo(pan);
     const id = sample ? sound.play() : sound.play(cue);
     playing[slot] = { sound, id };
-    if (cue === 'cool') cooling = id;
+    if (cue === 'cool' || cue === 'burst') tails.set(cue, id);
   }
   function sustain(world: World, coolingStarted: boolean) {
     if (!muted && !document.hidden) {
@@ -202,7 +206,7 @@ export function soundDirector(manual: boolean) {
       return;
     }
     const { action } = world.fighter;
-    if (action.kind !== 'ATTACK' || action.comboStep !== 3) fadeCooling();
+    if (action.kind !== 'ATTACK' || action.comboStep !== 3) fadeTail('cool');
     if (!Howler.usingWebAudio || Howler.ctx.state === 'running') {
       if (world.gait.brakedAt === world.tick) emit('brake', world.tick, 0);
       if (coolingStarted) emit('cool', world.tick, 0);

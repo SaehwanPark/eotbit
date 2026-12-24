@@ -41,12 +41,13 @@ export function createSaberMotion(
       glow.opacity *= 0.8;
     }
     slash(fighter, glow);
-    const sinceSwitch = now - fighter.lastRhythm;
-    pulse.visible = fighter.rhythmReady || sinceSwitch < 20;
+    const sinceSwitch = now - fighter.lastSwitch;
+    const success = fighter.lastSwitch === fighter.lastRhythm && sinceSwitch < 8;
+    pulse.visible = fighter.rhythmReady || success;
     if (pulse.visible) {
       pulse.material.color.set(fighter.rhythmReady ? 0xffffff : accent);
-      pulse.material.opacity = fighter.rhythmReady ? 0.95 : 1 - sinceSwitch / 20;
-      pulse.scale.setScalar(fighter.rhythmReady ? 1 : 1 + sinceSwitch / 14);
+      pulse.material.opacity = fighter.rhythmReady ? 0.88 : 0.86 * (1 - sinceSwitch / 8);
+      pulse.scale.setScalar(fighter.rhythmReady ? 0.93 : 0.71 + sinceSwitch / 13);
     }
     if (action.kind === 'RELEASE_RANGED') {
       const phase = age / (action.end - fighter.started);

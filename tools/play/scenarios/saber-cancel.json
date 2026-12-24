@@ -1,0 +1,239 @@
+{
+  "seed": 2026,
+  "steps": [
+    { "input": [{ "kind": "key", "code": "KeyA", "down": true }], "ticks": 18 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyA", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 46
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 27,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 7,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "active" } },
+        "events": [
+          { "type": "MELEE_HIT", "tick": 98, "first": true, "comboStep": 2 },
+          { "type": "MELEE_HIT", "tick": 98, "first": false, "comboStep": 2 }
+        ]
+      }
+    },
+    {
+      "ticks": 4,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "active" } } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "polarity": "black", "action": { "kind": "LOCOMOTION" }, "rhythmReady": false },
+        "events": [
+          {
+            "type": "POLARITY_SWITCHED",
+            "to": "black",
+            "tick": 103,
+            "isRhythm": true,
+            "staminaGain": 12
+          }
+        ],
+        "progression": { "combo": { "count": 1, "polarity": "white" } }
+      }
+    },
+    {
+      "ticks": 3,
+      "capture": true,
+      "expect": { "progression": { "combo": { "count": 1, "polarity": "white" } } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": true }], "ticks": 18 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyA", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 46
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 27,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 26,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 10,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 3, "phase": "active" } } }
+    },
+    {
+      "ticks": 5,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 3, "phase": "active" } } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "polarity": "black", "action": { "kind": "LOCOMOTION" }, "rhythmReady": false },
+        "events": [
+          {
+            "type": "POLARITY_SWITCHED",
+            "to": "black",
+            "tick": 240,
+            "isRhythm": true,
+            "staminaGain": 12
+          }
+        ],
+        "progression": { "combo": { "count": 1, "polarity": "white" } }
+      }
+    },
+    { "ticks": 1, "capture": true },
+    { "ticks": 2, "capture": true },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": true },
+        { "kind": "button", "button": "right", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "GUARD" } } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 35
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 27,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 26,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 16,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": { "kind": "ATTACK", "comboStep": 3, "phase": "recovery" },
+          "rhythmReady": true
+        }
+      }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "polarity": "white", "action": { "kind": "LOCOMOTION" }, "rhythmReady": false },
+        "events": [
+          {
+            "type": "POLARITY_SWITCHED",
+            "to": "white",
+            "tick": 350,
+            "isRhythm": true,
+            "staminaGain": 12
+          }
+        ]
+      }
+    },
+    { "ticks": 2, "capture": true },
+    { "ticks": 1, "capture": true },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "DODGE" } } }
+    }
+  ]
+}

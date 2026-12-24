@@ -4,6 +4,22 @@ import { GameSave } from '../../src/shell/storage/gameSave';
 import type { DeviceInput } from './protocol';
 import type { GameMode } from '../../src/simulation/worldRuntime';
 
+export async function sendInput({ keyboard, mouse }: Page, event: DeviceInput) {
+  switch (event.kind) {
+    case 'key':
+      if (event.down) await keyboard.down(event.code);
+      else await keyboard.up(event.code);
+      break;
+    case 'button':
+      if (event.down) await mouse.down({ button: event.button });
+      else await mouse.up({ button: event.button });
+      break;
+    case 'pointer':
+      await mouse.move(event.x, event.y);
+      break;
+  }
+}
+
 export class PlaySession {
   private browser?: Browser;
   private server?: ViteDevServer;
@@ -98,26 +114,13 @@ export class PlaySession {
   }
 
   async input(events: DeviceInput[]) {
-    const { keyboard, mouse } = this.page;
     for (const event of events) {
       if (event.kind !== 'pointer') {
         const key = event.kind === 'key' ? event.code : event.button;
         if (event.down) this.releases.set(key, { ...event, down: false });
         else this.releases.delete(key);
       }
-      switch (event.kind) {
-        case 'key':
-          if (event.down) await keyboard.down(event.code);
-          else await keyboard.up(event.code);
-          break;
-        case 'button':
-          if (event.down) await mouse.down({ button: event.button });
-          else await mouse.up({ button: event.button });
-          break;
-        case 'pointer':
-          await mouse.move(event.x, event.y);
-          break;
-      }
+      await sendInput(this.page, event);
     }
     return { accepted: events.length };
   }

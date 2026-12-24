@@ -20,6 +20,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   PlaneGeometry,
+  OctahedronGeometry,
   ShaderMaterial,
 } from 'three';
 import type { World } from '../../simulation/worldRuntime';
@@ -80,8 +81,9 @@ export function createSwordsman() {
   const beam = new Mesh(new CylinderGeometry(0.031, 0.041, bladeLength, 12), light);
   const edge = new Mesh(new CylinderGeometry(0.057, 0.068, 1.58, 12), glow);
   beam.position.y = edge.position.y = 0.984;
-  blade.add(beam, edge);
-  emitLight(beam, visor);
+  const spark = new Mesh(new OctahedronGeometry(1), new MeshBasicMaterial());
+  blade.add(beam, edge, spark);
+  emitLight(beam, visor, spark);
   const point = new Vector3(),
     up = new Vector3(0, 1, 0),
     inverse = new Quaternion();
@@ -203,7 +205,23 @@ export function createSwordsman() {
     light.color.multiplyScalar(lit);
     beam.visible = edge.visible = lit > 0;
     // 근접 질주에서 다음 탄 선단을 가리지 않는다. 판정과 막기는 항상 본래 길이를 쓴다.
-    const length = lit * reach;
+    // 입력이 대기 중일 때는 원래 검을 유지한다. 실제 전환 뒤 가드 쪽 끝을 고정해 새 날을 편다.
+    const sinceSwitch = fighter.now - fighter.lastSwitch;
+    const rhythm = fighter.lastSwitch === fighter.lastRhythm;
+    const ignite = guard || fallen ? 1 : MathUtils.smoothstep(sinceSwitch, 0, rhythm ? 3 : 4);
+    const length = lit * reach * (0.16 + 0.84 * ignite);
+    spark.visible = ignite < 1;
+    if (spark.visible) {
+      spark.position.y = bladeBase + bladeLength * length;
+      const radius = (rhythm ? 0.107 : 0.076) * (1 - 0.45 * ignite);
+      spark.scale.set(radius, 1.43 * radius, radius);
+      spark.material.color
+        .set(fighter.polarity === 'white' ? 0x9fffff : 0xff416d)
+        .multiplyScalar(rhythm ? 2.4 : 1.5);
+      glow.opacity = Math.max(glow.opacity, 0.94 - 0.44 * ignite);
+      if (fighter.polarity === 'white')
+        light.color.multiplyScalar(1 + (rhythm ? 1.4 : 0.7) * (1 - ignite));
+    }
     beam.scale.y = edge.scale.y = length;
     beam.position.y = edge.position.y = bladeBase + 0.5 * bladeLength * length;
     glow.opacity *= lit;
