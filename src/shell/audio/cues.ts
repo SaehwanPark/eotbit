@@ -46,6 +46,9 @@ export const saberCues = {
   brake: [290, 6, 1, 0.7],
   snap: [360, 5, 2, 0.96],
   rise: [200, 5, 2, 0.78],
+  slam: [380, 6, 2, 0.86],
+  burst: [500, 6, 2, 0.38],
+  cool: [410, 6, 1, 0.33],
   rebound: [340, 6, 3, 0.82],
   sear: [330, 6, 3, 0.72],
 } as const;
@@ -103,7 +106,8 @@ export function cueFor(event: GameEvent, aerial = false): Cue | null {
     case 'POLARITY_SWITCHED':
       return event.isRhythm ? 'rhythm' : 'switch';
     case 'ATTACK_START':
-      if (aerial || event.comboStep === 3) return 'swing';
+      if (aerial) return 'swing';
+      if (event.comboStep === 3) return 'slam';
       return event.comboStep === 2 ? 'rise' : 'snap';
     case 'FIRE_HOMING_BARRAGE':
       return 'barrage';
@@ -116,9 +120,8 @@ export function cueFor(event: GameEvent, aerial = false): Cue | null {
     case 'MELEE_HIT':
     case 'SLASH_HIT': {
       if (!event.first) return null;
-      if (event.type === 'MELEE_HIT' && !aerial && event.comboStep !== 3)
-        return event.weak ? 'sear' : 'rebound';
-      const heavy = event.type === 'SLASH_HIT' || event.comboStep === 3;
+      if (event.type === 'MELEE_HIT' && !aerial) return event.weak ? 'sear' : 'rebound';
+      const heavy = event.type === 'SLASH_HIT';
       const tone = heavy ? (event.weak ? 'Shatter' : 'Finish') : event.weak ? 'Crack' : 'Cut';
       return `${event.castPolarity}${tone}`;
     }

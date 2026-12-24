@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import { Group, Mesh, Vector3 } from 'three';
 import { bladeBase, bladeLength, createBladeTrail } from '../../shell/visuals/bladeTrail';
 import { createSwordsman } from '../../shell/visuals/swordsman';
-import { control } from '../../simulation/controls';
+import { control, Controls } from '../../simulation/controls';
+import { World } from '../../simulation/worldRuntime';
 import { room } from '../simulation/room';
 
 function drill(z = 5) {
@@ -109,3 +110,50 @@ it.each([
   expect(tip().y).toBeGreaterThan(2.2);
   expect(world.pitch).toBe(pitch);
 });
+
+it.each(['평지', '오르막', '낭떠러지'] as const)(
+  '%s의 3격은 검 끝 아래에 지면이 있을 때만 회복 첫 틱에 식는다',
+  (site) => {
+    const world = new World(2026, () => {}, 'field');
+    const input = new Controls(),
+      actor = createSwordsman();
+    const run = () => {
+      world.advance(input);
+      return actor.update(world);
+    };
+    const cliff = site === '낭떠러지';
+    if (site !== '평지') {
+      input.set(cliff ? control.right : control.forward, true);
+      for (let i = 0; i < (cliff ? 108 : 210); i++) world.advance(input);
+      input.clear();
+      if (cliff) input.lookX = 393;
+    }
+    actor.update(world);
+    for (const length of [27, 26]) {
+      input.set(control.attack, true);
+      input.set(control.attack, false);
+      for (let i = 0; i < length; i++) expect(run()).toBe(false);
+    }
+    const point = () =>
+      new Vector3(0, bladeBase + bladeLength, 0).applyMatrix4(actor.blade.matrixWorld);
+    const entry = point();
+    const origin = [world.x, world.z, world.ground];
+    input.set(control.attack, true);
+    input.set(control.attack, false);
+    for (let age = 0; age < 39; age++) {
+      expect(run()).toBe(age === 15 && !cliff);
+      expect(world.fighter.airborne).toBe(false);
+      expect([world.x, world.z, world.ground]).toEqual(origin);
+      const tip = point();
+      if (age === 0) expect(entry.distanceTo(tip)).toBeLessThan(1e-6);
+      if (age === 5) expect(tip.y - world.ground).toBeGreaterThan(3);
+      if (age < 9) continue;
+      const floor = world.field!.traversal.surface(world, tip, world);
+      if (age <= 15) {
+        if (cliff) expect(floor).toBe(-Infinity);
+        else expect(tip.y - floor).toBeCloseTo(0.075, 2);
+      }
+      expect(tip.y).toBeGreaterThan(floor);
+    }
+  },
+);
