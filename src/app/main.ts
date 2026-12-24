@@ -70,7 +70,10 @@ const step = () => {
     world.campaign.dirty = false;
     if (!save.warning) {
       if (!save.write(world.campaign.snapshot())) showSaveWarning();
-      else if (world.field?.layout.generatorVersion !== world.campaign.data.generatorVersion)
+      else if (
+        !manual &&
+        world.field?.layout.generatorVersion !== world.campaign.data.generatorVersion
+      )
         location.reload();
     }
   }

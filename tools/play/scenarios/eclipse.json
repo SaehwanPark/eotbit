@@ -298,10 +298,25 @@
             }
           }
         },
-        "unlockedStage": 2,
+        "unlockedStage": 1,
         "endingVisible": false,
         "field": {
           "site": 0
+        }
+      },
+      "capture": true
+    },
+    {
+      "reload": true,
+      "ticks": 1,
+      "expect": {
+        "field": {
+          "version": 6
+        },
+        "unlockedStage": 1,
+        "journey": {
+          "completions": 0,
+          "clears": 1
         }
       },
       "capture": true

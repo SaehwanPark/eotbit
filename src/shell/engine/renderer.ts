@@ -51,7 +51,12 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     ruins.material.clippingPlanes = [foreground];
     scene.add(ground);
   }
-  const camera = new PerspectiveCamera(VERTICAL_FOV, 1, 0.1, 180);
+  const camera = new PerspectiveCamera(
+    VERTICAL_FOV,
+    1,
+    0.1,
+    world.field?.layout.generatorVersion === 6 ? 240 : 180,
+  );
   const actor = createSwordsman();
   const walkers = createWalkers(scene, world);
   const drones = createDrones(scene, world);

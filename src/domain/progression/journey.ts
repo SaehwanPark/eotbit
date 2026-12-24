@@ -93,7 +93,10 @@ export function shrinePoint(graph: Graph, kind: Shrine): Point {
   if (!site) throw Error('비석이 없는 경로입니다.');
   const { ux, uz } = departure(graph, site);
   // 갈림길에서 진행 방향의 왼쪽에 놓으면 들어오는 길을 막는다.
-  const side=kind==='midpoint'&&graph.routes.some(r=>r.from===site&&r.to.kind==='branch')?-2.4:2.4;
+  const side =
+    kind === 'midpoint' && graph.routes.some((r) => r.from === site && r.to.kind === 'branch')
+      ? -2.4
+      : 2.4;
   return { x: site.x - 3 * ux + side * uz, z: site.z - 3 * uz - side * ux };
 }
 

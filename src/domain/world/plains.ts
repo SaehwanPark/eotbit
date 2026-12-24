@@ -65,6 +65,10 @@ export function planPlains(masterSeed: number, stageId = 1, attempts = 19): High
     terrainSeed: seeds.terrain,
     crossingSeed: seeds.terrain,
     terraces: [],
-    props: decorate(graph, seeds.props, attempts),
+    props: decorate(graph, seeds.props, attempts).filter(
+      (p) =>
+        !p.pillar ||
+        graph.sites.some((s) => Math.hypot(p.x - s.x, p.z - s.z) <= s.flatRadius + 0.9),
+    ),
   };
 }

@@ -171,6 +171,36 @@ try {
     echo: { x: checkpoint.x, z: checkpoint.z, amount: 307 },
   });
 
+  // 이번 회차와 누적 기록을 구분하고 읽기만 한 원본은 보존한다.
+  for (const [clears, eclipse] of [
+    [0, false],
+    [1, true],
+    [1, false],
+  ] as const) {
+    const raw = JSON.stringify({
+      ...highlandJourney(2026),
+      saveVersion: 1,
+      completions: undefined,
+      clears,
+      bosses: { monolith: eclipse, eclipse },
+      build: { ...base.build, split: clears > 0 },
+      echo: { x: 0, z: -25, amount: 123 },
+    });
+    await write(raw);
+    for (let pass = 0; pass < 2; pass++) {
+      await page.reload({ waitUntil: 'networkidle' });
+      await resume();
+      if (!pass) assert.equal(await saved(), raw);
+      await key('KeyQ');
+      await stone.waitFor();
+      assert.deepEqual(JSON.parse((await saved())!), {
+        ...JSON.parse(raw),
+        saveVersion: 2,
+        completions: 0,
+      });
+    }
+  }
+
   const damaged = '{"saveVersion":99}';
   await write(damaged);
   await page.reload({ waitUntil: 'networkidle' });
