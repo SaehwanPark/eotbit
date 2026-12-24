@@ -163,6 +163,7 @@ try {
   await guide.waitFor({ state: 'hidden' });
 
   // 엔딩 정보가 없던 버전 1을 복원하고, 읽을 수 없는 기록은 덮어쓰지 않는다.
+  delete record['rating'];
   delete record['clears'];
   delete record['ending'];
   delete record['corridorClaimed'];
