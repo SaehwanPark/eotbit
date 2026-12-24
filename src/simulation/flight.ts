@@ -6,6 +6,25 @@ export const landingTolerance = 0.12;
 const gravity = (8 * jumpHeight) / flightTicks ** 2;
 
 export class Flight {
+  dashTick = -Infinity;
+  private dashAngle = 0;
+
+  canDash(world: World) {
+    return world.field?.layout.stageId === 6 && this.dashTick === -Infinity;
+  }
+
+  dash(world: World, angle: number) {
+    if (
+      !this.canDash(world) ||
+      !world.fighter.airborne ||
+      world.fighter.action.kind !== 'LOCOMOTION'
+    )
+      return;
+    this.dashAngle = angle;
+    this.dashTick = world.tick;
+    this.leftAt = -Infinity;
+  }
+
   private peak = -Infinity;
   drop(y: number) {
     return Math.max(0, this.peak - y);
@@ -32,6 +51,12 @@ export class Flight {
   }
 
   steer(world: World, angle: number, moving: boolean) {
+    // 여섯 번의 충돌 검사에 3m를 나눠 쓴다. 수직 속도와 전투 행동은 바꾸지 않는다.
+    if (world.tick - this.dashTick < 6) {
+      world.x += Math.sin(this.dashAngle) * 0.5;
+      world.z -= Math.cos(this.dashAngle) * 0.5;
+      return;
+    }
     const step = world.tuning.walkSpeed / HZ;
     world.x +=
       step * (this.takeoffX * (1 - airControl) + (moving ? Math.sin(angle) * airControl : 0));
@@ -66,6 +91,7 @@ export class Flight {
     }
     if (this.velocity <= 0 && floor >= y - 1e-7 && floor <= world.ground + landingTolerance) {
       world.ground = floor;
+      this.dashTick = -Infinity;
       fighter.land();
     } else world.ground = y;
   }
