@@ -25,6 +25,7 @@ export const sceneSchema = z.enum([
   'mine',
   'furnace',
   'episode',
+  'rated',
   'cliff',
   'shelf',
   'ruins',

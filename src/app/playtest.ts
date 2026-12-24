@@ -85,11 +85,15 @@ export function exposeSession(
             menu: world.campaign.menu,
             cursor: world.campaign.cursor,
             practiceIndex: world.campaign.practiceIndex,
+            practiceDifficulty: world.campaign.practiceDifficulty,
+            choice: world.campaign.choice,
+            candidate: world.campaign.candidate,
             nearby: world.campaign.nearby(world)?.kind ?? null,
           }
         : null,
       field: world.field
         ? {
+            population: world.field.enemies.length,
             ...(world.field.rift
               ? {
                   rift: {
