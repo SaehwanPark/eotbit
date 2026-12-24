@@ -16,6 +16,8 @@ import { FieldEnemy } from './fieldEnemy';
 import { AttackOrder } from './attackOrder';
 import { Twins } from '../bosses/twins';
 import { Monolith } from '../bosses/monolith';
+import { Noon } from '../bosses/noon';
+import { FirstNight } from '../bosses/night';
 import { Eclipse } from '../bosses/eclipse';
 import type { Boss } from '../bosses/boss';
 
@@ -58,6 +60,8 @@ export class Field {
   readonly twins: Twins | null;
   readonly monolith: Monolith;
   readonly eclipse: Eclipse;
+  readonly night: FirstNight | null;
+  readonly noon: Noon | null;
   current: Site;
   readonly cleared = new Set<number>();
   private readonly orders: AttackOrder[];
@@ -100,14 +104,24 @@ export class Field {
         stage,
       );
     this.exit = departure(this.layout.graph, this.monolith.arena);
-    this.eclipse = new Eclipse(
-      this.layout.graph.main.find((s) => s.kind === 'eclipse')!,
-      stage,
-    );
+    this.noon = stage === 7 ? new Noon(this.layout.graph.sites[10]!, 7) : null;
+    this.night = stage === 7 ? new FirstNight(this.layout.graph.sites[10]!) : null;
+    this.eclipse =
+      this.noon ??
+      new Eclipse(
+        this.layout.graph.main.find((s) => s.kind === 'eclipse')!,
+        stage,
+      );
   }
 
   get boss(): Boss | null {
-    return this.monolith.active ? this.monolith : this.eclipse.active ? this.eclipse : null;
+    return this.monolith.active
+      ? this.monolith
+      : this.eclipse.active
+        ? this.eclipse
+        : this.night?.active
+          ? this.night
+          : null;
   }
 
   reset(tick = 0) {
@@ -124,6 +138,7 @@ export class Field {
     for (const enemy of this.enemies) enemy.reset(tick);
     this.monolith.reset();
     this.eclipse.reset();
+    this.night?.reset();
   }
 
   get next() {
@@ -238,7 +253,12 @@ export class Field {
       const f = world.fighter;
       if (f.action.kind === 'RELEASE_MELEE' || f.action.kind === 'RELEASE_RANGED')
         this.lastRelease = f.started;
-      if (f.defenseAt === tick - 1 && f.lastDefense?.includes('ABSORB')) this.lastAbsorb = tick;
+      if (
+        f.defenseAt === tick - 1 &&
+        f.defenseAt >= (this.rift?.enteredAt ?? -Infinity) &&
+        f.lastDefense?.includes('ABSORB')
+      )
+        this.lastAbsorb = tick;
       const lamp = this.layout.graph.sites[3]!;
       if (
         this.layout.stageId === 3 &&
@@ -247,6 +267,7 @@ export class Field {
       )
         world.campaign!.update({ lamp: true });
     }
+    if (world.campaign!.sunsetAt !== null || world.campaign!.data.ending) return;
     const site = this.current;
     if (site.kind === 'monolith' && (!this.snow || (world.campaign!.data.seals?.length ?? 0) >= 2))
       this.monolith.tryEnter(world);
@@ -255,7 +276,7 @@ export class Field {
       world.campaign!.data.bosses.monolith &&
       (!this.snow || world.campaign!.data.seals?.length === 3)
     )
-      this.eclipse.tryEnter(world);
+      (this.night && world.campaign!.data.night ? this.night : this.eclipse).tryEnter(world);
     if (this.boss) {
       if (this.layout.stageId === 2)
         this.boss.ground = this.terrain.getTerrainHeight(this.boss.x, this.boss.z);

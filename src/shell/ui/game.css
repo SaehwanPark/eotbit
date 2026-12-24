@@ -872,3 +872,34 @@ kbd {
   max-height: 52vh;
   overflow-y: auto;
 }
+#hud.cinematic > :not(#epilogue, #save-status) {
+  visibility: hidden;
+}
+#epilogue:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: linear-gradient(0deg, #0816289e, transparent 44%, #08162824);
+  white-space: pre-line;
+}
+#epilogue p {
+  margin-top: 38vh;
+  font:
+    normal clamp(16px, 3.3vh, 40px)/1.9 'Nanum Myeongjo',
+    'AppleMyungjo',
+    Batang,
+    serif;
+  letter-spacing: 0.065em;
+  color: #fffbef;
+  text-shadow:
+    0 2px 8px #041627,
+    0 1px 3px #06182a;
+}
+#epilogue small {
+  position: absolute;
+  bottom: 6%;
+  color: #fff9e7;
+  letter-spacing: 0.12em;
+}

@@ -7,6 +7,7 @@ export class Rift {
   zone: ReturnType<typeof riftZone> | null = null;
   age = -60;
   aligned = false;
+  enteredAt = -Infinity;
 
   reset() {
     this.zone = null;
@@ -20,6 +21,10 @@ export class Rift {
     const zone = riftZone(w);
     if (zone !== this.zone) {
       this.zone = zone;
+      this.enteredAt = w.tick;
+      const action = w.fighter.action.kind;
+      if (action === 'RELEASE_RANGED' || action === 'RELEASE_MELEE')
+        w.fighter.action = { kind: 'LOCOMOTION' };
       this.age = -60;
       this.aligned = false;
       w.barrage.clear();

@@ -91,6 +91,23 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
     if (!world.fighter.hp) retry(p);
     if (fight(p, field.eclipse, tactic, stage === 5 ? 8 : 12)) break;
   }
+  if (stage === 7) {
+    assert(p.campaign.data.night && p.campaign.sunsetAt !== null);
+    for (const moment of [146, 265, 390]) {
+      p.act(moment - (world.tick - p.campaign.sunsetAt));
+      p.checkpoint(true);
+    }
+    assert(field.night!.active);
+    for (const tactic of ['counter', 'melee', 'kite', 'parry', 'range'] as const) {
+      if (!world.fighter.hp) retry(p);
+      if (fight(p, field.night!, tactic, 6)) break;
+    }
+    assert.equal(p.campaign.data.completions, 1);
+    for (const ticks of [80, 210, 194, 131, 152]) {
+      p.act(ticks);
+      p.checkpoint(true);
+    }
+  }
   assert(p.campaign.data.bosses.eclipse, field.eclipse.name);
   p.checkpoint(true);
   if (stage === 1)
@@ -136,14 +153,14 @@ export function episode(seed: number, side: boolean, end: number) {
       }
     }
     steps.push(...p.steps);
-    if (end === 1) break;
+    if (end === 1 || stage === 7) break;
     p.act(32);
     p.act(1, [], ['confirm']);
     start = p.campaign.snapshot();
     assert.equal(start.stageId, stage + 1);
     steps.push(...p.steps.slice(-2));
   }
-  if (end > 1)
+  if (end > 1 && end < 7)
     steps.push({
       ticks: 1,
       reload: true,

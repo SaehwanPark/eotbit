@@ -17,9 +17,11 @@ import type { Field } from '../../../simulation/field/field';
 import type { World } from '../../../simulation/worldRuntime';
 import { emitLight } from '../../engine/bloom';
 import { Masonry } from './masonry';
+import { lastDuel } from './lastDuel';
 import { waterBridge } from './capital';
 
 export function fractured(scene: Scene, field: Field, foreground: Plane) {
+  const duel = lastDuel(scene, field);
   const crossing = waterBridge(scene, incline);
   const dark = new Color(0x171828),
     frost = new Color(0xa6a9ba);
@@ -124,6 +126,9 @@ export function fractured(scene: Scene, field: Field, foreground: Plane) {
     const shadow = rift.zone === 'shadow';
     scene.fog!.color.copy(shadow ? dark : frost);
     scene.background = shadow ? dark : frost;
+    duel(w);
+    walls.visible =
+      !(field.night?.active && field.night.phase === 2) && !w.campaign!.data.bosses.eclipse;
     marks.visible = shadow && w.fighter.polarity === 'black';
     megalith.visible = shadow && w.tick - field.lastRelease < 120;
     gate.visible = !w.campaign!.data.mirror;

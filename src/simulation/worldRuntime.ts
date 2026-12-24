@@ -73,6 +73,7 @@ export class World {
           ...(this.field.twins ? [this.field.twins.partner] : []),
           ...this.field.eclipse.drones,
           this.field.eclipse,
+          ...(this.field.night ? [this.field.night] : []),
         ]
       : [
           this.pattern.enemy,
@@ -312,7 +313,7 @@ export class World {
         y: enemy.heightAt(this.tick),
         z: enemy.z,
       });
-      this.rewards.onDefeat(this, enemy);
+      if (enemy !== this.field?.noon) this.rewards.onDefeat(this, enemy);
       if (enemy instanceof Boss) enemy.defeated(this);
       if (this.locked === enemy) this.lock(null);
     }

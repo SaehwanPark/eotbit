@@ -27,6 +27,7 @@ const names: Record<ShrineRow, string> = {
   chip: '해방 방식',
 };
 const cores: Record<Core, string> = {
+  dawn: '새벽',
   star: '별',
   gold: '금',
   frost: '서리',
@@ -157,6 +158,9 @@ function preview(world: World, key: ShrineRow) {
         )
           ? [line('별빛씨 · 공중 전환 후 첫 내려치기 피해 +15%')]
           : []),
+        ...(world.campaign!.data.completions
+          ? [line('새벽빛씨 · 해방 첫 적중 시 반대 게이지 +10')]
+          : []),
         line('Enter로 빛씨를 바꾸거나 뺍니다. 다른 칼에 꽂힌 빛씨는 이쪽으로 옮깁니다.'),
       ];
     case 'chip':
@@ -259,7 +263,9 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     title.textContent = names[selected];
     detail.append(title, ...preview(world, selected));
     const footer = document.createElement('footer');
-    const replay = campaign.data.bosses.eclipse ? '      R  출구' : '';
+    const replay =
+      (campaign.data.bosses.eclipse ? '      R  출구' : '') +
+      (campaign.data.completions ? '    C  엔딩' : '');
     footer.append(line(message), line('↑ ↓ 선택   Enter 적용   Tab 이동   Q 떠나기' + replay));
     panel.replaceChildren(heading, stock, list, detail, footer);
   };

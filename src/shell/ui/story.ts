@@ -34,8 +34,39 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
     if (element.textContent !== value) element.textContent = value;
     element.style.opacity = String(Math.min(1, Math.max(0, age / 32)));
   };
+  const words = document.createElement('section');
+  words.id = 'epilogue';
+  const verse = document.createElement('p'),
+    prompt = document.createElement('small');
+  words.append(verse, prompt);
+  words.hidden = true;
+  hud.append(words);
   let shown = false;
   return () => {
+    const playing = c.finaleAt !== null || c.sunsetAt !== null;
+    words.hidden = !playing;
+    hud.classList.toggle('cinematic', playing);
+    if (c.finaleAt !== null) {
+      const t = world.tick - c.finaleAt;
+      const [from, to, text] =
+        t < 242
+          ? ([0, 242, '그날 밤, 사람들은 오래 잠들었다.'] as const)
+          : t < 468
+            ? ([242, 468, '아침이 되어서는\n누구도 해가 뜨는 것을 보러 나오지 않았다.'] as const)
+            : t < 642
+              ? ([504, 642, '다들 늦잠을 잤으므로.'] as const)
+              : ([642, 780, '엇빛 · EPISODE I — END'] as const);
+      show(verse, text, Math.min(t - from, to - t));
+      prompt.textContent = 'Enter　건너뛰기';
+    } else if (c.sunsetAt !== null) {
+      const t = world.tick - c.sunsetAt;
+      show(
+        verse,
+        t < 211 ? '밤이 돌아왔다.' : '밤과 함께 돌아온 것이 있었다.',
+        t < 211 ? Math.min(t - 83, 211 - t) : Math.min(t - 224, 390 - t),
+      );
+      prompt.textContent = '';
+    }
     if (c.opening !== shown) {
       shown = c.opening;
       panel.hidden = !shown;
@@ -52,7 +83,15 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
       show(second, lines[1], preface ? Math.min(t - 73, 218 - t) : age - 143);
       panel.style.opacity = String(Math.min(1, (openingTicks - t) / 66));
     }
-    if (c.data.ending) {
+    if (c.data.ending && chapter === 7) {
+      ending.querySelector('small')!.textContent = '엇빛 · EPISODE I — END';
+      ending.querySelector('h2')!.textContent = '저물지 않는 해';
+      ending.querySelector('p')!.textContent = '해가 뜨기 전의 것 · 첫밤 격파';
+      ending.querySelector('p:last-of-type')!.textContent = '완주 ' + c.data.completions + '회';
+      ending.querySelector('footer')!.textContent = 'Q　비석 복귀';
+      ending.querySelector('small:last-of-type')!.textContent =
+        '비석에서 C로 엔딩을 다시 볼 수 있습니다.';
+    } else if (c.data.ending) {
       const next = chapterNames.at(chapter);
       const enter = chapter < lastPlayable;
       const enterHint = enter ? 'Enter　' + next + '로 이동　　　' : '';

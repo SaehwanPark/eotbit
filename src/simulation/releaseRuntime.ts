@@ -1,6 +1,6 @@
 import { planBarrage, type VisibleTarget } from '../domain/combat/barragePlan';
 import { offense, release } from '../domain/combat/constants';
-import { damageScale } from '../domain/combat/polarity';
+import { damageScale, opposite, type Polarity } from '../domain/combat/polarity';
 import { beginRelease, type Release } from '../domain/combat/release';
 import { segmentHitsSphere } from './collisionSweep';
 import type { Enemy } from './enemyRuntime';
@@ -35,7 +35,27 @@ function selectTargets(world: World) {
   return { targets, view: { locked, visible, combo: world.rewards.combo } };
 }
 
+interface CastState {
+  color: Polarity;
+  dawn: boolean;
+  absorbed: boolean;
+}
+
 export class Releases {
+  // 유도탄 여러 발과 겹쳐 발동한 다음 해방이 보상 상태를 공유하지 않게 한다.
+  private readonly origins = Array<CastState | null>(shotCapacity).fill(null);
+  private current: CastState | null = null;
+  private register(w: World, target: Enemy, state: CastState | null) {
+    if (!state) return false;
+    if (state.dawn) {
+      w.fighter.storeCharge(opposite(state.color), 10);
+      state.dawn = false;
+    }
+    const night = w.field?.night;
+    if (night && night === target && night.release(state.color, w.tick)) state.absorbed = true;
+    return state.absorbed;
+  }
+
   readonly shots = new ProjectilePool(shotCapacity);
   private readonly tracking = Array<Enemy | null>(shotCapacity).fill(null);
   private readonly multiplier = new Float64Array(shotCapacity);
@@ -43,6 +63,8 @@ export class Releases {
   clear() {
     this.shots.count = 0;
     this.tracking.fill(null);
+    this.origins.fill(null);
+    this.current = null;
   }
 
   private launch(
@@ -63,6 +85,7 @@ export class Releases {
         ? i - half
         : (i % 2 ? 1 : -1) * (half + 1 + Math.floor((i - assigned) / 2));
       const arc = world.facing + slot * 0.48;
+      this.origins[shots.count] = this.current;
       this.tracking[shots.count] = target;
       this.multiplier[shots.count] = world.fighter.oppositeMultiplier;
       shots.spawn(
@@ -94,6 +117,11 @@ export class Releases {
     if (!cast) return;
     const angle = world.locked ? world.facing : world.yaw;
     world.facing = angle;
+    this.current = {
+      color: cast.castPolarity,
+      dawn: fighter.build.cores[cast.castPolarity] === 'dawn',
+      absorbed: false,
+    };
     fighter.cast(cast, angle);
     if (cast.type === 'FIRE_HOMING_BARRAGE') this.launch(world, cast, targets);
     else world.emit({ type: 'SLASH', tick: world.tick, castPolarity: cast.castPolarity });
@@ -145,14 +173,15 @@ export class Releases {
         )
       ) {
         const castPolarity = p.black[i] ? 'black' : 'white';
-        const damage =
-          p.damage[i]! *
-          damageScale(
-            castPolarity,
-            target.polarity,
-            world.fighter.stats.oppositeBonus,
-            this.multiplier[i],
-          );
+        const damage = this.register(world, target, this.origins[i] ?? null)
+          ? 0
+          : p.damage[i]! *
+            damageScale(
+              castPolarity,
+              target.polarity,
+              world.fighter.stats.oppositeBonus,
+              this.multiplier[i],
+            );
         world.emit({
           tick: world.tick,
           type: 'HOMING_HIT',
@@ -163,6 +192,8 @@ export class Releases {
         continue;
       }
       p.remove(i);
+      this.origins[i] = this.origins[p.count] ?? null;
+      this.origins[p.count] = null;
       this.tracking[i] = this.tracking[p.count] ?? null;
       this.multiplier[i] = this.multiplier[p.count]!;
       this.tracking[p.count] = null;
@@ -194,12 +225,13 @@ export class Releases {
       action.hit = true;
       action.end = action.recoveryAt + Math.round(release.hitRecovery * HZ);
       const { castPolarity } = action;
-      const damage =
-        release.projectilePower *
-        offense.barrageSize *
-        action.power *
-        fighter.stats.melee *
-        damageScale(castPolarity, enemy.polarity, fighter.stats.oppositeBonus, action.multiplier);
+      const damage = this.register(world, enemy, this.current)
+        ? 0
+        : release.projectilePower *
+          offense.barrageSize *
+          action.power *
+          fighter.stats.melee *
+          damageScale(castPolarity, enemy.polarity, fighter.stats.oppositeBonus, action.multiplier);
       world.emit({
         type: 'SLASH_HIT',
         tick,

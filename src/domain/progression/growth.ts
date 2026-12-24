@@ -3,7 +3,8 @@ import type { Polarity } from '../combat/polarity';
 export const statKeys = ['vit', 'end', 'str', 'res', 'pol'] as const;
 export type Stat = (typeof statKeys)[number];
 export type Stats = Readonly<Record<Stat, number>>;
-export type Core = 'star' | 'gold' | 'frost' | 'ember' | 'guardian' | 'afterimage' | 'tide';
+export type Core =
+  'dawn' | 'star' | 'gold' | 'frost' | 'ember' | 'guardian' | 'afterimage' | 'tide';
 export type CrystalStock = Readonly<Record<Polarity, number>>;
 export interface Build {
   readonly stats: Stats;

@@ -1,3 +1,4 @@
+import { sunsetSilence } from '../../domain/progression/story';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 
 export type Track = 'ridge' | 'duel' | 'victory' | 'wind';
@@ -32,6 +33,12 @@ export class Score {
     const { tick, field, campaign } = world;
     if (!field || !campaign || world.fighter.hp <= 0) return null;
     const level = tick < this.duckUntil ? cueLevel : 1;
+    if (campaign.sunsetAt !== null) {
+      const quiet = tick - campaign.sunsetAt >= sunsetSilence;
+      return !quiet && this.celebrating ? ({ track: 'victory', level: 1 } as const) : null;
+    }
+    if (campaign.finaleAt !== null && !this.celebrating)
+      return { track: 'wind', level: 1 } as const;
     if (this.celebrating) return { track: 'victory', level } as const;
     if (campaign.data.ending) return { track: 'wind', level: 1 } as const;
     if (field.boss) return { track: 'duel', level } as const;

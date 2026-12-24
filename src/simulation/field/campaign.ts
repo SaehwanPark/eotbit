@@ -1,5 +1,6 @@
 import { destinations, travelTo, lastPlayable } from '../../domain/progression/travel';
-import { openingTicks } from '../../domain/progression/story';
+import { Flight } from '../flight';
+import { openingTicks, sunsetTicks, finaleTicks } from '../../domain/progression/story';
 import { departure } from '../../domain/world/graph';
 import { emptyCombo } from '../../domain/progression/combo';
 import {
@@ -61,6 +62,11 @@ export class Campaign {
   lastClaim = -Infinity;
   claimed = 0;
   victoryAt = -Infinity;
+  sunsetAt: number | null = null;
+  finaleAt: number | null = null;
+  get showingExit() {
+    return this.data.ending && this.finaleAt === null;
+  }
 
   constructor(
     saved: Journey,
@@ -193,6 +199,7 @@ export class Campaign {
           owned.push('gold');
         if ([this.data, ...this.data.archive].some((s) => s.stageId === 6 && s.bosses.eclipse))
           owned.push('star');
+        if (this.data.completions) owned.push('dawn');
         if (owned.length === 0) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;
@@ -244,6 +251,11 @@ export class Campaign {
           list.length;
       return;
     }
+    if (this.data.completions && pressed & control.cycle) {
+      this.finaleAt = world.tick;
+      this.menu = false;
+      return;
+    }
     if (this.data.bosses.eclipse && pressed & control.restart) {
       this.menu = false;
       this.update({ ending: true });
@@ -274,6 +286,35 @@ export class Campaign {
     if (this.opening) {
       if (!this.data.introSeen) this.update({ introSeen: true });
       if (pressed || world.tick >= openingTicks) this.opening = false;
+      return true;
+    }
+    if (this.sunsetAt !== null) {
+      if (world.tick - this.sunsetAt >= sunsetTicks) {
+        this.sunsetAt = null;
+        const field = world.field!;
+        const boss = field.night!;
+        world.x = boss.arena.x;
+        world.z = boss.arena.z + 16;
+        world.ground = boss.arena.elevation;
+        world.yaw = world.facing = 0;
+        world.pitch = 0.278;
+        world.fighter = new Fighter(world.emit, this.data.build);
+        world.flight = new Flight();
+        world.flight.floor = world.ground;
+        world.locked = null;
+        world.moving = false;
+        field.traversal.reset(world);
+        field.current = boss.arena;
+        boss.tryEnter(world);
+        world.view.update(world, true);
+      }
+      return true;
+    }
+    if (this.finaleAt !== null) {
+      if (pressed & control.confirm || world.tick - this.finaleAt >= finaleTicks) {
+        this.finaleAt = null;
+        if (!this.data.ending) this.menu = true;
+      }
       return true;
     }
     if (this.data.ending) {
