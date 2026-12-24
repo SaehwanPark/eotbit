@@ -27,6 +27,7 @@ const names: Record<ShrineRow, string> = {
   chip: '해방 방식',
 };
 const cores: Record<Core, string> = {
+  gold: '금',
   frost: '서리',
   ember: '불돌',
   guardian: '지킴',
@@ -144,6 +145,11 @@ function preview(world: World, key: ShrineRow) {
           (s) => s.stageId === 4 && s.bosses.eclipse,
         )
           ? [line('서리빛씨 · 쳐내기 뒤 2초 안의 첫 약공격 강인도 피해 +30%')]
+          : []),
+        ...([world.campaign!.data, ...world.campaign!.data.archive].some(
+          (s) => s.stageId === 5 && s.bosses.eclipse,
+        )
+          ? [line('금빛씨 · 같은 색 세 번 처치 시 체력 5% 회복')]
           : []),
         line('Enter로 빛씨를 바꾸거나 뺍니다. 다른 칼에 꽂힌 빛씨는 이쪽으로 옮깁니다.'),
       ];

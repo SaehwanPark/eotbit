@@ -150,7 +150,11 @@ export function soundDirector(manual: boolean) {
           bell.play();
         }
       } else {
-        if (bell.playing()) bell.stop();
+        if (world.field?.clockwork?.soundedAt === world.tick && effects) {
+          bell.stop();
+          bell.volume(effects * 0.34);
+          bell.play();
+        } else if (!world.field?.clockwork?.zone && bell.playing()) bell.stop();
         soundtrack.sync(world, bgm, effects);
       }
     }

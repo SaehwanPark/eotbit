@@ -12,7 +12,13 @@ function verify(seed: number, stage: Chapter) {
   for (const chapter of [2, 3, 4, 5, 6, 7] as const) {
     if (chapter > stage) break;
     start = travelTo(
-      { ...start, introSeen: true, clears: 1, bosses: { monolith: true, eclipse: true } },
+      {
+        ...start,
+        ...(start.stageId === 4 ? { seals } : {}),
+        introSeen: true,
+        clears: 1,
+        bosses: { monolith: true, eclipse: true },
+      },
       chapter,
       'entrance',
     )!;
@@ -75,7 +81,7 @@ function verify(seed: number, stage: Chapter) {
     assert(field.canStand(world.x, world.z));
   }
 }
-for (const stage of [1, 2, 3, 4] as const)
+for (const stage of [1, 2, 3, 4, 5] as const)
   for (let seed = 0; seed < 1000; seed++) {
     try {
       verify(seed, stage);

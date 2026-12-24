@@ -1,3 +1,4 @@
+import { capital } from './capital';
 import { snow } from './snow';
 import { episodeFloor } from '../../../domain/world/episodeFloor';
 import { gorge } from './gorge';
@@ -41,6 +42,7 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
       const x = left + col,
         z = top + row;
       const gap =
+        (!!field.clockwork && z < -12 && z > -36 && Math.abs(x) <= 6) ||
         field.traversal.gap({ x, z }) ||
         episodeFloor(field.layout.stageId, { x, z }, 'white') !== null;
       const meadow = field.layout.generatorVersion === 6 && field.layout.stageId === 1;
@@ -145,6 +147,13 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
   const material = terrainMaterial(stone, grass, normal);
+  const city = field.clockwork ? capital(scene, foreground) : null;
+  if (city) {
+    scene.fog.color.setHex(0x64848b);
+    scene.fog.density = 0.007;
+    material.color.setHex(0xeac495);
+    material.roughness = 0.6;
+  }
   const ice = field.layout.stageId === 4 ? snow(scene, foreground) : null;
   if (ice) {
     scene.fog.color.setHex(0xb3c9de);
@@ -186,7 +195,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   scene.add(ridges(field, grass));
   placeRocks(scene, field, foreground, grass);
   const platforms = createCrossings(scene, field, stone);
-  const wind = mine || ice ? null : placeGrass(scene, field);
+  const wind = mine || ice || city ? null : placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
   const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
@@ -194,6 +203,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       const center = centers[i]!;
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
+    city?.(world);
     shore?.(world);
     mine?.(world);
     ice?.(world);

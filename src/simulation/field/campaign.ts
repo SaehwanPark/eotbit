@@ -187,6 +187,8 @@ export class Campaign {
           owned.push('ember');
         if ([this.data, ...this.data.archive].some((s) => s.stageId === 4 && s.bosses.eclipse))
           owned.push('frost');
+        if ([this.data, ...this.data.archive].some((s) => s.stageId === 5 && s.bosses.eclipse))
+          owned.push('gold');
         if (owned.length === 0) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;
@@ -292,6 +294,7 @@ export class Campaign {
     }
     if (world.fighter.airborne || world.fighter.action.kind !== 'LOCOMOTION') return false;
     if (pressed & control.interact) {
+      if (world.field!.clockwork?.use(world)) return true;
       if (world.field!.snow?.use(world)) return true;
       if (shortcut.use(world)) return true;
       const stone = this.nearby(world);

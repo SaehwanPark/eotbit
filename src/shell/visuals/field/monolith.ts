@@ -217,6 +217,15 @@ export function createMonolith(scene: Scene, world: World) {
       root.add(horn);
     }
   }
+  if (world.field!.clockwork) {
+    body.material.color.setHex(0xc59144);
+    for (const s of [-1, 1]) {
+      const lance = new Mesh(new CylinderGeometry(0.073, 0.13, 5.2, 6), glow);
+      lance.position.set(1.82 * s, 0.5, 0.2);
+      lance.rotation.z = -s * 0.29;
+      root.add(lance);
+    }
+  }
   if (world.field!.snow) {
     const bell = new Mesh(
       new CylinderGeometry(0.92, 1.84, 2.04, 12, 1, true),

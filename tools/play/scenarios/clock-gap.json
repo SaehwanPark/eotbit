@@ -1,0 +1,57 @@
+{
+  "mode": "field",
+  "scene": "clock",
+  "seed": 2026,
+  "steps": [
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "boss": { "phase": 2 },
+        "field": { "clock": { "age": -60, "warning": "left", "remaining": 60, "down": null } }
+      }
+    },
+    {
+      "ticks": 59,
+      "capture": true,
+      "expect": {
+        "field": { "clock": { "age": -1, "warning": "left", "remaining": 1, "bell": false } }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": { "field": { "clock": { "age": 0, "down": "left", "bell": true } } }
+    },
+    {
+      "ticks": 60,
+      "capture": true,
+      "expect": {
+        "field": { "clock": { "age": 60, "down": null, "warning": "right", "bell": true } }
+      }
+    },
+    {
+      "ticks": 59,
+      "capture": true,
+      "expect": {
+        "field": { "clock": { "age": 119, "warning": "right", "remaining": 1, "bell": false } }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": { "field": { "clock": { "age": 120, "down": "right", "bell": false } } }
+    },
+    {
+      "ticks": 1,
+      "expect": { "field": { "clock": { "age": 121, "down": "right", "bell": false } } }
+    },
+    {
+      "ticks": 59,
+      "capture": true,
+      "expect": {
+        "field": { "clock": { "age": 180, "down": null, "warning": "left", "bell": true } }
+      }
+    }
+  ]
+}

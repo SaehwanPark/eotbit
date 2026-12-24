@@ -335,6 +335,7 @@ export class World {
       prevZ = this.z,
       prevGround = this.ground;
     if (!this.field) for (const enemy of this.enemies) enemy.update(this.tick);
+    this.field?.clockwork?.step(this);
     this.field?.traversal.carry(this);
     this.look(input);
     const horizontal =

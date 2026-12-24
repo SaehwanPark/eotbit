@@ -84,6 +84,15 @@ export class Monolith extends Boss {
       return;
     }
     const action = monolithAction(this.clock, tick);
+    if (world.field!.clockwork) {
+      const beat = (tick - this.clock.since) % (this.phase === 1 ? 600 : 540);
+      if (beat === 68) this.warn(world, 52);
+      if (beat === 120) this.dash(world);
+      if (beat <= 158) {
+        if (this.charge === 'rush') this.advanceDash(world, 39);
+        return;
+      }
+    }
     if (world.field!.snow) {
       const beat = (tick - this.clock.since) % (this.phase === 1 ? 600 : 540);
       if (beat === 45 || beat === 139 || beat === 231)

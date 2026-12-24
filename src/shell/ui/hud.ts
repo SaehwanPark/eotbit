@@ -82,7 +82,7 @@ function fieldGuide(world: World) {
     const current = field.current;
     const section = field.traversal.active;
     const goal =
-      field.layout.stageId === 5
+      field.layout.stageId === 6
         ? undefined
         : field.shortcut.riding
           ? field.shortcut.upper.site
@@ -257,6 +257,35 @@ function promptFor(world: World) {
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;
+    const clock = world.field!.clockwork;
+    if (clock) {
+      if (clock.nearGear(world)) return 'Q   ·   톱니 고정 · 입구와 시계탑 잇기';
+      if (
+        campaign.data.bosses.monolith &&
+        !campaign.data.shortcutOpen &&
+        world.z < -204 &&
+        world.z > -236
+      )
+        return '시계탑 오른쪽 톱니에서 Q';
+      if (clock.zone) {
+        const { warning, remaining, down } = clock.timing;
+        const side = (s: string) => (s === 'left' ? '왼쪽' : '오른쪽');
+        if (warning)
+          return (
+            side(warning) +
+            ' 침수까지 ' +
+            (Math.ceil(remaining / 6) / 10).toFixed(1) +
+            '초   ·   ◇ 고정 지붕'
+          );
+        if (down)
+          return (
+            side(down) +
+            ' 침수   ·   ' +
+            (clock.zone === 'eclipse' ? '바늘은 점프로' : '◇ 고정 지붕')
+          );
+      }
+      if (campaign.data.shortcutOpen && world.z > -12) return '왼쪽 금빛 다리 · 시계탑 지름길';
+    }
     if (world.field!.snow) {
       const hint = snowHint(world);
       if (hint) return hint;
@@ -274,7 +303,7 @@ function promptFor(world: World) {
         );
       if (world.field!.current.id === 3) return '등불 점화 · 갱문으로';
     }
-    if (campaign.data.stageId === 5 && world.z < 0)
+    if (campaign.data.stageId === 6 && world.z < 0)
       return '다음 구간 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);

@@ -9,6 +9,7 @@ export class PlaySession {
   private active: Page | undefined;
   private faults: string[] = [];
   private scene: string | undefined;
+  private readonly releases = new Map<string, DeviceInput>();
   private seed = 0;
   private mode: GameMode = 'training';
 
@@ -39,6 +40,7 @@ export class PlaySession {
     if (!this.browser || !address || typeof address === 'string')
       throw new Error('game_start가 필요합니다.');
     // 키와 마우스의 누름 상태도 분리하기 위해 새 컨텍스트로 초기화한다.
+    this.releases.clear();
     await this.active?.close();
     this.seed = seed;
     const page = await this.browser.newPage({
@@ -55,6 +57,8 @@ export class PlaySession {
   }
 
   async reload() {
+    // 새 문서는 눌린 키를 모르지만 Chrome은 같은 키의 다음 keydown을 자동 반복으로 분류한다.
+    await this.input([...this.releases.values()]);
     await this.page.reload();
     return this.waitForGame();
   }
@@ -80,6 +84,11 @@ export class PlaySession {
   async input(events: DeviceInput[]) {
     const { keyboard, mouse } = this.page;
     for (const event of events) {
+      if (event.kind !== 'pointer') {
+        const key = event.kind === 'key' ? event.code : event.button;
+        if (event.down) this.releases.set(key, { ...event, down: false });
+        else this.releases.delete(key);
+      }
       switch (event.kind) {
         case 'key':
           if (event.down) await keyboard.down(event.code);

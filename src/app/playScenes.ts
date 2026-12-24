@@ -6,12 +6,23 @@ import type { World } from '../simulation/worldRuntime';
 export function sceneJourney(name: string, seed: number): Journey | undefined {
   const stage = name.startsWith('retry-')
     ? Number(name.slice(6))
-    : ({ snow: 4, ice: 4, mine: 3, horn: 3, furnace: 3 } as Record<string, number>)[name];
+    : (
+        { capital: 5, guard: 5, clock: 5, snow: 4, ice: 4, mine: 3, horn: 3, furnace: 3 } as Record<
+          string,
+          number
+        >
+      )[name];
   if (!stage) return;
   let data = newJourney(seed);
   for (const n of chapters.slice(1, stage)) {
     data = travelTo(
-      { ...data, introSeen: true, clears: 1, bosses: { monolith: true, eclipse: true } },
+      {
+        ...data,
+        ...(data.stageId === 4 ? { seals: ['reflection', 'switch', 'chime'] as const } : {}),
+        introSeen: true,
+        clears: 1,
+        bosses: { monolith: true, eclipse: true },
+      },
       n,
       'entrance',
     )!;
@@ -31,6 +42,13 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
       bosses: { monolith: true, eclipse: false },
       ...(stage === 4 ? { seals: ['reflection', 'switch', 'chime'] as const } : {}),
       ...(stage === 3 ? { lamp: true } : {}),
+    };
+  if (['capital', 'guard', 'clock'].includes(name))
+    return {
+      ...data,
+      introSeen: true,
+      bosses: { monolith: name === 'clock', eclipse: false },
+      build: { ...data.build, stats: { vit: 22, end: 14, str: 21, res: 19, pol: 12 }, saber: 5 },
     };
   if (name === 'ice')
     return {
@@ -88,9 +106,25 @@ export function ruinsScene(world: World) {
 
 export function setupScene(world: World, name: string) {
   if (name.startsWith('retry-') || name === 'snow') return;
-  if (!world.field || world.seed !== 2026)
+  if (!world.field || (name !== 'guard' && world.seed !== 2026))
     throw Error('장면 재생에는 바람마루 시드 2026이 필요합니다.');
   switch (name) {
+    case 'capital':
+      break;
+    case 'guard':
+    case 'clock': {
+      const field = world.field!;
+      const site = field.layout.graph.sites[name === 'guard' ? 4 : 10]!;
+      field.current = site;
+      Object.assign(world, { x: site.x, z: site.z + 15, ground: 0 });
+      if (name === 'clock') {
+        world.fighter.gauge = 100;
+        field.eclipse.tryEnter(world);
+        field.eclipse.hp = Math.floor(field.eclipse.maxHp * 0.55);
+      }
+      world.view.update(world, true);
+      break;
+    }
     case 'mine':
     case 'horn':
     case 'ice':
