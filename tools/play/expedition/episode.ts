@@ -1,9 +1,10 @@
+import { bridge, lockGear } from './capital';
 import { snow } from './snow';
 import { sceneJourney } from '../../../src/app/playScenes';
 import assert from 'node:assert/strict';
 import { newJourney } from '../../../src/domain/progression/journey';
 import { Pilot } from './pilot';
-import { travel } from './encounter';
+import { clear, travel } from './encounter';
 import { rest, retry } from './journey';
 import { fight } from './boss';
 
@@ -27,7 +28,10 @@ export function runChapter(start: Journey, side: boolean) {
   p.checkpoint(true);
   if (stage === 4) snow(p, side ? 3 : 0);
   else {
-    travel(p, 0, 1);
+    if (stage === 5) {
+      bridge(p);
+      clear(p, field.layout.graph.sites[1]!);
+    } else travel(p, 0, 1);
     if (side) {
       travel(p, 1, 2);
       travel(p, 2, 3);
@@ -38,7 +42,10 @@ export function runChapter(start: Journey, side: boolean) {
       field.monolith.name,
     );
     p.walk(field.monolith.arena, 2);
-    travel(p, 4, 5);
+    if (stage === 5) {
+      lockGear(p);
+      p.walk(field.stones[1]!, 2);
+    } else travel(p, 4, 5);
   }
   if (stage === 1) rest(p, ['vit', 'vit', 'vit', 'vit', 'end', 'res', 'forgeWhite', 'white']);
   else grow(p, stage * 10 - 5, stage);
@@ -54,11 +61,15 @@ export function runChapter(start: Journey, side: boolean) {
   travel(p, 8, 9);
   if (stage === 1) rest(p, ['vit', 'res', 'end']);
   else grow(p, stage * 10, stage + 1);
-  for (const tactic of ['range', 'melee', 'kite', 'parry', 'counter'] as const) {
+  const tactics =
+    stage === 5
+      ? (['counter', 'melee', 'range', 'parry', 'kite'] as const)
+      : (['range', 'melee', 'kite', 'parry', 'counter'] as const);
+  for (const tactic of tactics) {
     if (!world.fighter.hp) retry(p);
-    if (fight(p, field.eclipse, tactic)) break;
+    if (fight(p, field.eclipse, tactic, stage === 5 ? 8 : 12)) break;
   }
-  assert(p.campaign.data.bosses.eclipse, '그늘바람');
+  assert(p.campaign.data.bosses.eclipse, field.eclipse.name);
   p.checkpoint(true);
   if (stage === 1)
     assert(!p.steps.some((s) => s.input?.some((i) => i.kind === 'key' && i.code === 'Space')));

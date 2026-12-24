@@ -1,3 +1,4 @@
+import { dialSector, handTouches } from '../../../src/domain/world/capital';
 import { contactTicks } from '../../../src/simulation/charge';
 import assert from 'node:assert/strict';
 import type { Boss } from '../../../src/simulation/bosses/boss';
@@ -82,6 +83,25 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       if (action.kind === 'GUARD') pilot.act(1);
       pilot.act(Math.max(1, left - (action.kind === 'GUARD' ? 1 : 0)), ['guard']);
       continue;
+    }
+    const dial = field.clockwork;
+    if (dial && ready && !fighter.airborne && dial.zone === boss.kind) {
+      const x = world.x - boss.arena.x,
+        z = world.z - boss.arena.z;
+      const sector = dialSector(x, z, boss.arena.flatRadius - 2);
+      const { warning, down } = dial.timing;
+      if (sector && (sector === warning || sector === down)) {
+        const angle = Math.atan2(-x, z) - world.yaw;
+        const run: Action[] = [];
+        if (Math.abs(Math.sin(angle)) > 0.4) run.push(Math.sin(angle) > 0 ? 'right' : 'left');
+        if (Math.abs(Math.cos(angle)) > 0.4) run.push(Math.cos(angle) > 0 ? 'forward' : 'back');
+        pilot.act(6, run, tap);
+        continue;
+      }
+      if (boss === field.eclipse && handTouches(dial.age + 13, x, z) && stamina >= 20 && !danger) {
+        pilot.act(12, [], [...tap, 'jump']);
+        continue;
+      }
     }
     const room = boss.groggyUntil - tick;
     if (room > 0 && !captures.has('opening')) {

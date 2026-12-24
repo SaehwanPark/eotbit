@@ -1,3 +1,4 @@
+import { Clockwork } from './clockwork';
 import { Snowfield } from './snow';
 import { planPlains } from '../../domain/world/plains';
 import { plainVersion } from '../../domain/progression/journey';
@@ -16,6 +17,7 @@ import { Eclipse } from '../bosses/eclipse';
 import type { Boss } from '../bosses/boss';
 
 export class Field {
+  readonly clockwork: Clockwork | null;
   readonly snow: Snowfield | null;
   readonly stones;
   readonly layout: Highland;
@@ -57,6 +59,7 @@ export class Field {
 
   constructor(seed: number, version?: number, stage = 1) {
     this.layout = version === plainVersion ? planPlains(seed, stage) : planHighland(seed);
+    this.clockwork = stage === 5 ? new Clockwork() : null;
     this.snow = stage === 4 ? new Snowfield() : null;
     this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
     this.shortcut = new Shortcut(this.layout.graph);
@@ -74,7 +77,7 @@ export class Field {
       this.terrain,
       this.traversal.sections,
       this.layout.spawns,
-    ).filter((p) => stage !== 4 || p.z < -125);
+    ).filter((p) => (stage !== 5 || p.z < -47) && (stage !== 4 || p.z < -125));
     for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed));
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
@@ -100,6 +103,7 @@ export class Field {
     this.cleared.clear();
     this.shortcut.reset();
     this.snow?.reset();
+    this.clockwork?.reset();
     for (const order of this.orders) order.reset();
     this.current = this.layout.graph.main[0]!;
     for (const enemy of this.enemies) enemy.reset(tick);
@@ -132,7 +136,7 @@ export class Field {
   }
 
   move(world: World, previousX: number, previousZ: number) {
-    if (this.layout.stageId === 5 && world.z < -10) {
+    if (this.layout.stageId === 6 && world.z < -10) {
       world.z = previousZ;
     }
     if (this.snow) {
@@ -164,7 +168,9 @@ export class Field {
     }
     this.boss?.confine(world);
     const allowed = (x: number, z: number) =>
-      (this.layout.generatorVersion !== plainVersion || this.terrain.walkable(x, z)) &&
+      (this.layout.generatorVersion !== plainVersion ||
+        this.clockwork?.causeway(world, { x, z }) ||
+        this.terrain.walkable(x, z)) &&
       (this.layout.stageId !== 2 || this.terrain.getTerrainHeight(x, z) <= world.ground + 0.22) &&
       this.clearAt(x, z) &&
       (!this.traversal.overShelf({ x: previousX, z: previousZ }) ||
@@ -230,6 +236,7 @@ export class Field {
       if (this.layout.stageId === 2)
         this.boss.ground = this.terrain.getTerrainHeight(this.boss.x, this.boss.z);
       this.boss.think(world);
+      this.clockwork?.hand(world);
       return;
     }
     for (const enemy of this.enemies) enemy.think(world, this);

@@ -16,6 +16,9 @@ export class Rewards {
     world.campaign?.reward(world, enemy.polarity, reward.crystalDropBoosted);
     world.fighter.gauge = Math.min(offense.fullGauge, world.fighter.gauge + reward.gaugeGain);
     if (reward.type === 'COMBO_3_COMPLETED') {
+      const f = world.fighter;
+      if (f.build.cores[f.polarity] === 'gold')
+        f.hp = Math.min(f.stats.maxHp, f.hp + f.stats.maxHp * 0.05);
       this.lastTriple = world.tick;
       this.heals += reward.healGain;
     }

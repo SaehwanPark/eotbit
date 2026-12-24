@@ -241,7 +241,9 @@ export class Traversal {
   }
   // 지면파를 표시할 때에도 같은 발판, 단차와 협곡을 사용한다. 빈 공간에는 파면이 없다.
   surface(world: World, p: Point, origin?: Point & { ground: number }) {
-    const support = episodeFloor(this.field.layout.stageId, p, world.fighter.polarity);
+    const support =
+      this.field.clockwork?.support(world, p) ??
+      episodeFloor(this.field.layout.stageId, p, world.fighter.polarity);
     if (support) return support.height;
     const c = this.section(p);
     const hit = c && this.probe(world, c, p);
@@ -299,7 +301,9 @@ export class Traversal {
     const c = this.section(world);
     const landing = world.fighter.airborne && !world.flight.rising;
     const hit = c ? this.probe(world, c, world, landing) : null;
-    const support = episodeFloor(this.field.layout.stageId, world, world.fighter.polarity);
+    const support =
+      this.field.clockwork?.support(world, world) ??
+      episodeFloor(this.field.layout.stageId, world, world.fighter.polarity);
     const base = support?.height ?? this.terrainHeight(world, c);
     const upper = this.terraceHeight(world);
     // 수평 이동 뒤 오르막이 직전 발 높이를 지나도 비행의 착지 범위 안이면 받친다.
@@ -353,7 +357,8 @@ export class Traversal {
     if (
       !c &&
       (!support || support.fixed) &&
-      (terrain.edgeDistance(world.x, world.z) < 0.45 ||
+      (support?.fixed ||
+        terrain.edgeDistance(world.x, world.z) < 0.45 ||
         (this.overShelf(world) && world.ground === this.shelf.y))
     )
       this.safe = { x: world.x, z: world.z, y: world.ground };

@@ -40,3 +40,13 @@ export function handTouches(age: number, x: number, z: number) {
 export function ringBell(age: number, second: boolean) {
   return age >= 0 && age % beatTicks === 0 && !(second && age % tidePeriod === 120);
 }
+
+export const dryAngle = 1.1;
+export function dialSector(x: number, z: number, radius: number) {
+  const r = Math.hypot(x, z);
+  return r >= 4 && r <= radius && Math.abs(x) >= Math.cos(dryAngle) * r
+    ? x < 0
+      ? 'left'
+      : 'right'
+    : null;
+}

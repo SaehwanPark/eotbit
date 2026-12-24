@@ -43,6 +43,16 @@ export function exposeSession(
         : null,
       field: world.field
         ? {
+            ...(world.field.clockwork
+              ? {
+                  clock: {
+                    ...world.field.clockwork.timing,
+                    age: world.field.clockwork.age,
+                    zone: world.field.clockwork.zone,
+                    bell: world.field.clockwork.soundedAt === world.tick,
+                  },
+                }
+              : {}),
             stage: world.field.layout.stageId,
             version: world.field.layout.generatorVersion,
             site: world.field.current.id,
