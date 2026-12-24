@@ -1,5 +1,6 @@
 import { emitLight } from '../../engine/bloom';
 import {
+  CylinderGeometry,
   ConeGeometry,
   BoxGeometry,
   DoubleSide,
@@ -216,6 +217,22 @@ export function createMonolith(scene: Scene, world: World) {
       root.add(horn);
     }
   }
+  if (world.field!.snow) {
+    const bell = new Mesh(
+      new CylinderGeometry(0.92, 1.84, 2.04, 12, 1, true),
+      body.material.clone(),
+    );
+    bell.material.color.setHex(0xcd9949);
+    bell.material.vertexColors = false;
+    bell.position.z = -0.35;
+    bell.position.y = 0.86;
+    const ring = new Mesh(new TorusGeometry(1.88, 0.11, 7, 32), glow);
+    ring.rotation.x = Math.PI * 0.5;
+    ring.position.set(0, -0.19, -0.35);
+    root.add(bell, ring);
+    core.position.z = 1.56;
+    rim.position.z = 1.55;
+  }
   root.add(body, fragments, inlay, runes, core, rim);
   emitLight(core, inlay, rim);
   scene.add(root);
@@ -223,6 +240,7 @@ export function createMonolith(scene: Scene, world: World) {
     const tick = world.tick;
     const dormant = !boss.active;
     root.visible = !world.campaign!.data.bosses.monolith && Math.abs(world.z - boss.z) < 88;
+    if (world.field!.snow && (world.campaign!.data.seals?.length ?? 0) < 2) root.visible = false;
     if (!root.visible) return;
     const stunned = tick < boss.groggyUntil;
     const t = tick / 60;

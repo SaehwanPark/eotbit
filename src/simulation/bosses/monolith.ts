@@ -84,6 +84,12 @@ export class Monolith extends Boss {
       return;
     }
     const action = monolithAction(this.clock, tick);
+    if (world.field!.snow) {
+      const beat = (tick - this.clock.since) % (this.phase === 1 ? 600 : 540);
+      if (beat === 45 || beat === 139 || beat === 231)
+        world.barrage.shock(world, this.x, this.z, this.polarity);
+      if (action === 'fan') return;
+    }
     if (world.field!.layout.stageId === 2 && (action === 'shock' || action === 'fan')) {
       world.barrage.tide(world, this.x, this.z, this.polarity, this.aim(world));
       if (action === 'fan' && (tick - this.clock.since) % 600 === 45) this.fan(world);

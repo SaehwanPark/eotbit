@@ -22,6 +22,12 @@ export function exposeSession(
             polarity: world.field.boss.polarity,
             charge: world.field.boss.charge,
             groggyUntil: world.field.boss.groggyUntil,
+            ...(world.field.snow
+              ? {
+                  copies: world.field.eclipse.drones.filter((d) => d.hp > 0).length,
+                  wrong: world.tick - world.field.eclipse.mistakeAt < 90,
+                }
+              : {}),
           }
         : null,
       journey: world.campaign?.snapshot() ?? null,

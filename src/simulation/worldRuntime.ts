@@ -296,6 +296,7 @@ export class World {
   private resolveDefeats() {
     for (const enemy of this.enemies) {
       if (enemy.hp > 0 || enemy.lastHit !== this.tick) continue;
+      if (this.field?.snow && this.field.eclipse.drones.some((d) => d === enemy)) continue;
       this.emit({
         type: 'DEFEATED',
         tick: this.tick,

@@ -37,12 +37,21 @@ export class Snowfield {
     const collected = c.seals ?? [];
     const graph = w.field!.layout.graph;
     if (w.z < -113) return;
-    if (c.bosses.monolith && collected.length === 3) return graph.sites[w.z <= -85 ? 1 : 5];
+    if (c.bosses.monolith && collected.length === 3) {
+      if (Math.abs(w.x) > 24 || w.z > -30) return graph.sites[4];
+      return graph.sites[w.z <= -85 ? 1 : 5];
+    }
     if (!c.bosses.monolith && collected.length >= 2) return graph.sites[4];
     const room =
       seals.find((s) => !collected.includes(s) && w.field!.current.id === sealSites[s]) ??
       seals.find((s) => !collected.includes(s));
-    if (room) return graph.sites[sealSites[room]];
+    if (room) {
+      if (Math.abs(w.x) > 26 && graph.sites[sealSites[room]]!.x * w.x <= 0) return graph.sites[4];
+      if (w.z > 16 && room !== 'chime') return graph.sites[0];
+      if (w.z > -28 && w.z <= 16 && room !== 'chime') return graph.sites[4];
+      if (room === 'chime' && w.z < -20) return graph.sites[0];
+      return graph.sites[sealSites[room]];
+    }
     return graph.sites[4];
   }
   nearby(w: World) {

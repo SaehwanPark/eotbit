@@ -1,3 +1,4 @@
+import { snowHint } from './snowHint';
 import { keepers } from '../../domain/progression/chapters';
 import { createStory } from './story';
 import { type PerspectiveCamera, Vector3 } from 'three';
@@ -164,7 +165,13 @@ function bossHud(world: World, hud: HTMLElement) {
       name.textContent = boss.name;
       bar.hidden = false;
     }
-    const label = boss.phase + '단계  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
+    const reflection =
+      world.field!.snow &&
+      boss === world.field!.eclipse &&
+      world.field!.eclipse.drones.some((d) => d.hp > 0)
+        ? '거울 ' + ['◇', '△', '○'][world.field!.eclipse.sigil] + '   ·   '
+        : '';
+    const label = reflection + boss.phase + '단계  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
     if (phase.textContent !== label) {
       phase.textContent = label;
       bar.dataset['color'] = boss.polarity;
@@ -250,6 +257,10 @@ function promptFor(world: World) {
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;
+    if (world.field!.snow) {
+      const hint = snowHint(world);
+      if (hint) return hint;
+    }
     if (campaign.data.stageId === 2 && world.field!.current.kind === 'entrance' && world.z < 0)
       return campaign.data.shortcutOpen
         ? '돌아오는 물길 · 비석에서 Tab → 중간'

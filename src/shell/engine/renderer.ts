@@ -62,7 +62,12 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   const walkers = createWalkers(scene, world);
   const drones = createDrones(scene, world);
   const hud = createHud(world);
-  const shots = createProjectiles(scene, world.barrage.shots, world.releases.shots);
+  const shots = createProjectiles(
+    scene,
+    world.barrage.shots,
+    world.releases.shots,
+    !!world.field?.snow,
+  );
   const trails = createShotTrails(scene, world);
   const telegraphs = createTelegraphs(scene, world);
   const shatter = createShatter(scene, world.enemies.length);

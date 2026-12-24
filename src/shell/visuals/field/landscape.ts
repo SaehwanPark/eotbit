@@ -1,3 +1,4 @@
+import { snow } from './snow';
 import { episodeFloor } from '../../../domain/world/episodeFloor';
 import { gorge } from './gorge';
 import { coast } from './coast';
@@ -144,6 +145,13 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
   const material = terrainMaterial(stone, grass, normal);
+  const ice = field.layout.stageId === 4 ? snow(scene, foreground) : null;
+  if (ice) {
+    scene.fog.color.setHex(0xb3c9de);
+    scene.fog.density = 0.009;
+    material.emissive.setHex(0x6a819a);
+    material.color.setRGB(2.1, 2.3, 2.5);
+  }
   const mine = field.layout.stageId === 3 ? gorge(scene, foreground) : null;
   if (mine) {
     scene.fog.color.setHex(0x532625);
@@ -178,7 +186,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   scene.add(ridges(field, grass));
   placeRocks(scene, field, foreground, grass);
   const platforms = createCrossings(scene, field, stone);
-  const wind = mine ? null : placeGrass(scene, field);
+  const wind = mine || ice ? null : placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
   const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
@@ -188,6 +196,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     }
     shore?.(world);
     mine?.(world);
+    ice?.(world);
     platforms(world);
     wind?.(world);
     court(world.z);

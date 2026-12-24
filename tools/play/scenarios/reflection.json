@@ -1,0 +1,24 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "ice",
+  "steps": [
+    { "ticks": 61, "capture": true, "expect": { "boss": { "copies": 2 } } },
+    { "ticks": 100, "input": [{ "kind": "key", "code": "KeyW", "down": true }] },
+    {
+      "ticks": 15,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "button", "button": "left", "down": true }
+      ],
+      "capture": true,
+      "expect": { "boss": { "wrong": true, "copies": 0 }, "journey": { "kills": 0 } }
+    },
+    {
+      "ticks": 335,
+      "input": [{ "kind": "button", "button": "left", "down": false }],
+      "capture": true,
+      "expect": { "boss": { "copies": 2, "wrong": false } }
+    }
+  ]
+}

@@ -204,7 +204,69 @@ function impactMarker(scene: Scene) {
   };
 }
 
+function reflections(scene: Scene, world: World) {
+  const boss = world.field!.eclipse;
+  const twins = boss.drones.slice(0, 2).map((d) => {
+    const k = knight();
+    k.root.scale.setScalar(1.14);
+    scene.add(k.root);
+    return { d, k };
+  });
+  const mirror = new Mesh(
+    new CylinderGeometry(1.12, 1.12, 0.14, 20),
+    new MeshStandardMaterial({ color: 0x172438, metalness: 0.64 }),
+  );
+  scene.add(mirror);
+  const sigils = [0, 1, 2, 3].map((i) => {
+    const shapes = [4, 3, 32].map((vertices) => {
+      const ring = new Mesh(
+        new RingGeometry(0.87, 1, vertices),
+        new MeshBasicMaterial({ color: 0xffcb54, side: DoubleSide }),
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.scale.setScalar(i === 0 ? 0.79 : 1.67);
+      scene.add(ring);
+      return ring;
+    });
+    return shapes;
+  });
+  return () => {
+    const showing = boss.active && boss.drones.some((d) => d.hp > 0);
+    mirror.visible = showing;
+    mirror.rotation.set(
+      Math.PI / 2,
+      Math.atan2(world.x - boss.arena.x, world.z - boss.arena.z),
+      0,
+      'YXZ',
+    );
+    mirror.position.set(boss.arena.x, 4.4, boss.arena.z);
+    for (const { d, k } of twins) {
+      k.root.visible = showing && d.hp > 0;
+      k.root.position.set(d.x, d.ground, d.z);
+      k.root.rotation.y = Math.atan2(world.x - d.x, world.z - d.z);
+      k.glow.color.setHex(d.polarity === 'white' ? 0xb7fbff : 0xff3a78);
+      k.blade.rotation.z = 0.8;
+      k.arm.rotation.z = -0.42;
+      k.cape.rotation.x = 0.16;
+    }
+    sigils.forEach((group, i) =>
+      group.forEach((ring, shape) => {
+        ring.visible = showing && shape === (boss.sigil + Math.max(0, i - 1)) % 3;
+        if (i === 0) {
+          ring.quaternion.copy(mirror.quaternion);
+          ring.rotateX(-Math.PI / 2);
+          ring.position.copy(mirror.position);
+          ring.translateZ(0.1);
+        } else {
+          const foot = i === 1 ? boss : boss.drones[i - 2]!;
+          ring.position.set(foot.x, foot.ground + 0.08, foot.z);
+        }
+      }),
+    );
+  };
+}
 export function createEclipse(scene: Scene, world: World) {
+  const copies = world.field!.snow ? reflections(scene, world) : null;
   const boss = world.field!.eclipse;
   const { root, body, arm, left, blade, chest, legs, glow, light, cape } = knight();
   if (world.field!.layout.stageId === 3) {
@@ -240,6 +302,7 @@ export function createEclipse(scene: Scene, world: World) {
   root.add(trail);
   return () => {
     impact(world);
+    copies?.();
     root.visible = !world.campaign!.data.bosses.eclipse && Math.abs(world.z - boss.z) < 80;
     if (!root.visible) return;
     const { tick } = world,

@@ -139,7 +139,8 @@ export class Field {
       const data = world.campaign!.data;
       if (
         (world.z < -118 && (!data.bosses.monolith || data.seals?.length !== 3)) ||
-        (world.x >= 62 && previousX < 62 && world.fighter.polarity !== 'black') ||
+        (((world.x >= 62 && previousX < 62) || (world.x < 62 && previousX >= 62)) &&
+          world.fighter.polarity !== 'black') ||
         (world.x > 39 && world.x < 81 && Math.abs(world.z + 54) > 3.5)
       ) {
         world.x = previousX;
@@ -219,7 +220,11 @@ export class Field {
     const site = this.current;
     if (site.kind === 'monolith' && (!this.snow || (world.campaign!.data.seals?.length ?? 0) >= 2))
       this.monolith.tryEnter(world);
-    if (site.kind === 'eclipse' && world.campaign!.data.bosses.monolith)
+    if (
+      site.kind === 'eclipse' &&
+      world.campaign!.data.bosses.monolith &&
+      (!this.snow || world.campaign!.data.seals?.length === 3)
+    )
       this.eclipse.tryEnter(world);
     if (this.boss) {
       if (this.layout.stageId === 2)

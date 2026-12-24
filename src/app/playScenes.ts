@@ -32,6 +32,14 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
       ...(stage === 4 ? { seals: ['reflection', 'switch', 'chime'] as const } : {}),
       ...(stage === 3 ? { lamp: true } : {}),
     };
+  if (name === 'ice')
+    return {
+      ...data,
+      introSeen: true,
+      seals: ['reflection', 'switch', 'chime'],
+      bosses: { monolith: true, eclipse: false },
+      build: { ...data.build, stats: { ...data.build.stats, vit: 24 } },
+    };
   if (name === 'furnace')
     data = { ...data, build: { ...data.build, stats: { ...data.build.stats, vit: 30 } } };
   return { ...data, introSeen: true, bosses: { monolith: name === 'furnace', eclipse: false } };
@@ -85,6 +93,7 @@ export function setupScene(world: World, name: string) {
   switch (name) {
     case 'mine':
     case 'horn':
+    case 'ice':
     case 'furnace': {
       const field = world.field!;
       const site = field.layout.graph.sites[name === 'mine' ? 1 : name === 'horn' ? 4 : 10]!;
