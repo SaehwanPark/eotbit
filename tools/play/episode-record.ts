@@ -10,6 +10,7 @@ const marker = z.object({
   boss: z.string().optional(),
   source: z.string().optional(),
   damage: z.number().optional(),
+  weak: z.boolean().optional(),
   target: z.number().nullable().optional(),
   site: z.int().optional(),
   resonance: z.int().optional(),
@@ -18,6 +19,7 @@ const marker = z.object({
 const sample = z.object({
   tick: z.int(),
   journey: z.json().optional(),
+  charge: z.object({ absorbed: z.number(), overflow: z.number() }).optional(),
   events: z.array(z.unknown()).optional(),
 });
 const state = z.object({
@@ -37,6 +39,7 @@ const state = z.object({
 export interface ChapterRecord {
   chapter: number;
   choose: boolean;
+  charge: z.infer<typeof sample>['charge'];
   seed: number;
   from: z.infer<typeof state>;
   initial: z.infer<typeof sample>['journey'];
@@ -104,6 +107,7 @@ export async function chaptersInRecord(path: string) {
       seed,
       from,
       initial: entry.journey,
+      charge: end.charge,
       inputs,
       events,
       phase: phase.tick,

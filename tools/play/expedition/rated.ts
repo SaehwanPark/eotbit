@@ -68,6 +68,18 @@ function route(d: Difficulty, seed: number, side: boolean, stage: number): Omit<
   };
 }
 
+// 같은 성장과 역속성 공략에서 난이도만 바꾼다. 이동이 끊긴 네 곳만 판단 간격을 조정한다.
+function controlRoute(d: Difficulty, seed: number, side: boolean, stage: number) {
+  const policy = route('hard', seed, side, stage);
+  if (stage === 1) {
+    policy.select = d;
+    if (d === 'easy') policy.fieldCadence = 8;
+  }
+  if (d === 'normal' && ((stage === 4 && seed === 2026) || (stage === 5 && seed === 4 && side)))
+    policy.lateCadence = 6;
+  return policy;
+}
+
 function finish(p: Pilot, difficulty: Difficulty) {
   assert(p.campaign.showingExit);
   assert.deepEqual(p.campaign.data.rating, begin(difficulty, difficulty));
@@ -98,13 +110,15 @@ export function rated(source: string) {
     }
     return practice(saved.seed, { saved, difficulty });
   }
-  const [, difficulty, raw, turn] = query.parse(source.split('-'));
+  const control = source.endsWith('-counter');
+  const [, difficulty, raw, turn] = query.parse(source.replace(/-counter$/, '').split('-'));
   const seed = Number(raw),
     side = turn === '1';
   const steps: ScenarioStep[] = [];
   let saved = newJourney(seed);
   for (let stage = 1; stage <= 7; stage++) {
-    const p = planChapter(saved, side, route(difficulty, seed, side, stage));
+    const policy = (control ? controlRoute : route)(difficulty, seed, side, stage);
+    const p = planChapter(saved, side, policy);
     const result = measure(p);
     const stats = {
       source,
@@ -115,7 +129,7 @@ export function rated(source: string) {
     };
     assert.equal(stats.wins, stage === 7 ? 3 : 2);
     assert.equal(stats.deaths, 0);
-    if (difficulty === 'easy') {
+    if (policy.strategy === 'blade') {
       assert(
         !p.steps.some((s) =>
           s.input?.some((i) => i.kind === 'key' && (i.code === 'KeyE' || i.code === 'KeyF')),
@@ -124,8 +138,9 @@ export function rated(source: string) {
       assert.equal(result.releases, 0);
     } else {
       assert(result.releases > 0);
-      if (difficulty === 'normal') assert.equal(result.perfect, 0);
-      else assert(result.weak > 50 && result.chains > 0);
+      if (policy.strategy === 'ordinary') assert.equal(result.perfect, 0);
+      else assert(result.weak > 50);
+      if (difficulty === 'hard') assert(result.chains > 0);
     }
     sampleChapter(p);
     if (stage > 1) p.steps[0]!.reload = true;

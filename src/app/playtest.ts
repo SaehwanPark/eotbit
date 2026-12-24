@@ -40,6 +40,7 @@ export function exposeSession(
             maxHp: world.field.boss.maxHp,
             extensionAt: world.field.boss.extensionAt,
             cue: world.field.boss.cue,
+            alert: document.getElementById('boss-alert')?.textContent ?? '',
             hp: world.field.boss.hp,
             x: world.field.boss.x,
             z: world.field.boss.z,

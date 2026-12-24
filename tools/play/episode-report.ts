@@ -1,3 +1,4 @@
+import { combatMetrics } from './metrics';
 import assert from 'node:assert/strict';
 import { level } from '../../src/domain/progression/growth';
 import { chaptersInRecord, type ChapterRecord } from './episode-record';
@@ -57,6 +58,12 @@ function describe(run: ChapterRecord) {
     seed,
     chapter,
     tick,
+    charge: run.charge,
+    combat: combatMetrics(events),
+    left: settled.heals,
+    releaseKeys: run.inputs
+      .flatMap((s) => s.input)
+      .filter((i) => i.kind === 'key' && i.down && (i.code === 'KeyE' || i.code === 'KeyF')).length,
     bossTicks,
     bossActions: inputs.size,
     level: [level(from.build.stats), level(settled.build.stats)],
@@ -74,6 +81,7 @@ function describe(run: ChapterRecord) {
     falls: count('CLIFF_FALL'),
     lower: count('LOWER_LANDING'),
     resets: count('RETRY'),
+    retryDamage: events.reduce((sum, e) => sum + (e.type === 'RETRY' ? (e.damage ?? 0) : 0), 0),
     wins: count('BOSS_DEFEATED'),
     continued,
   };

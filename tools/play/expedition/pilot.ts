@@ -56,6 +56,8 @@ export interface Policy {
   select?: Difficulty;
   bladeBuild?: boolean;
   punish?: boolean;
+  noRelease?: boolean;
+  limit?: number;
   bossStyle?: 'melee' | 'kite';
   finalStyle?: 'melee' | 'kite' | 'counter';
   finalCadence?: number;
@@ -111,7 +113,10 @@ export class Pilot {
       ticks > 0 && ticks <= 3600 && this.world.tick < 90000,
       '탐색 경로가 제한 시간을 넘었습니다.',
     );
-    if (this.strategy === 'blade' && tap.some((k) => k === 'ranged' || k === 'melee'))
+    if (
+      (this.strategy === 'blade' || this.policy?.noRelease) &&
+      tap.some((k) => k === 'ranged' || k === 'melee')
+    )
       throw Error('해방 금지');
     if (this.strategy === 'ordinary' && hold.includes('guard') && !this.held.has('guard')) {
       this.lastPress = this.world.tick + 1;

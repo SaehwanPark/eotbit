@@ -27,7 +27,7 @@ try {
   await server.listen();
   const home = server.resolvedUrls?.local[0];
   assert(home);
-  for (const { chapter, initial, inputs, phase, victory, seed, choose } of visits) {
+  for (const { chapter, initial, inputs, phase, victory, seed, choose, settled } of visits) {
     if (select && select !== 'all' && Number(select) !== chapter) continue;
     const offset = duel ? Math.max(0, Math.min(phase, victory - Math.ceil(seconds * 60) - 12)) : 0;
     const page = await browser.newPage({
@@ -37,8 +37,11 @@ try {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(
-      (raw) => localStorage.setItem('eotbit.profile.2026', raw),
-      JSON.stringify(initial),
+      ({ raw, muted }) => {
+        localStorage.setItem('eotbit.profile.2026', raw);
+        if (muted) localStorage.setItem('eotbit.muted', '1');
+      },
+      { raw: JSON.stringify(initial), muted: process.argv[6] === 'muted' },
     );
     await page.goto(home + '?stress=field' + (choose ? '&choose' : ''), {
       waitUntil: 'networkidle',
@@ -66,6 +69,7 @@ try {
         draws = Math.max(draws, m.draws);
         prev = now;
       }
+      m.waiting = true;
       intervals.sort((a, b) => a - b);
       return {
         gpu: ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unknown',
@@ -82,7 +86,24 @@ try {
     assert.deepEqual(errors, []);
     assert(result.tick > offset && result.tick < victory, '측정 중 결투 이탈');
     if (duel) assert(result.hp > 0, '측정 중 사망');
-    console.log(JSON.stringify({ seed, chapter, offset, ...result }));
+    // 측정 뒤에도 원래 입력을 끝까지 진행해 다른 전투를 재고 있지 않았는지 확인한다.
+    if (duel) {
+      const raw = await page.evaluate((at) => {
+        window.__EOTBIT_SAMPLE__!.seek!(at);
+        return localStorage.getItem('eotbit.profile.2026');
+      }, victory + 1);
+      assert(raw);
+      assert.partialDeepStrictEqual(JSON.parse(raw), {
+        seed,
+        stageId: chapter,
+        bosses: { eclipse: true },
+        completions: settled.completions,
+        build: settled.build,
+        heals: settled.heals,
+        resonance: settled.resonance,
+      });
+    }
+    console.log(JSON.stringify({ seed, chapter, offset, version: browser.version(), ...result }));
     await page.close();
   }
 } finally {

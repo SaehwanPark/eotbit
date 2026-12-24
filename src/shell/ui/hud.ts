@@ -202,6 +202,13 @@ function bossHud(world: World, hud: HTMLElement) {
         : contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - world.tick);
     const night = world.field!.night;
     const noon = world.field!.noon;
+    const cue =
+      twins?.swapped &&
+      twins.charge === 'warning' &&
+      world.locked === twins.partner &&
+      world.canLock(twins)
+        ? 'C  돌격자 조준  ·  정면에서 쳐내기'
+        : boss.cue;
     const message =
       boss === night && night.interlude
         ? contact <= parryTicks
@@ -227,8 +234,8 @@ function bossHud(world: World, hud: HTMLElement) {
                     : contact <= parryTicks
                       ? '쳐내기  ·  다시 우클릭'
                       : Number.isFinite(contact)
-                        ? boss.cue || '돌격'
-                        : boss.cue ||
+                        ? cue || '돌격'
+                        : cue ||
                           (world.barrage.shots.pause
                             .subarray(0, world.barrage.shots.count)
                             .some((n) => n > 0)

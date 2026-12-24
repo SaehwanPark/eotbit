@@ -29,7 +29,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
   const { world, field } = pilot;
   enter(pilot, boss);
   const start = world.tick;
-  const blade = pilot.strategy === 'blade';
+  const blade = pilot.strategy === 'blade' || pilot.policy?.noRelease;
   const counter =
     pilot.policy?.punish || (pilot.strategy !== 'ordinary' && pilot.strategy !== 'neutral');
   const ranged = !blade && (tactic === 'range' || tactic === 'kite');
@@ -39,6 +39,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
   const captures = new Set<string>();
   while (world.fighter.hp > 0 && boss.active) {
     const { tick, fighter, locked, barrage } = world;
+    if (pilot.policy?.limit && tick - start >= pilot.policy.limit) return false;
     assert(tick - start < 24000, boss.name + ' 시간 초과');
     if (untilChain && pilot.events.some((e) => e.type === 'BOSS_CHAIN' && tick - e.tick >= 22))
       return false;
@@ -107,6 +108,15 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
     }
     const charging = boss.charge === 'rush',
       warning = boss.charge === 'warning';
+    if (field.twins?.swapped && warning && locked === field.twins.partner && world.canLock(boss)) {
+      pilot.checkpoint(true);
+      pilot.steps.at(-1)!.expect!['boss'] = { alert: 'C  돌격자 조준  ·  정면에서 쳐내기' };
+      pilot.act(6, [], ['cycle']);
+      pilot.checkpoint(true);
+      pilot.steps.at(-1)!.expect!['boss'] = { alert: boss.cue };
+      Object.assign(pilot.steps.at(-1)!.expect!['player'] as object, { locked: boss.id });
+      continue;
+    }
     const danger = threat.time < (pilot.policy?.punish ? 0.42 : 0.35) || charging || warning;
     const beam = barrage.beams.some((b) => b.active && b.firesAt <= tick + 30);
     const ready = action.kind === 'LOCOMOTION' || action.kind === 'GUARD';
