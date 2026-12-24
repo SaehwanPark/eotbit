@@ -28,7 +28,9 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
   const { world, field } = pilot;
   enter(pilot, boss);
   const start = world.tick;
-  const ranged = tactic === 'range' || tactic === 'kite';
+  const blade = pilot.strategy === 'blade';
+  const counter = pilot.strategy !== 'ordinary';
+  const ranged = !blade && (tactic === 'range' || tactic === 'kite');
   const readLeap = tactic === 'kite' || tactic === 'parry' || tactic === 'counter';
   let lastAction = 0,
     lastLock = 0;
@@ -52,7 +54,8 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       pilot.act(6, [], ['lock']);
       continue;
     }
-    const { action, hp, stats, gauge, stamina, polarity } = fighter;
+    const { action, hp, stats, stamina, polarity } = fighter;
+    const gauge = blade ? 0 : fighter.gauge;
     const distance = pilot.distance(boss);
     const threat = incoming(world);
     const shot = world.barrage.absorbing
@@ -66,6 +69,10 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
             : world.barrage.shots.count > 8
               ? 'fan'
               : '';
+    if (boss.cue && !captures.has(boss.cue)) {
+      pilot.checkpoint(true);
+      captures.add(boss.cue);
+    }
     if (shot && !captures.has(shot)) {
       pilot.checkpoint(true);
       captures.add(shot);
@@ -159,7 +166,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       pilot.checkpoint(true);
     }
     if (ready && locked === boss && room > 18 && distance <= 3 && !danger && !beam) {
-      if (polarity === boss.polarity) tap.push('switch');
+      if (counter && polarity === boss.polarity) tap.push('switch');
       else if (gauge >= 20) {
         tap.push('melee');
         lastAction = tick;
@@ -180,7 +187,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       if (locked === boss) {
         tap.push('cycle');
         lastLock = tick;
-      } else if (polarity === locked.polarity) tap.push('switch');
+      } else if (counter && polarity === locked.polarity) tap.push('switch');
       else if (tick - lastLock > 8) {
         tap.push('ranged');
         lastAction = tick;
@@ -205,13 +212,13 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
       (gauge >= 100 || (boss.groggyUntil > tick && gauge >= 20 && distance < 2.8)) &&
       tick - lastAction >= 20
     ) {
-      if (polarity === locked.polarity) tap.push('switch');
+      if (counter && polarity === locked.polarity) tap.push('switch');
       else {
         tap.push(distance <= 2.9 && !ranged ? 'melee' : 'ranged');
         lastAction = tick;
       }
     } else if (distance <= 2.5 && !tired && tick - lastAction >= 18 && !ranged) {
-      if (polarity === locked.polarity) tap.push('switch');
+      if (counter && polarity === locked.polarity) tap.push('switch');
       else {
         tap.push('attack');
         lastAction = tick;

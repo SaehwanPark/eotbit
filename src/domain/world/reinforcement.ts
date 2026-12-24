@@ -2,7 +2,7 @@ import { entityId } from '../shared/units';
 import type { Site } from './graph';
 import type { Spawn } from './placement';
 
-// 기존 편대의 안쪽에 한 줄씩 배치한다. 장식과 적의 난수열을 더 소비하지 않는다.
+// 기존 편대의 바깥쪽에 한 줄씩 배치한다. 장식과 적의 난수열을 더 소비하지 않는다.
 export function reinforcements(base: readonly Spawn<Site>[], total: number) {
   const extra: Spawn<Site>[] = [];
   const first = base[0]?.site;

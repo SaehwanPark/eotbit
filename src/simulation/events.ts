@@ -41,6 +41,7 @@ export type GameEvent = { tick: number } & (
   | { type: 'SLAM_WARNING' | 'SLAM'; x: number; z: number; radius: number }
   | { type: 'FOLLOWUP_CANCELLED' | 'FOLLOWUP_DASH' }
   | { type: 'HIGHLAND_CLEARED' | 'NEW_RUN'; clears: number }
+  | { type: 'BOSS_CHAIN'; boss: keyof Bosses; pattern: string }
   | { type: 'BOSS_START' | 'BOSS_DEFEATED'; boss: keyof Bosses }
   | { type: 'BOSS_PHASE' | 'BOSS_SWITCH'; boss: keyof Bosses; phase: 1 | 2; polarity: Polarity }
   | { type: 'SHOCKWAVE' | 'CROSS_FIRE'; polarity: Polarity }

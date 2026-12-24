@@ -42,7 +42,10 @@ function event(action: Action, down: boolean): DeviceInput {
 }
 
 // 별도의 시뮬레이션에서 전투를 읽고 키 입력표만 만든다. 실제 재생은 새 브라우저에서 한다.
+export type Strategy = 'blade' | 'ordinary' | 'counter' | 'auto';
 export class Pilot {
+  strategy: Strategy = 'auto';
+  fieldCadence: number | undefined;
   readonly events: GameEvent[] = [];
   readonly world;
   readonly field;

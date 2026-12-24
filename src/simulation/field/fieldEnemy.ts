@@ -404,6 +404,16 @@ export class FieldEnemy extends Enemy {
     const { site } = this.spawn;
     const range = Math.hypot(world.x - site.x, world.z - site.z);
     const homeDistance = Math.hypot(world.x - this.spawn.x, world.z - this.spawn.z);
+    // 증원은 첫 줄과 동시에 접근하지 않는다. 먼저 다가가거나 공격하면 바로 대응한다.
+    if (
+      this.spawn.group >= 100 &&
+      site.kind !== 'passage' &&
+      this.mode === 'idle' &&
+      this.hp === this.maxHp &&
+      homeDistance > 8 &&
+      field.enemies.some((e) => e.spawn.site === site && e.spawn.group < 100 && e.hp > 0)
+    )
+      return;
     const road = site.kind === 'passage';
     if (
       this.mode === 'idle' &&

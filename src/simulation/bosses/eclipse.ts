@@ -439,11 +439,79 @@ export class Eclipse extends Boss {
     }
   }
 
+  private eclipseChain(world: World) {
+    const { tick, barrage } = world;
+    if (this.extensionAt === null) {
+      this.extensionAt = Math.max(tick, this.groggyUntil);
+      this.charge = 'idle';
+      this.followUp = 'none';
+      this.slamAt = -Infinity;
+      this.lift = 0;
+      for (const drone of this.drones) drone.hp = 0;
+      barrage.clear();
+    }
+    if (tick < this.groggyUntil) {
+      this.cue = '';
+      this.slamAt = -Infinity;
+      this.lift = 0;
+      this.charge = 'idle';
+      this.followUp = 'none';
+      return;
+    }
+    const age = (tick - this.extensionAt) % 720;
+    if (age === 0) {
+      this.chain(world, '혼색 드론');
+      this.summon(world);
+      this.drones[1]!.polarity = this.polarity;
+    }
+    this.support(world);
+    this.cue =
+      age < 94
+        ? '혼색 드론   ·   교차탄 준비'
+        : age >= 510 && age < 558 && tick - this.slamAt < 48
+          ? '낙하 지점   ·   지연탄'
+          : '';
+    if (age === 94) {
+      const a = this.aim(world);
+      for (const side of [-1, 1]) {
+        const x = this.x + side * 4 * Math.cos(a),
+          z = this.z + side * 4 * Math.sin(a);
+        for (const n of [-1, 0, 1])
+          this.shoot(
+            world,
+            x,
+            z,
+            Math.atan2(world.x - x, z - world.z) + n * 0.22,
+            13,
+            9,
+            side < 0 ? 'black' : 'white',
+          );
+      }
+      world.emit({ type: 'CROSS_FIRE', tick, polarity: this.polarity });
+    }
+    if (age === 165) this.warn(world, 45);
+    if (age === 210) this.pattern(world, 'dash');
+    if (age === 269) this.pattern(world, 'warnAgain');
+    this.doubleDash(world);
+    if (age === 450) this.leap(world);
+    this.arc(tick);
+    if (age === 510) this.land(world);
+    if (age === 558 && tick - this.slamAt === 48) {
+      this.polarity = opposite(this.polarity);
+      for (let j = 0; j < 16; j++)
+        this.shoot(world, this.slamX, this.slamZ, (j * Math.PI) / 8, 11, 12, this.polarity);
+      world.emit({ type: 'VOLLEY', tick, x: this.slamX, z: this.slamZ, polarity: this.polarity });
+    }
+    if (age > 620) this.approach(this.arena.x, this.arena.z, 9);
+  }
+
   think(world: World) {
     if (!this.active) return;
     this.moving = false;
     const { tick } = world;
     if (this.ascent) return this.ascend(world);
+    if (this.hard && this.phase === 2 && this.hp <= this.maxHp * 0.3)
+      return this.eclipseChain(world);
     const action = eclipseAction(this.clock, tick);
     const completed =
       action === 'complete' ? 'pattern' : action === 'special' ? 'special' : undefined;

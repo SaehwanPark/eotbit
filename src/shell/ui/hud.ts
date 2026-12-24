@@ -181,7 +181,11 @@ function bossHud(world: World, hud: HTMLElement) {
             world.field!.eclipse.drones.some((d) => d.hp > 0)
           ? '거울 ' + ['◇', '△', '○'][world.field!.eclipse.sigil] + '   ·   '
           : '';
-    const label = reflection + boss.phase + '단계  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
+    const label =
+      reflection +
+      (boss.extensionAt === null ? boss.phase : 3) +
+      '단계  ·  ' +
+      (boss.polarity === 'white' ? '백' : '흑');
     if (phase.textContent !== label) {
       phase.textContent = label;
       bar.dataset['color'] = boss.polarity;
@@ -217,13 +221,14 @@ function bossHud(world: World, hud: HTMLElement) {
                     ? '쳐내기  ·  다시 우클릭'
                     : Number.isFinite(contact)
                       ? '돌격'
-                      : world.barrage.shots.pause
-                            .subarray(0, world.barrage.shots.count)
-                            .some((n) => n > 0)
-                        ? '귀환탄 · 화살표 방향'
-                        : world.barrage.waves.some((w) => w.direction !== undefined && !w.crossed)
-                          ? '직선 파도 · 마른 바위 또는 점프'
-                          : '';
+                      : boss.cue ||
+                        (world.barrage.shots.pause
+                          .subarray(0, world.barrage.shots.count)
+                          .some((n) => n > 0)
+                          ? '귀환탄 · 화살표 방향'
+                          : world.barrage.waves.some((w) => w.direction !== undefined && !w.crossed)
+                            ? '직선 파도 · 마른 바위 또는 점프'
+                            : '');
     if (alert.textContent !== message) {
       alert.textContent = message;
       alert.hidden = !message;

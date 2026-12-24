@@ -1,0 +1,119 @@
+import assert from 'node:assert/strict';
+import { sceneJourney } from '../../../src/app/playScenes';
+import { begin, type Difficulty } from '../../../src/domain/progression/difficulty';
+import { newJourney } from '../../../src/domain/progression/journey';
+import { duels } from '../../../src/domain/progression/practice';
+import { fight } from './boss';
+import { travel } from './encounter';
+import { Pilot, type Strategy } from './pilot';
+
+export function fork(
+  seed: number,
+  side: boolean,
+  difficulty: Difficulty,
+  release: boolean,
+  cadence = 8,
+) {
+  const fresh = newJourney(seed);
+  const initialSave = {
+    ...fresh,
+    rating: begin(difficulty),
+    introSeen: true,
+    activated: ['entrance', 'midpoint'] as const,
+    checkpoint: 'midpoint' as const,
+    bosses: { monolith: true, eclipse: false },
+    build: { ...fresh.build, stats: { ...fresh.build.stats, vit: 14, end: 11, res: 11 }, saber: 1 },
+    heals: 3,
+  };
+  const p = new Pilot(initialSave);
+  p.fieldCadence = cadence;
+  p.strategy = release ? 'counter' : 'blade';
+  travel(p, 5, side ? 7 : 6);
+  p.checkpoint(true);
+  return { seed, mode: 'field', initialSave, steps: p.steps, events: p.events, tick: p.world.tick };
+}
+
+export function practiceTrial(
+  index: number,
+  strategy: Strategy = 'counter',
+  tactic: Parameters<typeof fight>[2] = 'melee',
+  cadence = 8,
+  seed = 2026,
+) {
+  const saved = sceneJourney('complete', seed)!;
+  const initialSave = {
+    ...saved,
+    rating: begin('hard'),
+    build:
+      index < 2
+        ? {
+            ...newJourney(seed).build,
+            stats: { vit: 15, str: 10, res: 12, end: 12, pol: 10 },
+            saber: 2,
+          }
+        : saved.build,
+  };
+  const home = new Pilot(initialSave);
+  home.act(1, [], ['interact']);
+  home.act(1, [], ['heal']);
+  for (let n = 0; n < index; n++) home.act(1, [], ['down']);
+  home.act(1, [], ['confirm']);
+  assert.equal(home.campaign.practiceRequest, index);
+  const duel = duels[index]!;
+  const p = new Pilot(initialSave, duel);
+  p.strategy = strategy;
+  const boss = p.field[duel.target]!;
+  p.act(2);
+  p.steps[0]!.reload = true;
+  for (let i = 0; i < 200 && !p.world.practice!.result; i++) p.act(60);
+  assert.equal(p.world.practice!.result, 'lost', duel.name);
+  p.checkpoint(true);
+  p.act(1, [], ['restart']);
+  assert.equal(boss.extensionAt, null);
+  assert.equal(p.world.barrage.shots.count, 0);
+  assert.equal(boss.charge, 'idle');
+  p.act(1);
+  p.checkpoint(true);
+  const won = fight(p, boss, tactic, cadence);
+  p.checkpoint(true);
+  p.steps.at(-1)!.expect!['practice'] = { result: won ? 'won' : 'lost' };
+  p.act(1, [], ['interact']);
+  const back = new Pilot(initialSave);
+  back.act(1);
+  back.checkpoint();
+  back.steps[0]!.reload = true;
+  back.steps[0]!.expect!['journey'] = JSON.parse(JSON.stringify(initialSave));
+  return {
+    seed,
+    initialSave,
+    mode: 'field',
+    steps: [...home.steps, ...p.steps, ...back.steps],
+    won,
+    events: p.events,
+    tick: p.world.tick,
+  };
+}
+
+export function trial(source: string) {
+  const branch = /^fork-(normal|hard)-(6|7)-(blade|release)$/.exec(source);
+  if (branch)
+    return fork(
+      2026,
+      branch[2] === '7',
+      branch[1] === 'hard' ? 'hard' : 'normal',
+      branch[3] === 'release',
+    );
+  const duel = /^trial-(\d+)-(melee|counter|kite|parry|range)$/.exec(source);
+  assert(duel);
+  const tactic = duel[2];
+  assert(
+    tactic === 'melee' ||
+      tactic === 'counter' ||
+      tactic === 'kite' ||
+      tactic === 'parry' ||
+      tactic === 'range',
+  );
+  const result = practiceTrial(Number(duel[1]) - 1, 'counter', tactic);
+  assert(result.won, source);
+  return result;
+}

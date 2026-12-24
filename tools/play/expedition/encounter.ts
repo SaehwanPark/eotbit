@@ -43,7 +43,9 @@ export function incoming(world: World) {
 
 export function clear(pilot: Pilot, site: Site | Passage) {
   const { world, field } = pilot;
-  const cadence = site.elevation >= 60 ? 8 : 10;
+  const rated =
+    pilot.campaign.data.rating.difficulty !== 'easy' && site !== field.layout.spawns[0]?.site;
+  const cadence = pilot.fieldCadence ?? (rated ? 6 : site.elevation >= 60 ? 8 : 10);
   const captures = new Set<string>();
   const pack = field.enemies.filter((enemy) => enemy.spawn.site === site);
   pilot.walk(
@@ -136,7 +138,8 @@ export function clear(pilot: Pilot, site: Site | Passage) {
       lastLock = world.tick;
       continue;
     }
-    const { stamina, hp, stats, action, polarity, gauge } = fighter;
+    const { stamina, hp, stats, action, polarity } = fighter;
+    const gauge = pilot.strategy === 'blade' ? 0 : fighter.gauge;
     const ready = action.kind === 'LOCOMOTION' || action.kind === 'GUARD';
     const switchForAttack = (locked ?? nearest).polarity === polarity;
     const hurt = hp <= stats.maxHp - pilot.healAfter;
@@ -166,6 +169,10 @@ export function clear(pilot: Pilot, site: Site | Passage) {
           pilot.distance(enemy) < 2.8),
     );
     const threat = incoming(world);
+    if (ready && rated && orb && orb.due - tick <= 10 && stamina > 30 && alive.length > 2) {
+      pilot.act(22, ['right'], ['dodge']);
+      continue;
+    }
     let move: Action[] = distance > 2.42 ? ['forward'] : [];
     const tap: Action[] = hurt && world.rewards.heals && ready ? ['heal'] : [];
     if (!ready) {
@@ -185,21 +192,32 @@ export function clear(pilot: Pilot, site: Site | Passage) {
         move = ['guard'];
         if (polarity !== threat.color) tap.push('switch');
       }
-    } else if (locked && alive.length >= 6 && distance < 3.8 && gauge >= 40 && !rush) {
+    } else if (
+      locked &&
+      alive.length >= 6 &&
+      distance < 3.8 &&
+      gauge >= (rated ? 22 : 40) &&
+      !rush
+    ) {
       move = [];
       tap.push(switchForAttack ? 'switch' : 'melee');
     } else if (rush && stamina > 25) move = ['guard'];
-    else if (threat.time < 0.24 && stamina > 20 && (gauge < 100 || distance > 4)) {
+    else if (threat.time < (rated ? 0.37 : 0.24) && stamina > 20 && (gauge < 100 || distance > 4)) {
       move.push('guard');
       if (polarity !== threat.color) tap.push('switch');
-    } else if (gauge >= 30 && locked && distance > 2.7) {
+    } else if (
+      gauge >= (rated ? 22 : 30) &&
+      locked &&
+      distance > 2.7 &&
+      (!rated || site.id !== 6 || field.layout.stageId !== 1)
+    ) {
       move = [];
       tap.push('ranged');
     } else if (distance <= 2.78 && stamina > 22 && tick - lastAttack >= 18) {
       move = [];
       if (switchForAttack) tap.push('switch');
       else {
-        tap.push(gauge >= 100 ? 'melee' : 'attack');
+        tap.push(gauge >= (rated ? 22 : 100) ? 'melee' : 'attack');
         lastAttack = tick;
       }
     } else if (distance <= 3.8 && stamina < 23) move = ['back', 'left'];
