@@ -1,6 +1,66 @@
 # 개발 로드맵, 프로젝트 구성 및 구현 특이점 가이드
 
-> **목표:** 5스테이지 전체 틀을 한 번에 벌리지 않고, **8주 안에 1스테이지(‘바람마루’) 버티컬 슬라이스를 완성**하여 핵심 전투 손맛, 60fps 성능, 3콤보 성장 루프를 검증합니다.
+## 에피소드 1 구현 계획
+
+[저물지 않는 해](01_project-proposal-gdd.md#41-일곱-장의-여정) · [장별 동선과 대본](11-episode-one.md) · [진행 계약](02_technical-architecture.md#에피소드-1-진행-계약) · [화면 목표](05_visual-guide.md#에피소드-1-장별-화면-목표)
+
+현재는 등반형 바람마루와 단일 장 엔딩까지 구현했다. 아래 표는 새 작업이다. 완료 여부는 연결된 GitHub 이슈에서 관리한다. 뒤의 8주 일정과 등반·순찰 검증은 단일 장 제작 기록이다.
+
+| 단계 | 이 단계가 끝나면 확인할 결과 |
+|---|---|
+| A · 진행 | 기존 저장은 계속 플레이하고 새 평원에서 시작한 캐릭터는 두 장의 비석을 왕복한다. |
+| B · 첫 확장 | 1~2장을 연속 완주한다. 경사·귀환탄·성장 수급을 확인한 뒤 같은 전환 방식을 이후 장에 쓴다. |
+| C · 시야 | 조명과 공격 판정을 분리해 게이지가 비어도 폐광을 탈출한다. |
+| D · 비선형 탐색 | 세 방을 어떤 순서로 풀어도 같은 중앙 신전으로 돌아온다. |
+| E · 시간 | 무음 상태에서 전조만으로 침수와 시계판을 통과한다. |
+| F · 수직 이동 | 하층 착지·지름길·공중 대시로 등반 실패를 수습한다. |
+| G · 결말 | 세 조합을 통과하고 백야에서 첫밤으로 이어지는 결투와 엔딩을 본다. |
+| H · 완주 검증 | 전체 여정과 새 회차, 보스 연습을 검증하고 성장 비용과 난도를 조정한다. |
+
+### 슬라이스와 선행 작업
+
+앞 장의 마지막 전투에서 다음 입구와 도입까지 연결한다. 다음 장 첫 작업은 그 입구에서 출발한다. 설원의 전환·공명 유적과 완주 뒤의 새 회차·연습전은 각각 독립적으로 진행할 수 있다.
+
+| 단계 | 구현 결과 | 선행 |
+|---|---|---|
+| A1 | [#71 기존 바람마루 저장을 에피소드 진행 기록으로 옮기기](https://github.com/SaehwanPark/eotbit/issues/71) | 없음 |
+| A2 | [#72 점프 없이 바람마루 두 보스까지 걷기](https://github.com/SaehwanPark/eotbit/issues/72) | #71 |
+| A3 | [#73 저녁 종과 함께 첫 장을 열고 건너뛰기](https://github.com/SaehwanPark/eotbit/issues/73) | #72 |
+| A4 | [#74 그늘바람 격파 후 검은돌가 입구에서 이어하기](https://github.com/SaehwanPark/eotbit/issues/74) | #72, #73 |
+| A5 | [#75 비석으로 두 장을 왕복해 메아리 회수하기](https://github.com/SaehwanPark/eotbit/issues/75) | #74 |
+| B1 | [#76 검은돌가 비탈에서 상하층 사수와 싸우기](https://github.com/SaehwanPark/eotbit/issues/76) | #75 |
+| B2 | [#77 물길지기의 파도를 넘어 중간 비석 열기](https://github.com/SaehwanPark/eotbit/issues/77) | #76 |
+| B3 | [#78 잔물결의 귀환탄을 받아치고 폐광으로 출발하기](https://github.com/SaehwanPark/eotbit/issues/78) | #77 |
+| B4 | [#79 두 장 연속 플레이로 성장 비용과 전투 난도 맞추기](https://github.com/SaehwanPark/eotbit/issues/79) | #78 |
+| C1 | [#80 검 색을 바꿔 폐광의 길과 등불 찾기](https://github.com/SaehwanPark/eotbit/issues/80) | #79 |
+| C2 | [#81 쇠뿔의 돌진을 어둠 속에서 쳐내기](https://github.com/SaehwanPark/eotbit/issues/81) | #80 |
+| C3 | [#82 불돌의 균열 사이에서 반격하고 설원 열기](https://github.com/SaehwanPark/eotbit/issues/82) | #81 |
+| D1 | [#83 설원 중앙에서 반사의 유적 봉인 풀기](https://github.com/SaehwanPark/eotbit/issues/83) | #82 |
+| D2 | [#84 전환의 유적에서 극성 다리 건너기](https://github.com/SaehwanPark/eotbit/issues/84) | #83 |
+| D3 | [#85 공명의 유적에서 벽화 순서로 비석 밝히기](https://github.com/SaehwanPark/eotbit/issues/85) | #83 |
+| D4 | [#86 세 봉인을 모아 서리종과 신전 문 열기](https://github.com/SaehwanPark/eotbit/issues/86) | #84, #85 |
+| D5 | [#87 흰서리의 분신을 가려내고 왕도 열기](https://github.com/SaehwanPark/eotbit/issues/87) | #86 |
+| E1 | [#88 소리 없이 왕도의 침수 다리 건너기](https://github.com/SaehwanPark/eotbit/issues/88) | #87 |
+| E2 | [#89 마지막 근위대의 돌격을 피해 시계탑 멈추기](https://github.com/SaehwanPark/eotbit/issues/89) | #88 |
+| E3 | [#90 금관왕의 시계판에서 끊긴 박자 넘기기](https://github.com/SaehwanPark/eotbit/issues/90) | #89 |
+| F1 | [#91 하늘의 묘지에서 공중 대시로 추락 수습하기](https://github.com/SaehwanPark/eotbit/issues/91) | #90 |
+| F2 | [#92 상승 기류를 타고 부러진 날개를 꺾어 지름길 열기](https://github.com/SaehwanPark/eotbit/issues/92) | #91 |
+| F3 | [#93 극성 발판을 올라 저녁별과 부유석 결투하기](https://github.com/SaehwanPark/eotbit/issues/93) | #92 |
+| G1 | [#94 어두운 초원과 가라앉는 비탈을 지나기](https://github.com/SaehwanPark/eotbit/issues/94) | #93 |
+| G2 | [#95 세 번째 틈을 올라 쌍성의 관문 통과하기](https://github.com/SaehwanPark/eotbit/issues/95) | #94 |
+| G3 | [#96 백야를 격파하고 해가 지는 순간 저장하기](https://github.com/SaehwanPark/eotbit/issues/96) | #95 |
+| G4 | [#97 첫밤과 평지에서 결투하고 직접 재도전하기](https://github.com/SaehwanPark/eotbit/issues/97) | #96 |
+| G5 | [#98 바람마루의 아침으로 돌아와 엔딩 보기](https://github.com/SaehwanPark/eotbit/issues/98) | #97 |
+| H1 | [#99 에피소드 완주 후 새 회차 시작하기](https://github.com/SaehwanPark/eotbit/issues/99) | #98 |
+| H2 | [#100 완주한 보스전에 개별 재도전하기](https://github.com/SaehwanPark/eotbit/issues/100) | #98 |
+| H3 | [#101 일곱 장 연속 완주로 성장과 난도 조정하기](https://github.com/SaehwanPark/eotbit/issues/101) | #99, #100 |
+
+### 각 장의 완료 기준
+
+- [개발 원칙](contributing/engineering.md)에 따라 로컬 Chrome 또는 Chromium AI 플레이로 첫 진입·실패·복귀·격파·다음 입구를 확인한다. 시드 2026 본선과 시드 4 곁길에서 장 시작, 사망, 재접속, 보상 전후를 남긴다. 실패 시 틱 입력과 캡처를 같은 조건에서 재생한다.
+- 생성 변경은 시드 0~999에서 필수 경로, 관문 우회, 일반 아레나의 색별 3배수, 안전 복귀와 장별 저장 복원을 검사한다. 장식과 적의 난수열을 분리하고 실패한 최소 시드를 기록한다.
+- 첫 구간에서 장의 대표 풍경과 안전한 연습을 구현한다. 장 보스 작업까지 도입 문구·고유 보상·진행곡과 보스전곡 및 승리곡·무음 전조를 갖춘다. [애셋 출처와 이용 조건](../CREDITS.md)을 갱신하고 화면 구도와 실제 렌더링 성능을 검토한다.
+- B4와 H3에서 장별 소요 시간, 피격·사망 원인, 재시도, 레벨·강화와 프레임 시간을 비교한다. 같은 숙련도와 권장 성장에서 앞 장보다 쉬워진 구간은 적 배치와 동시 판단 수부터 조정한다. 4장 퍼즐과 6장 추락 부담을 전투 난도와 나눠 기록하고 7장 전투가 가장 어려운지 확인한다. 목표는 초회 약 4~6시간과 60fps다. AI 최단 경로와 사람의 초회 체감은 구분한다.
 
 ---
 
