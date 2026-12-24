@@ -1,3 +1,4 @@
+import { payout } from '../../domain/progression/economy';
 import { patrolPlan, patrolPose } from '../../domain/world/patrol';
 import { offset, coordinates } from '../../domain/world/crossings';
 import { hazards } from '../../domain/combat/constants';
@@ -120,6 +121,7 @@ export class FieldEnemy extends Enemy {
     readonly spawn: Spawn,
     private readonly order?: AttackOrder,
     seed = 0,
+    stage = 1,
   ) {
     const { id, x, z, polarity, role, site } = spawn;
     const stats = tuning[role];
@@ -128,8 +130,8 @@ export class FieldEnemy extends Enemy {
       x,
       z,
       polarity,
-      stats.hp,
-      site.kind === 'passage' ? Math.round(stats.reward / 2) : stats.reward,
+      Math.round(stats.hp * (1 + 0.14 * (stage - 1))),
+      Math.round((stats.reward * payout(stage).field) / (site.kind === 'passage' ? 2 : 1)),
     );
     this.patrol = patrolPlan(seed, spawn);
     this.profile = stats;

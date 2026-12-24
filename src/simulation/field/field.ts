@@ -80,7 +80,9 @@ export class Field {
       if (count > 6) bySite.set(site, new AttackOrder());
     }
     this.orders = Array.from(bySite.values());
-    this.enemies = this.layout.spawns.map((s) => new FieldEnemy(s, bySite.get(s.site), seed));
+    this.enemies = this.layout.spawns.map(
+      (s) => new FieldEnemy(s, bySite.get(s.site), seed, stage),
+    );
     this.traversal = new Traversal(this);
     this.posts = passages(
       this.layout.graph,
@@ -93,7 +95,7 @@ export class Field {
         (stage !== 5 || p.z < -47) &&
         (stage !== 4 || p.z < -125),
     );
-    for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed));
+    for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed, stage));
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
     this.twins = stage === 7 ? new Twins(this.layout.graph.sites[4]!) : null;

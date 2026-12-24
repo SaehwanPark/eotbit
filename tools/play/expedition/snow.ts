@@ -29,6 +29,7 @@ export function snow(p: Pilot, index: number) {
   }
   walk(0, -54);
   for (const [i, seal] of orders[index]!.entries()) {
+    const entered = world.tick;
     p.act(16);
     if (seal === 'reflection') {
       p.walk(handle, 1);
@@ -77,6 +78,7 @@ export function snow(p: Pilot, index: number) {
       }
       walk(0, 0);
     }
+    p.chambers[seal] = world.tick - entered;
     assert.deepEqual(campaign.data.seals, orders[index]!.slice(0, i + 1));
     if (i === 1) {
       assert(fight(p, field.monolith, 'melee', 8), '서리종');

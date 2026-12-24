@@ -1,3 +1,4 @@
+import { payout } from '../../domain/progression/economy';
 import { type Fissure, intersectsCrack } from '../../domain/world/gorge';
 import { rulers } from '../../domain/progression/chapters';
 import {
@@ -84,8 +85,8 @@ export class Eclipse extends Boss {
       rulers[stage - 1]!,
       arena,
       entityId(1200),
-      3000 + 810 * (stage - 1),
-      stage === 1 ? 1500 : Math.round(1000 * stage ** 2),
+      3000 + 810 * (stage - 1) + 165 * Math.max(0, Math.min(stage, 6) - 2) ** 2,
+      payout(stage).ruler,
       'white',
     );
     this.summit = { ...arena, z: arena.z - 38, elevation: arena.elevation + 3.2, flatRadius: 21 };
@@ -423,6 +424,21 @@ export class Eclipse extends Boss {
     };
   }
 
+  private chapterPattern(world: World, age: number) {
+    const chapter = world.field!.layout.stageId;
+    if (chapter === 3 && this.phase === 2 && age === 801)
+      world.barrage.shock(world, this.x, this.z, this.polarity);
+    if (chapter === 5) {
+      // 금관왕은 시계판을 건너는 도중에도 중앙으로 검기를 보낸다.
+      if (this.phase === 1 ? age === 440 || age === 745 : age === 70 || age === 812)
+        this.wave(world);
+    } else if (chapter === 6) {
+      // 저녁별은 두 번째 섬에 착지한 뒤에만 양옆의 유도탄을 추가한다.
+      if ((this.phase === 1 && age === 491) || (this.elevated && (age === 90 || age === 820)))
+        this.homing(world);
+    }
+  }
+
   think(world: World) {
     if (!this.active) return;
     this.moving = false;
@@ -480,6 +496,7 @@ export class Eclipse extends Boss {
     }
     if (!changed && !([3, 4].includes(world.campaign!.data.stageId) && action === 'summon'))
       this.pattern(world, action);
+    this.chapterPattern(world, (tick - this.clock.since) % 900);
     this.arc(tick);
     this.move((tick - this.clock.since) % 900);
     this.doubleDash(world);

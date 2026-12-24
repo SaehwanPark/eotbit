@@ -11,15 +11,23 @@ import { startOver } from './return';
 import { fight } from './boss';
 
 import type { Journey } from '../../../src/domain/progression/journey';
-import { level, levelCost } from '../../../src/domain/progression/growth';
+import { level, levelCost, forgeCost } from '../../../src/domain/progression/growth';
 import type { ShrineRow } from '../../../src/simulation/field/campaign';
 import type { ScenarioStep } from '../scenario';
+const forgeGoals = [2, 3, 5, 6, 8, 9, 10] as const;
 function grow(p: Pilot, goal: number, forge: number) {
   const keys: ShrineRow[] = [];
   const { build } = p.campaign.data;
   const pattern = ['vit', 'str', 'res', 'vit', 'end', 'str', 'pol', 'vit', 'res', 'str'] as const;
   for (let i = level(build.stats); i < goal; i++) keys.push(pattern[i % pattern.length]!);
-  for (let i = build.saber; i < forge; i++) keys.push(i % 2 ? 'forgeBlack' : 'forgeWhite');
+  const stock = { ...build.crystals };
+  for (let i = build.saber; i < forge; i++) {
+    const color = stock.white >= stock.black ? 'white' : 'black';
+    const cost = forgeCost(i);
+    if (stock[color] < cost) break;
+    keys.push(color === 'white' ? 'forgeWhite' : 'forgeBlack');
+    stock[color] -= cost;
+  }
   rest(p, keys);
 }
 export function runChapter(start: Journey, side: boolean, stopBeforeFinal = false) {
@@ -50,18 +58,16 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
       assert(p.campaign.data.mirror);
     }
     travel(p, 3, 4);
-    assert(
-      fight(p, field.monolith, stage === 1 ? 'range' : 'melee', stage === 1 ? 12 : 8),
-      field.monolith.name,
-    );
+    assert(fight(p, field.monolith, 'melee', 8), field.monolith.name);
     p.walk(field.monolith.arena, 2);
     if (stage === 5) {
       lockGear(p);
       p.walk(field.stones[1]!, 2);
     } else travel(p, 4, 5);
   }
-  if (stage === 1) rest(p, ['vit', 'vit', 'vit', 'vit', 'end', 'res', 'forgeWhite', 'white']);
-  else grow(p, stage * 10 - 5, stage);
+  const forge = forgeGoals[stage - 1]!;
+  if (stage === 1) rest(p, ['vit', 'vit', 'vit', 'vit', 'end', 'res', 'forgeWhite']);
+  else grow(p, stage * 10 - 5, forge - 1);
   if (stage === 4) {
     travel(p, 5, 1);
     travel(p, 1, 3);
@@ -72,8 +78,8 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
     travel(p, fork, 8);
   }
   travel(p, 8, 9);
-  if (stage === 1) rest(p, ['vit', 'res', 'end']);
-  else grow(p, stage * 10, stage + 1);
+  if (stage === 1) rest(p, ['vit', 'res', 'end', 'forgeBlack']);
+  else grow(p, stage * 10, forge);
   if (stopBeforeFinal) {
     p.checkpoint(true);
     console.error({
@@ -85,12 +91,12 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
     return p;
   }
   const tactics =
-    stage === 5
-      ? (['counter', 'melee', 'range', 'parry', 'kite'] as const)
-      : (['range', 'melee', 'kite', 'parry', 'counter'] as const);
+    stage <= 4 || stage === 6
+      ? (['kite', 'counter', 'melee', 'parry', 'range'] as const)
+      : (['counter', 'melee', 'kite', 'parry', 'range'] as const);
   for (const tactic of tactics) {
     if (!world.fighter.hp) retry(p);
-    if (fight(p, field.eclipse, tactic, stage === 5 ? 8 : 12)) break;
+    if (fight(p, field.eclipse, tactic, 8)) break;
   }
   if (stage === 7) {
     assert(p.campaign.data.night && p.campaign.sunsetAt !== null);
@@ -99,9 +105,9 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
       p.checkpoint(true);
     }
     assert(field.night!.active);
-    for (const tactic of ['counter', 'melee', 'kite', 'parry', 'range'] as const) {
+    for (const tactic of tactics) {
       if (!world.fighter.hp) retry(p);
-      if (fight(p, field.night!, tactic, 6)) break;
+      if (fight(p, field.night!, tactic, 8)) break;
     }
     assert.equal(p.campaign.data.completions, 1);
     for (const ticks of [80, 210, 194, 131, 152]) {
@@ -127,6 +133,7 @@ export function runChapter(start: Journey, side: boolean, stopBeforeFinal = fals
     tick: world.tick,
     kills: p.campaign.data.kills,
     time: p.time,
+    ...(stage === 4 && { chambers: p.chambers }),
     boss: p.events.filter((e) => e.type === 'BOSS_DEFEATED'),
     falls: p.events.filter((e) => e.type === 'FALLEN'),
   });

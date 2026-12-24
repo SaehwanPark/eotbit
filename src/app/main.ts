@@ -137,7 +137,9 @@ if (import.meta.env.DEV && stress) {
   stress.seek = (ticks) => {
     stress.waiting = false;
     while (world.tick < ticks) {
+      const before = world.tick;
       step();
+      if (world.tick === before) throw new Error('재생이 중단된 틱 ' + before);
       impact?.consume();
     }
     stress.waiting = true;

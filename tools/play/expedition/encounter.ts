@@ -122,7 +122,7 @@ export function clear(pilot: Pilot, site: Site | Passage) {
     const { stamina, hp, stats, action, polarity, gauge } = fighter;
     const ready = action.kind === 'LOCOMOTION' || action.kind === 'GUARD';
     const switchForAttack = (locked ?? nearest).polarity === polarity;
-    const hurt = hp <= stats.maxHp - Math.min(38, stats.heal);
+    const hurt = hp <= stats.maxHp - pilot.healAfter;
     // 전조를 읽고 입력 간격 안에 닿는 돌진을 먼저 받아친다.
     const charging = alive.find(
       (e) =>

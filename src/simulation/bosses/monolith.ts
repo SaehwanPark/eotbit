@@ -1,3 +1,4 @@
+import { payout } from '../../domain/progression/economy';
 import { keepers } from '../../domain/progression/chapters';
 import {
   advanceMonolith,
@@ -21,8 +22,8 @@ export class Monolith extends Boss {
       keepers[stage - 1]!,
       arena,
       entityId(1000),
-      1800 + 486 * (stage - 1),
-      stage === 1 ? 720 : Math.round(1150 * stage ** 2),
+      1800 + 486 * (stage - 1) + 120 * Math.max(0, stage - 2) ** 2,
+      payout(stage).keeper,
       'white',
     );
   }
@@ -89,6 +90,7 @@ export class Monolith extends Boss {
     if (world.field!.layout.stageId === 6) {
       const age = (tick - this.clock.since) % 300;
       this.gustWarning = age >= 168 && age < 228;
+      if (age === 107 && this.phase === 2) this.fan(world);
       if (age === 228 && world.fighter.action.kind !== 'DODGE')
         world.field!.knockback(
           world,
@@ -98,6 +100,7 @@ export class Monolith extends Boss {
     }
     if (world.field!.clockwork) {
       const beat = (tick - this.clock.since) % (this.phase === 1 ? 600 : 540);
+      if (beat === 27) this.fan(world);
       if (beat === 68) this.warn(world, 52);
       if (beat === 120) this.dash(world);
       if (beat <= 158) {

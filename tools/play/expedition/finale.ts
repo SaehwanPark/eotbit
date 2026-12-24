@@ -16,7 +16,7 @@ function resume(data: Journey) {
 export function sunset(seed: number) {
   const a = new Pilot(sceneJourney('noon', seed)!);
   a.act(1);
-  assert(fight(a, a.field.eclipse, 'melee', 8));
+  assert(fight(a, a.field.eclipse, 'kite', 8));
   assert.equal(a.campaign.data.completions, 0);
   assert.equal(a.world.rewards.resonance, 333);
   a.act(138);
