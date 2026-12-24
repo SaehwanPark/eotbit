@@ -1,3 +1,4 @@
+import { FIXED_DT } from '../../../src/simulation/fixedLoop';
 import { readRuler } from './ruler';
 import { dialSector, handTouches } from '../../../src/domain/world/capital';
 import { contactTicks } from '../../../src/simulation/charge';
@@ -344,6 +345,17 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
       move = ['back'];
     else if (distance > (ranged ? 13 : 2.5)) move = ['forward'];
     else move = ['left'];
+    // 막고 반격한 뒤 뒤로 물러날 때, 다음 판단 전에 침수 경계를 넘지 않는다.
+    if (pilot.policy?.punish && dial && move.includes('back')) {
+      const step = world.tuning.walkSpeed * cadence * FIXED_DT;
+      const side = dialSector(
+        world.x - boss.arena.x - Math.sin(world.yaw) * step,
+        world.z - boss.arena.z + Math.cos(world.yaw) * step,
+        boss.arena.flatRadius - 2,
+      );
+      if (side && (side === dial.timing.down || side === dial.timing.warning))
+        move = move.filter((key) => key !== 'back');
+    }
     pilot.act(charging || warning ? Math.min(cadence, Math.max(1, left - 9)) : cadence, move, tap);
   }
   // 최종 격파 0.5초 뒤에 뜨는 엔딩 패널까지 캡처한다.

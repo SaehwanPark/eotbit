@@ -22,17 +22,15 @@ const settings: Record<string, Record<number, Partial<Policy>>> = {
     7: { nightCadence: 3 },
   },
   'easy-4-1': { 1: { fieldCadence: 6, lateCadence: 6 } },
-  'normal-2026-0': { 4: { lateCadence: 6 }, 5: { lateCadence: 7 }, 6: { bossCadence: 7 } },
-  'normal-2026-1': { 1: { lateCadence: 10 }, 4: { lateCadence: 6 } },
+  'normal-2026-0': { 4: { lateCadence: 6 }, 5: { lateCadence: 4 }, 6: { bossCadence: 7 } },
+  'normal-2026-1': { 1: { lateCadence: 10 }, 4: { lateCadence: 6 }, 5: { lateCadence: 4 } },
   'normal-4-0': {
     1: { fieldCadence: 13, lateCadence: 11 },
     2: { finalCadence: 8 },
-    4: { finalCadence: 8 },
   },
   'normal-4-1': {
     1: { fieldCadence: 10, lateCadence: 10 },
     2: { finalCadence: 6 },
-    4: { finalCadence: 8 },
     6: { bossCadence: 6 },
   },
   'hard-4-0': { 1: { fieldCadence: 6 }, 3: { fieldCadence: 5 } },
@@ -58,11 +56,10 @@ function route(d: Difficulty, seed: number, side: boolean, stage: number): Omit<
       ? {
           bossStyle: 'kite' as const,
           finalStyle: 'kite' as const,
-          bossCadence: stage === 4 ? 8 : 5,
         }
       : {}),
-    ...(ordinary && stage >= 5
-      ? { punish: true, bossCadence: 8, finalCadence: stage === 6 ? 5 : 8 }
+    ...(ordinary && stage >= 4
+      ? { punish: true, bossCadence: 8, finalCadence: stage === 4 ? 9 : stage === 6 ? 5 : 8 }
       : {}),
     ...settings[[d, seed, Number(side)].join('-')]?.[stage],
   };
