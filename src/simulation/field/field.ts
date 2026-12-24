@@ -1,3 +1,4 @@
+import { reinforcements } from '../../domain/world/reinforcement';
 import { Rift } from './rift';
 import { riftZone, sealZ } from '../../domain/world/rift';
 import { Clockwork } from './clockwork';
@@ -32,6 +33,17 @@ export class Field {
   readonly shortcut: Shortcut;
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
+  readonly reserves: FieldEnemy[] = [];
+  private readonly baseCount: number;
+  deploy(hard: boolean) {
+    this.enemies.length = this.baseCount;
+    for (const e of this.reserves) {
+      if (hard) {
+        e.hp = e.maxHp;
+        this.enemies.push(e);
+      } else e.hp = 0;
+    }
+  }
   readonly exit;
   lastRelease = -Infinity;
   lastAbsorb = -Infinity;
@@ -96,6 +108,14 @@ export class Field {
         (stage !== 4 || p.z < -125),
     );
     for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed, stage));
+    this.baseCount = this.enemies.length;
+    if (stage === 1 && version === plainVersion) {
+      for (const spawn of reinforcements(this.layout.spawns, this.baseCount)) {
+        const enemy = new FieldEnemy(spawn, bySite.get(spawn.site), seed, stage);
+        enemy.hp = 0;
+        this.reserves.push(enemy);
+      }
+    }
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
     this.twins = stage === 7 ? new Twins(this.layout.graph.sites[4]!) : null;

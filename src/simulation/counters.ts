@@ -15,6 +15,7 @@ interface Orb {
   remaining: number;
   interval: number;
   gauge: number;
+  damage: number;
 }
 
 // 죽은 적의 정면에서 시작해 좌우로 탐색한다. 가림 경계 너머나 다른 층으로 옮기지 않는다.
@@ -62,6 +63,7 @@ export class Counters {
       remaining: plan.count,
       interval: plan.interval,
       gauge: plan.gauge,
+      damage: plan.damage,
     });
     w.emit({ type: 'COUNTER_WARNING', tick, polarity, ...p, due, count: plan.count, target: e.id });
   }
@@ -80,7 +82,7 @@ export class Counters {
       const vx = dx * speed,
         vy = dy * speed,
         vz = dz * speed;
-      if (shots.spawn(polarity, x, y, z, vx, vy, vz, 8, 0.2, 144)) {
+      if (shots.spawn(polarity, x, y, z, vx, vy, vz, o.damage, 0.2, 144)) {
         shots.counter[shots.count - 1] = o.gauge;
         w.emit({ type: 'COUNTER_FIRE', tick: w.tick, x, y, z, vx, vy, vz, polarity });
       }

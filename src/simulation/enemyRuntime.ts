@@ -20,14 +20,17 @@ export class Enemy {
     public x: number,
     public z: number,
     public polarity: Polarity,
-    readonly maxHp: number,
+    protected readonly baseHp: number,
     readonly baseResonance = 100,
     readonly maxPoise = 100,
   ) {
-    this.hp = maxHp;
+    this.hp = baseHp;
     this.poise = maxPoise;
   }
 
+  get maxHp() {
+    return this.baseHp;
+  }
   heightAt(tick: number) {
     return this.ground + this.lift + (tick < this.groggyUntil ? 0.85 : 1.42);
   }

@@ -1,3 +1,4 @@
+import { opposite } from '../../domain/combat/polarity';
 import { payout } from '../../domain/progression/economy';
 import { keepers } from '../../domain/progression/chapters';
 import {
@@ -77,10 +78,56 @@ export class Monolith extends Boss {
     world.emit({ type: 'CROSS_FIRE', tick: world.tick, polarity: 'black' });
   }
 
+  private reversal(world: World) {
+    const { tick, barrage } = world;
+    if (this.extensionAt === null) {
+      this.extensionAt = Math.max(this.groggyUntil, tick);
+      this.charge = 'idle';
+      barrage.clear();
+    }
+    if (tick < this.groggyUntil) {
+      this.charge = 'idle';
+      this.cue = '';
+      barrage.beams[0]!.active = false;
+      return;
+    }
+    const elapsed = tick - this.extensionAt;
+    const age = elapsed % 420;
+    const rush = elapsed % 840 < 420;
+    const beam = barrage.beams[0]!;
+    if (age === 0) {
+      this.chain(world, rush ? '반전 돌격' : '반전 지면파');
+      beam.aim(world, this.x, this.z, this.aim(world), this.polarity, 108);
+    }
+    if (age === 120 && beam.active) {
+      this.polarity = opposite(this.polarity);
+      beam.color = this.polarity;
+      world.emit({
+        type: 'BOSS_SWITCH',
+        tick,
+        boss: this.kind,
+        phase: this.phase,
+        polarity: this.polarity,
+      });
+    }
+    const color = this.polarity === 'white' ? '흑' : '백';
+    this.cue =
+      age < 180
+        ? (age < 120 ? '빔 → ' + color + '  ·  ' : '') + (rush ? '돌격 준비' : '지면파 준비')
+        : '';
+    if (rush) {
+      if (age === 144) this.warn(world, 42);
+      if (age === 186) this.dash(world);
+      if (this.charge === 'rush') this.advanceDash(world, 34);
+    } else if (age === 186) barrage.shock(world, this.x, this.z, this.polarity);
+    if (age > 360) this.approach(this.arena.x, this.arena.z, 8);
+  }
+
   think(world: World) {
     if (!this.active) return;
     const { tick, barrage } = world;
-    this.switchPhase(world);
+    if (this.extensionAt === null) this.switchPhase(world);
+    if (this.hard && this.hp <= this.maxHp * 0.25) return this.reversal(world);
     if (tick < this.groggyUntil) {
       this.charge = 'idle';
       for (const beam of barrage.beams) beam.active = false;

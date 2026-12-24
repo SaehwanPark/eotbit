@@ -213,10 +213,17 @@ function impactMarker(scene: Scene) {
   return (world: World) => {
     const boss = world.field!.eclipse;
     const left = boss.slamAt - world.tick;
-    marker.visible = boss.active && left >= -12 && left <= 60;
+    const delayed = boss.extensionAt !== null && left < -12 && left >= -48;
+    marker.visible = boss.active && (delayed || (left >= -12 && left <= 60));
     if (!marker.visible) return;
     marker.position.set(boss.slamX, boss.ground + 0.054, boss.slamZ);
     marker.scale.setScalar(boss.slamRadius);
+    if (delayed) {
+      pulse.scale.setScalar((48 + left) / 36);
+      fill.material.opacity = 0.08;
+      rim.material.color.setHex(boss.polarity === 'white' ? 0xff477d : 0x78edff);
+      return;
+    }
     pulse.scale.setScalar(1 - Math.max(0, left) / 70);
     fill.material.opacity = left > 0 ? 0.17 + 0.09 * Math.cos(left * 0.55) : 0.6 * (1 + left / 12);
     rim.material.color.setHex(left > 0 ? 0xff847a : 0xffe2cf);

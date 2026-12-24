@@ -76,6 +76,7 @@ export class World {
     this.enemies = this.field
       ? [
           ...this.field.enemies,
+          ...this.field.reserves,
           this.field.monolith,
           ...(this.field.twins ? [this.field.twins.partner] : []),
           ...this.field.eclipse.drones,
@@ -88,6 +89,7 @@ export class World {
           new Enemy(entityId(3), -5.3, -1.8, 'white', 40),
           new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
         ];
+    this.field?.deploy(saved?.rating.difficulty === 'hard');
     if (this.field) this.pitch = 0.278;
     this.fighter = new Fighter(emit, this.campaign?.data.build);
     this.campaign?.place(this);
@@ -130,6 +132,7 @@ export class World {
       enemy.lastSwing = enemy.lastHit = -Infinity;
       enemy.respawnAt = Infinity;
     }
+    this.field?.deploy(this.campaign?.data.rating.difficulty === 'hard');
     this.field?.reset(this.tick);
     this.campaign?.place(this);
     this.practice?.place(this);

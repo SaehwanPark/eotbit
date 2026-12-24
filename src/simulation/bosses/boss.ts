@@ -10,6 +10,15 @@ import type { World } from '../worldRuntime';
 
 export abstract class Boss extends Enemy {
   active = false;
+  hard = false;
+  extensionAt: number | null = null;
+  cue = '';
+  override get maxHp() {
+    return this.hard ? Math.round(this.baseHp * 1.2) : this.baseHp;
+  }
+  protected chain(world: World, pattern: string) {
+    world.emit({ type: 'BOSS_CHAIN', tick: world.tick, boss: this.kind, pattern });
+  }
   phase: 1 | 2 = 1;
   charge: 'idle' | 'warning' | 'rush' = 'idle';
   angle = 0;
@@ -37,6 +46,9 @@ export abstract class Boss extends Enemy {
   }
 
   reset() {
+    this.extensionAt = null;
+    this.cue = '';
+    this.hard = false;
     this.ground = this.arena.elevation;
     this.x = this.arena.x;
     this.z = this.arena.z;
@@ -56,6 +68,8 @@ export abstract class Boss extends Enemy {
     if (this.active || world.campaign!.data.bosses[kind]) return;
     if (Math.hypot(world.x - arena.x, world.z - arena.z) > arena.flatRadius - 0.65) return;
     this.reset();
+    this.hard =
+      world.campaign!.data.rating.difficulty === 'hard' && world.campaign!.data.stageId === 1;
     this.hp = this.maxHp;
     this.active = true;
     world.barrage.clear();

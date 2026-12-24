@@ -43,6 +43,8 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
+  if (/^(fork-|trial-)/.test(source))
+    return scenarioSchema.parse((await import('./expedition/trials')).trial(source));
   const sky = /^(sky|stair|summit|rescue)-(2026|4)$/.exec(source);
   const palace = /^palace-(2026|4)$/.exec(source);
   const rooms = /^snow-([1-6])$/.exec(source);
