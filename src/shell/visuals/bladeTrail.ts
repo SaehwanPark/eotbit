@@ -78,6 +78,7 @@ export function createBladeTrail(root: Group, blade: Group) {
     const { action, now, started, polarity } = fighter;
     trail.visible = false;
     if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
+    if (fighter.lastSwitch > started) return;
     const heavy = action.kind === 'RELEASE_MELEE';
     const ground = action.kind === 'ATTACK' && !action.aerial;
     const span = heavy ? 6 : ground && action.comboStep === 2 ? 4 : 3;

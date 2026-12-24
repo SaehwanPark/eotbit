@@ -60,6 +60,10 @@ export function createContact(scene: Scene, world: World) {
       shake = -Infinity;
       return;
     }
+    if (event.type === 'POLARITY_SWITCHED') {
+      for (const spot of spots) if (spot.cut) spot.start = -Infinity;
+      return;
+    }
     if (event.type === 'MELEE_HIT' && !event.first) return;
     const spot = spots[slot]!;
     switch (event.type) {

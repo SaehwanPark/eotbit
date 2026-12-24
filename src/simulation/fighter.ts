@@ -97,6 +97,7 @@ export class Fighter {
   sprinting = false;
   private winded = false;
   switchAt = 0;
+  lastSwitch = -Infinity;
   lastRhythm = -Infinity;
   lastRhythmGain = 0;
   afterimageUntil = 0;
@@ -171,6 +172,7 @@ export class Fighter {
     this.polarity = change.to;
     this.storeCharge(change.to, this.reserve[change.to]);
     this.reserve[change.to] = 0;
+    this.lastSwitch = this.now;
     this.switchAt = this.now + ticks(change.cooldown);
     const before = this.stamina;
     if (change.isRhythm) {
