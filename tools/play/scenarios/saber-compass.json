@@ -1,0 +1,134 @@
+{
+  "seed": 2026,
+  "steps": [
+    { "input": [{ "kind": "key", "code": "ArrowRight", "down": true }], "ticks": 78 },
+    { "input": [{ "kind": "key", "code": "ArrowRight", "down": false }], "ticks": 11 },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 7,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": { "kind": "ATTACK", "comboStep": 1, "phase": "active" },
+          "locked": null
+        },
+        "threats": [null, null, null, null, null, null, "white", null, null, null, null, null]
+      }
+    },
+    { "ticks": 20 },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 7,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "active" } },
+        "threats": [null, null, null, null, null, null, "white", null, null, null, null, null]
+      }
+    },
+    { "ticks": 19 },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 10,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 3, "phase": "active" } } }
+    },
+    {
+      "ticks": 21,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 3, "phase": "recovery" } },
+        "threats": [null, null, null, null, null, null, "black", null, null, null, null, null]
+      }
+    },
+    {
+      "ticks": 71,
+      "capture": true,
+      "expect": {
+        "player": { "hp": 40, "locked": null },
+        "threats": [null, null, null, null, null, null, "beam-white", null, null, null, null, null]
+      }
+    },
+    { "ticks": 27 },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": true }], "ticks": 30 },
+    {
+      "input": [{ "kind": "key", "code": "KeyA", "down": false }],
+      "ticks": 5,
+      "capture": true,
+      "expect": {
+        "player": { "hp": 40 },
+        "threats": [null, null, null, null, null, "beam-white", null, null, null, null, null, null]
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 27,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 26,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 7,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 3, "phase": "startup" } },
+        "threats": [null, null, null, null, null, "charge", null, null, null, null, null, null],
+        "tick": 366,
+        "events": [{ "type": "CHARGE_WARNING", "tick": 366 }]
+      }
+    },
+    {
+      "ticks": 3,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": { "kind": "ATTACK", "comboStep": 3, "phase": "active" },
+          "locked": null
+        },
+        "threats": [null, null, null, null, null, "charge", null, null, null, null, null, null],
+        "tick": 369
+      }
+    },
+    {
+      "ticks": 6,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 3, "phase": "recovery" } },
+        "threats": [null, null, null, null, null, "charge", null, null, null, null, null, null]
+      }
+    },
+    {
+      "ticks": 21,
+      "capture": true,
+      "expect": {
+        "player": { "hp": 40, "locked": null },
+        "threats": [null, null, null, null, null, "charge", null, null, null, null, null, null],
+        "tick": 396,
+        "hazards": { "charge": "rush" }
+      }
+    }
+  ]
+}

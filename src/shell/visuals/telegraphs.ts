@@ -124,7 +124,7 @@ export function createTelegraphs(scene: Scene, world: World) {
           boss.angle,
           tick - boss.warningAt,
           boss.warningLength,
-          boss.kind === 'monolith' ? 2.6 : 1.7,
+          boss.kind === 'monolith' ? 2.3 : boss.kind === 'eclipse' ? 1.47 : 1.7,
         );
       for (const enemy of world.field.enemies) {
         if (enemy.hp > 0 && (enemy.mode === 'warning' || enemy.mode === 'rush')) {
