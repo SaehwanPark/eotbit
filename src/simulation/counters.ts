@@ -43,7 +43,7 @@ export class Counters {
   readonly pending: Orb[] = [];
   schedule(w: World, e: FieldEnemy) {
     const c = w.campaign!.data;
-    if (c.stageId !== 1 || e.directKill !== w.tick) return;
+    if (e.directKill !== w.tick) return;
     const order = this.pending.filter((o) => o.started === w.tick).length;
     const plan = counterPlan(c.rating.difficulty, e.spawn.role === 'elite', order);
     if (!plan) return;

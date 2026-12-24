@@ -109,7 +109,7 @@ export class Field {
     );
     for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed, stage));
     this.baseCount = this.enemies.length;
-    if (stage === 1 && version === plainVersion) {
+    if (version === plainVersion) {
       for (const spawn of reinforcements(this.layout.spawns, this.baseCount)) {
         const enemy = new FieldEnemy(spawn, bySite.get(spawn.site), seed, stage);
         enemy.hp = 0;
