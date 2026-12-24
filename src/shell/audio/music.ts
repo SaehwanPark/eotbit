@@ -10,7 +10,7 @@ class Playback {
   constructor(track: Track, stage: number, onend: () => void) {
     this.sound = new Howl({
       src: [
-        (stage >= 2 && stage <= 3 && track !== 'wind' ? '/episode/' + stage + '/' : '/highland/') +
+        (stage >= 2 && stage <= 4 && track !== 'wind' ? '/episode/' + stage + '/' : '/highland/') +
           track +
           '.ogg',
       ],

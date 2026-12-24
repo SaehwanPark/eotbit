@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const sceneSchema = z.enum([
   'retry-2',
   'retry-3',
+  'retry-4',
+  'snow',
+  'ice',
   'horn',
   'mine',
   'furnace',

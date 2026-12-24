@@ -70,6 +70,7 @@ export class Fighter {
     tick: number;
     angle: number;
   } | null = null;
+  frostUsedAt = -Infinity;
   parriedAt = -Infinity;
   strike: { tick: number; x: number; y: number; z: number } | null = null;
   fallenAt = -Infinity;

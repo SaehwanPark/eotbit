@@ -1,3 +1,4 @@
+import { snow } from './snow';
 import { sceneJourney } from '../../../src/app/playScenes';
 import assert from 'node:assert/strict';
 import { newJourney } from '../../../src/domain/progression/journey';
@@ -24,23 +25,32 @@ export function runChapter(start: Journey, side: boolean) {
   const { field, world } = p;
   p.act(1, [], ['confirm']);
   p.checkpoint(true);
-  travel(p, 0, 1);
-  if (side) {
-    travel(p, 1, 2);
-    travel(p, 2, 3);
-  } else travel(p, 1, 3);
-  travel(p, 3, 4);
-  assert(
-    fight(p, field.monolith, stage === 1 ? 'range' : 'melee', stage === 1 ? 12 : 8),
-    field.monolith.name,
-  );
-  p.walk(field.monolith.arena, 2);
-  travel(p, 4, 5);
+  if (stage === 4) snow(p, side ? 3 : 0);
+  else {
+    travel(p, 0, 1);
+    if (side) {
+      travel(p, 1, 2);
+      travel(p, 2, 3);
+    } else travel(p, 1, 3);
+    travel(p, 3, 4);
+    assert(
+      fight(p, field.monolith, stage === 1 ? 'range' : 'melee', stage === 1 ? 12 : 8),
+      field.monolith.name,
+    );
+    p.walk(field.monolith.arena, 2);
+    travel(p, 4, 5);
+  }
   if (stage === 1) rest(p, ['vit', 'vit', 'vit', 'vit', 'end', 'res', 'forgeWhite', 'white']);
   else grow(p, stage * 10 - 5, stage);
-  const fork = side ? 7 : 6;
-  travel(p, 5, fork);
-  travel(p, fork, 8);
+  if (stage === 4) {
+    travel(p, 5, 1);
+    travel(p, 1, 3);
+    travel(p, 3, 8);
+  } else {
+    const fork = side ? 7 : 6;
+    travel(p, 5, fork);
+    travel(p, fork, 8);
+  }
   travel(p, 8, 9);
   if (stage === 1) rest(p, ['vit', 'res', 'end']);
   else grow(p, stage * 10, stage + 1);

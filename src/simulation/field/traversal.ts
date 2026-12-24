@@ -1,3 +1,4 @@
+import { episodeFloor } from '../../domain/world/episodeFloor';
 import { plainVersion } from '../../domain/progression/journey';
 import {
   coordinates,
@@ -240,6 +241,8 @@ export class Traversal {
   }
   // 지면파를 표시할 때에도 같은 발판, 단차와 협곡을 사용한다. 빈 공간에는 파면이 없다.
   surface(world: World, p: Point, origin?: Point & { ground: number }) {
+    const support = episodeFloor(this.field.layout.stageId, p, world.fighter.polarity);
+    if (support) return support.height;
     const c = this.section(p);
     const hit = c && this.probe(world, c, p);
     if (hit) return hit.y;
@@ -276,9 +279,9 @@ export class Traversal {
       world.emit({ type: 'CORRIDOR_REWARD', tick: world.tick, amount: 500 });
     }
   }
-  private retry(world: World, c: Crossing) {
+  private retry(world: World, c: Crossing | null) {
     const f = world.fighter;
-    const damage = c.optional ? 0 : Math.max(0, Math.min(f.hp - 1, f.stats.maxHp * 0.15));
+    const damage = c?.optional ? 0 : Math.max(0, Math.min(f.hp - 1, f.stats.maxHp * 0.15));
     f.hp -= damage;
     world.x = this.safe.x;
     world.z = this.safe.z;
@@ -288,15 +291,16 @@ export class Traversal {
     f.land();
     this.lost = null;
     this.sequence = 0;
-    for (const s of c.stones) this.broken.delete(s);
-    world.emit({ type: 'RETRY', tick: world.tick, optional: c.optional, damage });
+    if (c) for (const s of c.stones) this.broken.delete(s);
+    world.emit({ type: 'RETRY', tick: world.tick, optional: c?.optional ?? false, damage });
   }
   advance(world: World) {
     const terrain = this.field.terrain;
     const c = this.section(world);
     const landing = world.fighter.airborne && !world.flight.rising;
     const hit = c ? this.probe(world, c, world, landing) : null;
-    const base = this.terrainHeight(world, c);
+    const support = episodeFloor(this.field.layout.stageId, world, world.fighter.polarity);
+    const base = support?.height ?? this.terrainHeight(world, c);
     const upper = this.terraceHeight(world);
     // 수평 이동 뒤 오르막이 직전 발 높이를 지나도 비행의 착지 범위 안이면 받친다.
     const deck = this.deck(world);
@@ -323,13 +327,13 @@ export class Traversal {
     world.flight.advance(
       world,
       floor,
-      lostSupport,
+      lostSupport || !!(support && !Number.isFinite(support.height)),
       world.ground < deck - 0.25 ? deck - 2.05 : Infinity,
     );
     if (world.fighter.airborne) {
       this.standing = null;
       if (!Number.isFinite(floor) && world.ground < this.safe.y - 4.5) {
-        if (this.lost) this.retry(world, this.lost);
+        if (this.lost || support) this.retry(world, this.lost);
         else {
           world.emit({ type: 'CLIFF_FALL', tick: world.tick });
           world.fighter.hp = 0;
@@ -348,6 +352,7 @@ export class Traversal {
     this.standing = hit;
     if (
       !c &&
+      (!support || support.fixed) &&
       (terrain.edgeDistance(world.x, world.z) < 0.45 ||
         (this.overShelf(world) && world.ground === this.shelf.y))
     )

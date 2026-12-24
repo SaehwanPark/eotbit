@@ -1,3 +1,4 @@
+import { snowGraph } from './snow';
 import { locations } from '../progression/chapters';
 import { mulberry32 } from '../shared/prng';
 import { plainVersion } from '../progression/journey';
@@ -60,7 +61,7 @@ function plainsRole(s: Spawn<Site>): Spawn<Site> {
 
 export function planPlains(masterSeed: number, stageId = 1, attempts = 19): Highland {
   const seeds = worldSeeds(masterSeed, stageId, plainVersion);
-  const graph = plainsGraph(seeds.graph, stageId);
+  const graph = stageId === 4 ? snowGraph() : plainsGraph(seeds.graph, stageId);
   const spawns = populate(graph, seeds.squads, false).map((s) => {
     if (stageId === 1) return plainsRole(s);
     if (stageId === 2 && s.site.id === 3 && s.x < 0) return { ...s, role: 'gunner' as const };
@@ -77,8 +78,9 @@ export function planPlains(masterSeed: number, stageId = 1, attempts = 19): High
     terraces: [],
     props: decorate(graph, seeds.props, attempts).filter(
       (p) =>
-        !p.pillar ||
-        graph.sites.some((s) => Math.hypot(p.x - s.x, p.z - s.z) <= s.flatRadius + 0.9),
+        (stageId !== 4 || p.z < -125) &&
+        (!p.pillar ||
+          graph.sites.some((s) => Math.hypot(p.x - s.x, p.z - s.z) <= s.flatRadius + 0.9)),
     ),
   };
 }

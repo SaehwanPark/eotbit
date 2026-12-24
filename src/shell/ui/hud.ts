@@ -81,11 +81,11 @@ function fieldGuide(world: World) {
     const current = field.current;
     const section = field.traversal.active;
     const goal =
-      field.layout.stageId === 4
+      field.layout.stageId === 5
         ? undefined
         : field.shortcut.riding
           ? field.shortcut.upper.site
-          : (section?.route.to ?? field.next);
+          : (field.snow?.target(world) ?? section?.route.to ?? field.next);
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
@@ -263,7 +263,7 @@ function promptFor(world: World) {
         );
       if (world.field!.current.id === 3) return '등불 점화 · 갱문으로';
     }
-    if (campaign.data.stageId === 4 && world.z < 0)
+    if (campaign.data.stageId === 5 && world.z < 0)
       return '다음 구간 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);

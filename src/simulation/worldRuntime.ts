@@ -263,7 +263,17 @@ export class World {
           Math.atan2(enemy.x - this.x, this.z - enemy.z),
         );
       const drop = action.aerial ? this.flight.drop(this.ground) : 0;
-      const poiseDamage = this.fighter.stats.poise * (action.aerial ? plungePoise(drop) : 10);
+      const f = this.fighter;
+      if (
+        first &&
+        !action.aerial &&
+        f.build.cores[polarity] === 'frost' &&
+        this.tick - f.parriedAt <= 120 &&
+        f.frostUsedAt < f.parriedAt
+      )
+        f.frostUsedAt = started;
+      const poiseDamage =
+        f.stats.poise * (action.aerial ? plungePoise(drop) : f.frostUsedAt === started ? 13 : 10);
       enemy.poise -= poiseDamage;
       if (enemy.poise <= 0) {
         enemy.poise = enemy.maxPoise;

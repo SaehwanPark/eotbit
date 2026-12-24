@@ -1,3 +1,4 @@
+import { seals } from '../src/domain/world/snow';
 import assert from 'node:assert/strict';
 import { onRoute } from '../src/domain/world/graph';
 import { travelTo } from '../src/domain/progression/travel';
@@ -35,6 +36,9 @@ function verify(seed: number, stage: Chapter) {
       const h = field.terrain.getTerrainHeight(x, z);
       if (stage === 1) assert.equal(h, 0);
       assert(Number.isFinite(h));
+      if (stage === 4 && x >= 39 && x <= 81) {
+        world.fighter.polarity = x > 62 ? 'black' : 'white';
+      }
       assert.equal(field.traversal.surface(world, { x, z }), h);
     }
   }
@@ -59,6 +63,7 @@ function verify(seed: number, stage: Chapter) {
   for (const stone of field.stones) {
     const record = {
       ...start,
+      ...(stage === 4 ? { seals } : {}),
       bosses: { monolith: true, eclipse: false },
       checkpoint: stone.kind,
       activated: field.stones.map((s) => s.kind),
@@ -70,7 +75,7 @@ function verify(seed: number, stage: Chapter) {
     assert(field.canStand(world.x, world.z));
   }
 }
-for (const stage of [1, 2, 3] as const)
+for (const stage of [1, 2, 3, 4] as const)
   for (let seed = 0; seed < 1000; seed++) {
     try {
       verify(seed, stage);
