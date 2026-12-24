@@ -174,7 +174,8 @@ export function threatMarkers(hud: HTMLElement, world: World) {
     }
     if (!visible) return;
     point.set(world.x, world.ground + 1.1, world.z).project(camera);
-    const top = Math.max(28, Math.min(64, (1 - point.y) * 50));
+    // 후방 표식을 발밑의 전환 안내 위에 둔다. 근접 고정에서 크게 내려다볼 때도 겹치지 않는다.
+    const top = Math.max(28, Math.min(world.field?.boss ? 56 : 60, (1 - point.y) * 50));
     anchor.style.transform = 'translate(' + (1 + point.x) * 50 + 'vw,' + top + 'dvh)';
   };
 }

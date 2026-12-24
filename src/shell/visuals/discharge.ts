@@ -34,7 +34,12 @@ export function createDischarge(root: Group, blade: Group) {
   geometry.setAttribute('position', path.setUsage(DynamicDrawUsage));
   geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   geometry.setIndex(faces);
-  const uniforms = { dark: { value: false }, cool: { value: false }, age: { value: 0 } };
+  const uniforms = {
+    dark: { value: false },
+    cool: { value: false },
+    age: { value: 0 },
+    life: { value: 10 },
+  };
   const material = new ShaderMaterial({
     uniforms,
     transparent: true,
@@ -52,12 +57,12 @@ export function createDischarge(root: Group, blade: Group) {
       }`,
     fragmentShader: `
       uniform bool dark,cool;
-      uniform float age;
+      uniform float age,life;
       varying vec2 coord;
       void main(){
         float t=coord.x, d=abs(coord.y);
         float advance=min(1.2,.55+age*.26);
-        float fade=(1.-smoothstep(1.,10.,age))*(1.-smoothstep(advance-.24,advance,t));
+        float fade=(1.-smoothstep(1.,life,age))*(1.-smoothstep(advance-.24,advance,t));
         float edge=dark?smoothstep(.42,.79,d):1.-smoothstep(.0,.51,d);
         vec3 ink=dark?vec3(.011,.001,.014):vec3(.036,.8,1.5);
         vec3 light=dark?vec3(2.6,.032,.16):vec3(1.1,2.,2.3);
@@ -74,12 +79,13 @@ export function createDischarge(root: Group, blade: Group) {
   const point = new Vector3();
   let began = -Infinity;
 
-  function draw(world: World, cool: boolean) {
+  function draw(world: World, cool: boolean, danger: boolean) {
     const dark = world.fighter.polarity === 'black';
     point.set(0, bladeBase + bladeLength, 0).applyMatrix4(blade.matrixWorld);
     const height = floorAt(world, point.x, point.z);
     if (!Number.isFinite(height) || Math.abs(point.y - height) > 0.15) return false;
     const count = cool ? 4 : rays;
+    const widthScale = danger ? 0.6 : 1;
     for (let i = 0; i < count; i++) {
       const side = i % 2 === 0 ? 1 : -1;
       const spread = (Math.floor(i / 2) + 1) / (count / 2);
@@ -112,7 +118,7 @@ export function createDischarge(root: Group, blade: Group) {
             ? 0.118 * (1 - Math.abs(2 * t - 1))
             : 0.066 * (1 - t * t);
         for (const sign of [-1, 1]) {
-          const w = sign * width,
+          const w = sign * width * widthScale,
             k = (i * (segments + 1) + j) * 2;
           path.setXYZ(
             k + Number(sign === 1),
@@ -127,10 +133,11 @@ export function createDischarge(root: Group, blade: Group) {
     path.needsUpdate = true;
     uniforms.dark.value = dark;
     uniforms.cool.value = cool;
+    uniforms.life.value = danger ? 6 : 10;
     return true;
   }
 
-  return (world: World) => {
+  return (world: World, danger: boolean) => {
     const { action, now, airborne } = world.fighter;
     mesh.visible = false;
     if (action.kind !== 'ATTACK' || action.aerial || action.comboStep !== 3 || airborne)
@@ -139,8 +146,8 @@ export function createDischarge(root: Group, blade: Group) {
     const cool = action.firstHit === null;
     const start = action.firstHit ?? action.recoveryAt;
     const age = now - start;
-    if (age === 0) began = draw(world, cool) ? now : -Infinity;
-    if (age < 0 || age >= 10 || began !== start) return false;
+    if (age === 0) began = draw(world, cool, danger) ? now : -Infinity;
+    if (age < 0 || age >= uniforms.life.value || began !== start) return false;
     uniforms.age.value = age;
     mesh.matrix.copy(root.matrixWorld).invert();
     mesh.matrixWorldNeedsUpdate = true;

@@ -3,26 +3,9 @@ import { readScenario } from './scenario';
 import { sendInput } from './session';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
-import { saberCues, spriteMap } from '../../src/shell/audio/cues';
+import { installAudioProbe } from './audioProbe';
+import { saberCues } from '../../src/shell/audio/cues';
 
-type AudioProbe = {
-  starts: string[];
-  loops: number[];
-  hums: string[];
-  active: number;
-  beam: number;
-  outputMs: number;
-};
-
-declare global {
-  interface Window {
-    audioProbe: () => AudioProbe;
-    indexSaberClips: () => Promise<number>;
-  }
-}
-
-// Howler와 빛칼의 재생 요청이 실제로 Web Audio까지 내려갔는지 확인한다.
-// 배포본에는 계측을 추가하지 않는다.
 const server = await createServer({
   logLevel: 'silent',
   server: { host: '127.0.0.1', port: 0, hmr: false },
@@ -37,76 +20,7 @@ try {
   page.setDefaultTimeout(6000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript(
-    ({ bank, clips }) => {
-      const starts: string[] = [];
-      // 전환과 반발은 모두 340ms다. 실제 출력과 똑같이 디코딩한 파일에서 표본을 대조한다.
-      const labels = new Map<string, string>();
-      let sampleRate = 0;
-      const pcm = {
-        key(buffer: AudioBuffer) {
-          const data = buffer.getChannelData(0);
-          return [
-            buffer.length,
-            ...[3, 5, 7, 11].map((n) => data[Math.floor(data.length / n)]),
-          ].join('/');
-        },
-      };
-      window.indexSaberClips = async () => {
-        const decoder = new OfflineAudioContext(1, 1, sampleRate);
-        await Promise.all(
-          clips.map(async (name) => {
-            const response = await fetch('/saber/' + name + '.wav');
-            const buffer = await decoder.decodeAudioData(await response.arrayBuffer());
-            labels.set(pcm.key(buffer), name);
-          }),
-        );
-        return labels.size;
-      };
-      const live = new Set<AudioBufferSourceNode>();
-      let outputMs = 0,
-        beam = 0;
-      const oscillate = OscillatorNode.prototype.start;
-      OscillatorNode.prototype.start = function (...args) {
-        beam++;
-        this.addEventListener('ended', () => beam--);
-        return oscillate.apply(this, args);
-      };
-      const play = AudioBufferSourceNode.prototype.start;
-      AudioBufferSourceNode.prototype.start = function (...args) {
-        const buffer = this.buffer;
-        if (buffer && buffer.duration > 0.01) {
-          const ms = Math.round(buffer.duration * 1000);
-          const offset = Math.round((args[1] ?? 0) * 1000);
-          sampleRate = buffer.sampleRate;
-          const label = this.loop
-            ? 'hum'
-            : ms > 3000
-              ? Object.entries(bank).find(([, [at]]) => at === offset)?.[0]
-              : pcm.key(buffer);
-          starts.push(label ?? String(ms));
-          live.add(this);
-          this.addEventListener('ended', () => live.delete(this));
-          if (this.context instanceof AudioContext)
-            outputMs = 1000 * (this.context.baseLatency + this.context.outputLatency);
-        }
-        return play.apply(this, args);
-      };
-      window.audioProbe = () => ({
-        starts: starts.map((key) => labels.get(key) ?? key),
-        hums: Array.from(live)
-          .filter((source) => source.loop && source.buffer)
-          .map((source) => labels.get(pcm.key(source.buffer!)) ?? '미확인'),
-        active: live.size,
-        beam,
-        outputMs,
-        loops: Array.from(live)
-          .filter((source) => source.loop)
-          .map((source) => source.playbackRate.value),
-      });
-    },
-    { bank: spriteMap(), clips: [...Object.keys(saberCues), 'white-hum', 'black-hum'] },
-  );
+  await installAudioProbe(page);
   const url = server.resolvedUrls!.local[0];
   const state = () => page.evaluate(() => window.audioProbe());
   const loops = (n: number) =>
@@ -257,7 +171,14 @@ try {
   }
   await page.keyboard.press('m');
   await page.waitForFunction(() => !window.audioProbe().active);
-  console.log('반복·제동·전환·재시작·음소거', { rate, ...(await state()) });
+  const { starts, ...stopped } = await state();
+  console.log('반복·제동·전환·재시작·음소거', {
+    rate,
+    counts: Object.fromEntries(
+      Object.keys(saberCues).map((name) => [name, starts.filter((s) => s === name).length]),
+    ),
+    ...stopped,
+  });
 
   await page.goto(url + '?training', { waitUntil: 'networkidle' });
   await page.mouse.click(640, 360);

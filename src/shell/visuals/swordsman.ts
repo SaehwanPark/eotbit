@@ -91,6 +91,7 @@ export function createSwordsman() {
   const stroke = new GroundStroke();
   const trail = createBladeTrail(root, blade);
   const discharge = createDischarge(root, blade);
+  let danger = false;
   function update(world: World) {
     const wave = world.tick / 60;
     const { gait, fighter } = world;
@@ -224,7 +225,20 @@ export function createSwordsman() {
     }
     beam.scale.y = edge.scale.y = length;
     beam.position.y = edge.position.y = bladeBase + 0.5 * bladeLength * length;
-    glow.opacity *= lit;
+    // 마지막 탄이 사라진 직후 꺼진 잔상이 다시 뜨지 않게 이번 공격까지만 좁은 폭을 유지한다.
+    const charge = world.field?.boss?.charge ?? world.pattern.charge;
+    danger =
+      action.kind === 'ATTACK' &&
+      !action.aerial &&
+      ((danger && fighter.age > 0) ||
+        world.barrage.shots.count > 0 ||
+        charge === 'warning' ||
+        charge === 'rush' ||
+        world.barrage.beams.some((beam) => beam.active) ||
+        !!world.field?.enemies.some((enemy) => enemy.mode === 'warning' || enemy.mode === 'rush'));
+    edge.scale.x = edge.scale.z = danger ? 0.84 : 1;
+    glow.opacity *= lit * (danger ? 0.72 : 1);
+    if (danger && fighter.polarity === 'white') light.color.multiplyScalar(0.74);
     pose(
       world,
       swing * (1 - kneel),
@@ -246,8 +260,8 @@ export function createSwordsman() {
     body.position.z -= body.matrix.elements[6]! * 0.89;
     body.position.y += (1 - body.matrix.elements[5]!) * 0.89;
     updateArmor();
-    trail(fighter, length);
-    return discharge(world);
+    trail(fighter, length, danger);
+    return discharge(world, danger);
   }
   return { root, blade, update };
 }

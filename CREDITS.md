@@ -8,7 +8,7 @@
 
 ## 빛칼 효과음
 
-[OpenAI Sound로 제작한 원음](docs/saber-sfx/) 중 `white-hum.wav`, `black-hum.wav`, `brake.wav`, `snap.wav`, `rebound.wav`, `sear.wav`, `rise.wav`, `slam.wav`, `burst.wav`, `cool.wav`, `switch.wav`, `rhythm.wav`를 게임에서 사용한다. [변환 도구](tools/prepare-saber.ts)가 FFmpeg로 메타데이터를 빼고 48kHz 16비트 모노 PCM으로 묶어 같은 이름으로 `public/saber/`에 쓴다. 길이와 두 험의 반복 경계는 그대로다. `npm run audio:saber`로 배포 파일만 다시 만들 수 있다. 기존 뱅크를 갱신하는 `npm run audio`와 독립적이다.
+[OpenAI Sound로 제작한 원음](docs/saber-sfx/) 중 `white-hum.wav`, `black-hum.wav`, `brake.wav`, `snap.wav`, `rebound.wav`, `sear.wav`, `rise.wav`, `slam.wav`, `burst.wav`, `cool.wav`, `switch.wav`, `rhythm.wav`를 게임에서 사용한다. [변환 도구](tools/prepare-saber.ts)가 FFmpeg로 메타데이터를 빼고 48kHz 16비트 모노 PCM으로 묶어 같은 이름으로 `public/saber/`에 쓴다. 동색 반발음(`rebound.wav`)은 작은 스피커를 고려해 600Hz 기준 고역 셸프 필터로 중고역을 최대 10dB 높였다. 길이와 두 험의 반복 경계는 그대로다. `npm run audio:saber`로 배포 파일만 다시 만들 수 있다. 기존 뱅크를 갱신하는 `npm run audio`와 독립적이다.
 
 ## 장 도입 효과음
 
