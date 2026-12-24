@@ -18,7 +18,10 @@ import { forgeGoals, pattern } from './checkpoint';
 function grow(p: Pilot, goal: number, forge: number) {
   const keys: ShrineRow[] = [];
   const { build } = p.campaign.data;
-  for (let i = level(build.stats); i < goal; i++) keys.push(pattern[i % pattern.length]!);
+  const order = p.policy?.bladeBuild
+    ? (['vit', 'vit', 'str', 'vit', 'str', 'pol', 'str', 'str', 'end', 'vit'] as const)
+    : pattern;
+  for (let i = level(build.stats); i < goal; i++) keys.push(order[i % order.length]!);
   const stock = { ...build.crystals };
   for (let i = build.saber; i < forge; i++) {
     const color = stock.white >= stock.black ? 'white' : 'black';
@@ -43,6 +46,16 @@ export function runChapter(
   }
   const { seed, stageId: stage } = start;
   const { field, world } = p;
+  if (policy?.select) {
+    p.campaign.choice = 'start';
+    p.campaign.opening = false;
+    p.act(1);
+    p.checkpoint(true);
+    if (policy.select !== 'normal') p.act(1, [], [policy.select === 'hard' ? 'down' : 'up']);
+    p.act(1, [], ['confirm']);
+    assert.equal(p.campaign.data.rating.difficulty, policy.select);
+    p.checkpoint();
+  }
   p.act(1, [], ['confirm']);
   p.checkpoint(true);
   if (stage === 4) snow(p, side ? 3 : 0);
@@ -70,7 +83,7 @@ export function runChapter(
     const won = fight(
       p,
       field.monolith,
-      policy?.strategy === 'ordinary' ? 'kite' : 'melee',
+      policy?.bossStyle ?? (policy?.strategy === 'ordinary' ? 'kite' : 'melee'),
       policy?.bossCadence ?? 8,
     );
     if (!won && policy?.oneAttempt) return p;
@@ -118,7 +131,12 @@ export function runChapter(
     stage <= 4 || stage === 6
       ? (['kite', 'counter', 'melee', 'parry', 'range'] as const)
       : (['counter', 'melee', 'kite', 'parry', 'range'] as const);
-  for (const tactic of policy?.strategy === 'ordinary' ? (['kite'] as const) : tactics) {
+  const approaches = policy?.finalStyle
+    ? [policy.finalStyle]
+    : policy?.strategy === 'ordinary'
+      ? (['kite'] as const)
+      : tactics;
+  for (const tactic of approaches) {
     if (!world.fighter.hp) retry(p);
     if (fight(p, field.eclipse, tactic, policy?.finalCadence ?? policy?.bossCadence ?? 8)) break;
     if (policy?.oneAttempt) return p;
@@ -130,9 +148,10 @@ export function runChapter(
       p.checkpoint(true);
     }
     assert(field.night!.active);
-    for (const tactic of policy?.strategy === 'ordinary' ? (['kite'] as const) : tactics) {
+    for (const tactic of policy?.nightCadence ? (['melee'] as const) : approaches) {
       if (!world.fighter.hp) retry(p);
-      if (fight(p, field.night!, tactic, policy?.bossCadence ?? 8)) break;
+      if (fight(p, field.night!, tactic, policy?.nightCadence ?? policy?.bossCadence ?? 8)) break;
+      if (policy?.oneAttempt) return p;
     }
     assert.equal(p.campaign.data.completions, 1);
     for (const ticks of [80, 210, 194, 131, 152]) {

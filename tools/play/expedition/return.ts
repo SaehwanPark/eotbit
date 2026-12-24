@@ -1,3 +1,4 @@
+import { difficulties, type Difficulty } from '../../../src/domain/progression/difficulty';
 import { duels } from '../../../src/domain/progression/practice';
 import { fight } from './boss';
 import type { ScenarioStep } from '../scenario';
@@ -83,8 +84,9 @@ function checkPractice(p: Pilot, capture = true) {
   };
 }
 
-export function practice(seed: number) {
-  const saved = sceneJourney('complete', seed)!;
+export function practice(seed: number, rated?: { saved: Journey; difficulty: Difficulty }) {
+  const saved = rated?.saved ?? sceneJourney('complete', seed)!;
+  const difficulty = rated?.difficulty ?? saved.rating.difficulty;
   const steps: ScenarioStep[] = [];
   let home = new Pilot(saved);
   const indexes = seed === 2026 ? duels.map((_, i) => i) : [14, 13, 0];
@@ -100,18 +102,34 @@ export function practice(seed: number) {
     const n = Math.min(index, duels.length - index);
     for (let i = 0; i < n; i++) tap(home, direction);
     const duel = duels[index]!;
+    if (rated) {
+      for (let turn = 0; turn < difficulties.length; turn++) {
+        tap(home, 'turnRight');
+        if (home.campaign.practiceDifficulty === difficulty) break;
+      }
+      assert.equal(home.campaign.practiceDifficulty, difficulty);
+    }
     home.checkpoint(index === 14 || !index);
-    home.steps.at(-1)!.expect!['shrine'] = { menu: true, practiceIndex: index };
+    home.steps.at(-1)!.expect!['shrine'] = {
+      menu: true,
+      practiceIndex: index,
+      practiceDifficulty: difficulty,
+    };
     tap(home, 'confirm');
     assert.equal(home.campaign.practiceRequest, index);
     steps.push(...home.steps);
-    const p = new Pilot(saved, duel);
+    const p = new Pilot({ ...saved, rating: { ...saved.rating, difficulty } }, duel);
     p.act(42);
     p.steps[0]!.reload = true;
     const boss = p.field[duel.target]!;
     assert.equal(p.field.boss?.name, duel.name);
     checkPractice(p);
-    if (index === 14) {
+    if (rated) {
+      assert.equal(boss.hard, difficulty === 'hard');
+      p.steps.at(-1)!.expect!['boss'] = { maxHp: boss.maxHp };
+      p.steps.at(-1)!.expect!['journey'] = { rating: { difficulty } };
+      p.strategy = difficulty === 'easy' ? 'blade' : 'counter';
+    } else if (index === 14) {
       p.act(2200);
       assert.equal(p.world.practice!.result, 'lost');
       checkPractice(p);
@@ -123,8 +141,16 @@ export function practice(seed: number) {
         checkPractice(p);
       }
     }
-    if (!index || (index >= 13 && seed === 4)) {
-      const win = fight(p, boss, index === 14 ? 'kite' : 'melee', index === 13 ? 8 : 6);
+    if (rated || !index || (index >= 13 && seed === 4)) {
+      const cadence = difficulty === 'easy' && index >= 13 ? (index === 13 ? 6 : 5) : 8;
+      const win = rated
+        ? fight(p, boss, 'melee', cadence)
+        : fight(p, boss, index === 14 ? 'kite' : 'melee', index === 13 ? 8 : 6);
+      if (rated)
+        for (const step of p.steps.slice(1, -1)) {
+          delete step.capture;
+          delete step.expect;
+        }
       assert(win, duel.name);
       checkPractice(p);
       assert.equal(p.world.practice!.result, 'won');
@@ -138,7 +164,7 @@ export function practice(seed: number) {
       p.world.practice!.result ?? 'exit',
       p.world.rewards.heals,
     );
-    if (index !== 1) {
+    if (rated || index !== 1) {
       tap(p, 'interact');
       checkPractice(p, false);
     }
@@ -147,5 +173,10 @@ export function practice(seed: number) {
     home.checkpoint(index === 14 || index === 0);
     home.steps.at(-1)!.expect!['journey'] = z.json().parse(saved);
   }
-  return { seed, scene: 'complete', mode: 'field', steps: [...steps, ...home.steps] };
+  return {
+    seed,
+    ...(rated ? { initialSave: saved } : { scene: 'complete' }),
+    mode: 'field',
+    steps: [...steps, ...home.steps],
+  };
 }

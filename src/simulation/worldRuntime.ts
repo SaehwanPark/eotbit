@@ -100,6 +100,15 @@ export class World {
     this.view.update(this, true);
   }
 
+  canLock(enemy: Enemy) {
+    return (
+      enemy.hp > 0 &&
+      (!this.field ||
+        (Math.hypot(enemy.x - this.x, enemy.z - this.z) <= 28 &&
+          this.field.traversal.clear(this, enemy)))
+    );
+  }
+
   private lock(enemy: Enemy | null) {
     this.locked = enemy;
     this.emit({ tick: this.tick, type: 'LOCK', target: enemy?.id ?? null });
@@ -155,13 +164,7 @@ export class World {
       this.lock(null);
     } else if (input.pressed & (control.lock | control.cycle)) {
       const after = this.locked?.id ?? 0;
-      const available = this.enemies.filter(
-        (enemy) =>
-          enemy.hp > 0 &&
-          (!this.field ||
-            (Math.hypot(enemy.x - this.x, enemy.z - this.z) <= 28 &&
-              this.field.traversal.clear(this, enemy))),
-      );
+      const available = this.enemies.filter((enemy) => this.canLock(enemy));
       if (this.field && !after)
         available.sort(
           (a, b) =>

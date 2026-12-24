@@ -1,6 +1,12 @@
-import type { GameEvent } from '../../src/simulation/worldRuntime';
-
-export function combatMetrics(events: readonly GameEvent[]) {
+// 시뮬레이션 이벤트와 브라우저 기록에서 같은 필드를 사용한다.
+export function combatMetrics<
+  T extends {
+    type: string;
+    source?: string | undefined;
+    weak?: boolean | undefined;
+    damage?: number | undefined;
+  },
+>(events: readonly T[]) {
   let ranged = 0,
     melee = 0,
     hits = 0,
@@ -13,11 +19,11 @@ export function combatMetrics(events: readonly GameEvent[]) {
     absorbs = 0,
     wins = 0;
   for (const e of events) {
-    if ('source' in e && e.damage > 0) {
+    if (e.source && e.damage && e.damage > 0) {
       hits++;
       damage += e.damage;
     }
-    if ('weak' in e) {
+    if (e.weak !== undefined && e.damage !== undefined) {
       dealt += e.damage;
       if (e.weak) weak += e.damage;
     }

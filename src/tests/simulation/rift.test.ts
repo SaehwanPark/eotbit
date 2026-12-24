@@ -427,3 +427,25 @@ for (const first of ['black', 'white'] as const)
     expect(night.cue).toBe('');
     expect(night.extensionAt).toBeNull();
   });
+
+it('어려움 역할 교대 때 빔 표적에서 돌격자로 바꿀 수 있는 거리를 구분한다', () => {
+  const { f, w, at, run, input } = setup('twins', {
+    ...sceneJourney('twins', 2026)!,
+    rating: begin('hard'),
+  });
+  const b = f.twins!;
+  at(b.arena.x + 4.4, b.arena.z + 7);
+  b.hp = Math.floor(b.maxHp * 0.54);
+  run(189);
+  expect(b.swapped).toBe(true);
+  expect(b.charge).toBe('warning');
+  w.locked = b.partner;
+  const x = b.x;
+  b.x = w.x + 29;
+  expect(w.canLock(b)).toBe(false);
+  b.x = x;
+  expect(w.canLock(b)).toBe(true);
+  input.pressed = control.cycle;
+  run();
+  expect(w.locked?.id).toBe(b.id);
+});

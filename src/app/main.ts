@@ -28,8 +28,8 @@ const training = manual
 const seed = manual ? Number(params.get('seed')) >>> 0 : referenceSeed;
 const saveKey = manual ? 'eotbit.dev.' + seed : profiling ? 'eotbit.profile.' + seed : undefined;
 const save = training ? null : new GameSave(() => window.localStorage, saveKey);
-const episode = manual ? params.get('scene') === 'episode' : !profiling;
 const scene = manual ? params.get('scene') : null;
+const episode = manual ? scene === 'episode' || scene === 'rated' : !profiling;
 const previous = save?.read();
 // 주소의 결투 번호는 한 번만 소비한다. 연습 중 새로고침하면 원래 비석에서 이어간다.
 const request = /^#duel-([0-9]+)(?:-(easy|normal|hard))?$/.exec(location.hash);
@@ -66,7 +66,10 @@ const world = new World(
   saved,
   duel,
 );
-if (world.campaign && !previous && episode && !manual && !save?.warning) {
+const choose = profiling
+  ? params.has('choose')
+  : !previous && episode && (!manual || scene === 'rated');
+if (world.campaign && choose && !save?.warning) {
   world.campaign.choice = 'start';
   world.campaign.opening = false;
 }

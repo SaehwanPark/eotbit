@@ -7,10 +7,13 @@ export function exposeSession(
   step: () => void,
   render: (cloudOffset: number) => void,
 ) {
+  let absorbed = 0,
+    overflow = 0;
   function observe() {
     return {
       counters: world.barrage.counters.pending.map((o) => ({ ...o })),
       seed: world.seed,
+      charge: { absorbed: Math.round(absorbed), overflow: Math.round(overflow) },
       tick: world.tick,
       mode: world.mode,
       boss: world.field?.boss
@@ -37,6 +40,7 @@ export function exposeSession(
             maxHp: world.field.boss.maxHp,
             extensionAt: world.field.boss.extensionAt,
             cue: world.field.boss.cue,
+            alert: document.getElementById('boss-alert')?.textContent ?? '',
             hp: world.field.boss.hp,
             x: world.field.boss.x,
             z: world.field.boss.z,
@@ -85,11 +89,15 @@ export function exposeSession(
             menu: world.campaign.menu,
             cursor: world.campaign.cursor,
             practiceIndex: world.campaign.practiceIndex,
+            practiceDifficulty: world.campaign.practiceDifficulty,
+            choice: world.campaign.choice,
+            candidate: world.campaign.candidate,
             nearby: world.campaign.nearby(world)?.kind ?? null,
           }
         : null,
       field: world.field
         ? {
+            population: world.field.enemies.length,
             ...(world.field.rift
               ? {
                   rift: {
@@ -198,7 +206,15 @@ export function exposeSession(
     advance(ticks: number, cloudOffset = 0) {
       if (!Number.isInteger(ticks) || ticks < 1 || ticks > 3600)
         throw new RangeError('허용 범위는 1~3600틱입니다.');
-      for (let i = 0; i < ticks; i++) step();
+      for (let i = 0; i < ticks; i++) {
+        // 비석을 쓸 때 교체되는 검사와 무관하게 장 전체의 방어 수급과 초과량을 센다.
+        const f = world.fighter;
+        const before = f.absorbed,
+          surplus = f.overflow;
+        step();
+        absorbed += f.absorbed - before;
+        overflow += f.overflow - surplus;
+      }
       render(cloudOffset);
       return observe();
     },

@@ -1,3 +1,4 @@
+import type { Difficulty } from '../../../src/domain/progression/difficulty';
 import assert from 'node:assert/strict';
 import { FIXED_DT } from '../../../src/simulation/fixedLoop';
 import { control, Controls } from '../../../src/simulation/controls';
@@ -52,7 +53,15 @@ export interface Policy {
   strategy: Strategy;
   fieldCadence: number;
   bossCadence: number;
+  select?: Difficulty;
+  bladeBuild?: boolean;
+  punish?: boolean;
+  noRelease?: boolean;
+  limit?: number;
+  bossStyle?: 'melee' | 'kite';
+  finalStyle?: 'melee' | 'kite' | 'counter';
   finalCadence?: number;
+  nightCadence?: number;
   lateCadence?: number;
   avoid: Set<number>;
   oneAttempt?: boolean;
@@ -84,6 +93,7 @@ export class Pilot {
   combatJumps = 0;
   get healAfter() {
     const { maxHp, heal } = this.world.fighter.stats;
+    if (this.policy?.bladeBuild || this.policy?.punish) return heal;
     return this.field.layout.generatorVersion === 5 ? 38 : Math.min(heal * 0.85, maxHp * 0.42);
   }
   readonly checkpoints: {
@@ -103,7 +113,10 @@ export class Pilot {
       ticks > 0 && ticks <= 3600 && this.world.tick < 90000,
       '탐색 경로가 제한 시간을 넘었습니다.',
     );
-    if (this.strategy === 'blade' && tap.some((k) => k === 'ranged' || k === 'melee'))
+    if (
+      (this.strategy === 'blade' || this.policy?.noRelease) &&
+      tap.some((k) => k === 'ranged' || k === 'melee')
+    )
       throw Error('해방 금지');
     if (this.strategy === 'ordinary' && hold.includes('guard') && !this.held.has('guard')) {
       this.lastPress = this.world.tick + 1;

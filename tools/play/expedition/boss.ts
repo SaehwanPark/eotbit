@@ -1,3 +1,4 @@
+import { FIXED_DT } from '../../../src/simulation/fixedLoop';
 import { readRuler } from './ruler';
 import { dialSector, handTouches } from '../../../src/domain/world/capital';
 import { contactTicks } from '../../../src/simulation/charge';
@@ -29,8 +30,9 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
   const { world, field } = pilot;
   enter(pilot, boss);
   const start = world.tick;
-  const blade = pilot.strategy === 'blade';
-  const counter = pilot.strategy !== 'ordinary' && pilot.strategy !== 'neutral';
+  const blade = pilot.strategy === 'blade' || pilot.policy?.noRelease;
+  const counter =
+    pilot.policy?.punish || (pilot.strategy !== 'ordinary' && pilot.strategy !== 'neutral');
   const ranged = !blade && (tactic === 'range' || tactic === 'kite');
   const readLeap = tactic === 'kite' || tactic === 'parry' || tactic === 'counter';
   let lastAction = 0,
@@ -38,6 +40,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
   const captures = new Set<string>();
   while (world.fighter.hp > 0 && boss.active) {
     const { tick, fighter, locked, barrage } = world;
+    if (pilot.policy?.limit && tick - start >= pilot.policy.limit) return false;
     assert(tick - start < 24000, boss.name + ' 시간 초과');
     if (untilChain && pilot.events.some((e) => e.type === 'BOSS_CHAIN' && tick - e.tick >= 22))
       return false;
@@ -106,7 +109,16 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
     }
     const charging = boss.charge === 'rush',
       warning = boss.charge === 'warning';
-    const danger = threat.time < 0.35 || charging || warning;
+    if (field.twins?.swapped && warning && locked === field.twins.partner && world.canLock(boss)) {
+      pilot.checkpoint(true);
+      pilot.steps.at(-1)!.expect!['boss'] = { alert: 'C  돌격자 조준  ·  정면에서 쳐내기' };
+      pilot.act(6, [], ['cycle']);
+      pilot.checkpoint(true);
+      pilot.steps.at(-1)!.expect!['boss'] = { alert: boss.cue };
+      Object.assign(pilot.steps.at(-1)!.expect!['player'] as object, { locked: boss.id });
+      continue;
+    }
+    const danger = threat.time < (pilot.policy?.punish ? 0.42 : 0.35) || charging || warning;
     const beam = barrage.beams.some((b) => b.active && b.firesAt <= tick + 30);
     const ready = action.kind === 'LOCOMOTION' || action.kind === 'GUARD';
     const tired = stamina < 30;
@@ -280,7 +292,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
       else if (distance >= 2.78) move = ['forward'];
       else move = ['back'];
     } else if (!ready) {
-      if (fighter.rhythmReady && stamina < 25) tap.push('switch');
+      if (fighter.rhythmReady && (stamina < 25 || pilot.policy?.bladeBuild)) tap.push('switch');
     } else if (readLeap && field.eclipse.slamAt > tick) {
       move = ['back'];
       if (field.eclipse.slamAt - tick <= 14) tap.push('dodge');
@@ -333,6 +345,17 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
       move = ['back'];
     else if (distance > (ranged ? 13 : 2.5)) move = ['forward'];
     else move = ['left'];
+    // 막고 반격한 뒤 뒤로 물러날 때, 다음 판단 전에 침수 경계를 넘지 않는다.
+    if (pilot.policy?.punish && dial && move.includes('back')) {
+      const step = world.tuning.walkSpeed * cadence * FIXED_DT;
+      const side = dialSector(
+        world.x - boss.arena.x - Math.sin(world.yaw) * step,
+        world.z - boss.arena.z + Math.cos(world.yaw) * step,
+        boss.arena.flatRadius - 2,
+      );
+      if (side && (side === dial.timing.down || side === dial.timing.warning))
+        move = move.filter((key) => key !== 'back');
+    }
     pilot.act(charging || warning ? Math.min(cadence, Math.max(1, left - 9)) : cadence, move, tap);
   }
   // 최종 격파 0.5초 뒤에 뜨는 엔딩 패널까지 캡처한다.

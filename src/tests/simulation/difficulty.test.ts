@@ -46,3 +46,30 @@ it('비석의 취소·확정과 재도전에서 보유 자원과 등급을 분�
   ).toEqual(next.rating);
   expect(changeRating(next.rating, 'normal').lowest).toBe('normal');
 });
+
+it.each([
+  ['easy', control.up, 48],
+  ['normal', 0, 48],
+  ['hard', control.down, 60],
+] as const)(
+  '첫 선택 %s 직후부터 다시 불러올 때와 같은 적을 배치한다',
+  (difficulty, direction, total) => {
+    const world = new World(2026, () => {}, 'field', newJourney(2026));
+    const campaign = world.campaign!;
+    campaign.choice = 'start';
+    campaign.opening = false;
+    const input = new Controls();
+    input.pressed = direction;
+    world.advance(input);
+    expect(world.field!.enemies).toHaveLength(48);
+    input.pressed = control.confirm;
+    world.advance(input);
+    expect(campaign.data.rating).toEqual(begin(difficulty));
+    expect(world.field!.enemies).toHaveLength(total);
+    const restored = new World(2026, () => {}, 'field', campaign.snapshot());
+    const roster = (w: World) => w.field!.enemies.map((e) => [e.id, e.hp, e.polarity]);
+    expect(roster(world)).toEqual(roster(restored));
+    world.respawn();
+    expect(roster(world)).toEqual(roster(restored));
+  },
+);

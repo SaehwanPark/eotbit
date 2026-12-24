@@ -65,6 +65,10 @@ export async function readScenario(source: string) {
     return scenarioSchema.parse((await import('./expedition/duel')).firstNight('white'));
   if (source.startsWith('duel-'))
     return scenarioSchema.parse((await import('./expedition/duel')).duel(source));
+  if (source.startsWith('rated-gate-'))
+    return scenarioSchema.parse((await import('./expedition/measured')).gate(source));
+  if (source.startsWith('rated-'))
+    return scenarioSchema.parse((await import('./expedition/rated')).rated(source));
   if (source.startsWith('compare-'))
     return scenarioSchema.parse((await import('./expedition/measured')).compare(source));
   if (/^(fork-|trial-)/.test(source))
