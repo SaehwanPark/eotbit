@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const sceneSchema = z.enum([
+  'counter-pack',
   'retry-2',
   'retry-3',
   'retry-4',

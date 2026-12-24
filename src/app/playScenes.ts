@@ -1,9 +1,17 @@
+import { begin } from '../domain/progression/difficulty';
 import { newJourney, type Journey } from '../domain/progression/journey';
 import { travelTo, chapters } from '../domain/progression/travel';
 import { offset } from '../domain/world/crossings';
 import type { World } from '../simulation/worldRuntime';
 
 export function sceneJourney(name: string, seed: number): Journey | undefined {
+  if (name === 'counter-pack')
+    return {
+      ...newJourney(seed),
+      introSeen: true,
+      rating: begin('hard'),
+      bosses: { monolith: true, eclipse: false },
+    };
   const stage = name.startsWith('retry-')
     ? Number(name.slice(6))
     : (
@@ -189,6 +197,28 @@ export function setupScene(world: World, name: string) {
   if (!world.field || (name !== 'guard' && world.seed !== 2026))
     throw Error('장면 재생에는 바람마루 시드 2026이 필요합니다.');
   switch (name) {
+    case 'counter-pack': {
+      const field = world.field;
+      const site = field.layout.graph.sites[7]!;
+      field.current = site;
+      world.x = site.x;
+      world.z = site.z + 5;
+      world.fighter.gauge = 100;
+      world.fighter.polarity = 'black';
+      let i = 0;
+      for (const e of field.enemies) {
+        if (e.spawn.site !== site || i >= 3) {
+          e.hp = 0;
+          continue;
+        }
+        e.x = site.x + (i - 1) * 2;
+        e.z = site.z - 3;
+        e.polarity = 'white';
+        e.groggyUntil = 60;
+        i++;
+      }
+      break;
+    }
     case 'capital':
       break;
     case 'guard':

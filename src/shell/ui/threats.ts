@@ -40,6 +40,10 @@ export class ThreatCompass {
     this.sin = Math.sin(world.yaw);
     this.cos = Math.cos(world.yaw);
     const { shots, beams } = world.barrage;
+    for (const o of world.barrage.counters.pending) {
+      if (!world.view.contains(o.x, o.y, o.z))
+        this.mark(o.x - world.x, o.z - world.z, o.polarity, 2.1 + 1 / (1 + o.due - world.tick));
+    }
     // 가까운 미래에 검사 옆을 지날 탄만 표시한다. 같은 방향에서는 돌격과 빔이 우선이다.
     for (let i = 0; i < shots.count; i++) {
       const x = shots.x[i]!,

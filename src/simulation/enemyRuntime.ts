@@ -9,6 +9,7 @@ export class Enemy {
   poise = 100;
   forceX = 0;
   forceZ = 0;
+  directKill = -Infinity;
   lastHit = -Infinity;
   groggyUntil = 0;
   lastSwing = -Infinity;
@@ -46,6 +47,7 @@ export class Enemy {
     this.forceX = (dx / length) * impulse;
     this.forceZ = (dz / length) * impulse;
     this.hurt(damage, tick);
+    if (this.hp === 0) this.directKill = tick;
     return {
       target: this.id,
       damage,

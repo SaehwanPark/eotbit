@@ -123,6 +123,7 @@ export class World {
     this.releases.clear();
     if (!this.campaign) this.rewards = new Rewards();
     for (const enemy of this.enemies) {
+      enemy.directKill = -Infinity;
       enemy.hp = enemy.maxHp;
       enemy.poise = enemy.maxPoise;
       enemy.groggyUntil = 0;
@@ -322,6 +323,7 @@ export class World {
         y: enemy.heightAt(this.tick),
         z: enemy.z,
       });
+      if (enemy instanceof FieldEnemy) this.barrage.counters.schedule(this, enemy);
       if (this.practice && enemy instanceof Boss) {
         this.practice.won(this, enemy);
       } else {

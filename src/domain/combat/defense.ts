@@ -7,7 +7,12 @@ import type { Polarity } from './polarity';
 export type IncomingAttack =
   | { readonly kind: 'slash'; readonly damage: number }
   | { readonly kind: 'slam'; readonly damage: number }
-  | { readonly kind: 'projectile'; readonly polarity: Polarity; readonly damage: number }
+  | {
+      readonly kind: 'projectile';
+      readonly counterGauge?: number;
+      readonly polarity: Polarity;
+      readonly damage: number;
+    }
   | { readonly kind: 'charge'; readonly enemyId: EntityId; readonly damage: number }
   | {
       readonly kind: 'beam';
@@ -53,7 +58,7 @@ export function resolveDefense(state: DefenseState, attack: IncomingAttack) {
       type: 'AURA_ABSORB',
       damage: 0,
       staminaDelta: 0,
-      gaugeDelta: defense.projectileGauge,
+      gaugeDelta: attack.counterGauge ?? defense.projectileGauge,
     } as const;
   }
 
@@ -107,14 +112,15 @@ export function resolveDefense(state: DefenseState, attack: IncomingAttack) {
           aura: timing.aura,
           damage: 0,
           staminaDelta: defense.perfectStamina,
-          gaugeDelta: defense.perfectGauge,
+          gaugeDelta:
+            attack.counterGauge !== undefined ? attack.counterGauge * 2 : defense.perfectGauge,
         } as const;
       }
       return {
         type: 'ABSORB',
         damage: 0,
         staminaDelta: -defense.projectileCost,
-        gaugeDelta: defense.projectileGauge,
+        gaugeDelta: attack.counterGauge ?? defense.projectileGauge,
       } as const;
     default:
       return assertNever(attack);
@@ -157,7 +163,7 @@ export function applyDefense(
     event.type === 'PERFECT_BEAM'
       ? defense.perfectBeamBonus
       : event.type === 'PERFECT_ABSORB'
-        ? defense.perfectGauge
+        ? event.gaugeDelta
         : 0;
   const gauge =
     vitals.gauge +

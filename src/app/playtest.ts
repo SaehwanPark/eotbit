@@ -9,6 +9,7 @@ export function exposeSession(
 ) {
   function observe() {
     return {
+      counters: world.barrage.counters.pending.map((o) => ({ ...o })),
       seed: world.seed,
       tick: world.tick,
       mode: world.mode,

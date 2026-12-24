@@ -18,6 +18,7 @@ export class ProjectilePool {
   readonly damage: Float32Array;
   readonly life: Uint16Array;
   readonly black: Uint8Array;
+  readonly counter: Uint8Array;
   readonly steering: Uint8Array;
   readonly tide: Uint8Array;
   readonly pause: Uint8Array;
@@ -37,6 +38,7 @@ export class ProjectilePool {
     this.damage = new Float32Array(capacity);
     this.life = new Uint16Array(capacity);
     this.black = new Uint8Array(capacity);
+    this.counter = new Uint8Array(capacity);
     this.steering = new Uint8Array(capacity);
     this.tide = new Uint8Array(capacity);
     this.pause = new Uint8Array(capacity);
@@ -56,6 +58,7 @@ export class ProjectilePool {
       this.damage,
       this.life,
       this.black,
+      this.counter,
       this.steering,
     ];
   }
@@ -86,6 +89,7 @@ export class ProjectilePool {
     this.damage[i] = damage;
     this.radius[i] = radius;
     this.life[i] = life;
+    this.counter[i] = 0;
     this.steering[i] = steering;
     this.tide[i] = Number(returns);
     this.pause[i] = 0;
