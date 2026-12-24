@@ -39,7 +39,7 @@ export function mineLight(scene: Scene) {
 }
 
 function fractures(scene: Scene) {
-  const lanes = Array.from({ length: 2 }, () => {
+  const lanes = Array.from({ length: 4 }, (_, i) => {
     const strip = new Mesh(
       new BoxGeometry(1.72, 0.016, 48),
       new MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }),
@@ -50,21 +50,36 @@ function fractures(scene: Scene) {
       edge.position.x = 0.835 * side;
       strip.add(edge);
     }
+    const marks = new Group();
+    const count = [1, 2, 2, 3][i]!;
+    for (let j = 0; j < count; j++) {
+      const mark = new Mesh(new BoxGeometry(0.135, 0.022, 1.08), rim);
+      mark.position.set((j - (count - 1) / 2) * 0.32, 0.03, 0);
+      marks.add(mark);
+    }
+    strip.add(marks);
     scene.add(strip);
-    return strip;
+    return { strip, marks };
   });
   return (world: World) => {
     const boss = world.field!.eclipse;
-    lanes.forEach((lane, i) => {
+    lanes.forEach(({ strip: lane, marks }, i) => {
       const crack = boss.fissures[i];
       lane.visible = false;
-      if (!boss.active || !crack || world.tick > crack.at + 6 || world.tick < crack.at - 75) return;
+      if (
+        !boss.active ||
+        !crack ||
+        world.tick > crack.at + 6 ||
+        world.tick < crack.at - (crack.order ? 164 : 75)
+      )
+        return;
       const left = crack.at - world.tick;
       lane.visible = true;
+      marks.visible = !!crack.order;
       lane.position.set(crack.x, boss.ground + 0.055, crack.z);
       lane.rotation.y = -crack.angle;
-      lane.material.color.setHex(left > 0 ? 0xff580c : 0xffdf46);
-      lane.material.opacity = left > 0 ? 0.27 + 0.32 * (1 - left / 75) : 0.9;
+      lane.material.color.setHex(left > 88 ? 0x965674 : left > 0 ? 0xff580c : 0xffdf46);
+      lane.material.opacity = left > 88 ? 0.13 : left > 0 ? 0.27 + 0.32 * (1 - left / 75) : 0.9;
       lane.scale.y = left > 0 ? 1 : 1 + 7 * (left + 6);
     });
   };

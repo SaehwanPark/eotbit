@@ -8,7 +8,8 @@ export function snowHint(world: World) {
   if (field!.monolith.active) return '서리종   ·   종의 빛과 같은 칼로 지면파 막기';
   const end = field!.eclipse;
   if (end.active) {
-    if (tick - end.mistakeAt < 90) return '분신이 깨졌습니다   ·   다음 반사를 기다리세요';
+    if (tick - end.mistakeAt < 90 && end.reflectionAt <= end.mistakeAt)
+      return '분신이 깨졌습니다   ·   다음 반사를 기다리세요';
     if (end.drones.some((d) => d.hp > 0)) return '거울과 발밑 문양이 같은 검사에게 반격';
     return '';
   }

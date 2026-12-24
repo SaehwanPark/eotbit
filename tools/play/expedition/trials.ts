@@ -92,6 +92,12 @@ export function practiceTrial(
   assert.equal(p.world.barrage.waves.length, 0);
   assert.equal(p.field.monolith.refuge, null);
   assert.equal(p.field.monolith.bell, null);
+  assert.equal(p.field.eclipse.fissures.length, 0);
+  assert.equal(p.field.eclipse.lines.length, 0);
+  assert.equal(p.field.eclipse.sigil, 0);
+  assert(!p.field.eclipse.elevated && !p.field.eclipse.crossing);
+  assert(!p.field.clockwork?.reversing);
+  assert(!p.field.eclipse.drones.some((d) => d.hp > 0));
   p.strategy = strategy;
   p.act(1);
   p.checkpoint(true);

@@ -1,3 +1,5 @@
+import { fight } from './boss';
+import { Pilot } from './pilot';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
 import { duels } from '../../../src/domain/progression/practice';
@@ -30,13 +32,36 @@ export function keeper(stage: 2 | 3 | 4 | 5 | 6 | 7, fieldCadence = 8, bossCaden
   };
 }
 
+export function ruler(stage: 2 | 3 | 4 | 5 | 6 | 7, cadence = 8) {
+  const initialSave = checkpoint(stage, 'hard', 'threshold');
+  const p = new Pilot(initialSave);
+  p.strategy = 'counter';
+  p.demonstrate = true;
+  p.act(1);
+  p.checkpoint(true);
+  const won = fight(p, p.field.eclipse, 'melee', cadence);
+  assert(won && p.campaign.data.bosses.eclipse, p.field.eclipse.name);
+  p.act(31);
+  p.checkpoint(true);
+  return {
+    initialSave,
+    seed: initialSave.seed,
+    steps: p.steps,
+    mode: 'field',
+    events: p.events,
+    tick: p.world.tick,
+  };
+}
 export function duel(source: string) {
   const [, id, kind] = query.parse(source.split('-'));
   const { stageId, target } = duels[id - 1]!;
   assert(stageId !== 1);
   const story = kind === 'story';
-  if (story) assert(target === 'monolith');
-  const result = story ? keeper(stageId) : practiceTrial(id - 1, kind);
+  const result = story
+    ? target === 'monolith'
+      ? keeper(stageId)
+      : ruler(stageId)
+    : practiceTrial(id - 1, kind);
   const { steps, events, tick } = result;
   const start = events.filter((e) => e.type === 'BOSS_START').at(-1)!.tick;
   const fight = events.filter((e) => e.tick >= start);

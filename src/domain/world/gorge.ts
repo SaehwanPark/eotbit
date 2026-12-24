@@ -6,7 +6,7 @@ export function sight(color: Polarity, tick: number, absorb: number, release: nu
   const radius = color === 'white' ? 9 : 4;
   return radius + Math.max(0, 1 - (tick - absorb) / 54) * 6;
 }
-export type Fissure = Point & { angle: number; at: number };
+export type Fissure = Point & { angle: number; at: number; order?: number };
 export function intersectsCrack(crack: Fissure, p: Point) {
   const x = p.x - crack.x,
     z = p.z - crack.z;

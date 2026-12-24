@@ -15,11 +15,40 @@ type Zone = 'bridge' | 'monolith' | 'eclipse' | null;
 export class Clockwork {
   zone: Zone = null;
   age = -60;
+  reverseAt: number | null = null;
+  private offset = 0;
+  direction = 1;
+  // 경고 시점에는 바늘이 계속 전진한다. 회전축에 닿는 위치를 고정하고 기울기만 바꾼다.
+  get reversing() {
+    return this.reverseAt !== null && this.age < this.reverseAt;
+  }
+  handAge(ahead = 0) {
+    const age = this.age + ahead;
+    if (age < 0 || this.reverseAt === null) return age;
+    const elapsed = age - this.reverseAt;
+    const position = this.offset + this.direction * (age - 2 * Math.max(0, elapsed));
+    return ((position % 480) + 480) % 480;
+  }
+  warnReversal(tick: number) {
+    // 체력 전환과 120번째 눈금이 겹쳐도 그 틱의 종은 울리지 않는다.
+    if (this.soundedAt === tick) this.soundedAt = -Infinity;
+    if (this.reverseAt !== null) {
+      this.offset += this.direction * 2 * this.reverseAt;
+      this.direction *= -1;
+    }
+    this.reverseAt = this.age + 60;
+  }
+  private resetHand() {
+    this.offset = 0;
+    this.direction = 1;
+    this.reverseAt = null;
+  }
   lastHit = -Infinity;
   soundedAt = -Infinity;
   reset() {
     this.age = -60;
     this.zone = null;
+    this.resetHand();
     this.lastHit = this.soundedAt = -Infinity;
   }
   get timing() {
@@ -31,6 +60,7 @@ export class Clockwork {
       field!.boss?.kind ?? (w.z < -5 && w.z > -42 && Math.abs(w.x) < 14 ? 'bridge' : null);
     if (zone !== this.zone) {
       this.zone = zone;
+      this.resetHand();
       this.age = -60;
       this.lastHit = -Infinity;
     } else if (zone) this.age++;
@@ -46,7 +76,7 @@ export class Clockwork {
     )
       return;
     const { x, z } = w.field!.eclipse.arena;
-    if (handTouches(this.age, w.x - x, w.z - z)) {
+    if (handTouches(this.handAge(), w.x - x, w.z - z)) {
       this.lastHit = w.tick;
       w.defend({ kind: 'slam', damage: 18 }, x - w.x, z - w.z);
     }
