@@ -245,7 +245,7 @@ function promptFor(world: World) {
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;
-    if (field.layout.stageId === 2 && world.z < 0)
+    if (campaign.data.stageId === 2 && world.z < 0)
       return '해안 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);

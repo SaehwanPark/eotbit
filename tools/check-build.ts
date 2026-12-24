@@ -57,7 +57,7 @@ try {
     ),
   );
   await page.locator('#resume').waitFor();
-  assert.equal(await site.innerText(), '바람마루 들머리');
+  assert.equal(await site.textContent(), '바람마루 들머리');
   await resume();
   await key('Enter');
   await page.locator('#chapter').waitFor({ state: 'hidden' });
@@ -228,7 +228,9 @@ try {
   await resume();
   await page.locator('#ending').waitFor();
   await key('Enter');
-  await page.getByText('검은돌가 물가', { exact: true }).waitFor();
+  await page.waitForFunction(
+    () => document.querySelector('#site')?.textContent === '검은돌가 물가',
+  );
   await resume();
   await page.locator('#chapter').waitFor();
   await key('Enter');
@@ -250,6 +252,8 @@ try {
   await page.reload({ waitUntil: 'networkidle' });
   await warning.waitFor();
   await resume();
+  await key('Enter');
+  await page.locator('#chapter').waitFor({ state: 'hidden' });
   await key('KeyQ');
   await stone.waitFor();
   assert.equal(await saved(), damaged);
