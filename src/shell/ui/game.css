@@ -863,7 +863,8 @@ kbd {
   border: 0.22rem solid currentColor;
   background: #301d08;
 }
-#sound-key.muted {
+#bgm-key.muted,
+#effects-key.muted {
   color: #ffc995;
 }
 @media (min-width: 1051px) and (max-width: 1350px) {
@@ -871,8 +872,9 @@ kbd {
     padding-inline: 0.28rem;
   }
 }
-@media (max-width: 1230px) {
-  #sound-state {
+@media (max-width: 1350px) {
+  #bgm-state,
+  #effects-state {
     display: none;
   }
 }

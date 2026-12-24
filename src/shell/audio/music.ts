@@ -58,8 +58,13 @@ export function music() {
       }),
     );
   }
-  function stop(reset = false) {
-    for (const [name, track] of tracks) track.pause(reset && name !== 'ridge');
+  function stop(reset = false, channel: 'all' | 'bgm' | 'effects' = 'all') {
+    for (const [name, track] of tracks) {
+      const isWind = name === 'wind';
+      if (channel === 'bgm' && isWind) continue;
+      if (channel === 'effects' && !isWind) continue;
+      track.pause(reset && name !== 'ridge');
+    }
   }
   function sync(world: World, bgm: number, effects: number) {
     if (!world.field || (Howler.usingWebAudio && Howler.ctx.state !== 'running')) return;
