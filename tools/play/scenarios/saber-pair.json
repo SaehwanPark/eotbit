@@ -1,0 +1,39 @@
+{
+  "seed": 2026,
+  "steps": [
+    {
+      "input": [{ "kind": "key", "code": "KeyA", "down": true }],
+      "ticks": 18,
+      "expect": { "player": { "moving": true } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyA", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 46,
+      "capture": true,
+      "expect": { "player": { "sprinting": true } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 7,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "comboStep": 1, "phase": "active" } },
+        "events": [
+          { "type": "MELEE_HIT", "tick": 71, "first": true, "weak": true, "target": 1 },
+          { "type": "MELEE_HIT", "tick": 71, "first": false, "weak": false, "target": 2 }
+        ]
+      }
+    },
+    { "ticks": 4, "capture": true, "expect": { "player": { "rhythmReady": false } } },
+    { "ticks": 1, "capture": true, "expect": { "player": { "rhythmReady": true } } }
+  ]
+}

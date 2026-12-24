@@ -26,6 +26,8 @@ export function createContact(scene: Scene, world: World) {
     center: new Vector3(),
     tint: cyan,
     power: 1,
+    cut: 0,
+    facing: 0,
   }));
   const fragments = new InstancedMesh(
     new OctahedronGeometry(1),
@@ -57,8 +59,8 @@ export function createContact(scene: Scene, world: World) {
       shake = -Infinity;
       return;
     }
+    if (event.type === 'MELEE_HIT' && !event.first) return;
     const spot = spots[slot]!;
-    spot.power = 1;
     switch (event.type) {
       case 'GUARD_BREAK':
         kick(event.tick, 0.06);
@@ -97,6 +99,7 @@ export function createContact(scene: Scene, world: World) {
       case 'PERFECT_ABSORB':
       case 'ABSORB':
         if (event.type === 'ENEMY_PARRIED') kick(event.tick, 0.05);
+        spot.power = 1;
         spot.center.set(
           world.x + 1.14 * Math.sin(world.facing),
           world.ground + 1.17,
@@ -107,6 +110,16 @@ export function createContact(scene: Scene, world: World) {
       default:
         return;
     }
+    spot.facing = world.facing;
+    spot.cut =
+      event.type === 'MELEE_HIT' &&
+      event.comboStep === 1 &&
+      world.fighter.action.kind === 'ATTACK' &&
+      !world.fighter.action.aerial
+        ? event.weak
+          ? 1
+          : -1
+        : 0;
     spot.start = event.tick;
     slot = (slot + 1) % bursts;
   }
@@ -138,6 +151,36 @@ export function createContact(scene: Scene, world: World) {
     }
   }
 
+  // 반발은 손 쪽으로 되튀고 절단은 적중점 양쪽으로 벌어진다. 첫 표적의 방향을 유지한다.
+  function clash(spot: (typeof spots)[number], age: number) {
+    const weak = spot.cut > 0;
+    const t = age / (weak ? 8 : 6);
+    if (t >= 1) return;
+    for (let i = 0; i < (weak ? 12 : 9); i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const main = i < 2;
+      const size = (1 - t) * (main ? 1 : 0.51);
+      if (weak) {
+        const slope = 0.64 + (main ? 0 : 0.41 * Math.sin(i * 4));
+        direction.set(side, side * slope, 0.09 + 0.16 * Math.sin(2 * i));
+      } else {
+        const angle = i * 2.4;
+        direction.set(0.65 * Math.cos(angle), 0.65 * Math.sin(angle), 0.76);
+      }
+      direction.normalize().applyAxisAngle(up, -spot.facing);
+      const radius = weak
+        ? 0.28 + t * (0.56 + (i % 4) * 0.13)
+        : 0.095 + (0.43 + (i % 3) * 0.16) * t;
+      ray.position.copy(spot.center).addScaledVector(direction, radius);
+      ray.quaternion.setFromUnitVectors(up, direction);
+      ray.scale.set(0.034 * size, (weak ? 0.35 : 0.18) * size, 0.028 * size);
+      ray.updateMatrix();
+      color.setHex(main && weak ? 0xebffff : spot.tint).multiplyScalar(main ? 2.8 : 1.72);
+      fragments.setColorAt(fragments.count, color);
+      fragments.setMatrixAt(fragments.count++, ray.matrix);
+    }
+  }
+
   function update(camera: PerspectiveCamera) {
     const { tick, barrage } = world;
     const age = tick - shake;
@@ -148,8 +191,9 @@ export function createContact(scene: Scene, world: World) {
     }
     fragments.count = 0;
     for (const spot of spots) {
-      if (tick - spot.start < life)
-        burst(spot.center, tick - spot.start, spot.tint, false, spot.power);
+      if (tick - spot.start >= life) continue;
+      if (spot.cut) clash(spot, tick - spot.start);
+      else burst(spot.center, tick - spot.start, spot.tint, false, spot.power);
     }
     for (const b of barrage.beams) {
       if (!b.active || !b.blocked) continue;

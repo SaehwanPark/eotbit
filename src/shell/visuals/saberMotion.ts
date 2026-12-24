@@ -1,4 +1,4 @@
-import { createBladeTrail } from './bladeTrail';
+import { specialStroke } from './specialStroke';
 import { DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 import type { Fighter } from '../../simulation/fighter';
 import { createSlashEffect } from './slashEffect';
@@ -11,7 +11,6 @@ export function createSaberMotion(
   glow: MeshBasicMaterial,
 ) {
   const slash = createSlashEffect(actor);
-  const swing = createBladeTrail(actor, body, blade);
   const pulse = new Mesh(
     new RingGeometry(0.87, 0.92, 48),
     new MeshBasicMaterial({
@@ -34,9 +33,13 @@ export function createSaberMotion(
     if (action.kind === 'RELEASE_RANGED' || action.kind === 'GUARD_BREAK')
       blade.position.set(0.2, 1.14, -0.42);
     glow.color.set(accent);
-    glow.opacity = black ? 0.37 : 0.22;
+    glow.opacity = black ? 0.88 : 0.32;
 
-    swing(fighter);
+    specialStroke(fighter, actor, body, blade);
+    if (action.kind === 'ATTACK' && !action.aerial && now < action.activeAt) {
+      if (!black) light.color.multiplyScalar(0.75);
+      glow.opacity *= 0.8;
+    }
     slash(fighter, glow);
     const sinceSwitch = now - fighter.lastRhythm;
     pulse.visible = fighter.rhythmReady || sinceSwitch < 20;

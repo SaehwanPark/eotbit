@@ -132,7 +132,6 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
       monolith?.();
       eclipse?.();
     }
-    actor.update(world);
     dust.update();
     shots();
     trails();
@@ -169,8 +168,11 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   }
 
   window.addEventListener('resize', resize);
+  actor.update(world);
   resize();
   return {
+    // 고정 틱마다 자세를 한 번만 계산한다. 프레임을 건너뛰어도 검 끝의 경로가 이어진다.
+    updateActor: () => actor.update(world),
     render,
     memory: renderer.info.memory,
     onEvent(event: GameEvent) {

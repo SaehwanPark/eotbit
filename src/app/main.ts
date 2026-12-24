@@ -86,7 +86,7 @@ function showSaveWarning() {
         : '저장 실패 · V로 다시 저장';
 }
 showSaveWarning();
-const { render, onEvent, memory } = await createView(canvas, world);
+const { render, onEvent, memory, updateActor } = await createView(canvas, world);
 const stress = profiling
   ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
   : undefined;
@@ -113,6 +113,7 @@ const step = () => {
   const c = world.campaign;
   pollPad(!!c && !!(c.choice || c.opening || c.menu || c.showingExit));
   world.advance(input);
+  updateActor();
   sustain(world);
   focus?.menu(
     !!world.campaign &&
@@ -192,6 +193,7 @@ if (import.meta.env.DEV && !manual && params.has('tune')) {
 if (manual) {
   const { exposeSession } = await import('./playtest');
   if (scene && !previous && !episode) (await import('./playScenes')).setupScene(world, scene);
+  updateActor();
   exposeSession(world, events, step, render);
 } else {
   const guide = connectGuide(input, focus?.pause);
