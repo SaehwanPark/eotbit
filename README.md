@@ -290,7 +290,7 @@ npm run profile -- 1050 field journey # 탐색과 재도전, 엔딩에서 측정
 - [02. 기술 아키텍처 및 ADT 모델링](docs/02_technical-architecture.md)
 - [03. 개발 로드맵 및 구현 특이점](docs/03_roadmap-and-implementation-notes.md)
 - [04. 참고 게임 벤치마크 분석](docs/04_reference-games-benchmark.md)
-- [05. 바람마루 비주얼 가이드와 컨셉아트 3장](docs/05_visual-guide.md)
+- [05. 바람마루 비주얼 가이드와 컨셉아트 6장](docs/05_visual-guide.md)
 - [06. 바람마루 완주·성능·배포 검증](docs/06_highland-validation.md)
 - [07. 시점·이동·전투 조작감 검증](docs/07-control-validation.md)
 - [08. 바람마루 전투·발판·저장 호환 검증](docs/08-highland-validation.md)
@@ -302,6 +302,7 @@ npm run profile -- 1050 field journey # 탐색과 재도전, 엔딩에서 측정
 - [14. 난이도 선택과 전투 설계](docs/14-difficulty.md)
 - [15. 난이도별 AI 플레이 비교](docs/15-difficulty-validation.md)
 - [16. 세 난이도 완주와 장별 측정](docs/16-difficulty-runs.md)
+- [17. 빛칼의 자세·궤적과 효과음 12종](docs/17-saber.md)
 
 ## 그래픽과 사운드
 
