@@ -1,0 +1,30 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "counter-pack",
+  "steps": [
+    {
+      "input": [
+        { "kind": "key", "code": "KeyE", "down": true },
+        { "kind": "key", "code": "KeyE", "down": false }
+      ],
+      "ticks": 28,
+      "capture": true,
+      "expect": { "journey": { "kills": 3 }, "player": { "gauge": 15 } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 42,
+      "capture": true
+    },
+    {
+      "ticks": 12,
+      "capture": true,
+      "input": [{ "kind": "button", "button": "right", "down": true }]
+    },
+    { "ticks": 38, "capture": true, "expect": { "player": { "hp": 100, "gauge": 45 } } }
+  ]
+}

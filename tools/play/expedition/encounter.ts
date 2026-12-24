@@ -82,6 +82,23 @@ export function clear(pilot: Pilot, site: Site | Passage) {
       .filter((e) => e.hp > 0)
       .sort((a, b) => pilot.distance(a) - pilot.distance(b));
     const nearest = alive[0];
+    const orb = world.barrage.counters.pending[0];
+    if (orb && !locked && fighter.hp > 0 && (pack.length <= 3 || !nearest)) {
+      pilot.checkpoint(true);
+      if (fighter.polarity !== orb.polarity) pilot.act(8, [], ['switch']);
+      pilot.turn(orb);
+      const wait =
+        orb.due +
+        (orb.remaining - 1) * orb.interval +
+        Math.ceil(pilot.distance(orb) * 6) -
+        world.tick;
+      if (wait > 0) {
+        pilot.act(wait, ['guard'], fighter.polarity === orb.polarity ? [] : ['switch']);
+        pilot.checkpoint(true);
+      }
+      pilot.act(2);
+      continue;
+    }
     if (!nearest) break;
     const distance = pilot.distance(nearest);
     const frame = alive.some((e) => e.mode === 'windup')

@@ -470,6 +470,7 @@ export class Fighter {
         type: event.type,
         tick: this.now,
         source: incoming.kind,
+        ...(incoming.kind === 'projectile' && incoming.counterGauge ? { counter: true } : {}),
         damage: event.damage,
         stamina: this.stamina,
         gauge: this.gauge,

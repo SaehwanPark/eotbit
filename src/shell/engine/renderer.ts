@@ -1,3 +1,4 @@
+import { counterOrbs } from '../visuals/counterOrbs';
 import { morning } from '../visuals/morning';
 import { mineLight } from '../visuals/field/gorge';
 import { footDust } from '../visuals/footDust';
@@ -70,6 +71,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     !!world.field?.snow,
   );
   const trails = createShotTrails(scene, world);
+  const counters = counterOrbs(scene, world, camera);
   const telegraphs = createTelegraphs(scene, world);
   const shatter = createShatter(scene, world.enemies.length);
   const dust = footDust(scene, world);
@@ -134,6 +136,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     dust.update();
     shots();
     trails();
+    counters();
     telegraphs();
     shatter.update(world.tick);
     walkers();

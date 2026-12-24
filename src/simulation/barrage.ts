@@ -1,3 +1,4 @@
+import { Counters } from './counters';
 import { hazards } from '../domain/combat/constants';
 import { opposite, type Polarity } from '../domain/combat/polarity';
 import { HZ } from './fixedLoop';
@@ -74,6 +75,7 @@ export class Barrage {
       );
     }
   }
+  readonly counters = new Counters();
   readonly shots = new ProjectilePool();
   readonly beams: Beam[];
   absorbing = false;
@@ -104,6 +106,7 @@ export class Barrage {
     this.absorbing = false;
     this.absorbedAt = -Infinity;
     this.pressure = 0;
+    this.counters.pending.length = 0;
     this.waves.length = 0;
     this.shots.count = 0;
     for (const beam of this.beams) beam.active = beam.blocked = false;
@@ -112,6 +115,7 @@ export class Barrage {
   update(world: World, prevX: number, prevZ: number, prevGround = world.ground) {
     this.propagate(world, prevX, prevZ);
     const { shots } = this;
+    this.counters.update(world, shots);
     for (let i = 0; i < shots.count && world.fighter.hp > 0;) {
       if (shots.tide[i] && world.field) {
         const arena = world.field.eclipse.arena;
@@ -142,6 +146,7 @@ export class Barrage {
             kind: 'projectile',
             polarity: shots.black[i] ? 'black' : 'white',
             damage: shots.damage[i]!,
+            ...(shots.counter[i] ? { counterGauge: shots.counter[i]! } : {}),
           },
           -shots.vx[i]!,
           -shots.vz[i]!,

@@ -15,6 +15,28 @@ type Contact = {
   z: number;
 };
 export type GameEvent = { tick: number } & (
+  | {
+      type: 'COUNTER_WARNING';
+      tick: number;
+      target: EntityId;
+      polarity: Polarity;
+      x: number;
+      y: number;
+      z: number;
+      due: number;
+      count: number;
+    }
+  | { type: 'COUNTER_SKIPPED'; target: EntityId }
+  | {
+      type: 'COUNTER_FIRE';
+      polarity: Polarity;
+      x: number;
+      y: number;
+      z: number;
+      vx: number;
+      vy: number;
+      vz: number;
+    }
   | { type: 'DRONE_TRIO' | 'SWORD_WAVE' | 'DUAL_RING' | 'SIDE_HOMING'; polarity: Polarity }
   | { type: 'SLAM_WARNING' | 'SLAM'; x: number; z: number; radius: number }
   | { type: 'FOLLOWUP_CANCELLED' | 'FOLLOWUP_DASH' }
@@ -76,6 +98,7 @@ export type GameEvent = { tick: number } & (
   | {
       type: DefenseEvent['type'];
       source: IncomingAttack['kind'];
+      counter?: boolean;
       damage: number;
       stamina: number;
       gauge: number;
