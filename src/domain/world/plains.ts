@@ -83,6 +83,7 @@ export function planPlains(masterSeed: number, stageId = 1, attempts = 19): High
     terraces: [],
     props: decorate(graph, seeds.props, attempts).filter(
       (p) =>
+        (stageId !== 6 || Math.hypot(p.x - graph.sites[10]!.x, p.z - graph.sites[10]!.z) > 26) &&
         (stageId !== 5 || p.x > 0 || (Math.abs(p.z) > 4 && Math.abs(p.z + 246) > 4)) &&
         (stageId !== 4 || p.z < -125) &&
         (!p.pillar ||

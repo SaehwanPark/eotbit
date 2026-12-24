@@ -82,12 +82,18 @@ function fieldGuide(world: World) {
     lastTick = world.tick;
     const current = field.current;
     const section = field.traversal.active;
-    const goal =
-      field.layout.stageId === 7
-        ? undefined
-        : field.shortcut.riding
-          ? field.shortcut.upper.site
-          : (field.snow?.target(world) ?? section?.route.to ?? field.next);
+    const recovery =
+      field.shortcut.sky && section && world.ground < ruin(section).y + 1.3
+        ? { ...ruin(section).vent, name: '복귀 바람샘' }
+        : null;
+    const goal = field.eclipse.crossing
+      ? { ...field.eclipse.vent, name: '상승 기류' }
+      : (recovery ??
+        (field.layout.stageId === 7
+          ? undefined
+          : field.shortcut.riding
+            ? field.shortcut.upper.site
+            : (field.snow?.target(world) ?? section?.route.to ?? field.next)));
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
@@ -114,7 +120,7 @@ function fieldGuide(world: World) {
     if (goal && destination.textContent !== goal.name) destination.textContent = goal.name;
     const label = section?.name ?? current.name;
     if (site.textContent !== label) site.textContent = label;
-    route.hidden = !goal || !!field.boss;
+    route.hidden = !goal || (!!field.boss && !field.eclipse.crossing);
     if (!goal || route.hidden) return;
     const dx = goal.x - world.x,
       dz = goal.z - world.z;

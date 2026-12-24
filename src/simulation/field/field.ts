@@ -139,6 +139,13 @@ export class Field {
     if (this.layout.stageId === 7 && world.z < -10) {
       world.z = previousZ;
     }
+    if (this.shortcut.sky && this.traversal.active) {
+      const c = this.traversal.active;
+      if (world.ground < c.stones[0]!.y - 0.25 && !this.traversal.gap(world, c)) {
+        world.x = previousX;
+        world.z = previousZ;
+      }
+    }
     if (this.snow) {
       const data = world.campaign!.data;
       if (

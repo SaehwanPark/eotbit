@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import { sceneJourney, setupScene } from '../../../src/app/playScenes';
+import { ruin } from '../../../src/domain/world/sky';
+import { Pilot } from './pilot';
+import { fight } from './boss';
+import { travel, cross } from './encounter';
+
+export function skyRun(seed: number, scene: string) {
+  const rescue = scene === 'rescue';
+  if (rescue) scene = 'sky';
+  const p = new Pilot(sceneJourney(scene, seed)!);
+  setupScene(p.world, scene);
+  const { world, field, steps } = p;
+  p.act(1);
+  p.checkpoint(true);
+  if (rescue) {
+    const c = field.traversal.sections[0]!;
+    p.walk(c.stones[0]!, 0.15);
+    p.turn(c.stones[1]!);
+    p.act(20);
+    p.act(15, [], ['jump']);
+    p.checkpoint(true);
+    const z = world.z;
+    p.act(1, ['forward'], ['dodge']);
+    p.act(5);
+    assert(Math.abs(z - world.z - 3) < 0.02);
+    p.checkpoint(true);
+    p.act(1, ['forward'], ['dodge']);
+    p.act(20);
+    assert.equal(field.traversal.standing?.stone, c.stones[1]);
+    p.checkpoint(true);
+  } else if (scene === 'stair') {
+    const c = field.traversal.active!;
+    const { y, vent } = ruin(c);
+    p.act(30, ['forward']);
+    for (let i = 0; i < 60 && world.fighter.airborne; i++) p.act(1);
+    assert.equal(world.ground, y);
+    const landed = world.tick;
+    p.checkpoint(true);
+    p.walk(vent, 0.14);
+    p.act(8);
+    assert(field.traversal.wind(world));
+    p.act(70, [], ['jump']);
+    assert.equal(field.traversal.standing?.stone, c.stones[0]);
+    p.checkpoint(true);
+    cross(p, c);
+    const restored = world.tick;
+    console.error({ landed, restored, seconds: (restored - landed) / 60 });
+    assert(!p.events.some((e) => e.type === 'RETRY'));
+  } else if (scene === 'summit') {
+    const boss = field.eclipse;
+    assert(boss.crossing);
+    p.act(680);
+    p.checkpoint(true);
+    assert(boss.crossing);
+    p.walk(boss.vent, 0.3);
+    p.turn(boss.summit);
+    p.act(71, [], ['jump']);
+    assert(boss.crossing);
+    p.checkpoint(true);
+    p.act(34, ['forward'], ['jump']);
+    p.checkpoint(true);
+    p.act(44);
+    assert(boss.elevated);
+    p.checkpoint(true);
+    assert.equal(p.world.fighter.hp, p.world.fighter.stats.maxHp);
+  } else {
+    travel(p, 0, 1);
+    travel(p, 1, 3);
+    travel(p, 3, 4);
+    assert(fight(p, field.monolith, 'melee', 8));
+    p.walk(field.monolith.arena, 2);
+    travel(p, 4, 5);
+    p.walk(field.shortcut.upper, 1);
+    p.act(1, [], ['interact']);
+    assert(p.campaign.data.shortcutOpen);
+    p.checkpoint(true);
+    const again = new Pilot(p.campaign.snapshot());
+    again.act(1);
+    again.steps[0]!.reload = true;
+    again.walk(again.field.shortcut.lower, 1);
+    again.act(1, [], ['interact']);
+    assert(again.field.shortcut.riding);
+    again.act(90);
+    again.checkpoint(true);
+    again.act(90);
+    again.checkpoint(true);
+    assert.equal(again.field.current.id, 5);
+    console.error({ before: world.tick, after: again.world.tick });
+    steps.push(...again.steps);
+  }
+  return { seed, scene, mode: 'field', steps };
+}

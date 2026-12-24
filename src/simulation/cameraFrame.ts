@@ -52,6 +52,8 @@ export class CameraFrame {
       this.offset += (shoulder - this.offset) * blend;
       this.sampled = tick;
     }
+    // 구름 너머 목적지는 도입부에만 비춘다. 이동을 시작하면 입력 시점으로 돌아온다.
+    if (world.campaign?.opening && world.field?.layout.stageId === 6) this.pitch = -0.32;
     this.yaw = yaw;
     const levels =
       locked && !world.field?.boss ? Math.min(1, Math.abs(locked.ground - this.takeoffY) / 3) : 0;

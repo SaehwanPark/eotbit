@@ -109,6 +109,9 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
             }
         }
       }
+      // 하층에 있는 동안 머리 위 발판으로 인물과 복귀 표식을 가리지 않는다.
+      if (field.shortcut.sky && field.traversal.active === c && world.ground < c.stones[0]!.y - 1.2)
+        continue;
       for (const s of c.stones) {
         const p = stoneAt(c, s, tick);
         if (field.shortcut.sky && (s.kind === 'ferry' || s.kind === 'lift')) {
