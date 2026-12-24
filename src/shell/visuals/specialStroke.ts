@@ -23,7 +23,6 @@ function stroke(
 ) {
   const heavy = action.kind === 'RELEASE_MELEE';
   const downward = !heavy && (action.aerial || action.comboStep === 3);
-  const rising = !heavy && !action.aerial && action.comboStep === 2;
   const wind = Math.min(1, Math.max(0, (now - started) / (action.activeAt - started)));
   const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
   const settle = recovery * recovery * (3 - 2 * recovery);
@@ -33,7 +32,7 @@ function stroke(
     Math.max(0, (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1)),
   );
   const arc = heavy ? release.slashHalfAngle : (lightAttack.arcDegrees * Math.PI) / 360;
-  const sweep = (rising || heavy ? -1 : 1) * (1 - 2 * phase);
+  const sweep = (heavy ? -1 : 1) * (1 - 2 * phase);
   const turn = downward ? 0.12 * sweep : arc * sweep;
   const brace = Math.sin(Math.PI * wind) * 0.062;
   body.position.y = height - (heavy ? 0.135 : 0.07) * load - brace;
@@ -69,7 +68,7 @@ function stroke(
 export function specialStroke(fighter: Fighter, root: Group, body: Group, blade: Group) {
   const { action, now, started, strike } = fighter;
   if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
-  if (action.kind === 'ATTACK' && !action.aerial && action.comboStep === 1) return;
+  if (action.kind === 'ATTACK' && !action.aerial && action.comboStep !== 3) return;
   ready.hand.copy(blade.position);
   ready.axis.copy(up).applyQuaternion(blade.quaternion);
   ready.torso.set(body.rotation.x, body.rotation.y, body.rotation.z);

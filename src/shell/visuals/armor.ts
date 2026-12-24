@@ -96,8 +96,9 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       brace: number,
       kneel: number,
       recoil: number,
-      plant: number,
+      stroke: GroundStroke,
     ) => {
+      const { plant, pivot } = stroke;
       const foot = world.gait.feet[side < 0 ? 0 : 1]!;
       const dx = foot.x - world.x,
         dz = foot.z - world.z;
@@ -127,12 +128,13 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
         ground + base + foot.lift,
         -dx * sin + dz * cos + side * (brace * 0.16 + recoil),
       );
-      ankle.lerp(axis.set(side * 0.31, ground + base, side * 0.285), plant);
+      const unload = side < 0 ? pivot : 0;
+      ankle.lerp(axis.set(side * 0.31, ground + base, side * 0.285 + unload * 0.18), plant);
       ankle.lerp(axis.set(side * 0.22, 0.144, 0.56), kneel);
       shoe.position.copy(ankle);
       shoe.rotation.set(
         pitch + slope * (1 - kneel) + 1.18 * kneel,
-        (world.facing - foot.heading) * (1 - plant) - side * 0.18 * plant,
+        (world.facing - foot.heading) * (1 - plant) - side * (0.18 + unload * 0.22) * plant,
         0,
         'YXZ',
       );
@@ -277,7 +279,7 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
         ? -0.31 * swing - world.gait.turn * 0.4 - world.gait.tuck * 0.31
         : -body.rotation.y;
     const twist = hipTurn + (stroke.hip - hipTurn) * stroke.plant;
-    for (const leg of boots) leg(world, body.position.y, twist, brace, kneel, recoil, stroke.plant);
+    for (const leg of boots) leg(world, body.position.y, twist, brace, kneel, recoil, stroke);
     const stride = world.fighter.action.kind === 'LOCOMOTION' ? world.gait.run * swing : 0;
     right(blade.position, stride);
     hand.set(0, -gripSpacing, 0).applyQuaternion(blade.quaternion).add(blade.position);

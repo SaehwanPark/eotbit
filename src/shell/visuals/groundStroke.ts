@@ -1,4 +1,6 @@
 import { MathUtils, Quaternion, Vector3, type Group } from 'three';
+import { lightAttack } from '../../domain/combat/constants';
+import { HZ } from '../../simulation/fixedLoop';
 import type { Fighter } from '../../simulation/fighter';
 
 const up = new Vector3(0, 1, 0);
@@ -14,7 +16,9 @@ class Pose {
     readonly hand = new Vector3(),
     readonly direction = new Vector3(),
     public length = 1,
-  ) {}
+  ) {
+    this.direction.normalize();
+  }
 
   read(body: Group, blade: Group, length: number) {
     const { x, y, z } = body.rotation;
@@ -37,7 +41,16 @@ class Pose {
     this.torso.lerpVectors(from.torso, to.torso, t);
     this.height = lerp(from.height, to.height, t);
     this.hand.lerpVectors(from.hand, to.hand, t);
-    this.direction.lerpVectors(from.direction, to.direction, t).normalize();
+    // 유예 끝에서 낮춘 검을 반대편으로 넘길 때 정면을 거친다. 두 축을 바로 더하면
+    // 서로 상쇄되는 중간 틱에 날이 발을 향하고 손잡이가 튄다.
+    const a = from.direction,
+      b = to.direction;
+    if (a.y < 0 && b.y < 0 && a.x * b.x < 0) {
+      const yaw = lerp(Math.atan2(a.x, -a.z), Math.atan2(b.x, -b.z), t);
+      const y = lerp(a.y, b.y, t);
+      const width = Math.sqrt(1 - y * y);
+      this.direction.set(width * Math.sin(yaw), y, -width * Math.cos(yaw));
+    } else this.direction.lerpVectors(a, b, t).normalize();
     this.length = lerp(from.length, to.length, t);
   }
 
@@ -69,35 +82,106 @@ const lowLeft = new Pose(
   new Vector3(-0.872, -0.386, -0.3),
 );
 
+const wideLeft = new Pose(
+  new Vector3(-0.13, 0.78, 0.08),
+  -0.137,
+  new Vector3(-0.197, 1.175, -0.418),
+  new Vector3(-0.945, -0.246, -0.197),
+);
+const rise = new Pose(
+  new Vector3(-0.24, 0.054, -0.04),
+  -0.162,
+  new Vector3(-0.028, 1.195, -0.566),
+  new Vector3(-0.03, 0.14, -1),
+);
+const collar = new Pose(
+  new Vector3(-0.048, -0.693, -0.085),
+  -0.053,
+  new Vector3(0.226, 1.595, -0.412),
+  new Vector3(0.844, 0.478, -0.235),
+);
+
+// 회복이 끝나도 곧바로 검을 거두지 않는다. 유예 중에만 이 자세에서 이동 자세로 풀린다.
+const leftRest = new Pose(
+  new Vector3(-0.115, 0.486, 0.065),
+  -0.085,
+  new Vector3(-0.152, 1.159, -0.408),
+  new Vector3(-0.871, -0.375, -0.31),
+);
+const rightRest = new Pose(
+  new Vector3(-0.095, -0.54, -0.046),
+  -0.046,
+  new Vector3(0.178, 1.486, -0.44),
+  new Vector3(0.667, 0.603, -0.437),
+);
+const strokes = {
+  1: { ready: highRight, cross: snap, stop: lowLeft, recover: leftRest, hip: -0.52 },
+  2: { ready: wideLeft, cross: rise, stop: collar, recover: rightRest, hip: 0.61 },
+};
+const grace = Math.round(lightAttack.chainGrace * HZ);
+
 export class GroundStroke {
   private readonly entry = new Pose();
   private readonly current = new Pose();
   private readonly rest = new Pose();
+  private releaseAt = -Infinity;
+  private finish = leftRest;
+  private startHip = 0;
+  private startPlant = 0;
+  private startPivot = 0;
   hip = 0;
   plant = 0;
+  pivot = 0;
 
   place(fighter: Fighter, body: Group, blade: Group, length: number) {
-    const { action, age } = fighter;
-    this.plant = 0;
-    if (action.kind !== 'ATTACK' || action.aerial || action.comboStep !== 1) return length;
-    if (age === 0) this.entry.copy(this.current);
-    this.rest.read(body, blade, length);
-    const contact = action.activeAt - fighter.started;
-    const settle = smoothstep(age, contact + 8, action.end - fighter.started);
-    // 먼저 회전하는 골반이 왼발에 체중을 얹고, 왼손이 폼멜을 당기면서 어깨와 날이 뒤따른다.
-    this.hip = lerp(0.35, -0.52, smoothstep(age, contact - 4, contact + 1));
-    this.plant = smoothstep(age, 0, contact - 2) * (1 - settle);
-    if (age < contact - 3) {
-      this.current.mix(this.entry, highRight, smoothstep(age, 0, contact - 3));
-    } else if (age < contact) {
-      const t = (age - contact + 3) / 3;
-      this.current.mix(highRight, snap, t * (0.25 + 0.75 * t));
-    } else if (age < contact + 4) {
-      const t = (age - contact) / 4;
-      this.current.mix(snap, lowLeft, 1 - (1 - t) ** 2);
-    } else this.current.mix(lowLeft, this.rest, settle);
+    const { action, now, started } = fighter;
+    if (action.kind === 'ATTACK' && !action.aerial && action.comboStep !== 3) {
+      this.cut(action.comboStep, fighter.age, action.activeAt - started, action.end - started);
+      this.releaseAt = action.end;
+    } else if (
+      action.kind === 'LOCOMOTION' &&
+      !fighter.airborne &&
+      now >= this.releaseAt &&
+      now - this.releaseAt < grace
+    ) {
+      this.rest.read(body, blade, length);
+      const free = smoothstep(now - this.releaseAt, 0, grace);
+      this.current.mix(this.finish, this.rest, free);
+      this.plant = 0.8 * (1 - free);
+    } else {
+      this.releaseAt = -Infinity;
+      this.hip = this.plant = this.pivot = 0;
+      return length;
+    }
     this.current.place(body, blade);
     return this.current.length;
+  }
+
+  private cut(step: 1 | 2, age: number, contact: number, end: number) {
+    if (age === 0) {
+      this.entry.copy(this.current);
+      this.startHip = this.hip;
+      this.startPlant = this.plant;
+      this.startPivot = this.pivot;
+    }
+    const stroke = strokes[step];
+    this.finish = stroke.recover;
+    const prepare = step === 2 ? age / (contact - 3) : smoothstep(age, 0, contact - 3);
+    const settle = smoothstep(age, contact + 7, end - 1);
+
+    // 골반은 어깨보다 먼저 돌아간다. 2격은 오른발을 고정하고 왼발의 하중을 푼다.
+    const wind = lerp(this.startHip, step === 1 ? 0.35 : -0.53, smoothstep(age, 0, 2));
+    this.hip = lerp(wind, stroke.hip, smoothstep(age, contact - 4, contact + 1));
+    this.pivot = lerp(this.startPivot, step === 2 ? 1 : 0, smoothstep(age, 0, contact - 1));
+    this.plant = lerp(this.startPlant, 1, smoothstep(age, 0, contact - 2)) - 0.2 * settle;
+    if (age < contact - 3) this.current.mix(this.entry, stroke.ready, prepare);
+    else if (age < contact) {
+      const t = (age - contact + 3) / 3;
+      this.current.mix(stroke.ready, stroke.cross, t * (0.25 + 0.75 * t));
+    } else if (age < contact + 4) {
+      const t = (age - contact) / 4;
+      this.current.mix(stroke.cross, stroke.stop, 1 - (1 - t) ** 2);
+    } else this.current.mix(stroke.stop, stroke.recover, settle);
   }
 
   // 렌더 프레임이 없어도 그 틱에 실제로 쥔 손잡이에서 다음 준비가 시작된다.

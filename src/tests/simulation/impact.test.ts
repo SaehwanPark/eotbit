@@ -25,7 +25,7 @@ it('한 번 휘두를 때 첫 접촉만 멈추며 약점과 마무리의 소리�
     }
   }
   expect(lengths).toEqual([0.045, 0, 0.045, 0, 0.09, 0]);
-  expect(sounds).toEqual(['sear', null, 'whiteCrack', null, 'whiteShatter', null]);
+  expect(sounds).toEqual(['sear', null, 'sear', null, 'whiteShatter', null]);
   expect(world.enemies[0]!.z).toBe(-2.5);
   expect(world.enemies[0]!.forceZ).toBeLessThan(0);
 });
