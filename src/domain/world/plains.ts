@@ -72,10 +72,19 @@ function plainsRole(s: Spawn<Site>): Spawn<Site> {
 export function planPlains(masterSeed: number, stageId = 1, attempts = 19): Highland {
   const seeds = worldSeeds(masterSeed, stageId, plainVersion);
   const graph = stageId === 4 ? snowGraph() : plainsGraph(seeds.graph, stageId);
-  const spawns = populate(graph, seeds.squads, false).map((s) => {
+  const spawns = populate(graph, seeds.squads, false).map((s, index) => {
     if (stageId === 1) return plainsRole(s);
-    if (stageId === 7 && s.site.id >= 6 && s.role === 'sentry')
-      return { ...s, role: 'elite' as const };
+    // 뒷줄 사수 하나가 길을 막고, 앞줄은 흡수나 쳐내기에 필요한 탄과 돌격을 맡는다.
+    if (stageId >= 3 && s.site.id !== 1 && s.site.kind === 'arena') {
+      const slot = index % 3;
+      const late = s.site.id >= 6;
+      if (stageId === 7 && late && s.role === 'sentry') return { ...s, role: 'elite' as const };
+      if (slot === 0 && (stageId >= 6 || (late && stageId >= 4)))
+        return { ...s, role: 'sentry' as const };
+      if (slot === 2 && late && (stageId >= 5 || s.role === 'sentry'))
+        return { ...s, role: 'elite' as const };
+      if (slot === 1 && s.role === 'blade' && stageId === 3) return { ...s, role: 'ram' as const };
+    }
     if (stageId === 2 && s.site.id === 3 && s.x < 0) return { ...s, role: 'gunner' as const };
     return s;
   });

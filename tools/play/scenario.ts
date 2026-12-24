@@ -19,6 +19,7 @@ const scenarioSchema = z.object({
   seed: seedSchema,
   scene: sceneSchema.optional(),
   mode: modeSchema.default('training'),
+  initialSave: z.record(z.string(), z.json()).optional(),
   expedition: z
     .enum([
       'main-route',
@@ -46,7 +47,7 @@ export async function readScenario(source: string) {
   const palace = /^palace-(2026|4)$/.exec(source);
   const rooms = /^snow-([1-6])$/.exec(source);
   const retry = /^retry-([2-7])-(2026|4)$/.exec(source);
-  const route = /^episode-([1-7])-(2026|4)(-side)?$/.exec(source);
+  const route = /^(?:episode-([1-7])|new-run)-(2026|4)(-side)?$/.exec(source);
   const rift = /^rift-(2026|4)$/.exec(source);
   const finale = /^(sunset|morning)-(2026|4)$/.exec(source);
   const after = /^(return|practice)-(2026|4)$/.exec(source);
@@ -76,7 +77,8 @@ export async function readScenario(source: string) {
                     ? (await import('./expedition/episode')).episode(
                         Number(route[2]),
                         !!route[3],
-                        Number(route[1]),
+                        Number(route[1] ?? 7),
+                        !route[1],
                       )
                     : source === 'plains' || source === 'plains-side'
                       ? (await import('./expedition/episode')).windcrest(
@@ -115,6 +117,7 @@ export async function readScenario(source: string) {
   }
   return {
     seed: parsed.seed,
+    initialSave: parsed.initialSave,
     scene: parsed.scene,
     mode: parsed.mode,
     steps: [...setup, ...parsed.steps],

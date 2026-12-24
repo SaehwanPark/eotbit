@@ -84,6 +84,7 @@ declare global {
       heals: number;
       resonance: number;
       clears: number;
+      seek?: (ticks: number) => void;
       beforeStep?: () => void;
       tickShots: () => void;
       rendered: (draws: number) => void;

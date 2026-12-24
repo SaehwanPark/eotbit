@@ -64,7 +64,7 @@ export function createSwordsman() {
   });
   body.add(blade);
   const rim = new Color();
-  const pose = outfit(root, body, blade, rim);
+  const { pose, updateArmor } = outfit(root, body, blade, rim);
   const cloak = createCloak(body);
   const light = new MeshBasicMaterial();
   const glow = new MeshBasicMaterial({ transparent: true, depthWrite: false });
@@ -217,6 +217,7 @@ export function createSwordsman() {
     body.position.x -= body.matrix.elements[4]! * 0.89;
     body.position.z -= body.matrix.elements[6]! * 0.89;
     body.position.y += (1 - body.matrix.elements[5]!) * 0.89;
+    updateArmor();
   }
   return { root, update };
 }

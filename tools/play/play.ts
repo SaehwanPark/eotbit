@@ -17,6 +17,7 @@ async function play(pass: 0 | 1) {
           seed: scenario.seed,
           mode: scenario.mode,
           scene: scenario.scene,
+          initialSave: JSON.stringify(scenario.initialSave),
         })
       : await game.run('game_reset', { seed: scenario.seed });
   const observations = samples[pass];

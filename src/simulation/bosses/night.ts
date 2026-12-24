@@ -11,6 +11,7 @@ export class FirstNight extends Boss {
   secondAt = -Infinity;
   sweepAngle = 0;
   shieldAt = -Infinity;
+  private sigilAt = -Infinity;
   brokenAt = -Infinity;
   readonly extinguished = new Set<Polarity>();
 
@@ -22,7 +23,7 @@ export class FirstNight extends Boss {
   }
   override reset() {
     super.reset();
-    this.shieldAt = this.brokenAt = this.sweepAt = -Infinity;
+    this.shieldAt = this.sigilAt = this.brokenAt = this.sweepAt = -Infinity;
     this.extinguished.clear();
   }
   protected begin(w: World) {
@@ -44,6 +45,7 @@ export class FirstNight extends Boss {
 
   release(color: Polarity, tick: number) {
     if (!this.shielding) return false;
+    if (!this.extinguished.has(color)) this.sigilAt = tick;
     this.extinguished.add(color);
     if (this.extinguished.size === 2) this.brokenAt = tick;
     return true;
@@ -77,11 +79,13 @@ export class FirstNight extends Boss {
     const { tick, barrage } = w;
     if (this.shielding) {
       const age = tick - this.shieldAt;
-      if (age === 0) barrage.clear();
+      // 새 문양을 끈 해방의 후딜 안에 보급탄이 겹치지 않게 한다. 같은 색 재타격은 연장하지 않는다.
+      if (age === 0 || this.sigilAt === tick) barrage.clear();
       const beat = age % 192;
       const color = beat < 96 ? 'white' : 'black';
       this.switchTo(w, color);
-      if (beat % 96 === 30 || beat % 96 === 59) this.fan(w, color, true);
+      if (tick - this.sigilAt >= 30 && (beat % 96 === 30 || beat % 96 === 59))
+        this.fan(w, color, true);
       return;
     }
     if (this.brokenAt >= 0) {

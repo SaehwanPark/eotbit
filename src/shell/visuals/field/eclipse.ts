@@ -1,3 +1,5 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { armorBatch } from '../armorBatch';
 import { emitLight } from '../../engine/bloom';
 import {
   BoxGeometry,
@@ -28,6 +30,12 @@ function knight() {
     body = new Group();
   body.position.y = 1.07;
   root.add(body);
+  const armor = new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.32,
+    metalness: 0.24,
+    side: DoubleSide,
+  });
   const pose = new Object3D();
   const box = new BoxGeometry(),
     point = new OctahedronGeometry(1);
@@ -58,10 +66,8 @@ function knight() {
       pose.updateMatrix();
       shape.stamp(geo, pose.matrix, tint);
     });
-    const mesh = shape.mesh();
+    const mesh = shape.mesh(armor);
     mesh.castShadow = true;
-    mesh.material.roughness = 0.32;
-    mesh.material.metalness = 0.24;
     parent.add(mesh);
     return mesh;
   }
@@ -90,15 +96,16 @@ function knight() {
       p(point, slate, side * 0.238, 1.136, -0.02, 0.071, 0.345, 0.159, -0.76, -side * 0.44);
     }
   });
+  chest.material = armor.clone();
   const glow = new MeshBasicMaterial({ color: 0x8afaff });
-  const visor = new Mesh(box, glow);
-  visor.position.set(0, 0.998, 0.377);
-  visor.scale.set(0.25, 0.036, 0.033);
+  const visor = new Mesh(
+    mergeGeometries([
+      box.toNonIndexed().scale(0.25, 0.036, 0.033).translate(0, 0.998, 0.377),
+      point.clone().scale(0.084, 0.14, 0.048).translate(0, 0.45, 0.381),
+    ]),
+    glow,
+  );
   body.add(visor);
-  const gem = new Mesh(point, glow);
-  gem.position.set(0, 0.45, 0.381);
-  gem.scale.set(0.084, 0.14, 0.048);
-  body.add(gem);
   const legs = [-1, 1].map((side) => {
     const leg = new Group();
     root.add(leg);
@@ -147,7 +154,7 @@ function knight() {
   light.scale.set(2.35, 1.02, 2.35);
   light.position.y = edge.position.y = 1.38;
   blade.add(edge, light);
-  emitLight(visor, gem, edge);
+  emitLight(visor, edge);
   const fabric = new PlaneGeometry(1, 1, 10, 10);
   const pos = fabric.getAttribute('position');
   for (let i = 0; i < pos.count; i++) {
@@ -164,7 +171,19 @@ function knight() {
   const cape = new Mesh(fabric, new MeshStandardMaterial({ color: 0xc3e0e5, side: DoubleSide }));
   cape.position.set(0, 0.72, -0.18);
   body.add(cape);
-  return { root, body, arm, left, blade, chest, legs, glow, light, cape };
+  return {
+    root,
+    body,
+    arm,
+    left,
+    blade,
+    chest,
+    legs,
+    glow,
+    light,
+    cape,
+    updateArmor: armorBatch(root, armor),
+  };
 }
 
 function impactMarker(scene: Scene) {
@@ -248,6 +267,7 @@ function reflections(scene: Scene, world: World) {
       k.blade.rotation.z = 0.8;
       k.arm.rotation.z = -0.42;
       k.cape.rotation.x = 0.16;
+      if (k.root.visible) k.updateArmor();
     }
     sigils.forEach((group, i) =>
       group.forEach((ring, shape) => {
@@ -268,27 +288,30 @@ function reflections(scene: Scene, world: World) {
 export function createEclipse(scene: Scene, world: World) {
   const copies = world.field!.snow ? reflections(scene, world) : null;
   const boss = world.field!.eclipse;
-  const { root, body, arm, left, blade, chest, legs, glow, light, cape } = knight();
+  const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = knight();
   if (world.field!.shortcut.sky) {
     const star = new MeshBasicMaterial({ color: 0xffde9a });
-    for (let i = 0; i < 8; i++) {
+    const rays = Array.from({ length: 8 }, (_, i) => {
       const a = (i * Math.PI) / 4;
-      const ray = new Mesh(new OctahedronGeometry(0.16), star);
-      ray.position.set(Math.sin(a) * 0.83, 1.15 + Math.cos(a) * 0.83, -0.38);
-      ray.scale.set(0.54, i % 2 ? 1.55 : 2.74, 0.68);
-      ray.rotation.z = -a;
-      body.add(ray);
-    }
+      return new OctahedronGeometry(0.16)
+        .scale(0.54, i % 2 ? 1.55 : 2.74, 0.68)
+        .rotateZ(-a)
+        .translate(Math.sin(a) * 0.83, 1.15 + Math.cos(a) * 0.83, -0.38);
+    });
+    body.add(new Mesh(mergeGeometries(rays), star));
   }
   if (world.field!.clockwork) {
     const gold = new MeshStandardMaterial({ color: 0xf4b341, emissive: 0x7c4300, metalness: 0.51 });
     chest.material.color.setHex(0xefab32);
-    for (let i = 0; i < 8; i++) {
+    const crown = Array.from({ length: 8 }, (_, i) => {
       const a = (i * Math.PI) / 4;
-      const tip = new Mesh(new CylinderGeometry(0.025, 0.122, i % 2 ? 0.46 : 0.73, 5), gold);
-      tip.position.set(0.312 * Math.sin(a), 1.45, 0.312 * Math.cos(a));
-      body.add(tip);
-    }
+      return new CylinderGeometry(0.025, 0.122, i % 2 ? 0.46 : 0.73, 5).translate(
+        0.312 * Math.sin(a),
+        1.45,
+        0.312 * Math.cos(a),
+      );
+    });
+    body.add(new Mesh(mergeGeometries(crown), gold));
   }
   if (world.field!.layout.stageId === 3) {
     chest.material.color.setHex(0xb14a28);
@@ -377,6 +400,7 @@ export function createEclipse(scene: Scene, world: World) {
     chest.material.emissive.setHex(dark ? 0xff2888 : 0xb8faff).multiplyScalar(hit * 0.68);
     glow.color.setHex(dark ? 0xff3a78 : 0xb7fbff);
     light.material.color.setHex(dark ? 0xff1b68 : 0x4bdbff);
+    updateArmor();
     trail.visible = wave >= 0 && wave < 16;
     if (trail.visible) {
       trail.material.color.copy(glow.color);

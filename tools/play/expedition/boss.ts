@@ -85,7 +85,8 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
     const tired = stamina < 30;
     let move: Action[] = [];
     const tap: Action[] = [];
-    if (ready && hp <= stats.maxHp - 38 && world.rewards.heals) tap.push('heal');
+    const recover = pilot.healAfter;
+    if (ready && hp <= stats.maxHp - recover && world.rewards.heals) tap.push('heal');
     const left = contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - tick);
     if (left <= 10 && (charging || warning) && !captures.has('contact')) {
       pilot.checkpoint(true);

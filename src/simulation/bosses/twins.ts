@@ -75,6 +75,11 @@ export class Twins extends Monolith {
     }
     if (age === 30)
       barrage.beams[0]!.aim(w, p.x, p.z, Math.atan2(w.x - p.x, p.z - w.z), p.polarity, 54);
+    if (this.phase === 2 && age === 127) {
+      const aim = Math.atan2(w.x - p.x, p.z - w.z);
+      for (let i = -2; i <= 2; i++) this.shoot(w, p.x, p.z, aim + i * 0.28, 12, 12, p.polarity);
+      w.emit({ type: 'VOLLEY', tick, x: p.x, z: p.z, polarity: p.polarity });
+    }
     if (age === 154) this.warn(w, this.phase === 1 ? 48 : 39);
     if (this.charge === 'warning' && tick === this.warningAt + this.warningLength) this.dash(w);
     if (this.charge === 'rush') {

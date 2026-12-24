@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { FIXED_DT } from '../../../src/simulation/fixedLoop';
 import { control, Controls } from '../../../src/simulation/controls';
 import { World, type GameEvent } from '../../../src/simulation/worldRuntime';
+import type { Seal } from '../../../src/domain/world/snow';
 import type { Duel } from '../../../src/domain/progression/practice';
 import type { Journey } from '../../../src/domain/progression/journey';
 import { referenceSeed, type Point } from '../../../src/domain/world/graph';
@@ -55,7 +56,12 @@ export class Pilot {
     this.campaign = this.world.campaign!;
   }
   readonly time = { boss: 0, combat: 0, platform: 0, travel: 0, rest: 0 };
+  readonly chambers: Partial<Record<Seal, number>> = {};
   combatJumps = 0;
+  get healAfter() {
+    const { maxHp, heal } = this.world.fighter.stats;
+    return this.field.layout.generatorVersion === 5 ? 38 : Math.min(heal * 0.85, maxHp * 0.42);
+  }
   readonly checkpoints: {
     length: number;
     site: number;
