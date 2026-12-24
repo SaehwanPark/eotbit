@@ -78,7 +78,7 @@
 
 길목에서 [검병이 돌아서는 순간](docs/screenshots/patrol-turn.jpg)을 살펴보세요. 먼저 공격하거나 대시로 지나칠 수 있습니다. 통로 적은 기본 울림을 절반만 주지만 처치 콤보는 그대로 이어집니다. 시드 2026에서는 다층 유적 앞의 백색 사수를 처치한 뒤 유적의 백색 검병과 사수를 잡아 3콤보를 완성할 수 있습니다.
 
-질주하면 [오른쪽 어깨 밖에 든 검](docs/screenshots/saber-stride.jpg)의 공명이 보폭을 따릅니다. 멈출 때는 검을 가슴으로 당기고, 우클릭하면 즉시 막습니다. 질주하다 좌클릭하면 우상단에서 왼쪽 골반까지 벱니다. 동색은 짧게 튕기고 반대 색은 절단선이 열립니다. 허공에서는 스윙만 들립니다. [선돌지기의 빔을 흡수할 때](docs/screenshots/patrol-beam.jpg) 금빛 고리가 보이면 돌격에 대비하세요. 돌격 예고와 쳐내기에 맞춰 음악이 잠시 작아집니다.
+질주하면 [오른쪽 어깨 밖에 든 검](docs/screenshots/saber-stride.jpg)의 공명이 보폭을 따릅니다. 멈출 때는 검을 가슴으로 당기고, 우클릭하면 즉시 막습니다. 질주하다 좌클릭하면 우상단에서 왼쪽 골반까지 벱니다. 회복이 끝나고도 18틱 동안 좌클릭으로 [오른쪽 쇄골까지 올려 베기](docs/screenshots/saber-rise.jpg)를 이어 갈 수 있습니다. 동색은 짧게 튕기고 반대 색은 절단선이 열립니다. 허공에서는 스윙만 들립니다. [선돌지기의 빔을 흡수할 때](docs/screenshots/patrol-beam.jpg) 금빛 고리가 보이면 돌격에 대비하세요. 돌격 예고와 쳐내기에 맞춰 음악이 잠시 작아집니다.
 
 ## 비석과 메아리
 
@@ -205,6 +205,7 @@ npm run play -- tools/play/scenarios/saber-stride.json  # 자유 시점 제동�
 npm run play -- tools/play/scenarios/saber-barrage.json # 혼합 탄 사이 검 끝과 전방 틈
 npm run play -- tools/play/scenarios/saber-first.json   # 질주 → 1격, 상성, 허공과 공중
 npm run play -- tools/play/scenarios/saber-pair.json    # 두 표적에 한 번만 나는 적중음
+npm run play -- tools/play/scenarios/saber-rise.json    # 2격의 즉시 연계와 유예 경계
 npm run test:saber-audio                            # Chrome에서 반복·전환·정지 확인
 npm run play -- tools/play/scenarios/stride.json     # 측면 보행과 제동, 질주, 벽 충돌
 npm run play -- tools/play/scenarios/directions.json # 네 방향 피격

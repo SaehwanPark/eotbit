@@ -149,6 +149,16 @@ try {
     await page.mouse.click(640, 360);
     await step(11);
     assert.deepEqual((await state()).starts.slice(start), expected, kind);
+    if (kind === '공중') continue;
+    await step(16);
+    const second = (await state()).starts.length;
+    await page.mouse.click(640, 360);
+    await step(11);
+    assert.deepEqual(
+      (await state()).starts.slice(second).filter((cue) => cue !== 'hurt' && cue !== 'white'),
+      ['rise', ...expected.slice(1)],
+      kind + ' 2격',
+    );
   }
   await page.keyboard.press('m');
   await page.waitForFunction(() => !window.audioProbe().active);
