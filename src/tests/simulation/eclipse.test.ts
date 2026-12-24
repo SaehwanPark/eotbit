@@ -97,7 +97,7 @@ it('멀리 떨어져 2타 전조 시점에도 1타가 이동 중이면 충돌까
   expect(events.filter((e) => e.type === 'CHARGE_START')).toHaveLength(1);
 });
 
-it('소환 중 보스를 처치해도 드론이 사라지며 엔딩과 다음 회차에 보상이 한 번만 지급된다', () => {
+it('소환 중 보스를 처치해도 드론이 사라지며 장 종료와 다음 입구에 보상이 한 번만 지급된다', () => {
   const { world, boss, events, input, until } = enter();
   world.campaign!.update({ shortcutOpen: true });
   until(600);
@@ -115,10 +115,13 @@ it('소환 중 보스를 처치해도 드론이 사라지며 엔딩과 다음 �
   until(631);
   expect(world.campaign!.data.ending).toBe(true);
   until(670);
-  input.set(control.restart, true);
+  input.set(control.confirm, true);
   until(671);
   const next = world.campaign!.data;
   expect(next).toMatchObject({
+    stageId: 2,
+    completions: 0,
+    archive: [{ stageId: 1, shortcutOpen: true }],
     bosses: { monolith: false, eclipse: false },
     clears: 1,
     ending: false,

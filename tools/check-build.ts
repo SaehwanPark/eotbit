@@ -59,6 +59,8 @@ try {
   await page.locator('#resume').waitFor();
   assert.equal(await site.innerText(), '바람마루 들머리');
   await resume();
+  await key('Enter');
+  await page.locator('#chapter').waitFor({ state: 'hidden' });
   await key('KeyQ');
   await stone.waitFor();
   const fresh = await saved();
@@ -133,6 +135,8 @@ try {
   delete record['shortcutOpen'];
   record['generatorVersion'] = 1;
   record['saveVersion'] = 1;
+  delete record['introSeen'];
+  delete record['archive'];
   delete record['completions'];
   await write(JSON.stringify(record));
   await page.reload({ waitUntil: 'networkidle' });
@@ -145,6 +149,8 @@ try {
   const previous = {
     ...base,
     saveVersion: 1,
+    archive: undefined,
+    introSeen: undefined,
     completions: undefined,
     generatorVersion: 3,
     activated: ['entrance', 'midpoint'],
@@ -166,6 +172,8 @@ try {
   assert.deepEqual(JSON.parse((await saved())!), {
     ...previous,
     saveVersion: 2,
+    archive: [],
+    introSeen: true,
     completions: 0,
     generatorVersion,
     echo: { x: checkpoint.x, z: checkpoint.z, amount: 307 },
@@ -180,6 +188,8 @@ try {
     const raw = JSON.stringify({
       ...highlandJourney(2026),
       saveVersion: 1,
+      archive: undefined,
+      introSeen: undefined,
       completions: undefined,
       clears,
       bosses: { monolith: eclipse, eclipse },
@@ -196,11 +206,45 @@ try {
       assert.deepEqual(JSON.parse((await saved())!), {
         ...JSON.parse(raw),
         saveVersion: 2,
+        archive: [],
+        introSeen: true,
         completions: 0,
       });
     }
   }
 
+  // 배포 경로는 이동을 저장한 뒤 목적지 필드를 다시 만든다.
+  await write(
+    JSON.stringify({
+      ...highlandJourney(2026),
+      bosses: { monolith: true, eclipse: true },
+      ending: true,
+      clears: 1,
+      build: { ...base.build, split: true },
+      echo: { x: 0, z: 5, amount: 333 },
+    }),
+  );
+  await page.reload({ waitUntil: 'networkidle' });
+  await resume();
+  await page.locator('#ending').waitFor();
+  await key('Enter');
+  await page.getByText('검은돌가 물가', { exact: true }).waitFor();
+  await resume();
+  await page.locator('#chapter').waitFor();
+  await key('Enter');
+  await page.locator('#chapter').waitFor({ state: 'hidden' });
+  await key('KeyQ');
+  await stone.waitFor();
+  await key('Tab');
+  await stone.getByText('비석 이동', { exact: true }).waitFor();
+  assert.equal(JSON.parse((await saved())!).echo.amount, 333);
+  await key('Enter');
+  await page.getByText('바람마루 들머리', { exact: true }).waitFor();
+  await resume();
+  await page.waitForFunction(
+    () => JSON.parse(localStorage.getItem('eotbit.highland') ?? '{}').resonance === 333,
+  );
+  assert.equal(JSON.parse((await saved())!).echo, null);
   const damaged = '{"saveVersion":99}';
   await write(damaged);
   await page.reload({ waitUntil: 'networkidle' });

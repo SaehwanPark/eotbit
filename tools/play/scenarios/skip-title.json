@@ -1,0 +1,36 @@
+{
+  "mode": "field",
+  "seed": 2026,
+  "steps": [
+    {
+      "ticks": 10
+    },
+    {
+      "ticks": 35,
+      "input": [
+        {
+          "kind": "button",
+          "button": "left",
+          "down": true
+        }
+      ],
+      "expect": {
+        "opening": false,
+        "player": {
+          "action": {
+            "kind": "LOCOMOTION"
+          }
+        }
+      },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "reload": true,
+      "expect": {
+        "opening": false
+      }
+    }
+  ],
+  "scene": "episode"
+}

@@ -8,7 +8,7 @@ import { fight } from './boss';
 export function windcrest(seed: number, side: boolean) {
   const p = new Pilot(newJourney(seed));
   const { field, world } = p;
-  p.act(1);
+  p.act(1, [], ['confirm']);
   p.checkpoint(true);
   travel(p, 0, 1);
   if (side) {

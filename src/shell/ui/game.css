@@ -830,3 +830,45 @@ kbd {
   font-weight: 700;
   pointer-events: none;
 }
+#hud.reading > :not(#chapter, #save-status) {
+  visibility: hidden;
+}
+#chapter:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #edf4f2;
+  background: radial-gradient(ellipse at 50% 60%, #17262c, #050b10 75%);
+  font-family: 'Nanum Myeongjo', 'AppleMyungjo', Batang, serif;
+  font-size: clamp(14px, 2.7vh, 34px);
+  text-align: center;
+  letter-spacing: 0.04em;
+  word-break: keep-all;
+}
+#chapter small {
+  color: #aecdc9;
+  letter-spacing: 0.32em;
+}
+#chapter h1 {
+  margin: 0.27em 0 0.76em;
+  font-size: 2.7em;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+}
+#chapter p {
+  margin: 0.48em 1em;
+}
+#chapter footer {
+  position: absolute;
+  bottom: 9%;
+  font: 0.63em system-ui;
+  color: #a4b8bc;
+}
+#shrine section {
+  max-height: 52vh;
+  overflow-y: auto;
+}

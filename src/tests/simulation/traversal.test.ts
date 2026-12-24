@@ -174,6 +174,8 @@ it('이전 생성기의 협곡 위 잔향은 활성 비석 구역에 복원하�
   const data = {
     ...highlandJourney(2026),
     saveVersion: 1,
+    archive: undefined,
+    introSeen: undefined,
     completions: undefined,
     generatorVersion: 1,
     echo: { x: c.x, z: c.z, amount: 73 },

@@ -106,7 +106,7 @@ export class Traversal {
   }
 
   restoreEcho(world: World) {
-    const echo = world.campaign?.data.echo;
+    const echo = world.campaign?.localEcho;
     if (!echo) return;
     const c = this.section(echo);
     if (

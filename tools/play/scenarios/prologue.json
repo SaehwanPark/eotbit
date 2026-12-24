@@ -1,0 +1,41 @@
+{
+  "mode": "field",
+  "seed": 2026,
+  "steps": [
+    {
+      "ticks": 140,
+      "capture": true,
+      "expect": {
+        "opening": true
+      }
+    },
+    {
+      "ticks": 340,
+      "capture": true
+    },
+    {
+      "ticks": 59,
+      "expect": {
+        "opening": true
+      }
+    },
+    {
+      "ticks": 1,
+      "expect": {
+        "opening": false
+      },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "reload": true,
+      "expect": {
+        "opening": false,
+        "journey": {
+          "introSeen": true
+        }
+      }
+    }
+  ],
+  "scene": "episode"
+}

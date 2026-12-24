@@ -1,7 +1,6 @@
 {
-  "seed": 2026,
   "mode": "field",
-  "expedition": "eclipse",
+  "seed": 2026,
   "steps": [
     {
       "reload": true,
@@ -20,12 +19,12 @@
       "input": [
         {
           "kind": "key",
-          "code": "Enter",
+          "code": "KeyQ",
           "down": true
         },
         {
           "kind": "key",
-          "code": "Enter",
+          "code": "KeyQ",
           "down": false
         }
       ],
@@ -268,58 +267,207 @@
     },
     {
       "ticks": 1,
+      "expect": {
+        "journey": {
+          "stageId": 2,
+          "clears": 1,
+          "completions": 0,
+          "build": {
+            "split": true,
+            "saber": 1
+          }
+        }
+      },
       "input": [
         {
           "kind": "key",
-          "code": "KeyR",
+          "code": "Enter",
           "down": true
         },
         {
           "kind": "key",
-          "code": "KeyR",
+          "code": "Enter",
           "down": false
         }
-      ],
+      ]
+    },
+    {
+      "ticks": 146,
+      "reload": true,
+      "capture": true,
+      "expect": {
+        "opening": true,
+        "field": {
+          "stage": 2
+        }
+      }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        {
+          "kind": "key",
+          "code": "Enter",
+          "down": true
+        },
+        {
+          "kind": "key",
+          "code": "Enter",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyQ",
+          "down": true
+        },
+        {
+          "kind": "key",
+          "code": "KeyQ",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [
+        {
+          "kind": "key",
+          "code": "Tab",
+          "down": true
+        },
+        {
+          "kind": "key",
+          "code": "Tab",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 1,
       "expect": {
         "journey": {
-          "ending": false,
-          "clears": 1,
-          "checkpoint": "entrance",
+          "stageId": 1
+        }
+      },
+      "input": [
+        {
+          "kind": "key",
+          "code": "Enter",
+          "down": true
+        },
+        {
+          "kind": "key",
+          "code": "Enter",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 1,
+      "reload": true,
+      "expect": {
+        "opening": false,
+        "field": {
+          "stage": 1,
+          "version": 5
+        },
+        "journey": {
           "bosses": {
-            "monolith": false,
-            "eclipse": false
+            "eclipse": true
           },
           "build": {
             "split": true,
-            "saber": 1,
-            "cores": {
-              "white": "guardian",
-              "black": "afterimage"
-            }
+            "saber": 1
           }
-        },
-        "unlockedStage": 1,
-        "endingVisible": false,
-        "field": {
-          "site": 0
         }
-      },
-      "capture": true
+      }
     },
     {
-      "reload": true,
       "ticks": 1,
-      "expect": {
-        "field": {
-          "version": 6
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyQ",
+          "down": true
         },
-        "unlockedStage": 1,
-        "journey": {
-          "completions": 0,
-          "clears": 1
+        {
+          "kind": "key",
+          "code": "KeyQ",
+          "down": false
         }
-      },
-      "capture": true
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        {
+          "kind": "key",
+          "code": "Tab",
+          "down": true
+        },
+        {
+          "kind": "key",
+          "code": "Tab",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        {
+          "kind": "key",
+          "code": "ArrowUp",
+          "down": true
+        },
+        {
+          "kind": "key",
+          "code": "ArrowUp",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 1,
+      "input": [
+        {
+          "kind": "key",
+          "code": "Enter",
+          "down": true
+        },
+        {
+          "kind": "key",
+          "code": "Enter",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 1,
+      "reload": true,
+      "capture": true,
+      "expect": {
+        "opening": false,
+        "field": {
+          "stage": 2
+        },
+        "journey": {
+          "stageId": 2,
+          "completions": 0,
+          "clears": 1,
+          "build": {
+            "split": true,
+            "saber": 1
+          }
+        }
+      }
     }
-  ]
+  ],
+  "expedition": "eclipse"
 }

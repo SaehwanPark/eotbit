@@ -1,3 +1,4 @@
+import { chapterNames } from '../../domain/progression/episode';
 import { offense, stamina } from '../../domain/combat/constants';
 import { unlocked } from '../../domain/progression/journey';
 import {
@@ -151,6 +152,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
   const campaign = world.campaign;
   if (!campaign) return;
   let previousBuild: Build | undefined;
+  let previousMap: number | null = null;
   let previousCursor = -1;
   let previousMessage = '';
   return () => {
@@ -167,8 +169,15 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
       message,
       data: { build },
     } = campaign;
-    if (previousBuild === build && previousCursor === cursor && previousMessage === message) return;
+    if (
+      previousMap === campaign.mapIndex &&
+      previousBuild === build &&
+      previousCursor === cursor &&
+      previousMessage === message
+    )
+      return;
     previousBuild = build;
+    previousMap = campaign.mapIndex;
     previousCursor = cursor;
     previousMessage = message;
     panel.hidden = false;
@@ -185,6 +194,27 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
       line('검은 결정', String(build.crystals.black)),
     );
     const list = document.createElement('section');
+    if (campaign.mapIndex !== null) {
+      const labels = { entrance: '입구', midpoint: '중간', threshold: '문 앞' };
+      const locations = campaign.destinations;
+      locations.forEach(({ stageId, checkpoint }, i) => {
+        const item = line(chapterNames[stageId - 1]!, labels[checkpoint]);
+        if (i === campaign.mapIndex) item.setAttribute('aria-current', 'true');
+        list.append(item);
+      });
+      const detail = document.createElement('article'),
+        footer = document.createElement('footer');
+      const { echo } = campaign.data;
+      detail.append(line('비석 이동'), line('도착한 곳에서 휴식합니다.'));
+      if (echo)
+        detail.append(
+          line('메아리 · ' + chapterNames[(echo.stageId ?? 1) - 1], String(echo.amount)),
+        );
+      footer.append(line('↑ ↓  선택      Enter  이동      Tab  돌아가기'));
+      panel.replaceChildren(heading, stock, list, detail, footer);
+      list.children[campaign.mapIndex]?.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     rows.forEach((key, index) => {
       const item = line(names[key], value(build, key));
       if (cursor === index) item.setAttribute('aria-current', 'true');
@@ -196,8 +226,8 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     title.textContent = names[selected];
     detail.append(title, ...preview(world, selected));
     const footer = document.createElement('footer');
-    const replay = campaign.data.bosses.eclipse ? '      R  결말' : '';
-    footer.append(line(message), line('↑ ↓  선택      Enter  적용      Q  떠나기' + replay));
+    const replay = campaign.data.bosses.eclipse ? '      R  출구' : '';
+    footer.append(line(message), line('↑ ↓ 선택   Enter 적용   Tab 이동   Q 떠나기' + replay));
     panel.replaceChildren(heading, stock, list, detail, footer);
   };
 }

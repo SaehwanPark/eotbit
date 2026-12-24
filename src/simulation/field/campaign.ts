@@ -1,3 +1,5 @@
+import { destinations, travelTo, lastPlayable } from '../../domain/progression/travel';
+import { openingTicks } from '../../domain/progression/story';
 import { departure } from '../../domain/world/graph';
 import { emptyCombo } from '../../domain/progression/combo';
 import {
@@ -12,7 +14,6 @@ import {
   canRest,
   echoAt,
   unlocked,
-  nextRun,
   type Journey,
   type Shrine,
 } from '../../domain/progression/journey';
@@ -29,6 +30,28 @@ export type ShrineRow = (typeof rows)[number];
 export class Campaign {
   data: Omit<Journey, 'resonance' | 'heals'>;
   menu = false;
+  opening = false;
+  transit = false;
+  mapIndex: number | null = null;
+  get destinations() {
+    return destinations(this.data);
+  }
+  get localEcho() {
+    const { echo, stageId } = this.data;
+    return (echo?.stageId ?? 1) === stageId ? echo : null;
+  }
+  private travel(world: World, target: ReturnType<typeof destinations>[number]) {
+    const next = travelTo(this.snapshot(), target.stageId, target.checkpoint);
+    if (!next) return;
+    this.transit = target.stageId !== this.data.stageId;
+    const { resonance, heals, ...progress } = next;
+    this.rewards.resonance = resonance;
+    this.rewards.heals = heals;
+    this.update(progress);
+    this.menu = false;
+    this.mapIndex = null;
+    if (!this.transit) world.respawn();
+  }
   cursor = 0;
   message = '';
   dirty = false;
@@ -45,6 +68,7 @@ export class Campaign {
     rewards.resonance = resonance;
     rewards.heals = heals;
     this.data = progress;
+    this.opening = !saved.introSeen;
   }
 
   snapshot(): Journey {
@@ -109,12 +133,14 @@ export class Campaign {
     const layer = world.field!.traversal.layer(p, 'y' in p ? p.y : world.ground);
     const echo = drop && layer && drop.x === p.x && drop.z === p.z ? { ...drop, layer } : drop;
     this.rewards.resonance = 0;
-    this.update({ echo });
+    this.update({
+      echo: echo && this.data.stageId !== 1 ? { ...echo, stageId: this.data.stageId } : echo,
+    });
     if (echo) world.emit({ type: 'ECHO_DROPPED', tick: world.tick, ...echo });
   }
 
   collect(world: World) {
-    const { echo } = this.data;
+    const echo = this.localEcho;
     if (
       !echo ||
       Math.hypot(world.x - echo.x, world.z - echo.z) > 1.8 ||
@@ -186,6 +212,21 @@ export class Campaign {
   }
 
   private navigate(world: World, pressed: number) {
+    if (pressed & control.lock) {
+      this.mapIndex = this.mapIndex === null ? 0 : null;
+      this.message = '';
+      return;
+    }
+    if (this.mapIndex !== null) {
+      const list = this.destinations;
+      if (pressed & (control.close | control.interact)) this.mapIndex = null;
+      else if (pressed & control.confirm) this.travel(world, list[this.mapIndex]!);
+      else if (pressed & (control.forward | control.up | control.back | control.down))
+        this.mapIndex =
+          (this.mapIndex + list.length + (pressed & (control.forward | control.up) ? -1 : 1)) %
+          list.length;
+      return;
+    }
     if (this.data.bosses.eclipse && pressed & control.restart) {
       this.menu = false;
       this.update({ ending: true });
@@ -212,18 +253,20 @@ export class Campaign {
 
   handle(world: World, input: Controls) {
     const { pressed } = input;
+    if (this.transit) return true;
+    if (this.opening) {
+      if (!this.data.introSeen) this.update({ introSeen: true });
+      if (pressed || world.tick >= openingTicks) this.opening = false;
+      return true;
+    }
     if (this.data.ending) {
       if (world.tick - this.victoryAt < 30) return true;
-      if (pressed & control.confirm) {
+      if (pressed & control.confirm && this.data.stageId < lastPlayable) {
+        const target = this.destinations.find((d) => d.stageId === this.data.stageId + 1);
+        if (target) this.travel(world, target);
+      } else if (pressed & (control.interact | control.close)) {
         this.update({ ending: false });
         world.respawn();
-      } else if (pressed & control.restart) {
-        const { heals, resonance, ...next } = nextRun(this.snapshot());
-        this.update(next);
-        this.rewards.heals = heals;
-        this.rewards.resonance = resonance;
-        world.respawn();
-        world.emit({ type: 'NEW_RUN', clears: next.clears, tick: world.tick });
       }
       return true;
     }

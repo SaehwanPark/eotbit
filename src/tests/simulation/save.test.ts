@@ -91,6 +91,8 @@ it.each([1, 2, 3])(
     const progress = {
       ...run,
       saveVersion: 1,
+      archive: undefined,
+      introSeen: undefined,
       completions: undefined,
       generatorVersion: version,
       checkpoint: 'midpoint',
@@ -119,6 +121,8 @@ it.each([1, 2, 3])(
     expect(world.campaign!.snapshot()).toEqual({
       ...progress,
       saveVersion: 2,
+      archive: [],
+      introSeen: true,
       completions: 0,
       generatorVersion,
       shortcutOpen: version === 3,
@@ -140,6 +144,8 @@ it.each([3, 4])('생성기 %i의 다리가 돌아가도 같은 층에서만 메�
       JSON.stringify({
         ...highlandJourney(2026),
         saveVersion: 1,
+        archive: undefined,
+        introSeen: undefined,
         completions: undefined,
         generatorVersion: version,
         echo,
@@ -169,6 +175,8 @@ it('이전 도로에 생긴 협곡 안의 메아리를 입구 고정석에서 �
     JSON.stringify({
       ...highlandJourney(seed),
       saveVersion: 1,
+      archive: undefined,
+      introSeen: undefined,
       completions: undefined,
       generatorVersion: 4,
       echo,
@@ -200,6 +208,8 @@ it.each([
     const old = {
       ...highlandJourney(2026),
       saveVersion: 1,
+      archive: undefined,
+      introSeen: undefined,
       completions: undefined,
       clears,
       ending,
@@ -212,7 +222,13 @@ it.each([
     const save = new GameSave(m.storage);
     const migrated = save.read()!;
     expect(m.read()).toBe(raw);
-    expect(migrated).toEqual({ ...old, saveVersion: 2, completions: 0 });
+    expect(migrated).toEqual({
+      ...old,
+      saveVersion: 2,
+      archive: [],
+      introSeen: true,
+      completions: 0,
+    });
     expect(save.write(migrated)).toBe(true);
     const again = new GameSave(m.storage).read()!;
     expect(again).toEqual(migrated);

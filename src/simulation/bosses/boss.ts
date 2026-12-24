@@ -79,7 +79,7 @@ export abstract class Boss extends Enemy {
     campaign.update({
       bosses: { ...campaign.data.bosses, [this.kind]: true },
       ending,
-      clears: campaign.data.clears + Number(ending),
+      clears: campaign.data.clears + Number(ending && campaign.data.stageId === 1),
     });
     if (ending)
       world.emit({ type: 'HIGHLAND_CLEARED', tick: world.tick, clears: campaign.data.clears });
