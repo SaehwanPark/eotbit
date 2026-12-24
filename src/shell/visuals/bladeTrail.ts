@@ -79,17 +79,18 @@ export function createBladeTrail(root: Group, blade: Group) {
     trail.visible = false;
     if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
     const heavy = action.kind === 'RELEASE_MELEE';
-    const first = action.kind === 'ATTACK' && !action.aerial && action.comboStep === 1;
+    const ground = action.kind === 'ATTACK' && !action.aerial && action.comboStep !== 3;
+    const span = heavy ? 6 : ground && action.comboStep === 2 ? 4 : 3;
     const since = now - action.recoveryAt;
-    const linger = heavy ? 5 : first ? 2 : 3;
+    const linger = heavy ? 5 : ground ? 2 : 3;
     if (since >= linger || now < started || length <= 0) return;
 
     // 실제 관절 보정이 끝난 뒤 두 끝점을 월드 좌표로 보관한다. 이번 스윙의 표본만 잇는다.
     const key = history[now % samples]!;
     key.base.set(0, bladeBase, 0).applyMatrix4(blade.matrixWorld);
     key.tip.set(0, bladeBase + bladeLength * length, 0).applyMatrix4(blade.matrixWorld);
-    if (now < action.activeAt - Number(first)) return;
-    const start = Math.max(started, action.activeAt - (first ? 3 : 1), now - (heavy ? 6 : 3));
+    if (now < action.activeAt - Number(ground)) return;
+    const start = Math.max(started, action.activeAt - (ground ? 3 : 1), now - span);
     if (now <= start) return;
     tip.points.length = base.points.length = now - start + 1;
     for (let tick = start; tick <= now; tick++) {

@@ -77,3 +77,35 @@ it('회전과 이동을 포함한 마지막 실제 칼날 양 끝에서만 잔�
     }
   }
 });
+
+it.each([
+  [0, 2],
+  [9, 2],
+  [18, 2],
+  [19, 1],
+])('1격 회복 뒤 %i틱을 기다리면 그때의 파지에서 %i격으로 들어간다', (wait, expected) => {
+  const { run, tap, point, tip, fighter, world } = drill();
+  tap(control.attack);
+  run(27 + wait);
+  const previous = point();
+  const end = tip();
+  const pitch = world.pitch;
+  tap(control.attack);
+  run();
+  expect(fighter.action).toMatchObject({ kind: 'ATTACK', comboStep: expected });
+  expect(point().distanceTo(previous)).toBeLessThan(1e-6);
+  expect(tip().distanceTo(end)).toBeLessThan(1e-6);
+  if (expected !== 2) return;
+  for (let t = 1; t <= 3; t++) {
+    const before = point();
+    run();
+    expect(point().distanceTo(before)).toBeLessThan(0.34);
+    expect(tip().y).toBeGreaterThan(0.24);
+  }
+  const left = tip();
+  expect(left.x).toBeLessThan(-1.9);
+  run(7);
+  expect(tip().x - left.x).toBeGreaterThan(4);
+  expect(tip().y).toBeGreaterThan(2.2);
+  expect(world.pitch).toBe(pitch);
+});

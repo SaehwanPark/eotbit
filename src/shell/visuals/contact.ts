@@ -27,6 +27,7 @@ export function createContact(scene: Scene, world: World) {
     tint: cyan,
     power: 1,
     cut: 0,
+    rising: false,
     facing: 0,
   }));
   const fragments = new InstancedMesh(
@@ -111,9 +112,10 @@ export function createContact(scene: Scene, world: World) {
         return;
     }
     spot.facing = world.facing;
+    spot.rising = event.type === 'MELEE_HIT' && event.comboStep === 2;
     spot.cut =
       event.type === 'MELEE_HIT' &&
-      event.comboStep === 1 &&
+      event.comboStep !== 3 &&
       world.fighter.action.kind === 'ATTACK' &&
       !world.fighter.action.aerial
         ? event.weak
@@ -161,7 +163,7 @@ export function createContact(scene: Scene, world: World) {
       const main = i < 2;
       const size = (1 - t) * (main ? 1 : 0.51);
       if (weak) {
-        const slope = 0.64 + (main ? 0 : 0.41 * Math.sin(i * 4));
+        const slope = (spot.rising ? 0.32 : 0.64) + (main ? 0 : 0.41 * Math.sin(i * 4));
         direction.set(side, side * slope, 0.09 + 0.16 * Math.sin(2 * i));
       } else {
         const angle = i * 2.4;
