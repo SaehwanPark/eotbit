@@ -7,7 +7,7 @@ import type { Enemy } from '../../simulation/enemyRuntime';
 import type { World } from '../../simulation/worldRuntime';
 
 const sectors = 12;
-type Signal = 'white' | 'black' | 'beam-white' | 'beam-black' | 'charge' | 'parry';
+type Signal = 'white' | 'black' | 'beam-white' | 'beam-black' | 'charge' | 'parry' | 'refuge';
 const beamSignal: Record<Polarity, Signal> = { white: 'beam-white', black: 'beam-black' };
 
 export class ThreatCompass {
@@ -79,6 +79,13 @@ export class ThreatCompass {
         this.charge(world, pattern.enemy, pattern.angle, pattern.warningAt + 30);
       return;
     }
+    const refuge = field.monolith.refuge;
+    if (
+      field.monolith.active &&
+      refuge &&
+      !world.view.contains(refuge.x, refuge.ground + 0.4, refuge.z)
+    )
+      this.mark(refuge.x - world.x, refuge.z - world.z, 'refuge', 0.5);
     if (field.boss && field.boss.charge !== 'idle')
       this.charge(
         world,

@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { z } from 'zod';
+import { duels } from '../../../src/domain/progression/practice';
+import { combatMetrics } from '../metrics';
+import { checkpoint } from './checkpoint';
+import { planChapter } from './measured';
+import { practiceTrial } from './trials';
+
+const query = z.tuple([
+  z.literal('duel'),
+  z.coerce.number().int().min(3).max(15),
+  z.enum(['counter', 'neutral', 'story']),
+]);
+
+export function keeper(stage: 2 | 3 | 4 | 5 | 6 | 7, fieldCadence = 8, bossCadence = 8) {
+  const initialSave = checkpoint(stage, 'hard', 'entrance');
+  const p = planChapter(initialSave, false, {
+    strategy: 'counter',
+    fieldCadence,
+    bossCadence,
+    stopAtMidpoint: true,
+  });
+  return {
+    initialSave,
+    seed: initialSave.seed,
+    steps: p.steps,
+    mode: 'field',
+    events: p.events,
+    tick: p.world.tick,
+  };
+}
+
+export function duel(source: string) {
+  const [, id, kind] = query.parse(source.split('-'));
+  const { stageId, target } = duels[id - 1]!;
+  assert(stageId !== 1);
+  const story = kind === 'story';
+  if (story) assert(target === 'monolith');
+  const result = story ? keeper(stageId) : practiceTrial(id - 1, kind);
+  const { steps, events, tick } = result;
+  const start = events.filter((e) => e.type === 'BOSS_START').at(-1)!.tick;
+  const fight = events.filter((e) => e.tick >= start);
+  const metrics = combatMetrics(fight);
+  assert(metrics.chains > 0 && metrics.wins === 1, source);
+  console.error(
+    '결투',
+    JSON.stringify({
+      source,
+      ticks: tick - start,
+      ...metrics,
+      parries: fight.filter((e) => e.type === 'ENEMY_PARRIED').length,
+    }),
+  );
+  // 본편 전조와 피난 지점, 패배·재개·결과 및 원래 여정 복귀를 각각 비교한다.
+  for (const s of steps) {
+    if (
+      s === steps.at(-1) ||
+      s.reload ||
+      s.expect?.['practice'] ||
+      s.expect?.['boss'] ||
+      s === steps[0]
+    )
+      continue;
+    if (s.expect && (s.expect['player'] as { hp?: number })?.hp === 0) continue;
+    delete s.capture;
+    delete s.expect;
+  }
+  return result;
+}

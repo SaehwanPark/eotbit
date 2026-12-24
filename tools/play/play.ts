@@ -38,7 +38,7 @@ async function play(pass: 0 | 1) {
     if (step.input?.length) await game.run('game_input', { events: step.input });
     // 긴 입력표에서 누적 이벤트를 매번 복제하면 기록 용량이 입력 수의 제곱으로 커진다.
     const brief =
-      (scenario.steps.length > 500 || /^(compare|patrol)-/.test(source)) &&
+      (scenario.steps.length > 500 || /^(compare|patrol|duel|rated)-/.test(source)) &&
       !step.capture &&
       !step.expect &&
       index < scenario.steps.length - 1;

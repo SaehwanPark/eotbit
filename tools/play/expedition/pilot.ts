@@ -56,6 +56,7 @@ export interface Policy {
   lateCadence?: number;
   avoid: Set<number>;
   oneAttempt?: boolean;
+  stopAtMidpoint?: boolean;
 }
 export class Pilot {
   policy?: Policy;

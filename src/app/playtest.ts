@@ -35,6 +35,13 @@ export function exposeSession(
             z: world.field.boss.z,
             polarity: world.field.boss.polarity,
             charge: world.field.boss.charge,
+            angle: world.field.boss.angle,
+            sheltered: world.field.monolith.sheltered(world),
+            rock: world.field.monolith.rock,
+            gustSide: world.field.monolith.gustSide,
+            bell: world.field.monolith.bell,
+            warningAt: world.field.boss.warningAt,
+            warningLength: world.field.boss.warningLength,
             groggyUntil: world.field.boss.groggyUntil,
             ...(world.field.snow
               ? {

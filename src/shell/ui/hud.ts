@@ -183,7 +183,7 @@ function bossHud(world: World, hud: HTMLElement) {
           : '';
     const label =
       reflection +
-      (boss.extensionAt === null ? boss.phase : 3) +
+      (boss.extensionAt !== null && world.field!.layout.stageId === 1 ? 3 : boss.phase) +
       '단계  ·  ' +
       (boss.polarity === 'white' ? '백' : '흑');
     if (phase.textContent !== label) {
@@ -222,7 +222,7 @@ function bossHud(world: World, hud: HTMLElement) {
                   : contact <= parryTicks
                     ? '쳐내기  ·  다시 우클릭'
                     : Number.isFinite(contact)
-                      ? '돌격'
+                      ? boss.cue || '돌격'
                       : boss.cue ||
                         (world.barrage.shots.pause
                           .subarray(0, world.barrage.shots.count)
@@ -338,7 +338,7 @@ function promptFor(world: World) {
           Math.round(Math.hypot(world.x - eclipse.vent.x, world.z - eclipse.vent.z)) +
           'm'
         );
-      if (monolith.active && monolith.gustWarning)
+      if (monolith.active && monolith.gustWarning && !monolith.gustSide)
         return '부러진 날개   ·   돌풍 전조   ·   막기 또는 대시';
       if (shortcut.riding) return '승강로   ·   중간 비석으로 이동 중';
       const near = shortcut.nearby(world);

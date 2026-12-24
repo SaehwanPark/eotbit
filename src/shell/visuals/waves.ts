@@ -1,6 +1,6 @@
 import { DoubleSide, Mesh, MeshBasicMaterial, RingGeometry, type Scene } from 'three';
 import type { World } from '../../simulation/worldRuntime';
-import { waveTop } from '../../simulation/barrage';
+import { waveTop, waveFloor } from '../../simulation/barrage';
 import { emitLight } from '../engine/bloom';
 
 const segments = 112;
@@ -53,7 +53,7 @@ export function createWaves(scene: Scene, world: World) {
                 wave.z +
                 (a === undefined ? Math.cos(angle) * r : -Math.cos(a) * r + Math.sin(a) * side);
             const surface = world.field?.traversal.surface(world, { x, z }, wave) ?? 0;
-            const floor = a === undefined ? surface : Math.min(surface, wave.ground);
+            const floor = waveFloor(wave, x, surface);
             if (!Number.isFinite(floor)) {
               supported = false;
               continue;
