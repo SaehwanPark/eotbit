@@ -6,12 +6,21 @@ import { startPlayback } from './profileInput';
 import { readScenario } from './scenario';
 
 const paths = process.argv.slice(2);
-if (!paths.length)
-  paths.push(
+const expected = new Map([
+  [
     'saber-monolith',
+    { hum: 'black-hum', charge: 1, perfect: 1, parry: 1, rhythm: 1, switch: 0, burst: 1, cool: 0 },
+  ],
+  [
     'tools/play/scenarios/saber-eclipse.json',
+    { hum: 'white-hum', charge: 1, perfect: 0, parry: 1, rhythm: 1, switch: 0, burst: 1, cool: 0 },
+  ],
+  [
     'tools/play/scenarios/saber-cancel.json',
-  );
+    { hum: 'white-hum', charge: 0, perfect: 0, parry: 0, rhythm: 12, switch: 4, burst: 8, cool: 0 },
+  ],
+]);
+if (!paths.length) paths.push(...expected.keys());
 const executablePath = process.env['EOTBIT_CHROMIUM'];
 const server = await createServer({
   logLevel: 'silent',
@@ -114,21 +123,33 @@ try {
     await page.keyboard.press('KeyM');
     await page.waitForFunction(() => !window.audioProbe().active && !window.audioProbe().beam);
     const names = ['charge', 'perfect', 'parry', 'rhythm', 'switch', 'burst', 'cool'];
+    const cues = Object.fromEntries(
+      names.map((name) => [name, starts.filter((s) => s === name).length]),
+    );
     console.log(
       JSON.stringify({
         path,
         version: browser.version(),
         ...result,
-        cues: Object.fromEntries(
-          names.map((name) => [name, starts.filter((s) => s === name).length]),
-        ),
+        cues,
         remaining: { effects: active - hums.length, hums, beam },
         muted: 0,
       }),
     );
     assert.deepEqual(errors, []);
     assert(active === hums.length && hums.length <= 1 && !beam);
+    // 이전 버전에서 읽어 들인 기록은 집계만 한다. 기본 경로는 재생을 시작한 신호와 마지막 검 색도 검사한다.
+    const target = expected.get(path);
+    if (target) assert.deepEqual({ hum: hums[0], ...cues }, target);
     assert(result.rounds.every((x) => x.hp > 0 && x.fps >= 60));
+    if (training && target) {
+      const first = result.rounds[0]!;
+      assert(
+        result.rounds.every(
+          (x) => x.geometries === first.geometries && x.textures === first.textures,
+        ),
+      );
+    }
     await page.close();
   }
 } finally {

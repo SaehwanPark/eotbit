@@ -282,7 +282,7 @@ const feedback = {
   ABSORB_BEAM: '빔 흡수',
 };
 
-function promptFor(world: World) {
+export function promptFor(world: World) {
   const { fighter, tick } = world;
   if (fighter.hp <= 0) return '';
   if (fighter.action.kind === 'GUARD_BREAK') return '탈진';
@@ -304,8 +304,12 @@ function promptFor(world: World) {
     return '전환 성공   ·   기력 +' + Math.round(fighter.lastRhythmGain);
   if (tick - fighter.perfectBeamAt < 24 && fighter.lastDefense === 'ABSORB_BEAM')
     return feedback.PERFECT_BEAM;
-  if (fighter.lastDefense === 'ABSORB_BEAM' && !world.barrage.absorbing) return '';
-  if (tick - fighter.defenseAt < 36 && fighter.lastDefense) return feedback[fighter.lastDefense];
+  if (
+    tick - fighter.defenseAt < 36 &&
+    fighter.lastDefense &&
+    (fighter.lastDefense !== 'ABSORB_BEAM' || world.barrage.absorbing)
+  )
+    return feedback[fighter.lastDefense];
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;

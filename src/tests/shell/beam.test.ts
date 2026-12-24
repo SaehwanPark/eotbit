@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { Vector3 } from 'three';
+import { promptFor } from '../../shell/ui/hud';
 import { hazards } from '../../domain/combat/constants';
 import { World } from '../../simulation/worldRuntime';
 import { beamEndpoint, beamRadiusAt } from '../../shell/visuals/beam';
@@ -32,4 +33,24 @@ it('검이 돌아가면 빔 접점도 검의 오른쪽에서 함께 돈다', () 
   world.tick += 12;
   beamEndpoint(point, world, beam);
   expect(point.x - world.x).toBeCloseTo(1.1);
+});
+
+it('빔 접촉이 끝나면 지속 흡수 문구를 내려 비석 등 다음 안내가 다시 보인다', () => {
+  const world = new World(2026, () => {}, 'field');
+  const { fighter, barrage } = world;
+  world.tick = 120;
+  const rested = promptFor(world);
+  expect(rested).toContain('비석');
+  fighter.lastDefense = 'ABSORB_BEAM';
+  fighter.defenseAt = world.tick;
+  barrage.absorbing = true;
+  expect(promptFor(world)).toBe('빔 흡수');
+  barrage.absorbing = false;
+  expect(promptFor(world)).toBe(rested);
+  fighter.perfectBeamAt = world.tick;
+  expect(promptFor(world)).toBe('빔 완벽 흡수');
+  world.tick += 24;
+  expect(promptFor(world)).toBe(rested);
+  world.tick += 21;
+  expect(promptFor(world)).toBe(rested);
 });
