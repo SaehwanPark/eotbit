@@ -1,3 +1,4 @@
+import { skySite } from './sky';
 import { snowGraph } from './snow';
 import { locations } from '../progression/chapters';
 import { mulberry32 } from '../shared/prng';
@@ -36,6 +37,10 @@ function plainsGraph(seed: number, stage: number): Graph {
     elevation: stage === 2 ? ([0, 4, 8, 2, 0, 0, 5, 1, 3, 0, 0][id] ?? 0) : 0,
     flatRadius,
   }));
+  if (stage === 6)
+    sites.forEach((site, i) => {
+      sites[i] = skySite(site);
+    });
   const main = sites.filter((s) => s.kind !== 'branch');
   const edges = [
     [1, 2],
@@ -78,6 +83,7 @@ export function planPlains(masterSeed: number, stageId = 1, attempts = 19): High
     terraces: [],
     props: decorate(graph, seeds.props, attempts).filter(
       (p) =>
+        (stageId !== 6 || Math.hypot(p.x - graph.sites[10]!.x, p.z - graph.sites[10]!.z) > 26) &&
         (stageId !== 5 || p.x > 0 || (Math.abs(p.z) > 4 && Math.abs(p.z + 246) > 4)) &&
         (stageId !== 4 || p.z < -125) &&
         (!p.pillar ||

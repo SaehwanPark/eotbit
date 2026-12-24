@@ -12,6 +12,7 @@ import type { World } from '../worldRuntime';
 import { Boss } from './boss';
 
 export class Monolith extends Boss {
+  gustWarning = false;
   private clock: MonolithClock = { phase: 1, since: 0 };
 
   constructor(arena: Site, stage = 1) {
@@ -31,6 +32,7 @@ export class Monolith extends Boss {
   }
 
   protected begin(world: World) {
+    this.gustWarning = false;
     this.clock = { phase: 1, since: world.tick };
   }
 
@@ -84,6 +86,16 @@ export class Monolith extends Boss {
       return;
     }
     const action = monolithAction(this.clock, tick);
+    if (world.field!.layout.stageId === 6) {
+      const age = (tick - this.clock.since) % 300;
+      this.gustWarning = age >= 168 && age < 228;
+      if (age === 228 && world.fighter.action.kind !== 'DODGE')
+        world.field!.knockback(
+          world,
+          this.aim(world),
+          world.fighter.action.kind === 'GUARD' ? 1.2 : 5,
+        );
+    }
     if (world.field!.clockwork) {
       const beat = (tick - this.clock.since) % (this.phase === 1 ? 600 : 540);
       if (beat === 68) this.warn(world, 52);

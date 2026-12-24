@@ -20,19 +20,24 @@ export abstract class Boss extends Enemy {
   constructor(
     readonly kind: keyof Bosses,
     readonly name: string,
-    readonly arena: Site,
+    readonly initialArena: Site,
     id: EntityId,
     hp: number,
     reward: number,
     readonly initial: Polarity,
   ) {
-    super(id, arena.x, arena.z, initial, hp, reward, 250);
-    this.ground = arena.elevation;
+    super(id, initialArena.x, initialArena.z, initial, hp, reward, 250);
+    this.ground = initialArena.elevation;
     // 문을 통과하기 전에는 록온과 유도탄의 대상에서 제외한다.
     this.hp = 0;
   }
 
+  get arena() {
+    return this.initialArena;
+  }
+
   reset() {
+    this.ground = this.arena.elevation;
     this.x = this.arena.x;
     this.z = this.arena.z;
     this.hp = 0;

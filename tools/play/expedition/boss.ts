@@ -36,6 +36,18 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
   while (world.fighter.hp > 0 && boss.active) {
     const { tick, fighter, locked, barrage } = world;
     assert(tick - start < 24000, boss.name + ' 시간 초과');
+    if (field.eclipse.crossing) {
+      if (locked) pilot.act(2, [], ['lock']);
+      while (fighter.action.kind !== 'LOCOMOTION' || fighter.airborne) pilot.act(1);
+      pilot.walk(field.eclipse.vent, 0.45);
+      pilot.turn(field.eclipse.summit);
+      pilot.checkpoint(true);
+      pilot.act(40, ['forward'], ['jump']);
+      pilot.checkpoint(true);
+      pilot.act(45);
+      assert(field.eclipse.elevated, '높은 섬 착지 실패');
+      continue;
+    }
     if (!locked) {
       pilot.act(6, [], ['lock']);
       continue;

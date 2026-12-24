@@ -3,6 +3,7 @@ import { snow } from './snow';
 import { episodeFloor } from '../../../domain/world/episodeFloor';
 import { gorge } from './gorge';
 import { coast } from './coast';
+import { sky as buildSky } from './sky';
 import { createCrossings } from './crossings';
 import { createBossCourt } from './bossCourt';
 import { ridges } from './ridges';
@@ -147,6 +148,13 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
   const material = terrainMaterial(stone, grass, normal);
+  const clouds = field.layout.stageId === 6 ? buildSky(scene, field, foreground) : null;
+  if (clouds) {
+    scene.fog.color.setHex(0xaaa2ce);
+    scene.fog.density = 0.0064;
+    material.color.setHex(0xdbccff);
+    material.emissive.setHex(0x21183d);
+  }
   const city = field.clockwork ? capital(scene, foreground) : null;
   if (city) {
     scene.fog.color.setHex(0x64848b);
@@ -192,10 +200,10 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       centers[id] = tile.boundingSphere!.center;
     }
   scene.add(floor);
-  scene.add(ridges(field, grass));
+  if (!clouds) scene.add(ridges(field, grass));
   placeRocks(scene, field, foreground, grass);
   const platforms = createCrossings(scene, field, stone);
-  const wind = mine || ice || city ? null : placeGrass(scene, field);
+  const wind = clouds || mine || ice || city ? null : placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
   const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
@@ -203,6 +211,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       const center = centers[i]!;
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
+    clouds?.(world);
     city?.(world);
     shore?.(world);
     mine?.(world);

@@ -15,9 +15,12 @@ export class Shortcut {
   readonly upper;
   private launch: { x: number; z: number; tick: number; yaw: number } | null = null;
 
-  constructor(graph: Graph) {
-    this.lower = spring(graph, 'midpoint');
-    this.upper = spring(graph, 'threshold');
+  constructor(
+    graph: Graph,
+    readonly sky = false,
+  ) {
+    this.lower = spring(graph, sky ? 'entrance' : 'midpoint');
+    this.upper = spring(graph, sky ? 'midpoint' : 'threshold');
   }
 
   get riding() {
@@ -26,7 +29,7 @@ export class Shortcut {
 
   nearby(world: World, range = 2) {
     if (
-      world.field!.layout.generatorVersion !== 5 ||
+      (!this.sky && world.field!.layout.generatorVersion !== 5) ||
       this.riding ||
       world.fighter.airborne ||
       world.field!.boss

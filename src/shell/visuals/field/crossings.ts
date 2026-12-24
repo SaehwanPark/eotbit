@@ -11,6 +11,7 @@ import {
 } from 'three';
 import { wall } from '../../../domain/world/ruins';
 import { emitLight } from '../../engine/bloom';
+import { gust, ruin } from '../../../domain/world/sky';
 import { stoneAt } from '../../../domain/world/crossings';
 import type { Field } from '../../../simulation/field/field';
 import { supports } from '../../../simulation/field/traversal';
@@ -60,8 +61,76 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
     for (const c of sections) {
       if (Math.hypot(world.x - c.x, world.z - c.z) > 85) continue;
       const angle = Math.atan2(c.ux, c.uz);
+      if (field.shortcut.sky) {
+        const { y, half, width, vent } = ruin(c);
+        block(rock, 0x8178ac, c.x, y - 0.44, c.z, width * 2, 0.88, half * 2, angle);
+        for (const side of [-1, 1])
+          block(
+            inlay,
+            0xffc37b,
+            c.x + side * c.uz * 4,
+            y + 0.03,
+            c.z - side * c.ux * 4,
+            0.08,
+            0.04,
+            half * 2,
+            angle,
+          );
+        for (let j = 0; j < 24; j++) {
+          const f = ((tick + j * 31) % 84) / 84;
+          block(
+            wind,
+            0x9fffff,
+            vent.x + Math.sin(2.4 * j),
+            y + 3.5 * f,
+            vent.z + Math.cos(2.4 * j),
+            0.045,
+            0.34,
+            0.045,
+            angle,
+          );
+        }
+        if (c.kind === 'steps') {
+          const breeze = gust(tick);
+          if (breeze.warning || breeze.gusting)
+            for (let j = 0; j < 60; j++) {
+              const phase = ((tick * (breeze.gusting ? 3 : 1) + j * 7) % 60) / 60;
+              block(
+                wind,
+                breeze.warning ? 0xffc165 : 0xe1fcff,
+                c.x + breeze.direction * (phase - 0.5) * 10,
+                y + 3.7 + (j % 6) * 0.26,
+                c.z + ((j * 1.7) % 40) - 20,
+                0.52,
+                0.044,
+                0.038,
+                0,
+              );
+            }
+        }
+      }
+      // 하층에 있는 동안 머리 위 발판으로 인물과 복귀 표식을 가리지 않는다.
+      if (field.shortcut.sky && field.traversal.active === c && world.ground < c.stones[0]!.y - 1.2)
+        continue;
       for (const s of c.stones) {
         const p = stoneAt(c, s, tick);
+        if (field.shortcut.sky && (s.kind === 'ferry' || s.kind === 'lift')) {
+          for (const t of [60, 180]) {
+            const end = stoneAt(c, s, t);
+            const side = t === 60 ? 1 : -1;
+            block(
+              inlay,
+              0xffcc92,
+              end.x - side * c.uz * s.width,
+              end.y + 0.055,
+              end.z + side * c.ux * s.width,
+              0.12,
+              0.1,
+              s.half * 2,
+              angle,
+            );
+          }
+        }
         const age = field.traversal.age(s, tick);
         const active = supports(s, world.fighter.polarity, age);
         const shaking = s.kind === 'fragile' && age >= 0 && age < 65;
@@ -185,7 +254,7 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
           );
       }
     }
-    if (field.layout.generatorVersion === 5) {
+    if (field.layout.generatorVersion === 5 || field.shortcut.sky) {
       const { lower, upper, riding } = field.shortcut;
       const open = world.campaign!.data.shortcutOpen;
       for (const p of [lower, upper]) {
@@ -248,6 +317,25 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
           );
         }
       }
+      if (field.eclipse.crossing) {
+        const { vent, initialArena } = field.eclipse;
+        for (let i = 0; i < 46; i++) {
+          const a = i * 2.4;
+          block(
+            wind,
+            0x8cffff,
+            vent.x + Math.sin(a) * 2,
+            initialArena.elevation + ((tick + i * 7) % 90) / 18,
+            vent.z + Math.cos(a) * 2,
+            0.056,
+            0.57,
+            0.042,
+            a,
+          );
+        }
+      }
+    }
+    if (field.layout.generatorVersion === 5) {
       const shelf = field.traversal.shelf;
       block(rock, 0x83a7ac, shelf.x, shelf.y - 0.42, shelf.z, 8, 0.84, 10, 0);
       block(rock, 0x445670, shelf.x, shelf.y - 1.6, shelf.z, 7.1, 1.55, 9, 0);

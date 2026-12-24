@@ -255,12 +255,14 @@ export class Fighter {
 
   launched = false;
   airborne = false;
+  switchedInAir = false;
   private attacked = false;
   private recoverLanding = 0;
   private jumpUntil = -1;
 
   land() {
     this.airborne = false;
+    this.switchedInAir = false;
     if (this.now <= this.jumpUntil) this.jumpUntil = this.now + (this.attacked ? 12 : 1);
     if (this.attacked) {
       this.recoverLanding = this.now + 12;
@@ -292,7 +294,7 @@ export class Fighter {
     if (this.now < this.recoverLanding) return;
     if (this.airborne) {
       pending.consume(control.guard | control.dodge | control.ranged | control.melee);
-      if (pending.has(control.switch)) this.changeSword();
+      if (pending.has(control.switch) && this.changeSword()) this.switchedInAir = true;
       if (!this.attacked && pending.has(control.attack) && this.action.kind === 'LOCOMOTION')
         this.attacked = this.startAttack(true);
       pending.consume(control.attack);

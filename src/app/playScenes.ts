@@ -7,10 +7,19 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
   const stage = name.startsWith('retry-')
     ? Number(name.slice(6))
     : (
-        { capital: 5, guard: 5, clock: 5, snow: 4, ice: 4, mine: 3, horn: 3, furnace: 3 } as Record<
-          string,
-          number
-        >
+        {
+          sky: 6,
+          stair: 6,
+          summit: 6,
+          capital: 5,
+          guard: 5,
+          clock: 5,
+          snow: 4,
+          ice: 4,
+          mine: 3,
+          horn: 3,
+          furnace: 3,
+        } as Record<string, number>
       )[name];
   if (!stage) return;
   let data = newJourney(seed);
@@ -27,6 +36,13 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
       'entrance',
     )!;
   }
+  if (['sky', 'stair', 'summit'].includes(name))
+    return {
+      ...data,
+      introSeen: true,
+      bosses: { monolith: name === 'summit', eclipse: false },
+      build: { ...data.build, stats: { vit: 24, end: 15, str: 24, pol: 14, res: 20 }, saber: 7 },
+    };
   if (name === 'snow')
     data = {
       ...data,
@@ -105,7 +121,23 @@ export function ruinsScene(world: World) {
 }
 
 export function setupScene(world: World, name: string) {
-  if (name.startsWith('retry-') || name === 'snow') return;
+  if (name.startsWith('retry-') || name === 'snow' || name === 'sky') return;
+  if (name === 'stair' || name === 'summit') {
+    const field = world.field!;
+    if (name === 'stair') {
+      const s = field.traversal.sections.find((c) => c.kind === 'steps')!.stones[7]!;
+      field.current = field.layout.graph.sites[3]!;
+      Object.assign(world, { x: s.x, z: s.z, ground: s.y });
+    } else {
+      const boss = field.eclipse;
+      field.current = boss.arena;
+      Object.assign(world, { x: boss.x, z: boss.z + 12, ground: boss.arena.elevation });
+      boss.tryEnter(world);
+      boss.hp = boss.maxHp * 0.59;
+    }
+    world.view.update(world, true);
+    return;
+  }
   if (!world.field || (name !== 'guard' && world.seed !== 2026))
     throw Error('장면 재생에는 바람마루 시드 2026이 필요합니다.');
   switch (name) {

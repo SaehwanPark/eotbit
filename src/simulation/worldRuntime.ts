@@ -240,6 +240,11 @@ export class World {
       const damage =
         lightAttack.profiles[action.comboStep].power *
         (action.aerial ? 1.4 : 1) *
+        (action.aerial &&
+        this.fighter.switchedInAir &&
+        this.fighter.build.cores[polarity] === 'star'
+          ? 1.15
+          : 1) *
         this.fighter.stats.melee *
         damageScale(
           polarity,
@@ -354,6 +359,8 @@ export class World {
     });
     if (this.fighter.launched)
       this.flight.launch(angle, moving, this.field?.traversal.wind(this) ? windBoost : 1);
+    if (moving && !this.fighter.launched && input.pressed & control.dodge)
+      this.flight.dash(this, angle);
     if (this.fighter.requestedRelease) {
       this.view.update(this);
       this.releases.cast(this, this.fighter.requestedRelease);

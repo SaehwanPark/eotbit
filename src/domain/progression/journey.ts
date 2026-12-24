@@ -113,7 +113,7 @@ export function shrinePoint(graph: Graph, kind: Shrine): Point {
 }
 
 // 비석과 반대편에 놓아 두 Q 상호작용의 범위를 분리한다.
-export function spring(graph: Graph, kind: 'midpoint' | 'threshold') {
+export function spring(graph: Graph, kind: Shrine) {
   const site = graph.main.find((s) => s.kind === kind)!;
   const { ux, uz, yaw } = departure(graph, site);
   return { site, x: site.x + ux - 4.6 * uz, z: site.z + uz + 4.6 * ux, y: site.elevation, yaw };

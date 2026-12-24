@@ -144,7 +144,7 @@ export function createBossCourt(scene: Scene, field: Field, boss: Boss, foregrou
     scene.add(sun);
   }
   return (z: number) => {
-    boundary.visible = boss.active;
+    boundary.visible = boss.active && boss.arena === arena;
     marks.visible = Math.abs(z - arena.z) < 105;
     pillars.visible =
       marks.visible || (field.layout.generatorVersion === 6 && Math.abs(z - arena.z) < 225);
