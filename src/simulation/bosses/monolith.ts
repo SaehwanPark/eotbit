@@ -89,6 +89,15 @@ export class Monolith extends Boss {
       if (action === 'fan' && (tick - this.clock.since) % 600 === 45) this.fan(world);
       return;
     }
+    if (world.campaign!.data.stageId === 3) {
+      const age = (tick - this.clock.since) % (this.phase === 1 ? 600 : 540);
+      if (age === 40) this.warn(world, 54);
+      if (age === 94) this.dash(world);
+      if (age <= 140) {
+        if (this.charge === 'rush') this.advanceDash(world, 36);
+        return;
+      }
+    }
     switch (action) {
       case 'fan':
         this.fan(world);

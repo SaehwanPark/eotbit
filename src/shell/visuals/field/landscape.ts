@@ -1,3 +1,4 @@
+import { gorge } from './gorge';
 import { coast } from './coast';
 import { createCrossings } from './crossings';
 import { createBossCourt } from './bossCourt';
@@ -140,6 +141,12 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
   const material = terrainMaterial(stone, grass, normal);
+  const mine = field.layout.stageId === 3 ? gorge(scene, foreground) : null;
+  if (mine) {
+    scene.fog.color.setHex(0x532625);
+    scene.fog.density = 0.014;
+    material.color.setHex(0xef8a64);
+  }
   const shore = field.layout.stageId === 2 ? coast(scene) : null;
   if (shore) {
     scene.fog.color.setHex(0x56778f);
@@ -168,7 +175,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   scene.add(ridges(field, grass));
   placeRocks(scene, field, foreground, grass);
   const platforms = createCrossings(scene, field, stone);
-  const wind = placeGrass(scene, field);
+  const wind = mine ? null : placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
   const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
@@ -177,8 +184,9 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
     shore?.(world);
+    mine?.(world);
     platforms(world);
-    wind(world);
+    wind?.(world);
     court(world.z);
     end(world.z);
   };

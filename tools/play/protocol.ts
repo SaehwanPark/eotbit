@@ -1,6 +1,18 @@
 import { z } from 'zod';
 
-export const sceneSchema = z.enum(['episode', 'cliff', 'shelf', 'ruins', 'cover', 'flat']);
+export const sceneSchema = z.enum([
+  'retry-2',
+  'retry-3',
+  'horn',
+  'mine',
+  'furnace',
+  'episode',
+  'cliff',
+  'shelf',
+  'ruins',
+  'cover',
+  'flat',
+]);
 export const seedSchema = z.number().int().min(0).max(0xffffffff);
 export const modeSchema = z.enum(['training', 'field']);
 export const stepsSchema = z.number().int().min(1).max(3600);

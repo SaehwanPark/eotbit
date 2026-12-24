@@ -40,7 +40,7 @@ try {
       .slice(start, next < 0 ? undefined : next)
       .map((s) => ({ input: s.input ?? [], ticks: s.ticks }));
     start = next;
-    if (inputs.length < 3) continue;
+    if (inputs.length < 3 || (process.argv[4] && Number(process.argv[4]) !== chapter)) continue;
     const page = await browser.newPage({
       viewport: { width: 1280, height: 720 },
       deviceScaleFactor: 1,

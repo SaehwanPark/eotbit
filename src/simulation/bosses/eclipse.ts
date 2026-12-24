@@ -1,3 +1,4 @@
+import { type Fissure, intersectsCrack } from '../../domain/world/gorge';
 import { rulers } from '../../domain/progression/chapters';
 import {
   advanceEclipse,
@@ -43,6 +44,7 @@ export class Eclipse extends Boss {
   moving = false;
   stride = 0;
   slamAt = -Infinity;
+  fissures: Fissure[] = [];
   private takeoffX = 0;
   private takeoffZ = 0;
   slamX = 0;
@@ -67,6 +69,7 @@ export class Eclipse extends Boss {
   override reset() {
     super.reset();
     for (const drone of this.drones) drone.hp = 0;
+    this.fissures = [];
     this.slamAt = this.waveAt = -Infinity;
     this.lift = 0;
     this.followUp = 'none';
@@ -231,6 +234,18 @@ export class Eclipse extends Boss {
 
   private land(world: World) {
     if (this.slamAt !== world.tick) return;
+    if (world.campaign!.data.stageId === 3) {
+      const angle = this.aim(world);
+      this.fissures = [{ x: this.slamX, z: this.slamZ, angle, at: world.tick + 75 }];
+      if (this.phase === 2)
+        this.fissures.push({
+          x: this.slamX,
+          z: this.slamZ,
+          angle: angle + Math.PI / 2,
+          at: world.tick + 153,
+        });
+      world.barrage.shock(world, this.x, this.z, this.polarity);
+    }
     world.emit({
       type: 'SLAM',
       tick: world.tick,
@@ -358,7 +373,16 @@ export class Eclipse extends Boss {
     }
     const x = this.x,
       z = this.z;
-    if (!changed) this.pattern(world, action);
+    if (world.campaign!.data.stageId === 3) {
+      for (const crack of this.fissures)
+        if (tick === crack.at && intersectsCrack(crack, world) && world.ground - this.ground < 0.65)
+          world.defend({ kind: 'slam', damage: 26 }, this.x - world.x, this.z - world.z);
+      const age = (tick - this.clock.since) % 900;
+      if (this.phase === 1 && age === 595) this.leap(world);
+      if (this.phase === 1 && age === 655) this.land(world);
+    }
+    if (!changed && !(world.campaign!.data.stageId === 3 && action === 'summon'))
+      this.pattern(world, action);
     this.arc(tick);
     this.move((tick - this.clock.since) % 900);
     this.doubleDash(world);

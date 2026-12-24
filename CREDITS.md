@@ -52,3 +52,7 @@
 ## 검은돌가
 
 묶인 배, 수면, 선착장과 폐광 궤도는 Three.js 도형으로 제작했다. OpenAI Sound에서 생성한 타악기와 현악기 중심의 원곡을 진행곡, 전투곡과 승리곡으로 나눠 Opus로 변환했다. 배포 경로는 `public/episode/2/{ridge,duel,victory}.ogg`다.
+
+## 붉은 협곡
+
+적갈색 절벽과 광맥, 갱목과 등불, 뿔과 용광로 갑주는 Three.js 도형으로 제작했다. OpenAI Sound로 생성한 원곡에서 폐광 진행곡과 전투곡, 승리곡을 잘라 페이드를 주고 Opus로 변환했다. 배포 경로는 `public/episode/3/{ridge,duel,victory}.ogg`다.

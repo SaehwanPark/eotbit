@@ -1,5 +1,6 @@
 import { emitLight } from '../../engine/bloom';
 import {
+  ConeGeometry,
   BoxGeometry,
   DoubleSide,
   ExtrudeGeometry,
@@ -206,6 +207,15 @@ export function createMonolith(scene: Scene, world: World) {
   core.position.z = 0.49;
   const rim = new Mesh(new TorusGeometry(0.46, 0.061, 6, 40), glow);
   rim.position.z = 0.48;
+  if (world.field!.layout.stageId === 3) {
+    body.material.color.setHex(0xf17a39);
+    for (const s of [-1, 1]) {
+      const horn = new Mesh(new ConeGeometry(0.45, 2.55, 6), glow);
+      horn.position.set(s * 1.25, 2.48, 0.66);
+      horn.rotation.z = -s * 0.73;
+      root.add(horn);
+    }
+  }
   root.add(body, fragments, inlay, runes, core, rim);
   emitLight(core, inlay, rim);
   scene.add(root);

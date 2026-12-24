@@ -23,6 +23,8 @@ export class Field {
   readonly terrain: Terrain;
   readonly enemies: FieldEnemy[];
   readonly exit;
+  lastRelease = -Infinity;
+  lastAbsorb = -Infinity;
   private pushedAt = -Infinity;
   private impulse = 0;
   private angle = 0;
@@ -89,6 +91,7 @@ export class Field {
   }
 
   reset(tick = 0) {
+    this.lastRelease = this.lastAbsorb = -Infinity;
     this.impulse = 0;
     this.pushedAt = -Infinity;
     this.cleared.clear();
@@ -124,7 +127,7 @@ export class Field {
   }
 
   move(world: World, previousX: number, previousZ: number) {
-    if (this.layout.stageId === 3 && world.z < -10) {
+    if (this.layout.stageId === 4 && world.z < -10) {
       world.z = previousZ;
     }
     // 절벽 쪽 가장자리만 따라가서 문을 통과하지 않고 다음 능선으로 건너가는 것을 막는다.
@@ -183,6 +186,19 @@ export class Field {
         world.emit({ type: 'ENTER_SITE', site: site.id, tick });
       }
       break;
+    }
+    if (this.layout.stageId === 3 || this.layout.stageId === 7) {
+      const f = world.fighter;
+      if (f.action.kind === 'RELEASE_MELEE' || f.action.kind === 'RELEASE_RANGED')
+        this.lastRelease = f.started;
+      if (f.defenseAt === tick - 1 && f.lastDefense?.includes('ABSORB')) this.lastAbsorb = tick;
+      const lamp = this.layout.graph.sites[3]!;
+      if (
+        this.layout.stageId === 3 &&
+        !world.campaign!.data.lamp &&
+        Math.hypot(x - lamp.x, z - lamp.z) < 11
+      )
+        world.campaign!.update({ lamp: true });
     }
     const site = this.current;
     if (site.kind === 'monolith') this.monolith.tryEnter(world);

@@ -47,7 +47,9 @@ export class Campaign {
     const { resonance, heals, ...progress } = next;
     this.rewards.resonance = resonance;
     this.rewards.heals = heals;
-    this.update(progress);
+    // 장별 선택 값은 출발지에만 남긴다.
+    this.data = progress;
+    this.dirty = true;
     this.menu = false;
     this.mapIndex = null;
     if (!this.transit) world.respawn();
@@ -181,6 +183,8 @@ export class Campaign {
         if (bosses.eclipse) owned.push('afterimage');
         if ([this.data, ...this.data.archive].some((s) => s.stageId === 2 && s.bosses.eclipse))
           owned.push('tide');
+        if ([this.data, ...this.data.archive].some((s) => s.stageId === 3 && s.bosses.eclipse))
+          owned.push('ember');
         if (owned.length === 0) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;

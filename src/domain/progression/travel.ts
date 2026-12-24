@@ -1,7 +1,7 @@
 import { type Chapter } from './episode';
 import { newJourney, type Journey, type Shrine, type Visit } from './journey';
 
-export const lastPlayable: Chapter = 3;
+export const lastPlayable: Chapter = 4;
 export function visit({
   stageId,
   generatorVersion,
@@ -11,6 +11,7 @@ export function visit({
   shortcutOpen,
   corridorClaimed,
   introSeen,
+  lamp,
 }: Visit): Visit {
   return {
     stageId,
@@ -21,6 +22,7 @@ export function visit({
     shortcutOpen,
     corridorClaimed,
     introSeen,
+    ...(lamp ? { lamp } : {}),
   };
 }
 export function unlockedStage(data: Visit & Pick<Journey, 'archive'>) {
@@ -47,7 +49,15 @@ export function travelTo(data: Journey, stageId: Chapter, checkpoint: Shrine): J
   const all = [visit(data), ...data.archive];
   const target = all.find((v) => v.stageId === stageId) ?? visit(newJourney(data.seed));
   return {
-    ...data,
+    seed: data.seed,
+    saveVersion: data.saveVersion,
+    clears: data.clears,
+    completions: data.completions,
+    build: data.build,
+    echo: data.echo,
+    kills: data.kills,
+    resonance: data.resonance,
+    heals: data.heals,
     ...target,
     stageId,
     checkpoint,

@@ -26,7 +26,12 @@ const names: Record<ShrineRow, string> = {
   black: '검은칼 빛씨',
   chip: '해방 방식',
 };
-const cores: Record<Core, string> = { guardian: '지킴', afterimage: '그늘바람', tide: '물결' };
+const cores: Record<Core, string> = {
+  ember: '불돌',
+  guardian: '지킴',
+  afterimage: '그늘바람',
+  tide: '물결',
+};
 
 function line(text: string, value?: string) {
   const item = document.createElement('div');
@@ -128,6 +133,11 @@ function preview(world: World, key: ShrineRow) {
           (v) => v.stageId === 2 && v.bosses.eclipse,
         )
           ? [line('물결빛씨 · 완벽 흡수 후 반대 검으로 전환할 때 게이지 +5')]
+          : []),
+        ...([world.campaign!.data, ...world.campaign!.data.archive].some(
+          (s) => s.stageId === 3 && s.bosses.eclipse,
+        )
+          ? [line('불돌빛씨 · 내려치기 첫 적중으로 기력 5 회복')]
           : []),
         line('Enter로 빛씨를 바꾸거나 뺍니다. 다른 칼에 꽂힌 빛씨는 이쪽으로 옮깁니다.'),
       ];
