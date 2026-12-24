@@ -1,0 +1,66 @@
+{
+  "seed": 2026,
+  "steps": [
+    { "ticks": 1, "capture": true, "expect": { "player": { "moving": false } } },
+    {
+      "input": [{ "kind": "key", "code": "KeyW", "down": true }],
+      "ticks": 16,
+      "capture": true,
+      "expect": { "player": { "moving": true, "sprinting": false } }
+    },
+    {
+      "input": [{ "kind": "key", "code": "KeyV", "down": true }],
+      "ticks": 37,
+      "capture": true,
+      "expect": { "player": { "sprinting": true, "locked": null } }
+    },
+    { "ticks": 4, "capture": true, "expect": { "player": { "sprinting": true } } },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "key", "code": "KeyW", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": { "player": { "moving": false, "action": { "kind": "LOCOMOTION" } } }
+    },
+    { "ticks": 8, "capture": true, "expect": { "player": { "moving": false } } },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 1,
+      "expect": { "player": { "polarity": "black", "locked": 1 } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 30,
+      "capture": true,
+      "expect": { "player": { "sprinting": true, "locked": 1 } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": { "player": { "moving": false, "action": { "kind": "GUARD", "elapsed": 0 } } }
+    },
+    { "ticks": 3, "capture": true, "expect": { "player": { "action": { "kind": "GUARD" } } } }
+  ]
+}
