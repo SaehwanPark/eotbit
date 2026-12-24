@@ -1,3 +1,4 @@
+import { names as difficultyNames } from './difficulty';
 import { duels } from '../../domain/progression/practice';
 import { chapterNames } from '../../domain/progression/episode';
 import { offense, stamina } from '../../domain/combat/constants';
@@ -170,6 +171,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
   const campaign = world.campaign;
   if (!campaign) return;
   let previousBuild: Build | undefined;
+  let previousDifficulty = campaign.practiceDifficulty;
   let previousDuel: number | null = null;
   let previousMap: number | null = null;
   let previousCursor = -1;
@@ -189,6 +191,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
       data: { build },
     } = campaign;
     if (
+      previousDifficulty === campaign.practiceDifficulty &&
       previousDuel === campaign.practiceIndex &&
       previousMap === campaign.mapIndex &&
       previousBuild === build &&
@@ -197,6 +200,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     )
       return;
     previousBuild = build;
+    previousDifficulty = campaign.practiceDifficulty;
     previousDuel = campaign.practiceIndex;
     previousMap = campaign.mapIndex;
     previousCursor = cursor;
@@ -205,7 +209,11 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     hud.classList.add('resting');
     const heading = document.createElement('header');
     heading.append(
-      line(world.field!.current.name + '  ·  비석'),
+      line(
+        world.field!.current.name +
+          '  ·  비석 · ' +
+          difficultyNames[campaign.data.rating.difficulty],
+      ),
       line('레벨', String(level(build.stats))),
     );
     const stock = document.createElement('aside');
@@ -234,6 +242,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
         ),
         title,
         line('현재 장비로 결투합니다. 보상은 없으며 회복 충전과 메아리는 본편에 그대로 남습니다.'),
+        line('← → 연습 난이도　' + difficultyNames[campaign.practiceDifficulty]),
         line('전투 중 Q를 누르면 이 비석으로 돌아옵니다.'),
       );
       const footer = document.createElement('footer');
@@ -277,7 +286,10 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     const replay =
       (campaign.data.bosses.eclipse ? '      R  출구' : '') +
       (campaign.data.completions ? '    C 엔딩   H 연습' : '');
-    footer.append(line(message), line('↑ ↓ 선택   Enter 적용   Tab 이동   Q 떠나기' + replay));
+    footer.append(
+      line(message),
+      line('↑↓ 선택　Enter 적용　E 난이도　Tab 이동　Q 떠나기' + replay),
+    );
     panel.replaceChildren(heading, stock, list, detail, footer);
   };
 }

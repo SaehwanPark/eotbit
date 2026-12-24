@@ -1,3 +1,4 @@
+import { difficultyPanel, names } from './difficulty';
 import { aftermath, rulers } from '../../domain/progression/chapters';
 import { chapterNames } from '../../domain/progression/episode';
 import { prologue, titles, openingTicks } from '../../domain/progression/story';
@@ -41,8 +42,13 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
   words.append(verse, prompt);
   words.hidden = true;
   hud.append(words);
+  const showDifficulty = difficultyPanel(c, hud);
   let shown = false;
   return () => {
+    showDifficulty();
+    const location = hud.querySelector('h1')!;
+    const caption = title + ' · ' + names[c.data.rating.difficulty];
+    if (location.textContent !== caption) location.textContent = caption;
     const playing = c.finaleAt !== null || c.sunsetAt !== null;
     words.hidden = !playing;
     hud.classList.toggle('cinematic', playing);
@@ -73,7 +79,7 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
       hud.classList.toggle('reading', shown);
     }
     if (c.opening) {
-      const t = world.tick;
+      const t = world.tick - c.openingAt;
       const preface = chapter === 1 && t < 218;
       const age = t - (chapter === 1 ? 218 : 0);
       const lines = preface ? prologue : titles[chapter];
@@ -90,14 +96,17 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
         ? '새 회차를 시작할까요?'
         : '저물지 않는 해';
       ending.querySelector('p')!.textContent = confirm
-        ? '같은 시드로 바람마루에서 다시 시작합니다.'
+        ? '같은 시드로 다시 시작합니다.　↑ ↓ 난이도　' + names[c.candidate]
         : '해가 뜨기 전의 것 · 첫밤 격파';
       ending.querySelector('.spoils')!.textContent = confirm
         ? '성장 · 장비 · 보유 자원 · 누적 완주 유지'
         : '새벽빛씨';
       ending.querySelector('p:last-of-type')!.textContent = confirm
         ? '메아리와 모든 장의 비석, 봉인, 보스 기록은 사라집니다.'
-        : '완주 ' + c.data.completions + '회';
+        : '완주 ' +
+          c.data.completions +
+          '회 · 역대 최고 ' +
+          (c.data.rating.best ? names[c.data.rating.best] : '기록 없음');
       ending.querySelector('footer')!.textContent = confirm
         ? 'Enter　시작 확정　　　Q　취소'
         : 'Enter　새 회차　　　Q　비석 복귀';

@@ -24,6 +24,7 @@ export function practiceJourney(saved: Journey, { stageId, target }: Duel): Jour
     ...newJourney(saved.seed),
     stageId,
     build: saved.build,
+    rating: saved.rating,
     heals: saved.heals,
     introSeen: true,
     bosses: { monolith: target !== 'monolith', eclipse: false },

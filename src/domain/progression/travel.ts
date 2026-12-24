@@ -56,6 +56,7 @@ export function travelTo(data: Journey, stageId: Chapter, checkpoint: Shrine): J
   const target = all.find((v) => v.stageId === stageId) ?? visit(newJourney(data.seed));
   return {
     seed: data.seed,
+    rating: data.rating,
     saveVersion: data.saveVersion,
     clears: data.clears,
     completions: data.completions,

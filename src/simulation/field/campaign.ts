@@ -1,3 +1,9 @@
+import {
+  begin,
+  changeRating,
+  cycleDifficulty,
+  type Difficulty,
+} from '../../domain/progression/difficulty';
 import { duels } from '../../domain/progression/practice';
 import { destinations, travelTo, lastPlayable } from '../../domain/progression/travel';
 import { Flight } from '../flight';
@@ -29,6 +35,32 @@ export class Campaign {
   menu = false;
   opening = false;
   confirmingRun = false;
+  choice: 'start' | 'shrine' | null = null;
+  candidate: Difficulty = 'normal';
+  practiceDifficulty: Difficulty = 'easy';
+  openingAt = 0;
+  private choose(world: World, pressed: number) {
+    if (pressed & (control.interact | control.close)) {
+      if (this.choice === 'shrine') this.choice = null;
+      else this.candidate = 'normal';
+      return;
+    }
+    if (pressed & (control.forward | control.up | control.turnLeft))
+      this.candidate = cycleDifficulty(this.candidate, -1);
+    else if (pressed & (control.back | control.down | control.turnRight))
+      this.candidate = cycleDifficulty(this.candidate, 1);
+    if (!(pressed & control.confirm)) return;
+    if (this.choice === 'start') {
+      this.update({ rating: begin(this.candidate) });
+      this.opening = true;
+      this.openingAt = world.tick;
+    } else {
+      this.update({ rating: changeRating(this.data.rating, this.candidate) });
+      world.respawn();
+      this.message = '난이도 변경 완료';
+    }
+    this.choice = null;
+  }
   transit = false;
   mapIndex: number | null = null;
   practiceIndex: number | null = null;
@@ -234,6 +266,11 @@ export class Campaign {
           : 0;
     if (this.practiceIndex !== null) {
       if (pressed & (control.close | control.interact | control.heal)) this.practiceIndex = null;
+      else if (pressed & (control.turnLeft | control.turnRight))
+        this.practiceDifficulty = cycleDifficulty(
+          this.practiceDifficulty,
+          pressed & control.turnLeft ? -1 : 1,
+        );
       else if (pressed & control.confirm) this.practiceRequest = this.practiceIndex;
       else this.practiceIndex = (this.practiceIndex + duels.length + direction) % duels.length;
       return;
@@ -250,7 +287,13 @@ export class Campaign {
       else this.mapIndex = (this.mapIndex + list.length + direction) % list.length;
       return;
     }
+    if (pressed & control.ranged && !world.inCombat) {
+      this.choice = 'shrine';
+      this.candidate = this.data.rating.difficulty;
+      return;
+    }
     if (this.data.completions && pressed & control.heal) {
+      this.practiceDifficulty = this.data.rating.difficulty;
       this.practiceIndex = 0;
       this.message = '';
       return;
@@ -281,9 +324,13 @@ export class Campaign {
   handle(world: World, input: Controls) {
     const { pressed } = input;
     if (this.transit) return true;
+    if (this.choice) {
+      this.choose(world, pressed);
+      return true;
+    }
     if (this.opening) {
       if (!this.data.introSeen) this.update({ introSeen: true });
-      if (pressed || world.tick >= openingTicks) this.opening = false;
+      if (pressed || world.tick - this.openingAt >= openingTicks) this.opening = false;
       return true;
     }
     if (this.sunsetAt !== null) {
@@ -318,12 +365,20 @@ export class Campaign {
     if (this.data.ending) {
       if (world.tick - this.victoryAt < 30) return true;
       if (this.confirmingRun) {
+        if (pressed & (control.up | control.turnLeft))
+          this.candidate = cycleDifficulty(this.candidate, -1);
+        if (pressed & (control.down | control.turnRight))
+          this.candidate = cycleDifficulty(this.candidate, 1);
         if (pressed & (control.interact | control.close)) this.confirmingRun = false;
         else if (pressed & control.confirm) {
           this.confirmingRun = false;
-          this.transfer(world, nextRun(this.snapshot()));
+          this.transfer(world, {
+            ...nextRun(this.snapshot()),
+            rating: begin(this.candidate, this.data.rating.best),
+          });
         }
       } else if (pressed & control.confirm && this.data.stageId === 7 && this.data.completions) {
+        this.candidate = this.data.rating.difficulty;
         this.confirmingRun = true;
       } else if (pressed & control.confirm && this.data.stageId < lastPlayable) {
         const target = this.destinations.find((d) => d.stageId === this.data.stageId + 1);
@@ -350,7 +405,7 @@ export class Campaign {
       if (world.field!.snow?.use(world)) return true;
       if (shortcut.use(world)) return true;
       const stone = this.nearby(world);
-      if (stone && canRest(stone.kind, this.data.bosses)) {
+      if (stone && !world.inCombat && canRest(stone.kind, this.data.bosses)) {
         this.activate(stone.kind);
         world.respawn();
         this.cursor = 0;

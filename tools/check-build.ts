@@ -60,14 +60,47 @@ try {
   await page.locator('#resume').waitFor();
   assert.equal(await site.textContent(), '바람마루 들머리');
   await resume();
+  const selector = page.locator('#difficulty');
+  await selector.waitFor();
+  // 표준 패드의 버튼을 여러 프레임 유지해도 한 번만 이동한다.
+  const pad = async (index: number) => {
+    await page.evaluate(`(async()=>{
+      Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{mapping:'standard',axes:[0,0],buttons:Array.from({length:16},(_,i)=>({pressed:i===${index}}))}]});
+      for(let i=0;i<5;i++)await new Promise(requestAnimationFrame);
+    })()`);
+  };
+  await pad(13);
+  await selector.locator('[aria-current=true]').filter({ hasText: '어려움' }).waitFor();
+  await pad(1);
+  await selector.locator('[aria-current=true]').filter({ hasText: '추천' }).waitFor();
+  await key('ArrowDown');
+  await pad(0);
+  await page.locator('#chapter').waitFor();
+  await pad(-1);
   await key('Enter');
   await page.locator('#chapter').waitFor({ state: 'hidden' });
   await key('KeyQ');
   await stone.waitFor();
+  await key('KeyE');
+  await selector.waitFor();
+  await key('ArrowDown');
+  await selector.getByText(/변경 후 완주 인정.*쉬움/).waitFor();
+  await key('KeyQ');
+  await selector.waitFor({ state: 'hidden' });
+  assert.equal(JSON.parse((await saved())!).rating.difficulty, 'hard');
+  for (const difficulty of ['쉬움', '어려움']) {
+    await key('KeyE');
+    await selector.waitFor();
+    await key(difficulty === '쉬움' ? 'ArrowDown' : 'ArrowUp');
+    await selector.getByText(/변경 후 완주 인정.*쉬움/).waitFor();
+    await key('Enter');
+    await selector.waitFor({ state: 'hidden' });
+  }
   const fresh = await saved();
   assert(fresh);
   const record = z.record(z.string(), z.json()).parse(JSON.parse(fresh));
   assert.equal(record['seed'], 2026);
+  assert.deepEqual(record['rating'], { difficulty: 'hard', lowest: 'easy', best: null });
 
   await key('KeyI');
   await guide.waitFor();
@@ -130,6 +163,7 @@ try {
   await guide.waitFor({ state: 'hidden' });
 
   // 엔딩 정보가 없던 버전 1을 복원하고, 읽을 수 없는 기록은 덮어쓰지 않는다.
+  delete record['rating'];
   delete record['clears'];
   delete record['ending'];
   delete record['corridorClaimed'];

@@ -1,3 +1,4 @@
+import { completed } from '../../domain/progression/difficulty';
 import { type Polarity } from '../../domain/combat/polarity';
 import { entityId } from '../../domain/shared/units';
 import type { Site } from '../../domain/world/graph';
@@ -142,7 +143,10 @@ export class FirstNight extends Boss {
   override defeated(w: World) {
     if (!this.active || w.campaign!.data.bosses.eclipse) return;
     const c = w.campaign!;
-    c.update({ completions: c.data.completions + 1 });
+    c.update({
+      rating: { ...c.data.rating, best: completed(c.data.rating) },
+      completions: c.data.completions + 1,
+    });
     super.defeated(w);
     c.finaleAt = w.tick;
     w.releases.clear();

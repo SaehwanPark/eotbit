@@ -1,3 +1,4 @@
+import { difficulties, begin } from '../../domain/progression/difficulty';
 import { seals } from '../../domain/world/snow';
 import { z } from 'zod';
 import {
@@ -20,6 +21,13 @@ const core = z
 const shrine = z.enum(shrines);
 const legacy = z.strictObject({
   saveVersion: z.literal(1),
+  rating: z
+    .strictObject({
+      difficulty: z.enum(difficulties),
+      lowest: z.enum(difficulties),
+      best: z.enum(difficulties).nullable(),
+    })
+    .default(begin()),
   generatorVersion: z.union([
     z.literal(1),
     z.literal(2),
@@ -116,6 +124,11 @@ const record = z
   ])
   .refine((data) => {
     const { bosses, build, clears, ending, shortcutOpen } = data;
+    if (
+      difficulties.indexOf(data.rating.lowest) > difficulties.indexOf(data.rating.difficulty) ||
+      (data.rating.best && !data.completions)
+    )
+      return false;
     const all = [data, ...data.archive].sort((a, b) => a.stageId - b.stageId);
     if (
       all.some(

@@ -332,6 +332,13 @@ export class World {
     }
   }
 
+  get inCombat() {
+    return (
+      !this.field ||
+      !!this.field.boss ||
+      this.field.enemies.some((e) => e.hp > 0 && e.mode !== 'idle' && e.mode !== 'return')
+    );
+  }
   advance(input: Controls) {
     this.tick++;
     if (this.practice?.handle(this, input.pressed)) {
@@ -368,12 +375,8 @@ export class World {
       Number(!!(input.held & control.forward)) - Number(!!(input.held & control.back));
     const angle = this.yaw + Math.atan2(horizontal, forward);
     const moving = horizontal !== 0 || forward !== 0;
-    const combat =
-      !this.field ||
-      !!this.field.boss ||
-      this.field.enemies.some((e) => e.hp > 0 && e.mode !== 'idle' && e.mode !== 'return');
     this.fighter.update(this.tick, input, !!this.locked, angle, moving, {
-      combat,
+      combat: this.inCombat,
       available: this.flight.available(this),
     });
     if (this.fighter.launched)
