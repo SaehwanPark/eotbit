@@ -1,3 +1,4 @@
+import { carry } from './carry';
 import { fitGrip } from './grip';
 import { timing } from '../../domain/combat/constants';
 import { HZ } from '../../simulation/fixedLoop';
@@ -83,8 +84,7 @@ export function createSwordsman() {
   function update(world: World) {
     const wave = world.tick / 60;
     const { gait, fighter } = world;
-    const { phase, weight, run, brake, wind, turn, tuck, push, transfer } = gait;
-    const swing = weight * Math.cos((phase - 0.035) * 2 * Math.PI);
+    const { phase, weight, run, brake, wind, turn, tuck, push, swing } = gait;
     shade.visible = !fighter.airborne || Number.isFinite(world.flight.floor);
     shade.position.y =
       0.047 + (fighter.airborne && shade.visible ? world.flight.floor - world.ground : 0);
@@ -107,7 +107,7 @@ export function createSwordsman() {
     const drive =
       dash && world.moving ? Math.max(0, 1 - fighter.age / (action.duration * 0.65)) : 0;
     const crouch = dash ? Math.min(1, (action.duration - fighter.age) / 7) : 0;
-    const lean = weight * (guard ? 0.09 : 0.21 + run * 0.22) + drive * 0.57 - brake * 0.15;
+    const lean = weight * (guard ? 0.09 : 0.18 + run * 0.15) + drive * 0.57 - brake * 0.15;
     // 지지발이 몸 아래를 지날 때 골반을 낮추고 발을 뗄 때 편다.
     const bob =
       weight *
@@ -142,23 +142,14 @@ export function createSwordsman() {
     rim.setHex(fighter.polarity === 'white' ? 0x5cceed : 0xff245e);
     blade.rotation.set(-0.57, -0.14, -1.06 + 0.12 * swing);
     if (action.kind !== 'GUARD_BREAK' && action.kind !== 'RELEASE_RANGED') {
-      const low = dash ? crouch : run + 0.22 * tuck;
-      const aim = gait.lockedPose * (1 - low);
-      const dark = Number(fighter.polarity === 'black');
-      body.rotation.y -= 0.28 * (1 - aim) + low * 0.26;
-      blade.position.set(
-        0.23 - 0.16 * aim + 0.03 * swing,
-        1.06 + 0.16 * aim + 0.12 * tuck + 0.07 * transfer - 0.04 * dark,
-        -0.39 - 0.16 * aim + low * 0.06,
-      );
-      point.set(
-        0.86 + 0.13 * low - 0.78 * aim,
-        -0.32 + 0.56 * aim + transfer * 0.28 + 0.07 * swing,
-        -0.63 + 0.43 * low - 0.45 * aim - 0.12 * turn,
-      );
-      blade.quaternion.setFromUnitVectors(up, point.normalize());
+      carry(world, body, blade, crouch);
     }
     updateSaber(fighter);
+    if (action.kind === 'LOCOMOTION' || dash) {
+      const output = 0.45 + 0.09 * weight + 0.06 * run + 0.2 * gait.transfer;
+      if (fighter.polarity === 'white') light.color.multiplyScalar(output);
+      glow.opacity *= output + 0.34;
+    }
     const parry = Math.max(0, 1 - (world.tick - fighter.parriedAt) / 10);
     if (gait.guardPose > 0) {
       const blend = gait.guardPose;
@@ -195,8 +186,10 @@ export function createSwordsman() {
     rim.multiplyScalar(lit);
     light.color.multiplyScalar(lit);
     beam.visible = edge.visible = lit > 0;
-    beam.scale.y = edge.scale.y = lit;
-    beam.position.y = edge.position.y = 0.204 + 0.78 * lit;
+    // 근접 질주에서 다음 탄 선단을 가리지 않는다. 판정과 막기는 항상 본래 길이를 쓴다.
+    const length = action.kind === 'LOCOMOTION' ? lit * (1 - 0.14 * run) : lit;
+    beam.scale.y = edge.scale.y = length;
+    beam.position.y = edge.position.y = 0.204 + 0.78 * length;
     glow.opacity *= lit;
     pose(
       world,

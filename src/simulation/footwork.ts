@@ -22,6 +22,9 @@ export class Footwork {
   wind = 0;
   brake = 0;
   private walking = false;
+  private sprinting = false;
+  brakedAt = -Infinity;
+
   private initialized = false;
 
   private previousFacing = 0;
@@ -36,6 +39,10 @@ export class Footwork {
   tuck = 0;
   landing = 0;
   push = 0;
+
+  get swing() {
+    return this.weight * Math.cos((this.phase - 0.035) * 2 * Math.PI);
+  }
 
   // 입력 방향과 판정은 즉시 바뀐다. 어깨와 검만 회전의 여운을 남긴다.
   private transition(world: World) {
@@ -89,7 +96,11 @@ export class Footwork {
     const dash = fighter.action.kind === 'DODGE';
     const walking = !fighter.airborne && !dash && world.moving;
     const guard = fighter.action.kind === 'GUARD';
-    this.run += (Number(walking && fighter.sprinting) - this.run) * 0.3;
+    // 달리다 멈춘 한 틱만 제동한다. 막기나 베기로 바뀌면 새 동작이 우선이다.
+    if (this.sprinting && !walking && !fighter.airborne && fighter.action.kind === 'LOCOMOTION')
+      this.brakedAt = world.tick;
+    this.sprinting = walking && fighter.sprinting;
+    this.run += (Number(this.sprinting) - this.run) * 0.3;
     this.weight += (Number(walking) - this.weight) * 0.32;
     this.wind +=
       ((dash ? 2 : fighter.airborne ? 1.2 : this.weight * (1 + this.run)) - this.wind) * 0.16;

@@ -1,0 +1,67 @@
+{
+  "seed": 2026,
+  "steps": [
+    {
+      "input": [{ "kind": "key", "code": "KeyS", "down": true }],
+      "ticks": 70,
+      "expect": { "player": { "moving": true } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 38,
+      "capture": true,
+      "expect": { "player": { "sprinting": true, "moving": true }, "hazards": { "shots": 6 } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "LOCOMOTION" } } }
+    },
+    { "ticks": 4, "capture": true },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyR", "down": true },
+        { "kind": "key", "code": "KeyR", "down": false }
+      ],
+      "ticks": 1
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 70,
+      "expect": { "player": { "locked": 1 } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 37,
+      "capture": true,
+      "expect": { "player": { "sprinting": true, "moving": true }, "hazards": { "shots": 6 } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "GUARD", "elapsed": 0 } } }
+    },
+    { "ticks": 10, "capture": true, "expect": { "player": { "action": { "kind": "GUARD" } } } }
+  ]
+}

@@ -4,17 +4,17 @@
     { "ticks": 1, "capture": true, "expect": { "player": { "moving": false } } },
     {
       "input": [{ "kind": "key", "code": "KeyW", "down": true }],
-      "ticks": 16,
+      "ticks": 6,
       "capture": true,
       "expect": { "player": { "moving": true, "sprinting": false } }
     },
     {
       "input": [{ "kind": "key", "code": "KeyV", "down": true }],
-      "ticks": 37,
+      "ticks": 32,
       "capture": true,
-      "expect": { "player": { "sprinting": true, "locked": null } }
+      "expect": { "player": { "moving": true, "sprinting": true, "locked": null } }
     },
-    { "ticks": 4, "capture": true, "expect": { "player": { "sprinting": true } } },
+    { "ticks": 3, "capture": true, "expect": { "player": { "moving": true, "sprinting": true } } },
     {
       "input": [
         { "kind": "key", "code": "KeyV", "down": false },
@@ -22,9 +22,13 @@
       ],
       "ticks": 1,
       "capture": true,
-      "expect": { "player": { "moving": false, "action": { "kind": "LOCOMOTION" } } }
+      "expect": {
+        "player": { "moving": false, "action": { "kind": "LOCOMOTION" } },
+        "events": [{ "type": "MOVE_STOP", "tick": 43 }]
+      }
     },
-    { "ticks": 8, "capture": true, "expect": { "player": { "moving": false } } },
+    { "ticks": 3, "capture": true },
+    { "ticks": 5, "capture": true, "expect": { "player": { "moving": false } } },
     {
       "input": [
         { "kind": "key", "code": "KeyR", "down": true },
@@ -49,7 +53,7 @@
       ],
       "ticks": 30,
       "capture": true,
-      "expect": { "player": { "sprinting": true, "locked": 1 } }
+      "expect": { "player": { "moving": true, "sprinting": true, "locked": 1 } }
     },
     {
       "input": [
@@ -59,7 +63,10 @@
       ],
       "ticks": 1,
       "capture": true,
-      "expect": { "player": { "moving": false, "action": { "kind": "GUARD", "elapsed": 0 } } }
+      "expect": {
+        "player": { "moving": false, "action": { "kind": "GUARD", "elapsed": 0 } },
+        "events": [{ "type": "GUARD_START", "tick": 84 }]
+      }
     },
     { "ticks": 3, "capture": true, "expect": { "player": { "action": { "kind": "GUARD" } } } }
   ]

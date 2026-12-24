@@ -175,11 +175,11 @@ function arm(body: Group, material: MeshStandardMaterial, side: number) {
     mesh.scale.y = delta.length() / 0.325;
     mesh.quaternion.setFromUnitVectors(down, delta.normalize());
   }
-  return (hand: Vector3) => {
+  return (hand: Vector3, stride: number) => {
     delta.subVectors(hand, shoulder);
     const length = delta.length();
     delta.normalize();
-    bend.set(side * 0.76, -0.72, 0.93);
+    bend.set(side * (0.76 + 0.14 * stride), -0.72 + 0.12 * side * stride, 0.93);
     bend.addScaledVector(delta, -bend.dot(delta)).normalize();
     elbow
       .lerpVectors(shoulder, hand, 0.5)
@@ -267,10 +267,11 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
         ? -0.31 * swing - world.gait.turn * 0.4 - world.gait.tuck * 0.31
         : -body.rotation.y;
     for (const leg of boots) leg(world, body.position.y, hipTurn, brace, kneel, recoil);
-    right(blade.position);
+    const stride = world.fighter.action.kind === 'LOCOMOTION' ? world.gait.run * swing : 0;
+    right(blade.position, stride);
     hand.set(0, -gripSpacing, 0).applyQuaternion(blade.quaternion).add(blade.position);
     hand.lerp(resting, kneel);
-    left(hand);
+    left(hand, stride);
   };
   return { pose, updateArmor: armorBatch(skeleton, material) };
 }
