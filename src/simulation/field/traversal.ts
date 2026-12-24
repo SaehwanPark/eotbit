@@ -1,3 +1,4 @@
+import { plainVersion } from '../../domain/progression/journey';
 import {
   coordinates,
   planCrossings,
@@ -31,7 +32,11 @@ export class Traversal {
   readonly sections;
   readonly shelf;
   overShelf(p: Point) {
-    return Math.abs(p.x - this.shelf.x) <= 4 && Math.abs(p.z - this.shelf.z) <= 5;
+    return (
+      this.field.layout.generatorVersion !== plainVersion &&
+      Math.abs(p.x - this.shelf.x) <= 4 &&
+      Math.abs(p.z - this.shelf.z) <= 5
+    );
   }
   readonly broken = new Map<Stone, number>();
   readonly terraces;
@@ -43,7 +48,10 @@ export class Traversal {
   rewardedAt = -Infinity;
   constructor(private readonly field: Field) {
     const { layout, terrain } = field;
-    this.sections = planCrossings(layout.graph, terrain, layout.crossingSeed);
+    this.sections =
+      layout.generatorVersion === plainVersion
+        ? []
+        : planCrossings(layout.graph, terrain, layout.crossingSeed);
     const arenas = layout.graph.main.filter((s) => s.kind === 'arena');
     const cliff = arenas[2]!;
     this.shelf = { x: cliff.x - cliff.flatRadius - 3, z: cliff.z + 4, y: cliff.elevation - 3.15 };

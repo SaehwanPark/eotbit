@@ -185,87 +185,89 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
           );
       }
     }
-    const { lower, upper, riding } = field.shortcut;
-    const open = world.campaign!.data.shortcutOpen;
-    for (const p of [lower, upper]) {
-      if (Math.hypot(p.x - world.x, p.z - world.z) > 85) continue;
-      const tint = open ? 0x79f1ff : p === upper ? 0xffcd70 : 0x839aab;
-      for (let i = 0; i < 16; i++) {
-        const a = (i * Math.PI) / 8;
-        const x = p.x + Math.sin(a) * 1.6,
-          z = p.z + Math.cos(a) * 1.6;
-        block(rock, 0x465b68, x, p.y - 0.08, z, 0.6, 0.3, 0.45, a);
-        block(inlay, tint, x, p.y + 0.09, z, 0.55, 0.03, i % 4 ? 0.09 : 0.4, a);
+    if (field.layout.generatorVersion === 5) {
+      const { lower, upper, riding } = field.shortcut;
+      const open = world.campaign!.data.shortcutOpen;
+      for (const p of [lower, upper]) {
+        if (Math.hypot(p.x - world.x, p.z - world.z) > 85) continue;
+        const tint = open ? 0x79f1ff : p === upper ? 0xffcd70 : 0x839aab;
+        for (let i = 0; i < 16; i++) {
+          const a = (i * Math.PI) / 8;
+          const x = p.x + Math.sin(a) * 1.6,
+            z = p.z + Math.cos(a) * 1.6;
+          block(rock, 0x465b68, x, p.y - 0.08, z, 0.6, 0.3, 0.45, a);
+          block(inlay, tint, x, p.y + 0.09, z, 0.55, 0.03, i % 4 ? 0.09 : 0.4, a);
+        }
+        if (!open) {
+          block(
+            wind,
+            tint,
+            p.x,
+            p.y + 1.24 + 0.13 * Math.sin(tick * 0.05),
+            p.z,
+            0.38,
+            0.74,
+            0.38,
+            tick * 0.025,
+          );
+          continue;
+        }
+        for (let i = 0; i < 44; i++) {
+          const f = ((tick + 29 * i) % 90) / 90;
+          const a = i * 2.4 + f * 5.2;
+          const r = 1.45 - f * 0.51;
+          block(
+            wind,
+            tint,
+            p.x + r * Math.sin(a),
+            p.y + f * 5.5,
+            p.z + r * Math.cos(a),
+            0.028,
+            0.4,
+            0.02,
+            a + Math.PI / 2,
+            0.66,
+          );
+        }
       }
-      if (!open) {
+      if (riding) {
+        for (let i = 0; i < 30; i++) {
+          const a = i * 2.4 + tick * 0.07;
+          const f = ((tick + i * 19) % 48) / 48;
+          block(
+            wind,
+            0x90edff,
+            world.x + Math.sin(a),
+            world.ground + 2.6 * f - 1.7,
+            world.z + Math.cos(a),
+            0.025,
+            0.32,
+            0.02,
+            a + Math.PI / 2,
+            0.84,
+          );
+        }
+      }
+      const shelf = field.traversal.shelf;
+      block(rock, 0x83a7ac, shelf.x, shelf.y - 0.42, shelf.z, 8, 0.84, 10, 0);
+      block(rock, 0x445670, shelf.x, shelf.y - 1.6, shelf.z, 7.1, 1.55, 9, 0);
+      for (const side of [-1, 1])
+        block(inlay, 0x86dacf, shelf.x + side * 3.88, shelf.y + 0.02, shelf.z, 0.09, 0.04, 9.8, 0);
+      for (let j = 0; j < 24; j++) {
+        const f = ((tick + j * 31) % 108) / 108;
         block(
           wind,
-          tint,
-          p.x,
-          p.y + 1.24 + 0.13 * Math.sin(tick * 0.05),
-          p.z,
-          0.38,
-          0.74,
-          0.38,
-          tick * 0.025,
-        );
-        continue;
-      }
-      for (let i = 0; i < 44; i++) {
-        const f = ((tick + 29 * i) % 90) / 90;
-        const a = i * 2.4 + f * 5.2;
-        const r = 1.45 - f * 0.51;
-        block(
-          wind,
-          tint,
-          p.x + r * Math.sin(a),
-          p.y + f * 5.5,
-          p.z + r * Math.cos(a),
-          0.028,
-          0.4,
+          0x8de5fc,
+          shelf.x + Math.sin(j * 2.4 + f * 4),
+          shelf.y + 4.5 * f,
+          shelf.z + Math.cos(j * 2.4 + f * 4),
+          0.03,
+          0.25,
           0.02,
-          a + Math.PI / 2,
-          0.66,
+          j * 2.4,
+          0.48,
         );
       }
-    }
-    if (riding) {
-      for (let i = 0; i < 30; i++) {
-        const a = i * 2.4 + tick * 0.07;
-        const f = ((tick + i * 19) % 48) / 48;
-        block(
-          wind,
-          0x90edff,
-          world.x + Math.sin(a),
-          world.ground + 2.6 * f - 1.7,
-          world.z + Math.cos(a),
-          0.025,
-          0.32,
-          0.02,
-          a + Math.PI / 2,
-          0.84,
-        );
-      }
-    }
-    const shelf = field.traversal.shelf;
-    block(rock, 0x83a7ac, shelf.x, shelf.y - 0.42, shelf.z, 8, 0.84, 10, 0);
-    block(rock, 0x445670, shelf.x, shelf.y - 1.6, shelf.z, 7.1, 1.55, 9, 0);
-    for (const side of [-1, 1])
-      block(inlay, 0x86dacf, shelf.x + side * 3.88, shelf.y + 0.02, shelf.z, 0.09, 0.04, 9.8, 0);
-    for (let j = 0; j < 24; j++) {
-      const f = ((tick + j * 31) % 108) / 108;
-      block(
-        wind,
-        0x8de5fc,
-        shelf.x + Math.sin(j * 2.4 + f * 4),
-        shelf.y + 4.5 * f,
-        shelf.z + Math.cos(j * 2.4 + f * 4),
-        0.03,
-        0.25,
-        0.02,
-        j * 2.4,
-        0.48,
-      );
     }
     for (const t of terraces) {
       if (Math.hypot(world.x - t.x, world.z - t.z) > 85) continue;

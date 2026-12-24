@@ -165,7 +165,15 @@ it('이전 도로에 생긴 협곡 안의 메아리를 입구 고정석에서 �
   const [entry, second] = bridge.stones;
   const echo = { x: (entry!.x + second!.x) / 2, z: (entry!.z + second!.z) / 2, amount: 209 };
   expect(field.traversal.gap(echo)).toBe(true);
-  const m = memory(JSON.stringify({ ...highlandJourney(seed), generatorVersion: 4, echo }));
+  const m = memory(
+    JSON.stringify({
+      ...highlandJourney(seed),
+      saveVersion: 1,
+      completions: undefined,
+      generatorVersion: 4,
+      echo,
+    }),
+  );
   const port = new GameSave(m.storage);
   const restored = new World(seed, () => {}, 'field', port.read()!);
   const { x, z, y } = entry!;

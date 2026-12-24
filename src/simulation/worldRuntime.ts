@@ -63,7 +63,7 @@ export class World {
     readonly mode: GameMode = 'training',
     saved?: Journey,
   ) {
-    this.field = mode === 'field' ? new Field(seed) : null;
+    this.field = mode === 'field' ? new Field(seed, saved?.generatorVersion, saved?.stageId) : null;
     this.barrage = new Barrage(this.field ? 4 : 2);
     this.campaign = this.field ? new Campaign(saved ?? highlandJourney(seed), this.rewards) : null;
     this.enemies = this.field

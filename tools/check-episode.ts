@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { onRoute } from '../src/domain/world/graph';
+import { newJourney } from '../src/domain/progression/journey';
+import { GameSave } from '../src/shell/storage/gameSave';
+import { World } from '../src/simulation/worldRuntime';
+
+function verify(seed: number) {
+  const start = newJourney(seed);
+  const world = new World(seed, () => {}, 'field', start);
+  const field = world.field!;
+  const { graph, spawns } = field.layout;
+  assert.equal(field.traversal.sections.length, 0);
+  for (const site of graph.sites) {
+    if (site.kind === 'branch' || site.kind === 'arena') {
+      const pack = spawns.filter((s) => s.site === site);
+      assert(pack.length > 0);
+      for (const color of ['white', 'black'])
+        assert.equal(pack.filter((s) => s.polarity === color).length % 3, 0);
+    }
+  }
+  for (const route of graph.routes) {
+    for (let i = 0; i <= 150; i++) {
+      const { x, z } = onRoute(route, i / 150);
+      assert(field.canStand(x, z), route.from.name + ' → ' + route.to.name);
+      assert.equal(field.terrain.getTerrainHeight(x, z), 0);
+    }
+  }
+  // 가로 단면 전체에서 열린 지면으로 문을 돌아갈 수 없는지 검사한다.
+  const gate = field.monolith.arena;
+  const before = gate.z - gate.flatRadius + 1.05;
+  for (let x = field.terrain.minX; x <= field.terrain.maxX; x += 0.25) {
+    if (!field.canStand(x, before - 0.1)) continue;
+    world.x = x;
+    world.z = before - 0.1;
+    field.move(world, x, before);
+    assert.equal(world.z, before);
+  }
+  let raw: string | null = null;
+  const storage = () => ({
+    getItem: () => raw,
+    setItem: (_: string, s: string) => {
+      raw = s;
+    },
+  });
+  const save = new GameSave(storage);
+  for (const stone of field.stones) {
+    const record = {
+      ...start,
+      bosses: { monolith: true, eclipse: false },
+      checkpoint: stone.kind,
+      activated: field.stones.map((s) => s.kind),
+    };
+    assert(save.write(record));
+    assert.deepEqual(new GameSave(storage).read(), record);
+    world.campaign!.update(record);
+    world.campaign!.place(world);
+    assert(field.canStand(world.x, world.z));
+  }
+}
+for (let seed = 0; seed < 1000; seed++) {
+  try {
+    verify(seed);
+  } catch (cause) {
+    throw Error('바람마루 시드 ' + seed, { cause });
+  }
+}
+console.log('시드 0~999 · 평지 연결, 관문, 양색 트리오, 비석 저장과 복귀 확인');

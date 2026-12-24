@@ -1,0 +1,70 @@
+import { mulberry32 } from '../shared/prng';
+import { plainVersion } from '../progression/journey';
+import { worldSeeds, type Graph, type SiteKind, type Site } from './graph';
+import type { Highland } from './highland';
+import { populate, decorate, type Spawn } from './placement';
+
+const map: readonly [SiteKind, string, number, number, number][] = [
+  ['entrance', '바람마루 들머리', 0, 0, 11],
+  ['arena', '바람길', 0, -54, 17],
+  ['branch', '풀빛 샛길', 48, -90, 16],
+  ['arena', '옛 돌담', 0, -126, 18],
+  ['monolith', '선돌지기의 문', 0, -192, 22],
+  ['midpoint', '갈대 나루', 0, -246, 12],
+  ['arena', '갈대밭', -38, -300, 18],
+  ['branch', '선돌 군락', 38, -300, 18],
+  ['arena', '해그림자 들판', 0, -354, 18],
+  ['threshold', '해가림문', 0, -412, 11],
+  ['eclipse', '바람마루 끝', 0, -470, 24],
+];
+
+function plainsGraph(seed: number): Graph {
+  const random = mulberry32(seed);
+  const sites = map.map(([kind, name, x, z, flatRadius], id) => ({
+    id,
+    kind,
+    name,
+    x: x === 0 ? 0 : x + Math.round(random() * 8 - 4),
+    z,
+    elevation: 0,
+    flatRadius,
+  }));
+  const main = sites.filter((s) => s.kind !== 'branch');
+  const edges = [
+    [1, 2],
+    [2, 3],
+    [5, 7],
+    [7, 8],
+  ] as const;
+  const routes = [...main.slice(1).map((s, i) => [main[i]!.id, s.id] as const), ...edges].map(
+    ([a, b]) => {
+      const from = sites[a]!,
+        to = sites[b]!;
+      return { from, to, control: { x: (from.x + to.x) / 2, z: (from.z + to.z) / 2 } };
+    },
+  );
+  return { sites, main, routes };
+}
+
+function plainsRole(s: Spawn<Site>): Spawn<Site> {
+  if (s.site.id === 6) return { ...s, role: 'blade' };
+  if (s.site.id === 7) return { ...s, role: 'gunner' };
+  return s;
+}
+
+export function planPlains(masterSeed: number, stageId = 1, attempts = 19): Highland {
+  const seeds = worldSeeds(masterSeed, stageId, plainVersion);
+  const graph = plainsGraph(seeds.graph);
+  const spawns = populate(graph, seeds.squads, false).map(plainsRole);
+  return {
+    masterSeed,
+    stageId,
+    generatorVersion: plainVersion,
+    graph,
+    spawns,
+    terrainSeed: seeds.terrain,
+    crossingSeed: seeds.terrain,
+    terraces: [],
+    props: decorate(graph, seeds.props, attempts),
+  };
+}
