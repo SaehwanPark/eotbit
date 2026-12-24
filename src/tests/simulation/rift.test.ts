@@ -236,3 +236,21 @@ it.each([control.ranged, control.melee])(
     expect(hero.gauge).toBe(10);
   },
 );
+
+it('첫 문양을 끈 직후 30틱은 후속탄을 막고 같은 색 중복 해방으로 시간을 늘리지 못한다', () => {
+  const { w, night, at, run, events } = setup('night');
+  at(night.x, night.z + 12);
+  night.hurt(night.maxHp, w.tick);
+  run(49);
+  expect(w.barrage.shots.count).toBeGreaterThan(0);
+  night.release('white', w.tick + 1);
+  run(10);
+  expect(w.barrage.shots.count).toBe(0);
+  const volleys = () => events.filter((e) => e.type === 'VOLLEY');
+  expect(volleys()).toHaveLength(1);
+  run(64);
+  night.release('white', w.tick + 1);
+  run(3);
+  expect(volleys().at(-1)).toMatchObject({ polarity: 'black', tick: night.shieldAt + 126 });
+  expect(night.extinguished.size).toBe(1);
+});

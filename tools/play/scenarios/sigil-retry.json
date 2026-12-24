@@ -1072,6 +1072,15 @@
       },
       "capture": true
     },
-    { "input": [], "ticks": 12, "capture": true }
+    {
+      "input": [],
+      "ticks": 12,
+      "capture": true,
+      "expect": {
+        "player": { "hp": 1 },
+        "journey": { "heals": 0, "resonance": 7800, "echo": null },
+        "boss": { "extinguished": ["white"] }
+      }
+    }
   ]
 }
