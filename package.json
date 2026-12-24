@@ -20,6 +20,7 @@
     "play": "tsx tools/play/play.ts",
     "play:journey": "tsx tools/play/play.ts journey",
     "profile": "tsx tools/play/profile.ts",
+    "profile:saber": "tsx tools/play/saberProfile.ts",
     "test:build": "tsx tools/check-build.ts",
     "test:episode": "tsx tools/check-episode.ts",
     "test:world": "tsx tools/check-world.ts",
