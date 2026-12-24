@@ -2,7 +2,8 @@ import { music } from './music';
 import { resonance } from './resonance';
 import { Howl, Howler } from 'howler';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
-import { cueFor, spriteMap, type Cue } from './cues';
+import { cueFor, isSaberCue, saberCues, spriteMap, type Cue, type SaberCue } from './cues';
+import { saberHum } from './saberHum';
 import { panFrom, Voices } from './voices';
 
 const muteKey = 'eotbit.muted';
@@ -46,6 +47,12 @@ export function soundDirector(manual: boolean) {
   const channels: Howl[] = [];
   const soundtrack = music();
   const bell = new Howl({ src: ['/highland/bell.ogg'], format: ['opus'], volume: 0.5 });
+  const blade = saberHum();
+  const samples = new Map<SaberCue, Howl>();
+  const playing: { sound: Howl; id: number }[] = [];
+  for (const cue of Object.keys(saberCues) as SaberCue[]) {
+    samples.set(cue, new Howl({ src: [`/saber/${cue}.wav`], volume: 0, pool: 1 }));
+  }
   let bgm = 0,
     effects = 0;
   slider('bgm', (level) => {
@@ -53,7 +60,9 @@ export function soundDirector(manual: boolean) {
   });
   slider('effects', (level) => {
     effects = level;
-    for (const sound of channels) sound.volume(0.56 * level);
+    for (const sound of channels) sound?.volume(0.56 * level);
+    for (const [cue, sound] of samples) sound.volume(saberCues[cue][3] * level);
+    if (!level) blade.stop();
   });
   let muted = manual || readMuted();
   let failed = false;
@@ -80,7 +89,9 @@ export function soundDirector(manual: boolean) {
   function stop(reset = false) {
     bell.stop();
     soundtrack.stop(reset);
-    for (const sound of channels) if (sound.state() === 'loaded') sound.stop();
+    for (const voice of playing) voice?.sound.stop(voice.id);
+    playing.length = 0;
+    blade.stop();
     hum.stop();
     voices.clear();
   }
@@ -133,14 +144,18 @@ export function soundDirector(manual: boolean) {
       emit('stone', event.tick, panFrom(event, world));
   }
   function emit(cue: Cue, tick: number, pan: number) {
+    if (!effects) return;
+    const sample = isSaberCue(cue) ? samples.get(cue) : undefined;
+    if (sample && sample.state() !== 'loaded') return;
     const slot = voices.take(cue, tick);
     if (slot === -1) return;
     // 디코딩한 버퍼는 공유한다. 채널별로 재생 전에 방향을 정해야 첫 프레임이 반복되지 않는다.
-    const sound = (channels[slot] ??= channel());
+    const sound = sample ?? (channels[slot] ??= channel());
     if (sound.state() !== 'loaded') return;
-    if (sound.playing()) sound.stop();
+    const old = playing[slot];
+    if (old?.sound.playing(old.id)) old.sound.stop(old.id);
     if (Howler.usingWebAudio) sound.stereo(pan);
-    sound.play(cue);
+    playing[slot] = { sound, id: sample ? sound.play() : sound.play(cue) };
   }
   function sustain(world: World) {
     if (!muted && !document.hidden) {
@@ -158,16 +173,24 @@ export function soundDirector(manual: boolean) {
         soundtrack.sync(world, bgm, effects);
       }
     }
-    const sounding = world.barrage.absorbing && !muted && !failed && !document.hidden;
-    if (!sounding) {
-      hum.sync(null, false);
+    const audible = effects > 0 && !muted && !failed && !document.hidden;
+    if (!audible) {
+      blade.stop();
+      hum.stop();
       return;
     }
+    if (
+      world.gait.brakedAt === world.tick &&
+      (!Howler.usingWebAudio || Howler.ctx.state === 'running')
+    )
+      emit('brake', world.tick, 0);
     const warning =
       world.pattern.charge === 'warning' ||
       world.field?.boss?.charge === 'warning' ||
       world.field?.enemies.some((e) => e.mode === 'warning');
-    hum.sync(world.fighter.polarity, !!warning, effects);
+    const beam = world.barrage.absorbing;
+    blade.sync(world, effects * (warning ? 0.18 : beam ? 0.36 : 1));
+    hum.sync(beam ? world.fighter.polarity : null, !!warning, effects);
   }
   return { playSound, stop, sustain };
 }

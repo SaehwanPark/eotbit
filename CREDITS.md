@@ -4,7 +4,11 @@
 
 [바람마루 컨셉아트 3장](docs/05_visual-guide.md)은 프로젝트 소유자가 제공한 시각 참고 자료다. 게임 배포용 애셋과 구분하며 CC0·CC BY로 간주하지 않는다.
 
-[빛칼 연구](docs/17-saber.md)의 질주·연결 자세·방출 비교 그림(`docs/concept-art/saber-*.jpeg`)은 위 자료 중 혼합 탄막과 흑색 참격을 참조해 OpenAI ImageGen으로 생성하고 JPEG로 변환했다. [효과음 12개](docs/saber-sfx/)는 OpenAI Sound에서 개별 생성한 소리를 잘라 음량과 시작·끝을 다듬었다. 두 험은 구간을 겹쳐 반복하도록 편집했다. 외부 샘플은 섞지 않았다. 모두 개발 참고용이며 현재 게임 배포본에는 포함되지 않는다.
+[빛칼 연구](docs/17-saber.md)의 질주·연결 자세·방출 비교 그림(`docs/concept-art/saber-*.jpeg`)은 위 자료 중 혼합 탄막과 흑색 참격을 참조해 OpenAI ImageGen으로 생성하고 JPEG로 변환했다. [효과음 12개](docs/saber-sfx/)는 OpenAI Sound에서 개별 생성한 소리를 잘라 음량과 시작·끝을 다듬었다. 두 험은 구간을 겹쳐 반복하도록 편집했다. 외부 샘플은 섞지 않았다. 컨셉아트와 스테레오 원음은 개발용으로만 보관한다.
+
+## 빛칼 효과음
+
+[OpenAI Sound로 제작한 원음](docs/saber-sfx/) 중 `white-hum.wav`, `black-hum.wav`, `brake.wav`를 게임에서 사용한다. [변환 도구](tools/prepare-saber.ts)가 FFmpeg로 메타데이터를 빼고 48kHz 16비트 모노 PCM으로 묶어 같은 이름으로 `public/saber/`에 쓴다. 길이와 두 험의 반복 경계는 그대로다. `npm run audio:saber`로 배포 파일만 다시 만들 수 있다. 기존 뱅크를 갱신하는 `npm run audio`와 독립적이다.
 
 ## 장 도입 효과음
 

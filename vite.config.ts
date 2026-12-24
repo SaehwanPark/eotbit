@@ -49,6 +49,7 @@ export default defineConfig({
         codeSplitting: {
           includeDependenciesRecursively: false,
           groups: [
+            { name: 'howler', test: /node_modules\/howler\// },
             { name: 'three-core', test: /three\.core\.js$/ },
             { name: 'three-renderer', test: /three\.module\.js$/ },
           ],
