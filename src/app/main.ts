@@ -132,6 +132,18 @@ const step = () => {
   }
   stress?.tickShots();
 };
+if (import.meta.env.DEV && stress) {
+  // 측정 전에도 동일 입력을 고정 틱으로 모두 재생한다. 건너뛴 렌더 프레임은 표본에서 제외한다.
+  stress.seek = (ticks) => {
+    stress.waiting = false;
+    while (world.tick < ticks) {
+      step();
+      impact?.consume();
+    }
+    stress.waiting = true;
+    render();
+  };
+}
 connectInput(canvas, input, focus);
 if (!manual)
   window.addEventListener('keydown', (event) => {

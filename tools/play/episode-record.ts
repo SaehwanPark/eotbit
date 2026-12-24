@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { z } from 'zod';
+import { readScenario } from './scenario';
+
+const marker = z.object({
+  type: z.string(),
+  tick: z.int(),
+  boss: z.string().optional(),
+  source: z.string().optional(),
+  damage: z.number().optional(),
+  target: z.number().nullable().optional(),
+  site: z.int().optional(),
+  resonance: z.int().optional(),
+  key: z.string().optional(),
+});
+const sample = z.object({
+  tick: z.int(),
+  journey: z.json().optional(),
+  events: z.array(z.unknown()).optional(),
+});
+const state = z.object({
+  seed: z.int(),
+  stageId: z.int(),
+  resonance: z.int(),
+  clears: z.int(),
+  completions: z.int(),
+  heals: z.int(),
+  ending: z.boolean(),
+  build: z.object({
+    saber: z.int(),
+    stats: z.object({ vit: z.int(), end: z.int(), str: z.int(), res: z.int(), pol: z.int() }),
+  }),
+});
+
+// 긴 입력의 중간 표본에는 틱만 있다. 저장을 다시 열 때마다 누적 이벤트가 새로 시작된다.
+export async function chaptersInRecord(path: string) {
+  const { steps, seed } = await readScenario(path);
+  const data = z
+    .object({ samples: z.array(z.array(sample)) })
+    .parse(JSON.parse(await readFile(path, 'utf8')));
+  const first = data.samples[0]!;
+  assert.deepEqual(first, data.samples[1], '두 번의 Chrome 재생 결과가 다릅니다.');
+  const chapters = [];
+  let start = 0;
+  for (let i = 0; i < first.length;) {
+    const entry = first[i++]!;
+    assert.equal(entry.tick, 0);
+    const from = state.parse(entry.journey);
+    let end = entry;
+    while (i < first.length && first[i]!.tick !== 0) {
+      const step = first[i++]!;
+      if (step.journey && step.events) end = step;
+    }
+    const stop = steps.findIndex((s, n) => n > start && s.reload);
+    const inputs = steps
+      .slice(start, stop < 0 ? undefined : stop)
+      .map((s) => ({ input: s.input ?? [], ticks: s.ticks }));
+    start = stop;
+    const events = z.array(marker).parse(end.events);
+    const chapter = from.stageId;
+    const phase = events
+      .slice()
+      .reverse()
+      .find((e) => e.type === 'BOSS_PHASE' && e.boss === 'eclipse');
+    // 새 회차 시작을 확인하는 짧은 마지막 구간은 첫 장 통계에 더하지 않는다.
+    if (!phase) continue;
+    assert.equal(seed, from.seed);
+    const victory = events
+      .slice()
+      .reverse()
+      .find((e) => e.type === 'BOSS_DEFEATED')!;
+    assert.equal(victory.boss, 'eclipse');
+    const settled = state.parse(end.journey);
+    chapters.push({
+      chapter,
+      seed,
+      from,
+      initial: entry.journey,
+      inputs,
+      events,
+      phase: phase.tick,
+      victory: victory.tick,
+      settled,
+      tick: end.tick,
+    });
+  }
+  assert(chapters.length > 0, '장 보스 격파까지의 Chrome 기록이 필요합니다.');
+  return chapters;
+}

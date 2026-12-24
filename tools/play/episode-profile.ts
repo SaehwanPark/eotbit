@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 import { z } from 'zod';
-import { readScenario } from './scenario';
+import { chaptersInRecord } from './episode-record';
 import { startPlayback } from './profileInput';
 
 const source = process.argv[2]!;
@@ -12,13 +11,9 @@ const seconds = z.coerce
   .min(5)
   .max(600)
   .parse(process.argv[3] ?? 15);
-const route = await readScenario(source);
-const data = z
-  .object({
-    samples: z.array(z.array(z.object({ tick: z.number(), journey: z.json().optional() }))),
-  })
-  .parse(JSON.parse(await readFile(source, 'utf8')));
-const visits = data.samples[0]!.filter((x) => x.tick === 0);
+const visits = await chaptersInRecord(source);
+const select = process.argv[4];
+const duel = process.argv[5] === 'boss';
 const server = await createServer({
   logLevel: 'silent',
   server: { port: 0, host: '127.0.0.1', hmr: false },
@@ -32,15 +27,9 @@ try {
   await server.listen();
   const home = server.resolvedUrls?.local[0];
   assert(home);
-  let start = 0;
-  for (const v of visits) {
-    const chapter = z.object({ stageId: z.number() }).parse(v.journey).stageId;
-    const next = route.steps.findIndex((s, i) => i > start && s.reload);
-    const inputs = route.steps
-      .slice(start, next < 0 ? undefined : next)
-      .map((s) => ({ input: s.input ?? [], ticks: s.ticks }));
-    start = next;
-    if (inputs.length < 3 || (process.argv[4] && Number(process.argv[4]) !== chapter)) continue;
+  for (const { chapter, initial, inputs, phase, victory, seed } of visits) {
+    if (select && select !== 'all' && Number(select) !== chapter) continue;
+    const offset = duel ? Math.max(0, Math.min(phase, victory - Math.ceil(seconds * 60) - 12)) : 0;
     const page = await browser.newPage({
       viewport: { width: 1280, height: 720 },
       deviceScaleFactor: 1,
@@ -49,14 +38,18 @@ try {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(
       (raw) => localStorage.setItem('eotbit.profile.2026', raw),
-      JSON.stringify(v.journey),
+      JSON.stringify(initial),
     );
     await page.goto(home + '?stress=field', { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !!window.__EOTBIT_SAMPLE__);
     await page.keyboard.press('KeyZ');
     await startPlayback(page, inputs, false);
+    await page.evaluate((start) => window.__EOTBIT_SAMPLE__!.seek!(start), offset);
     const result = await page.evaluate(async (duration) => {
       const m = window.__EOTBIT_SAMPLE__!;
+      if (document.hidden) throw Error('측정 창이 숨겨져 있습니다.');
+      let shots = 0,
+        draws = 0;
       m.waiting = false;
       const gl = document.querySelector('canvas')!.getContext('webgl2')!;
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -65,13 +58,19 @@ try {
       const first = prev;
       while (prev - first < duration) {
         const now = await new Promise<number>((r) => requestAnimationFrame(r));
+        if (document.hidden) throw Error('측정 중 창이 숨겨졌습니다.');
         if (now > prev) intervals.push(now - prev);
+        shots = Math.max(shots, m.shots);
+        draws = Math.max(draws, m.draws);
         prev = now;
       }
       intervals.sort((a, b) => a - b);
       return {
         gpu: ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unknown',
         frames: intervals.length,
+        shots,
+        draws,
+        over: intervals.filter((ms) => ms > 1000 / 60).length,
         tick: m.tick,
         hp: m.hp,
         mean: (prev - first) / intervals.length,
@@ -79,8 +78,9 @@ try {
       };
     }, seconds * 1000);
     assert.deepEqual(errors, []);
-    assert(result.tick > 0);
-    console.log(JSON.stringify({ chapter, ...result }));
+    assert(result.tick > offset && result.tick < victory, '측정 중 결투 이탈');
+    if (duel) assert(result.hp > 0, '측정 중 사망');
+    console.log(JSON.stringify({ seed, chapter, offset, ...result }));
     await page.close();
   }
 } finally {
