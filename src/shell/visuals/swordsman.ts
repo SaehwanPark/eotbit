@@ -1,3 +1,5 @@
+import { bladeBase, bladeLength, createBladeTrail } from './bladeTrail';
+import { GroundStroke } from './groundStroke';
 import { carry } from './carry';
 import { fitGrip } from './grip';
 import { timing } from '../../domain/combat/constants';
@@ -5,6 +7,7 @@ import { HZ } from '../../simulation/fixedLoop';
 import { collapse, react } from './reaction';
 import { contactPoint } from './beam';
 import {
+  BackSide,
   BoxGeometry,
   MathUtils,
   Vector3,
@@ -68,11 +71,11 @@ export function createSwordsman() {
   const { pose, updateArmor } = outfit(root, body, blade, rim);
   const cloak = createCloak(body);
   const light = new MeshBasicMaterial();
-  const glow = new MeshBasicMaterial({ transparent: true, depthWrite: false });
+  const glow = new MeshBasicMaterial({ side: BackSide, transparent: true, depthWrite: false });
   const visor = new Mesh(new BoxGeometry(0.244, 0.029, 0.042), light);
   visor.position.set(0, 1.701, -0.258);
   body.add(visor);
-  const beam = new Mesh(new CylinderGeometry(0.031, 0.041, 1.56, 12), light);
+  const beam = new Mesh(new CylinderGeometry(0.031, 0.041, bladeLength, 12), light);
   const edge = new Mesh(new CylinderGeometry(0.057, 0.068, 1.58, 12), glow);
   beam.position.y = edge.position.y = 0.984;
   blade.add(beam, edge);
@@ -81,6 +84,8 @@ export function createSwordsman() {
     up = new Vector3(0, 1, 0),
     inverse = new Quaternion();
   const updateSaber = createSaberMotion(root, body, blade, light, glow);
+  const stroke = new GroundStroke();
+  const trail = createBladeTrail(root, blade);
   function update(world: World) {
     const wave = world.tick / 60;
     const { gait, fighter } = world;
@@ -161,6 +166,12 @@ export function createSwordsman() {
       );
       blade.quaternion.slerp(inverse, blend);
     }
+    const reach = stroke.place(
+      fighter,
+      body,
+      blade,
+      action.kind === 'LOCOMOTION' ? 1 - 0.14 * run : 1,
+    );
     const recoil = react(world, body, blade);
     const { pressure, absorbing } = world.barrage;
     if (guard) {
@@ -179,6 +190,7 @@ export function createSwordsman() {
       }
     }
     fitGrip(blade);
+    stroke.remember(body, blade, reach);
     const age = world.tick - fighter.fallenAt;
     const fallen = fighter.hp <= 0;
     const kneel = fallen ? collapse(age, body, blade) : 0;
@@ -187,9 +199,9 @@ export function createSwordsman() {
     light.color.multiplyScalar(lit);
     beam.visible = edge.visible = lit > 0;
     // 근접 질주에서 다음 탄 선단을 가리지 않는다. 판정과 막기는 항상 본래 길이를 쓴다.
-    const length = action.kind === 'LOCOMOTION' ? lit * (1 - 0.14 * run) : lit;
+    const length = lit * reach;
     beam.scale.y = edge.scale.y = length;
-    beam.position.y = edge.position.y = 0.204 + 0.78 * length;
+    beam.position.y = edge.position.y = bladeBase + 0.5 * bladeLength * length;
     glow.opacity *= lit;
     pose(
       world,
@@ -204,6 +216,7 @@ export function createSwordsman() {
       ),
       kneel,
       recoil,
+      stroke,
     );
     // 상체를 골반 높이에서 기울여 허리와 다리가 떨어지지 않도록 한다.
     body.updateMatrix();
@@ -211,6 +224,7 @@ export function createSwordsman() {
     body.position.z -= body.matrix.elements[6]! * 0.89;
     body.position.y += (1 - body.matrix.elements[5]!) * 0.89;
     updateArmor();
+    trail(fighter, length);
   }
-  return { root, update };
+  return { root, blade, update };
 }

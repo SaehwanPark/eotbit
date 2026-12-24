@@ -1,3 +1,4 @@
+import type { GroundStroke } from './groundStroke';
 import { armorBatch } from './armorBatch';
 import { gripSpacing, shoulderHeight, shoulderWidth } from './grip';
 import {
@@ -95,13 +96,14 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       brace: number,
       kneel: number,
       recoil: number,
+      plant: number,
     ) => {
       const foot = world.gait.feet[side < 0 ? 0 : 1]!;
       const dx = foot.x - world.x,
         dz = foot.z - world.z;
       const cos = Math.cos(world.facing),
         sin = Math.sin(world.facing);
-      const pitch = foot.pitch * (1 - kneel);
+      const pitch = foot.pitch * (1 - kneel) * (1 - plant);
       const terrain = world.field?.terrain;
       const ground = world.fighter.airborne
         ? 0
@@ -125,11 +127,12 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
         ground + base + foot.lift,
         -dx * sin + dz * cos + side * (brace * 0.16 + recoil),
       );
+      ankle.lerp(axis.set(side * 0.31, ground + base, side * 0.285), plant);
       ankle.lerp(axis.set(side * 0.22, 0.144, 0.56), kneel);
       shoe.position.copy(ankle);
       shoe.rotation.set(
         pitch + slope * (1 - kneel) + 1.18 * kneel,
-        world.facing - foot.heading,
+        (world.facing - foot.heading) * (1 - plant) - side * 0.18 * plant,
         0,
         'YXZ',
       );
@@ -261,12 +264,20 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
     left = arm(body, material, -1);
   const hand = new Vector3(),
     resting = new Vector3(-0.44, 1.17, -0.27);
-  const pose = (world: World, swing: number, brace: number, kneel: number, recoil: number) => {
+  const pose = (
+    world: World,
+    swing: number,
+    brace: number,
+    kneel: number,
+    recoil: number,
+    stroke: GroundStroke,
+  ) => {
     const hipTurn =
       world.fighter.action.kind === 'LOCOMOTION'
         ? -0.31 * swing - world.gait.turn * 0.4 - world.gait.tuck * 0.31
         : -body.rotation.y;
-    for (const leg of boots) leg(world, body.position.y, hipTurn, brace, kneel, recoil);
+    const twist = hipTurn + (stroke.hip - hipTurn) * stroke.plant;
+    for (const leg of boots) leg(world, body.position.y, twist, brace, kneel, recoil, stroke.plant);
     const stride = world.fighter.action.kind === 'LOCOMOTION' ? world.gait.run * swing : 0;
     right(blade.position, stride);
     hand.set(0, -gripSpacing, 0).applyQuaternion(blade.quaternion).add(blade.position);

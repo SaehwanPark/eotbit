@@ -1,4 +1,3 @@
-import { fitGrip } from './grip';
 import {
   BufferGeometry,
   DoubleSide,
@@ -7,79 +6,25 @@ import {
   Mesh,
   ShaderMaterial,
   Vector3,
-  Quaternion,
+  CatmullRomCurve3,
   type Group,
 } from 'three';
-import { lightAttack, release } from '../../domain/combat/constants';
 import type { Fighter } from '../../simulation/fighter';
 
-type Swing = Extract<Fighter['action'], { kind: 'ATTACK' | 'RELEASE_MELEE' }>;
+export const bladeBase = 0.204;
+export const bladeLength = 1.56;
 const sections = 24;
-const ready = { hand: new Vector3(), axis: new Vector3(), torso: new Vector3() },
-  direction = new Vector3(),
-  inverse = new Quaternion(),
-  aim = new Quaternion(),
-  up = new Vector3(0, 1, 0);
+const samples = 7;
 
-function stroke(
-  action: Swing,
-  now: number,
-  started: number,
-  height: number,
-  body: Group,
-  blade: Group,
-  target: Vector3,
-  contactTick: number,
-) {
-  const heavy = action.kind === 'RELEASE_MELEE';
-  const downward = !heavy && (action.aerial || action.comboStep === 3);
-  const rising = !heavy && !action.aerial && action.comboStep === 2;
-  const wind = Math.min(1, Math.max(0, (now - started) / (action.activeAt - started)));
-  const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
-  const settle = recovery * recovery * (3 - 2 * recovery);
-  const load = wind * (1 - settle);
-  const phase = Math.min(
-    1,
-    Math.max(0, (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1)),
-  );
-  const arc = heavy ? release.slashHalfAngle : (lightAttack.arcDegrees * Math.PI) / 360;
-  const sweep = (rising || heavy ? -1 : 1) * (1 - 2 * phase);
-  const turn = downward ? 0.12 * sweep : arc * sweep;
-  const brace = Math.sin(Math.PI * wind) * 0.062;
-  body.position.y = height - (heavy ? 0.135 : 0.07) * load - brace;
-  body.rotation.set(
-    -(downward ? 0.05 + phase * 0.34 : 0.13) * load + ready.torso.x * (1 - load),
-    -turn * 0.48 * load + ready.torso.y * (1 - load),
-    -0.09 * turn * load + ready.torso.z * (1 - load),
-    'YXZ',
-  );
-  const lift = downward ? 0.47 - 0.65 * phase : heavy ? 0.06 : 0.19 * sweep;
-  blade.position
-    .set(0.13 * turn, 1.25 + lift, -0.53 + 0.1 * Math.abs(sweep))
-    .lerp(ready.hand, 1 - load);
-  const pitch = downward ? 1.36 - 1.95 * phase : heavy ? 0.09 * sweep : 0.54 * sweep + 0.08;
-  const yaw = turn * 0.55;
-  direction.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
-  direction.lerp(ready.axis, 1 - load).normalize();
-  blade.quaternion.setFromUnitVectors(up, direction);
-  fitGrip(blade);
-  const contact = Math.max(0, 1 - Math.abs(now - contactTick) / 2.4);
-  if (contact > 0) {
-    inverse.copy(body.quaternion).invert();
-    direction.copy(target);
-    direction.y -= body.position.y + 0.89;
-    direction.applyQuaternion(inverse);
-    direction.y += 0.89;
-    direction.sub(blade.position).normalize();
-    blade.quaternion.slerp(aim.setFromUnitVectors(up, direction), contact);
-    fitGrip(blade);
-  }
-}
-
-export function createBladeTrail(root: Group, body: Group, blade: Group) {
+export function createBladeTrail(root: Group, blade: Group) {
   const geometry = new BufferGeometry();
-  const point = new Vector3(),
-    target = new Vector3();
+  const point = new Vector3();
+  const base = new CatmullRomCurve3([], false, 'catmullrom');
+  const tip = new CatmullRomCurve3([], false, 'catmullrom');
+  const history = Array.from({ length: samples }, () => ({
+    base: new Vector3(),
+    tip: new Vector3(),
+  }));
   const path = new Float32BufferAttribute(new Float32Array((sections + 1) * 6), 3);
   path.setUsage(DynamicDrawUsage);
   const uv = [],
@@ -115,8 +60,9 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
         float ridge=1.-smoothstep(.008,.058,abs(.795+u*.12+turbulence-v));
         float tip=1.-smoothstep(.01,.088,1.-v);
         float line=pow(.5+.5*cos(52.*v+14.*u+turbulence*18.),9.)*.25;
-        float shine=max(tip,ridge*.93)+line;
-        float opacity=(.48+.29*shine)*fade*smoothstep(.0,.22,u)*smoothstep(.16,.79,v+u*.34);
+        float shine=max(tip,ridge*(dark?.54:.81))+line*.72;
+        float veil=dark?.53:.25;
+        float opacity=(veil+.5*shine)*fade*smoothstep(.0,.32,u)*smoothstep(.42,.89,v+u*.21);
         gl_FragColor=vec4(mix(ink,edge,clamp(shine,0.,1.)),opacity);
         #include <colorspace_fragment>
       }
@@ -125,48 +71,45 @@ export function createBladeTrail(root: Group, body: Group, blade: Group) {
   material.forceSinglePass = true;
   const trail = new Mesh(geometry, material);
   trail.frustumCulled = false;
+  trail.matrixAutoUpdate = false;
   root.add(trail);
-  return ({ action, now, started, polarity, strike }: Fighter) => {
+
+  return (fighter: Fighter, length: number) => {
+    const { action, now, started, polarity } = fighter;
     trail.visible = false;
     if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
     const heavy = action.kind === 'RELEASE_MELEE';
-    ready.hand.copy(blade.position);
-    ready.axis.copy(up).applyQuaternion(blade.quaternion);
-    ready.torso.set(body.rotation.x, body.rotation.y, body.rotation.z);
-    const contactTick = strike && strike.tick >= started ? strike.tick : -Infinity;
-    if (strike)
-      target
-        .set(strike.x, strike.y, strike.z)
-        .sub(root.position)
-        .applyAxisAngle(up, -root.rotation.y);
-    const height = body.position.y;
-    const lingering = heavy ? 5 : 3;
-    const end = Math.min(now, action.recoveryAt - 1);
-    const start = Math.max(action.activeAt - 1, now - (heavy ? 5.5 : 3.5));
-    if (now >= action.activeAt && start < end) {
-      trail.visible = true;
-      // 매 렌더의 이전 위치에 의존하지 않고 같은 틱 구간의 손잡이와 검끝을 다시 표본화한다.
-      for (let i = 0; i <= sections; i++) {
-        const time = start + ((end - start) * i) / sections;
-        stroke(action, time, started, height, body, blade, target, contactTick);
-        body.updateMatrix();
-        blade.updateMatrix();
-        for (let k = 0; k < 2; k++) {
-          point
-            .set(0, k ? 1.78 : 0.26, 0)
-            .applyMatrix4(blade.matrix)
-            .applyMatrix4(body.matrix);
-          point.x -= 0.89 * body.matrix.elements[4]!;
-          point.y += 0.89 * (1 - body.matrix.elements[5]!);
-          point.z -= 0.89 * body.matrix.elements[6]!;
-          path.setXYZ(i * 2 + k, point.x, point.y, point.z);
-        }
-      }
-      path.needsUpdate = true;
-      uniforms.dark.value = (heavy ? action.castPolarity : polarity) === 'black';
-      uniforms.fade.value = Math.min(1, (action.recoveryAt + lingering - now) / lingering);
-      uniforms.phase.value = now;
+    const first = action.kind === 'ATTACK' && !action.aerial && action.comboStep === 1;
+    const since = now - action.recoveryAt;
+    const linger = heavy ? 5 : first ? 2 : 3;
+    if (since >= linger || now < started || length <= 0) return;
+
+    // 실제 관절 보정이 끝난 뒤 두 끝점을 월드 좌표로 보관한다. 이번 스윙의 표본만 잇는다.
+    const key = history[now % samples]!;
+    key.base.set(0, bladeBase, 0).applyMatrix4(blade.matrixWorld);
+    key.tip.set(0, bladeBase + bladeLength * length, 0).applyMatrix4(blade.matrixWorld);
+    if (now < action.activeAt - Number(first)) return;
+    const start = Math.max(started, action.activeAt - (first ? 3 : 1), now - (heavy ? 6 : 3));
+    if (now <= start) return;
+    tip.points.length = base.points.length = now - start + 1;
+    for (let tick = start; tick <= now; tick++) {
+      const frame = history[tick % samples]!;
+      base.points[tick - start] = frame.base;
+      tip.points[tick - start] = frame.tip;
     }
-    stroke(action, now, started, height, body, blade, target, contactTick);
+    trail.matrix.copy(root.matrixWorld).invert();
+    trail.matrixWorldNeedsUpdate = true;
+    trail.visible = true;
+    for (let i = 0; i <= sections; i++) {
+      const u = i / sections;
+      base.getPoint(u, point);
+      path.setXYZ(2 * i, point.x, point.y, point.z);
+      tip.getPoint(u, point);
+      path.setXYZ(2 * i + 1, point.x, point.y, point.z);
+    }
+    path.needsUpdate = true;
+    uniforms.dark.value = (heavy ? action.castPolarity : polarity) === 'black';
+    uniforms.fade.value = Math.min(1, (linger - since) / linger);
+    uniforms.phase.value = now;
   };
 }
