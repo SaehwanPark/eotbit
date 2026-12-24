@@ -78,7 +78,9 @@
 
 길목에서 [검병이 돌아서는 순간](docs/screenshots/patrol-turn.jpg)을 살펴보세요. 먼저 공격하거나 대시로 지나칠 수 있습니다. 통로 적은 기본 울림을 절반만 주지만 처치 콤보는 그대로 이어집니다. 시드 2026에서는 다층 유적 앞의 백색 사수를 처치한 뒤 유적의 백색 검병과 사수를 잡아 3콤보를 완성할 수 있습니다.
 
-질주하면 [오른쪽 어깨 밖에 든 검](docs/screenshots/saber-stride.jpg)의 공명이 보폭을 따릅니다. 멈출 때는 검을 가슴으로 당기고, 우클릭하면 즉시 막습니다. 질주하다 좌클릭하면 우상단에서 왼쪽 골반까지 벱니다. 회복이 끝나고도 18틱 동안 좌클릭으로 [오른쪽 쇄골까지 올려 베기](docs/screenshots/saber-rise.jpg)를 이어 갈 수 있습니다. 동색은 짧게 튕기고 반대 색은 절단선이 열립니다. 3격은 머리 위에서 내려쳐 적중하면 [앞쪽으로 방전](docs/screenshots/saber-burst.jpg)합니다. 빗나가면 스윙 뒤에 바닥과 가까운 검 끝만 식습니다. [선돌지기의 빔을 흡수할 때](docs/screenshots/patrol-beam.jpg) 금빛 고리가 보이면 돌격에 대비하세요. 돌격 예고와 쳐내기에 맞춰 음악이 잠시 작아집니다.
+질주하면 [오른쪽 어깨 밖에 든 검](docs/screenshots/saber-stride.jpg)의 공명이 보폭을 따릅니다. 멈출 때는 검을 가슴으로 당기고, 우클릭하면 즉시 막습니다. 질주하다 좌클릭하면 우상단에서 왼쪽 골반까지 벱니다. 회복이 끝나고도 18틱 동안 좌클릭으로 [오른쪽 쇄골까지 올려 베기](docs/screenshots/saber-rise.jpg)를 이어 갈 수 있습니다. 동색은 짧게 튕기고 반대 색은 절단선이 열립니다. 3격은 머리 위에서 내려쳐 적중하면 [앞쪽으로 방전](docs/screenshots/saber-burst.jpg)합니다. 빗나가면 스윙 뒤에 바닥과 가까운 검 끝만 식습니다. [선돌지기의 빔을 흡수할 때](docs/screenshots/saber-mono-warning.jpg) 금빛 고리가 보이면 돌격에 대비하세요. ‘쳐내기’가 뜨면 막기를 풀었다가 다시 누릅니다. 검의 잔상과 발광은 탄이나 돌격에 맞춰 줄어듭니다. 화면 밖 위협은 검사 둘레에 표시됩니다. 뒤쪽 표식과 전환 성공 문구를 [그늘바람전](docs/screenshots/saber-knight-rush.jpg)에서 함께 볼 수 있습니다.
+
+여러 효과음이 겹치면 검의 공명과 잔향이 작아져 돌격·쳐내기·완벽 흡수·전환 성공음을 구별할 수 있습니다. 돌격 예고와 쳐내기에 맞춰 음악도 잠시 작아집니다.
 
 ## 비석과 메아리
 
@@ -211,7 +213,11 @@ npm run play -- tools/play/scenarios/saber-slope.json   # 오르막에서 3격 �
 npm run play -- tools/play/scenarios/saber-cliff.json   # 절벽 밖의 검 끝
 npm run play -- tools/play/scenarios/saber-ignite.json  # 1격 10·11·18·19틱 전환
 npm run play -- tools/play/scenarios/saber-cancel.json  # 2·3격 직후 전환과 처치 기록
-npm run test:saber-audio                            # Chrome에서 반복·전환·정지 확인
+npm run play -- saber-monolith                         # 빔 완벽 흡수 → 돌격 쳐내기 → 3연타
+npm run play -- tools/play/scenarios/saber-eclipse.json # 드론 3격과 돌격 경고 → 전환
+npm run play -- tools/play/scenarios/saber-compass.json # 등 뒤 탄·빔·돌격과 허공 공격
+npm run test:saber-audio                              # 험과 전환, 8채널에서 네 가지 우선음 확인
+npm run profile:saber                                 # Chrome 창에서 두 보스와 반복 3연타 측정
 npm run play -- tools/play/scenarios/stride.json     # 측면 보행과 제동, 질주, 벽 충돌
 npm run play -- tools/play/scenarios/directions.json # 네 방향 피격
 npm run play   # 로컬 MCP로 37틱 이동·정지·시점 전환 재생
@@ -219,7 +225,7 @@ npm run play -- tools/play/scenarios/rhythm.json     # 표적 고정·스텝·�
 npm run play -- tools/play/scenarios/miss-roll.json  # 헛스윙·자유 시점 대시·질주
 npm run play -- tools/play/scenarios/defense.json    # 완벽 흡수·오라·관통·빔·쳐내기
 npm run play -- tools/play/scenarios/offscreen.json  # 뒤에서 접근하는 흑백 탄·빔·돌격
-npm run test:visibility # 시드 2026에서 순찰 시각을 고정하고 명암이 다른 화면과 판정 비교
+npm run test:visibility # 구름 명암별 판정과 다섯 화면 크기의 돌격·전환 표시 비교
 npm run play -- tools/play/scenarios/hold.json       # 일반 막기와 체력 소진 후 재시작
 npm run play -- tools/play/scenarios/guard-break.json # 탈진과 회복
 npm run play -- tools/play/scenarios/homing.json     # 막기·쳐내기로 충전 후 E로 백색 3콤보
@@ -314,6 +320,7 @@ npm run profile -- 1050 field journey # 탐색과 재도전, 엔딩에서 측정
 - [15. 난이도별 AI 플레이 비교](docs/15-difficulty-validation.md)
 - [16. 세 난이도 완주와 장별 측정](docs/16-difficulty-runs.md)
 - [17. 빛칼의 자세·궤적과 효과음 12종](docs/17-saber.md)
+- [18. 빛칼 개편 전후 화면과 음성·프레임 측정](docs/18-saber-validation.md)
 
 ## 그래픽과 사운드
 

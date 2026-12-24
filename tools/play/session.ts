@@ -21,6 +21,8 @@ export async function sendInput({ keyboard, mouse }: Page, event: DeviceInput) {
 }
 
 export class PlaySession {
+  constructor(private readonly viewport = { width: 1280, height: 720 }) {}
+
   private browser?: Browser;
   private server?: ViteDevServer;
   private active: Page | undefined;
@@ -63,7 +65,7 @@ export class PlaySession {
     await this.active?.close();
     this.seed = seed;
     const page = await this.browser.newPage({
-      viewport: { width: 1280, height: 720 },
+      viewport: this.viewport,
       deviceScaleFactor: 1,
     });
     this.active = page;
@@ -103,7 +105,7 @@ export class PlaySession {
         throw this.faults.length ? new Error(this.faults.join('\n')) : error;
       });
     // Chrome은 새 문서에서 처음 수신한 좌표부터 movementX/Y를 계산한다.
-    await page.mouse.move(640, 360);
+    await page.mouse.move(this.viewport.width / 2, this.viewport.height / 2);
     return this.observe();
   }
 

@@ -690,6 +690,45 @@ kbd {
     left: 54%;
   }
 }
+@media (max-width: 760px) {
+  .battling .resources {
+    left: 4vw;
+    gap: 0.65rem;
+    z-index: 1;
+  }
+  .battling .bars {
+    width: 23vw;
+  }
+  .battling .enemy-gauge {
+    width: 8vw;
+    left: -4vw;
+  }
+  .battling .stat {
+    grid-template-columns: 2rem auto 1.7rem;
+    gap: 0.25rem;
+  }
+  .battling .stat strong {
+    font-size: 0.78rem;
+  }
+  #boss-alert {
+    max-width: 27vw;
+    padding-inline: 0.7em;
+    font-size: clamp(0.72rem, 2vw, 0.82rem);
+    letter-spacing: 0.12em;
+    text-align: center;
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
+@media (max-height: 480px) {
+  .battling .threats {
+    --r: clamp(2.45rem, 14.4dvh, 4.4rem);
+  }
+  .battling #cue {
+    padding-block: 0.15rem;
+    font-size: 0.75rem;
+  }
+}
 #hud .stat:last-child .track::after {
   content: '';
   position: absolute;
