@@ -57,11 +57,12 @@ try {
     await startPlayback(page, inputs, false);
     const result = await page.evaluate(async (duration) => {
       const m = window.__EOTBIT_SAMPLE__!;
+      m.waiting = false;
       const gl = document.querySelector('canvas')!.getContext('webgl2')!;
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
       const intervals: number[] = [];
-      let prev = performance.now(),
-        first = prev;
+      let prev = performance.now();
+      const first = prev;
       while (prev - first < duration) {
         const now = await new Promise<number>((r) => requestAnimationFrame(r));
         if (now > prev) intervals.push(now - prev);
