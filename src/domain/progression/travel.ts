@@ -11,6 +11,8 @@ export function visit({
   shortcutOpen,
   corridorClaimed,
   introSeen,
+  mirror,
+  night,
   lamp,
   seals,
 }: Visit): Visit {
@@ -24,6 +26,8 @@ export function visit({
     corridorClaimed,
     introSeen,
     ...(seals ? { seals } : {}),
+    ...(mirror ? { mirror } : {}),
+    ...(night ? { night } : {}),
     ...(lamp ? { lamp } : {}),
   };
 }

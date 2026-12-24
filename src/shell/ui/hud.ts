@@ -83,17 +83,15 @@ function fieldGuide(world: World) {
     const current = field.current;
     const section = field.traversal.active;
     const recovery =
-      field.shortcut.sky && section && world.ground < ruin(section).y + 1.3
+      (field.shortcut.sky || field.rift) && section && world.ground < ruin(section).y + 1.3
         ? { ...ruin(section).vent, name: '복귀 바람샘' }
         : null;
     const goal = field.eclipse.crossing
       ? { ...field.eclipse.vent, name: '상승 기류' }
       : (recovery ??
-        (field.layout.stageId === 7
-          ? undefined
-          : field.shortcut.riding
-            ? field.shortcut.upper.site
-            : (field.snow?.target(world) ?? section?.route.to ?? field.next)));
+        (field.shortcut.riding
+          ? field.shortcut.upper.site
+          : (field.snow?.target(world) ?? section?.route.to ?? field.next)));
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
@@ -172,12 +170,17 @@ function bossHud(world: World, hud: HTMLElement) {
       name.textContent = boss.name;
       bar.hidden = false;
     }
+    const twins = world.field!.twins;
     const reflection =
-      world.field!.snow &&
-      boss === world.field!.eclipse &&
-      world.field!.eclipse.drones.some((d) => d.hp > 0)
-        ? '거울 ' + ['◇', '△', '○'][world.field!.eclipse.sigil] + '   ·   '
-        : '';
+      twins && boss === twins
+        ? world.tick < twins.brokenUntil
+          ? '연결 해제   ·   '
+          : '쳐내기로 연결 끊기   ·   '
+        : world.field!.snow &&
+            boss === world.field!.eclipse &&
+            world.field!.eclipse.drones.some((d) => d.hp > 0)
+          ? '거울 ' + ['◇', '△', '○'][world.field!.eclipse.sigil] + '   ·   '
+          : '';
     const label = reflection + boss.phase + '단계  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
     if (phase.textContent !== label) {
       phase.textContent = label;
@@ -310,8 +313,25 @@ function promptFor(world: World) {
         );
       if (world.field!.current.id === 3) return '등불 점화 · 갱문으로';
     }
-    if (campaign.data.stageId === 7 && world.z < 0)
-      return '다음 구간 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
+    const rift = world.field!.rift;
+    if (rift && !world.field!.boss) {
+      if (rift.zone === 'shadow' && world.z < 0)
+        return '검은칼로 표식 찾기   ·   흰칼로 주위 비추기   ·   E 또는 F로 선돌 밝히기';
+      if (rift.zone === 'slope' && world.z < -137) {
+        const { warning, down } = rift.timing;
+        return warning
+          ? (warning === 'left' ? '왼쪽' : '오른쪽') + ' 침수 예고   ·   ◇에서 대기'
+          : down
+            ? (down === 'left' ? '왼쪽' : '오른쪽') + ' 침수   ·   반대 비탈로'
+            : '양쪽 비탈이 드러났습니다';
+      }
+      if (rift.zone === 'ruins' && !campaign.data.mirror)
+        return rift.aligned ? '오른쪽 거울   ·   검은칼로 Q' : '왼쪽 거울   ·   흰칼로 Q';
+      if (traversal.active)
+        return traversal.wind(world) && world.ground < ruin(traversal.active).y + 1
+          ? '푸른 기류에서 Space'
+          : '기류에서 W + Space   ·   흰칼 → 검은칼 → 흰칼   ·   공중 V 한 번';
+    }
     if (shortcut.sky) {
       const { monolith, eclipse } = world.field!;
       if (eclipse.crossing)

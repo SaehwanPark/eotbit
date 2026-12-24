@@ -1,4 +1,5 @@
 import { coastHeight } from './coast';
+import { riftHeight } from './rift';
 import { createNoise2D } from 'simplex-noise';
 import { mulberry32 } from '../shared/prng';
 import { roadRadius, walkMargin, landingSpan } from './connections';
@@ -49,6 +50,7 @@ export class Terrain {
           noise(x / 28, z / 28) + 0.48 * noise(x / 10, z / 10) + 0.2 * noise(x / 4, z / 4);
         const drop = smooth((edge - 2) / 14);
         let height = this.heights[i]!;
+        if (stage === 7) height = riftHeight(z);
         if (stage === 2) {
           height += coastHeight(x, z, gate, shore);
           // 비탈의 절벽은 가운데에서만 끊긴다. 양끝은 낮은 물가에서 걸어 오르는 경사로다.

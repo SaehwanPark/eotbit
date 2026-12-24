@@ -61,7 +61,7 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
     for (const c of sections) {
       if (Math.hypot(world.x - c.x, world.z - c.z) > 85) continue;
       const angle = Math.atan2(c.ux, c.uz);
-      if (field.shortcut.sky) {
+      if (field.shortcut.sky || field.rift) {
         const { y, half, width, vent } = ruin(c);
         block(rock, 0x8178ac, c.x, y - 0.44, c.z, width * 2, 0.88, half * 2, angle);
         for (const side of [-1, 1])
@@ -90,7 +90,7 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
             angle,
           );
         }
-        if (c.kind === 'steps') {
+        if (!field.rift && c.kind === 'steps') {
           const breeze = gust(tick);
           if (breeze.warning || breeze.gusting)
             for (let j = 0; j < 60; j++) {
@@ -110,7 +110,11 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
         }
       }
       // 하층에 있는 동안 머리 위 발판으로 인물과 복귀 표식을 가리지 않는다.
-      if (field.shortcut.sky && field.traversal.active === c && world.ground < c.stones[0]!.y - 1.2)
+      if (
+        (field.shortcut.sky || field.rift) &&
+        field.traversal.active === c &&
+        world.ground < c.stones[0]!.y - 1.2
+      )
         continue;
       for (const s of c.stones) {
         const p = stoneAt(c, s, tick);

@@ -11,6 +11,7 @@ import {
   type Scene,
 } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
+import { riftZone } from '../../../domain/world/rift';
 import { sight } from '../../../domain/world/gorge';
 import type { World } from '../../../simulation/worldRuntime';
 import { Masonry } from './masonry';
@@ -22,7 +23,9 @@ export function mineLight(scene: Scene) {
     const { tick, field, fighter } = world;
     const inRift = field!.layout.stageId === 7;
     const ruler = field!.eclipse;
-    const dim = inRift ? world.z > -120 : world.z < -60 && !world.campaign!.data.bosses.eclipse;
+    const dim = inRift
+      ? riftZone(world) === 'shadow'
+      : world.z < -60 && !world.campaign!.data.bosses.eclipse;
     const radius = sight(fighter.polarity, tick, field!.lastAbsorb, field!.lastRelease);
     const flash = ruler.active && tick >= ruler.slamAt && tick < ruler.slamAt + 167;
     const brightness = !dim || radius === 52 || flash ? 1 : 0.16;

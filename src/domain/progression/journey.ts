@@ -25,6 +25,8 @@ export interface Visit {
   readonly stageId: Chapter;
   readonly introSeen: boolean;
   readonly seals?: readonly Seal[] | undefined;
+  readonly mirror?: boolean | undefined;
+  readonly night?: boolean | undefined;
   readonly lamp?: boolean | undefined;
   readonly checkpoint: Shrine;
   readonly activated: readonly Shrine[];

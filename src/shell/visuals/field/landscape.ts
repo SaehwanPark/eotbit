@@ -3,6 +3,7 @@ import { snow } from './snow';
 import { episodeFloor } from '../../../domain/world/episodeFloor';
 import { gorge } from './gorge';
 import { coast } from './coast';
+import { fractured } from './rift';
 import { sky as buildSky } from './sky';
 import { createCrossings } from './crossings';
 import { createBossCourt } from './bossCourt';
@@ -43,6 +44,7 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
       const x = left + col,
         z = top + row;
       const gap =
+        (!!field.rift && z < -149 && z > -175 && Math.abs(x) <= 6) ||
         (!!field.clockwork && z < -12 && z > -36 && Math.abs(x) <= 6) ||
         field.traversal.gap({ x, z }) ||
         episodeFloor(field.layout.stageId, { x, z }, 'white') !== null;
@@ -148,6 +150,8 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
   const material = terrainMaterial(stone, grass, normal);
+  const fragments = field.rift ? fractured(scene, field, foreground) : null;
+  if (fragments) material.color.setHex(0xadaebc);
   const clouds = field.layout.stageId === 6 ? buildSky(scene, field, foreground) : null;
   if (clouds) {
     scene.fog.color.setHex(0xaaa2ce);
@@ -211,6 +215,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       const center = centers[i]!;
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
+    fragments?.(world);
     clouds?.(world);
     city?.(world);
     shore?.(world);

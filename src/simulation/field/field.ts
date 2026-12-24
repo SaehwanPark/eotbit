@@ -1,3 +1,5 @@
+import { Rift } from './rift';
+import { riftZone, sealZ } from '../../domain/world/rift';
 import { Clockwork } from './clockwork';
 import { Snowfield } from './snow';
 import { planPlains } from '../../domain/world/plains';
@@ -12,11 +14,13 @@ import { Shortcut } from './shortcut';
 import { Traversal } from './traversal';
 import { FieldEnemy } from './fieldEnemy';
 import { AttackOrder } from './attackOrder';
+import { Twins } from '../bosses/twins';
 import { Monolith } from '../bosses/monolith';
 import { Eclipse } from '../bosses/eclipse';
 import type { Boss } from '../bosses/boss';
 
 export class Field {
+  readonly rift: Rift | null;
   readonly clockwork: Clockwork | null;
   readonly snow: Snowfield | null;
   readonly stones;
@@ -51,6 +55,7 @@ export class Field {
     this.impulse = world.x === x && world.z === z ? 0 : this.impulse - step;
   }
 
+  readonly twins: Twins | null;
   readonly monolith: Monolith;
   readonly eclipse: Eclipse;
   current: Site;
@@ -59,6 +64,7 @@ export class Field {
 
   constructor(seed: number, version?: number, stage = 1) {
     this.layout = version === plainVersion ? planPlains(seed, stage) : planHighland(seed);
+    this.rift = stage === 7 ? new Rift() : null;
     this.clockwork = stage === 5 ? new Clockwork() : null;
     this.snow = stage === 4 ? new Snowfield() : null;
     this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
@@ -77,14 +83,22 @@ export class Field {
       this.terrain,
       this.traversal.sections,
       this.layout.spawns,
-    ).filter((p) => (stage !== 5 || p.z < -47) && (stage !== 4 || p.z < -125));
+    ).filter(
+      (p) =>
+        (stage !== 7 || p.z > -138 || p.z < -273) &&
+        (stage !== 5 || p.z < -47) &&
+        (stage !== 4 || p.z < -125),
+    );
     for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed));
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
-    this.monolith = new Monolith(
-      this.layout.graph.main.find((s) => s.kind === 'monolith')!,
-      stage,
-    );
+    this.twins = stage === 7 ? new Twins(this.layout.graph.sites[4]!) : null;
+    this.monolith =
+      this.twins ??
+      new Monolith(
+        this.layout.graph.main.find((s) => s.kind === 'monolith')!,
+        stage,
+      );
     this.exit = departure(this.layout.graph, this.monolith.arena);
     this.eclipse = new Eclipse(
       this.layout.graph.main.find((s) => s.kind === 'eclipse')!,
@@ -104,6 +118,7 @@ export class Field {
     this.shortcut.reset();
     this.snow?.reset();
     this.clockwork?.reset();
+    this.rift?.reset();
     for (const order of this.orders) order.reset();
     this.current = this.layout.graph.main[0]!;
     for (const enemy of this.enemies) enemy.reset(tick);
@@ -136,10 +151,10 @@ export class Field {
   }
 
   move(world: World, previousX: number, previousZ: number) {
-    if (this.layout.stageId === 7 && world.z < -10) {
+    if (this.rift && !world.campaign!.data.mirror && world.z < sealZ) {
       world.z = previousZ;
     }
-    if (this.shortcut.sky && this.traversal.active) {
+    if ((this.shortcut.sky || this.rift) && this.traversal.active) {
       const c = this.traversal.active;
       if (world.ground < c.stones[0]!.y - 0.25 && !this.traversal.gap(world, c)) {
         world.x = previousX;
@@ -248,7 +263,10 @@ export class Field {
       this.clockwork?.hand(world);
       return;
     }
-    for (const enemy of this.enemies) enemy.think(world, this);
+    for (const enemy of this.enemies) {
+      if (this.rift && riftZone(enemy.spawn.site) !== this.rift.zone) continue;
+      enemy.think(world, this);
+    }
     for (const order of this.orders) order.fire(world);
   }
 

@@ -12,6 +12,7 @@ import {
   type Scene,
   type Plane,
 } from 'three';
+import { gradient } from '../../../domain/world/rift';
 import { clockAngle, dryAngle, gear, type Side } from '../../../domain/world/capital';
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { World } from '../../../simulation/worldRuntime';
@@ -121,6 +122,10 @@ export function waterBridge(scene: Scene, offset = 0) {
     rune = new RingGeometry(0.68, 0.88, 4);
   const root = new Group();
   root.position.z = offset;
+  if (offset) {
+    root.matrixAutoUpdate = false;
+    root.matrix.set(1, 0, 0, 0, 0, 1, -gradient, -gradient * 10, 0, 0, 1, offset, 0, 0, 0, 1);
+  }
   const glow = new MeshBasicMaterial({ color: 0xacfcff, side: DoubleSide });
   for (const z of [-12, -24, -36]) {
     roof.block(0, -0.65, z, 10.4, 1.36, 4, slate);
@@ -151,12 +156,14 @@ export function waterBridge(scene: Scene, offset = 0) {
     }),
   );
   return (w: World) => {
-    const clock = w.field!.clockwork!;
+    const clock = w.field!.rift ?? w.field!.clockwork!;
     root.visible = Math.abs(w.z - (offset - 24)) < 140;
     const { down, warning, remaining } = clock.timing;
     for (const d of decks) {
-      d.panel.position.y = clock.zone === 'bridge' && d.side === down ? -2.85 : 0;
-      d.warning.visible = d.marks.visible = clock.zone === 'bridge' && d.side === warning;
+      d.panel.position.y =
+        (clock.zone === 'bridge' || clock.zone === 'slope') && d.side === down ? -2.85 : 0;
+      d.warning.visible = d.marks.visible =
+        (clock.zone === 'bridge' || clock.zone === 'slope') && d.side === warning;
       d.marks.children.forEach((b, i) => (b.visible = remaining > 10 * i));
     }
   };

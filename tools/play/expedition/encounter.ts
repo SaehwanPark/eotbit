@@ -258,7 +258,8 @@ export function travel(pilot: Pilot, from: number, to: number, skip = false) {
   const start = sites[from],
     goal = sites[to];
   assert(route && start && goal, '시드 ' + pilot.world.seed + '의 경로가 바뀌었습니다.');
-  if (from > 0 && pilot.distance(start) > 3) pilot.walk(start, 2.7);
+  if (!(pilot.field.rift && from === 3) && from > 0 && pilot.distance(start) > 3)
+    pilot.walk(start, 2.7);
   const section = pilot.field.traversal.sections.find((c) => c.route === route);
   const posts = pilot.field.posts.filter((p) => p.site.route === route);
   function sweep(after: boolean) {

@@ -8,6 +8,10 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
     ? Number(name.slice(6))
     : (
         {
+          rift: 7,
+          twins: 7,
+          noon: 7,
+          night: 7,
           sky: 6,
           stair: 6,
           summit: 6,
@@ -43,6 +47,20 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
       bosses: { monolith: name === 'summit', eclipse: false },
       build: { ...data.build, stats: { vit: 24, end: 15, str: 24, pol: 14, res: 20 }, saber: 7 },
     };
+  if (stage === 7 && !name.startsWith('retry')) {
+    const late = name === 'noon' || name === 'night';
+    return {
+      ...data,
+      introSeen: true,
+      ...(name === 'night' ? { night: true } : {}),
+      ...(name !== 'rift' ? { mirror: true } : {}),
+      checkpoint: late ? 'threshold' : 'entrance',
+      activated: late ? ['entrance', 'midpoint', 'threshold'] : ['entrance'],
+      bosses: { monolith: late, eclipse: false },
+      resonance: 333,
+      build: { ...data.build, stats: { vit: 27, end: 16, str: 27, res: 23, pol: 15 }, saber: 9 },
+    };
+  }
   if (name === 'snow')
     data = {
       ...data,
@@ -57,6 +75,7 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
       resonance: 333,
       bosses: { monolith: true, eclipse: false },
       ...(stage === 4 ? { seals: ['reflection', 'switch', 'chime'] as const } : {}),
+      ...(stage === 7 ? { mirror: true } : {}),
       ...(stage === 3 ? { lamp: true } : {}),
     };
   if (['capital', 'guard', 'clock'].includes(name))
@@ -121,6 +140,14 @@ export function ruinsScene(world: World) {
 }
 
 export function setupScene(world: World, name: string) {
+  if (['rift', 'noon', 'night'].includes(name)) return;
+  if (name === 'twins') {
+    const b = world.field!.monolith;
+    Object.assign(world, { x: b.x, z: b.z + 15, ground: b.ground });
+    world.field!.current = b.arena;
+    world.view.update(world, true);
+    return;
+  }
   if (name.startsWith('retry-') || name === 'snow' || name === 'sky') return;
   if (name === 'stair' || name === 'summit') {
     const field = world.field!;

@@ -298,6 +298,7 @@ export class Campaign {
     }
     if (world.fighter.airborne || world.fighter.action.kind !== 'LOCOMOTION') return false;
     if (pressed & control.interact) {
+      if (world.field!.rift?.use(world)) return true;
       if (world.field!.clockwork?.use(world)) return true;
       if (world.field!.snow?.use(world)) return true;
       if (shortcut.use(world)) return true;

@@ -70,6 +70,7 @@ export class World {
       ? [
           ...this.field.enemies,
           this.field.monolith,
+          ...(this.field.twins ? [this.field.twins.partner] : []),
           ...this.field.eclipse.drones,
           this.field.eclipse,
         ]
@@ -367,6 +368,7 @@ export class World {
     }
     this.move(angle, moving);
     this.field?.slide(this);
+    this.field?.rift?.step(this);
     if (this.field) this.field.traversal.advance(this);
     else this.flight.advance(this, 0);
     const dx = this.x - prevX,

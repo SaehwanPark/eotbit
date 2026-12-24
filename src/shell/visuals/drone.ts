@@ -157,6 +157,7 @@ export function createDrones(scene: Scene, world: World) {
       if (
         enemy.hp <= 0 ||
         enemy instanceof Boss ||
+        enemy === world.field?.twins?.partner ||
         (world.field?.snow && world.field.eclipse.drones.some((d) => d === enemy)) ||
         Math.hypot(enemy.x - world.x, enemy.z - world.z) > 48
       )

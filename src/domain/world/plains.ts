@@ -1,3 +1,4 @@
+import { riftSite } from './rift';
 import { skySite } from './sky';
 import { snowGraph } from './snow';
 import { locations } from '../progression/chapters';
@@ -41,6 +42,10 @@ function plainsGraph(seed: number, stage: number): Graph {
     sites.forEach((site, i) => {
       sites[i] = skySite(site);
     });
+  if (stage === 7)
+    sites.forEach((s, i) => {
+      sites[i] = riftSite(s);
+    });
   const main = sites.filter((s) => s.kind !== 'branch');
   const edges = [
     [1, 2],
@@ -69,6 +74,8 @@ export function planPlains(masterSeed: number, stageId = 1, attempts = 19): High
   const graph = stageId === 4 ? snowGraph() : plainsGraph(seeds.graph, stageId);
   const spawns = populate(graph, seeds.squads, false).map((s) => {
     if (stageId === 1) return plainsRole(s);
+    if (stageId === 7 && s.site.id >= 6 && s.role === 'sentry')
+      return { ...s, role: 'elite' as const };
     if (stageId === 2 && s.site.id === 3 && s.x < 0) return { ...s, role: 'gunner' as const };
     return s;
   });
@@ -84,6 +91,7 @@ export function planPlains(masterSeed: number, stageId = 1, attempts = 19): High
     props: decorate(graph, seeds.props, attempts).filter(
       (p) =>
         (stageId !== 6 || Math.hypot(p.x - graph.sites[10]!.x, p.z - graph.sites[10]!.z) > 26) &&
+        (stageId !== 7 || p.z > -142 || p.z < -250 || Math.abs(p.x) > 6.2) &&
         (stageId !== 5 || p.x > 0 || (Math.abs(p.z) > 4 && Math.abs(p.z + 246) > 4)) &&
         (stageId !== 4 || p.z < -125) &&
         (!p.pillar ||

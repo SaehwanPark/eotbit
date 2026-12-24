@@ -46,6 +46,18 @@ export function exposeSession(
         : null,
       field: world.field
         ? {
+            ...(world.field.rift
+              ? {
+                  rift: {
+                    zone: world.field.rift.zone,
+                    age: world.field.rift.age,
+                    ...world.field.rift.timing,
+                    aligned: world.field.rift.aligned,
+                    linked:
+                      !!world.field.twins?.active && world.tick >= world.field.twins.brokenUntil,
+                  },
+                }
+              : {}),
             ...(world.field.clockwork
               ? {
                   clock: {

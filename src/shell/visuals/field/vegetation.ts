@@ -161,6 +161,7 @@ export function placeGrass(scene: Scene, field: Field) {
     for (let i = 0; i < n; i++) {
       const { x, z } = sample();
       if (
+        (field.rift && z < -142 && z > -192) ||
         field.traversal.section({ x, z }) ||
         terrain.edgeDistance(x, z) > 1.15 ||
         terrain.stoneRatio(x, z) > 0.56
