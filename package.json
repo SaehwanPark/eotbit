@@ -1,6 +1,6 @@
 {
   "name": "eotbit",
-  "version": "0.42.0",
+  "version": "0.43.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -24,7 +24,9 @@
     "test:episode": "tsx tools/check-episode.ts",
     "test:world": "tsx tools/check-world.ts",
     "audio": "tsx tools/sound-bank.ts",
+    "audio:saber": "tsx tools/prepare-saber.ts",
     "test:visibility": "tsx tools/play/visibility.ts",
+    "test:saber-audio": "tsx tools/play/saberAudio.ts",
     "test:focus": "tsx tools/play/focus.ts"
   },
   "devDependencies": {

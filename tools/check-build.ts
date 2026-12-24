@@ -117,6 +117,10 @@ try {
   await guide.locator('summary').click();
   const credits = (await readFile('dist/CREDITS.txt', 'utf8')).trim();
   assert.equal((await guide.locator('pre').innerText()).trim(), credits);
+  for (const clip of await readdir('public/saber')) {
+    assert(credits.includes(clip), clip);
+    assert.deepEqual(await readFile('public/saber/' + clip), await readFile('dist/saber/' + clip));
+  }
   for (const track of ['ridge', 'duel', 'victory', 'wind']) {
     assert(credits.includes(track + '.ogg'));
     assert.deepEqual(

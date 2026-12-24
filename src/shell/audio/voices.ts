@@ -1,8 +1,9 @@
 import { HZ } from '../../simulation/fixedLoop';
 import type { GameEvent } from '../../simulation/events';
-import { cues, type Cue } from './cues';
+import { cues, saberCues, type Cue } from './cues';
 
 export const maxVoices = 8;
+const sounds = { ...cues, ...saberCues };
 
 export function panFrom(event: GameEvent, listener: { x: number; z: number; yaw: number }) {
   if (!('x' in event)) return 0;
@@ -23,7 +24,7 @@ export class Voices {
   }
 
   take(cue: Cue, tick: number) {
-    const [ms, interval, rank] = cues[cue];
+    const [ms, interval, rank] = sounds[cue];
     const previous = this.last.get(cue);
     if (previous !== undefined && tick - previous < interval) return -1;
     // 비어 있는 곳이 없으면 더 낮은 우선순위의 소리만 교체한다.

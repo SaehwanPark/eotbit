@@ -1,6 +1,8 @@
 import { writeFile } from 'node:fs/promises';
 import { mulberry32 } from '../src/domain/shared/prng';
-import { spriteMap, type Cue } from '../src/shell/audio/cues';
+import { spriteMap, type cues } from '../src/shell/audio/cues';
+
+type Cue = keyof typeof cues;
 
 // 시작 주파수, 크기, 잔향 시간, 끝 주파수, 시작 지연. 주파수가 0인 층은 대역 제한 잡음이다.
 type Voice = readonly [hz: number, amplitude: number, tail: number, endHz?: number, delay?: number];

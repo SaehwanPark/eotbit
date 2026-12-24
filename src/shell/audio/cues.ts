@@ -41,7 +41,16 @@ export const cues = {
   victory: [1820, 60, 3],
   defeat: [840, 60, 3],
 } as const;
-export type Cue = keyof typeof cues;
+// 별도 파일의 길이·간격·우선순위와 재생 배율. 기존 뱅크의 오프셋은 건드리지 않는다.
+export const saberCues = {
+  brake: [290, 6, 1, 0.7],
+} as const;
+export type SaberCue = keyof typeof saberCues;
+export type Cue = keyof typeof cues | SaberCue;
+
+export function isSaberCue(name: Cue): name is SaberCue {
+  return Object.hasOwn(saberCues, name);
+}
 
 export function spriteMap() {
   const map: Record<string, [number, number]> = {};

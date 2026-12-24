@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright-core';
+import { createServer } from 'vite';
+import { saberCues, spriteMap } from '../../src/shell/audio/cues';
+
+type AudioProbe = {
+  starts: string[];
+  loops: number[];
+  active: number;
+  beam: number;
+  outputMs: number;
+};
+
+declare global {
+  interface Window {
+    audioProbe: () => AudioProbe;
+  }
+}
+
+// Howler와 빛칼의 재생 요청이 실제로 Web Audio까지 내려갔는지 확인한다.
+// 배포본에는 계측을 추가하지 않는다.
+const server = await createServer({
+  logLevel: 'silent',
+  server: { host: '127.0.0.1', port: 0, hmr: false },
+});
+await server.listen();
+const executablePath = process.env['EOTBIT_CHROMIUM'];
+const browser = await chromium.launch({
+  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
+});
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(6000);
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(
+    ({ bank, clips }) => {
+      const starts: string[] = [];
+      const live = new Set<AudioBufferSourceNode>();
+      let outputMs = 0,
+        beam = 0;
+      const oscillate = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...args) {
+        beam++;
+        this.addEventListener('ended', () => beam--);
+        return oscillate.apply(this, args);
+      };
+      const play = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args) {
+        const buffer = this.buffer;
+        if (buffer && buffer.duration > 0.01) {
+          const ms = Math.round(buffer.duration * 1000);
+          const offset = Math.round((args[1] ?? 0) * 1000);
+          const label = this.loop
+            ? 'hum'
+            : ms > 3000
+              ? Object.entries(bank).find(([, [at]]) => at === offset)?.[0]
+              : Object.entries(clips).find(([, [length]]) => length === ms)?.[0];
+          starts.push(label ?? String(ms));
+          live.add(this);
+          this.addEventListener('ended', () => live.delete(this));
+          if (this.context instanceof AudioContext)
+            outputMs = 1000 * (this.context.baseLatency + this.context.outputLatency);
+        }
+        return play.apply(this, args);
+      };
+      window.audioProbe = () => ({
+        starts,
+        active: live.size,
+        beam,
+        outputMs,
+        loops: Array.from(live)
+          .filter((source) => source.loop)
+          .map((source) => source.playbackRate.value),
+      });
+    },
+    { bank: spriteMap(), clips: saberCues },
+  );
+  const url = server.resolvedUrls!.local[0];
+  const state = () => page.evaluate(() => window.audioProbe());
+  const loops = (n: number) =>
+    page.waitForFunction((n) => window.audioProbe().loops.length === n, n);
+  const step = (n = 1) => page.evaluate((n) => window.__EOTBIT_PLAY__!.advance(n).player, n);
+  await page.goto(url + '?playtest&seed=2026', { waitUntil: 'networkidle' });
+  await page.keyboard.press('m');
+  await page.waitForFunction(() => {
+    window.__EOTBIT_PLAY__!.advance(1);
+    return window.audioProbe().loops.length === 1;
+  });
+  await page.waitForTimeout(2100);
+  assert.equal((await state()).starts.filter((x) => x === 'hum').length, 1);
+  await page.keyboard.down('w');
+  await step(6);
+  await page.keyboard.down('v');
+  assert.equal((await step(35)).sprinting, true);
+  await page.waitForTimeout(125);
+  const rate = (await state()).loops[0]!;
+  assert(Math.abs(rate - 1) > 0.001 && Math.abs(rate - 1) < 0.03);
+  await page.keyboard.up('v');
+  await page.keyboard.up('w');
+  await step(9);
+  assert.equal((await state()).starts.filter((x) => x === 'brake').length, 1);
+  await page.keyboard.press('ShiftLeft');
+  assert.equal((await step()).polarity, 'black');
+  await loops(1);
+  assert.equal((await state()).starts.filter((x) => x === 'hum').length, 2);
+  await page.keyboard.press('r');
+  assert.equal((await step()).polarity, 'white');
+  await loops(1);
+  await page.keyboard.press('Tab');
+  await step(320);
+  await page.mouse.move(640, 360);
+  await page.mouse.down({ button: 'right' });
+  await step(46);
+  const absorbing = await state();
+  assert.equal(absorbing.loops.length, 1);
+  assert.equal(absorbing.beam, 3);
+  await page.mouse.up({ button: 'right' });
+  await step();
+  await page.waitForFunction(() => window.audioProbe().beam === 0);
+  assert.equal((await state()).loops.length, 1);
+  await page.keyboard.press('m');
+  await page.waitForFunction(() => !window.audioProbe().active);
+  console.log('반복·제동·전환·재시작·음소거', { rate, ...(await state()) });
+
+  await page.goto(url + '?training', { waitUntil: 'networkidle' });
+  await page.mouse.click(640, 360);
+  await loops(1);
+  await page.keyboard.press('Escape');
+  await loops(0);
+  await page.mouse.click(640, 360);
+  await loops(1);
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+  await loops(0);
+  console.log('일시 정지·재개·포커스 상실', await state());
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+  await server.close();
+}

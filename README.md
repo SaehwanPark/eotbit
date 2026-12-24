@@ -78,7 +78,7 @@
 
 길목에서 [검병이 돌아서는 순간](docs/screenshots/patrol-turn.jpg)을 살펴보세요. 먼저 공격하거나 대시로 지나칠 수 있습니다. 통로 적은 기본 울림을 절반만 주지만 처치 콤보는 그대로 이어집니다. 시드 2026에서는 다층 유적 앞의 백색 사수를 처치한 뒤 유적의 백색 검병과 사수를 잡아 3콤보를 완성할 수 있습니다.
 
-빛칼을 양손으로 잡고 첫 베기에서 올려베기와 내려베기로 이어 갑니다. [선돌지기의 빔을 흡수할 때](docs/screenshots/patrol-beam.jpg) 금빛 고리가 보이면 돌격에 대비하세요. 돌격 예고와 쳐내기에 맞춰 음악이 잠시 작아집니다.
+질주하면 [오른쪽 어깨 밖에 든 검](docs/screenshots/saber-stride.jpg)의 공명이 보폭을 따릅니다. 멈출 때는 검을 가슴으로 당기고, 우클릭하면 즉시 막습니다. 빛칼을 양손으로 잡고 첫 베기에서 올려베기와 내려베기로 이어 갑니다. [선돌지기의 빔을 흡수할 때](docs/screenshots/patrol-beam.jpg) 금빛 고리가 보이면 돌격에 대비하세요. 돌격 예고와 쳐내기에 맞춰 음악이 잠시 작아집니다.
 
 ## 비석과 메아리
 
@@ -201,6 +201,9 @@ npm run play -- new-run-4-side # 두 곁길을 거치는 시드 4
 npm run play -- tools/play/scenarios/sigil-retry.json # 첫밤 문양을 끄고 살아남기
 npm run test:episode # 시드 0~999에서 장별 경로, 저장, 성장과 검 강화 확인
 npm run test:focus # 일반 Chrome에서 시점 잠금과 일시 정지, 복귀 클릭 확인
+npm run play -- tools/play/scenarios/saber-stride.json  # 자유 시점 제동과 고정 시점 막기
+npm run play -- tools/play/scenarios/saber-barrage.json # 혼합 탄 사이 검 끝과 전방 틈
+npm run test:saber-audio                            # Chrome에서 반복·전환·정지 확인
 npm run play -- tools/play/scenarios/stride.json     # 측면 보행과 제동, 질주, 벽 충돌
 npm run play -- tools/play/scenarios/directions.json # 네 방향 피격
 npm run play   # 로컬 MCP로 37틱 이동·정지·시점 전환 재생
@@ -243,7 +246,7 @@ npm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·도
 
 `npm run build`로 `dist/`를 만들고 `npm run preview`로 배포 빌드를 확인합니다. 구현 순서와 검증 기준은 [에피소드 로드맵](docs/03_roadmap-and-implementation-notes.md#에피소드-1-구현-계획)에서 확인할 수 있습니다.
 
-배포물에는 `CREDITS.txt`와 `licenses/`를 포함합니다. 게임 안의 **도움말 → 제작 정보와 라이선스**에서도 같은 고지를 볼 수 있습니다. [효과음 합성](tools/sound-bank.ts)은 `npm run audio`로 다시 실행할 수 있습니다.
+배포물에는 `CREDITS.txt`와 `licenses/`를 포함합니다. 게임 안의 **도움말 → 제작 정보와 라이선스**에서도 같은 고지를 볼 수 있습니다. [효과음 합성](tools/sound-bank.ts)은 `npm run audio`로 다시 실행할 수 있습니다. 빛칼의 모노 배포 음원은 FFmpeg가 설치된 환경에서 `npm run audio:saber`로 별도 변환합니다.
 
 현재 개발 대상은 Chrome과 Chromium입니다. 다른 브라우저 테스트는 생략합니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
 
