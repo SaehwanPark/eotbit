@@ -95,6 +95,8 @@ export function practiceTrial(
 }
 
 export function trial(source: string) {
+  if (source === 'trial-retry-1' || source === 'trial-retry-2')
+    return retryWindcrest(source.endsWith('2'));
   const branch = /^fork-(normal|hard)-(6|7)-(blade|release)$/.exec(source);
   if (branch)
     return fork(
@@ -116,4 +118,44 @@ export function trial(source: string) {
   const result = practiceTrial(Number(duel[1]) - 1, 'counter', tactic);
   assert(result.won, source);
   return result;
+}
+
+export function retryWindcrest(ruler: boolean) {
+  const seed = 2026;
+  const initialSave = {
+    ...newJourney(seed),
+    introSeen: true,
+    rating: begin('hard'),
+    resonance: 333,
+    ...(ruler
+      ? {
+          activated: ['entrance', 'threshold'] as const,
+          checkpoint: 'threshold' as const,
+          bosses: { monolith: true, eclipse: false },
+        }
+      : {}),
+  };
+  const p = new Pilot(initialSave);
+  const approach = () => {
+    if (ruler) p.walk(p.field.eclipse.arena, 13);
+    else {
+      travel(p, 0, 1);
+      travel(p, 1, 3);
+      travel(p, 3, 4);
+      p.walk(p.field.monolith.arena, 13);
+    }
+    assert.equal(p.field.boss?.kind, ruler ? 'eclipse' : 'monolith');
+    p.checkpoint(true);
+  };
+  approach();
+  for (let i = 0; i < 160 && p.world.fighter.hp; i++) p.act(30);
+  assert.equal(p.world.fighter.hp, 0);
+  p.checkpoint(true);
+  p.act(1, [], ['restart']);
+  p.checkpoint(true);
+  assert(!p.world.barrage.shots.count && !p.world.barrage.counters.pending.length);
+  approach();
+  assert.equal(p.field.boss!.phase, 1);
+  assert.equal(p.field.boss!.extensionAt, null);
+  return { seed, mode: 'field', initialSave, steps: p.steps };
 }
