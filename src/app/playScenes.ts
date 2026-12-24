@@ -117,7 +117,11 @@ export function setupScene(world: World, name: string) {
       const site = field.layout.graph.sites[name === 'guard' ? 4 : 10]!;
       field.current = site;
       Object.assign(world, { x: site.x, z: site.z + 15, ground: 0 });
-      if (name === 'clock') world.fighter.gauge = 100;
+      if (name === 'clock') {
+        world.fighter.gauge = 100;
+        field.eclipse.tryEnter(world);
+        field.eclipse.hp = Math.floor(field.eclipse.maxHp * 0.55);
+      }
       world.view.update(world, true);
       break;
     }

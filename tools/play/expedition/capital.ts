@@ -51,5 +51,19 @@ export function palace(seed: number) {
   b.steps[0]!.reload = true;
   b.checkpoint(true);
   bridge(b);
-  return { scene: 'guard', mode: 'field', seed, steps: [...a.steps, ...b.steps] };
+  const back = new Pilot(a.campaign.snapshot());
+  back.act(1);
+  back.steps[0]!.reload = true;
+  for (const [x, z] of [
+    [0, 0],
+    [-85, 0],
+    [-85, -246],
+    [0, -246],
+  ] as const) {
+    back.walk({ x, z }, 0.45);
+    back.checkpoint(true);
+  }
+  assert.equal(back.field.current.kind, 'midpoint');
+  assert.equal(back.campaign.data.shortcutOpen, true);
+  return { scene: 'guard', mode: 'field', seed, steps: [...a.steps, ...b.steps, ...back.steps] };
 }

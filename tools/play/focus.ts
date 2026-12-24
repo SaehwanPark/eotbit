@@ -1,3 +1,4 @@
+import { sceneJourney } from '../../src/app/playScenes';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
@@ -5,6 +6,7 @@ import { createServer } from 'vite';
 declare global {
   interface Window {
     focusProbe: () => {
+      age: number;
       tick: number;
       position: number[];
       hp: number;
@@ -35,7 +37,7 @@ const server = await createServer({
           `
       let attacks=0;
       window.focusProbe = () => ({
-        tick:world.tick,position:[world.x,world.z,world.yaw,world.pitch],
+        age:world.field?.clockwork?.age??-60,tick:world.tick,position:[world.x,world.z,world.yaw,world.pitch],
         hp:world.fighter.hp,action:world.fighter.action.kind,locked:world.locked?.id??null,
         shots:world.barrage.shots.count,held:input.held,attacks
       });
@@ -134,6 +136,30 @@ try {
   assert(live.shots > 0);
   await page.waitForTimeout(300);
   assert.deepEqual(await sample(), live);
+  await page.evaluate(
+    (raw) => {
+      localStorage.setItem('eotbit.highland', raw);
+      localStorage.setItem('eotbit.muted', '1');
+    },
+    JSON.stringify(sceneJourney('capital', 2026)),
+  );
+  await page.goto(server.resolvedUrls!.local[0] + '?field', { waitUntil: 'networkidle' });
+  await page.bringToFront();
+  await resume('left');
+  await page.keyboard.down('w');
+  await page.waitForFunction(() => window.focusProbe().age >= -38);
+  await page.keyboard.up('w');
+  await page.keyboard.press('Escape');
+  await overlay.waitFor();
+  const warning = await sample();
+  assert(warning.age < 0 && warning.age >= -38);
+  await page.waitForTimeout(510);
+  assert.deepEqual(await sample(), warning);
+  await resume('left');
+  await page.waitForFunction(() => window.focusProbe().age >= 0);
+  const wet = await sample();
+  assert.equal(wet.age - warning.age, wet.tick - warning.tick);
+  console.log('capital', warning.tick, warning.age, wet.tick, wet.age);
 } finally {
   await browser.close();
   await server.close();

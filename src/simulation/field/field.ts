@@ -177,6 +177,7 @@ export class Field {
         !this.terrain.walkable(x, z) ||
         this.terrain.getTerrainHeight(x, z) <= world.ground + 0.2) &&
       (this.current.kind !== 'entrance' ||
+        this.clockwork?.causeway(world, { x, z }) ||
         z < this.current.z - this.current.flatRadius ||
         this.terrain.walkable(x, z)) &&
       (this.traversal.terraceHeight({ x, z }) <= world.ground + 0.25 ||

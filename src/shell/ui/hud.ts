@@ -257,6 +257,35 @@ function promptFor(world: World) {
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;
+    const clock = world.field!.clockwork;
+    if (clock) {
+      if (clock.nearGear(world)) return 'Q   ·   톱니 고정 · 입구와 시계탑 잇기';
+      if (
+        campaign.data.bosses.monolith &&
+        !campaign.data.shortcutOpen &&
+        world.z < -204 &&
+        world.z > -236
+      )
+        return '시계탑 오른쪽 톱니에서 Q';
+      if (clock.zone) {
+        const { warning, remaining, down } = clock.timing;
+        const side = (s: string) => (s === 'left' ? '왼쪽' : '오른쪽');
+        if (warning)
+          return (
+            side(warning) +
+            ' 침수까지 ' +
+            (Math.ceil(remaining / 6) / 10).toFixed(1) +
+            '초   ·   ◇ 고정 지붕'
+          );
+        if (down)
+          return (
+            side(down) +
+            ' 침수   ·   ' +
+            (clock.zone === 'eclipse' ? '바늘은 점프로' : '◇ 고정 지붕')
+          );
+      }
+      if (campaign.data.shortcutOpen && world.z > -12) return '왼쪽 금빛 다리 · 시계탑 지름길';
+    }
     if (world.field!.snow) {
       const hint = snowHint(world);
       if (hint) return hint;
