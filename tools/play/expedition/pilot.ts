@@ -60,6 +60,7 @@ export interface Policy {
 }
 export class Pilot {
   demonstrate = false;
+  firstSigil?: 'white' | 'black';
   policy?: Policy;
   private lastPress = 0;
   overflow = 0;

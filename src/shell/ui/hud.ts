@@ -203,35 +203,41 @@ function bossHud(world: World, hud: HTMLElement) {
     const night = world.field!.night;
     const noon = world.field!.noon;
     const message =
-      boss === night && night.shielding
-        ? '방어막   ·   ' +
-          (!night.extinguished.has('white') ? '◇ 백  ' : '') +
-          (!night.extinguished.has('black') ? '△ 흑  ' : '') +
-          (world.campaign!.data.rating.difficulty === 'easy'
-            ? '약공격 또는 E / F'
-            : '해방 적중   E / F')
-        : boss === night && night.sweepAt > world.tick
-          ? '팔 휘두르기   ·   대시'
-          : boss === night && night.brokenAt >= 0
-            ? '방어막 파괴   ·   마지막 일격'
-            : boss === noon && world.tick - noon.haloAt < 150
-              ? '금빛 두 선 사이   ·   광륜의 틈'
-              : falling
-                ? '낙하참  ·  회피'
-                : world.tick < boss.groggyUntil
-                  ? openingHint(world, boss)
-                  : contact <= parryTicks
-                    ? '쳐내기  ·  다시 우클릭'
-                    : Number.isFinite(contact)
-                      ? boss.cue || '돌격'
-                      : boss.cue ||
-                        (world.barrage.shots.pause
-                          .subarray(0, world.barrage.shots.count)
-                          .some((n) => n > 0)
-                          ? '귀환탄 · 화살표 방향'
-                          : world.barrage.waves.some((w) => w.direction !== undefined && !w.crossed)
-                            ? '직선 파도 · 마른 바위 또는 점프'
-                            : '');
+      boss === night && night.interlude
+        ? contact <= parryTicks
+          ? '쳐내기  ·  다시 우클릭'
+          : night.cue
+        : boss === night && night.shielding
+          ? '방어막   ·   ' +
+            (!night.extinguished.has('white') ? '◇ 백  ' : '') +
+            (!night.extinguished.has('black') ? '△ 흑  ' : '') +
+            (world.campaign!.data.rating.difficulty === 'easy'
+              ? '약공격 또는 E / F'
+              : '해방 적중   E / F')
+          : boss === night && night.sweepAt > world.tick
+            ? '팔 휘두르기   ·   대시'
+            : boss === night && night.brokenAt >= 0
+              ? '방어막 파괴   ·   마지막 일격'
+              : boss === noon && world.tick - noon.haloAt < 150
+                ? '금빛 두 선 사이   ·   광륜의 틈'
+                : falling
+                  ? '낙하참  ·  회피'
+                  : world.tick < boss.groggyUntil
+                    ? openingHint(world, boss)
+                    : contact <= parryTicks
+                      ? '쳐내기  ·  다시 우클릭'
+                      : Number.isFinite(contact)
+                        ? boss.cue || '돌격'
+                        : boss.cue ||
+                          (world.barrage.shots.pause
+                            .subarray(0, world.barrage.shots.count)
+                            .some((n) => n > 0)
+                            ? '귀환탄 · 화살표 방향'
+                            : world.barrage.waves.some(
+                                  (w) => w.direction !== undefined && !w.crossed,
+                                )
+                              ? '직선 파도 · 마른 바위 또는 점프'
+                              : '');
     if (alert.textContent !== message) {
       alert.textContent = message;
       alert.hidden = !message;

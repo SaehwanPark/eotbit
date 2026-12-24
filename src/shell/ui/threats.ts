@@ -79,6 +79,15 @@ export class ThreatCompass {
         this.charge(world, pattern.enemy, pattern.angle, pattern.warningAt + 30);
       return;
     }
+    const twins = field.twins;
+    if (twins?.active && (twins.swapping || twins.swapped)) {
+      const beam = twins.swapping ? twins : twins.partner,
+        rush = twins.swapping ? twins.partner : twins;
+      if (!world.view.contains(beam.x, beam.ground + 3.85, beam.z))
+        this.mark(beam.x - world.x, beam.z - world.z, beamSignal[beam.polarity], 2);
+      if (!world.view.contains(rush.x, rush.ground + 3.85, rush.z))
+        this.mark(rush.x - world.x, rush.z - world.z, 'charge', 2.2);
+    }
     const refuge = field.monolith.refuge;
     if (
       field.monolith.active &&
@@ -112,10 +121,43 @@ export function threatMarkers(hud: HTMLElement, world: World) {
     anchor.append(arc);
     return arc;
   });
+  const twins = world.field?.twins;
+  function label(role: string, title: string) {
+    const tag = document.createElement('span');
+    tag.hidden = true;
+    tag.className = 'twin-role ' + role;
+    tag.textContent = title;
+    hud.append(tag);
+    return tag;
+  }
+  const labels = twins ? [label('beam', 'Ⅱ  빔'), label('rush', '»  돌격')] : [];
+  // 시점이 좁아지거나 몸이 바뀌어도 두 역할을 같은 자리에 읽을 수 있게 한다.
+  function roles(camera: PerspectiveCamera) {
+    if (!twins) return;
+    const show = twins.active && (twins.swapping || twins.swapped) && world.fighter.hp > 0;
+    let firstX = 0,
+      firstY = 0;
+    for (const [i, tag] of labels.entries()) {
+      tag.hidden = !show;
+      if (!show) continue;
+      const source = twins.swapping === (i === 0) ? twins : twins.partner;
+      point.set(source.x, source.ground + 3.45, source.z).project(camera);
+      const behind = point.z > 1;
+      const x = Math.max(7, Math.min(93, (1 + point.x * (behind ? -1 : 1)) * 50));
+      let y = behind ? 73 : Math.max(18, Math.min(71, (1 - point.y) * 50));
+      if (i && Math.abs(x - firstX) < 14 && Math.abs(y - firstY) < 8)
+        y = firstY + (firstY < 60 ? 9 : -9);
+      firstX = x;
+      firstY = y;
+      tag.style.left = x + '%';
+      tag.style.top = y + '%';
+    }
+  }
   let last = -1;
   return (camera: PerspectiveCamera) => {
     if (last === world.tick) return;
     last = world.tick;
+    roles(camera);
     compass.update(world);
     let visible = false;
     for (let i = 0; i < sectors; i++) {

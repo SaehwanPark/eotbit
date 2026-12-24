@@ -22,6 +22,13 @@ export function exposeSession(
               ? {
                   name: world.field.boss.name,
                   shielding: world.field.night.shielding,
+                  interlude: world.field.night.interlude,
+                  sweepAt: world.field.night.sweepAt,
+                  haloAt: world.field.noon!.haloAt,
+                  haloGap: world.field.noon!.haloGap,
+                  reversing: world.field.noon!.reversing,
+                  swapping: world.field.twins!.swapping,
+                  swapped: world.field.twins!.swapped,
                   extinguished: [...world.field.night.extinguished],
                 }
               : {}),

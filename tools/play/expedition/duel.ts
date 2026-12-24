@@ -40,7 +40,10 @@ export function ruler(stage: 2 | 3 | 4 | 5 | 6 | 7, cadence = 8) {
   p.act(1);
   p.checkpoint(true);
   const won = fight(p, p.field.eclipse, 'melee', cadence);
-  assert(won && p.campaign.data.bosses.eclipse, p.field.eclipse.name);
+  assert(
+    won && (stage === 7 ? p.campaign.data.night : p.campaign.data.bosses.eclipse),
+    p.field.eclipse.name,
+  );
   p.act(31);
   p.checkpoint(true);
   return {
@@ -48,6 +51,42 @@ export function ruler(stage: 2 | 3 | 4 | 5 | 6 | 7, cadence = 8) {
     seed: initialSave.seed,
     steps: p.steps,
     mode: 'field',
+    events: p.events,
+    tick: p.world.tick,
+  };
+}
+export function firstNight(first: 'black' | 'white', retry = false) {
+  const initialSave = { ...checkpoint(7, 'hard', 'threshold'), night: true };
+  const p = new Pilot(initialSave);
+  p.firstSigil = first;
+  p.strategy = 'counter';
+  p.act(1);
+  const b = p.field.night!;
+  if (retry) {
+    assert(!fight(p, b, 'melee', 4, true));
+    assert.deepEqual([...b.extinguished], [first]);
+    for (let i = 0; i < 220 && p.world.fighter.hp; i++) p.act(60);
+    assert.equal(p.world.fighter.hp, 0);
+    p.checkpoint(true);
+    p.act(1, [], ['restart']);
+    assert(!p.field.eclipse.active && p.campaign.data.night);
+    assert(!b.shielding && !b.interlude && b.extinguished.size === 0);
+    assert.equal(p.world.barrage.shots.count, 0);
+    p.checkpoint(true);
+  }
+  assert(fight(p, b, 'melee', 4));
+  assert.equal([...b.extinguished][0], first);
+  assert.equal(b.extinguished.size, 2);
+  assert.equal(p.campaign.data.rating.best, 'hard');
+  const chain = p.events.filter((e) => e.type === 'BOSS_CHAIN').at(-1)!;
+  assert(p.events.some((e) => e.type === 'ABSORB' && e.tick > chain.tick && e.tick < b.brokenAt));
+  console.error('문양', first, b.shieldAt, chain.tick, b.brokenAt, p.campaign.victoryAt);
+  p.checkpoint(true);
+  return {
+    initialSave,
+    mode: 'field',
+    seed: initialSave.seed,
+    steps: p.steps,
     events: p.events,
     tick: p.world.tick,
   };
@@ -60,7 +99,9 @@ export function duel(source: string) {
   const result = story
     ? target === 'monolith'
       ? keeper(stageId)
-      : ruler(stageId)
+      : target === 'night'
+        ? firstNight('black')
+        : ruler(stageId)
     : practiceTrial(id - 1, kind);
   const { steps, events, tick } = result;
   const start = events.filter((e) => e.type === 'BOSS_START').at(-1)!.tick;

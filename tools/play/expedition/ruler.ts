@@ -29,6 +29,17 @@ export function readRuler(p: Pilot, captures: Set<string>, tap: Action[]) {
     return true;
   }
   if (!p.demonstrate) return false;
+  if (field.noon && age > 0 && age <= 175) {
+    const angle = field.noon.haloGap;
+    const spot = { x: b.x + Math.sin(angle) * 5.9, z: b.z - Math.cos(angle) * 5.9 };
+    if (age >= 108 && !captures.has('halo')) {
+      p.checkpoint(true);
+      captures.add('halo');
+      p.steps.at(-1)!.expect!['boss'] = { phase: 2, haloAt: field.noon.haloAt };
+    }
+    p.act(4, approach(p, spot), tap);
+    return true;
+  }
   if (field.clockwork && age <= 221) {
     const dial = field.clockwork;
     const angle = clockAngle(dial.handAge(218 - age));

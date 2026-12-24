@@ -176,12 +176,16 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
       captures.add('contact');
     }
     if ((charging || warning) && left <= 12 && ready) {
+      if (pilot.firstSigil && boss === field.night && field.night.interlude && stamina > 20) {
+        pilot.act(18, ['left'], ['dodge']);
+        continue;
+      }
       if (action.kind === 'GUARD') pilot.act(1);
       pilot.act(Math.max(1, left - (action.kind === 'GUARD' ? 1 : 0)), ['guard']);
       continue;
     }
     const night = field.night;
-    if (night === boss && night.shielding) {
+    if (night === boss && night.shielding && !night.interlude) {
       const key = 'shield' + night.extinguished.size;
       if (!captures.has(key)) {
         pilot.checkpoint(true);
@@ -195,11 +199,14 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
         pilot.act(4);
         continue;
       }
-      const target = night.extinguished.has(polarity)
-        ? polarity === 'white'
-          ? 'black'
-          : 'white'
-        : polarity;
+      const target =
+        pilot.firstSigil && night.extinguished.size === 0
+          ? pilot.firstSigil
+          : night.extinguished.has(polarity)
+            ? polarity === 'white'
+              ? 'black'
+              : 'white'
+            : polarity;
       if (blade && pilot.campaign.data.rating.difficulty === 'easy') {
         if (distance > 2.48) move.push('forward');
         else if (polarity !== target) tap.push('switch');
@@ -223,6 +230,14 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
     ) {
       if (night.sweepAt - tick <= 12 && stamina > 20) tap.push('dodge');
       pilot.act(6, ['left'], tap);
+      continue;
+    }
+    if (night === boss && night.interlude) {
+      pilot.act(
+        Math.min(5, Math.max(1, left - 9)),
+        [],
+        hp < stats.maxHp - recover && world.rewards.heals ? ['heal'] : [],
+      );
       continue;
     }
     const dial = field.clockwork;

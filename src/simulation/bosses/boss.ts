@@ -71,8 +71,7 @@ export abstract class Boss extends Enemy {
     if (this.active || world.campaign!.data.bosses[kind]) return;
     if (Math.hypot(world.x - arena.x, world.z - arena.z) > arena.flatRadius - 0.65) return;
     this.reset();
-    const { rating, stageId } = world.campaign!.data;
-    this.hard = rating.difficulty === 'hard' && stageId <= 6;
+    this.hard = world.campaign!.data.rating.difficulty === 'hard';
     this.hp = this.maxHp;
     this.active = true;
     world.barrage.clear();
