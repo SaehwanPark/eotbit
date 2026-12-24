@@ -2,6 +2,11 @@ import type { Polarity } from '../combat/polarity';
 import type { Point } from '../world/graph';
 import type { Fissure } from '../world/gorge';
 
+export const lineOffsets = [-1.62, 0, 1.62] as const;
+export const mirrorGlyphs = ['◇', '△', '○'] as const;
+export function reflectionGlyph(sigil: number, copy: number) {
+  return (sigil + copy) % mirrorGlyphs.length;
+}
 export const rulerPatterns = {
   2: '역색 사격',
   3: '순차 균열',

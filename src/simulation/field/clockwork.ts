@@ -29,7 +29,9 @@ export class Clockwork {
     const position = this.offset + this.direction * (age - 2 * Math.max(0, elapsed));
     return ((position % 480) + 480) % 480;
   }
-  warnReversal() {
+  warnReversal(tick: number) {
+    // 체력 전환과 120번째 눈금이 겹쳐도 그 틱의 종은 울리지 않는다.
+    if (this.soundedAt === tick) this.soundedAt = -Infinity;
     if (this.reverseAt !== null) {
       this.offset += this.direction * 2 * this.reverseAt;
       this.direction *= -1;

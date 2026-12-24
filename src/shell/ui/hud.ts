@@ -1,3 +1,4 @@
+import { mirrorGlyphs } from '../../domain/bosses/ruler';
 import { snowHint } from './snowHint';
 import { keepers } from '../../domain/progression/chapters';
 import { createStory } from './story';
@@ -179,7 +180,7 @@ function bossHud(world: World, hud: HTMLElement) {
         : world.field!.snow &&
             boss === world.field!.eclipse &&
             world.field!.eclipse.drones.some((d) => d.hp > 0)
-          ? '거울 ' + ['◇', '△', '○'][world.field!.eclipse.sigil] + '   ·   '
+          ? '거울 ' + mirrorGlyphs[world.field!.eclipse.sigil] + '   ·   '
           : '';
     const label =
       reflection +

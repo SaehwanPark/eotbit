@@ -1,4 +1,4 @@
-import { clockAngle } from '../../../src/domain/world/capital';
+import { clockAngle, handTouches } from '../../../src/domain/world/capital';
 import { type Point } from '../../../src/domain/world/graph';
 import { type Pilot, type Action } from './pilot';
 
@@ -36,6 +36,8 @@ export function readRuler(p: Pilot, captures: Set<string>, tap: Action[]) {
     if (age >= 202 && !captures.has('vault') && w.fighter.action.kind === 'LOCOMOTION') {
       captures.add('vault');
       p.act(17, [], ['jump']);
+      if (!handTouches(dial.handAge(), w.x - b.arena.x, w.z - b.arena.z) || w.ground <= 0.64)
+        throw Error('역회전 바늘을 넘지 못했습니다.');
       p.checkpoint(true);
       p.steps.at(-1)!.expect!['boss'] = { phase: 2 };
       return true;
@@ -49,6 +51,12 @@ export function readRuler(p: Pilot, captures: Set<string>, tap: Action[]) {
     w.tick - b.reflectionAt <= 108 &&
     b.drones.some((d) => d.hp)
   ) {
+    if (age >= 190 && w.locked === b && !captures.has('identified')) {
+      captures.add('identified');
+      p.checkpoint(true);
+      p.steps.at(-1)!.expect!['boss'] = { sigil: b.sigil, wrong: false, copies: 2 };
+      Object.assign(p.steps.at(-1)!.expect!['player'] as object, { locked: b.id });
+    }
     if (age >= 190 && w.locked !== b) {
       p.act(6, [], ['cycle']);
       return true;

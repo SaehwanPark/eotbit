@@ -1,3 +1,4 @@
+import { reflectionGlyph } from '../../../domain/bosses/ruler';
 import { firingLines } from './ruler';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { armorBatch } from '../armorBatch';
@@ -260,13 +261,18 @@ function reflections(scene: Scene, world: World) {
   return () => {
     const showing = boss.active && boss.drones.some((d) => d.hp > 0);
     mirror.visible = showing;
+    const close = boss.extensionAt !== null;
+    mirror.position.set(boss.arena.x, close ? 2.96 : 4.4, boss.arena.z);
+    mirror.scale.setScalar(close ? 0.7 : 1);
+    // 검사와 시점이 거울을 사이에 두고 갈라져도 문양이 옆으로 눕지 않는다.
+    const dx = world.view.x - mirror.position.x,
+      dz = world.view.z - mirror.position.z;
     mirror.rotation.set(
-      Math.PI / 2,
-      Math.atan2(world.x - boss.arena.x, world.z - boss.arena.z),
+      Math.atan2(Math.hypot(dx, dz), world.view.y - mirror.position.y),
+      Math.atan2(dx, dz),
       0,
       'YXZ',
     );
-    mirror.position.set(boss.arena.x, 4.4, boss.arena.z);
     for (const { d, k } of twins) {
       k.root.visible = showing && d.hp > 0;
       k.root.position.set(d.x, d.ground, d.z);
@@ -279,8 +285,9 @@ function reflections(scene: Scene, world: World) {
     }
     sigils.forEach((group, i) =>
       group.forEach((ring, shape) => {
-        ring.visible = showing && shape === (boss.sigil + Math.max(0, i - 1)) % 3;
+        ring.visible = showing && shape === reflectionGlyph(boss.sigil, Math.max(0, i - 1));
         if (i === 0) {
+          ring.scale.setScalar(close ? 0.55 : 0.79);
           ring.quaternion.copy(mirror.quaternion);
           ring.rotateX(-Math.PI / 2);
           ring.position.copy(mirror.position);

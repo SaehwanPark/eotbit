@@ -1,6 +1,7 @@
 import { chainStart, hasChain, type KeeperStage } from '../../domain/bosses/keeper';
 import {
   type FiringLine,
+  lineOffsets,
   rulerRush,
   rulerCycles,
   rulerPatterns,
@@ -563,8 +564,7 @@ export class Eclipse extends Boss {
   private fireLines(w: World) {
     for (const line of this.lines) {
       if (w.tick !== line.at) continue;
-      for (const flank of [-1, 0, 1]) {
-        const offset = flank * 1.62;
+      for (const offset of lineOffsets) {
         this.shoot(
           w,
           line.x + offset * Math.cos(line.angle),
@@ -642,7 +642,7 @@ export class Eclipse extends Boss {
         break;
       case 5: {
         const dial = w.field!.clockwork!;
-        if (age === 0) dial.warnReversal();
+        if (age === 0) dial.warnReversal(tick);
         if (age < 189)
           this.cue = age < 60 ? '무음  ·  바늘이 곧 반대로 돕니다' : '바늘 역회전  ·  점프';
         if (age === 231) this.wave(w);

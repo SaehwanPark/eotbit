@@ -66,14 +66,20 @@ function fractures(scene: Scene) {
     lanes.forEach(({ strip: lane, marks }, i) => {
       const crack = boss.fissures[i];
       lane.visible = false;
-      if (!boss.active || !crack || world.tick > crack.at + 6 || world.tick < crack.at - 75) return;
+      if (
+        !boss.active ||
+        !crack ||
+        world.tick > crack.at + 6 ||
+        world.tick < crack.at - (crack.order ? 164 : 75)
+      )
+        return;
       const left = crack.at - world.tick;
       lane.visible = true;
       marks.visible = !!crack.order;
       lane.position.set(crack.x, boss.ground + 0.055, crack.z);
       lane.rotation.y = -crack.angle;
-      lane.material.color.setHex(left > 0 ? 0xff580c : 0xffdf46);
-      lane.material.opacity = left > 0 ? 0.27 + 0.32 * (1 - left / 75) : 0.9;
+      lane.material.color.setHex(left > 88 ? 0x965674 : left > 0 ? 0xff580c : 0xffdf46);
+      lane.material.opacity = left > 88 ? 0.13 : left > 0 ? 0.27 + 0.32 * (1 - left / 75) : 0.9;
       lane.scale.y = left > 0 ? 1 : 1 + 7 * (left + 6);
     });
   };
