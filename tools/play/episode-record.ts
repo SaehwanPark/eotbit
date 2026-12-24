@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
+import type { Playback } from './profileInput';
 import { readScenario } from './scenario';
 
 const marker = z.object({
@@ -33,6 +34,20 @@ const state = z.object({
   }),
 });
 
+export interface ChapterRecord {
+  chapter: number;
+  seed: number;
+  from: z.infer<typeof state>;
+  initial: z.infer<typeof sample>['journey'];
+  inputs: Playback;
+  events: z.infer<typeof marker>[];
+  phase: number;
+  victory: number;
+  settled: z.infer<typeof state>;
+  continued: boolean;
+  tick: number;
+}
+
 // 긴 입력의 중간 표본에는 틱만 있다. 저장을 다시 열 때마다 누적 이벤트가 새로 시작된다.
 export async function chaptersInRecord(path: string) {
   const { steps, seed } = await readScenario(path);
@@ -41,7 +56,7 @@ export async function chaptersInRecord(path: string) {
     .parse(JSON.parse(await readFile(path, 'utf8')));
   const first = data.samples[0]!;
   assert.deepEqual(first, data.samples[1], '두 번의 Chrome 재생 결과가 다릅니다.');
-  const chapters = [];
+  const chapters: ChapterRecord[] = [];
   let start = 0;
   for (let i = 0; i < first.length;) {
     const entry = first[i++]!;
@@ -64,7 +79,17 @@ export async function chaptersInRecord(path: string) {
       .reverse()
       .find((e) => e.type === 'BOSS_PHASE' && e.boss === 'eclipse');
     // 새 회차 시작을 확인하는 짧은 마지막 구간은 첫 장 통계에 더하지 않는다.
-    if (!phase) continue;
+    if (!phase) {
+      const previous = chapters.at(-1);
+      if (previous?.chapter === 7 && chapter === 1) {
+        assert.equal(from.seed, seed);
+        assert.equal(from.completions, previous.settled.completions);
+        assert.equal(from.resonance, previous.settled.resonance);
+        assert.deepEqual(from.build, previous.settled.build);
+        previous.continued = true;
+      }
+      continue;
+    }
     assert.equal(seed, from.seed);
     const victory = events
       .slice()
@@ -82,6 +107,7 @@ export async function chaptersInRecord(path: string) {
       phase: phase.tick,
       victory: victory.tick,
       settled,
+      continued: false,
       tick: end.tick,
     });
   }
