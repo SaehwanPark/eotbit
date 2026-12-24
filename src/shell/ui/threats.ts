@@ -79,6 +79,15 @@ export class ThreatCompass {
         this.charge(world, pattern.enemy, pattern.angle, pattern.warningAt + 30);
       return;
     }
+    const twins = field.twins;
+    if (twins?.active && (twins.swapping || twins.swapped)) {
+      const beam = twins.swapping ? twins : twins.partner,
+        rush = twins.swapping ? twins.partner : twins;
+      if (!world.view.contains(beam.x, beam.ground + 3.85, beam.z))
+        this.mark(beam.x - world.x, beam.z - world.z, beamSignal[beam.polarity], 2);
+      if (!world.view.contains(rush.x, rush.ground + 3.85, rush.z))
+        this.mark(rush.x - world.x, rush.z - world.z, 'charge', 2.2);
+    }
     const refuge = field.monolith.refuge;
     if (
       field.monolith.active &&

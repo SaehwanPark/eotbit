@@ -14,10 +14,13 @@ function resume(data: Journey) {
   return p;
 }
 
-export function sunset(seed: number) {
-  const a = new Pilot(sceneJourney('noon', seed)!);
+export function sunset(seed: number, hard = false) {
+  const save = sceneJourney('noon', seed)!;
+  const initialSave = hard ? { ...save, rating: begin('hard'), heals: 6 } : save;
+  const a = new Pilot(initialSave);
+  if (hard) a.strategy = 'counter';
   a.act(1);
-  assert(fight(a, a.field.eclipse, 'kite', 8));
+  assert(fight(a, a.field.eclipse, hard ? 'melee' : 'kite', 8));
   assert.equal(a.campaign.data.completions, 0);
   assert.equal(a.world.rewards.resonance, 333);
   a.act(138);
@@ -48,7 +51,12 @@ export function sunset(seed: number) {
   });
   assert.equal(c.world.rewards.resonance, 333);
   assert(!c.field.eclipse.active && c.campaign.sunsetAt === null);
-  return { seed, scene: 'noon', mode: 'field', steps: [...a.steps, ...b.steps, ...c.steps] };
+  return {
+    seed,
+    ...(hard ? { initialSave } : { scene: 'noon' }),
+    mode: 'field',
+    steps: [...a.steps, ...b.steps, ...c.steps],
+  };
 }
 
 export function morning(seed: number) {
@@ -95,13 +103,14 @@ export function sigils(difficulty: Difficulty) {
   const initialSave = {
     ...sceneJourney('night', seed)!,
     rating: begin(difficulty),
-    heals: easy ? 4 : 0,
+    heals: difficulty === 'normal' ? 0 : 4,
   };
   const p = new Pilot(initialSave);
   p.strategy = easy ? 'blade' : 'counter';
   p.act(1);
   const b = p.field.night!;
-  assert(fight(p, b, 'melee', 4));
+  if (difficulty === 'hard') p.firstSigil = 'white';
+  assert(fight(p, b, 'melee', difficulty === 'hard' ? 5 : 4));
   assert.equal(b.extinguished.size, 2);
   assert.equal(p.campaign.data.rating.best, difficulty);
   if (easy) {

@@ -1,3 +1,4 @@
+import { reversal, sweepRotation } from '../../domain/bosses/final';
 import { hazards } from '../../domain/combat/constants';
 import { opposite } from '../../domain/combat/polarity';
 import type { World } from '../worldRuntime';
@@ -8,6 +9,14 @@ export class Noon extends Eclipse {
   haloGap = 0;
   haloAt = -Infinity;
   private rotation = 0;
+  reversing = false;
+  turnAngle = 0;
+  override reset() {
+    super.reset();
+    this.haloGap = this.rotation = this.turnAngle = 0;
+    this.haloAt = -Infinity;
+    this.reversing = false;
+  }
   protected override begin(w: World) {
     super.begin(w);
     this.since = w.tick;
@@ -61,6 +70,12 @@ export class Noon extends Eclipse {
       for (const b of barrage.beams) b.active = false;
       return;
     }
+    const extra = this.hard && this.phase === 2;
+    if (extra && beat === 0) {
+      this.extensionAt ??= tick;
+      this.chain(w, '회전 반전');
+      this.cue = '';
+    }
     if (beat === 1) {
       this.haloGap = this.aim(w) + 0.54;
       this.haloAt = tick;
@@ -71,7 +86,17 @@ export class Noon extends Eclipse {
       beam.aim(w, this.x, this.z, this.rotation, this.polarity, 146);
     }
     if (beam.active && tick >= beam.firesAt) {
-      const angle = this.rotation + (tick - beam.firesAt) * 0.026;
+      const elapsed = tick - beam.firesAt;
+      const angle = sweepRotation(this.rotation, elapsed, extra);
+      if (extra) {
+        this.turnAngle = sweepRotation(this.rotation, reversal.turn, true);
+        this.reversing = elapsed >= reversal.turn - reversal.warning && elapsed < reversal.turn;
+        this.cue = this.reversing
+          ? '금빛 선에서 회전 반전  ↶'
+          : elapsed >= reversal.turn && elapsed < 130
+            ? '빔 역회전  ↶'
+            : '';
+      }
       beam.endX = beam.x + Math.sin(angle) * 30;
       beam.endZ = beam.z - Math.cos(angle) * 30;
     }

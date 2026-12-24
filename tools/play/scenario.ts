@@ -51,12 +51,16 @@ export async function readScenario(source: string) {
     );
   if (source.startsWith('patrol-'))
     return scenarioSchema.parse((await import('./expedition/fields')).patrol(source));
+  if (source === 'sunset-hard')
+    return scenarioSchema.parse((await import('./expedition/finale')).sunset(2026, true));
   if (source.startsWith('sigils-'))
     return scenarioSchema.parse(
       (await import('./expedition/finale')).sigils(
         z.enum(['easy', 'normal', 'hard']).parse(source.slice(7)),
       ),
     );
+  if (source === 'duel-15-white')
+    return scenarioSchema.parse((await import('./expedition/duel')).firstNight('white'));
   if (source.startsWith('duel-'))
     return scenarioSchema.parse((await import('./expedition/duel')).duel(source));
   if (source.startsWith('compare-'))

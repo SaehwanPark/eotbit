@@ -115,6 +115,19 @@ export function lastDuel(scene: Scene, field: Field) {
   disc.add(ring);
   const claw = palm();
   claw.scale.setScalar(4.8);
+  const pivot = new Group();
+  const gold = new MeshBasicMaterial({ color: 0xffc455 });
+  const turn = new Mesh(new BoxGeometry(0.134, 0.026, 23), gold);
+  turn.position.set(0, 0.07, -12);
+  pivot.add(turn);
+  for (const r of [3, 7, 12, 18])
+    for (const side of [-1, 1]) {
+      const arrow = new Mesh(new BoxGeometry(1.23, 0.028, 0.17), gold);
+      arrow.position.set(-0.95, 0.085, -r + 0.35 * side);
+      arrow.rotation.y = -side * 0.68;
+      pivot.add(arrow);
+    }
+  scene.add(pivot);
   const gap = new Group();
   for (const a of [-0.24, 0.24]) {
     const edge = new Mesh(
@@ -188,6 +201,9 @@ export function lastDuel(scene: Scene, field: Field) {
     gap.visible = noon.active && t < 173;
     gap.position.set(noon.x, noon.ground, noon.z);
     gap.rotation.y = -noon.haloGap;
+    pivot.visible = noon.active && noon.reversing;
+    pivot.position.copy(gap.position);
+    pivot.rotation.y = -noon.turnAngle;
     body.visible = night.active;
     arc.visible = false;
     if (!night.active) return;
@@ -203,8 +219,9 @@ export function lastDuel(scene: Scene, field: Field) {
     body.rotation.x = tick < night.groggyUntil ? 0.67 : night.charge === 'rush' ? 0.45 : 0;
     light.color.setHex(night.polarity === 'white' ? 0xbdfaff : 0xff315e);
     shield.visible = night.shielding;
+    shield.material.opacity = night.interlude ? 0.18 : 0.105;
     for (const { shape, color } of glyphs)
-      shape.visible = night.shielding && !night.extinguished.has(color);
+      shape.visible = night.shielding && !night.interlude && !night.extinguished.has(color);
     for (const { s, shoulder, elbow } of arms) {
       const raise = s === 1 && sweep ? progress((49 - left) / 21) * progress((left + 15) / 15) : 0;
       shoulder.rotation.z = s * (0.85 + 0.11 * Math.cos(tick * 0.06) + raise * 1.33);

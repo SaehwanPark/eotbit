@@ -116,6 +116,24 @@ export function fractured(scene: Scene, field: Field, foreground: Plane) {
   const jewel = new Mesh(shard, partnerLight);
   jewel.scale.set(0.42, 1.3, 0.42);
   guard.add(jewel);
+  // 몸이 자리를 바꿔도 표식은 해당 위치에 남아 예고했던 역할을 가리킨다.
+  const beamMark = new Group(),
+    rushMark = new Group();
+  const azure = new MeshBasicMaterial({ color: 0x9bffff }),
+    gold = new MeshBasicMaterial({ color: 0xffbf45 });
+  for (const side of [-1, 1]) {
+    const bar = new Mesh(new BoxGeometry(0.19, 1.4, 0.11), azure);
+    bar.position.x = 0.3 * side;
+    bar.rotation.z = -0.24;
+    beamMark.add(bar);
+    for (const row of [0, 1]) {
+      const point = new Mesh(new BoxGeometry(0.16, 0.97, 0.11), gold);
+      point.rotation.z = -side * 0.84;
+      point.position.set(side * 0.34, row * 0.55 - 0.26, 0);
+      rushMark.add(point);
+    }
+  }
+  scene.add(beamMark, rushMark);
   const link = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial({ color: 0xffbc52 }));
   const target = new Vector3();
   scene.add(guard, link);
@@ -139,6 +157,19 @@ export function fractured(scene: Scene, field: Field, foreground: Plane) {
       ring.rotation.z = active ? Math.PI / 4 : 0;
     });
     guard.visible = twin.active;
+    beamMark.visible = rushMark.visible = twin.active && (twin.swapping || twin.swapped);
+    if (beamMark.visible) {
+      const beam = twin.swapping ? twin : partner,
+        rush = twin.swapping ? partner : twin;
+      for (const [icon, unit] of [
+        [beamMark, beam],
+        [rushMark, rush],
+      ] as const) {
+        icon.position.set(unit.x, unit.ground + 3.85, unit.z);
+        icon.lookAt(w.view.x, w.view.y, w.view.z);
+        icon.scale.setScalar(twin.swapping ? 1 + 0.14 * Math.sin(w.tick * 0.19) : 0.78);
+      }
+    }
     link.visible = twin.active && w.tick >= twin.brokenUntil;
     if (!guard.visible) return;
     guard.position.set(partner.x, partner.heightAt(w.tick), partner.z);
