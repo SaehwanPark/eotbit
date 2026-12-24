@@ -181,6 +181,8 @@ export class Campaign {
         if (bosses.eclipse) owned.push('afterimage');
         if ([this.data, ...this.data.archive].some((s) => s.stageId === 2 && s.bosses.eclipse))
           owned.push('tide');
+        if ([this.data, ...this.data.archive].some((s) => s.stageId === 3 && s.bosses.eclipse))
+          owned.push('ember');
         if (owned.length === 0) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;

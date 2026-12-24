@@ -1,3 +1,4 @@
+import { mineLight } from '../visuals/field/gorge';
 import { footDust } from '../visuals/footDust';
 import { createBloom } from './bloom';
 import { createEclipse } from '../visuals/field/eclipse';
@@ -82,6 +83,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   sun.shadow.mapSize.set(1536, 1536);
   const skyLight = new HemisphereLight(0xc8ecff, 0x8793ac, 1.67);
   scene.add(skyLight, sun, sun.target, actor.root);
+  const mine = world.field && [3, 7].includes(world.field.layout.stageId) ? mineLight(scene) : null;
   const composer = createBloom(renderer, scene, camera);
 
   function render(cloudOffset = 0) {
@@ -104,6 +106,12 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
       scene.backgroundIntensity = 0.22 + 0.28 * clear;
       sun.position.set(world.x - 11, world.ground + 19, world.z - 10);
       sun.target.position.set(world.x, world.ground, world.z);
+      if (mine) {
+        const factor = mine(world);
+        sun.intensity *= factor;
+        skyLight.intensity *= factor;
+        scene.backgroundIntensity *= factor;
+      }
       landscape(world);
       shrines?.();
       monolith?.();

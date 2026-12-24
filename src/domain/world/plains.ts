@@ -25,7 +25,12 @@ function plainsGraph(seed: number, stage: number): Graph {
     id,
     kind,
     name: locations[stage]?.[id] ?? name,
-    x: x === 0 ? 0 : x + Math.round(random() * 8 - 4),
+    x:
+      stage === 3
+        ? ([0, 0, 44, 0, -24, -24, -62, 14, -24, -24, -24][id] ?? 0)
+        : x === 0
+          ? 0
+          : x + Math.round(random() * 8 - 4),
     z,
     elevation: stage === 2 ? ([0, 4, 8, 2, 0, 0, 5, 1, 3, 0, 0][id] ?? 0) : 0,
     flatRadius,

@@ -70,7 +70,7 @@ function verify(seed: number, stage: Chapter) {
     assert(field.canStand(world.x, world.z));
   }
 }
-for (const stage of [1, 2] as const)
+for (const stage of [1, 2, 3] as const)
   for (let seed = 0; seed < 1000; seed++) {
     try {
       verify(seed, stage);

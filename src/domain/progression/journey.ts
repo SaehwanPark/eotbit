@@ -23,6 +23,7 @@ export interface Visit {
   readonly generatorVersion: number;
   readonly stageId: Chapter;
   readonly introSeen: boolean;
+  readonly lamp?: boolean | undefined;
   readonly checkpoint: Shrine;
   readonly activated: readonly Shrine[];
   readonly bosses: Bosses;

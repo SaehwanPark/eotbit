@@ -233,6 +233,8 @@ export class World {
       if (Math.abs(enemy.ground + enemy.lift - this.ground) > 1.8) continue;
       if (this.field && !this.field.traversal.clear(this, enemy)) continue;
       const first = action.firstHit === null;
+      if (first && action.aerial && this.fighter.build.cores[polarity] === 'ember')
+        this.fighter.stamina = Math.min(this.fighter.maxStamina, this.fighter.stamina + 5);
       action.firstHit ??= this.tick;
       enemy.lastSwing = started;
       const damage =

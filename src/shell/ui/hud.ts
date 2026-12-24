@@ -81,7 +81,7 @@ function fieldGuide(world: World) {
     const current = field.current;
     const section = field.traversal.active;
     const goal =
-      field.layout.stageId === 3
+      field.layout.stageId === 4
         ? undefined
         : field.shortcut.riding
           ? field.shortcut.upper.site
@@ -254,7 +254,16 @@ function promptFor(world: World) {
       return campaign.data.shortcutOpen
         ? '돌아오는 물길 · 비석에서 Tab → 중간'
         : '비탈 오른쪽은 낮은 해안 · 양끝에서 걸어 올라갑니다';
-    if (campaign.data.stageId === 3 && world.z < 0)
+    if (campaign.data.stageId === 3 && !world.field!.boss && world.z < -60) {
+      if (!campaign.data.lamp)
+        return (
+          '흰칼 · 시야 9m     검은칼 · 광부 표식     등불까지 ' +
+          Math.round(Math.hypot(world.x, world.z + 126)) +
+          'm'
+        );
+      if (world.field!.current.id === 3) return '등불 점화 · 갱문으로';
+    }
+    if (campaign.data.stageId === 4 && world.z < 0)
       return '다음 구간 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);

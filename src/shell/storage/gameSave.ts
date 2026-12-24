@@ -13,7 +13,7 @@ import { migrate } from '../../domain/progression/migrate';
 
 const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
-const core = z.enum(['guardian', 'afterimage', 'tide']).nullable();
+const core = z.enum(['ember', 'guardian', 'afterimage', 'tide']).nullable();
 const shrine = z.enum(shrines);
 const legacy = z.strictObject({
   saveVersion: z.literal(1),
@@ -64,10 +64,12 @@ const visit = legacy
   .extend({
     stageId: chapter,
     generatorVersion: z.literal([generatorVersion, plainVersion]),
+    lamp: z.boolean().optional(),
     introSeen: z.boolean().default(true),
   });
 function validVisit(v: Visit) {
   return (
+    (!v.lamp || v.stageId === 3) &&
     (v.stageId === 1 || v.generatorVersion === plainVersion) &&
     (!v.bosses.eclipse || v.bosses.monolith) &&
     (!v.shortcutOpen || v.bosses.monolith) &&
@@ -112,6 +114,7 @@ const record = z
     const { white, black } = build.cores;
     const owns = unlocked({ bosses, clears });
     if ((white === 'tide' || black === 'tide') && !all[1]?.bosses.eclipse) return false;
+    if ((white === 'ember' || black === 'ember') && !all[2]?.bosses.eclipse) return false;
     if (white && white === black) return false;
     if (bosses.eclipse && (!bosses.monolith || clears === 0)) return false;
     if (ending && !bosses.eclipse) return false;
