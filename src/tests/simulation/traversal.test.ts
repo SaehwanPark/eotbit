@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { offset, stoneAt, type Stone } from '../../domain/world/crossings';
-import { newJourney } from '../../domain/progression/journey';
+import { highlandJourney } from '../../domain/progression/journey';
 import { World, type GameEvent } from '../../simulation/worldRuntime';
 import { control, Controls } from '../../simulation/controls';
 import { supports } from '../../simulation/field/traversal';
@@ -172,12 +172,14 @@ it('이전 생성기의 협곡 위 잔향은 활성 비석 구역에 복원하�
   const { path } = scene();
   const c = path.sections[0]!;
   const data = {
-    ...newJourney(2026),
+    ...highlandJourney(2026),
+    saveVersion: 1,
+    completions: undefined,
     generatorVersion: 1,
     echo: { x: c.x, z: c.z, amount: 73 },
     corridorClaimed: undefined,
     clears: 1,
-    build: { ...newJourney(2026).build, split: true, saber: 4 },
+    build: { ...highlandJourney(2026).build, split: true, saber: 4 },
   };
   const store = new GameSave(() => ({ getItem: () => JSON.stringify(data), setItem: () => {} }));
   const saved = store.read()!;

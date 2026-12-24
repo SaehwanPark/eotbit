@@ -1,3 +1,4 @@
+import { windcrestExit } from '../domain/progression/episode';
 import type { GameEvent, World } from '../simulation/worldRuntime';
 
 export function exposeSession(
@@ -24,7 +25,7 @@ export function exposeSession(
           }
         : null,
       journey: world.campaign?.snapshot() ?? null,
-      unlockedStage: world.campaign ? (world.campaign.data.clears > 0 ? 2 : 1) : null,
+      unlockedStage: world.campaign ? windcrestExit(world.campaign.data.bosses) : null,
       endingVisible: document.getElementById('ending')?.hidden === false,
       shrine: world.campaign
         ? {

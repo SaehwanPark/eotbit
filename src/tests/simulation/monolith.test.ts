@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { type Polarity } from '../../domain/combat/polarity';
 import { initialBuild } from '../../domain/progression/growth';
-import { newJourney } from '../../domain/progression/journey';
+import { highlandJourney } from '../../domain/progression/journey';
 import { control, Controls } from '../../simulation/controls';
 import { Fighter } from '../../simulation/fighter';
 import { FIXED_DT } from '../../simulation/fixedLoop';
@@ -55,7 +55,7 @@ it('동색 탄 퍼펙트 흡수 보너스가 20% 오르고 오라 추가 탄은 
   expect(fighter.gauge).toBeCloseTo(27.2);
 });
 
-function fight(saved = newJourney(2026)) {
+function fight(saved = highlandJourney(2026)) {
   const input = new Controls();
   const events: GameEvent[] = [];
   const world = new World(saved.seed, (e) => events.push(e), 'field', saved);

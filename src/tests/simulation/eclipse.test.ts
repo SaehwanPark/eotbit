@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
-import { newJourney, unlocked } from '../../domain/progression/journey';
+import { highlandJourney, unlocked } from '../../domain/progression/journey';
 import { control, Controls } from '../../simulation/controls';
 import { World, type GameEvent } from '../../simulation/worldRuntime';
 
 function enter() {
   const events: GameEvent[] = [];
   const world = new World(2026, (e) => events.push(e), 'field', {
-    ...newJourney(2026),
+    ...highlandJourney(2026),
     bosses: { monolith: true, eclipse: false },
   });
   const boss = world.field!.eclipse,

@@ -4,7 +4,7 @@ import { chromium, type Browser } from 'playwright-core';
 import { preview } from 'vite';
 import { z } from 'zod';
 import { generateGraph, worldSeeds, generatorVersion } from '../src/domain/world/graph';
-import { newJourney } from '../src/domain/progression/journey';
+import { highlandJourney } from '../src/domain/progression/journey';
 
 const assets = await readdir('dist/assets');
 for (const file of assets.filter((file) => file.endsWith('.js'))) {
@@ -132,16 +132,20 @@ try {
   delete record['corridorClaimed'];
   delete record['shortcutOpen'];
   record['generatorVersion'] = 1;
+  record['saveVersion'] = 1;
+  delete record['completions'];
   await write(JSON.stringify(record));
   await page.reload({ waitUntil: 'networkidle' });
   await resume();
   await key('KeyQ');
   await stone.waitFor();
   assert(await warning.isHidden());
-  assert.equal(await saved(), fresh);
-  const base = newJourney(0);
+  assert.deepEqual(JSON.parse((await saved())!), highlandJourney(2026));
+  const base = highlandJourney(0);
   const previous = {
     ...base,
+    saveVersion: 1,
+    completions: undefined,
     generatorVersion: 3,
     activated: ['entrance', 'midpoint'],
     checkpoint: 'midpoint',
@@ -161,6 +165,8 @@ try {
   const checkpoint = generateGraph(worldSeeds(0).graph).main.find((s) => s.kind === 'midpoint')!;
   assert.deepEqual(JSON.parse((await saved())!), {
     ...previous,
+    saveVersion: 2,
+    completions: 0,
     generatorVersion,
     echo: { x: checkpoint.x, z: checkpoint.z, amount: 307 },
   });
