@@ -115,7 +115,6 @@ export function createContact(scene: Scene, world: World) {
     spot.rising = event.type === 'MELEE_HIT' && event.comboStep === 2;
     spot.cut =
       event.type === 'MELEE_HIT' &&
-      event.comboStep !== 3 &&
       world.fighter.action.kind === 'ATTACK' &&
       !world.fighter.action.aerial
         ? event.weak

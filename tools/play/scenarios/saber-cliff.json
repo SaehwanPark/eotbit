@@ -1,0 +1,65 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "steps": [
+    {
+      "input": [{ "kind": "key", "code": "KeyD", "down": true }],
+      "ticks": 108,
+      "expect": { "player": { "airborne": false } }
+    },
+    {
+      "input": [
+        { "kind": "pointer", "x": 1033, "y": 360 },
+        { "kind": "key", "code": "KeyD", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 27,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 26,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 2, "phase": "recovery" } }
+      }
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 1,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 3, "phase": "startup" } } }
+    },
+    { "ticks": 5, "capture": true, "input": [{ "kind": "pointer", "x": 690, "y": 265 }] },
+    {
+      "ticks": 4,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": { "kind": "ATTACK", "comboStep": 3, "phase": "active" },
+          "airborne": false
+        }
+      }
+    },
+    { "ticks": 5, "capture": true },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": { "kind": "ATTACK", "comboStep": 3, "phase": "recovery" },
+          "airborne": false
+        }
+      }
+    },
+    { "ticks": 5, "capture": true },
+    { "ticks": 18, "capture": true }
+  ]
+}

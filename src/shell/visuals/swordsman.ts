@@ -1,4 +1,5 @@
 import { bladeBase, bladeLength, createBladeTrail } from './bladeTrail';
+import { stopBlade } from './bladeFloor';
 import { GroundStroke } from './groundStroke';
 import { carry } from './carry';
 import { fitGrip } from './grip';
@@ -190,6 +191,7 @@ export function createSwordsman() {
       }
     }
     fitGrip(blade);
+    stopBlade(world, body, blade);
     stroke.remember(body, blade, reach);
     const age = world.tick - fighter.fallenAt;
     const fallen = fighter.hp <= 0;

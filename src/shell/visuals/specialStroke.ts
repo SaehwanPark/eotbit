@@ -1,5 +1,5 @@
 import { Quaternion, Vector3, type Group } from 'three';
-import { lightAttack, release } from '../../domain/combat/constants';
+import { release } from '../../domain/combat/constants';
 import type { Fighter } from '../../simulation/fighter';
 import { fitGrip } from './grip';
 
@@ -22,7 +22,7 @@ function stroke(
   contactTick: number,
 ) {
   const heavy = action.kind === 'RELEASE_MELEE';
-  const downward = !heavy && (action.aerial || action.comboStep === 3);
+  const downward = !heavy;
   const wind = Math.min(1, Math.max(0, (now - started) / (action.activeAt - started)));
   const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
   const settle = recovery * recovery * (3 - 2 * recovery);
@@ -31,9 +31,8 @@ function stroke(
     1,
     Math.max(0, (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1)),
   );
-  const arc = heavy ? release.slashHalfAngle : (lightAttack.arcDegrees * Math.PI) / 360;
   const sweep = (heavy ? -1 : 1) * (1 - 2 * phase);
-  const turn = downward ? 0.12 * sweep : arc * sweep;
+  const turn = (downward ? 0.12 : release.slashHalfAngle) * sweep;
   const brace = Math.sin(Math.PI * wind) * 0.062;
   body.position.y = height - (heavy ? 0.135 : 0.07) * load - brace;
   body.rotation.set(
@@ -42,11 +41,11 @@ function stroke(
     -0.09 * turn * load + ready.torso.z * (1 - load),
     'YXZ',
   );
-  const lift = downward ? 0.47 - 0.65 * phase : heavy ? 0.06 : 0.19 * sweep;
+  const lift = downward ? 0.47 - 0.65 * phase : 0.06;
   blade.position
     .set(0.13 * turn, 1.25 + lift, -0.53 + 0.1 * Math.abs(sweep))
     .lerp(ready.hand, 1 - load);
-  const pitch = downward ? 1.36 - 1.95 * phase : heavy ? 0.09 * sweep : 0.54 * sweep + 0.08;
+  const pitch = downward ? 1.36 - 1.95 * phase : 0.09 * sweep;
   const yaw = turn * 0.55;
   direction.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   direction.lerp(ready.axis, 1 - load).normalize();
@@ -68,7 +67,7 @@ function stroke(
 export function specialStroke(fighter: Fighter, root: Group, body: Group, blade: Group) {
   const { action, now, started, strike } = fighter;
   if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
-  if (action.kind === 'ATTACK' && !action.aerial && action.comboStep !== 3) return;
+  if (action.kind === 'ATTACK' && !action.aerial) return;
   ready.hand.copy(blade.position);
   ready.axis.copy(up).applyQuaternion(blade.quaternion);
   ready.torso.set(body.rotation.x, body.rotation.y, body.rotation.z);
