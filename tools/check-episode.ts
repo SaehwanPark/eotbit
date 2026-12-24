@@ -1,3 +1,5 @@
+import { feasible, stoneAt } from '../src/domain/world/crossings';
+import { ruin } from '../src/domain/world/sky';
 import { seals } from '../src/domain/world/snow';
 import assert from 'node:assert/strict';
 import { onRoute } from '../src/domain/world/graph';
@@ -26,7 +28,23 @@ function verify(seed: number, stage: Chapter) {
   const world = new World(seed, () => {}, 'field', start);
   const field = world.field!;
   const { graph, spawns } = field.layout;
-  assert.equal(field.traversal.sections.length, 0);
+  assert.equal(field.traversal.sections.length, stage === 6 ? 7 : 0);
+  for (const c of field.traversal.sections) {
+    assert(feasible(c.stones), c.name);
+    for (const stone of c.stones) {
+      for (const tick of [0, 60, 180]) {
+        const p = stoneAt(c, stone, tick);
+        assert.equal(field.traversal.section(p), c);
+        world.ground = p.y;
+        world.tick = tick;
+        if (stone.kind === 'white' || stone.kind === 'black') world.fighter.polarity = stone.kind;
+        assert.equal(field.traversal.surface(world, p), p.y);
+      }
+    }
+    const { y, vent } = ruin(c);
+    world.ground = y;
+    assert.equal(field.traversal.surface(world, vent), y);
+  }
   for (const site of graph.sites) {
     if (site.kind === 'branch' || site.kind === 'arena') {
       const pack = spawns.filter((s) => s.site === site);
@@ -38,6 +56,15 @@ function verify(seed: number, stage: Chapter) {
   for (const route of graph.routes) {
     for (let i = 0; i <= 150; i++) {
       const { x, z } = onRoute(route, i / 150);
+      const c = field.traversal.section({ x, z });
+      if (c) {
+        if (!field.traversal.gap({ x, z })) assert(field.canStand(x, z));
+        else {
+          world.ground = ruin(c).y;
+          assert.equal(field.traversal.surface(world, { x, z }), ruin(c).y);
+        }
+        continue;
+      }
       assert(field.canStand(x, z), route.from.name + ' → ' + route.to.name);
       const h = field.terrain.getTerrainHeight(x, z);
       if (stage === 1) assert.equal(h, 0);
@@ -52,6 +79,8 @@ function verify(seed: number, stage: Chapter) {
   const gate = field.monolith.arena;
   const before = gate.z - gate.flatRadius + 1.05;
   for (let x = field.terrain.minX; x <= field.terrain.maxX; x += 0.25) {
+    // 나선의 반대편에 있는 상층 길은 이 문의 단면이 아니다.
+    if (stage === 6 && Math.abs(x - gate.x) > gate.flatRadius) continue;
     if (!field.canStand(x, before - 0.1)) continue;
     world.x = x;
     world.z = before - 0.1;
@@ -81,7 +110,7 @@ function verify(seed: number, stage: Chapter) {
     assert(field.canStand(world.x, world.z));
   }
 }
-for (const stage of [1, 2, 3, 4, 5] as const)
+for (const stage of [1, 2, 3, 4, 5, 6] as const)
   for (let seed = 0; seed < 1000; seed++) {
     try {
       verify(seed, stage);

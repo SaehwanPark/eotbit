@@ -1,7 +1,7 @@
 import { type Chapter } from './episode';
 import { newJourney, type Journey, type Shrine, type Visit } from './journey';
 
-export const lastPlayable: Chapter = 6;
+export const lastPlayable: Chapter = 7;
 export function visit({
   stageId,
   generatorVersion,

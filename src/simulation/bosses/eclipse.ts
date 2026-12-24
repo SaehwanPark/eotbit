@@ -9,7 +9,7 @@ import {
 import { hazards } from '../../domain/combat/constants';
 import { opposite, type Polarity } from '../../domain/combat/polarity';
 import { entityId } from '../../domain/shared/units';
-import type { Site } from '../../domain/world/graph';
+import type { Point, Site } from '../../domain/world/graph';
 import { Enemy } from '../enemyRuntime';
 import type { World } from '../worldRuntime';
 import { Boss } from './boss';
@@ -42,6 +42,26 @@ export class Eclipse extends Boss {
   mistakeAt = -Infinity;
   reflectionAt = -Infinity;
   sigil = 0;
+  readonly summit: Site;
+  readonly vent: Point;
+  private ascent: { tick: number; x: number; z: number } | null = null;
+  elevated = false;
+  get crossing() {
+    return this.ascent !== null;
+  }
+  override get arena() {
+    return this.elevated ? this.summit : this.initialArena;
+  }
+  onSummit(p: Point, feet: number) {
+    return (
+      (this.elevated || this.crossing) &&
+      feet >= this.summit.elevation - 1e-6 &&
+      Math.hypot(p.x - this.summit.x, p.z - this.summit.z) <= this.summit.flatRadius
+    );
+  }
+  override hurt(damage: number, tick: number) {
+    if (!this.crossing) super.hurt(damage, tick);
+  }
   private clock: EclipseClock;
   private flankX = 0;
   private flankZ = 0;
@@ -68,10 +88,14 @@ export class Eclipse extends Boss {
       stage === 1 ? 1500 : Math.round(1000 * stage ** 2),
       'white',
     );
+    this.summit = { ...arena, z: arena.z - 38, elevation: arena.elevation + 3.2, flatRadius: 21 };
+    this.vent = { x: arena.x, z: arena.z - 16 };
     this.clock = openEclipse(0, this.maxHp);
   }
 
   override reset() {
+    this.elevated = false;
+    this.ascent = null;
     super.reset();
     for (const drone of this.drones) drone.hp = 0;
     this.mistakeAt = this.reflectionAt = -Infinity;
@@ -380,10 +404,30 @@ export class Eclipse extends Boss {
     }
   }
 
+  private ascend(world: World) {
+    const start = this.ascent!;
+    const t = Math.min(1, (world.tick - start.tick) / 84);
+    this.x = start.x + (this.summit.x - start.x) * t;
+    this.z = start.z + (this.summit.z - start.z) * t;
+    this.ground = this.initialArena.elevation + 3.2 * t;
+    this.lift = 40 * t * (1 - t);
+    if (t < 1 || world.fighter.airborne || !this.onSummit(world, world.ground)) return;
+    // 이동을 놓쳐도 상층에 양발을 붙인 시점부터 같은 공격 간격을 보장한다.
+    this.elevated = true;
+    this.ascent = null;
+    this.clock = {
+      phase: 2,
+      since: world.tick,
+      polarity: this.polarity,
+      nextFlip: world.tick + 900,
+    };
+  }
+
   think(world: World) {
     if (!this.active) return;
     this.moving = false;
     const { tick } = world;
+    if (this.ascent) return this.ascend(world);
     const action = eclipseAction(this.clock, tick);
     const completed =
       action === 'complete' ? 'pattern' : action === 'special' ? 'special' : undefined;
@@ -403,6 +447,16 @@ export class Eclipse extends Boss {
         phase: this.phase,
         polarity: this.polarity,
       });
+    }
+    if (changed && world.field!.layout.stageId === 6) {
+      this.ascent = { tick, x: this.x, z: this.z };
+      this.slamAt = -Infinity;
+      this.followUp = 'none';
+      this.groggyUntil = 0;
+      for (const drone of this.drones) drone.hp = 0;
+      world.releases.clear();
+      world.locked = null;
+      return;
     }
     if (world.field!.snow) this.reflect(world);
     this.support(world);

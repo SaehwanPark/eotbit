@@ -44,7 +44,7 @@ const scenarioSchema = z.object({
 export async function readScenario(source: string) {
   const palace = /^palace-(2026|4)$/.exec(source);
   const rooms = /^snow-([1-6])$/.exec(source);
-  const retry = /^retry-([2-5])-(2026|4)$/.exec(source);
+  const retry = /^retry-([2-6])-(2026|4)$/.exec(source);
   const route = /^episode-([1-7])-(2026|4)(-side)?$/.exec(source);
   const parsed = scenarioSchema.parse(
     palace

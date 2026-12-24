@@ -240,6 +240,11 @@ export class World {
       const damage =
         lightAttack.profiles[action.comboStep].power *
         (action.aerial ? 1.4 : 1) *
+        (action.aerial &&
+        this.fighter.switchedInAir &&
+        this.fighter.build.cores[polarity] === 'star'
+          ? 1.15
+          : 1) *
         this.fighter.stats.melee *
         damageScale(
           polarity,

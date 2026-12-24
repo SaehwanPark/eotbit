@@ -7,10 +7,17 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
   const stage = name.startsWith('retry-')
     ? Number(name.slice(6))
     : (
-        { capital: 5, guard: 5, clock: 5, snow: 4, ice: 4, mine: 3, horn: 3, furnace: 3 } as Record<
-          string,
-          number
-        >
+        {
+          sky: 6,
+          capital: 5,
+          guard: 5,
+          clock: 5,
+          snow: 4,
+          ice: 4,
+          mine: 3,
+          horn: 3,
+          furnace: 3,
+        } as Record<string, number>
       )[name];
   if (!stage) return;
   let data = newJourney(seed);
@@ -105,7 +112,7 @@ export function ruinsScene(world: World) {
 }
 
 export function setupScene(world: World, name: string) {
-  if (name.startsWith('retry-') || name === 'snow') return;
+  if (name.startsWith('retry-') || name === 'snow' || name === 'sky') return;
   if (!world.field || (name !== 'guard' && world.seed !== 2026))
     throw Error('장면 재생에는 바람마루 시드 2026이 필요합니다.');
   switch (name) {

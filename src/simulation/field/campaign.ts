@@ -134,7 +134,9 @@ export class Campaign {
       world.fighter.airborne || world.field!.traversal.standing
         ? world.field!.traversal.safe
         : world;
-    const drop = echoAt(world.field!.layout.graph, p.x, p.z, this.rewards.resonance);
+    const boss = world.field!.eclipse;
+    const source = boss.active && (boss.crossing || boss.elevated) ? boss.initialArena : p;
+    const drop = echoAt(world.field!.layout.graph, source.x, source.z, this.rewards.resonance);
     const layer = world.field!.traversal.layer(p, 'y' in p ? p.y : world.ground);
     const echo = drop && layer && drop.x === p.x && drop.z === p.z ? { ...drop, layer } : drop;
     this.rewards.resonance = 0;
@@ -189,6 +191,8 @@ export class Campaign {
           owned.push('frost');
         if ([this.data, ...this.data.archive].some((s) => s.stageId === 5 && s.bosses.eclipse))
           owned.push('gold');
+        if ([this.data, ...this.data.archive].some((s) => s.stageId === 6 && s.bosses.eclipse))
+          owned.push('star');
         if (owned.length === 0) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;

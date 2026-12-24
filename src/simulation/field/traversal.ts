@@ -1,3 +1,4 @@
+import { skyCrossings, gust, ruin } from '../../domain/world/sky';
 import { episodeFloor } from '../../domain/world/episodeFloor';
 import { plainVersion } from '../../domain/progression/journey';
 import {
@@ -50,9 +51,11 @@ export class Traversal {
   constructor(private readonly field: Field) {
     const { layout, terrain } = field;
     this.sections =
-      layout.generatorVersion === plainVersion
-        ? []
-        : planCrossings(layout.graph, terrain, layout.crossingSeed);
+      layout.stageId === 6
+        ? skyCrossings(layout.graph.routes, terrain)
+        : layout.generatorVersion === plainVersion
+          ? []
+          : planCrossings(layout.graph, terrain, layout.crossingSeed);
     const arenas = layout.graph.main.filter((s) => s.kind === 'arena');
     const cliff = arenas[2]!;
     this.shelf = { x: cliff.x - cliff.flatRadius - 3, z: cliff.z + 4, y: cliff.elevation - 3.15 };
@@ -120,10 +123,19 @@ export class Traversal {
     )
       return;
     const entry = c.stones[0]!;
-    world.campaign?.update({ echo: { x: entry.x, z: entry.z, amount: echo.amount } });
+    world.campaign?.update({ echo: { ...echo, x: entry.x, z: entry.z, amount: echo.amount } });
   }
 
   wind(p: World) {
+    if (this.field.layout.stageId === 6) {
+      if (this.active) {
+        const { vent, y } = ruin(this.active);
+        if (Math.abs(p.ground - y) < 0.25 && Math.hypot(p.x - vent.x, p.z - vent.z) <= 1.35)
+          return true;
+      }
+      const boss = this.field.eclipse;
+      if (boss.crossing && Math.hypot(boss.vent.x - p.x, boss.vent.z - p.z) < 3) return true;
+    }
     if (this.standing?.stone.updraft) return true;
     if (this.overShelf(p) && Math.hypot(this.shelf.x - p.x, this.shelf.z - p.z) <= 1.45)
       return true;
@@ -214,6 +226,15 @@ export class Traversal {
     return tick - (this.broken.get(s) ?? Infinity);
   }
   carry(world: World) {
+    if (
+      this.field.layout.stageId === 6 &&
+      this.active?.kind === 'steps' &&
+      world.fighter.airborne &&
+      world.ground > ruin(this.active).y + 2
+    ) {
+      const wind = gust(world.tick);
+      if (wind.gusting) world.x += wind.direction * 0.065;
+    }
     if (!this.standing) return;
     const { section: c, stone: s } = this.standing;
     if (!supports(s, world.fighter.polarity, this.age(s, world.tick))) return;
@@ -241,6 +262,8 @@ export class Traversal {
   }
   // 지면파를 표시할 때에도 같은 발판, 단차와 협곡을 사용한다. 빈 공간에는 파면이 없다.
   surface(world: World, p: Point, origin?: Point & { ground: number }) {
+    if (this.field.eclipse.onSummit(p, origin?.ground ?? world.ground))
+      return this.field.eclipse.summit.elevation;
     const support =
       this.field.clockwork?.support(world, p) ??
       episodeFloor(this.field.layout.stageId, p, world.fighter.polarity);
@@ -258,6 +281,10 @@ export class Traversal {
   }
   private terrainHeight(p: Point, c: Crossing | null) {
     const terrain = this.field.terrain;
+    if (this.field.layout.stageId === 6 && c && this.gap(p, c)) {
+      const shelf = ruin(c);
+      if (Math.abs(coordinates(c, p).side) <= shelf.width) return shelf.y;
+    }
     if (this.overShelf(p) && !terrain.walkable(p.x, p.z)) return this.shelf.y;
     return !terrain.walkable(p.x, p.z) || this.gap(p, c)
       ? -Infinity
@@ -304,7 +331,9 @@ export class Traversal {
     const support =
       this.field.clockwork?.support(world, world) ??
       episodeFloor(this.field.layout.stageId, world, world.fighter.polarity);
-    const base = support?.height ?? this.terrainHeight(world, c);
+    const base = this.field.eclipse.onSummit(world, world.ground)
+      ? this.field.eclipse.summit.elevation
+      : (support?.height ?? this.terrainHeight(world, c));
     const upper = this.terraceHeight(world);
     // 수평 이동 뒤 오르막이 직전 발 높이를 지나도 비행의 착지 범위 안이면 받친다.
     const deck = this.deck(world);

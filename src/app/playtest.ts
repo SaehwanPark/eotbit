@@ -14,6 +14,9 @@ export function exposeSession(
       mode: world.mode,
       boss: world.field?.boss
         ? {
+            ...(world.field.shortcut.sky
+              ? { crossing: world.field.eclipse.crossing, elevated: world.field.eclipse.elevated }
+              : {}),
             kind: world.field.boss.kind,
             phase: world.field.boss.phase,
             hp: world.field.boss.hp,
@@ -76,6 +79,7 @@ export function exposeSession(
       player: {
         x: world.x,
         ground: world.ground,
+        ...(world.field?.shortcut.sky ? { canDash: world.flight.canDash(world) } : {}),
         airborne: world.fighter.airborne,
         floor: world.flight.floor,
         z: world.z,

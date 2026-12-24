@@ -14,7 +14,9 @@ import { migrate } from '../../domain/progression/migrate';
 
 const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
-const core = z.enum(['gold', 'frost', 'ember', 'guardian', 'afterimage', 'tide']).nullable();
+const core = z
+  .enum(['star', 'gold', 'frost', 'ember', 'guardian', 'afterimage', 'tide'])
+  .nullable();
 const shrine = z.enum(shrines);
 const legacy = z.strictObject({
   saveVersion: z.literal(1),
@@ -124,6 +126,7 @@ const record = z
     if ((white === 'ember' || black === 'ember') && !all[2]?.bosses.eclipse) return false;
     if ((white === 'frost' || black === 'frost') && !all[3]?.bosses.eclipse) return false;
     if ((white === 'gold' || black === 'gold') && !all[4]?.bosses.eclipse) return false;
+    if ((white === 'star' || black === 'star') && !all[5]?.bosses.eclipse) return false;
     if (white && white === black) return false;
     if (bosses.eclipse && (!bosses.monolith || clears === 0)) return false;
     if (ending && !bosses.eclipse) return false;

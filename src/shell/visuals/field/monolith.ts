@@ -217,6 +217,17 @@ export function createMonolith(scene: Scene, world: World) {
       root.add(horn);
     }
   }
+  const wings = new Group();
+  if (world.field!.shortcut.sky) {
+    for (const side of [-1, 1])
+      for (let i = 0; i < (side === 1 ? 3 : 7); i++) {
+        const feather = new Mesh(new ConeGeometry(0.47, 4.32 - 0.25 * i, 5), glow);
+        feather.position.set(side * (1.85 + 0.43 * i), 1.3 - 0.23 * i, -0.64);
+        feather.rotation.z = -side * (0.58 + 0.14 * i);
+        wings.add(feather);
+      }
+    root.add(wings);
+  }
   if (world.field!.clockwork) {
     body.material.color.setHex(0xc59144);
     for (const s of [-1, 1]) {
@@ -247,6 +258,8 @@ export function createMonolith(scene: Scene, world: World) {
   scene.add(root);
   return () => {
     const tick = world.tick;
+    wings.scale.y = boss.gustWarning ? 1.35 : 1 + 0.07 * Math.sin(world.tick * 0.08);
+    wings.rotation.x = boss.gustWarning ? -0.5 : 0.25;
     const dormant = !boss.active;
     root.visible = !world.campaign!.data.bosses.monolith && Math.abs(world.z - boss.z) < 88;
     if (world.field!.snow && (world.campaign!.data.seals?.length ?? 0) < 2) root.visible = false;

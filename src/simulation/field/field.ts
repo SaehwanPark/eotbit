@@ -62,7 +62,7 @@ export class Field {
     this.clockwork = stage === 5 ? new Clockwork() : null;
     this.snow = stage === 4 ? new Snowfield() : null;
     this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
-    this.shortcut = new Shortcut(this.layout.graph);
+    this.shortcut = new Shortcut(this.layout.graph, stage === 6);
     this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed, stage);
     const bySite = new Map<Site, AttackOrder>();
     for (const site of this.layout.graph.sites) {
@@ -136,7 +136,7 @@ export class Field {
   }
 
   move(world: World, previousX: number, previousZ: number) {
-    if (this.layout.stageId === 6 && world.z < -10) {
+    if (this.layout.stageId === 7 && world.z < -10) {
       world.z = previousZ;
     }
     if (this.snow) {
@@ -170,6 +170,7 @@ export class Field {
     const allowed = (x: number, z: number) =>
       (this.layout.generatorVersion !== plainVersion ||
         this.clockwork?.causeway(world, { x, z }) ||
+        this.eclipse.onSummit({ x, z }, world.ground) ||
         this.terrain.walkable(x, z)) &&
       (this.layout.stageId !== 2 || this.terrain.getTerrainHeight(x, z) <= world.ground + 0.22) &&
       this.clearAt(x, z) &&

@@ -212,6 +212,10 @@ export function cross(pilot: Pilot, section: Crossing, reverse = false) {
   pilot.checkpoint(true);
   for (const [i, s] of stones.entries()) {
     if (!i) continue;
+    if (section.kind === 'steps' && field.layout.stageId === 6) {
+      const age = world.tick % 300;
+      if (age >= 150 && age < 264) pilot.act(264 - age);
+    }
     const target = stoneAt(section, s, world.tick + 42);
     pilot.turn(target);
     const next = stoneAt(section, s, world.tick);

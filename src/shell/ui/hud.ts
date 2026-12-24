@@ -4,6 +4,7 @@ import { createStory } from './story';
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { contactTicks, parryTicks } from '../../simulation/charge';
 import { releaseThreshold, releaseBudget } from '../../domain/combat/release';
+import { gust, ruin } from '../../domain/world/sky';
 import { crossingNames } from '../../domain/world/crossings';
 import { canRest } from '../../domain/progression/journey';
 import { createShrineMenu } from './shrine';
@@ -82,7 +83,7 @@ function fieldGuide(world: World) {
     const current = field.current;
     const section = field.traversal.active;
     const goal =
-      field.layout.stageId === 6
+      field.layout.stageId === 7
         ? undefined
         : field.shortcut.riding
           ? field.shortcut.upper.site
@@ -303,8 +304,50 @@ function promptFor(world: World) {
         );
       if (world.field!.current.id === 3) return '등불 점화 · 갱문으로';
     }
-    if (campaign.data.stageId === 6 && world.z < 0)
+    if (campaign.data.stageId === 7 && world.z < 0)
       return '다음 구간 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
+    if (shortcut.sky) {
+      const { monolith, eclipse } = world.field!;
+      if (eclipse.crossing)
+        return (
+          '저녁별을 따라 푸른 기류에서 W + Space   ·   ' +
+          Math.round(Math.hypot(world.x - eclipse.vent.x, world.z - eclipse.vent.z)) +
+          'm'
+        );
+      if (monolith.active && monolith.gustWarning)
+        return '부러진 날개   ·   돌풍 전조   ·   막기 또는 대시';
+      if (shortcut.riding) return '승강로   ·   중간 비석으로 이동 중';
+      const near = shortcut.nearby(world);
+      if (near === shortcut.upper)
+        return campaign.data.shortcutOpen ? '승강로 개방' : 'Q   ·   입구에서 오는 승강로 열기';
+      if (near === shortcut.lower)
+        return campaign.data.shortcutOpen ? 'Q   ·   승강로 타기' : '중간 비석에서 승강로를 여세요';
+      const c = traversal.active;
+      if (c) {
+        const { vent, y } = ruin(c);
+        if (world.ground < y + 1.3)
+          return traversal.wind(world)
+            ? '하층 잔해   ·   Space로 고정석 복귀'
+            : '하층 잔해   ·   푸른 기류까지 ' +
+                Math.round(Math.hypot(world.x - vent.x, world.z - vent.z)) +
+                'm';
+        const wind = gust(world.tick);
+        if (c.kind === 'steps' && (wind.warning || wind.gusting))
+          return (wind.direction > 0 ? '돌풍 →' : '← 돌풍') + '   ·   고정석 위에서 기다리세요';
+        if (c.kind === 'bridge') return '극성 다리   ·   흰색은 흰칼, 붉은색은 검은칼   ·   Shift';
+        if (c.kind === 'floating')
+          return (
+            'Space 점프   ·   이동 중 공중 V   ·   ' +
+            (world.flight.canDash(world) ? '1회' : '착지하면 충전')
+          );
+      }
+      if (world.field!.current.id === 0 && world.z < 0)
+        return '첫 부유석   ·   W + Space 후 V로 공중 대시';
+      if (fighter.airborne)
+        return world.flight.canDash(world)
+          ? '방향 + V   ·   공중 대시 1회'
+          : '착지하면 공중 대시 충전';
+    }
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);
     if (spring && fighter.action.kind === 'LOCOMOTION') {

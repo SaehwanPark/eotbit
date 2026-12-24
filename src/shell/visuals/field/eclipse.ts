@@ -269,6 +269,17 @@ export function createEclipse(scene: Scene, world: World) {
   const copies = world.field!.snow ? reflections(scene, world) : null;
   const boss = world.field!.eclipse;
   const { root, body, arm, left, blade, chest, legs, glow, light, cape } = knight();
+  if (world.field!.shortcut.sky) {
+    const star = new MeshBasicMaterial({ color: 0xffde9a });
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const ray = new Mesh(new OctahedronGeometry(0.16), star);
+      ray.position.set(Math.sin(a) * 0.83, 1.15 + Math.cos(a) * 0.83, -0.38);
+      ray.scale.set(0.54, i % 2 ? 1.55 : 2.74, 0.68);
+      ray.rotation.z = -a;
+      body.add(ray);
+    }
+  }
   if (world.field!.clockwork) {
     const gold = new MeshStandardMaterial({ color: 0xf4b341, emissive: 0x7c4300, metalness: 0.51 });
     chest.material.color.setHex(0xefab32);
