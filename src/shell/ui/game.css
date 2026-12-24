@@ -995,3 +995,17 @@ kbd {
     transparent calc(10% - 2px) 10%
   );
 }
+
+.threats .refuge {
+  color: #77ffe3;
+}
+.threats .refuge::before {
+  border-top-style: dashed;
+}
+.threats .refuge::after {
+  width: 1.1rem;
+  height: 1.1rem;
+  background: currentColor;
+  border: 0;
+  clip-path: polygon(50% 0, 100% 86%, 50% 62%, 0 86%);
+}

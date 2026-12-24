@@ -1,3 +1,13 @@
+import {
+  hasChain,
+  chainStart,
+  keeperCycles,
+  keeperPatterns,
+  fixedStone,
+  keeperBeat,
+  type Refuge,
+  type KeeperStage,
+} from '../../domain/bosses/keeper';
 import { opposite } from '../../domain/combat/polarity';
 import { payout } from '../../domain/progression/economy';
 import { keepers } from '../../domain/progression/chapters';
@@ -123,11 +133,144 @@ export class Monolith extends Boss {
     if (age > 360) this.approach(this.arena.x, this.arena.z, 8);
   }
 
+  private sequenceAt = 0;
+  rock: Refuge | null = null;
+  gustSide = 0;
+  bell: 'both' | 'black' | null = null;
+  override reset() {
+    super.reset();
+    this.sequenceAt = 0;
+    this.gustWarning = false;
+    this.gustSide = 0;
+    this.rock = null;
+    this.bell = null;
+  }
+  get refuge() {
+    const { arena } = this;
+    if (this.rock)
+      return {
+        x: arena.x + this.rock * 10,
+        z: arena.z + this.rock * 6,
+        ground: arena.elevation + 1.2,
+        radius: 3,
+      };
+    if (this.gustSide)
+      return {
+        x: arena.x + fixedStone.x,
+        z: arena.z + fixedStone.z,
+        ground: arena.elevation,
+        radius: fixedStone.radius,
+      };
+    return null;
+  }
+  sheltered(w: World) {
+    const point = this.refuge;
+    return !!point && Math.hypot(w.x - point.x, w.z - point.z) <= point.radius;
+  }
+  private sequence(w: World, stage: KeeperStage) {
+    const { tick, barrage } = w;
+    if (this.extensionAt === null) {
+      this.sequenceAt = this.extensionAt = chainStart(
+        stage,
+        tick,
+        this.groggyUntil,
+        w.field!.clockwork?.age ?? 0,
+      );
+      this.charge = 'idle';
+      this.gustWarning = false;
+      barrage.clear();
+    }
+    this.cue = '';
+    this.rock = null;
+    this.bell = null;
+    this.gustSide = 0;
+    this.gustWarning = false;
+    // 무방비가 다음 연계와 겹치면 첫 신호부터 다시 시작한다.
+    if (tick - this.sequenceAt >= keeperCycles[stage])
+      this.sequenceAt = chainStart(stage, tick, this.groggyUntil, w.field!.clockwork?.age ?? 0);
+    if (tick < this.sequenceAt || tick < this.groggyUntil) {
+      this.charge = 'idle';
+      if (tick >= this.groggyUntil) this.approach(this.arena.x, this.arena.z, 7);
+      return;
+    }
+    const age = tick - this.sequenceAt;
+    if (age === 0) {
+      this.chain(w, keeperPatterns[stage]);
+      if (tick > this.extensionAt && stage !== 4) this.polarity = opposite(this.polarity);
+    }
+    const beat = keeperBeat(stage, age);
+    // 쇠뿔의 첫 돌진을 쳐내면 남은 연계를 취소한다. 회피했다면 두 번째 조준을 새로 잡는다.
+    const stopped = beat.kind === 'horn' && beat.second && this.groggyUntil > tick - age;
+    switch (beat.kind) {
+      case 'water':
+        this.rock = beat.rock;
+        if (beat.rock) {
+          this.cue =
+            beat.rock === 1 ? '첫 파도  ·  동쪽 마른 바위' : '둘째 파도  ·  서쪽 마른 바위';
+          if (beat.cast) {
+            this.polarity = beat.rock === 1 ? 'white' : 'black';
+            barrage.tide(
+              w,
+              this.arena.x,
+              this.arena.z - 20 * beat.rock,
+              this.polarity,
+              beat.rock === 1 ? Math.PI : 0,
+              beat.rock,
+            );
+          }
+        }
+        break;
+      case 'horn':
+        if (!stopped && age < 230)
+          this.cue = beat.second ? '재돌진  ·  바뀐 뿔 방향' : '돌진  ·  쳐내면 후속 취소';
+        break;
+      case 'bell':
+        this.bell = age < 60 ? 'both' : age < 156 ? 'black' : null;
+        this.cue =
+          this.bell === 'both'
+            ? '◇ 백  →  △ 흑  ·  교대 파동'
+            : this.bell === 'black'
+              ? '다음 파동  ·  △ 흑'
+              : '';
+        if (beat.pulse) {
+          this.polarity = beat.pulse;
+          barrage.shock(w, this.x, this.z, beat.pulse);
+        }
+        break;
+      case 'guard':
+        if (age < 128)
+          this.cue =
+            age < 60 ? '고정 지붕으로  ·  침수 뒤 돌격' : '지연 돌격  ·  금빛 고리를 보세요';
+        if (age === 211) this.fan(w);
+        break;
+      case 'wind': {
+        this.gustSide = beat.side;
+        this.gustWarning = beat.side !== 0;
+        if (this.gustWarning)
+          this.cue = beat.side > 0 ? '첫 돌풍  →  ◇ 고정석' : '둘째 돌풍  ←  ◇ 고정석';
+        if (beat.gust && !this.sheltered(w) && w.fighter.action.kind !== 'DODGE')
+          w.field!.knockback(
+            w,
+            (beat.side * Math.PI) / 2,
+            w.fighter.action.kind === 'GUARD' ? 1.2 : 5,
+          );
+        break;
+      }
+    }
+    if (!stopped && beat.warning) this.warn(w, beat.warning);
+    if (!stopped && beat.fire) this.dash(w);
+    if (this.charge === 'rush') this.advanceDash(w, stage === 5 ? 39 : 36);
+    else if (this.charge === 'idle' && !(stage === 3 && age < 230))
+      this.approach(this.arena.x, this.arena.z, 7);
+  }
+
   think(world: World) {
     if (!this.active) return;
     const { tick, barrage } = world;
     if (this.extensionAt === null) this.switchPhase(world);
-    if (this.hard && this.hp <= this.maxHp * 0.25) return this.reversal(world);
+    const stage = world.field!.layout.stageId;
+    if (this.hard && hasChain(stage) && this.phase === 2) return this.sequence(world, stage);
+    if (this.hard && stage === 1 && this.hp <= this.maxHp * 0.25) return this.reversal(world);
     if (tick < this.groggyUntil) {
       this.charge = 'idle';
       for (const beam of barrage.beams) beam.active = false;

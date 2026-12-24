@@ -1,3 +1,4 @@
+import { keeperSigns } from './keeper';
 import { emitLight } from '../../engine/bloom';
 import {
   CylinderGeometry,
@@ -190,6 +191,7 @@ function orbit() {
 export function createMonolith(scene: Scene, world: World) {
   const boss = world.field!.monolith;
   const root = new Group();
+  const signs = keeperSigns(scene, root, world);
   const body = slabs(),
     fragments = debris();
   const glow = new MeshBasicMaterial({ side: DoubleSide });
@@ -258,6 +260,7 @@ export function createMonolith(scene: Scene, world: World) {
   scene.add(root);
   return () => {
     const tick = world.tick;
+    signs?.();
     wings.scale.y = boss.gustWarning ? 1.35 : 1 + 0.07 * Math.sin(world.tick * 0.08);
     wings.rotation.x = boss.gustWarning ? -0.5 : 0.25;
     const dormant = !boss.active;

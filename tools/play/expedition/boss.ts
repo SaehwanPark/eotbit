@@ -24,7 +24,7 @@ export function enter(pilot: Pilot, boss: Boss) {
 }
 
 // 공격법을 바꿔 재도전한다. 평소에는 원거리에서 막고, 무방비 시간에는 반대 색 F와 약공격으로 반격한다.
-export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
+export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, untilChain = false) {
   const { world, field } = pilot;
   enter(pilot, boss);
   const start = world.tick;
@@ -38,6 +38,8 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
   while (world.fighter.hp > 0 && boss.active) {
     const { tick, fighter, locked, barrage } = world;
     assert(tick - start < 24000, boss.name + ' 시간 초과');
+    if (untilChain && pilot.events.some((e) => e.type === 'BOSS_CHAIN' && tick - e.tick >= 22))
+      return false;
     if (field.eclipse.crossing) {
       if (locked) pilot.act(2, [], ['lock']);
       while (fighter.action.kind !== 'LOCOMOTION' || fighter.airborne) pilot.act(1);
@@ -72,6 +74,12 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
     if (boss.cue && !captures.has(boss.cue)) {
       pilot.checkpoint(true);
       captures.add(boss.cue);
+      pilot.steps.at(-1)!.expect!['boss'] = {
+        cue: boss.cue,
+        phase: boss.phase,
+        charge: boss.charge,
+        warningAt: boss.warningAt,
+      };
     }
     if (shot && !captures.has(shot)) {
       pilot.checkpoint(true);
@@ -95,6 +103,61 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12) {
     const recover = pilot.healAfter;
     if (ready && hp <= stats.maxHp - recover && world.rewards.heals) tap.push('heal');
     const left = contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - tick);
+    if (
+      pilot.policy?.stopAtMidpoint &&
+      boss === field.monolith &&
+      boss.extensionAt !== null &&
+      tick >= boss.extensionAt
+    ) {
+      const target = field.monolith.refuge;
+      if (target && field.monolith.gustSide === 1) {
+        // 첫 밀치기는 그대로 받고, 반대 방향의 다음 먼지가 뜨면 고정석으로 돌아간다.
+        pilot.act(4);
+        continue;
+      }
+      if (target) {
+        const far = pilot.distance(target) > target.radius - 0.7;
+        const line = Math.atan2(target.x - world.x, world.z - target.z) - world.yaw;
+        const angle = distance < 3 && Math.cos(line) > 0.96 ? 0.93 : line;
+        if (far) {
+          if (Math.abs(Math.sin(angle)) > 0.4) move.push(Math.sin(angle) > 0 ? 'right' : 'left');
+          if (Math.abs(Math.cos(angle)) > 0.4) move.push(Math.cos(angle) > 0 ? 'forward' : 'back');
+          if (pilot.distance(target) > 6) move.push('dodge');
+        } else if (!captures.has('safe' + boss.cue)) {
+          pilot.checkpoint(true);
+          captures.add('safe' + boss.cue);
+          pilot.steps.at(-1)!.expect!['boss'] = {
+            cue: boss.cue,
+            rock: field.monolith.rock,
+            gustSide: field.monolith.gustSide,
+            sheltered: true,
+          };
+        }
+        pilot.act(5, move, tap);
+        continue;
+      }
+      // 첫 돌진은 한 번 비켜서고 다시 겨눈 두 번째 돌진을 쳐낸다.
+      if (
+        [3, 5].includes(field.layout.stageId) &&
+        warning &&
+        left <= 12 &&
+        ready &&
+        !captures.has('dodge')
+      ) {
+        captures.add('dodge');
+        pilot.act(16, ['left'], ['dodge']);
+        pilot.checkpoint(true);
+        continue;
+      }
+      if (field.snow && (field.monolith.bell || barrage.waves.some((w) => !w.crossed))) {
+        const next =
+          barrage.waves.find((w) => !w.crossed)?.polarity ??
+          (field.monolith.bell === 'both' ? 'white' : 'black');
+        if (next !== polarity) tap.push('switch');
+        pilot.act(4, ['guard'], tap);
+        continue;
+      }
+    }
     if (left <= 10 && (charging || warning) && !captures.has('contact')) {
       pilot.checkpoint(true);
       captures.add('contact');

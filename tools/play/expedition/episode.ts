@@ -81,6 +81,13 @@ export function runChapter(
       p.walk(field.stones[1]!, 2);
     } else travel(p, 4, 5);
   }
+  if (policy?.stopAtMidpoint) {
+    p.act(12, [], ['interact']);
+    assert(p.campaign.menu && p.campaign.data.bosses.monolith);
+    assert.equal(p.campaign.data.checkpoint, 'midpoint');
+    p.checkpoint(true);
+    return p;
+  }
   const forge = forgeGoals[stage - 1]!;
   if (stage === 1) rest(p, ['vit', 'vit', 'vit', 'vit', 'end', 'res', 'forgeWhite']);
   else grow(p, stage * 10 - 5, forge - 1);

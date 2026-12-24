@@ -46,6 +46,9 @@ export abstract class Boss extends Enemy {
   }
 
   reset() {
+    this.warningAt = 0;
+    this.warningLength = 30;
+    this.stopAt = 0;
     this.extensionAt = null;
     this.cue = '';
     this.hard = false;
@@ -68,8 +71,9 @@ export abstract class Boss extends Enemy {
     if (this.active || world.campaign!.data.bosses[kind]) return;
     if (Math.hypot(world.x - arena.x, world.z - arena.z) > arena.flatRadius - 0.65) return;
     this.reset();
+    const { rating, stageId } = world.campaign!.data;
     this.hard =
-      world.campaign!.data.rating.difficulty === 'hard' && world.campaign!.data.stageId === 1;
+      rating.difficulty === 'hard' && (stageId === 1 || (kind === 'monolith' && stageId <= 6));
     this.hp = this.maxHp;
     this.active = true;
     world.barrage.clear();

@@ -1,3 +1,4 @@
+import { checkpoint } from './checkpoint';
 import assert from 'node:assert/strict';
 import { sceneJourney } from '../../../src/app/playScenes';
 import { begin, type Difficulty } from '../../../src/domain/progression/difficulty';
@@ -41,6 +42,7 @@ export function practiceTrial(
   seed = 2026,
 ) {
   const saved = sceneJourney('complete', seed)!;
+  const duel = duels[index]!;
   const initialSave = {
     ...saved,
     rating: begin('hard'),
@@ -51,7 +53,14 @@ export function practiceTrial(
             stats: { vit: 15, str: 10, res: 12, end: 12, pol: 10 },
             saber: 2,
           }
-        : saved.build,
+        : duel.stageId === 1
+          ? saved.build
+          : checkpoint(
+              duel.stageId,
+              'hard',
+              duel.target === 'monolith' ? 'entrance' : 'threshold',
+              seed,
+            ).build,
   };
   const home = new Pilot(initialSave);
   home.act(1, [], ['interact']);
@@ -59,21 +68,34 @@ export function practiceTrial(
   for (let n = 0; n < index; n++) home.act(1, [], ['down']);
   home.act(1, [], ['confirm']);
   assert.equal(home.campaign.practiceRequest, index);
-  const duel = duels[index]!;
   const p = new Pilot(initialSave, duel);
-  p.strategy = strategy;
+  p.strategy = 'counter';
   const boss = p.field[duel.target]!;
   p.act(2);
   p.steps[0]!.reload = true;
-  for (let i = 0; i < 200 && !p.world.practice!.result; i++) p.act(60);
+  if (index >= 2 && boss.hard) {
+    assert(!fight(p, boss, tactic, cadence, true));
+    assert(
+      p.events.some((e) => e.type === 'BOSS_CHAIN'),
+      duel.name,
+    );
+  }
+  for (let i = 0; i < 240 && !p.world.practice!.result; i++) p.act(60);
   assert.equal(p.world.practice!.result, 'lost', duel.name);
   p.checkpoint(true);
   p.act(1, [], ['restart']);
   assert.equal(boss.extensionAt, null);
   assert.equal(p.world.barrage.shots.count, 0);
   assert.equal(boss.charge, 'idle');
+  assert.equal(boss.phase, 1);
+  assert.equal(boss.cue, '');
+  assert.equal(p.world.barrage.waves.length, 0);
+  assert.equal(p.field.monolith.refuge, null);
+  assert.equal(p.field.monolith.bell, null);
+  p.strategy = strategy;
   p.act(1);
   p.checkpoint(true);
+  p.steps.at(-1)!.expect!['boss'] = { cue: '', phase: 1, charge: 'idle', extensionAt: null };
   const won = fight(p, boss, tactic, cadence);
   p.checkpoint(true);
   p.steps.at(-1)!.expect!['practice'] = { result: won ? 'won' : 'lost' };

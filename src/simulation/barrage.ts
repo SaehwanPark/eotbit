@@ -1,3 +1,4 @@
+import type { Refuge } from '../domain/bosses/keeper';
 import { Counters } from './counters';
 import { hazards } from '../domain/combat/constants';
 import { opposite, type Polarity } from '../domain/combat/polarity';
@@ -15,9 +16,15 @@ export interface Wave {
   limit: number;
   crossed: boolean;
   direction?: number;
+  drySide?: Refuge;
   ground: number;
 }
 export const waveTop = 0.48;
+export function waveFloor(wave: Wave, x: number, surface: number) {
+  if (wave.direction === undefined || (wave.drySide && (x - wave.x) * wave.drySide < 0))
+    return surface;
+  return Math.min(surface, wave.ground);
+}
 export class Barrage {
   readonly waves: Wave[] = [];
   shock(world: World, x: number, z: number, polarity: Polarity, sourceGround?: number, limit = 40) {
@@ -34,9 +41,17 @@ export class Barrage {
     world.emit({ type: 'SHOCKWAVE', tick: world.tick, polarity });
   }
 
-  tide(world: World, x: number, z: number, polarity: Polarity, direction: number) {
+  tide(
+    world: World,
+    x: number,
+    z: number,
+    polarity: Polarity,
+    direction: number,
+    drySide?: Refuge,
+  ) {
     this.shock(world, x, z, polarity, world.field!.terrain.getTerrainHeight(x, z), 49);
     this.waves.at(-1)!.direction = direction;
+    if (drySide) this.waves.at(-1)!.drySide = drySide;
   }
 
   private propagate(world: World, prevX: number, prevZ: number) {
@@ -66,7 +81,8 @@ export class Barrage {
           Math.abs(world.flight.floor - wave.ground) > 1.8)
       )
         continue;
-      if (a !== undefined && world.ground > wave.ground + waveTop) continue;
+      if (a !== undefined && world.ground > waveFloor(wave, world.x, world.flight.floor) + waveTop)
+        continue;
       if (world.ground - world.flight.floor > waveTop || world.fighter.hp <= 0) continue;
       world.defend(
         { kind: 'projectile', polarity: wave.polarity, damage: 14 },
