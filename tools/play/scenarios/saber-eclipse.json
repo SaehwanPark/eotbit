@@ -1,0 +1,190 @@
+{
+  "seed": 2026,
+  "initialSave": {
+    "saveVersion": 2,
+    "rating": { "difficulty": "normal", "lowest": "normal", "best": null },
+    "archive": [],
+    "introSeen": true,
+    "generatorVersion": 6,
+    "stageId": 1,
+    "seed": 2026,
+    "checkpoint": "threshold",
+    "activated": ["entrance", "midpoint", "threshold"],
+    "bosses": { "monolith": true, "eclipse": false },
+    "clears": 0,
+    "completions": 0,
+    "ending": false,
+    "build": {
+      "stats": { "vit": 22, "end": 15, "str": 10, "res": 10, "pol": 10 },
+      "saber": 0,
+      "crystals": { "white": 0, "black": 0 },
+      "cores": { "white": null, "black": null },
+      "split": false
+    },
+    "echo": null,
+    "corridorClaimed": false,
+    "shortcutOpen": false,
+    "kills": 0,
+    "resonance": 0,
+    "heals": 0
+  },
+  "mode": "field",
+  "steps": [
+    { "ticks": 602, "input": [{ "kind": "key", "code": "KeyW", "down": true }] },
+    {
+      "ticks": 10,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false }
+      ]
+    },
+    { "ticks": 77, "input": [{ "kind": "button", "button": "right", "down": true }] },
+    {
+      "ticks": 39,
+      "input": [{ "kind": "button", "button": "right", "down": false }],
+      "expect": { "boss": { "kind": "eclipse", "charge": "warning" } },
+      "capture": true
+    },
+    { "ticks": 42, "expect": { "boss": { "charge": "rush" } }, "capture": true },
+    { "ticks": 24 },
+    {
+      "ticks": 7,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "expect": { "events": [{ "type": "ENEMY_PARRIED", "tick": 801 }] },
+      "capture": true
+    },
+    { "ticks": 3, "capture": true },
+    {
+      "ticks": 267,
+      "input": [{ "kind": "button", "button": "right", "down": false }],
+      "expect": { "events": [{ "type": "DRONE_TRIO", "tick": 1071 }] },
+      "capture": true
+    },
+    { "ticks": 5 },
+    { "ticks": 90, "input": [{ "kind": "key", "code": "KeyW", "down": true }] },
+    { "ticks": 39, "capture": true },
+    { "ticks": 6, "input": [{ "kind": "key", "code": "KeyW", "down": false }] },
+    {
+      "ticks": 4,
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "expect": { "player": { "polarity": "black" } }
+    },
+    { "ticks": 117 },
+    { "ticks": 94, "input": [{ "kind": "button", "button": "right", "down": false }] },
+    { "ticks": 120, "input": [{ "kind": "button", "button": "right", "down": true }] },
+    { "ticks": 7, "input": [{ "kind": "button", "button": "right", "down": false }] },
+    {
+      "ticks": 7,
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "expect": {
+        "events": [{ "type": "MELEE_HIT", "tick": 1560, "target": 1200, "comboStep": 1 }]
+      },
+      "capture": true
+    },
+    { "ticks": 20 },
+    {
+      "ticks": 7,
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "expect": {
+        "events": [{ "type": "MELEE_HIT", "tick": 1587, "target": 1200, "comboStep": 2 }]
+      },
+      "capture": true
+    },
+    { "ticks": 19 },
+    {
+      "ticks": 12,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyA", "down": true }
+      ]
+    },
+    {
+      "ticks": 9,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyA", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 3, "phase": "startup" } }
+      },
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "expect": {
+        "events": [
+          {
+            "type": "MELEE_HIT",
+            "tick": 1628,
+            "comboStep": 3,
+            "target": 1102,
+            "damage": 34,
+            "first": true
+          },
+          { "type": "CHARGE_WARNING", "tick": 1628 }
+        ],
+        "boss": { "charge": "warning", "hp": 2956 },
+        "player": { "locked": 1200, "polarity": "black", "rhythmReady": false },
+        "enemies": [
+          { "id": 1100, "hp": 40 },
+          { "id": 1101, "hp": 40 },
+          { "id": 1102, "hp": 6 }
+        ]
+      },
+      "capture": true
+    },
+    { "ticks": 2, "capture": true },
+    { "ticks": 3, "capture": true },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "expect": {
+        "boss": { "charge": "warning" },
+        "player": { "action": { "kind": "LOCOMOTION" }, "polarity": "white" },
+        "events": [
+          { "type": "POLARITY_SWITCHED", "tick": 1634, "isRhythm": true, "staminaGain": 12 }
+        ]
+      },
+      "capture": true
+    },
+    { "ticks": 3, "capture": true },
+    {
+      "ticks": 33,
+      "expect": {
+        "boss": { "charge": "rush" },
+        "events": [{ "type": "CHARGE_START", "tick": 1670 }]
+      },
+      "capture": true
+    },
+    { "ticks": 5, "capture": true },
+    {
+      "ticks": 2,
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "expect": { "events": [{ "type": "ENEMY_PARRIED", "tick": 1677 }] },
+      "capture": true
+    },
+    {
+      "ticks": 3,
+      "expect": { "boss": { "charge": "idle", "groggyUntil": 1827 }, "player": { "hp": 134 } },
+      "capture": true
+    },
+    { "ticks": 3 },
+    { "ticks": 5, "input": [{ "kind": "button", "button": "right", "down": false }] }
+  ]
+}
