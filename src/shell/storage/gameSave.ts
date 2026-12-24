@@ -6,6 +6,7 @@ import {
   canRest,
   unlocked,
   type Journey,
+  type Visit,
 } from '../../domain/progression/journey';
 import { generatorVersion, stageId } from '../../domain/world/graph';
 import { migrate } from '../../domain/progression/migrate';
@@ -51,14 +52,62 @@ const legacy = z.strictObject({
   resonance: count,
   heals: count,
 });
+const chapter = z.literal([1, 2, 3, 4, 5, 6, 7]);
+const visit = legacy
+  .pick({
+    checkpoint: true,
+    activated: true,
+    bosses: true,
+    shortcutOpen: true,
+    corridorClaimed: true,
+  })
+  .extend({
+    stageId: chapter,
+    generatorVersion: z.literal([generatorVersion, plainVersion]),
+    introSeen: z.boolean().default(true),
+  });
+function validVisit(v: Visit) {
+  return (
+    (v.stageId === 1 || v.generatorVersion === plainVersion) &&
+    (!v.bosses.eclipse || v.bosses.monolith) &&
+    (!v.shortcutOpen || v.bosses.monolith) &&
+    new Set(v.activated).size === v.activated.length &&
+    v.activated.includes('entrance') &&
+    v.activated.includes(v.checkpoint) &&
+    v.activated.every((s) => canRest(s, v.bosses))
+  );
+}
 const current = legacy.extend({
+  ...visit.shape,
+  archive: z.array(visit).max(6).default([]),
+  echo: legacy.shape.echo.unwrap().extend({ stageId: chapter.optional() }).nullable(),
   saveVersion: z.literal(saveVersion),
   generatorVersion: z.literal([generatorVersion, plainVersion]),
   completions: z.literal(0),
 });
 const record = z
-  .union([current, legacy.transform((data) => ({ ...data, saveVersion, completions: 0 }))])
-  .refine(({ checkpoint, activated, bosses, build, clears, ending, shortcutOpen }) => {
+  .union([
+    current,
+    legacy.transform((data) => ({
+      ...data,
+      saveVersion,
+      completions: 0,
+      archive: [],
+      introSeen: true,
+    })),
+  ])
+  .refine((data) => {
+    const { bosses, build, clears, ending, shortcutOpen } = data;
+    const all = [data, ...data.archive].sort((a, b) => a.stageId - b.stageId);
+    if (
+      all.some(
+        (v, i) =>
+          v.stageId !== i + 1 || !validVisit(v) || (i < all.length - 1 && !v.bosses.eclipse),
+      )
+    )
+      return false;
+    if (data.echo && 'stageId' in data.echo && (data.echo.stageId ?? 1) > all.length) return false;
+    if (all.length > 1 && !clears) return false;
     if (shortcutOpen && !bosses.monolith) return false;
     const { white, black } = build.cores;
     const owns = unlocked({ bosses, clears });
@@ -68,12 +117,7 @@ const record = z
     if (!owns.monolith && (white === 'guardian' || black === 'guardian')) return false;
     if (!owns.eclipse && (build.split || white === 'afterimage' || black === 'afterimage'))
       return false;
-    return (
-      new Set(activated).size === activated.length &&
-      activated.includes('entrance') &&
-      activated.includes(checkpoint) &&
-      activated.every((s) => canRest(s, bosses))
-    );
+    return true;
   })
   .transform(migrate);
 
@@ -105,6 +149,11 @@ export class GameSave {
     }
   }
 
+  retry(data: Journey) {
+    if (this.warning !== 'unavailable') return false;
+    this.warning = null;
+    return this.write(data);
+  }
   write(data: Journey) {
     if (this.warning) return false;
     try {

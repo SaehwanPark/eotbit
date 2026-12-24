@@ -1,3 +1,4 @@
+import { createStory } from './story';
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { contactTicks, parryTicks } from '../../simulation/charge';
 import { releaseThreshold, releaseBudget } from '../../domain/combat/release';
@@ -78,9 +79,12 @@ function fieldGuide(world: World) {
     lastTick = world.tick;
     const current = field.current;
     const section = field.traversal.active;
-    const goal = field.shortcut.riding
-      ? field.shortcut.upper.site
-      : (section?.route.to ?? field.next);
+    const goal =
+      field.layout.stageId === 2
+        ? undefined
+        : field.shortcut.riding
+          ? field.shortcut.upper.site
+          : (section?.route.to ?? field.next);
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
@@ -241,6 +245,8 @@ function promptFor(world: World) {
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;
+    if (campaign.data.stageId === 2 && world.z < 0)
+      return '해안 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);
     if (spring && fighter.action.kind === 'LOCOMOTION') {
@@ -284,6 +290,7 @@ export function createHud(world: World) {
   const impact = element('impact');
   const fallen = element('fallen');
   const ending = element('ending');
+  const story = createStory(world, hud, ending);
   const lost = element('lost');
   const menu = createShrineMenu(world, hud, element('shrine'));
   const polarity = element('polarity');
@@ -302,6 +309,7 @@ export function createHud(world: World) {
   let previousResonance = -1;
   let previousHeals = -1;
   return (camera: PerspectiveCamera) => {
+    story?.();
     const finished = world.campaign?.data.ending && world.tick - world.campaign.victoryAt >= 30;
     if (ending.hidden === !!finished) {
       ending.hidden = !finished;

@@ -4,7 +4,7 @@ import '../shell/ui/game.css';
 import { playFocus } from '../shell/engine/playFocus';
 import { connectInput } from '../shell/engine/inputAdapter';
 import { createView } from '../shell/engine/renderer';
-import { Controls } from '../simulation/controls';
+import { control, Controls } from '../simulation/controls';
 import { createFixedLoop, HitStop } from '../simulation/fixedLoop';
 import { World, type GameEvent } from '../simulation/worldRuntime';
 import { GameSave } from '../shell/storage/gameSave';
@@ -51,7 +51,7 @@ function showSaveWarning() {
       ? '기존 기록을 읽지 못해 보존했습니다. 이번 진행은 저장되지 않습니다.'
       : save.warning === 'conflict'
         ? '다른 탭에서 저장했습니다. 이 탭의 저장을 중지합니다.'
-        : '저장소를 사용할 수 없어 이번 진행은 저장되지 않습니다.';
+        : '저장 실패 · V로 다시 저장';
 }
 showSaveWarning();
 const { render, onEvent, memory } = await createView(canvas, world);
@@ -63,6 +63,14 @@ const step = () => {
   if (focus && !focus.active) return;
   if (stress?.waiting) return;
   stress?.beforeStep?.();
+  if (save?.warning === 'unavailable' && world.campaign && input.pressed & control.dodge) {
+    input.clear();
+    if (save.retry(world.campaign.snapshot())) {
+      document.getElementById('save-status')!.hidden = true;
+      if (world.campaign.transit && !manual) location.reload();
+    } else showSaveWarning();
+    return;
+  }
   world.advance(input);
   sustain(world);
   focus?.menu(!!world.campaign?.menu);
@@ -72,7 +80,8 @@ const step = () => {
       if (!save.write(world.campaign.snapshot())) showSaveWarning();
       else if (
         !manual &&
-        world.field?.layout.generatorVersion !== world.campaign.data.generatorVersion
+        (world.campaign.transit ||
+          world.field?.layout.generatorVersion !== world.campaign.data.generatorVersion)
       )
         location.reload();
     }

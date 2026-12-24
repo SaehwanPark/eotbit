@@ -45,6 +45,7 @@ export function soundDirector(manual: boolean) {
   const voices = new Voices();
   const channels: Howl[] = [];
   const soundtrack = music();
+  const bell = new Howl({ src: ['/highland/bell.ogg'], format: ['opus'], volume: 0.5 });
   let bgm = 0,
     effects = 0;
   slider('bgm', (level) => {
@@ -77,6 +78,7 @@ export function soundDirector(manual: boolean) {
   channels.push(bank);
   show();
   function stop(reset = false) {
+    bell.stop();
     soundtrack.stop(reset);
     for (const sound of channels) if (sound.state() === 'loaded') sound.stop();
     hum.stop();
@@ -141,7 +143,17 @@ export function soundDirector(manual: boolean) {
     sound.play(cue);
   }
   function sustain(world: World) {
-    if (!muted && !document.hidden) soundtrack.sync(world, bgm, effects);
+    if (!muted && !document.hidden) {
+      if (world.campaign?.opening) {
+        if (world.tick === 1 && world.campaign.data.stageId === 1 && effects) {
+          bell.volume(effects * 0.65);
+          bell.play();
+        }
+      } else {
+        if (bell.playing()) bell.stop();
+        soundtrack.sync(world, bgm, effects);
+      }
+    }
     const sounding = world.barrage.absorbing && !muted && !failed && !document.hidden;
     if (!sounding) {
       hum.sync(null, false);

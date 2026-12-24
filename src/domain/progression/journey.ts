@@ -7,6 +7,7 @@ import {
   type Point,
   type Site,
 } from '../world/graph';
+import type { Chapter } from './episode';
 import { initialBuild, type Bosses, type Build } from './growth';
 
 export const saveVersion = 2;
@@ -14,24 +15,30 @@ export const plainVersion = 6;
 export const shrines = ['entrance', 'midpoint', 'threshold'] as const;
 export type Shrine = (typeof shrines)[number];
 export type Echo = Point & {
+  readonly stageId?: Chapter | undefined;
   readonly amount: number;
   readonly layer?: 'lower' | 'upper' | undefined;
 };
-export interface Journey {
-  readonly saveVersion: number;
+export interface Visit {
   readonly generatorVersion: number;
-  readonly stageId: number;
-  readonly seed: number;
+  readonly stageId: Chapter;
+  readonly introSeen: boolean;
   readonly checkpoint: Shrine;
   readonly activated: readonly Shrine[];
   readonly bosses: Bosses;
+  readonly corridorClaimed: boolean;
+  readonly shortcutOpen: boolean;
+}
+export interface Journey extends Visit {
+  readonly saveVersion: number;
+  readonly seed: number;
+  readonly archive: readonly Visit[];
   readonly clears: number;
   readonly completions: number;
   readonly ending: boolean;
   readonly build: Build;
   readonly echo: Echo | null;
-  readonly corridorClaimed: boolean;
-  readonly shortcutOpen: boolean;
+
   readonly kills: number;
   readonly resonance: number;
   readonly heals: number;
@@ -40,6 +47,8 @@ export interface Journey {
 export function highlandJourney(seed: number): Journey {
   return {
     saveVersion,
+    archive: [],
+    introSeen: true,
     generatorVersion,
     stageId,
     seed,
@@ -60,7 +69,7 @@ export function highlandJourney(seed: number): Journey {
 }
 
 export function newJourney(seed: number): Journey {
-  return { ...highlandJourney(seed), generatorVersion: plainVersion };
+  return { ...highlandJourney(seed), introSeen: false, generatorVersion: plainVersion };
 }
 
 const allRewards: Bosses = { monolith: true, eclipse: true };

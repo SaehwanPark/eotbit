@@ -87,12 +87,18 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   function render(cloudOffset = 0) {
     if (landscape) {
       // 얇은 구름의 그림자가 능선을 통과한다. 같은 위치에서 900틱 후에는 명암이 반전된다.
-      const clear =
+      const cloud =
         0.5 +
         0.5 *
           Math.cos(
             Math.PI * 2 * ((world.tick + cloudOffset) / 1800 + world.z / 200 + world.x / 98),
           );
+      const c = world.campaign;
+      const light =
+        c?.data.stageId === 1 && c.data.bosses.eclipse
+          ? Math.min(1, (world.tick - c.victoryAt) / 30)
+          : 0;
+      const clear = cloud + (1 - cloud) * light;
       sun.intensity = 0.48 + clear * 2.18;
       skyLight.intensity = 0.91 + 0.48 * clear;
       scene.backgroundIntensity = 0.22 + 0.28 * clear;

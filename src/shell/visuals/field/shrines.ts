@@ -107,7 +107,8 @@ export function createShrines(scene: Scene, world: World, foreground: Plane) {
   echo.add(halo, core, foot, ray);
   scene.add(echo);
   return () => {
-    const { bosses, echo: drop } = campaign.data;
+    const { bosses } = campaign.data;
+    const drop = campaign.localEcho;
     const t = world.tick / 60;
     for (const s of stones) {
       s.root.visible = Math.abs(s.root.position.z - world.z) < 78;

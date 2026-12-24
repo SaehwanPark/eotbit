@@ -18,12 +18,12 @@ const map: readonly [SiteKind, string, number, number, number][] = [
   ['eclipse', '바람마루 끝', 0, -470, 24],
 ];
 
-function plainsGraph(seed: number): Graph {
+function plainsGraph(seed: number, stage: number): Graph {
   const random = mulberry32(seed);
   const sites = map.map(([kind, name, x, z, flatRadius], id) => ({
     id,
     kind,
-    name,
+    name: stage === 2 && id === 0 ? '검은돌가 물가' : name,
     x: x === 0 ? 0 : x + Math.round(random() * 8 - 4),
     z,
     elevation: 0,
@@ -54,7 +54,7 @@ function plainsRole(s: Spawn<Site>): Spawn<Site> {
 
 export function planPlains(masterSeed: number, stageId = 1, attempts = 19): Highland {
   const seeds = worldSeeds(masterSeed, stageId, plainVersion);
-  const graph = plainsGraph(seeds.graph);
+  const graph = plainsGraph(seeds.graph, stageId);
   const spawns = populate(graph, seeds.squads, false).map(plainsRole);
   return {
     masterSeed,

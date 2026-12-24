@@ -2,6 +2,8 @@
 
 ## 에피소드 1 구현 계획
 
+[A3~A5 완료](https://github.com/SaehwanPark/eotbit/pull/103) · 시드 2026에서 `prologue.json`, `skip-title.json`, `eclipse.json`으로 도입 540틱, 공격으로 넘기기, 기존 등반과 해안 왕복을 재생한다. 배포본 검사는 같은 좌표에 남긴 메아리 333의 회수까지 포함한다.
+
 [A1·A2 완료](https://github.com/SaehwanPark/eotbit/pull/102) · 생성기 6의 평지와 생성기 5의 등반을 분리했다. 시드 0에서 갈대 나루 비석이 진입로를 막아 반대쪽으로 옮긴 뒤 0~999의 전 경로를 검사했다. 시드 2026 갈대밭과 선돌 군락은 각각 16,907틱과 17,766틱에 그늘바람을 처치했다. 두 경로 모두 점프·사망 없이 686틱 백색 첫 처치, 748·787틱 전환, 803틱 두 번째 처치, 845틱 세 번째 처치를 확인했다.
 
 [저물지 않는 해](01_project-proposal-gdd.md#41-일곱-장의-여정) · [장별 동선과 대본](11-episode-one.md) · [진행 계약](02_technical-architecture.md#에피소드-1-진행-계약) · [화면 목표](05_visual-guide.md#에피소드-1-장별-화면-목표)
