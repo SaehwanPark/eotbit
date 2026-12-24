@@ -89,6 +89,9 @@ export function exposeSession(
                     age: world.field.clockwork.age,
                     zone: world.field.clockwork.zone,
                     bell: world.field.clockwork.soundedAt === world.tick,
+                    indicator: document.getElementById('flood')?.hidden
+                      ? null
+                      : document.getElementById('flood')?.textContent,
                   },
                 }
               : {}),

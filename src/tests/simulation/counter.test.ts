@@ -1,3 +1,4 @@
+import { sceneJourney } from '../../app/playScenes';
 import { it, expect } from 'vitest';
 import { counterPlan } from '../../domain/combat/counter';
 import { resolveDefense } from '../../domain/combat/defense';
@@ -58,6 +59,7 @@ it('낙사와 빈 공간 없는 위치는 제외하고 두 번째 발만 새 위
   e.x = 10000;
   counters.schedule(w, e);
   expect(log.at(-1)?.type).toBe('COUNTER_SKIPPED');
+  w.z = -54;
   e.x = w.x;
   e.z = w.z - 1.5;
   counters.schedule(w, e);
@@ -87,4 +89,54 @@ it('슬롯 이동과 재사용 시 반격탄 구분을 보존한다', () => {
   p.remove(0);
   spawn();
   expect([...p.counter]).toEqual([5, 0]);
+});
+
+for (const stage of [2, 3, 4, 5, 6, 7]) {
+  it(stage + '장 비석 및 이동 전용 구역에 들어가면 반격 전조와 잔탄만 끊는다', () => {
+    const w = new World(2026, () => {}, 'field', {
+      ...sceneJourney('retry-' + stage, 2026)!,
+      rating: begin('hard'),
+    });
+    const f = w.field!,
+      e = f.enemies[0]!;
+    const { shots, counters } = w.barrage;
+    const protectedPoints = [...f.stones.map(({ x, z }) => ({ x, z }))];
+    if (stage === 4) protectedPoints.push({ x: -70, z: -49 }, { x: 50, z: -54 });
+    if (stage === 5) protectedPoints.push({ x: 0, z: -24 }, { x: -85, z: -122 });
+    if (stage === 7) protectedPoints.push({ x: 0, z: -162 }, { x: 3, z: -184 });
+    for (const c of f.traversal.sections) protectedPoints.push({ x: c.x, z: c.z });
+    for (const point of protectedPoints) {
+      w.barrage.clear();
+      Object.assign(w, { x: e.x, z: e.z - 3, ground: e.ground });
+      e.hp = e.maxHp;
+      e.contact(w.tick, e.maxHp, 'black', 1, 0, 0);
+      counters.schedule(w, e);
+      expect(counters.pending.length).toBe(1);
+      w.tick += 36;
+      counters.update(w, shots);
+      expect(shots.count).toBe(1);
+      expect(counters.pending.length).toBe(1);
+      shots.spawn('black', 0, 0, 0, 0, 0, 0);
+      Object.assign(w, point);
+      counters.update(w, shots);
+      expect(counters.pending).toHaveLength(0);
+      expect(shots.count).toBe(1);
+      expect(shots.counter[0]).toBe(0);
+      expect(shots.black[0]).toBe(1);
+    }
+  });
+}
+
+it('검은돌가 비탈의 턱에 반격탄의 아랫면이 닿으면 그 뒤까지 가지 않는다', () => {
+  const w = new World(2026, () => {}, 'field', {
+    ...sceneJourney('retry-2', 2026)!,
+    rating: begin('normal'),
+  });
+  const { shots } = w.barrage;
+  Object.assign(w, { x: -7, z: -126, ground: 3.25 });
+  shots.spawn('white', -1, 3.35, -126, -10, 0, 0, 4, 0.2);
+  shots.counter[0] = 8;
+  for (let i = 0; i < 24; i++) w.barrage.update(w, w.x, w.z);
+  expect(shots.count).toBe(0);
+  expect(w.fighter.hp).toBe(w.fighter.stats.maxHp);
 });

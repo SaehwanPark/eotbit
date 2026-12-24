@@ -14,11 +14,10 @@ import type { Journey } from '../../../src/domain/progression/journey';
 import { level, levelCost, forgeCost } from '../../../src/domain/progression/growth';
 import type { ShrineRow } from '../../../src/simulation/field/campaign';
 import type { ScenarioStep } from '../scenario';
-const forgeGoals = [2, 3, 5, 6, 8, 9, 10] as const;
+import { forgeGoals, pattern } from './checkpoint';
 function grow(p: Pilot, goal: number, forge: number) {
   const keys: ShrineRow[] = [];
   const { build } = p.campaign.data;
-  const pattern = ['vit', 'str', 'res', 'vit', 'end', 'str', 'pol', 'vit', 'res', 'str'] as const;
   for (let i = level(build.stats); i < goal; i++) keys.push(pattern[i % pattern.length]!);
   const stock = { ...build.crystals };
   for (let i = build.saber; i < forge; i++) {

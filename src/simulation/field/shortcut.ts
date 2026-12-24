@@ -55,6 +55,7 @@ export class Shortcut {
       return true;
     }
     if (point !== this.lower || !campaign.data.shortcutOpen) return false;
+    world.barrage.clear();
     this.launch = { x, z, tick, yaw };
     world.locked = null;
     world.moving = false;

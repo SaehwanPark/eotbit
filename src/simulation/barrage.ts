@@ -128,7 +128,8 @@ export class Barrage {
       shots.move(i);
       if (
         world.field &&
-        (shots.y[i]! <= world.field.terrain.getTerrainHeight(shots.x[i]!, shots.z[i]!) ||
+        (shots.y[i]! - (shots.counter[i] ? shots.radius[i]! : 0) <=
+          world.field.terrain.getTerrainHeight(shots.x[i]!, shots.z[i]!) ||
           world.field.traversal.trace(
             shots.prevX[i]!,
             shots.prevY[i]!,
