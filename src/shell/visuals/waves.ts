@@ -44,9 +44,16 @@ export function createWaves(scene: Scene, world: World) {
           const angle = (2 * Math.PI * j) / segments;
           for (let k = 0; k < 2; k++) {
             const r = Math.max(0, wave.radius - (1 - k) * (edge ? 0.13 : 0.84));
-            const x = wave.x + Math.sin(angle) * r,
-              z = wave.z + Math.cos(angle) * r;
-            const floor = world.field?.traversal.surface(world, { x, z }, wave) ?? 0;
+            const a = wave.direction;
+            const side = (j / segments - 0.5) * 56;
+            const x =
+                wave.x +
+                (a === undefined ? Math.sin(angle) * r : Math.sin(a) * r + Math.cos(a) * side),
+              z =
+                wave.z +
+                (a === undefined ? Math.cos(angle) * r : -Math.cos(a) * r + Math.sin(a) * side);
+            const surface = world.field?.traversal.surface(world, { x, z }, wave) ?? 0;
+            const floor = a === undefined ? surface : Math.min(surface, wave.ground);
             if (!Number.isFinite(floor)) {
               supported = false;
               continue;

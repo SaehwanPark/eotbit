@@ -19,6 +19,8 @@ export class ProjectilePool {
   readonly life: Uint16Array;
   readonly black: Uint8Array;
   readonly steering: Uint8Array;
+  readonly tide: Uint8Array;
+  readonly pause: Uint8Array;
   private readonly columns: (Float32Array | Uint16Array | Uint8Array)[];
 
   constructor(readonly capacity = 768) {
@@ -36,7 +38,11 @@ export class ProjectilePool {
     this.life = new Uint16Array(capacity);
     this.black = new Uint8Array(capacity);
     this.steering = new Uint8Array(capacity);
+    this.tide = new Uint8Array(capacity);
+    this.pause = new Uint8Array(capacity);
     this.columns = [
+      this.tide,
+      this.pause,
       this.x,
       this.y,
       this.z,
@@ -66,6 +72,7 @@ export class ProjectilePool {
     radius: number = hazards.projectileRadius,
     life = HZ * 3,
     steering = 0,
+    returns = false,
   ) {
     if (this.count >= this.capacity) return false;
     const i = this.count++;
@@ -80,6 +87,8 @@ export class ProjectilePool {
     this.radius[i] = radius;
     this.life[i] = life;
     this.steering[i] = steering;
+    this.tide[i] = Number(returns);
+    this.pause[i] = 0;
     return true;
   }
 
@@ -91,6 +100,22 @@ export class ProjectilePool {
     for (const column of this.columns) column[i] = column[last]!;
   }
 
+  // 반전 대기 중에는 이동·접촉하지 않는다. 제거된 슬롯은 다른 탄의 상태와 함께 교체된다.
+  turnAtRim(i: number, cx: number, cz: number, r: number) {
+    if (this.tide[i] !== 1) return false;
+    if (this.pause[i]) {
+      this.pause[i] = this.pause[i]! - 1;
+      if (this.pause[i]) return true;
+      this.tide[i] = 2;
+      this.vx[i] = -this.vx[i]!;
+      this.vz[i] = -this.vz[i]!;
+      this.vy[i] = -this.vy[i]!;
+      return false;
+    }
+    if (Math.hypot(this.x[i]! - cx, this.z[i]! - cz) < r) return false;
+    this.pause[i] = 42;
+    return true;
+  }
   move(i: number) {
     this.prevX[i] = this.x[i]!;
     this.prevY[i] = this.y[i]!;

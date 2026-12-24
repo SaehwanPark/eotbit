@@ -1,3 +1,4 @@
+import { aftermath, rulers } from '../../domain/progression/chapters';
 import { chapterNames } from '../../domain/progression/episode';
 import { prologue, titles, openingTicks } from '../../domain/progression/story';
 import { lastPlayable } from '../../domain/progression/travel';
@@ -11,6 +12,13 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
   document.title = '엇빛 · ' + title;
   hud.querySelector('h1')!.textContent = title;
   document.querySelector('canvas')?.setAttribute('aria-label', title);
+  ending.querySelector('small')!.textContent = '제' + chapter + '장 · ' + title;
+  ending.querySelector('h2')!.textContent =
+    chapter === 1 ? '가려진 해가 다시 뜨다' : rulers[chapter - 1] + ' 격파';
+  ending.querySelector('p')!.textContent = aftermath[chapter - 1]!;
+  if (chapter > 1)
+    ending.querySelector('.spoils')!.textContent =
+      ['', '물결', '불돌', '서리', '금', '별', '새벽'][chapter - 1] + '빛씨';
   const panel = document.createElement('section');
   panel.id = 'chapter';
   panel.hidden = true;

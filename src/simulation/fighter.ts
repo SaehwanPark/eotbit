@@ -61,6 +61,7 @@ export class Fighter {
   requestedRelease: 'ranged' | 'melee' | null = null;
   deniedAt = -Infinity;
   gauge = 0;
+  private reserve = { white: 0, black: 0 };
   auraUntil = 0;
   lastDefense: DefenseEvent['type'] | null = null;
   defenseAt = -Infinity;
@@ -157,6 +158,8 @@ export class Fighter {
     if (!change) return false;
     this.pending.consume(control.switch);
     this.polarity = change.to;
+    this.gauge = Math.min(100, this.gauge + this.reserve[change.to]);
+    this.reserve[change.to] = 0;
     this.switchAt = this.now + ticks(change.cooldown);
     const before = this.stamina;
     if (change.isRhythm) {
@@ -420,6 +423,13 @@ export class Fighter {
     this.stamina = result.stamina;
     this.gauge = result.gauge;
     if (event.type === 'ENEMY_PARRIED') this.parriedAt = this.now;
+    if (
+      (event.type === 'PERFECT_ABSORB' || event.type === 'PERFECT_BEAM') &&
+      this.build.cores[this.polarity] === 'tide'
+    ) {
+      const other = this.polarity === 'white' ? 'black' : 'white';
+      this.reserve[other] = Math.min(100, this.reserve[other] + 5);
+    }
     if (event.type === 'PERFECT_ABSORB') this.auraUntil = this.now + ticks(event.aura);
     if (event.type === 'PERFECT_BEAM') this.perfectBeamAt = this.now;
     if (event.damage > 0) this.lastDamage = this.now;

@@ -78,7 +78,11 @@ export class Traversal {
     this.broken.clear();
     this.safe = { x: world.x, z: world.z, y: world.ground };
     this.rewardedAt = -Infinity;
-    for (const e of this.field.enemies) e.ground = Math.max(e.ground, this.terraceHeight(e));
+    for (const e of this.field.enemies)
+      e.ground =
+        this.field.layout.stageId === 2
+          ? this.field.terrain.getTerrainHeight(e.x, e.z)
+          : Math.max(e.ground, this.terraceHeight(e));
   }
   // 사수 다리 아래는 원래 높이맵을 유지한다. 경사로와 옆 계단은 속이 찬 석재다.
   deck(p: Point) {

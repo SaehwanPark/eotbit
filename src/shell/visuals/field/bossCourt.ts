@@ -106,6 +106,10 @@ export function createBossCourt(scene: Scene, field: Field, boss: Boss, foregrou
   pillars.material.clippingPlanes = [foreground];
   const marks = paving(arena.flatRadius);
   marks.position.set(arena.x, arena.elevation + 0.014, arena.z);
+  if (field.layout.stageId === 2) {
+    if (boss.kind === 'eclipse') marks.rotation.z = Math.atan(0.028);
+    else marks.position.y = -1;
+  }
   marks.material.transparent = true;
   marks.material.forceSinglePass = true;
   marks.material.opacity = 0.52;
@@ -125,7 +129,7 @@ export function createBossCourt(scene: Scene, field: Field, boss: Boss, foregrou
   boundary.position.set(arena.x, arena.elevation + 0.43, arena.z);
   scene.add(pillars, marks, boundary);
   // 들머리에서 봤던 일식이 정상의 문 바로 위에 남는다.
-  if (boss.kind === 'eclipse') {
+  if (boss.kind === 'eclipse' && field.layout.stageId === 1) {
     const sun = new Group();
     const shadow = new Mesh(
       new SphereGeometry(5, 32, 24),

@@ -1,3 +1,4 @@
+import { rulers } from '../../domain/progression/chapters';
 import {
   advanceEclipse,
   eclipseAction,
@@ -50,8 +51,16 @@ export class Eclipse extends Boss {
   waveAt = -Infinity;
   waveAngle = 0;
 
-  constructor(arena: Site) {
-    super('eclipse', '해를 가린 자 · 그늘바람', arena, entityId(1200), 3000, 1500, 'white');
+  constructor(arena: Site, stage = 1) {
+    super(
+      'eclipse',
+      rulers[stage - 1]!,
+      arena,
+      entityId(1200),
+      3000 + 810 * (stage - 1),
+      stage === 1 ? 1500 : Math.round(1000 * stage ** 2),
+      'white',
+    );
     this.clock = openEclipse(0, this.maxHp);
   }
 
@@ -75,7 +84,30 @@ export class Eclipse extends Boss {
     world.releases.clear();
   }
 
+  private tide(world: World) {
+    const angle = this.aim(world);
+    world.barrage.tide(world, this.x, this.z, this.polarity, angle);
+    for (let j = -3; j <= 3; j++) {
+      const a = angle + j * 0.33;
+      world.barrage.shots.spawn(
+        j === 0 ? this.polarity : j % 2 ? 'white' : 'black',
+        this.x,
+        this.ground + hazards.playerHeight,
+        this.z,
+        Math.sin(a) * 11,
+        0,
+        -Math.cos(a) * 11,
+        10,
+        0.35,
+        510,
+        0,
+        true,
+      );
+    }
+  }
+
   private wave(world: World) {
+    if (world.campaign!.data.stageId === 2) return this.tide(world);
     const angle = this.aim(world);
     this.waveAngle = angle;
     this.waveAt = world.tick;
