@@ -52,6 +52,7 @@ export class Campaign {
     if (!(pressed & control.confirm)) return;
     if (this.choice === 'start') {
       this.update({ rating: begin(this.candidate) });
+      world.field!.deploy(this.candidate === 'hard');
       this.opening = true;
       this.openingAt = world.tick;
     } else {
