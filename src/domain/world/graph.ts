@@ -8,7 +8,7 @@ export const referenceSeed = 2026;
 export const stageId = 1;
 export type Point = { readonly x: number; readonly z: number };
 export type SiteKind =
-  'entrance' | 'arena' | 'branch' | 'monolith' | 'midpoint' | 'threshold' | 'eclipse';
+  'entrance' | 'ruin' | 'arena' | 'branch' | 'monolith' | 'midpoint' | 'threshold' | 'eclipse';
 export interface Site extends Point {
   readonly id: number;
   readonly kind: SiteKind;

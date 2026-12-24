@@ -1,3 +1,5 @@
+import { snow } from './snow';
+import { episodeFloor } from '../../../domain/world/episodeFloor';
 import { gorge } from './gorge';
 import { coast } from './coast';
 import { createCrossings } from './crossings';
@@ -38,7 +40,9 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
     for (let col = 0; col < width; col++) {
       const x = left + col,
         z = top + row;
-      const gap = field.traversal.gap({ x, z });
+      const gap =
+        field.traversal.gap({ x, z }) ||
+        episodeFloor(field.layout.stageId, { x, z }, 'white') !== null;
       const meadow = field.layout.generatorVersion === 6 && field.layout.stageId === 1;
       const cliff = !meadow && (terrain.edgeDistance(x, z) > 1.5 || gap);
       const cut = cliff ? 12 + Math.sin(x * 4 + z * 7) * 1.9 + Math.cos(z * 1.8 - x * 2.9) : 0;
@@ -141,6 +145,13 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
   const material = terrainMaterial(stone, grass, normal);
+  const ice = field.layout.stageId === 4 ? snow(scene, foreground) : null;
+  if (ice) {
+    scene.fog.color.setHex(0xb3c9de);
+    scene.fog.density = 0.009;
+    material.emissive.setHex(0x6a819a);
+    material.color.setRGB(2.1, 2.3, 2.5);
+  }
   const mine = field.layout.stageId === 3 ? gorge(scene, foreground) : null;
   if (mine) {
     scene.fog.color.setHex(0x532625);
@@ -175,7 +186,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   scene.add(ridges(field, grass));
   placeRocks(scene, field, foreground, grass);
   const platforms = createCrossings(scene, field, stone);
-  const wind = mine ? null : placeGrass(scene, field);
+  const wind = mine || ice ? null : placeGrass(scene, field);
   const court = createBossCourt(scene, field, field.monolith, foreground);
   const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
@@ -185,6 +196,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     }
     shore?.(world);
     mine?.(world);
+    ice?.(world);
     platforms(world);
     wind?.(world);
     court(world.z);

@@ -125,6 +125,7 @@ export class Pilot {
       player: { hp, polarity, airborne: this.world.fighter.airborne },
       journey: {
         kills,
+        ...(this.campaign.data.seals ? { seals: [...this.campaign.data.seals] } : {}),
         corridorClaimed: this.campaign.data.corridorClaimed,
         shortcutOpen: this.campaign.data.shortcutOpen,
         clears,

@@ -6,7 +6,7 @@ import type { World } from '../simulation/worldRuntime';
 export function sceneJourney(name: string, seed: number): Journey | undefined {
   const stage = name.startsWith('retry-')
     ? Number(name.slice(6))
-    : ({ mine: 3, horn: 3, furnace: 3 } as Record<string, number>)[name];
+    : ({ snow: 4, ice: 4, mine: 3, horn: 3, furnace: 3 } as Record<string, number>)[name];
   if (!stage) return;
   let data = newJourney(seed);
   for (const n of chapters.slice(1, stage)) {
@@ -16,6 +16,11 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
       'entrance',
     )!;
   }
+  if (name === 'snow')
+    data = {
+      ...data,
+      build: { ...data.build, stats: { vit: 19, end: 13, str: 18, pol: 12, res: 16 }, saber: 4 },
+    };
   if (name.startsWith('retry-'))
     return {
       ...data,
@@ -24,7 +29,16 @@ export function sceneJourney(name: string, seed: number): Journey | undefined {
       activated: ['entrance', 'midpoint', 'threshold'],
       resonance: 333,
       bosses: { monolith: true, eclipse: false },
+      ...(stage === 4 ? { seals: ['reflection', 'switch', 'chime'] as const } : {}),
       ...(stage === 3 ? { lamp: true } : {}),
+    };
+  if (name === 'ice')
+    return {
+      ...data,
+      introSeen: true,
+      seals: ['reflection', 'switch', 'chime'],
+      bosses: { monolith: true, eclipse: false },
+      build: { ...data.build, stats: { ...data.build.stats, vit: 24 } },
     };
   if (name === 'furnace')
     data = { ...data, build: { ...data.build, stats: { ...data.build.stats, vit: 30 } } };
@@ -73,12 +87,13 @@ export function ruinsScene(world: World) {
 }
 
 export function setupScene(world: World, name: string) {
-  if (name.startsWith('retry-')) return;
+  if (name.startsWith('retry-') || name === 'snow') return;
   if (!world.field || world.seed !== 2026)
     throw Error('장면 재생에는 바람마루 시드 2026이 필요합니다.');
   switch (name) {
     case 'mine':
     case 'horn':
+    case 'ice':
     case 'furnace': {
       const field = world.field!;
       const site = field.layout.graph.sites[name === 'mine' ? 1 : name === 'horn' ? 4 : 10]!;

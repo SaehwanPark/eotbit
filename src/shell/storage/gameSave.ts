@@ -1,3 +1,4 @@
+import { seals } from '../../domain/world/snow';
 import { z } from 'zod';
 import {
   saveVersion,
@@ -13,7 +14,7 @@ import { migrate } from '../../domain/progression/migrate';
 
 const stat = z.int().min(10).max(99);
 const count = z.int().nonnegative();
-const core = z.enum(['ember', 'guardian', 'afterimage', 'tide']).nullable();
+const core = z.enum(['frost', 'ember', 'guardian', 'afterimage', 'tide']).nullable();
 const shrine = z.enum(shrines);
 const legacy = z.strictObject({
   saveVersion: z.literal(1),
@@ -64,11 +65,17 @@ const visit = legacy
   .extend({
     stageId: chapter,
     generatorVersion: z.literal([generatorVersion, plainVersion]),
+    seals: z.array(z.enum(seals)).max(3).optional(),
     lamp: z.boolean().optional(),
     introSeen: z.boolean().default(true),
   });
 function validVisit(v: Visit) {
   return (
+    (v.stageId === 4
+      ? new Set(v.seals).size === (v.seals?.length ?? 0) &&
+        (!v.bosses.monolith || (v.seals?.length ?? 0) >= 2) &&
+        (!(v.bosses.eclipse || v.activated.includes('threshold')) || v.seals?.length === 3)
+      : v.seals === undefined) &&
     (!v.lamp || v.stageId === 3) &&
     (v.stageId === 1 || v.generatorVersion === plainVersion) &&
     (!v.bosses.eclipse || v.bosses.monolith) &&
@@ -115,6 +122,7 @@ const record = z
     const owns = unlocked({ bosses, clears });
     if ((white === 'tide' || black === 'tide') && !all[1]?.bosses.eclipse) return false;
     if ((white === 'ember' || black === 'ember') && !all[2]?.bosses.eclipse) return false;
+    if ((white === 'frost' || black === 'frost') && !all[3]?.bosses.eclipse) return false;
     if (white && white === black) return false;
     if (bosses.eclipse && (!bosses.monolith || clears === 0)) return false;
     if (ending && !bosses.eclipse) return false;

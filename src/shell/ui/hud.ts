@@ -1,3 +1,4 @@
+import { snowHint } from './snowHint';
 import { keepers } from '../../domain/progression/chapters';
 import { createStory } from './story';
 import { type PerspectiveCamera, Vector3 } from 'three';
@@ -81,11 +82,11 @@ function fieldGuide(world: World) {
     const current = field.current;
     const section = field.traversal.active;
     const goal =
-      field.layout.stageId === 4
+      field.layout.stageId === 5
         ? undefined
         : field.shortcut.riding
           ? field.shortcut.upper.site
-          : (section?.route.to ?? field.next);
+          : (field.snow?.target(world) ?? section?.route.to ?? field.next);
     if (current.id !== lastSite) {
       lastSite = current.id;
       site.textContent = current.name;
@@ -164,7 +165,13 @@ function bossHud(world: World, hud: HTMLElement) {
       name.textContent = boss.name;
       bar.hidden = false;
     }
-    const label = boss.phase + '단계  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
+    const reflection =
+      world.field!.snow &&
+      boss === world.field!.eclipse &&
+      world.field!.eclipse.drones.some((d) => d.hp > 0)
+        ? '거울 ' + ['◇', '△', '○'][world.field!.eclipse.sigil] + '   ·   '
+        : '';
+    const label = reflection + boss.phase + '단계  ·  ' + (boss.polarity === 'white' ? '백' : '흑');
     if (phase.textContent !== label) {
       phase.textContent = label;
       bar.dataset['color'] = boss.polarity;
@@ -250,6 +257,10 @@ function promptFor(world: World) {
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;
+    if (world.field!.snow) {
+      const hint = snowHint(world);
+      if (hint) return hint;
+    }
     if (campaign.data.stageId === 2 && world.field!.current.kind === 'entrance' && world.z < 0)
       return campaign.data.shortcutOpen
         ? '돌아오는 물길 · 비석에서 Tab → 중간'
@@ -263,7 +274,7 @@ function promptFor(world: World) {
         );
       if (world.field!.current.id === 3) return '등불 점화 · 갱문으로';
     }
-    if (campaign.data.stageId === 4 && world.z < 0)
+    if (campaign.data.stageId === 5 && world.z < 0)
       return '다음 구간 준비 중   ·   입구 비석에서 Q → Tab으로 이동';
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);

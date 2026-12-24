@@ -1,3 +1,4 @@
+import type { Seal } from '../world/snow';
 import {
   generatorVersion,
   stageId,
@@ -23,6 +24,7 @@ export interface Visit {
   readonly generatorVersion: number;
   readonly stageId: Chapter;
   readonly introSeen: boolean;
+  readonly seals?: readonly Seal[] | undefined;
   readonly lamp?: boolean | undefined;
   readonly checkpoint: Shrine;
   readonly activated: readonly Shrine[];

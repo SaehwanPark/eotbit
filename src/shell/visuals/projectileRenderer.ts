@@ -16,7 +16,7 @@ import {
 } from 'three';
 import type { ProjectilePool } from '../../simulation/projectilePool';
 
-function createBatch(black: boolean, capacity: number) {
+function createBatch(black: boolean, capacity: number, snow = false) {
   const geometry = black ? new OctahedronGeometry(1) : new IcosahedronGeometry(1, 1);
   const count = geometry.getAttribute('position').count;
   const edges = new Float32Array(count * 3);
@@ -25,7 +25,7 @@ function createBatch(black: boolean, capacity: number) {
 
   // 선을 따로 그리지 않고 팔면체 삼각형의 무게중심 좌표로 모서리의 빛을 낸다.
   const material = new ShaderMaterial({
-    defines: black ? { DARK_SHOT: 1 } : {},
+    defines: black ? { DARK_SHOT: 1 } : snow ? { SNOW: 1 } : {},
     vertexShader: `
       attribute vec3 barycentric;
       varying vec3 edge;
@@ -47,6 +47,9 @@ function createBatch(black: boolean, capacity: number) {
           vec3 tint=mix(vec3(0.008,0.003,0.024)+0.045*facing,vec3(2.65,0.016,0.27),rim);
         #else
           vec3 tint=mix(vec3(0.025,0.84,2.3),vec3(1.2,1.62,1.82),smoothstep(0.32,0.9,facing));
+          #ifdef SNOW
+            tint=mix(vec3(0.008,0.016,0.084),tint,smoothstep(.31,.52,facing));
+          #endif
         #endif
         gl_FragColor=vec4(tint,1.0);
         #include <colorspace_fragment>
@@ -60,10 +63,15 @@ function createBatch(black: boolean, capacity: number) {
   return mesh;
 }
 
-export function createProjectiles(scene: Scene, hostile: ProjectilePool, homing: ProjectilePool) {
+export function createProjectiles(
+  scene: Scene,
+  hostile: ProjectilePool,
+  homing: ProjectilePool,
+  snow = false,
+) {
   const pools = [hostile, homing];
   const capacity = hostile.capacity + homing.capacity;
-  const white = createBatch(false, capacity);
+  const white = createBatch(false, capacity, snow);
   const black = createBatch(true, capacity);
   emitLight(white, black);
   // 아군 유도탄만 속도 방향으로 가늘어지는 꼬리를 붙인다.

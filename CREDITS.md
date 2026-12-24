@@ -56,3 +56,7 @@
 ## 붉은 협곡
 
 적갈색 절벽과 광맥, 갱목과 등불, 뿔과 용광로 갑주는 Three.js 도형으로 제작했다. OpenAI Sound로 생성한 원곡에서 폐광 진행곡과 전투곡, 승리곡을 잘라 페이드를 주고 Opus로 변환했다. 배포 경로는 `public/episode/3/{ridge,duel,victory}.ogg`다.
+
+## 눈먼 설원
+
+눈 쌓인 침엽수와 종루, 거울과 비석, 부유 교량과 부조는 Three.js 도형으로 만들었다. OpenAI Sound에서 생성한 원곡의 현악기, 타악기와 합주 구간을 각각 진행·전투·승리용으로 잘라 페이드 후 Opus로 변환했다. 배포 경로는 `public/episode/4/{ridge,duel,victory}.ogg`다.

@@ -16,11 +16,13 @@ import { Boss } from './boss';
 
 class ResonanceDrone extends Enemy {
   nextShot = Infinity;
+  mirage = false;
   constructor(readonly slot: number) {
     super(entityId(1100 + slot), 0, 0, 'black', 40, 100);
     this.hp = 0;
   }
   override heightAt() {
+    if (this.mirage) return this.ground + 1.45;
     return this.ground + (this.slot === 1 ? 3.7 : 2.05);
   }
   summon(knight: Eclipse, angle: number) {
@@ -37,6 +39,9 @@ class ResonanceDrone extends Enemy {
 
 export class Eclipse extends Boss {
   readonly drones = [new ResonanceDrone(0), new ResonanceDrone(1), new ResonanceDrone(2)];
+  mistakeAt = -Infinity;
+  reflectionAt = -Infinity;
+  sigil = 0;
   private clock: EclipseClock;
   private flankX = 0;
   private flankZ = 0;
@@ -69,6 +74,8 @@ export class Eclipse extends Boss {
   override reset() {
     super.reset();
     for (const drone of this.drones) drone.hp = 0;
+    this.mistakeAt = this.reflectionAt = -Infinity;
+    this.sigil = 0;
     this.fissures = [];
     this.slamAt = this.waveAt = -Infinity;
     this.lift = 0;
@@ -133,6 +140,41 @@ export class Eclipse extends Boss {
       drone.nextShot = world.tick + 95 + drone.slot * 38;
     }
     world.emit({ type: 'DRONE_TRIO', tick: world.tick, polarity: opposite(this.polarity) });
+  }
+
+  private reflect(world: World) {
+    const { tick } = world;
+    if (this.drones.some((d) => d.lastHit === tick)) {
+      this.mistakeAt = tick;
+      for (const d of this.drones) d.hp = 0;
+      world.barrage.shock(world, this.x, this.z, this.polarity);
+    }
+    if (
+      (tick - this.clock.since) % 450 !== 60 ||
+      tick < this.groggyUntil ||
+      tick - this.mistakeAt < 90
+    )
+      return;
+    this.reflectionAt = tick;
+    this.sigil = (this.sigil + 1) % 3;
+    const angle = this.aim(world);
+    for (const [i, unit] of [this, ...this.drones.slice(0, 2)].entries()) {
+      const side = (((i + this.sigil + 1) % 3) - 1) * 5.4;
+      unit.x = this.arena.x + Math.cos(angle) * side;
+      unit.z = this.arena.z + Math.sin(angle) * side;
+      if (unit instanceof ResonanceDrone) {
+        unit.hp = unit.maxHp;
+        unit.ground = this.ground;
+        unit.mirage = true;
+        unit.polarity = this.polarity;
+        unit.lastHit = unit.lastSwing = -Infinity;
+        unit.nextShot = tick + 97 + unit.slot * 63;
+      }
+    }
+    if (world.locked) {
+      world.locked = null;
+      world.emit({ type: 'LOCK', target: null, tick });
+    }
   }
 
   private support(world: World) {
@@ -362,6 +404,7 @@ export class Eclipse extends Boss {
         polarity: this.polarity,
       });
     }
+    if (world.field!.snow) this.reflect(world);
     this.support(world);
     if (tick < this.groggyUntil) {
       this.charge = 'idle';
@@ -381,7 +424,7 @@ export class Eclipse extends Boss {
       if (this.phase === 1 && age === 595) this.leap(world);
       if (this.phase === 1 && age === 655) this.land(world);
     }
-    if (!changed && !(world.campaign!.data.stageId === 3 && action === 'summon'))
+    if (!changed && !([3, 4].includes(world.campaign!.data.stageId) && action === 'summon'))
       this.pattern(world, action);
     this.arc(tick);
     this.move((tick - this.clock.since) % 900);

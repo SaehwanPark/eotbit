@@ -79,8 +79,11 @@ export abstract class Boss extends Enemy {
     campaign.update({
       bosses: { ...campaign.data.bosses, [this.kind]: true },
       ending,
-      ...(campaign.data.stageId === 2 && !ending
-        ? { shortcutOpen: true, activated: [...campaign.data.activated, 'midpoint' as const] }
+      ...([2, 4].includes(campaign.data.stageId) && !ending
+        ? {
+            shortcutOpen: campaign.data.stageId === 2,
+            activated: [...campaign.data.activated, 'midpoint' as const],
+          }
         : {}),
       clears: campaign.data.clears + Number(ending && campaign.data.stageId === 1),
     });

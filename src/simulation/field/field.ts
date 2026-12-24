@@ -1,3 +1,4 @@
+import { Snowfield } from './snow';
 import { planPlains } from '../../domain/world/plains';
 import { plainVersion } from '../../domain/progression/journey';
 import { passages } from '../../domain/world/passages';
@@ -15,6 +16,7 @@ import { Eclipse } from '../bosses/eclipse';
 import type { Boss } from '../bosses/boss';
 
 export class Field {
+  readonly snow: Snowfield | null;
   readonly stones;
   readonly layout: Highland;
   readonly posts;
@@ -55,6 +57,7 @@ export class Field {
 
   constructor(seed: number, version?: number, stage = 1) {
     this.layout = version === plainVersion ? planPlains(seed, stage) : planHighland(seed);
+    this.snow = stage === 4 ? new Snowfield() : null;
     this.stones = shrines.map((kind) => ({ kind, ...shrinePoint(this.layout.graph, kind) }));
     this.shortcut = new Shortcut(this.layout.graph);
     this.terrain = new Terrain(this.layout.graph, this.layout.terrainSeed, stage);
@@ -71,7 +74,7 @@ export class Field {
       this.terrain,
       this.traversal.sections,
       this.layout.spawns,
-    );
+    ).filter((p) => stage !== 4 || p.z < -125);
     for (const post of this.posts) this.enemies.push(new FieldEnemy(post, undefined, seed));
     for (const e of this.enemies) e.ground = Math.max(e.ground, this.traversal.terraceHeight(e));
     this.current = this.layout.graph.main[0]!;
@@ -96,6 +99,7 @@ export class Field {
     this.pushedAt = -Infinity;
     this.cleared.clear();
     this.shortcut.reset();
+    this.snow?.reset();
     for (const order of this.orders) order.reset();
     this.current = this.layout.graph.main[0]!;
     for (const enemy of this.enemies) enemy.reset(tick);
@@ -105,6 +109,7 @@ export class Field {
 
   get next() {
     const graph = this.layout.graph;
+    if (this.snow) return graph.main[graph.main.indexOf(this.current) + 1];
     return graph.main.find((site) => site.id > this.current.id);
   }
 
@@ -127,8 +132,20 @@ export class Field {
   }
 
   move(world: World, previousX: number, previousZ: number) {
-    if (this.layout.stageId === 4 && world.z < -10) {
+    if (this.layout.stageId === 5 && world.z < -10) {
       world.z = previousZ;
+    }
+    if (this.snow) {
+      const data = world.campaign!.data;
+      if (
+        (world.z < -118 && (!data.bosses.monolith || data.seals?.length !== 3)) ||
+        (((world.x >= 62 && previousX < 62) || (world.x < 62 && previousX >= 62)) &&
+          world.fighter.polarity !== 'black') ||
+        (world.x > 39 && world.x < 81 && Math.abs(world.z + 54) > 3.5)
+      ) {
+        world.x = previousX;
+        world.z = previousZ;
+      }
     }
     // 절벽 쪽 가장자리만 따라가서 문을 통과하지 않고 다음 능선으로 건너가는 것을 막는다.
     if (!this.monolith.active && !world.campaign!.data.bosses.monolith) {
@@ -201,8 +218,13 @@ export class Field {
         world.campaign!.update({ lamp: true });
     }
     const site = this.current;
-    if (site.kind === 'monolith') this.monolith.tryEnter(world);
-    if (site.kind === 'eclipse' && world.campaign!.data.bosses.monolith)
+    if (site.kind === 'monolith' && (!this.snow || (world.campaign!.data.seals?.length ?? 0) >= 2))
+      this.monolith.tryEnter(world);
+    if (
+      site.kind === 'eclipse' &&
+      world.campaign!.data.bosses.monolith &&
+      (!this.snow || world.campaign!.data.seals?.length === 3)
+    )
       this.eclipse.tryEnter(world);
     if (this.boss) {
       if (this.layout.stageId === 2)
