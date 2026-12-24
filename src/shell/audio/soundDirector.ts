@@ -90,6 +90,7 @@ export function soundDirector(manual: boolean) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
     if (event.code === 'KeyM') {
       muted = !muted;
+      if (muted) soundtrack.score.finishVictory();
       stop();
       if (!manual) {
         try {
@@ -106,7 +107,8 @@ export function soundDirector(manual: boolean) {
     if (document.hidden) stop();
   });
   function playSound(event: GameEvent, world: World) {
-    soundtrack.score.cue(event);
+    if (event.type !== 'BOSS_DEFEATED' || (!muted && !document.hidden && bgm > 0))
+      soundtrack.score.cue(event);
     if (event.type === 'RESTART') {
       stop(true);
       return;

@@ -12,17 +12,16 @@
 
 ## 바람마루 음악과 바람 소리
 
-엇빛 프로젝트 · OpenAI Sound로 생성한 기악곡 네 곡과 환경음 한 개를 편집했다. 외부 후보곡의 녹음이나 샘플은 사용하지 않았다. 2026-12-23에 [생성물 약관](https://openai.com/policies/terms-of-use/)을 확인했다. 프로젝트가 보유하는 권리 범위에서 다음 다섯 파일을 각각 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 배포한다. 원본의 권리와 무관한 타사 자료에는 적용되지 않는다.
+엇빛 프로젝트 · OpenAI Sound로 생성한 기악곡 세 곡과 환경음 한 개를 편집했다. 외부 후보곡의 녹음이나 샘플은 사용하지 않았다. 2026-12-23에 [생성물 약관](https://openai.com/policies/terms-of-use/)을 확인했다. 프로젝트가 보유하는 권리 범위에서 다음 네 파일을 각각 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 배포한다. 원본의 권리와 무관한 타사 자료에는 적용되지 않는다.
 
 | 파일 | 장면 | 원본에서 편집한 내용 |
 |---|---|---|
-| ridge.ogg | 능선 탐색과 비석 | 40초, 2.5초 교차 페이드 |
-| skirmish.ogg | 일반 교전 | 45초, 1.875초 교차 페이드 |
-| pillar.ogg | 선돌지기 | 42.667초, 1.333초 교차 페이드 |
-| umbra.ogg | 그늘바람 | 43.077초, 1.538초 교차 페이드 |
-| wind.ogg | 보스 처치 후 | 16초, 1.5초 교차 페이드 |
+| ridge.ogg | 바람길 · 탐색과 일반 교전 | 95초, 2.5초 교차 페이드 |
+| duel.ogg | 구름 위의 결투 · 두 보스 | 53.333초, 1.667초 교차 페이드 |
+| victory.ogg | 볕이 들다 · 보스 격파 | 6.5초, 끝음 페이드아웃, 한 번 재생 |
+| wind.ogg | 클리어 화면의 환경음 | 16초, 1.5초 교차 페이드 |
 
-[파일 출처](https://github.com/SaehwanPark/eotbit/tree/main/public/highland) · 모든 파일의 반복 경계와 음량을 조정하고 48kHz 스테레오 Ogg Opus로 변환했다. 재배포와 편집, 저장소 및 웹 게임 수록 시 파일명, 엇빛 프로젝트, 출처와 라이선스 링크, 변경 사항을 표시한다.
+[파일 출처](https://github.com/SaehwanPark/eotbit/tree/main/public/highland) · 반복곡의 연결부와 각 파일의 음량을 조정하고 48kHz 스테레오 Ogg Opus로 변환했다. 재배포와 편집, 저장소 및 웹 게임 수록 시 파일명, 엇빛 프로젝트, 출처와 라이선스 링크, 변경 사항을 표시한다.
 
 ## 게임에 사용한 외부 애셋
 
