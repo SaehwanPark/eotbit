@@ -1,3 +1,4 @@
+import { readRuler } from './ruler';
 import { dialSector, handTouches } from '../../../src/domain/world/capital';
 import { contactTicks } from '../../../src/simulation/charge';
 import assert from 'node:assert/strict';
@@ -46,8 +47,19 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
       pilot.walk(field.eclipse.vent, 0.45);
       pilot.turn(field.eclipse.summit);
       pilot.checkpoint(true);
+      if (pilot.demonstrate) {
+        pilot.act(71, [], ['jump']);
+        assert(field.eclipse.crossing && !fighter.airborne && field.traversal.wind(world));
+        assert(!barrage.shots.count);
+        pilot.checkpoint(true);
+        pilot.steps.at(-1)!.expect!['boss'] = { crossing: true, elevated: false };
+      }
       pilot.act(40, ['forward'], ['jump']);
       pilot.checkpoint(true);
+      if (pilot.demonstrate) {
+        pilot.steps.at(-1)!.expect!['boss'] = { crossing: true, elevated: false };
+        pilot.steps.at(-1)!.expect!['hazards'] = { shots: 0 };
+      }
       pilot.act(45);
       assert(field.eclipse.elevated, '높은 섬 착지 실패');
       continue;
@@ -102,6 +114,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
     const tap: Action[] = [];
     const recover = pilot.healAfter;
     if (ready && hp <= stats.maxHp - recover && world.rewards.heals) tap.push('heal');
+    if (boss === field.eclipse && readRuler(pilot, captures, tap)) continue;
     const left = contactTicks(world, boss, boss.angle, boss.warningAt + boss.warningLength - tick);
     if (
       pilot.policy?.stopAtMidpoint &&
@@ -226,7 +239,12 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
         pilot.act(6, run, tap);
         continue;
       }
-      if (boss === field.eclipse && handTouches(dial.age + 13, x, z) && stamina >= 20 && !danger) {
+      if (
+        boss === field.eclipse &&
+        handTouches(dial.handAge(13), x, z) &&
+        stamina >= 20 &&
+        !danger
+      ) {
         pilot.act(12, [], [...tap, 'jump']);
         continue;
       }

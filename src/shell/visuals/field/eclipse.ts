@@ -1,3 +1,4 @@
+import { firingLines } from './ruler';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { armorBatch } from '../armorBatch';
 import { emitLight } from '../../engine/bloom';
@@ -293,6 +294,7 @@ function reflections(scene: Scene, world: World) {
   };
 }
 export function createEclipse(scene: Scene, world: World) {
+  const lines = firingLines(scene, world);
   const copies = world.field!.snow ? reflections(scene, world) : null;
   const boss = world.field!.eclipse;
   const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = knight();
@@ -354,6 +356,7 @@ export function createEclipse(scene: Scene, world: World) {
   return () => {
     impact(world);
     copies?.();
+    lines?.();
     root.visible =
       !world.campaign!.data.night &&
       !world.campaign!.data.bosses.eclipse &&

@@ -40,13 +40,19 @@ export function exposeSession(
             rock: world.field.monolith.rock,
             gustSide: world.field.monolith.gustSide,
             bell: world.field.monolith.bell,
+            sigil: world.field.eclipse.sigil,
+            reflectionAt: world.field.eclipse.reflectionAt,
+            lines: world.field.eclipse.lines,
+            fissures: world.field.eclipse.fissures,
             warningAt: world.field.boss.warningAt,
             warningLength: world.field.boss.warningLength,
             groggyUntil: world.field.boss.groggyUntil,
             ...(world.field.snow
               ? {
                   copies: world.field.eclipse.drones.filter((d) => d.hp > 0).length,
-                  wrong: world.tick - world.field.eclipse.mistakeAt < 90,
+                  wrong:
+                    world.tick - world.field.eclipse.mistakeAt < 90 &&
+                    world.field.eclipse.reflectionAt <= world.field.eclipse.mistakeAt,
                 }
               : {}),
           }
@@ -93,6 +99,8 @@ export function exposeSession(
               ? {
                   clock: {
                     ...world.field.clockwork.timing,
+                    handAge: world.field.clockwork.handAge(),
+                    reversing: world.field.clockwork.reversing,
                     age: world.field.clockwork.age,
                     zone: world.field.clockwork.zone,
                     bell: world.field.clockwork.soundedAt === world.tick,

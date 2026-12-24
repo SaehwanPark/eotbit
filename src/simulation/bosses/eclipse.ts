@@ -1,3 +1,13 @@
+import { chainStart, hasChain, type KeeperStage } from '../../domain/bosses/keeper';
+import {
+  type FiringLine,
+  rulerRush,
+  rulerCycles,
+  rulerPatterns,
+  cracksAt,
+  crossAt,
+  riftCue,
+} from '../../domain/bosses/ruler';
 import { payout } from '../../domain/progression/economy';
 import { type Fissure, intersectsCrack } from '../../domain/world/gorge';
 import { rulers } from '../../domain/progression/chapters';
@@ -102,6 +112,9 @@ export class Eclipse extends Boss {
     this.mistakeAt = this.reflectionAt = -Infinity;
     this.sigil = 0;
     this.fissures = [];
+    this.lines = [];
+    this.sequenceAt = 0;
+    this.reflectAngle = 0;
     this.slamAt = this.waveAt = -Infinity;
     this.lift = 0;
     this.followUp = 'none';
@@ -167,7 +180,7 @@ export class Eclipse extends Boss {
     world.emit({ type: 'DRONE_TRIO', tick: world.tick, polarity: opposite(this.polarity) });
   }
 
-  private reflect(world: World) {
+  private reflect(world: World, shift?: boolean) {
     const { tick } = world;
     if (this.drones.some((d) => d.lastHit === tick)) {
       this.mistakeAt = tick;
@@ -175,14 +188,16 @@ export class Eclipse extends Boss {
       world.barrage.shock(world, this.x, this.z, this.polarity);
     }
     if (
-      (tick - this.clock.since) % 450 !== 60 ||
-      tick < this.groggyUntil ||
-      tick - this.mistakeAt < 90
+      shift !== undefined
+        ? !shift
+        : (tick - this.clock.since) % 450 !== 60 ||
+          tick < this.groggyUntil ||
+          tick - this.mistakeAt < 90
     )
       return;
     this.reflectionAt = tick;
     this.sigil = (this.sigil + 1) % 3;
-    const angle = this.aim(world);
+    const angle = shift ? this.reflectAngle : this.aim(world);
     for (const [i, unit] of [this, ...this.drones.slice(0, 2)].entries()) {
       const side = (((i + this.sigil + 1) % 3) - 1) * 5.4;
       unit.x = this.arena.x + Math.cos(angle) * side;
@@ -505,12 +520,159 @@ export class Eclipse extends Boss {
     if (age > 620) this.approach(this.arena.x, this.arena.z, 9);
   }
 
+  lines: FiringLine[] = [];
+  private sequenceAt = 0;
+  private reflectAngle = 0;
+
+  private returnFire(w: World, age: number) {
+    const previous = this.polarity;
+    const tone = (c: Polarity) => (c === 'white' ? '◇ 백' : '△ 흑');
+    if (age === 36) {
+      const a = this.aim(w);
+      for (let j = -4; j <= 4; j++) {
+        const heading = a + j * 0.31;
+        w.barrage.shots.spawn(
+          previous,
+          this.x,
+          this.ground + hazards.playerHeight,
+          this.z,
+          Math.sin(heading) * 11,
+          0,
+          -Math.cos(heading) * 11,
+          10,
+          0.35,
+          510,
+          0,
+          true,
+        );
+      }
+      w.emit({ type: 'VOLLEY', tick: w.tick, x: this.x, z: this.z, polarity: previous });
+    }
+    if (age < 240) this.cue = tone(previous) + '  귀환탄  ·  테두리에서 되돌아옵니다';
+    if (age === 240) {
+      this.lines = [
+        { x: this.x, z: this.z, angle: this.aim(w), at: w.tick + 90, color: opposite(previous) },
+      ];
+    }
+    if (age >= 240 && age < 330)
+      this.cue = tone(previous) + '  귀환  →  정면 ' + tone(opposite(previous));
+    if (age === 330) this.polarity = opposite(previous);
+    if (age >= 330 && age < 397) this.cue = '정면 사격  ·  ' + tone(this.polarity);
+  }
+
+  private fireLines(w: World) {
+    for (const line of this.lines) {
+      if (w.tick !== line.at) continue;
+      for (const flank of [-1, 0, 1]) {
+        const offset = flank * 1.62;
+        this.shoot(
+          w,
+          line.x + offset * Math.cos(line.angle),
+          line.z + offset * Math.sin(line.angle),
+          line.angle,
+          14,
+          12,
+          line.color,
+        );
+      }
+      w.emit({ type: 'VOLLEY', tick: w.tick, x: line.x, z: line.z, polarity: line.color });
+    }
+    if (this.lines[0] && w.tick >= this.lines[0].at) this.lines = [];
+  }
+
+  private checkFissures(w: World) {
+    for (const crack of this.fissures)
+      if (w.tick === crack.at && intersectsCrack(crack, w) && w.ground - this.ground < 0.65)
+        w.defend({ kind: 'slam', damage: 26 }, this.x - w.x, this.z - w.z);
+  }
+
+  private sequence(w: World, stage: KeeperStage) {
+    const { tick, barrage } = w;
+    if (this.extensionAt === null) {
+      this.charge = 'idle';
+      this.followUp = 'none';
+      this.slamAt = -Infinity;
+      this.lift = 0;
+      this.fissures = [];
+      for (const drone of this.drones) drone.hp = 0;
+      barrage.clear();
+      this.extensionAt = this.sequenceAt = chainStart(
+        stage,
+        tick,
+        this.groggyUntil,
+        w.field!.clockwork?.age ?? 0,
+      );
+    }
+    if (tick - this.sequenceAt >= rulerCycles[stage])
+      this.sequenceAt = chainStart(stage, tick, this.groggyUntil, w.field!.clockwork?.age ?? 0);
+    const age = tick - this.sequenceAt;
+    this.cue = '';
+    if (age < 0 || tick < this.groggyUntil) {
+      this.charge = 'idle';
+      if (tick >= this.groggyUntil) this.approach(this.arena.x, this.arena.z, 7);
+      return;
+    }
+    if (age === 0) {
+      this.chain(w, rulerPatterns[stage]);
+      if (tick > this.extensionAt && stage !== 2) this.polarity = opposite(this.polarity);
+    }
+    switch (stage) {
+      case 2:
+        this.returnFire(w, age);
+        break;
+      case 3:
+        if (age === 0) this.fissures = cracksAt(w, this.aim(w), tick);
+        this.cue = riftCue(age);
+        this.checkFissures(w);
+        if (age === 276) this.wave(w);
+        break;
+      case 4:
+        if (age === 0) this.reflectAngle = this.aim(w);
+        this.reflect(w, age === 42 || age === 190);
+        this.support(w);
+        if (age <= 310)
+          this.cue =
+            age < 42
+              ? '첫 거울  ·  문양 확인'
+              : age < 190
+                ? '다음 거울  ·  본체 이동'
+                : '두 번째 거울  ·  발밑 문양 확인';
+        if (age === 302) this.wave(w);
+        if (age === 352) for (const d of this.drones) d.hp = 0;
+        break;
+      case 5: {
+        const dial = w.field!.clockwork!;
+        if (age === 0) dial.warnReversal();
+        if (age < 189)
+          this.cue = age < 60 ? '무음  ·  바늘이 곧 반대로 돕니다' : '바늘 역회전  ·  점프';
+        if (age === 231) this.wave(w);
+        break;
+      }
+      case 6: {
+        if (age === 0) this.lines = crossAt(w, this.aim(w), tick + 84);
+        if (age < 84) this.cue = '교차 사격  ·  두 선 밖으로';
+        if (age === 152) this.homing(w);
+        if (age === 210) this.wave(w);
+        break;
+      }
+    }
+    this.fireLines(w);
+    const rush = rulerRush[stage];
+    if (age === rush - 48) this.warn(w, 48);
+    if (age === rush) this.dash(w);
+    if (this.charge === 'rush') this.advanceDash(w, 31);
+    else if (this.charge === 'idle' && ((stage !== 4 && stage !== 2) || age > rush + 24))
+      this.approach(this.arena.x, this.arena.z, 7);
+  }
+
   think(world: World) {
     if (!this.active) return;
     this.moving = false;
     const { tick } = world;
     if (this.ascent) return this.ascend(world);
-    if (this.hard && this.phase === 2 && this.hp <= this.maxHp * 0.3)
+    const stage = world.field!.layout.stageId;
+    if (this.hard && this.phase === 2 && hasChain(stage)) return this.sequence(world, stage);
+    if (this.hard && stage === 1 && this.phase === 2 && this.hp <= this.maxHp * 0.3)
       return this.eclipseChain(world);
     const action = eclipseAction(this.clock, tick);
     const completed =
@@ -542,6 +704,7 @@ export class Eclipse extends Boss {
       world.locked = null;
       return;
     }
+    if (changed && this.hard && hasChain(stage)) return this.sequence(world, stage);
     if (world.field!.snow) this.reflect(world);
     this.support(world);
     if (tick < this.groggyUntil) {
@@ -555,9 +718,7 @@ export class Eclipse extends Boss {
     const x = this.x,
       z = this.z;
     if (world.campaign!.data.stageId === 3) {
-      for (const crack of this.fissures)
-        if (tick === crack.at && intersectsCrack(crack, world) && world.ground - this.ground < 0.65)
-          world.defend({ kind: 'slam', damage: 26 }, this.x - world.x, this.z - world.z);
+      this.checkFissures(world);
       const age = (tick - this.clock.since) % 900;
       if (this.phase === 1 && age === 595) this.leap(world);
       if (this.phase === 1 && age === 655) this.land(world);

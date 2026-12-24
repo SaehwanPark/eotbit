@@ -277,6 +277,26 @@ export function capital(scene: Scene, foreground: Plane) {
   blade.add(center);
   hand.add(blade);
   hand.position.z = -470;
+  // 무음 박자에는 반전될 위치에 금색 잔상을 고정하고 다음 진행 방향을 바닥에 찍는다.
+  const future = new Group();
+  const echo = new Mesh(
+    new BoxGeometry(0.36, 0.03, 18),
+    new MeshBasicMaterial({ color: 0xffe887 }),
+  );
+  echo.position.set(0, 0.105, -13);
+  future.add(echo);
+  const indicators = new Group();
+  const arrowInk = new MeshBasicMaterial({ color: 0xffdd7a });
+  for (const r of [5, 10, 16, 20])
+    for (const flank of [-1, 1]) {
+      const mark = new Mesh(new BoxGeometry(1.25, 0.04, 0.21), arrowInk);
+      mark.position.set(1.38, 0.133, -r + flank * 0.37);
+      mark.rotation.y = flank * 0.63;
+      indicators.add(mark);
+    }
+  future.add(indicators);
+  future.position.z = -470;
+  scene.add(future);
   const wreck = new Masonry();
   for (const side of [-1, 1]) {
     wreck.block(side * 2, 0.84, -478, 1.6, 2.4, 2, 0xd38d39, side * 0.72);
@@ -293,7 +313,13 @@ export function capital(scene: Scene, foreground: Plane) {
     cogwheel.rotation.z = data.shortcutOpen ? 0 : w.tick * 0.013;
     gold.emissive.setHex(data.shortcutOpen ? 0x247f92 : 0xad5206);
     hand.visible = c.zone === 'eclipse' && w.field!.eclipse.active;
-    hand.rotation.y = -clockAngle(c.age);
+    hand.rotation.y = -clockAngle(c.handAge());
+    future.visible = hand.visible && c.reversing;
+    if (future.visible) {
+      future.rotation.y = -clockAngle(c.handAge(c.reverseAt! - c.age));
+      indicators.scale.x = -c.direction;
+      echo.material.color.setHex(c.reverseAt! - c.age < 18 ? 0xfff5c2 : 0xe9ad32);
+    }
     blade.material.color.setHex(c.age < 0 ? 0xffc44a : 0xff5347);
     remains.visible = data.bosses.eclipse;
     guards(w);

@@ -36,3 +36,12 @@ export function crossAt(p: Point, angle: number, at: number): FiringLine[] {
     };
   });
 }
+
+export const rulerRush = { 2: 478, 3: 383, 4: 378, 5: 307, 6: 314 } as const;
+
+export function riftCue(age: number) {
+  if (age <= 88) return '균열 Ⅰ  ·  중앙에서 옆으로';
+  if (age <= 176) return '균열 Ⅱ  ·  두 줄 사이로';
+  if (age <= 264) return '균열 Ⅲ  ·  다시 옆으로';
+  return '';
+}

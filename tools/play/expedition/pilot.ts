@@ -59,6 +59,7 @@ export interface Policy {
   stopAtMidpoint?: boolean;
 }
 export class Pilot {
+  demonstrate = false;
   policy?: Policy;
   private lastPress = 0;
   overflow = 0;
