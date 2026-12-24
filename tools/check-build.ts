@@ -107,12 +107,31 @@ try {
   const doubleTap = guide.locator('#double-tap');
   assert(await doubleTap.isChecked());
   await doubleTap.uncheck();
+  const autoHeal = guide.locator('#auto-heal');
+  assert(await autoHeal.isChecked());
+  await autoHeal.uncheck();
   const bgm = guide.locator('#bgm'),
     effects = guide.locator('#effects');
+  const bgmMute = guide.locator('#bgm-mute'),
+    effectsMute = guide.locator('#effects-mute');
   await bgm.fill('0');
   await effects.fill('35');
+  assert(!(await bgmMute.isChecked()));
+  assert(!(await effectsMute.isChecked()));
   await key('KeyM');
-  assert.equal(await page.locator('#sound-state').textContent(), '소리 켜기');
+  assert(await bgmMute.isChecked());
+  assert(!(await effectsMute.isChecked()));
+  assert.equal(await page.locator('#bgm-state').textContent(), '배경음 켜기');
+  assert.equal(await page.locator('#effects-state').textContent(), '효과음 끄기');
+  await key('KeyN');
+  assert(await bgmMute.isChecked());
+  assert(await effectsMute.isChecked());
+  assert.equal(await page.locator('#effects-state').textContent(), '효과음 켜기');
+  await key('KeyM');
+  assert(!(await bgmMute.isChecked()));
+  assert(await effectsMute.isChecked());
+  assert.equal(await page.locator('#bgm-state').textContent(), '배경음 끄기');
+  assert.equal(await page.locator('#effects-state').textContent(), '효과음 켜기');
   await key('KeyT');
   await guide.locator('summary').click();
   const credits = (await readFile('dist/CREDITS.txt', 'utf8')).trim();
@@ -159,10 +178,16 @@ try {
   await key('KeyI');
   await guide.waitFor();
   assert(!(await doubleTap.isChecked()));
+  assert(!(await autoHeal.isChecked()));
   assert.equal(await bgm.inputValue(), '0');
   assert.equal(await effects.inputValue(), '35');
-  assert.equal(await page.locator('#sound-state').textContent(), '소리 켜기');
-  await key('KeyM');
+  assert(!(await bgmMute.isChecked()));
+  assert(await effectsMute.isChecked());
+  assert.equal(await page.locator('#bgm-state').textContent(), '배경음 끄기');
+  assert.equal(await page.locator('#effects-state').textContent(), '효과음 켜기');
+  await key('KeyN');
+  assert(!(await effectsMute.isChecked()));
+  assert.equal(await page.locator('#effects-state').textContent(), '효과음 끄기');
   await key('Escape');
   await guide.waitFor({ state: 'hidden' });
 

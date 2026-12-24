@@ -28,7 +28,7 @@ try {
   const step = (n = 1) => page.evaluate((n) => window.__EOTBIT_PLAY__!.advance(n).player, n);
   await page.goto(url + '?playtest&seed=2026', { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.__EOTBIT_PLAY__);
-  await page.keyboard.press('m');
+  await page.keyboard.press('n');
   await page.waitForFunction(() => {
     window.__EOTBIT_PLAY__!.advance(1);
     return window.audioProbe().loops.length === 1;
@@ -169,7 +169,7 @@ try {
     }
     assert.equal(count, name === 'saber-ignite' ? 6 : 4);
   }
-  await page.keyboard.press('m');
+  await page.keyboard.press('n');
   await page.waitForFunction(() => !window.audioProbe().active);
   const { starts, ...stopped } = await state();
   console.log('반복·제동·전환·재시작·음소거', {

@@ -19,7 +19,7 @@ function start(save: Journey) {
     tap();
     expect(world.fighter.hp).toBe(0);
   }
-  return { world, campaign: world.campaign!, tap, events, fall };
+  return { world, campaign: world.campaign!, input, tap, events, fall };
 }
 
 it('레벨 비용을 한 번만 쓰며 비석에서 나온 뒤 최대 체력과 회복량을 적용한다', () => {
@@ -42,6 +42,60 @@ it('레벨 비용을 한 번만 쓰며 비석에서 나온 뒤 최대 체력과 
   tap(control.heal);
   expect(world.fighter.hp).toBe(96);
   expect(world.rewards.heals).toBe(0);
+  expect(events.filter((e) => e.type === 'HEAL')).toHaveLength(1);
+});
+
+it('자동 회복은 기본 켜짐이며 회복량 손실이 없을 때만 틱당 하나씩 소비한다', () => {
+  const { world, campaign, input, tap, events } = start({
+    ...highlandJourney(0),
+    heals: 2,
+  });
+  expect(input.autoHeal).toBe(true);
+  const { maxHp, heal } = world.fighter.stats;
+  world.fighter.hp = maxHp - heal + 1;
+  tap();
+  expect(world.rewards.heals).toBe(2);
+  expect(world.fighter.hp).toBe(maxHp - heal + 1);
+  expect(events.filter((e) => e.type === 'HEAL')).toHaveLength(0);
+
+  world.fighter.hp = maxHp - heal;
+  tap();
+  expect(world.rewards.heals).toBe(1);
+  expect(world.fighter.hp).toBe(maxHp);
+  expect(campaign.lastHeal).toBe(world.tick);
+  expect(campaign.dirty).toBe(true);
+  expect(events.filter((e) => e.type === 'HEAL')).toEqual([
+    { type: 'HEAL', tick: world.tick, amount: heal },
+  ]);
+
+  world.rewards.heals = 2;
+  world.fighter.hp = maxHp - heal * 2;
+  tap();
+  expect(world.rewards.heals).toBe(1);
+  expect(world.fighter.hp).toBe(maxHp - heal);
+  tap();
+  expect(world.rewards.heals).toBe(0);
+  expect(world.fighter.hp).toBe(maxHp);
+
+  world.rewards.heals = 1;
+  world.fighter.hp = 0;
+  tap();
+  expect(world.rewards.heals).toBe(1);
+});
+
+it('자동 회복을 끄면 손실이 없어도 수동 입력 전에는 소비하지 않는다', () => {
+  const { world, input, tap, events } = start({
+    ...highlandJourney(0),
+    heals: 1,
+  });
+  input.autoHeal = false;
+  world.fighter.hp = world.fighter.stats.maxHp - world.fighter.stats.heal;
+  tap();
+  expect(world.rewards.heals).toBe(1);
+  expect(events.filter((e) => e.type === 'HEAL')).toHaveLength(0);
+  tap(control.heal);
+  expect(world.rewards.heals).toBe(0);
+  expect(world.fighter.hp).toBe(world.fighter.stats.maxHp);
   expect(events.filter((e) => e.type === 'HEAL')).toHaveLength(1);
 });
 

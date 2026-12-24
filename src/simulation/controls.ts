@@ -28,6 +28,7 @@ export type Control = (typeof control)[keyof typeof control];
 
 export class Controls {
   doubleTap = true;
+  autoHeal = true;
   private taps = new Map<number, number>();
   private sprintKey = 0;
 

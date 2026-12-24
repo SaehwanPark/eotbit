@@ -872,7 +872,7 @@ kbd {
     padding-inline: 0.28rem;
   }
 }
-@media (max-width: 1350px) {
+@media (max-width: 1230px) {
   #bgm-state,
   #effects-state {
     display: none;

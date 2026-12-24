@@ -92,11 +92,7 @@ export function soundDirector(manual: boolean) {
   const show = () => {
     bgmStatus.textContent = bgmMuted ? '배경음 켜기' : '배경음 끄기';
     bgmStatus.parentElement?.classList.toggle('muted', bgmMuted);
-    effectsStatus.textContent = failed
-      ? '소리 없음'
-      : effectsMuted
-        ? '효과음 켜기'
-        : '효과음 끄기';
+    effectsStatus.textContent = failed ? '소리 없음' : effectsMuted ? '효과음 켜기' : '효과음 끄기';
     effectsStatus.parentElement?.classList.toggle('muted', effectsMuted || failed);
     if (bgmToggle) bgmToggle.checked = bgmMuted;
     if (effectsToggle) effectsToggle.checked = effectsMuted;
