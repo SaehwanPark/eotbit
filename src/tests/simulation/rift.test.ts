@@ -308,3 +308,122 @@ for (const difficulty of ['easy', 'normal', 'hard'] as const)
         }
       },
     );
+
+it('어려움 쌍성은 양쪽에 역할을 알린 뒤 교대하고 첫 쳐내기부터 168틱 연결을 끊는다', () => {
+  const { f, w, at, input, run, events } = setup('twins', {
+    ...sceneJourney('twins', 2026)!,
+    rating: begin('hard'),
+  });
+  const b = f.twins!;
+  at(b.arena.x + 4.4, b.arena.z + 7);
+  expect(b.maxHp).toBe(9259);
+  expect(b.partner.maxHp).toBe(b.maxHp);
+  b.hp = Math.floor(b.maxHp * 0.54);
+  run();
+  const next = b.partner.x;
+  expect(b.swapping).toBe(true);
+  run(65);
+  expect(b.swapping).toBe(true);
+  run();
+  expect(b.swapped).toBe(true);
+  expect(b.x).toBe(next);
+  run(6);
+  expect(w.barrage.beams[0]!.x).toBe(b.partner.x);
+  run(162);
+  expect(b.charge).toBe('rush');
+  w.yaw = Math.atan2(b.x - w.x, w.z - b.z);
+  while (b.charge === 'rush' && w.tick < 302) {
+    if (Math.hypot(w.x - b.x, w.z - b.z) < 3.6) input.pressed = input.held = control.guard;
+    run();
+  }
+  expect(b.brokenUntil - w.tick).toBe(168);
+  expect(b.groggyUntil).toBe(b.partner.groggyUntil);
+  const during = b.hp;
+  b.hurt(100, w.tick);
+  expect(b.hp).toBe(during - 100);
+  run(167);
+  expect(events.filter((e) => e.type === 'BOSS_CHAIN')).toHaveLength(1);
+  run();
+  expect(b.swapping).toBe(true);
+  expect(events.filter((e) => e.type === 'BOSS_CHAIN')).toHaveLength(2);
+  w.respawn();
+  expect(b.swapping || b.swapped).toBe(false);
+  expect(b.brokenUntil).toBe(0);
+  expect(b.partner.hp).toBe(0);
+});
+it('어려움 백야가 광륜 통로를 유지하고 표시한 반전축부터 같은 각도를 거꾸로 지난다', () => {
+  const { noon, w, at, run } = setup('noon', {
+    ...sceneJourney('noon', 2026)!,
+    rating: begin('hard'),
+  });
+  at(noon.x, noon.z + 12);
+  expect(noon.maxHp).toBe(12600);
+  w.fighter.hp = 8000;
+  noon.hp = noon.maxHp / 2;
+  run(2);
+  const gap = noon.haloGap;
+  run(129);
+  expect(noon.haloGap).toBe(gap);
+  const s = w.barrage.shots;
+  for (let i = 0; i < s.count; i++) {
+    expect(Math.cos(Math.atan2(s.vx[i]!, -s.vz[i]!) - gap)).toBeLessThan(Math.cos(0.31));
+  }
+  run(132);
+  expect(noon.reversing).toBe(true);
+  const beam = w.barrage.beams[0]!;
+  const axis = noon.turnAngle;
+  const point = () => [beam.endX, beam.endZ];
+  const start = point();
+  run(42);
+  expect(beam.endX).toBeCloseTo(beam.x + 30 * Math.sin(axis));
+  expect(noon.reversing).toBe(false);
+  run(42);
+  expect(point()).toEqual(start);
+  w.respawn();
+  expect(noon.reversing).toBe(false);
+  expect(noon.haloAt).toBe(-Infinity);
+  expect(beam.active).toBe(false);
+});
+
+for (const first of ['black', 'white'] as const)
+  it('어려움 첫밤 · ' + first + ' 다음에 팔·돌격·복귀·반대 색 보급을 거치고 한 번만 깬다', () => {
+    const { night, at, run, w, events } = setup('night', {
+      ...sceneJourney('night', 2026)!,
+      rating: begin('hard'),
+    });
+    at(night.x, night.z + 13);
+    expect(night.maxHp).toBe(11280);
+    night.hurt(20000, w.tick);
+    night.release(first, w.tick);
+    const since = w.tick;
+    run(24);
+    expect(night.interlude).toBe(true);
+    expect(night.sweepAt).toBe(since + 72);
+    expect(night.charge).toBe('idle');
+    night.release(opposite(first), w.tick);
+    expect(night.extinguished.size).toBe(1);
+    run(90);
+    expect(night.charge).toBe('warning');
+    expect(night.cue).toContain('금빛');
+    expect(w.fighter.gauge).toBe(0);
+    w.x += 5;
+    run(54);
+    expect(night.charge).toBe('rush');
+    for (let n = 0; night.interlude && n < 360; n++) run();
+    expect(night.interlude).toBe(false);
+    expect(Math.hypot(night.x - w.x, night.z - w.z)).toBeLessThanOrEqual(12);
+    run(30);
+    const supply = events.find((e) => e.type === 'VOLLEY');
+    expect(supply).toMatchObject({ polarity: opposite(first) });
+    expect(events.filter((e) => e.type === 'BOSS_CHAIN')).toHaveLength(1);
+    expect(night.hp).toBe(night.maxHp * 0.16);
+    expect(night.release(opposite(first), w.tick)).toBe(true);
+    expect(night.shielding).toBe(false);
+    night.hurt(5, w.tick + 1);
+    expect(night.hp).toBe(night.maxHp * 0.16 - 5);
+    w.respawn();
+    expect(night.interlude).toBe(false);
+    expect(night.extinguished.size).toBe(0);
+    expect(night.cue).toBe('');
+    expect(night.extensionAt).toBeNull();
+  });

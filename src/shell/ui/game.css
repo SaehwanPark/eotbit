@@ -636,6 +636,23 @@ kbd {
   letter-spacing: 0.3em;
   background: linear-gradient(90deg, transparent, #092337c7 30%, #092337c7 70%, transparent);
 }
+.twin-role {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 0.25em;
+  color: #b0ffff;
+  background: #072033e8;
+  padding: 0.16em 0.65em;
+  border: 1px solid currentColor;
+  font-weight: 700;
+  font-size: clamp(0.78rem, 1.95vh, 1.35rem);
+  box-shadow: 0 0 0.75em #080d2c99;
+  white-space: nowrap;
+}
+.twin-role.rush {
+  color: #ffe184;
+  background: #301909e8;
+}
 #boss-alert.warning {
   color: #ffdc74;
   background: linear-gradient(90deg, transparent, #3b2721cc 30%, #3b2721cc 70%, transparent);

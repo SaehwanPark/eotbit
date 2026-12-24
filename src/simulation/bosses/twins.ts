@@ -100,7 +100,7 @@ export class Twins extends Monolith {
       this.chain(w, '역할 교대');
       this.swapping = true;
       this.swapped = false;
-      this.cue = '역할 교대  ·  금빛은 돌격, 푸른 두 줄은 빔';
+      this.cue = '역할 교대  ·  두 표식을 보세요';
     }
     if (age === exchange.swap) {
       this.swap(w);

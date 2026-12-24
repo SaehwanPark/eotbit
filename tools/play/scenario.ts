@@ -59,6 +59,8 @@ export async function readScenario(source: string) {
         z.enum(['easy', 'normal', 'hard']).parse(source.slice(7)),
       ),
     );
+  if (source === 'duel-15-retry')
+    return scenarioSchema.parse((await import('./expedition/duel')).firstNight('white', true));
   if (source === 'duel-15-white')
     return scenarioSchema.parse((await import('./expedition/duel')).firstNight('white'));
   if (source.startsWith('duel-'))
