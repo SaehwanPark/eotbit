@@ -11,6 +11,7 @@ import { newJourney } from '../src/domain/progression/journey';
 import { GameSave } from '../src/shell/storage/gameSave';
 import { World } from '../src/simulation/worldRuntime';
 
+const added = new Map<Chapter, { regular: number; extra: number }>();
 function verify(seed: number, stage: Chapter, income: Income) {
   let start = newJourney(seed);
   for (const chapter of [2, 3, 4, 5, 6, 7] as const) {
@@ -31,6 +32,38 @@ function verify(seed: number, stage: Chapter, income: Income) {
   const field = world.field!;
   const budget = income.enter(stage, field);
   const { graph, spawns } = field.layout;
+  const count = field.enemies.length;
+  const ids = new Set(field.enemies.map((e) => e.id));
+  field.deploy(true);
+  assert.equal(field.enemies.length, count + field.reserves.length);
+  // 19명인 설원에서는 정수 트리오로 20~30%를 만들 수 없다. 가장 가까운 세 명 단위와 장별 비율을 함께 확인한다.
+  assert.equal(
+    field.reserves.length,
+    3 * Math.round(count / 12),
+    '증원 ' + field.reserves.length + '/' + count,
+  );
+  const total = added.get(stage) ?? { regular: 0, extra: 0 };
+  total.regular += count;
+  total.extra += field.reserves.length;
+  added.set(stage, total);
+  for (const enemy of field.reserves) {
+    assert(!ids.has(enemy.id));
+    ids.add(enemy.id);
+    const { site } = enemy.spawn;
+    assert((site.kind === 'arena' || site.kind === 'branch') && site !== spawns[0]!.site);
+    assert.equal(
+      field.reserves.filter(
+        (e) => e.spawn.group === enemy.spawn.group && e.polarity === enemy.polarity,
+      ).length,
+      3,
+    );
+    assert(field.canStand(enemy.x, enemy.z), '증원 위치 ' + site.name + ' ' + enemy.id);
+    assert(!field.traversal.section(enemy));
+    assert(Math.hypot(enemy.x - site.x, enemy.z - site.z) < site.flatRadius);
+  }
+  field.deploy(false);
+  assert.equal(field.enemies.length, count);
+  assert(field.reserves.every((e) => e.hp === 0));
   assert.equal(field.traversal.sections.length, stage === 6 ? 7 : stage === 7 ? 1 : 0);
   for (const c of field.traversal.sections) {
     assert(feasible(c.stones), c.name);
@@ -143,6 +176,19 @@ for (let seed = 0; seed < 1000; seed++) {
       throw Error(stage + '장 시드 ' + seed, { cause });
     }
   }
+}
+for (const [stage, { regular, extra }] of added) {
+  assert(extra >= regular * 0.2 && extra <= regular * 0.3);
+  console.log(
+    stage +
+      '장 어려움 증원 ' +
+      extra +
+      ' / ' +
+      regular +
+      ' (' +
+      ((100 * extra) / regular).toFixed(1) +
+      '%)',
+  );
 }
 for (const [chapter, { gross, crystals }] of minimum)
   console.log(

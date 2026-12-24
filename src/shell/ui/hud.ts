@@ -300,23 +300,6 @@ function promptFor(world: World) {
         world.z > -236
       )
         return '시계탑 오른쪽 톱니에서 Q';
-      if (clock.zone) {
-        const { warning, remaining, down } = clock.timing;
-        const side = (s: string) => (s === 'left' ? '왼쪽' : '오른쪽');
-        if (warning)
-          return (
-            side(warning) +
-            ' 침수까지 ' +
-            (Math.ceil(remaining / 6) / 10).toFixed(1) +
-            '초   ·   ◇ 고정 지붕'
-          );
-        if (down)
-          return (
-            side(down) +
-            ' 침수   ·   ' +
-            (clock.zone === 'eclipse' ? '바늘은 점프로' : '◇ 고정 지붕')
-          );
-      }
       if (campaign.data.shortcutOpen && world.z > -12) return '왼쪽 금빛 다리 · 시계탑 지름길';
     }
     if (world.field!.snow) {
@@ -340,14 +323,6 @@ function promptFor(world: World) {
     if (rift && !world.field!.boss) {
       if (rift.zone === 'shadow' && world.z < 0)
         return '검은칼로 표식 찾기   ·   흰칼로 주위 비추기   ·   E 또는 F로 선돌 밝히기';
-      if (rift.zone === 'slope' && world.z < -137) {
-        const { warning, down } = rift.timing;
-        return warning
-          ? (warning === 'left' ? '왼쪽' : '오른쪽') + ' 침수 예고   ·   ◇에서 대기'
-          : down
-            ? (down === 'left' ? '왼쪽' : '오른쪽') + ' 침수   ·   반대 비탈로'
-            : '양쪽 비탈이 드러났습니다';
-      }
       if (rift.zone === 'ruins' && !campaign.data.mirror)
         return rift.aligned ? '오른쪽 거울   ·   검은칼로 Q' : '왼쪽 거울   ·   흰칼로 Q';
       if (traversal.active)
@@ -435,6 +410,40 @@ function promptFor(world: World) {
   return '';
 }
 
+// 회복·흡수 피드백과 침수 시계를 서로 다른 자리에 표시한다.
+function floodHud(world: World, hud: HTMLElement) {
+  const field = world.field;
+  if (!field?.clockwork && !field?.rift) return;
+  const meter = document.createElement('div');
+  meter.id = 'flood';
+  meter.hidden = true;
+  hud.querySelector('.resources')!.append(meter);
+  return () => {
+    const clock = field.clockwork;
+    const timing = clock?.zone
+      ? clock.timing
+      : field.rift?.zone === 'slope' && world.z < -137
+        ? field.rift.timing
+        : null;
+    const side = timing?.warning ?? timing?.down;
+    if (!timing || !side || world.fighter.hp <= 0) {
+      meter.hidden = true;
+      return;
+    }
+    meter.hidden = false;
+    const name = side === 'left' ? '◀ 왼쪽' : '오른쪽 ▶';
+    const time = timing.warning
+      ? '침수까지 ' + (Math.ceil(timing.remaining / 6) / 10).toFixed(1) + '초'
+      : '침수 중';
+    const tip = clock?.zone === 'eclipse' ? '바늘 점프' : clock ? '◇ 고정 지붕' : '반대 비탈';
+    const label = name + ' ' + time + '  ·  ' + tip;
+    if (meter.textContent !== label) {
+      meter.textContent = label;
+      meter.classList.toggle('down', !!timing.down);
+    }
+    meter.style.setProperty('--left', (timing.remaining / 60) * 100 + '%');
+  };
+}
 export function createHud(world: World) {
   const hud = element('hud');
   const stamina = meter('stamina');
@@ -456,6 +465,7 @@ export function createHud(world: World) {
   const guide = fieldGuide(world);
   const boss = bossHud(world, hud);
   const threats = threatMarkers(hud, world);
+  const flood = floodHud(world, hud);
   let lastCue = '';
   let lastColor = '';
   let previousCombo: typeof world.rewards.combo | undefined;
@@ -471,6 +481,7 @@ export function createHud(world: World) {
     guide?.();
     boss();
     threats(camera);
+    flood?.();
     const fighter = world.fighter;
     if (lastColor !== fighter.polarity) {
       lastColor = fighter.polarity;
