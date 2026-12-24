@@ -29,7 +29,7 @@ function verify(seed: number, stage: Chapter, income: Income) {
   }
   const world = new World(seed, () => {}, 'field', start);
   const field = world.field!;
-  income.enter(stage, field);
+  const budget = income.enter(stage, field);
   const { graph, spawns } = field.layout;
   assert.equal(field.traversal.sections.length, stage === 6 ? 7 : stage === 7 ? 1 : 0);
   for (const c of field.traversal.sections) {
@@ -125,15 +125,27 @@ function verify(seed: number, stage: Chapter, income: Income) {
     world.campaign!.place(world);
     assert(field.canStand(world.x, world.z));
   }
+  return budget;
 }
+
+const minimum = new Map<Chapter, { gross: number; crystals: number }>();
 for (let seed = 0; seed < 1000; seed++) {
   const income = new Income();
   for (const stage of [1, 2, 3, 4, 5, 6, 7] as const) {
     try {
-      verify(seed, stage, income);
+      const budget = verify(seed, stage, income);
+      const low = minimum.get(stage) ?? budget;
+      minimum.set(stage, {
+        gross: Math.min(low.gross, budget.gross),
+        crystals: Math.min(low.crystals, budget.crystals),
+      });
     } catch (cause) {
       throw Error(stage + '장 시드 ' + seed, { cause });
     }
   }
 }
+for (const [chapter, { gross, crystals }] of minimum)
+  console.log(
+    chapter + '장 문 앞까지 누적 최솟값 · 기본 울림 ' + gross + ' · 확정 결정 ' + crystals,
+  );
 console.log('시드 0~999 · 지형 연결, 관문, 양색 트리오, 본선 성장과 검 +10, 비석 저장과 복귀 확인');
