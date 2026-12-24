@@ -112,7 +112,7 @@ export function fight(pilot: Pilot, boss: Boss, tactic: Tactic, cadence = 12, un
       const target = field.monolith.refuge;
       if (target && field.monolith.gustSide === 1) {
         // 첫 밀치기는 그대로 받고, 반대 방향의 다음 먼지가 뜨면 고정석으로 돌아간다.
-        pilot.act(4);
+        pilot.act(4, field.monolith.sheltered(world) ? ['right'] : []);
         continue;
       }
       if (target) {

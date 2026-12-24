@@ -1,3 +1,7 @@
+import { sceneJourney } from '../../app/playScenes';
+import { begin } from '../../domain/progression/difficulty';
+import { duels } from '../../domain/progression/practice';
+import { Controls } from '../../simulation/controls';
 import { expect, it } from 'vitest';
 import { ThreatCompass } from '../../shell/ui/threats';
 import { World } from '../../simulation/worldRuntime';
@@ -42,4 +46,26 @@ it('왼쪽과 오른쪽을 구별하고 같은 방향에서는 돌격과 빔을 
   world.barrage.clear();
   compass.update(world);
   expect(compass.signals.filter(Boolean)).toEqual([]);
+});
+
+it('시야 밖 쇠뿔은 빗나간 돌진 표시를 지우고 새 조준에 맞춰 다시 알린다', () => {
+  const save = { ...sceneJourney('complete', 2026)!, rating: begin('hard') };
+  const w = new World(2026, () => {}, 'field', save, duels[4]);
+  const controls = new Controls(),
+    compass = new ThreatCompass();
+  const boss = w.field!.monolith;
+  w.advance(controls);
+  boss.hp = boss.maxHp / 2;
+  const at = (age: number) => {
+    while (w.tick < age + 2) w.advance(controls);
+    w.yaw = Math.atan2(w.x - boss.x, boss.z - w.z);
+    w.view.update(w, true);
+    compass.update(w);
+    return compass.signals[6];
+  };
+  expect(at(18)).toBe('charge');
+  w.x += 7;
+  expect(at(35)).toBeNull();
+  expect(at(180)).toBe('charge');
+  expect(boss.warningAt).toBe(w.tick);
 });

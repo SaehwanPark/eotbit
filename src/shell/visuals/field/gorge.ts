@@ -150,6 +150,19 @@ export function gorge(scene: Scene, foreground: Plane) {
     fin.rotation.z = -side * 0.56;
     shadow.add(fin);
   }
+  // 모퉁이에서 벽 뒤의 뿔이 가려져도 바닥에 남은 한 쌍이 확정된 돌진 방향을 가리킨다.
+  const track = new Group();
+  const outline = new MeshBasicMaterial({ color: 0xffbd67 });
+  for (const side of [-1, 1]) {
+    for (const rim of [true, false]) {
+      const fin = new Mesh(horn, rim ? outline : back);
+      fin.position.set(0.94 * side, rim ? 0.05 : 0.11, -4.2);
+      fin.scale.set(rim ? 0.39 : 0.31, rim ? 1.23 : 1.16, 0.02);
+      fin.rotation.set(-Math.PI / 2, 0, side * 0.19);
+      track.add(fin);
+    }
+  }
+  scene.add(track);
   const exit = new Masonry();
   for (const side of [-1, 1]) {
     for (let i = 0; i < 3; i++) {
@@ -169,6 +182,11 @@ export function gorge(scene: Scene, foreground: Plane) {
     glow.intensity = data.lamp ? 72 : 0;
     const boss = world.field!.monolith;
     shadow.visible = boss.active && boss.charge === 'warning';
+    track.visible = shadow.visible && boss.extensionAt !== null;
+    if (track.visible) {
+      track.position.set(boss.x, boss.ground, boss.z);
+      track.rotation.y = -boss.angle;
+    }
     if (shadow.visible) {
       shadow.rotation.y = -boss.angle;
       shadow.position.set(
