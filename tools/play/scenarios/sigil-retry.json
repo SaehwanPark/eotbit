@@ -1,0 +1,1077 @@
+{
+  "seed": 2026,
+  "initialSave": {
+    "saveVersion": 2,
+    "generatorVersion": 6,
+    "corridorClaimed": false,
+    "shortcutOpen": false,
+    "stageId": 7,
+    "seed": 2026,
+    "checkpoint": "threshold",
+    "activated": ["entrance", "midpoint", "threshold"],
+    "bosses": { "monolith": true, "eclipse": false },
+    "clears": 1,
+    "ending": false,
+    "build": {
+      "stats": { "vit": 29, "end": 17, "str": 24, "res": 21, "pol": 15 },
+      "crystals": { "white": 37, "black": 27 },
+      "saber": 8,
+      "cores": { "white": "guardian", "black": null },
+      "split": false
+    },
+    "echo": { "x": 0, "z": -543.5, "amount": 7800, "stageId": 7 },
+    "kills": 272,
+    "introSeen": true,
+    "archive": [
+      {
+        "checkpoint": "threshold",
+        "activated": ["entrance", "midpoint", "threshold"],
+        "bosses": { "monolith": true, "eclipse": true },
+        "shortcutOpen": false,
+        "corridorClaimed": false,
+        "stageId": 6,
+        "generatorVersion": 6,
+        "introSeen": true
+      },
+      {
+        "checkpoint": "threshold",
+        "activated": ["entrance", "midpoint", "threshold"],
+        "bosses": { "monolith": true, "eclipse": true },
+        "shortcutOpen": true,
+        "corridorClaimed": false,
+        "stageId": 5,
+        "generatorVersion": 6,
+        "introSeen": true
+      },
+      {
+        "checkpoint": "threshold",
+        "activated": ["entrance", "midpoint", "threshold"],
+        "bosses": { "monolith": true, "eclipse": true },
+        "shortcutOpen": false,
+        "corridorClaimed": false,
+        "stageId": 4,
+        "generatorVersion": 6,
+        "seals": ["reflection", "switch", "chime"],
+        "introSeen": true
+      },
+      {
+        "checkpoint": "threshold",
+        "activated": ["entrance", "midpoint", "threshold"],
+        "bosses": { "monolith": true, "eclipse": true },
+        "shortcutOpen": false,
+        "corridorClaimed": false,
+        "stageId": 3,
+        "generatorVersion": 6,
+        "lamp": true,
+        "introSeen": true
+      },
+      {
+        "checkpoint": "threshold",
+        "activated": ["entrance", "midpoint", "threshold"],
+        "bosses": { "monolith": true, "eclipse": true },
+        "shortcutOpen": true,
+        "corridorClaimed": false,
+        "stageId": 2,
+        "generatorVersion": 6,
+        "introSeen": true
+      },
+      {
+        "checkpoint": "threshold",
+        "activated": ["entrance", "midpoint", "threshold"],
+        "bosses": { "monolith": true, "eclipse": true },
+        "shortcutOpen": false,
+        "corridorClaimed": false,
+        "stageId": 1,
+        "generatorVersion": 6,
+        "introSeen": true
+      }
+    ],
+    "completions": 0,
+    "mirror": true,
+    "night": true,
+    "resonance": 0,
+    "heals": 0
+  },
+  "mode": "field",
+  "steps": [
+    {
+      "input": [{ "kind": "key", "code": "KeyW", "down": true }],
+      "ticks": 480,
+      "expect": {
+        "player": { "hp": 245 },
+        "boss": { "hp": 9400, "extinguished": [] },
+        "journey": { "echo": null, "heals": 0 }
+      },
+      "capture": true
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false }
+      ],
+      "ticks": 10
+    },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 60 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": true }], "ticks": 12 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 30 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 24
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyA", "down": true }
+      ],
+      "ticks": 24
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 18 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 6 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 36
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 42 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 24 },
+    { "input": [{ "kind": "button", "button": "right", "down": false }], "ticks": 4 },
+    { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 9 },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyF", "down": true },
+        { "kind": "key", "code": "KeyF", "down": false }
+      ],
+      "ticks": 36
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 42
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 42
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": true }], "ticks": 12 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 6 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 48
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyA", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 18 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 12 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 12
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 42 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 36 },
+    { "input": [{ "kind": "button", "button": "right", "down": false }], "ticks": 1 },
+    { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 11 },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyF", "down": true },
+        { "kind": "key", "code": "KeyF", "down": false }
+      ],
+      "ticks": 36
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 42
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": true }], "ticks": 6 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 42
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 42
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 12
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "key", "code": "KeyA", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 6 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": true }], "ticks": 12 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "ticks": 30,
+      "expect": {
+        "player": { "hp": 1 },
+        "boss": { "hp": 3444.152544000002, "extinguished": [] },
+        "journey": { "echo": null, "heals": 0 }
+      },
+      "capture": true
+    },
+    { "input": [], "ticks": 84 },
+    { "input": [{ "kind": "button", "button": "right", "down": false }], "ticks": 1 },
+    { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 10 },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyF", "down": true },
+        { "kind": "key", "code": "KeyF", "down": false }
+      ],
+      "ticks": 36
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": true }], "ticks": 6 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 30
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": true }], "ticks": 12 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 12 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 6 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 12
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 48
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 12
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 42
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": true }], "ticks": 6 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 12 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 48
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyA", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyA", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 18 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "key", "code": "KeyW", "down": true }], "ticks": 6 },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 36
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "ticks": 6
+    },
+    { "input": [{ "kind": "key", "code": "KeyS", "down": false }], "ticks": 18 },
+    { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 108 },
+    { "input": [{ "kind": "button", "button": "right", "down": false }], "ticks": 1 },
+    { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 10 },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 6
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyF", "down": true },
+        { "kind": "key", "code": "KeyF", "down": false }
+      ],
+      "ticks": 12,
+      "expect": {
+        "player": { "hp": 1 },
+        "boss": { "hp": 1504, "extinguished": [] },
+        "journey": { "echo": null, "heals": 0 }
+      },
+      "capture": true
+    },
+    { "input": [], "ticks": 20 },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "ticks": 18
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyF", "down": true },
+        { "kind": "key", "code": "KeyF", "down": false }
+      ],
+      "ticks": 14,
+      "expect": {
+        "player": { "hp": 1 },
+        "boss": { "hp": 1504, "extinguished": ["white"] },
+        "journey": { "echo": null, "heals": 0 }
+      },
+      "capture": true
+    },
+    { "input": [], "ticks": 12, "capture": true }
+  ]
+}
