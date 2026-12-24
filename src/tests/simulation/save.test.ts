@@ -235,3 +235,14 @@ it.each([
     expect(windcrestExit(again.bosses)).toBe(exit);
   },
 );
+
+it('등급 없는 기록은 과거 완주를 추정하지 않고 쉬움으로 이어 간다', () => {
+  const raw = JSON.stringify({ ...run, clears: 2, completions: 1, rating: undefined });
+  const m = memory(raw);
+  expect(new GameSave(m.storage).read()).toMatchObject({
+    completions: 1,
+    clears: 2,
+    rating: { difficulty: 'easy', lowest: 'easy', best: null },
+  });
+  expect(m.read()).toBe(raw);
+});

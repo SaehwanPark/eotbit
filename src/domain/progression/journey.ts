@@ -1,3 +1,4 @@
+import { begin, type Rating } from './difficulty';
 import type { Seal } from '../world/snow';
 import {
   generatorVersion,
@@ -35,6 +36,7 @@ export interface Visit {
   readonly shortcutOpen: boolean;
 }
 export interface Journey extends Visit {
+  readonly rating: Rating;
   readonly saveVersion: number;
   readonly seed: number;
   readonly archive: readonly Visit[];
@@ -52,6 +54,7 @@ export interface Journey extends Visit {
 export function highlandJourney(seed: number): Journey {
   return {
     saveVersion,
+    rating: begin(),
     archive: [],
     introSeen: true,
     generatorVersion,
@@ -106,6 +109,7 @@ export function nextRun(progress: Journey): Journey {
   const fresh = newJourney(progress.seed);
   return {
     ...fresh,
+    rating: begin(progress.rating.difficulty, progress.rating.best),
     clears: progress.clears,
     completions: progress.completions,
     kills: progress.kills,

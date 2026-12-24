@@ -1,3 +1,5 @@
+import { difficulties } from '../domain/progression/difficulty';
+import { pollMenuPad } from '../shell/engine/menuPad';
 import { duels } from '../domain/progression/practice';
 import { newJourney } from '../domain/progression/journey';
 import { referenceSeed } from '../domain/world/graph';
@@ -30,11 +32,19 @@ const episode = manual ? params.get('scene') === 'episode' : !profiling;
 const scene = manual ? params.get('scene') : null;
 const previous = save?.read();
 // 주소의 결투 번호는 한 번만 소비한다. 연습 중 새로고침하면 원래 비석에서 이어간다.
-const request = /^#duel-([0-9]+)$/.exec(location.hash);
+const request = /^#duel-([0-9]+)(?:-(easy|normal|hard))?$/.exec(location.hash);
 const duel = request && previous?.completions ? duels[Number(request[1])] : undefined;
 if (request) history.replaceState(history.state, '', location.pathname + location.search);
 const saved =
-  previous ??
+  (previous && duel
+    ? {
+        ...previous,
+        rating: {
+          ...previous.rating,
+          difficulty: difficulties.find((d) => d === request?.[2]) ?? previous.rating.difficulty,
+        },
+      }
+    : previous) ??
   (episode && !training
     ? newJourney(seed)
     : import.meta.env.DEV && scene
@@ -56,6 +66,11 @@ const world = new World(
   saved,
   duel,
 );
+if (world.campaign && !previous && episode && !manual && !save?.warning) {
+  world.campaign.choice = 'start';
+  world.campaign.opening = false;
+}
+const pollPad = pollMenuPad(input);
 function showSaveWarning() {
   const label = document.getElementById('save-status');
   if (!label || !save?.warning) return;
@@ -92,6 +107,8 @@ const step = () => {
     } else showSaveWarning();
     return;
   }
+  const c = world.campaign;
+  pollPad(!!c && !!(c.choice || c.opening || c.menu || c.showingExit));
   world.advance(input);
   sustain(world);
   focus?.menu(
@@ -113,7 +130,11 @@ const step = () => {
       world.campaign.practiceIndex = null;
       return;
     }
-    history.replaceState(history.state, '', '#duel-' + index);
+    history.replaceState(
+      history.state,
+      '',
+      '#duel-' + index + '-' + world.campaign.practiceDifficulty,
+    );
     reloading = true;
     if (!manual) location.reload();
     return;
