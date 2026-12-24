@@ -417,8 +417,11 @@ export class Campaign {
       }
     }
     const { fighter } = world;
-    if (pressed & control.heal && this.rewards.heals > 0 && fighter.hp < fighter.stats.maxHp) {
-      const amount = Math.min(fighter.stats.maxHp - fighter.hp, fighter.stats.heal);
+    const missing = fighter.stats.maxHp - fighter.hp;
+    const manualHeal = !!(pressed & control.heal) && missing > 0;
+    const autoHeal = input.autoHeal && missing >= fighter.stats.heal;
+    if (this.rewards.heals > 0 && fighter.hp > 0 && (manualHeal || autoHeal)) {
+      const amount = Math.min(missing, fighter.stats.heal);
       fighter.hp += amount;
       this.rewards.heals--;
       this.lastHeal = world.tick;

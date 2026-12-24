@@ -6,12 +6,18 @@ import { cueFor, isSaberCue, saberCues, spriteMap, type Cue, type SaberCue } fro
 import { saberHum } from './saberHum';
 import { panFrom, Voices } from './voices';
 
-const muteKey = 'eotbit.muted';
+const legacyMuteKey = 'eotbit.muted';
+const bgmMuteKey = 'eotbit.bgmMuted';
+const effectsMuteKey = 'eotbit.effectsMuted';
 type Voice = { sound: Howl; id: number; cue: Cue; fading: boolean };
 
-function readMuted() {
+function readMuted(key: string) {
   try {
-    return localStorage.getItem(muteKey) === '1';
+    const stored = localStorage.getItem(key);
+    if (stored === '1') return true;
+    if (stored === '0') return false;
+    // 이전 단일 음소거 설정만 남아 있는 저장이나 스크립트와 호환한다.
+    return localStorage.getItem(legacyMuteKey) === '1';
   } catch {
     return false;
   }
@@ -42,7 +48,10 @@ function slider(id: string, change: (level: number) => void) {
 }
 
 export function soundDirector(manual: boolean) {
-  const status = document.getElementById('sound-state')!;
+  const bgmStatus = document.getElementById('bgm-state')!;
+  const effectsStatus = document.getElementById('effects-state')!;
+  const bgmToggle = document.querySelector<HTMLInputElement>('#bgm-mute');
+  const effectsToggle = document.querySelector<HTMLInputElement>('#effects-mute');
   const hum = resonance();
   const voices = new Voices();
   const channels: Howl[] = [];
@@ -77,11 +86,16 @@ export function soundDirector(manual: boolean) {
     for (const [cue, sound] of samples) sound.volume(saberCues[cue][3] * level);
     if (!level) blade.stop();
   });
-  let muted = manual || readMuted();
+  let bgmMuted = manual || readMuted(bgmMuteKey);
+  let effectsMuted = manual || readMuted(effectsMuteKey);
   let failed = false;
   const show = () => {
-    status.textContent = failed ? '소리 없음' : muted ? '소리 켜기' : '음소거';
-    status.parentElement?.classList.toggle('muted', muted || failed);
+    bgmStatus.textContent = bgmMuted ? '배경음 켜기' : '배경음 끄기';
+    bgmStatus.parentElement?.classList.toggle('muted', bgmMuted);
+    effectsStatus.textContent = failed ? '소리 없음' : effectsMuted ? '효과음 켜기' : '효과음 끄기';
+    effectsStatus.parentElement?.classList.toggle('muted', effectsMuted || failed);
+    if (bgmToggle) bgmToggle.checked = bgmMuted;
+    if (effectsToggle) effectsToggle.checked = effectsMuted;
   };
   function channel() {
     return new Howl({
@@ -100,35 +114,58 @@ export function soundDirector(manual: boolean) {
   const bank = channel();
   channels.push(bank);
   show();
-  function stop(reset = false) {
+  function stopEffects(reset = false) {
     bell.stop();
-    soundtrack.stop(reset);
+    soundtrack.stop(reset, 'effects');
     for (const voice of playing) voice?.sound.stop(voice.id);
     playing.length = 0;
     blade.stop();
     hum.stop();
     voices.clear();
   }
-  function unlock() {
-    if (!muted && Howler.ctx?.state === 'suspended') void Howler.ctx.resume().catch(() => {});
+  function stop(reset = false) {
+    soundtrack.stop(reset, 'bgm');
+    stopEffects(reset);
   }
+  function saveMuted() {
+    if (manual) return;
+    try {
+      // 한쪽만 변경해도 다른 쪽이 이전 단일 음소거 키를 다시 참조하지 않게 둘 다 저장한다.
+      localStorage.setItem(bgmMuteKey, bgmMuted ? '1' : '0');
+      localStorage.setItem(effectsMuteKey, effectsMuted ? '1' : '0');
+    } catch {
+      /* 이 탭에서만 유지 */
+    }
+  }
+  function unlock() {
+    if ((!bgmMuted || !effectsMuted) && Howler.ctx?.state === 'suspended')
+      void Howler.ctx.resume().catch(() => {});
+  }
+  function setBgmMuted(next: boolean) {
+    bgmMuted = next;
+    if (bgmMuted) {
+      soundtrack.score.finishVictory();
+      soundtrack.stop(false, 'bgm');
+    }
+    saveMuted();
+    show();
+    unlock();
+  }
+  function setEffectsMuted(next: boolean) {
+    effectsMuted = next;
+    if (effectsMuted) stopEffects();
+    saveMuted();
+    show();
+    unlock();
+  }
+  bgmToggle?.addEventListener('change', () => setBgmMuted(bgmToggle.checked));
+  effectsToggle?.addEventListener('change', () => setEffectsMuted(effectsToggle.checked));
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-    if (event.code === 'KeyM') {
-      muted = !muted;
-      if (muted) soundtrack.score.finishVictory();
-      stop();
-      if (!manual) {
-        try {
-          localStorage.setItem(muteKey, muted ? '1' : '0');
-        } catch {
-          /* 이 탭에서만 유지 */
-        }
-      }
-      show();
-    }
-    unlock();
+    if (event.code === 'KeyM') setBgmMuted(!bgmMuted);
+    else if (event.code === 'KeyN') setEffectsMuted(!effectsMuted);
+    else unlock();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stop();
@@ -140,13 +177,13 @@ export function soundDirector(manual: boolean) {
     sound.fade(saberCues[cue][3] * effects, 0, 45, id);
   }
   function playSound(event: GameEvent, world: World) {
-    if (event.type !== 'BOSS_DEFEATED' || (!muted && !document.hidden && bgm > 0))
+    if (event.type !== 'BOSS_DEFEATED' || (!bgmMuted && !document.hidden && bgm > 0))
       soundtrack.score.cue(event);
     if (event.type === 'RESTART') {
       stop(true);
       return;
     }
-    if (muted || failed || document.hidden || bank.state() !== 'loaded') return;
+    if (effectsMuted || failed || document.hidden || bank.state() !== 'loaded') return;
     // 이전 틱의 소리를 재생 가능 시점까지 줄 세우지 않는다.
     if (Howler.usingWebAudio && Howler.ctx.state !== 'running') return;
     if (
@@ -179,7 +216,7 @@ export function soundDirector(manual: boolean) {
       emit('stone', event.tick, pan);
   }
   function emit(cue: Cue, tick: number, pan: number) {
-    if (!effects) return;
+    if (!effects || effectsMuted) return;
     const sample = isSaberCue(cue) ? samples.get(cue) : undefined;
     if (sample && sample.state() !== 'loaded') return;
     const slot = voices.take(cue, tick);
@@ -194,22 +231,24 @@ export function soundDirector(manual: boolean) {
     playing[slot] = { sound, id, cue, fading: false };
   }
   function sustain(world: World, coolingStarted: boolean) {
-    if (!muted && !document.hidden) {
+    const activeBgm = bgmMuted ? 0 : bgm;
+    const activeEffects = effectsMuted ? 0 : effects;
+    if ((!bgmMuted || !effectsMuted) && !document.hidden) {
       if (world.campaign?.opening) {
-        if (world.tick === 1 && world.campaign.data.stageId === 1 && effects) {
-          bell.volume(effects * 0.65);
+        if (world.tick === 1 && world.campaign.data.stageId === 1 && activeEffects) {
+          bell.volume(activeEffects * 0.65);
           bell.play();
         }
       } else {
-        if (world.field?.clockwork?.soundedAt === world.tick && effects) {
+        if (world.field?.clockwork?.soundedAt === world.tick && activeEffects) {
           bell.stop();
-          bell.volume(effects * 0.34);
+          bell.volume(activeEffects * 0.34);
           bell.play();
         } else if (!world.field?.clockwork?.zone && bell.playing()) bell.stop();
-        soundtrack.sync(world, bgm, effects);
+        soundtrack.sync(world, activeBgm, activeEffects);
       }
     }
-    const audible = effects > 0 && !muted && !failed && !document.hidden;
+    const audible = activeEffects > 0 && !failed && !document.hidden;
     if (!audible) {
       blade.stop();
       hum.stop();
@@ -232,8 +271,8 @@ export function soundDirector(manual: boolean) {
       if (voice && ((!cooling && voice.cue === 'cool') || (duck && voices.isTail(i, world.tick))))
         fadeTail(voice);
     }
-    blade.sync(world, effects * (duck ? 0.18 : beam ? 0.36 : 1));
-    hum.sync(beam ? world.fighter.polarity : null, duck, effects);
+    blade.sync(world, activeEffects * (duck ? 0.18 : beam ? 0.36 : 1));
+    hum.sync(beam ? world.fighter.polarity : null, duck, activeEffects);
   }
   return { playSound, stop, sustain };
 }

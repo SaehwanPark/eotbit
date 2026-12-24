@@ -48,7 +48,8 @@ try {
     await page.addInitScript(
       (raw) => {
         // 이동 구간을 빨리 감는 동안에는 재생하지 않는다. 검과 빔 이외의 루프도 제외한다.
-        localStorage.setItem('eotbit.muted', '1');
+        localStorage.setItem('eotbit.bgmMuted', '1');
+        localStorage.setItem('eotbit.effectsMuted', '1');
         localStorage.setItem('eotbit.bgm', '0');
         if (raw) localStorage.setItem('eotbit.profile.2026', raw);
       },
@@ -73,7 +74,7 @@ try {
     await startPlayback(page, inputs, training);
     const offset = training ? 0 : Math.max(0, ticks - 360);
     if (!training) await page.evaluate((t) => window.__EOTBIT_SAMPLE__!.seek!(t), offset);
-    await page.keyboard.press('KeyM');
+    await page.keyboard.press('KeyN');
     await page.waitForTimeout(350);
     const result = await page.evaluate(
       async ({ length, passes }) => {
@@ -120,7 +121,7 @@ try {
     const last = await page.evaluate(() => window.audioProbe());
     if (last.hums.length) await page.evaluate(() => window.indexSaberClips());
     const { starts, hums, active, beam } = await page.evaluate(() => window.audioProbe());
-    await page.keyboard.press('KeyM');
+    await page.keyboard.press('KeyN');
     await page.waitForFunction(() => !window.audioProbe().active && !window.audioProbe().beam);
     const names = ['charge', 'perfect', 'parry', 'rhythm', 'switch', 'burst', 'cool'];
     const cues = Object.fromEntries(

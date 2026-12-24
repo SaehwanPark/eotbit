@@ -154,7 +154,7 @@ export type CombatEvent =
 
 검의 [손잡이 위치](../src/shell/visuals/grip.ts)는 양쪽 어깨에서 두 손이 닿는 범위로 제한한다. 양 손목은 검 축을 따라 0.165m 떨어진다. 셸은 매 고정 틱에서 [베기](../src/shell/visuals/groundStroke.ts)와 양손 파지를 계산한다. [검 궤적](../src/shell/visuals/bladeTrail.ts)은 보정 후 칼날의 양 끝을 월드 좌표로 일곱 틱까지 보관하고 이번 공격의 표본만 곡면으로 잇는다. [접촉 효과](../src/shell/visuals/contact.ts)는 표적이 보낸 첫 적중점에서 시작한다. 쳐내기 시각과 표적 고정 자세는 화면 표현에만 쓴다.
 
-[바람마루 음악](../src/shell/audio/score.ts)은 [스테이지별 세 곡](01_project-proposal-gdd.md#45-스테이지별-배경음악)에 따른다. 탐색·일반 교전·문 앞에서는 진행곡을 이어 틀고 비석에서는 28%로 낮춘다. 두 보스의 전투가 시작되면 공용 보스전곡으로 바꾸고 승리곡을 미리 읽는다. 돌격 전조와 쳐내기 때는 36틱 동안 배경음악을 23%로 낮춘다. 격파 이벤트로 시작한 승리곡은 한 번 재생하고 실제 재생 종료 시 선돌지기 뒤에는 진행곡을 이어 틀며 그늘바람 클리어 화면에는 효과음 채널의 바람만 남긴다. `eotbit.bgm`, `eotbit.effects`, `eotbit.muted`는 게임 저장과 별도로 관리한다.
+[바람마루 음악](../src/shell/audio/score.ts)은 [스테이지별 세 곡](01_project-proposal-gdd.md#45-스테이지별-배경음악)에 따른다. 탐색·일반 교전·문 앞에서는 진행곡을 이어 틀고 비석에서는 28%로 낮춘다. 두 보스의 전투가 시작되면 공용 보스전곡으로 바꾸고 승리곡을 미리 읽는다. 돌격 전조와 쳐내기 때는 36틱 동안 배경음악을 23%로 낮춘다. 격파 이벤트로 시작한 승리곡은 한 번 재생하고 실제 재생 종료 시 선돌지기 뒤에는 진행곡을 이어 틀며 그늘바람 클리어 화면에는 효과음 채널의 바람만 남긴다. `eotbit.bgm`, `eotbit.effects`, `eotbit.bgmMuted`, `eotbit.effectsMuted`는 게임 저장과 별도로 관리하며, 새 음소거 키가 없을 때만 기존 `eotbit.muted`를 폴백으로 읽는다. `eotbit.doubleTap`, `eotbit.autoHeal`도 게임 저장과 별도로 유지하며 기본값은 켜짐이다.
 
 * **고대비 발광 팔레트 + 형태 분리:** 야외 하늘·그림자에 묻히지 않도록 `pmndrs/postprocessing`의 **Selective Bloom**을 적용합니다.
   * **백색 속성:** 시안/화이트 발광 + 둥근 구체·부드러운 궤적 + 맑은 고음 차임.

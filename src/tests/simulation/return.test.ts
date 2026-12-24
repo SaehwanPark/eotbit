@@ -16,7 +16,7 @@ function setup(data: Journey, duel?: Duel) {
     input.pressed = pressed;
     w.advance(input);
   };
-  return { w, c, step, events };
+  return { w, c, input, step, events };
 }
 
 it('확인 중 취소하거나 다시 불러오면 마지막 문과 비석, 진행과 보상이 그대로다', () => {
@@ -108,12 +108,14 @@ it.each(duels)('$name 연습 승리 후에는 보상·출구·후속 결투 없�
 it('연습에서 회복하고 패배해도 본편의 충전과 다른 장의 메아리를 건드리지 않는다', () => {
   const saved = sceneJourney('complete', 2026)!;
   const untouched = structuredClone(saved);
-  const { w, c, step, events } = setup(saved, duels[0]);
+  const { w, c, input, step, events } = setup(saved, duels[0]);
   step();
   w.fighter.hp -= 50;
   step(control.heal);
   expect(w.rewards.heals).toBe(saved.heals - 1);
   w.rewards.resonance = 500;
+  // 남은 연습 충전이 자동 소비되지 않도록 꺼 둔 뒤 패배 처리를 확인한다.
+  input.autoHeal = false;
   w.fighter.hp = 1;
   for (let i = 0; i < 1200 && w.fighter.hp > 0; i++) step();
   expect(w.practice?.result).toBe('lost');

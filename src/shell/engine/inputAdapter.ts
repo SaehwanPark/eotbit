@@ -28,6 +28,36 @@ const keys = new Map<string, Control>([
 ]);
 const mouseButtons = [control.attack, control.lock, control.guard] as const;
 
+function bindToggle(
+  id: string,
+  key: string,
+  apply: (enabled: boolean) => void,
+  options: AddEventListenerOptions,
+) {
+  const toggle = document.querySelector<HTMLInputElement>('#' + id);
+  let enabled = true;
+  try {
+    enabled = localStorage.getItem(key) !== 'off';
+  } catch {
+    /* 세션 설정만 사용 */
+  }
+  apply(enabled);
+  if (!toggle) return;
+  toggle.checked = enabled;
+  toggle.addEventListener(
+    'change',
+    () => {
+      apply(toggle.checked);
+      try {
+        localStorage.setItem(key, toggle.checked ? 'on' : 'off');
+      } catch {
+        /* 세션 설정만 사용 */
+      }
+    },
+    options,
+  );
+}
+
 export function connectInput(
   canvas: HTMLCanvasElement,
   input: Controls,
@@ -36,27 +66,22 @@ export function connectInput(
   const abort = new AbortController();
   const options = { signal: abort.signal };
 
-  const toggle = document.querySelector<HTMLInputElement>('#double-tap');
-  try {
-    input.doubleTap = localStorage.getItem('eotbit.doubleTap') !== 'off';
-  } catch {
-    /* 세션 설정만 사용 */
-  }
-  if (toggle) {
-    toggle.checked = input.doubleTap;
-    toggle.addEventListener(
-      'change',
-      () => {
-        input.doubleTap = toggle.checked;
-        try {
-          localStorage.setItem('eotbit.doubleTap', input.doubleTap ? 'on' : 'off');
-        } catch {
-          /* 세션 설정만 사용 */
-        }
-      },
-      options,
-    );
-  }
+  bindToggle(
+    'double-tap',
+    'eotbit.doubleTap',
+    (enabled) => {
+      input.doubleTap = enabled;
+    },
+    options,
+  );
+  bindToggle(
+    'auto-heal',
+    'eotbit.autoHeal',
+    (enabled) => {
+      input.autoHeal = enabled;
+    },
+    options,
+  );
   function keyboard(event: KeyboardEvent) {
     if (focus && !focus.active) return;
     const button = keys.get(event.code);

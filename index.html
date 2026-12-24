@@ -94,8 +94,11 @@
           <span class="extra-key" id="restart-key"><kbd>R</kbd> 재시작</span>
           <span class="extra-key" id="heal-key" hidden><kbd>H</kbd> 회복</span>
           <span class="extra-key"><kbd>T</kbd> <span id="mode">바람마루</span></span>
-          <span class="extra-key" id="sound-key"
-            ><kbd>M</kbd> <span id="sound-state">음소거</span></span
+          <span class="extra-key" id="bgm-key"
+            ><kbd>M</kbd> <span id="bgm-state">배경음 끄기</span></span
+          >
+          <span class="extra-key" id="effects-key"
+            ><kbd>N</kbd> <span id="effects-state">효과음 끄기</span></span
           >
           <span><kbd>I</kbd> 도움말</span>
         </div>
@@ -164,7 +167,11 @@
             <dt>성장 · 회복</dt>
             <dd>
               같은 색 적을 셋 연달아 쓰러뜨리면 <kbd>H</kbd> 회복이 충전됩니다. 칼을 바꿔도 처치
-              콤보는 이어집니다.
+              콤보는 이어집니다.<br />
+              <label
+                ><input type="checkbox" id="auto-heal" checked /> 회복량 손실이 없을 때 자동으로
+                회복</label
+              >
             </dd>
             <dt>비석 · 메아리</dt>
             <dd>
@@ -175,20 +182,28 @@
             </dd>
           </dl>
           <div class="mix">
-            <label
-              >배경음악 <input id="bgm" type="range" value="65" /><output for="bgm"
-                >65%</output
-              ></label
-            >
-            <label
-              >효과음 <input id="effects" type="range" value="100" /><output for="effects"
-                >100%</output
-              ></label
-            >
+            <div class="channel">
+              <label
+                >배경음악 <input id="bgm" type="range" value="65" /><output for="bgm"
+                  >65%</output
+                ></label
+              >
+              <label class="mute-toggle"><input id="bgm-mute" type="checkbox" /> 배경음 끄기</label>
+            </div>
+            <div class="channel">
+              <label
+                >효과음 <input id="effects" type="range" value="100" /><output for="effects"
+                  >100%</output
+                ></label
+              >
+              <label class="mute-toggle"
+                ><input id="effects-mute" type="checkbox" /> 효과음 끄기</label
+              >
+            </div>
           </div>
           <footer>
-            <span><kbd>T</kbd> 훈련장과 바람마루 전환</span><span><kbd>M</kbd> 소리</span
-            ><span><kbd>I</kbd> 일시 정지와 도움말</span>
+            <span><kbd>T</kbd> 훈련장과 바람마루 전환</span><span><kbd>M</kbd> 배경음</span
+            ><span><kbd>N</kbd> 효과음</span><span><kbd>I</kbd> 일시 정지와 도움말</span>
           </footer>
           <details>
             <summary>제작 정보와 라이선스</summary>

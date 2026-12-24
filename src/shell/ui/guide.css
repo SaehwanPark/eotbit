@@ -114,11 +114,23 @@
   gap: 0.65em 1.6em;
   margin: 1.2em 0;
 }
+#guide .mix .channel {
+  display: grid;
+  gap: 0.35em;
+}
 #guide .mix label {
   display: grid;
   grid-template-columns: 4.5em 1fr 3em;
   align-items: center;
   color: #b6eaf1;
+}
+#guide .mix .mute-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  width: fit-content;
+  color: #d7ebf0;
+  cursor: pointer;
 }
 #guide input[type='range'] {
   min-width: 0;

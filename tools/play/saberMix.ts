@@ -51,7 +51,7 @@ try {
   });
   assert.deepEqual(errors, []);
   await page.waitForFunction(() => !!window.__EOTBIT_PLAY__);
-  await page.keyboard.press('m');
+  await page.keyboard.press('n');
   const state = () => page.evaluate(() => ({ ...window.audioProbe(), level: window.humLevel?.() }));
   const advance = (ticks = 1) =>
     page.evaluate((n) => window.__EOTBIT_PLAY__!.advance(n).tick, ticks);
@@ -98,11 +98,11 @@ try {
     assert(idle.level && pressure.level && pressure.level < idle.level * 0.25);
     assert(priority.every((name) => result.playing.includes(name)));
   }
-  await page.keyboard.press('m');
+  await page.keyboard.press('n');
   await page.waitForFunction(() => !window.audioProbe().active);
   if (!baseline) {
     // 방전 6틱 후에 냉각까지 겹친 경우, 두 여음이 끝나고 다른 여섯 소리는 남는다.
-    await page.keyboard.press('m');
+    await page.keyboard.press('n');
     const at = await advance();
     const retained = full.slice(0, 6);
     await play([...retained, 'burst'], at);
@@ -121,7 +121,7 @@ try {
     // 시뮬레이션이 멈춰도 재생이 끝난 여덟 칸은 바로 재사용한다.
     await play(['foot', 'step', 'swing', 'absorb', 'stone', 'brake', 'spark', 'shrine'], after + 1);
     assert.equal((await state()).active, 9);
-    await page.keyboard.press('m');
+    await page.keyboard.press('n');
     await page.waitForFunction(() => !window.audioProbe().active);
   }
   assert.deepEqual(errors, []);
