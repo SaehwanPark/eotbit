@@ -187,9 +187,22 @@ try {
   await loops(0);
   await page.mouse.click(640, 360);
   await loops(1);
+  await page.keyboard.press('KeyI');
+  await page.locator('#guide').waitFor();
+  await page.locator('#hum-mute').check();
+  await page.keyboard.press('Escape');
+  await page.mouse.click(640, 360);
+  await page.waitForTimeout(100);
+  await loops(0);
+  await page.keyboard.press('KeyI');
+  await page.locator('#guide').waitFor();
+  await page.locator('#hum-mute').uncheck();
+  await page.keyboard.press('Escape');
+  await page.mouse.click(640, 360);
+  await loops(1);
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await loops(0);
-  console.log('일시 정지·재개·포커스 상실', await state());
+  console.log('일시 정지·재개·검 험 끄기·포커스 상실', await state());
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

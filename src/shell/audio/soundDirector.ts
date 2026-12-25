@@ -9,15 +9,15 @@ import { panFrom, Voices } from './voices';
 const legacyMuteKey = 'eotbit.muted';
 const bgmMuteKey = 'eotbit.bgmMuted';
 const effectsMuteKey = 'eotbit.effectsMuted';
+const humMuteKey = 'eotbit.humMuted';
 type Voice = { sound: Howl; id: number; cue: Cue; fading: boolean };
 
-function readMuted(key: string) {
+function readStoredFlag(key: string, fallback = false) {
   try {
     const stored = localStorage.getItem(key);
     if (stored === '1') return true;
     if (stored === '0') return false;
-    // 이전 단일 음소거 설정만 남아 있는 저장이나 스크립트와 호환한다.
-    return localStorage.getItem(legacyMuteKey) === '1';
+    return fallback;
   } catch {
     return false;
   }
@@ -52,6 +52,7 @@ export function soundDirector(manual: boolean) {
   const effectsStatus = document.getElementById('effects-state')!;
   const bgmToggle = document.querySelector<HTMLInputElement>('#bgm-mute');
   const effectsToggle = document.querySelector<HTMLInputElement>('#effects-mute');
+  const humToggle = document.querySelector<HTMLInputElement>('#hum-mute');
   const hum = resonance();
   const voices = new Voices();
   const channels: Howl[] = [];
@@ -86,8 +87,11 @@ export function soundDirector(manual: boolean) {
     for (const [cue, sound] of samples) sound.volume(saberCues[cue][3] * level);
     if (!level) blade.stop();
   });
-  let bgmMuted = manual || readMuted(bgmMuteKey);
-  let effectsMuted = manual || readMuted(effectsMuteKey);
+  // 이전 단일 음소거 설정만 남아 있는 저장이나 스크립트와 호환한다.
+  const legacyMuted = readStoredFlag(legacyMuteKey);
+  let bgmMuted = manual || readStoredFlag(bgmMuteKey, legacyMuted);
+  let effectsMuted = manual || readStoredFlag(effectsMuteKey, legacyMuted);
+  let humMuted = !manual && readStoredFlag(humMuteKey);
   let failed = false;
   const show = () => {
     bgmStatus.textContent = bgmMuted ? '배경음 켜기' : '배경음 끄기';
@@ -96,6 +100,7 @@ export function soundDirector(manual: boolean) {
     effectsStatus.parentElement?.classList.toggle('muted', effectsMuted || failed);
     if (bgmToggle) bgmToggle.checked = bgmMuted;
     if (effectsToggle) effectsToggle.checked = effectsMuted;
+    if (humToggle) humToggle.checked = humMuted;
   };
   function channel() {
     return new Howl({
@@ -158,8 +163,22 @@ export function soundDirector(manual: boolean) {
     show();
     unlock();
   }
+  function setHumMuted(next: boolean) {
+    humMuted = next;
+    if (humMuted) blade.stop();
+    if (!manual) {
+      try {
+        localStorage.setItem(humMuteKey, humMuted ? '1' : '0');
+      } catch {
+        /* 이 탭에서만 유지 */
+      }
+    }
+    show();
+    unlock();
+  }
   bgmToggle?.addEventListener('change', () => setBgmMuted(bgmToggle.checked));
   effectsToggle?.addEventListener('change', () => setEffectsMuted(effectsToggle.checked));
+  humToggle?.addEventListener('change', () => setHumMuted(humToggle.checked));
   window.addEventListener('pointerdown', unlock);
   window.addEventListener('keydown', (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
@@ -271,7 +290,8 @@ export function soundDirector(manual: boolean) {
       if (voice && ((!cooling && voice.cue === 'cool') || (duck && voices.isTail(i, world.tick))))
         fadeTail(voice);
     }
-    blade.sync(world, activeEffects * (duck ? 0.18 : beam ? 0.36 : 1));
+    if (humMuted) blade.stop();
+    else blade.sync(world, activeEffects * (duck ? 0.18 : beam ? 0.36 : 1));
     hum.sync(beam ? world.fighter.polarity : null, duck, activeEffects);
   }
   return { playSound, stop, sustain };
