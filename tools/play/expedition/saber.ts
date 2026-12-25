@@ -53,13 +53,20 @@ export function saberMonolith() {
       ...(event ? { events: [{ ...event }] } : {}),
     };
   }
+  // 통로 전투를 끝낸 검 색에 관계없이 첫 백색 빔을 받는다.
+  if (p.world.fighter.polarity === 'black') p.act(10, [], ['switch']);
   frame(211, ['guard']);
   frame(247);
+  frame(251, ['guard']);
   frame(252, ['guard'], [], 'PERFECT_BEAM');
+  frame(253, ['guard']);
+  frame(353, ['guard']);
   frame(354, ['guard'], [], 'CHARGE_WARNING');
+  frame(355, ['guard']);
   frame(383, ['guard']);
   frame(384, [], [], 'CHARGE_START');
   frame(407);
+  frame(412, ['guard']);
   frame(413, ['guard'], [], 'ENEMY_PARRIED');
   frame(414);
   frame(421, [], ['attack'], 'MELEE_HIT');
