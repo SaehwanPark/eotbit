@@ -291,7 +291,7 @@ pnpm run profile 210 field          # 곁길을 생략한 빠른 완주
 pnpm run profile 1050 field journey # 탐색과 재도전, 엔딩에서 측정 종료
 ```
 
-실제 속도 측정은 로컬 Chrome 창에서 1280×720, 1배 해상도로 진행합니다. 창을 보이는 상태로 두고 조작하지 않습니다. `.playtest/profile-…/result.json`에 렌더 호출, 고정 틱, 프레임 간격, 드로우콜, JS 힙과 GC를 남깁니다. [검증 기록](docs/06_highland-validation.md)에서 기기와 측정 조건, 부하별 결과를 비교할 수 있습니다.
+실제 속도 측정은 로컬 Chrome 창에서 기본 1280×720, DPR 1로 진행합니다. `EOTBIT_HEIGHT=1080 pnpm run profile 30 shots`로 1920×1080을 선택할 수 있습니다. [장면별 예산과 반복 조건](docs/graphics/baseline.md)은 `profile:saber`에도 적용합니다. 창을 보이는 상태로 두고 조작하지 않습니다. `.playtest/profile-…/result.json`에 렌더 호출, 고정 틱, 프레임 간격, 드로우콜, JS 힙과 GC를 남깁니다. [검증 기록](docs/06_highland-validation.md)에서 기기와 측정 조건, 부하별 결과를 비교할 수 있습니다.
 
 ## 기술 스택
 
