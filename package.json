@@ -32,6 +32,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@gltf-transform/cli": "4.5.1",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@tweakpane/core": "^2.0.5",
     "@types/howler": "2.2.13",
