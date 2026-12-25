@@ -421,7 +421,7 @@ kbd {
   }
 }
 #save-status {
-  z-index: 4;
+  z-index: 8;
   position: absolute;
   top: 0;
   left: 0;
@@ -432,6 +432,100 @@ kbd {
   text-align: center;
   font-size: clamp(0.67rem, 1.65vh, 1rem);
 }
+#game.title #resume {
+  display: none;
+}
+#game.title #hud > :not(#save-status) {
+  visibility: hidden;
+}
+#title-menu:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5vh 4vw;
+  background: radial-gradient(ellipse at 50% 42%, #0d2434b8, #07131cf2 76%);
+  backdrop-filter: blur(2px);
+  color: #edf6f8;
+  text-align: center;
+  word-break: keep-all;
+}
+#title-menu img {
+  width: clamp(2.8rem, 7vh, 4.4rem);
+  margin-bottom: 1.4vh;
+  filter: drop-shadow(0 0 18px #9eefff55);
+}
+#title-menu small {
+  color: #95e6ef;
+  letter-spacing: 0.34em;
+  font-size: clamp(0.7rem, 1.5vh, 0.95rem);
+}
+#title-menu h1 {
+  margin: 0.14em 0 0.35em;
+  padding-left: 0.2em;
+  font-family: 'Nanum Myeongjo', 'AppleMyungjo', Batang, 'Noto Serif KR', serif;
+  font-size: clamp(2.8rem, 8.2vh, 5.2rem);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-shadow: 0 2px 24px #061420cc;
+}
+#title-menu .title-summary,
+#title-menu .title-warning {
+  margin: 0 0 3.2vh;
+  min-height: 1.6em;
+  font-size: clamp(0.82rem, 1.85vh, 1.05rem);
+  line-height: 1.6;
+  color: #c2dae4;
+  white-space: pre-line;
+}
+#title-menu .title-warning {
+  color: #ffe3b0;
+}
+#title-menu .title-actions {
+  display: grid;
+  gap: 0.65rem;
+  width: min(86vw, 22rem);
+}
+#title-menu .title-actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.85rem 1.4rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+  background: #1b3140cc;
+  color: #d7e7ee;
+  font: inherit;
+  cursor: pointer;
+  letter-spacing: 0.1em;
+}
+#title-menu .title-actions button b {
+  font-size: clamp(0.95rem, 2.2vh, 1.18rem);
+}
+#title-menu .title-actions button span {
+  font-size: 0.78rem;
+  color: #ffd3a0;
+  letter-spacing: 0.02em;
+}
+#title-menu .title-actions button[aria-current='true'] {
+  background: linear-gradient(90deg, #214655ee, #2d5d6eee, #214655ee);
+  border-color: #a4f6ff;
+  color: #ffffff;
+}
+#title-menu footer {
+  position: absolute;
+  bottom: 5.5vh;
+  color: #a8d9e2;
+  font-size: clamp(0.75rem, 1.6vh, 0.92rem);
+  letter-spacing: 0.06em;
+}
+
 #hud.resting > :not(#shrine, #save-status, #difficulty) {
   visibility: hidden;
 }
@@ -913,7 +1007,7 @@ kbd {
   justify-content: center;
   color: #edf4f2;
   background: radial-gradient(ellipse at 50% 60%, #17262c, #050b10 75%);
-  font-family: 'Nanum Myeongjo', 'AppleMyungjo', Batang, serif;
+  font-family: 'Nanum Myeongjo', 'AppleMyungjo', Batang, 'Noto Serif KR', serif;
   font-size: clamp(14px, 2.7vh, 34px);
   text-align: center;
   letter-spacing: 0.04em;

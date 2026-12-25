@@ -13,6 +13,7 @@ import { World, type GameEvent } from '../simulation/worldRuntime';
 import { GameSave } from '../shell/storage/gameSave';
 import { soundDirector } from '../shell/audio/soundDirector';
 import { connectGuide } from '../shell/ui/guide';
+import { consumeSkipTitle, createTitleMenu, setSkipTitle } from '../shell/ui/title';
 
 const canvas = document.querySelector('canvas');
 if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
@@ -35,16 +36,21 @@ const previous = save?.read();
 const request = /^#duel-([0-9]+)(?:-(easy|normal|hard))?$/.exec(location.hash);
 const duel = request && previous?.completions ? duels[Number(request[1])] : undefined;
 if (request) history.replaceState(history.state, '', location.pathname + location.search);
+const skipTitle = manual || profiling || training || duel ? null : consumeSkipTitle();
+const startingNew = skipTitle === 'new';
+const activePrevious = startingNew ? undefined : previous;
+const showTitle = !manual && !profiling && !training && !duel && skipTitle === null;
 const saved =
-  (previous && duel
+  (activePrevious && duel
     ? {
-        ...previous,
+        ...activePrevious,
         rating: {
-          ...previous.rating,
-          difficulty: difficulties.find((d) => d === request?.[2]) ?? previous.rating.difficulty,
+          ...activePrevious.rating,
+          difficulty:
+            difficulties.find((d) => d === request?.[2]) ?? activePrevious.rating.difficulty,
         },
       }
-    : previous) ??
+    : activePrevious) ??
   (episode && !training
     ? newJourney(seed)
     : import.meta.env.DEV && scene
@@ -68,7 +74,7 @@ const world = new World(
 );
 const choose = profiling
   ? params.has('choose')
-  : !previous && episode && (!manual || scene === 'rated');
+  : !activePrevious && episode && (!manual || scene === 'rated');
 if (world.campaign && choose && !save?.warning) {
   world.campaign.choice = 'start';
   world.campaign.opening = false;
@@ -92,6 +98,10 @@ const stress = profiling
   : undefined;
 const focus = manual || profiling ? undefined : playFocus(canvas, input, stop);
 let reloading = false;
+const needsMenu = () => {
+  const c = world.campaign;
+  return !!c && !!(c.choice || c.opening || c.menu || c.showingExit || c.finaleAt !== null);
+};
 const step = () => {
   if (reloading) return;
   if (focus && !focus.active) return;
@@ -115,13 +125,11 @@ const step = () => {
   world.advance(input);
   const coolingStarted = updateActor();
   sustain(world, coolingStarted);
-  focus?.menu(
-    !!world.campaign &&
-      (world.campaign.menu || world.campaign.showingExit || world.campaign.finaleAt !== null),
-  );
+  focus?.menu(needsMenu());
   if (world.practice) {
     if (world.practice.returning && !manual) {
       reloading = true;
+      setSkipTitle('1');
       location.reload();
     }
     return;
@@ -140,7 +148,10 @@ const step = () => {
       '#duel-' + index + '-' + world.campaign.practiceDifficulty,
     );
     reloading = true;
-    if (!manual) location.reload();
+    if (!manual) {
+      setSkipTitle('1');
+      location.reload();
+    }
     return;
   }
   if (save && world.campaign?.dirty) {
@@ -151,8 +162,10 @@ const step = () => {
         !manual &&
         (world.campaign.transit ||
           world.field?.layout.generatorVersion !== world.campaign.data.generatorVersion)
-      )
+      ) {
+        setSkipTitle('1');
         location.reload();
+      }
     }
   }
   stress?.tickShots();
@@ -172,11 +185,6 @@ if (import.meta.env.DEV && stress) {
   };
 }
 connectInput(canvas, input, focus);
-if (!manual)
-  window.addEventListener('keydown', (event) => {
-    if (event.code === 'KeyT' && !event.altKey && !event.metaKey && !event.ctrlKey && !event.repeat)
-      location.assign(training ? '?field' : '?training');
-  });
 if (import.meta.env.DEV && !manual && params.has('tune')) {
   const { Pane } = await import('tweakpane');
   const pane = new Pane({ title: '훈련장 설정' });
@@ -197,12 +205,56 @@ if (manual) {
   exposeSession(world, events, step, render);
 } else {
   const guide = connectGuide(input, focus?.pause);
+  const title = showTitle
+    ? createTitleMenu({
+        root: document.getElementById('game')!,
+        saved: activePrevious ?? undefined,
+        guideOpen: () => guide.open,
+        onContinue: () => {
+          if (needsMenu()) focus?.enterMenu();
+        },
+        onNewGame: (replaceExisting) => {
+          if (replaceExisting) {
+            reloading = true;
+            setSkipTitle('new');
+            location.reload();
+            return;
+          }
+          if (world.campaign) {
+            world.campaign.choice = 'start';
+            world.campaign.opening = false;
+          }
+          focus?.enterMenu();
+        },
+        onTraining: () => {
+          reloading = true;
+          setSkipTitle('1');
+          location.assign('?training');
+        },
+      })
+    : undefined;
+  if (!showTitle && needsMenu()) focus?.enterMenu();
+  window.addEventListener('keydown', (event) => {
+    if (
+      !title?.open &&
+      !guide.open &&
+      event.code === 'KeyT' &&
+      !event.altKey &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.repeat
+    ) {
+      setSkipTitle('1');
+      location.assign(training ? '?field' : '?training');
+    }
+  });
+  if (title?.open) render();
   const advance = createFixedLoop(step, impact);
   let last = performance.now();
   function frame(now: number) {
     const delta = now - last;
     last = now;
-    if (!guide.open && (!focus || focus.active)) {
+    if (!title?.open && !guide.open && (!focus || focus.active)) {
       advance((focus?.elapsed(delta) ?? delta) / 1000);
       const draws = render();
       stress?.rendered(draws);

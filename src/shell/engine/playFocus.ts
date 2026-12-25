@@ -66,6 +66,13 @@ export function playFocus(canvas: HTMLCanvasElement, input: Controls, stopSound:
   });
   return {
     pause,
+    enterMenu() {
+      input.clear();
+      state = 'menu';
+      prompt.hidden = true;
+      fresh = true;
+      if (locked()) document.exitPointerLock();
+    },
     get active() {
       return state === 'menu' || (state === 'playing' && locked());
     },
