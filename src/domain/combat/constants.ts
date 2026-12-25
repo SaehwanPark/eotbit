@@ -21,12 +21,12 @@ export const timing = {
 
 export const defense = {
   projectileCost: 6,
-  projectileGauge: 8,
+  projectileGauge: 16,
   perfectStamina: 5,
-  perfectGauge: 16,
+  perfectGauge: 32,
   beamCostPerSecond: 28,
-  beamGaugePerSecond: 24,
-  perfectBeamBonus: 16,
+  beamGaugePerSecond: 48,
+  perfectBeamBonus: 32,
   oppositeDamageScale: 0.55,
   oppositeProjectileCost: 35,
   oppositeBeamCostPerSecond: 70,
@@ -39,10 +39,12 @@ export const offense = {
   rhythmStamina: 12,
   fullGauge: 100,
   barrageSize: 6,
-  meleePower: 2,
+  meleePower: 4,
   meleeDamageTaken: 0.6,
   missRecovery: seconds(0.4),
 } as const;
+
+export const enemyHpScale = 0.8;
 
 export const movement = {
   walkSpeed: 5,

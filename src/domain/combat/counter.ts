@@ -8,7 +8,7 @@ export function counterPlan(difficulty: Difficulty, elite: boolean, order: numbe
     delay: (hard ? 36 : 48) + 4 * order,
     interval: 15,
     count: hard ? (elite ? 3 : 2) : 1,
-    gauge: hard ? 5 : 8,
+    gauge: hard ? 10 : 16,
     damage: hard ? 3 : 4,
   };
 }
