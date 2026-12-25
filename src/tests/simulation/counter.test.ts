@@ -10,9 +10,14 @@ import { ProjectilePool } from '../../simulation/projectilePool';
 
 it('같은 틱의 정예 세 발과 일반 두 발, 쉬움 제외', () => {
   expect(counterPlan('easy', true, 0)).toBeNull();
-  expect(counterPlan('normal', true, 0)).toMatchObject({ count: 1, delay: 48 });
-  expect(counterPlan('hard', true, 0)).toMatchObject({ count: 3, delay: 36, interval: 15 });
-  expect(counterPlan('hard', false, 1)).toMatchObject({ count: 2, delay: 40 });
+  expect(counterPlan('normal', true, 0)).toMatchObject({ count: 1, delay: 48, gauge: 16 });
+  expect(counterPlan('hard', true, 0)).toMatchObject({
+    count: 3,
+    delay: 36,
+    interval: 15,
+    gauge: 10,
+  });
+  expect(counterPlan('hard', false, 1)).toMatchObject({ count: 2, delay: 40, gauge: 10 });
 });
 
 it.each([4, 5, 6])('반격탄 수급 %i에서 일반·완벽+오라와 이색 방어를 구별한다', (counterGauge) => {
@@ -40,7 +45,7 @@ it.each([4, 5, 6])('반격탄 수급 %i에서 일반·완벽+오라와 이색 �
   expect(perfect.gaugeDelta + aura.gaugeDelta).toBe(3 * counterGauge);
   expect(
     resolveDefense(guard, { kind: 'projectile', damage: 8, polarity: 'white' }).gaugeDelta,
-  ).toBe(8);
+  ).toBe(16);
 });
 
 it('낙사와 빈 공간 없는 위치는 제외하고 두 번째 발만 새 위치를 조준한다', () => {

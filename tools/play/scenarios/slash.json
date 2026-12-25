@@ -18,7 +18,7 @@
     {
       "ticks": 6,
       "expect": {
-        "events": [{ "type": "SLASH_HIT", "target": 1, "damage": 480 }],
+        "events": [{ "type": "SLASH_HIT", "target": 1, "damage": 960 }],
         "player": { "locked": null },
         "enemies": [{ "id": 1, "hp": 0 }],
         "progression": { "combo": { "count": 1, "polarity": "black" }, "resonance": 100 }

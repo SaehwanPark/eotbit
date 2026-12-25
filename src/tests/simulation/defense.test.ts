@@ -39,7 +39,7 @@ it('10틱에 퍼펙트로 오라가 발생하고 18틱 뒤 후방 탄은 피격�
     [28, 'AURA_ABSORB'],
     [29, 'HIT'],
   ]);
-  expect(world.fighter.gauge).toBe(24);
+  expect(world.fighter.gauge).toBe(48);
   expect(world.fighter.hp).toBe(80);
 });
 
@@ -52,7 +52,7 @@ it('두 빔의 소모를 모두 적용하고 가드 회복은 틱당 한 번만 
   const before = world.fighter.stamina;
   advance(1);
   expect(world.fighter.stamina).toBeCloseTo(before + (8 - 28 - 28) / 60);
-  expect(world.fighter.gauge).toBeCloseTo(0.8);
+  expect(world.fighter.gauge).toBeCloseTo(1.6);
 });
 
 it('탈진은 60틱이고 48틱부터 회복하며 가드 유지로 저스트가 되살아나지 않는다', () => {
@@ -69,7 +69,7 @@ it('탈진은 60틱이고 48틱부터 회복하며 가드 유지로 저스트가
   world.barrage.shots.spawn('white', 0, hazards.playerHeight, 4.4, 0, 0, 1);
   advance(1);
   expect(world.fighter.lastDefense).toBe('ABSORB');
-  expect(world.fighter.gauge).toBe(8);
+  expect(world.fighter.gauge).toBe(16);
 });
 
 it('게이지 포화 뒤에도 동색 빔만 막고, 놓고 다시 받아도 퍼펙트는 한 번이다', () => {

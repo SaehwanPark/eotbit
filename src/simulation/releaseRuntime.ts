@@ -2,27 +2,40 @@ import { planBarrage, type VisibleTarget } from '../domain/combat/barragePlan';
 import { offense, release } from '../domain/combat/constants';
 import { damageScale, opposite, type Polarity } from '../domain/combat/polarity';
 import { beginRelease, type Release } from '../domain/combat/release';
+import { riftZone } from '../domain/world/rift';
 import { segmentHitsSphere } from './collisionSweep';
 import type { Enemy } from './enemyRuntime';
+import { FieldEnemy } from './field/fieldEnemy';
 import { HZ } from './fixedLoop';
 import { ProjectilePool } from './projectilePool';
 import type { World } from './worldRuntime';
 
-const flightTicks = Math.round(1.5 * HZ);
-const shotCapacity =
-  offense.barrageSize * Math.ceil(flightTicks / Math.round(release.barrageCast * HZ));
+const flightTicks = Math.round(2.5 * HZ);
+const shotCapacity = 32 * Math.ceil(flightTicks / Math.round(release.barrageCast * HZ));
+
+function inEncounter(world: World, enemy: Enemy) {
+  const { field } = world;
+  if (!field) return true;
+  if (field.boss) {
+    return (
+      enemy === field.boss ||
+      enemy === field.twins?.partner ||
+      (field.boss === field.eclipse && field.eclipse.drones.some((d) => d === enemy))
+    );
+  }
+  if (!(enemy instanceof FieldEnemy)) return false;
+  if (field.rift && riftZone(enemy.spawn.site) !== field.rift.zone) return false;
+  return enemy.spawn.site === field.current || (enemy.mode !== 'idle' && enemy.mode !== 'return');
+}
 
 function selectTargets(world: World) {
   const visible = { white: false, black: false };
   const targets: VisibleTarget[] = [];
   let locked = null;
   for (const enemy of world.enemies) {
-    if (enemy.hp <= 0 || !world.view.contains(enemy.x, enemy.heightAt(world.tick), enemy.z))
-      continue;
+    if (enemy.hp <= 0 || !inEncounter(world, enemy)) continue;
     const dx = enemy.x - world.x,
       dz = enemy.z - world.z;
-    if (world.field && (dx * dx + dz * dz > 30 * 30 || !world.field.traversal.clear(world, enemy)))
-      continue;
     if (world.locked === enemy) locked = enemy.polarity;
     visible[enemy.polarity] = true;
     targets.push({
@@ -122,7 +135,7 @@ export class Releases {
       dawn: fighter.build.cores[cast.castPolarity] === 'dawn',
       absorbed: false,
     };
-    fighter.cast(cast, angle);
+    fighter.cast(cast, angle, kind === 'melee' ? world.locked : null);
     if (cast.type === 'FIRE_HOMING_BARRAGE') this.launch(world, cast, targets);
     else world.emit({ type: 'SLASH', tick: world.tick, castPolarity: cast.castPolarity });
   }
@@ -147,19 +160,7 @@ export class Releases {
       const height = target?.heightAt(world.tick) ?? 0;
       if (target && target.hp > 0) this.guide(i, target, height);
       p.move(i);
-      const grounded =
-        world.field &&
-        (p.y[i]! <= world.field.terrain.getTerrainHeight(p.x[i]!, p.z[i]!) ||
-          world.field.traversal.trace(
-            p.prevX[i]!,
-            p.prevY[i]!,
-            p.prevZ[i]!,
-            p.x[i]!,
-            p.y[i]!,
-            p.z[i]!,
-          ) < 1);
       if (
-        !grounded &&
         target &&
         target.hp > 0 &&
         segmentHitsSphere(
@@ -187,7 +188,7 @@ export class Releases {
           type: 'HOMING_HIT',
           ...target.contact(world.tick, damage, castPolarity, p.vx[i]!, p.vz[i]!, 0.08),
         });
-      } else if (!grounded && p.life[i] && (!target || target.hp > 0)) {
+      } else if (p.life[i] && (!target || target.hp > 0)) {
         i++;
         continue;
       }
@@ -210,16 +211,21 @@ export class Releases {
     const angle = action.angle + (phase * 2 - 1) * release.slashHalfAngle;
     const tipX = Math.sin(angle) * release.slashReach;
     const tipZ = -Math.cos(angle) * release.slashReach;
-    for (const enemy of world.enemies) {
-      if (enemy.hp <= 0 || enemy.lift > 1.5 || enemy.lastSwing === fighter.started) continue;
+    const candidates = action.target ? [action.target] : world.enemies;
+    for (const enemy of candidates) {
+      if (enemy.hp <= 0 || enemy.lastSwing === fighter.started) continue;
       const x = world.x - enemy.x,
         z = world.z - enemy.z;
-      if (!segmentHitsSphere(x, 0, z, x + tipX, 0, z + tipZ, release.slashRadius)) continue;
-      if (
-        world.field &&
-        (Math.abs(enemy.ground - world.ground) > 1.8 || !world.field.traversal.clear(world, enemy))
-      )
-        continue;
+      if (!action.target) {
+        if (enemy.lift > 1.5) continue;
+        if (!segmentHitsSphere(x, 0, z, x + tipX, 0, z + tipZ, release.slashRadius)) continue;
+        if (
+          world.field &&
+          (Math.abs(enemy.ground - world.ground) > 1.8 ||
+            !world.field.traversal.clear(world, enemy))
+        )
+          continue;
+      }
       enemy.lastSwing = fighter.started;
       const first = !action.hit;
       action.hit = true;

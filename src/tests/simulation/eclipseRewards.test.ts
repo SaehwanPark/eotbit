@@ -29,7 +29,7 @@ it.each([19, 20, 50, 99, 100])('게이지 %i에서 동색 해방의 피해와 �
       );
       const spent = gauge < 20 ? 0 : split ? gauge / 2 : gauge;
       expect(world.fighter.gauge).toBe(gauge - spent);
-      expect(damage).toBeCloseTo(spent * (split ? 1.1 : 1) * (key === control.ranged ? 1.2 : 2.4));
+      expect(damage).toBeCloseTo(spent * (split ? 1.1 : 1) * (key === control.ranged ? 1.8 : 4.8));
     }
 });
 

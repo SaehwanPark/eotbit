@@ -70,7 +70,7 @@ describe('기본 해방', () => {
       castPolarity: 'black',
       gaugeCost: 100,
       resetRecoveryDelay: true,
-      power: 2,
+      power: 4,
       superArmor: true,
       damageTaken: 0.6,
       missRecovery: 0.4,

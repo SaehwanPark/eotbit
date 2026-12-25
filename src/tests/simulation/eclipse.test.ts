@@ -101,7 +101,7 @@ it('소환 중 보스를 처치해도 드론이 사라지며 장 종료와 다�
   const { world, boss, events, input, until } = enter();
   world.campaign!.update({ shortcutOpen: true });
   until(600);
-  expect(boss.drones.map((d) => d.hp)).toEqual([40, 40, 40]);
+  expect(boss.drones.map((d) => d.hp)).toEqual([32, 32, 32]);
   world.z = boss.arena.z + 2;
   boss.z = boss.arena.z;
   boss.x = world.x;

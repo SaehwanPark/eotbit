@@ -23,7 +23,7 @@
       "ticks": 4,
       "expect": {
         "player": { "polarity": "black", "action": { "phase": "recovery" }, "stamina": 86 },
-        "enemies": [{ "hp": 260 }],
+        "enemies": [{ "hp": 208 }],
         "events": [{ "type": "POLARITY_SWITCHED", "isRhythm": false, "staminaGain": 0 }]
       },
       "capture": true

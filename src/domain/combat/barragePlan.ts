@@ -19,7 +19,7 @@ export function planBarrage(
   oppositeMultiplier = 1,
 ) {
   const ordered = visible
-    .slice()
+    .filter((target) => target.hp > 0)
     .sort(
       (a, b) =>
         Number(b.polarity === cast.preferredColor) - Number(a.polarity === cast.preferredColor) ||
@@ -27,6 +27,7 @@ export function planBarrage(
         a.id - b.id,
     );
   const targets: (EntityId | null)[] = [];
+  const covered = new Set<EntityId>();
   const power = release.projectilePower * cast.power * powerScale;
   for (const target of ordered) {
     const damage =
@@ -34,9 +35,17 @@ export function planBarrage(
     let reserved = 0;
     while (reserved < target.hp && targets.length < cast.count) {
       targets.push(target.id);
+      covered.add(target.id);
       reserved += damage;
     }
     if (targets.length === cast.count) break;
+  }
+  // 교전 구역의 모든 살아 있는 적에게 최소 한 발씩 배정해 누락을 막는다.
+  for (const target of ordered) {
+    if (!covered.has(target.id)) {
+      targets.push(target.id);
+      covered.add(target.id);
+    }
   }
   while (targets.length < cast.count) targets.push(null);
   return targets;

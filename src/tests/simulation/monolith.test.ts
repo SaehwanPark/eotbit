@@ -37,22 +37,22 @@ it('수호 코어는 장착 색의 빔 소모와 퍼펙트 진입에만 적용�
     const { guard, fighter, beam } = guardian(color);
     guard(1);
     beam();
-    expect(fighter.gauge).toBeCloseTo((color === 'white' ? 19.2 : 16) + 0.4);
+    expect(fighter.gauge).toBeCloseTo((color === 'white' ? 38.4 : 32) + 0.8);
     guard(30);
     fighter.stamina = 80;
     beam();
     expect(fighter.stamina).toBeCloseTo(80 + (8 - (color === 'white' ? 22.4 : 28)) / 60);
-    expect(fighter.gauge).toBeCloseTo((color === 'white' ? 19.2 : 16) + 0.8);
+    expect(fighter.gauge).toBeCloseTo((color === 'white' ? 38.4 : 32) + 1.6);
   }
 });
-it('동색 탄 퍼펙트 흡수 보너스가 20% 오르고 오라 추가 탄은 +8을 유지한다', () => {
+it('동색 탄 퍼펙트 흡수 보너스가 20% 오르고 오라 추가 탄은 기본 흡수량을 유지한다', () => {
   const { guard, fighter } = guardian('white');
   guard(1);
   const shot = { kind: 'projectile', damage: 15, polarity: 'white' } as const;
   fighter.defend(shot, true);
-  expect(fighter.gauge).toBeCloseTo(19.2);
+  expect(fighter.gauge).toBeCloseTo(38.4);
   fighter.defend(shot, false);
-  expect(fighter.gauge).toBeCloseTo(27.2);
+  expect(fighter.gauge).toBeCloseTo(54.4);
 });
 
 function fight(saved = highlandJourney(2026)) {
