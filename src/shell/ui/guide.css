@@ -116,6 +116,7 @@
 }
 #guide .mix .channel {
   display: grid;
+  align-content: start;
   gap: 0.35em;
 }
 #guide .mix label {

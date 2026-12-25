@@ -5,7 +5,7 @@ import { preview } from 'vite';
 import { z } from 'zod';
 import { generateGraph, worldSeeds, generatorVersion } from '../src/domain/world/graph';
 import { sceneJourney } from '../src/app/playScenes';
-import { highlandJourney } from '../src/domain/progression/journey';
+import { highlandJourney, shrineHeals } from '../src/domain/progression/journey';
 
 const assets = await readdir('dist/assets');
 for (const file of assets.filter((file) => file.endsWith('.js'))) {
@@ -46,6 +46,12 @@ try {
   const site = page.locator('#site');
   const guide = page.locator('#guide');
   const warning = page.locator('#save-status');
+  const titleMenu = page.locator('#title-menu');
+  const continueFromTitle = async () => {
+    await titleMenu.waitFor();
+    await titleMenu.locator('[data-action=continue]').click();
+    await titleMenu.waitFor({ state: 'hidden' });
+  };
 
   // 배포본에서는 개발용 주소와 시드가 저장 슬롯이나 시작 모드를 바꿀 수 없다.
   await page.goto(home + '?playtest&stress=shots&tune&seed=42', { waitUntil: 'networkidle' });
@@ -57,9 +63,13 @@ try {
         !!document.querySelector('canvas')?.getContext('webgl2'),
     ),
   );
-  await page.locator('#resume').waitFor();
+  await titleMenu.waitFor();
+  assert.equal(await titleMenu.locator('[data-action=continue]').count(), 0);
+  await titleMenu.locator('[aria-current=true][data-action=new]').waitFor();
+  await page.locator('#resume').waitFor({ state: 'hidden' });
   assert.equal(await site.textContent(), '바람마루 들머리');
-  await resume();
+  await key('Enter');
+  await titleMenu.waitFor({ state: 'hidden' });
   const selector = page.locator('#difficulty');
   await selector.waitFor();
   // 표준 패드의 버튼을 여러 프레임 유지해도 한 번만 이동한다.
@@ -79,6 +89,7 @@ try {
   await pad(-1);
   await key('Enter');
   await page.locator('#chapter').waitFor({ state: 'hidden' });
+  await resume();
   await key('KeyQ');
   await stone.waitFor();
   await key('KeyE');
@@ -100,6 +111,7 @@ try {
   assert(fresh);
   const record = z.record(z.string(), z.json()).parse(JSON.parse(fresh));
   assert.equal(record['seed'], 2026);
+  assert.equal(record['heals'], shrineHeals);
   assert.deepEqual(record['rating'], { difficulty: 'hard', lowest: 'easy', best: null });
 
   await key('KeyI');
@@ -113,11 +125,15 @@ try {
   const bgm = guide.locator('#bgm'),
     effects = guide.locator('#effects');
   const bgmMute = guide.locator('#bgm-mute'),
-    effectsMute = guide.locator('#effects-mute');
+    effectsMute = guide.locator('#effects-mute'),
+    humMute = guide.locator('#hum-mute');
   await bgm.fill('0');
   await effects.fill('35');
   assert(!(await bgmMute.isChecked()));
   assert(!(await effectsMute.isChecked()));
+  assert(!(await humMute.isChecked()));
+  await humMute.check();
+  assert.equal(await page.evaluate(() => localStorage.getItem('eotbit.humMuted')), '1');
   await key('KeyM');
   assert(await bgmMute.isChecked());
   assert(!(await effectsMute.isChecked()));
@@ -183,13 +199,32 @@ try {
   assert.equal(await effects.inputValue(), '35');
   assert(!(await bgmMute.isChecked()));
   assert(await effectsMute.isChecked());
+  assert(await humMute.isChecked());
   assert.equal(await page.locator('#bgm-state').textContent(), '배경음 끄기');
   assert.equal(await page.locator('#effects-state').textContent(), '효과음 켜기');
+  await humMute.uncheck();
+  assert.equal(await page.evaluate(() => localStorage.getItem('eotbit.humMuted')), '0');
   await key('KeyN');
   assert(!(await effectsMute.isChecked()));
   assert.equal(await page.locator('#effects-state').textContent(), '효과음 끄기');
   await key('Escape');
   await guide.waitFor({ state: 'hidden' });
+
+  // 저장이 있는 상태로 새로고침하면 항상 타이틀 메뉴부터 열린다.
+  await page.reload({ waitUntil: 'networkidle' });
+  await titleMenu.waitFor();
+  await titleMenu.locator('[aria-current=true][data-action=continue]').waitFor();
+  await titleMenu.getByText(/바람마루.*어려움/).waitFor();
+  await key('ArrowDown');
+  await key('Enter');
+  await titleMenu.getByText(/기존 저장 기록을 잃게 됩니다/).waitFor();
+  await key('Escape');
+  await titleMenu.locator('[aria-current=true][data-action=new]').waitFor();
+  assert.equal(await saved(), fresh);
+  await key('ArrowUp');
+  await key('Enter');
+  await titleMenu.waitFor({ state: 'hidden' });
+  await resume();
 
   // 엔딩 정보가 없던 버전 1을 복원하고, 읽을 수 없는 기록은 덮어쓰지 않는다.
   delete record['rating'];
@@ -199,16 +234,18 @@ try {
   delete record['shortcutOpen'];
   record['generatorVersion'] = 1;
   record['saveVersion'] = 1;
+  record['heals'] = 0;
   delete record['introSeen'];
   delete record['archive'];
   delete record['completions'];
   await write(JSON.stringify(record));
   await page.reload({ waitUntil: 'networkidle' });
+  await continueFromTitle();
   await resume();
   await key('KeyQ');
   await stone.waitFor();
   assert(await warning.isHidden());
-  assert.deepEqual(JSON.parse((await saved())!), highlandJourney(2026));
+  assert.deepEqual(JSON.parse((await saved())!), { ...highlandJourney(2026), heals: shrineHeals });
   const base = highlandJourney(0);
   const previous = {
     ...base,
@@ -228,6 +265,7 @@ try {
   };
   await write(JSON.stringify(previous));
   await page.reload({ waitUntil: 'networkidle' });
+  await continueFromTitle();
   await resume();
   assert.equal(await site.innerText(), '구름다리');
   await key('KeyQ');
@@ -239,6 +277,7 @@ try {
     archive: [],
     introSeen: true,
     completions: 0,
+    heals: shrineHeals,
     generatorVersion,
     echo: { x: checkpoint.x, z: checkpoint.z, amount: 307 },
   });
@@ -263,6 +302,7 @@ try {
     await write(raw);
     for (let pass = 0; pass < 2; pass++) {
       await page.reload({ waitUntil: 'networkidle' });
+      await continueFromTitle();
       await resume();
       if (!pass) assert.equal(await saved(), raw);
       await key('KeyQ');
@@ -273,6 +313,7 @@ try {
         archive: [],
         introSeen: true,
         completions: 0,
+        heals: shrineHeals,
       });
     }
   }
@@ -289,16 +330,16 @@ try {
     }),
   );
   await page.reload({ waitUntil: 'networkidle' });
-  await resume();
+  await continueFromTitle();
   await page.locator('#ending').waitFor();
   await key('Enter');
   await page.waitForFunction(
     () => document.querySelector('#site')?.textContent === '검은돌가 물가',
   );
-  await resume();
   await page.locator('#chapter').waitFor();
   await key('Enter');
   await page.locator('#chapter').waitFor({ state: 'hidden' });
+  await resume();
   await key('KeyQ');
   await stone.waitFor();
   await key('Tab');
@@ -315,6 +356,7 @@ try {
   const complete = sceneJourney('complete', 4)!;
   await write(JSON.stringify(complete));
   await page.reload({ waitUntil: 'networkidle' });
+  await continueFromTitle();
   await resume();
   await key('KeyQ');
   await stone.waitFor();
@@ -362,9 +404,16 @@ try {
   await write(damaged);
   await page.reload({ waitUntil: 'networkidle' });
   await warning.waitFor();
-  await resume();
+  await titleMenu.waitFor();
+  assert.equal(await titleMenu.locator('[data-action=continue]').count(), 0);
+  await key('Enter');
+  await titleMenu.waitFor({ state: 'hidden' });
+  await selector.waitFor();
+  await key('Enter');
+  await page.locator('#chapter').waitFor();
   await key('Enter');
   await page.locator('#chapter').waitFor({ state: 'hidden' });
+  await resume();
   await key('KeyQ');
   await stone.waitFor();
   assert.equal(await saved(), damaged);
@@ -372,7 +421,7 @@ try {
   console.log(
     'Chrome',
     browser.version(),
-    '배포본 시작·비석·훈련장·저장 호환·결투 연습·새 회차·라이선스 확인',
+    '배포본 타이틀·회복 충전·검 험 옵션·비석·훈련장·저장 호환·결투 연습·새 회차·라이선스 확인',
   );
 } finally {
   await browser?.close();
