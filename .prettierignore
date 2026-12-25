@@ -1,6 +1,6 @@
 *.md
 .agents/
-package-lock.json
+pnpm-lock.yaml
 dist/
 coverage/
 .playtest/

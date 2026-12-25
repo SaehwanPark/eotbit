@@ -8,7 +8,7 @@
 
 ## 빛칼 효과음
 
-[OpenAI Sound로 제작한 원음](docs/saber-sfx/) 중 `white-hum.wav`, `black-hum.wav`, `brake.wav`, `snap.wav`, `rebound.wav`, `sear.wav`, `rise.wav`, `slam.wav`, `burst.wav`, `cool.wav`, `switch.wav`, `rhythm.wav`를 게임에서 사용한다. [변환 도구](tools/prepare-saber.ts)가 FFmpeg로 메타데이터를 빼고 48kHz 16비트 모노 PCM으로 묶어 같은 이름으로 `public/saber/`에 쓴다. 동색 반발음(`rebound.wav`)은 작은 스피커를 고려해 600Hz 기준 고역 셸프 필터로 중고역을 최대 10dB 높였다. 길이와 두 험의 반복 경계는 그대로다. `npm run audio:saber`로 배포 파일만 다시 만들 수 있다. 기존 뱅크를 갱신하는 `npm run audio`와 독립적이다.
+[OpenAI Sound로 제작한 원음](docs/saber-sfx/) 중 `white-hum.wav`, `black-hum.wav`, `brake.wav`, `snap.wav`, `rebound.wav`, `sear.wav`, `rise.wav`, `slam.wav`, `burst.wav`, `cool.wav`, `switch.wav`, `rhythm.wav`를 게임에서 사용한다. [변환 도구](tools/prepare-saber.ts)가 FFmpeg로 메타데이터를 빼고 48kHz 16비트 모노 PCM으로 묶어 같은 이름으로 `public/saber/`에 쓴다. 동색 반발음(`rebound.wav`)은 작은 스피커를 고려해 600Hz 기준 고역 셸프 필터로 중고역을 최대 10dB 높였다. 길이와 두 험의 반복 경계는 그대로다. `pnpm run audio:saber`로 배포 파일만 다시 만들 수 있다. 기존 뱅크를 갱신하는 `pnpm run audio`와 독립적이다.
 
 ## 장 도입 효과음
 
@@ -18,7 +18,7 @@
 
 훈련장 석판·석주·절벽, 검사와 검, 훈련용 드론은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
-선돌지기, 그늘바람과 공명 드론, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음을 포함한 효과음 38개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔의 [지속 공명](src/shell/audio/resonance.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `npm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
+선돌지기, 그늘바람과 공명 드론, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음을 포함한 효과음 38개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔의 [지속 공명](src/shell/audio/resonance.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `pnpm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
 
 ## 바람마루 음악과 바람 소리
 

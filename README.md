@@ -5,7 +5,7 @@
 
 **에피소드 1 「저물지 않는 해」**는 바람마루에서 엇빛의 틈까지 일곱 장을 잇습니다. 같은 색 탄은 막기로 흡수하고 반대 색 검으로 반격하세요. 검을 바꿔도 같은 색 적을 연달아 처치하면 콤보가 이어집니다.
 
-`npm ci` 후 `npm run dev`로 시작합니다. Chrome이나 Chromium에서 화면을 클릭하세요. 진행 상황은 같은 브라우저와 주소에 저장됩니다. [비석과 성장](#비석과-메아리) · [완주 후](#완주-후) · [일곱 장 플레이 기록](docs/13-episode-validation.md)
+`pnpm install --frozen-lockfile` 후 `pnpm run dev`로 시작합니다. Chrome이나 Chromium에서 화면을 클릭하세요. 진행 상황은 같은 브라우저와 주소에 저장됩니다. [비석과 성장](#비석과-메아리) · [완주 후](#완주-후) · [일곱 장 플레이 기록](docs/13-episode-validation.md)
 
 새 게임에서 ↑↓로 [난이도](docs/14-difficulty.md)를 고르고 Enter로 확정합니다. 표준 패드의 방향 패드와 A·B로도 고르거나 취소할 수 있습니다. 비석에서는 E로 변경하고 Q로 취소합니다. 이번 회차에서 가장 낮았던 난이도로 완주를 기록합니다. 새 회차 확인 화면에서 ↑↓로 다시 고르세요. 결투 연습의 ←→는 연습에만 적용됩니다.
 
@@ -193,102 +193,102 @@ src/
 
 ## 개발 및 검증 환경
 
-Node.js 22.13 이상(22·24·26 계열)과 npm을 사용합니다. Node.js 26.15.1, npm 12.2.3에서 아래 명령을 확인했습니다.
+Node.js 22.13 이상(22·24·26 계열)과 pnpm을 사용합니다. Node.js 22.22.2, pnpm 12.30.1에서 아래 검증 명령(`pnpm install --frozen-lockfile`, `pnpm run check`, `pnpm run play`)을 확인했습니다.
 
 ```sh
-npm ci
-npm run dev    # 출력된 로컬 주소를 Chrome 또는 Chromium에서 열기
-npm run play -- new-run-2026 # 본선 일곱 장과 새 회차 첫 비석
-npm run play -- new-run-4-side # 두 곁길을 거치는 시드 4
-npm run play -- tools/play/scenarios/sigil-retry.json # 첫밤 문양을 끄고 살아남기
-npm run test:episode # 시드 0~999에서 장별 경로, 저장, 성장과 검 강화 확인
-npm run test:focus # 일반 Chrome에서 시점 잠금과 일시 정지, 복귀 클릭 확인
-npm run play -- tools/play/scenarios/saber-stride.json  # 자유 시점 제동과 고정 시점 막기
-npm run play -- tools/play/scenarios/saber-barrage.json # 혼합 탄 사이 검 끝과 전방 틈
-npm run play -- tools/play/scenarios/saber-first.json   # 질주 → 1격, 상성, 허공과 공중
-npm run play -- tools/play/scenarios/saber-pair.json    # 두 표적에 한 번만 나는 적중음
-npm run play -- tools/play/scenarios/saber-rise.json    # 2격의 즉시 연계와 유예 경계
-npm run play -- tools/play/scenarios/saber-slam.json    # 3격의 허공과 측면·동색 적중
-npm run play -- tools/play/scenarios/saber-slope.json   # 오르막에서 3격 제동과 냉각
-npm run play -- tools/play/scenarios/saber-cliff.json   # 절벽 밖의 검 끝
-npm run play -- tools/play/scenarios/saber-ignite.json  # 1격 10·11·18·19틱 전환
-npm run play -- tools/play/scenarios/saber-cancel.json  # 2·3격 직후 전환과 처치 기록
-npm run play -- saber-monolith                         # 빔 완벽 흡수 → 돌격 쳐내기 → 3연타
-npm run play -- tools/play/scenarios/saber-eclipse.json # 드론 3격과 돌격 경고 → 전환
-npm run play -- tools/play/scenarios/saber-compass.json # 등 뒤 탄·빔·돌격과 허공 공격
-npm run test:saber-audio                              # 험과 전환, 8채널에서 네 가지 우선음 확인
-npm run profile:saber                                 # Chrome 창에서 두 보스와 반복 3연타 측정
-npm run play -- tools/play/scenarios/stride.json     # 측면 보행과 제동, 질주, 벽 충돌
-npm run play -- tools/play/scenarios/directions.json # 네 방향 피격
-npm run play   # 로컬 MCP로 37틱 이동·정지·시점 전환 재생
-npm run play -- tools/play/scenarios/rhythm.json     # 표적 고정·스텝·적중·적중 직후 전환
-npm run play -- tools/play/scenarios/miss-roll.json  # 헛스윙·자유 시점 대시·질주
-npm run play -- tools/play/scenarios/defense.json    # 완벽 흡수·오라·관통·빔·쳐내기
-npm run play -- tools/play/scenarios/offscreen.json  # 뒤에서 접근하는 흑백 탄·빔·돌격
-npm run test:visibility # 구름 명암별 판정과 다섯 화면 크기의 돌격·전환 표시 비교
-npm run play -- tools/play/scenarios/hold.json       # 일반 막기와 체력 소진 후 재시작
-npm run play -- tools/play/scenarios/guard-break.json # 탈진과 회복
-npm run play -- tools/play/scenarios/homing.json     # 막기·쳐내기로 충전 후 E로 백색 3콤보
-npm run play -- tools/play/scenarios/combo-override.json # 백 2콤보에서 흑 표적 고정과 처치
-npm run play -- tools/play/scenarios/slash.json      # 쳐내기 직후 F 적중
-npm run play -- tools/play/scenarios/slash-miss.json # 방향을 돌려 F 실패 후 0.4초 후딜
-npm run play -- tools/play/scenarios/field-trio.json # 끊긴 돌다리와 첫 구역 3콤보
-npm run play -- tools/play/scenarios/field-leash.json # 추격 한계, 제자리 복귀와 재진입
-npm run play -- tools/play/scenarios/patrol.json # 검병의 순찰, 발견, 첫 공격, 복귀
-npm run play -- tools/play/scenarios/shrine-echo.json # 비석 강화·사망·메아리 회수·새로고침
-npm run play -- tools/play/scenarios/monolith.json # 입구부터 선돌지기 격파·빛씨 장착·재접속
-npm run play -- tools/play/scenarios/monolith-fall.json # 일반 방어·탈진·문 밖 회수·재도전
-npm run play -- tools/play/scenarios/formation.json # 후반 12기 밀집 구역
-npm run play -- tools/play/scenarios/eclipse-fall.json # 그늘바람 문 앞 회수와 재도전
-npm run play -- tools/play/scenarios/eclipse.json # 두 보스·보상·검은돌가 이동
-npm run play -- tools/play/scenarios/ctrl.json # Ctrl 대시와 질주
-npm run play -- tools/play/scenarios/jump.json # 공중 전환과 내려치기
-npm run play -- tools/play/scenarios/wind.json # 기류를 타고 석단 사수 처치
-npm run play -- tools/play/scenarios/corridor.json # 오답·재시도·울림길 보상 저장
-npm run play -- main-route # 이전 등반의 본선과 두 보스
-npm run play:journey # 두 곁길과 강화를 포함한 탐색 완주
-npm run play -- main-route-skip # 본선에서 통로 적만 지나치기
-npm run play -- journey-skip # 두 곁길에서 통로 적만 지나치기
-npm run play -- main-route-rush # 본선에서 일반 적을 모두 지나치기
-npm run play -- journey-rush # 두 곁길에서 일반 적을 모두 지나치기
-npm run test:world # 생성기 5의 시드 0~999에서 연결과 발판 양방향 도약 검사
-npm run play -- tools/play/scenarios/seed-route.json # 시드 4의 본선과 엔딩
-npm test       # WebGL 없이 전투·성장·시드 계약 실행
-npm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
-npm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·도움말·라이선스 확인
+pnpm install --frozen-lockfile
+pnpm run dev    # 출력된 로컬 주소를 Chrome 또는 Chromium에서 열기
+pnpm run play new-run-2026 # 본선 일곱 장과 새 회차 첫 비석
+pnpm run play new-run-4-side # 두 곁길을 거치는 시드 4
+pnpm run play tools/play/scenarios/sigil-retry.json # 첫밤 문양을 끄고 살아남기
+pnpm run test:episode # 시드 0~999에서 장별 경로, 저장, 성장과 검 강화 확인
+pnpm run test:focus # 일반 Chrome에서 시점 잠금과 일시 정지, 복귀 클릭 확인
+pnpm run play tools/play/scenarios/saber-stride.json  # 자유 시점 제동과 고정 시점 막기
+pnpm run play tools/play/scenarios/saber-barrage.json # 혼합 탄 사이 검 끝과 전방 틈
+pnpm run play tools/play/scenarios/saber-first.json   # 질주 → 1격, 상성, 허공과 공중
+pnpm run play tools/play/scenarios/saber-pair.json    # 두 표적에 한 번만 나는 적중음
+pnpm run play tools/play/scenarios/saber-rise.json    # 2격의 즉시 연계와 유예 경계
+pnpm run play tools/play/scenarios/saber-slam.json    # 3격의 허공과 측면·동색 적중
+pnpm run play tools/play/scenarios/saber-slope.json   # 오르막에서 3격 제동과 냉각
+pnpm run play tools/play/scenarios/saber-cliff.json   # 절벽 밖의 검 끝
+pnpm run play tools/play/scenarios/saber-ignite.json  # 1격 10·11·18·19틱 전환
+pnpm run play tools/play/scenarios/saber-cancel.json  # 2·3격 직후 전환과 처치 기록
+pnpm run play saber-monolith                         # 빔 완벽 흡수 → 돌격 쳐내기 → 3연타
+pnpm run play tools/play/scenarios/saber-eclipse.json # 드론 3격과 돌격 경고 → 전환
+pnpm run play tools/play/scenarios/saber-compass.json # 등 뒤 탄·빔·돌격과 허공 공격
+pnpm run test:saber-audio                              # 험과 전환, 8채널에서 네 가지 우선음 확인
+pnpm run profile:saber                                 # Chrome 창에서 두 보스와 반복 3연타 측정
+pnpm run play tools/play/scenarios/stride.json     # 측면 보행과 제동, 질주, 벽 충돌
+pnpm run play tools/play/scenarios/directions.json # 네 방향 피격
+pnpm run play   # 로컬 MCP로 37틱 이동·정지·시점 전환 재생
+pnpm run play tools/play/scenarios/rhythm.json     # 표적 고정·스텝·적중·적중 직후 전환
+pnpm run play tools/play/scenarios/miss-roll.json  # 헛스윙·자유 시점 대시·질주
+pnpm run play tools/play/scenarios/defense.json    # 완벽 흡수·오라·관통·빔·쳐내기
+pnpm run play tools/play/scenarios/offscreen.json  # 뒤에서 접근하는 흑백 탄·빔·돌격
+pnpm run test:visibility # 구름 명암별 판정과 다섯 화면 크기의 돌격·전환 표시 비교
+pnpm run play tools/play/scenarios/hold.json       # 일반 막기와 체력 소진 후 재시작
+pnpm run play tools/play/scenarios/guard-break.json # 탈진과 회복
+pnpm run play tools/play/scenarios/homing.json     # 막기·쳐내기로 충전 후 E로 백색 3콤보
+pnpm run play tools/play/scenarios/combo-override.json # 백 2콤보에서 흑 표적 고정과 처치
+pnpm run play tools/play/scenarios/slash.json      # 쳐내기 직후 F 적중
+pnpm run play tools/play/scenarios/slash-miss.json # 방향을 돌려 F 실패 후 0.4초 후딜
+pnpm run play tools/play/scenarios/field-trio.json # 끊긴 돌다리와 첫 구역 3콤보
+pnpm run play tools/play/scenarios/field-leash.json # 추격 한계, 제자리 복귀와 재진입
+pnpm run play tools/play/scenarios/patrol.json # 검병의 순찰, 발견, 첫 공격, 복귀
+pnpm run play tools/play/scenarios/shrine-echo.json # 비석 강화·사망·메아리 회수·새로고침
+pnpm run play tools/play/scenarios/monolith.json # 입구부터 선돌지기 격파·빛씨 장착·재접속
+pnpm run play tools/play/scenarios/monolith-fall.json # 일반 방어·탈진·문 밖 회수·재도전
+pnpm run play tools/play/scenarios/formation.json # 후반 12기 밀집 구역
+pnpm run play tools/play/scenarios/eclipse-fall.json # 그늘바람 문 앞 회수와 재도전
+pnpm run play tools/play/scenarios/eclipse.json # 두 보스·보상·검은돌가 이동
+pnpm run play tools/play/scenarios/ctrl.json # Ctrl 대시와 질주
+pnpm run play tools/play/scenarios/jump.json # 공중 전환과 내려치기
+pnpm run play tools/play/scenarios/wind.json # 기류를 타고 석단 사수 처치
+pnpm run play tools/play/scenarios/corridor.json # 오답·재시도·울림길 보상 저장
+pnpm run play main-route # 이전 등반의 본선과 두 보스
+pnpm run play:journey # 두 곁길과 강화를 포함한 탐색 완주
+pnpm run play main-route-skip # 본선에서 통로 적만 지나치기
+pnpm run play journey-skip # 두 곁길에서 통로 적만 지나치기
+pnpm run play main-route-rush # 본선에서 일반 적을 모두 지나치기
+pnpm run play journey-rush # 두 곁길에서 일반 적을 모두 지나치기
+pnpm run test:world # 생성기 5의 시드 0~999에서 연결과 발판 양방향 도약 검사
+pnpm run play tools/play/scenarios/seed-route.json # 시드 4의 본선과 엔딩
+pnpm test       # WebGL 없이 전투·성장·시드 계약 실행
+pnpm run check  # 포맷 검사, 린트, 테스트, 타입 검사, Vite 빌드
+pnpm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·도움말·라이선스 확인
 ```
 
-`npm run build`로 `dist/`를 만들고 `npm run preview`로 배포 빌드를 확인합니다. 구현 순서와 검증 기준은 [에피소드 로드맵](docs/03_roadmap-and-implementation-notes.md#에피소드-1-구현-계획)에서 확인할 수 있습니다.
+`pnpm run build`로 `dist/`를 만들고 `pnpm run preview`로 배포 빌드를 확인합니다. 구현 순서와 검증 기준은 [에피소드 로드맵](docs/03_roadmap-and-implementation-notes.md#에피소드-1-구현-계획)에서 확인할 수 있습니다.
 
-배포물에는 `CREDITS.txt`와 `licenses/`를 포함합니다. 게임 안의 **도움말 → 제작 정보와 라이선스**에서도 같은 고지를 볼 수 있습니다. [효과음 합성](tools/sound-bank.ts)은 `npm run audio`로 다시 실행할 수 있습니다. 빛칼의 모노 배포 음원은 FFmpeg가 설치된 환경에서 `npm run audio:saber`로 별도 변환합니다.
+배포물에는 `CREDITS.txt`와 `licenses/`를 포함합니다. 게임 안의 **도움말 → 제작 정보와 라이선스**에서도 같은 고지를 볼 수 있습니다. [효과음 합성](tools/sound-bank.ts)은 `pnpm run audio`로 다시 실행할 수 있습니다. 빛칼의 모노 배포 음원은 FFmpeg가 설치된 환경에서 `pnpm run audio:saber`로 별도 변환합니다.
 
 현재 개발 대상은 Chrome과 Chromium입니다. 다른 브라우저 테스트는 생략합니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
 
 ### 로컬 AI 플레이
 
-`npm run play`는 설치된 Chrome을 헤드리스로 엽니다. Chromium은 `EOTBIT_CHROMIUM` 환경 변수에 실행 파일의 절대 경로를 지정합니다. 별도 서버를 미리 띄울 필요가 없습니다. [이동 시나리오](tools/play/scenarios/movement.json)를 초기화 전후 두 번 실행해 상태·이벤트를 비교하고 `.playtest/run-…/`에 캡처와 기록을 남깁니다. 다른 시나리오나 실패 기록은 `npm run play -- 경로/record.json`으로 재생합니다.
+`pnpm run play`는 설치된 Chrome을 헤드리스로 엽니다. Chromium은 `EOTBIT_CHROMIUM` 환경 변수에 실행 파일의 절대 경로를 지정합니다. 별도 서버를 미리 띄울 필요가 없습니다. [이동 시나리오](tools/play/scenarios/movement.json)를 초기화 전후 두 번 실행해 상태·이벤트를 비교하고 `.playtest/run-…/`에 캡처와 기록을 남깁니다. 다른 시나리오나 실패 기록은 `pnpm run play 경로/record.json`으로 재생합니다.
 
-MCP 클라이언트에서는 저장소 루트에서 `npm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`로 세션을 열고 `game_reset`으로 초기화합니다. 도구 기본값은 훈련장입니다. 필드는 `game_start`나 재생 파일에 `"mode": "field"`를 지정하며 초기화할 때 모드가 유지됩니다. `game_reset`은 새 브라우저 컨텍스트를 열고 `game_reload`는 같은 컨텍스트의 저장 기록을 다시 읽습니다. `game_input`으로 키·마우스를 보내고 `game_step`으로 60Hz 고정 틱을 진행합니다. `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
+MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`로 세션을 열고 `game_reset`으로 초기화합니다. 도구 기본값은 훈련장입니다. 필드는 `game_start`나 재생 파일에 `"mode": "field"`를 지정하며 초기화할 때 모드가 유지됩니다. `game_reset`은 새 브라우저 컨텍스트를 열고 `game_reload`는 같은 컨텍스트의 저장 기록을 다시 읽습니다. `game_input`으로 키·마우스를 보내고 `game_step`으로 60Hz 고정 틱을 진행합니다. `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
 
-`npm run play -- tools/play/scenarios/eclipse.json`은 시드 2026에서 첫 구역 3콤보 → 선돌지기 → 중간 비석 강화 → 문 앞 비석 → 그늘바람 → 장 종료 → 보상 장착과 검은돌가 이동을 재현합니다. `eclipse-fall.json`은 문 밖에서 메아리를 회수해 재도전합니다.
+`pnpm run play tools/play/scenarios/eclipse.json`은 시드 2026에서 첫 구역 3콤보 → 선돌지기 → 중간 비석 강화 → 문 앞 비석 → 그늘바람 → 장 종료 → 보상 장착과 검은돌가 이동을 재현합니다. `eclipse-fall.json`은 문 밖에서 메아리를 회수해 재도전합니다.
 
 일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
 
 ### 탐색 경로와 렌더링 측정
 
-`npm run play -- rated-normal-2026-0`은 첫 선택 화면부터 일곱 장과 엔딩, 비석 복귀, 새 회차까지 진행합니다. 난이도는 `easy`, `normal`, `hard`, 시드는 `2026`, `4`, 길은 본선 `0`, 곁길 `1`로 바꿀 수 있습니다. `npm run play -- rated-practice-hard`는 비석에서 15개 연습을 열어 격파 후 저장을 대조합니다. [장별 측정과 대조 경로](docs/16-difficulty-runs.md)
+`pnpm run play rated-normal-2026-0`은 첫 선택 화면부터 일곱 장과 엔딩, 비석 복귀, 새 회차까지 진행합니다. 난이도는 `easy`, `normal`, `hard`, 시드는 `2026`, `4`, 길은 본선 `0`, 곁길 `1`로 바꿀 수 있습니다. `pnpm run play rated-practice-hard`는 비석에서 15개 연습을 열어 격파 후 저장을 대조합니다. [장별 측정과 대조 경로](docs/16-difficulty-runs.md)
 
-[에피소드 검증](docs/13-episode-validation.md)에서 네 경로의 호출법과 재현 조건을 확인할 수 있습니다. 완주 기록을 `npx tsx tools/play/episode-report.ts 기록경로`에 넘기면 장별 틱, 강화, 피격 원인과 재도전을 집계합니다. `npx tsx tools/play/episode-profile.ts 기록경로 20 all boss`는 각 장의 보스전 후반을 실제 시간으로 측정합니다.
+[에피소드 검증](docs/13-episode-validation.md)에서 네 경로의 호출법과 재현 조건을 확인할 수 있습니다. 완주 기록을 `pnpm exec tsx tools/play/episode-report.ts 기록경로`에 넘기면 장별 틱, 강화, 피격 원인과 재도전을 집계합니다. `pnpm exec tsx tools/play/episode-profile.ts 기록경로 20 all boss`는 각 장의 보스전 후반을 실제 시간으로 측정합니다.
 
 아래 명령들은 이전 등반 지형의 비교용입니다.
 
-`npm run play:journey`는 시드 2026에서 [AI가 만든 입력](tools/play/expedition/journey.ts)을 등반 시작 상태에서 두 번 재생합니다. 두 곁길을 거친 경로와 `npm run play -- main-route`의 본선을 비교합니다. [여섯 가지 경로의 전투 기록](docs/10-patrol-validation.md)은 60Hz 시뮬레이션 기준이며 강화와 전투 전략에 따라 달라집니다.
+`pnpm run play:journey`는 시드 2026에서 [AI가 만든 입력](tools/play/expedition/journey.ts)을 등반 시작 상태에서 두 번 재생합니다. 두 곁길을 거친 경로와 `pnpm run play main-route`의 본선을 비교합니다. [여섯 가지 경로의 전투 기록](docs/10-patrol-validation.md)은 60Hz 시뮬레이션 기준이며 강화와 전투 전략에 따라 달라집니다.
 
 ```sh
-npm run profile -- 60 shots           # 투사체 300발 유지
-npm run profile -- 600 duel           # 막기·쳐내기·유도탄을 10분간 반복
-npm run profile -- 210 field          # 곁길을 생략한 빠른 완주
-npm run profile -- 1050 field journey # 탐색과 재도전, 엔딩에서 측정 종료
+pnpm run profile 60 shots           # 투사체 300발 유지
+pnpm run profile 600 duel           # 막기·쳐내기·유도탄을 10분간 반복
+pnpm run profile 210 field          # 곁길을 생략한 빠른 완주
+pnpm run profile 1050 field journey # 탐색과 재도전, 엔딩에서 측정 종료
 ```
 
 실제 속도 측정은 로컬 Chrome 창에서 1280×720, 1배 해상도로 진행합니다. 창을 보이는 상태로 두고 조작하지 않습니다. `.playtest/profile-…/result.json`에 렌더 호출, 고정 틱, 프레임 간격, 드로우콜, JS 힙과 GC를 남깁니다. [검증 기록](docs/06_highland-validation.md)에서 기기와 측정 조건, 부하별 결과를 비교할 수 있습니다.

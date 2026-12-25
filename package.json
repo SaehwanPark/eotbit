@@ -7,13 +7,13 @@
     "node": "^22.13.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "npm run typecheck && vite build",
+    "build": "pnpm run typecheck && vite build",
     "typecheck": "tsc -p tsconfig.domain.json && tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check": "npm run format:check && npm run lint && npm test && npm run build",
+    "check": "pnpm run format:check && pnpm run lint && pnpm test && pnpm run build",
     "dev": "vite",
     "preview": "vite preview",
     "mcp": "tsx tools/play/server.ts",
@@ -54,8 +54,5 @@
     "three": "^0.187.0",
     "zod": "4.6.7"
   },
-  "allowScripts": {
-    "fsevents@2.3.3": true,
-    "esbuild@0.28.2": true
-  }
+  "packageManager": "pnpm@12.30.1"
 }
