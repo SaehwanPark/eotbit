@@ -10,7 +10,7 @@
         "boss": {
           "kind": "monolith",
           "phase": 1,
-          "hp": 1800
+          "hp": 1440
         },
         "journey": {
           "echo": null

@@ -35,7 +35,7 @@ describe('RMB 가드', () => {
       aura: 0.3,
       damage: 0,
       staminaDelta: 5,
-      gaugeDelta: 16,
+      gaugeDelta: 32,
     });
     expect(resolveDefense({ ...guard(tick), polarity: 'black' }, charge)).toMatchObject({
       type: 'ENEMY_PARRIED',
@@ -51,7 +51,7 @@ describe('RMB 가드', () => {
       type: 'ABSORB',
       damage: 0,
       staminaDelta: -6,
-      gaugeDelta: 8,
+      gaugeDelta: 16,
     });
     expect(resolveDefense(guard(11), charge)).toEqual({
       type: 'BLOCK',
@@ -67,7 +67,7 @@ describe('RMB 가드', () => {
     expect(resolveDefense({ ...back, auraActive: true }, shot)).toEqual({
       type: 'AURA_ABSORB',
       damage: 0,
-      gaugeDelta: 8,
+      gaugeDelta: 16,
       staminaDelta: 0,
     });
     expect(resolveDefense({ ...back, auraActive: true }, { ...shot, polarity: 'black' }).type).toBe(
@@ -97,8 +97,8 @@ describe('RMB 가드', () => {
     expect(result).toMatchObject({
       stamina: 100,
       gauge: 100,
-      gained: 16,
-      overflow: 15,
+      gained: 32,
+      overflow: 31,
       guardBreak: null,
     });
     const hit = resolveDefense({ ...guard(0), action: { kind: 'LOCOMOTION' } }, shot);
@@ -130,14 +130,14 @@ describe('빔 접촉', () => {
     expect(resolveDefense(guard(0), beam)).toMatchObject({
       type: 'PERFECT_BEAM',
       staminaDelta: 0,
-      gaugeDelta: 16.4,
+      gaugeDelta: 32.8,
     });
     const sustain = (tick: number) =>
       resolveDefense(guard(tick), {
         ...beam,
         contact: { kind: 'sustain', sincePerfect: seconds(tick / 60) },
       });
-    expect(sustain(1)).toMatchObject({ type: 'ABSORB_BEAM', staminaDelta: 0, gaugeDelta: 0.4 });
+    expect(sustain(1)).toMatchObject({ type: 'ABSORB_BEAM', staminaDelta: 0, gaugeDelta: 0.8 });
     expect(sustain(29).staminaDelta).toBe(0);
     expect(sustain(30).staminaDelta).toBeCloseTo(-28 / 60);
   });

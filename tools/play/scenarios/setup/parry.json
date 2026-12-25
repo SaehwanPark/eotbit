@@ -13,7 +13,7 @@
   {
     "ticks": 18,
     "input": [{ "kind": "button", "button": "right", "down": true }],
-    "expect": { "tick": 135, "player": { "gauge": 24 } }
+    "expect": { "tick": 135, "player": { "gauge": 48 } }
   },
   {
     "ticks": 59,
@@ -27,7 +27,7 @@
   {
     "ticks": 7,
     "input": [{ "kind": "button", "button": "right", "down": true }],
-    "expect": { "tick": 201, "player": { "gauge": 40 } }
+    "expect": { "tick": 201, "player": { "gauge": 80 } }
   },
   {
     "ticks": 98,

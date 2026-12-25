@@ -78,7 +78,7 @@ it('공중 전환 후 내려치기는 한 번만 적중하고 착지 후 12틱�
   run();
   tap(control.attack);
   run(30);
-  expect(world.pattern.enemy.hp).toBe(232);
+  expect(world.pattern.enemy.hp).toBe(180);
   expect(world.pattern.enemy.poise).toBe(82);
   tap(control.attack);
   run(10);
@@ -110,7 +110,7 @@ it('같은 지면파는 한 번만 판정하고 흡수·관통·무적·높이�
     expect(fighter.hp, key).toBeCloseTo(
       key === 'pierce' ? 92.3 : key === 'late' || key === 'early' ? 86 : 100,
     );
-    expect(fighter.gauge).toBe(key === 'perfect' ? 16 : 0);
+    expect(fighter.gauge).toBe(key === 'perfect' ? 32 : 0);
     expect(events.filter((e) => 'source' in e)).toHaveLength(key === 'jump' ? 0 : 1);
   }
 });

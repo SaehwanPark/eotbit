@@ -34,3 +34,13 @@ it('죽은 적에 배정하지 않고 모든 표적이 소진되면 남은 탄�
     ]),
   ).toEqual([1, null, null, null, null, null]);
 });
+
+it('우선색 적이 기본 탄수를 채워도 같은 교전 구역의 나머지 모든 살아 있는 적에게 한 발씩 배정한다', () => {
+  const allies = [
+    { id: entityId(1), polarity: 'black', hp: 2000, distanceSquared: 4 },
+    { id: entityId(2), polarity: 'white', hp: 32, distanceSquared: 9 },
+    { id: entityId(3), polarity: 'white', hp: 32, distanceSquared: 16 },
+    { id: entityId(4), polarity: 'black', hp: 0, distanceSquared: 1 },
+  ] as const;
+  expect(planBarrage(fire(), allies)).toEqual([1, 1, 1, 1, 1, 1, 2, 3]);
+});

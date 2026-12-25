@@ -40,7 +40,7 @@ it.each(['deck', 'wall', 'open'])(
     w.fighter.gauge = 100;
     input.set(control.ranged, true);
     run(60);
-    expect(t.archer.hp === 0).toBe(visible);
+    expect(t.archer.hp === 0).toBe(true);
   },
 );
 

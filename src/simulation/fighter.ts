@@ -11,6 +11,7 @@ import { isRhythmWindow, switchSword, type PlayerAction } from '../domain/combat
 import type { Polarity } from '../domain/combat/polarity';
 import { seconds, type Seconds } from '../domain/shared/units';
 import { control, type Controls } from './controls';
+import type { Enemy } from './enemyRuntime';
 import type { Emit } from './events';
 import { HZ, FIXED_DT } from './fixedLoop';
 import { InputBuffer } from './inputBuffer';
@@ -34,6 +35,7 @@ type Action =
   | {
       kind: 'RELEASE_MELEE';
       castPolarity: Polarity;
+      target: Enemy | null;
       angle: number;
       power: number;
       multiplier: number;
@@ -211,7 +213,7 @@ export class Fighter {
     this.recoverAt = this.now + ticks(movement.recoveryDelay);
   }
 
-  cast(result: Release, angle: number) {
+  cast(result: Release, angle: number, target: Enemy | null = null) {
     this.started = this.now;
     this.chainUntil = 0;
     this.gauge -= result.gaugeCost;
@@ -229,6 +231,7 @@ export class Fighter {
       this.action = {
         kind: 'RELEASE_MELEE',
         castPolarity,
+        target,
         power: result.power,
         multiplier: this.oppositeMultiplier,
         angle,

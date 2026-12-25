@@ -10,7 +10,7 @@
         "boss": {
           "kind": "eclipse",
           "phase": 1,
-          "hp": 3000
+          "hp": 2400
         },
         "journey": {
           "echo": null

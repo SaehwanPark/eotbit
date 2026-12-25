@@ -20,13 +20,13 @@
       ],
       "expect": {
         "player": { "action": { "kind": "RELEASE_RANGED" }, "gauge": 0 },
-        "homing": 6,
+        "homing": 7,
         "progression": { "combo": { "count": 0 }, "resonance": 0 },
         "events": [
           {
             "type": "FIRE_HOMING_BARRAGE",
             "preferredColor": "white",
-            "targets": [4, 4, 3, 3, 2, 2]
+            "targets": [4, 4, 3, 3, 2, 2, 1]
           }
         ]
       }
@@ -52,7 +52,7 @@
           { "type": "COMBO_3_COMPLETED", "crystalDropBoosted": true }
         ],
         "enemies": [
-          { "id": 1, "hp": 260 },
+          { "id": 1, "hp": 168 },
           { "id": 2, "hp": 0 },
           { "id": 3, "hp": 0 },
           { "id": 4, "hp": 0 }
@@ -70,7 +70,7 @@
         "player": { "hp": 100, "gauge": 0 },
         "progression": { "resonance": 0, "heals": 0 },
         "homing": 0,
-        "enemies": [{ "id": 2, "hp": 40 }]
+        "enemies": [{ "id": 2, "hp": 32 }]
       }
     }
   ]

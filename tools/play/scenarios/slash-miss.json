@@ -21,7 +21,7 @@
         "player": { "action": { "kind": "RELEASE_RECOVERY", "remaining": 0.4 } },
         "events": [{ "type": "SLASH_MISSED" }],
         "progression": { "resonance": 0 },
-        "enemies": [{ "id": 1, "hp": 260 }]
+        "enemies": [{ "id": 1, "hp": 208 }]
       },
       "capture": true
     },

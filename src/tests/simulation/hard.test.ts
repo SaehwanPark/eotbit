@@ -32,7 +32,7 @@ it.each(['easy', 'normal', 'hard'] as const)(
     expect(
       f.enemies.filter((e) => e.spawn.site.id === 1 && e.spawn.site.kind === 'arena'),
     ).toHaveLength(3);
-    expect(boss.maxHp).toBe(d === 'hard' ? 2160 : 1800);
+    expect(boss.maxHp).toBe(d === 'hard' ? 1728 : 1440);
     boss.hp = boss.maxHp * 0.25;
     boss.groggyUntil = 90;
     until(89);
@@ -56,8 +56,8 @@ it.each(['easy', 'normal', 'hard'] as const)(
 );
 it('혼색 드론은 사망 반격 대상에서 제외하고 재도전 시 회수한다', () => {
   const { w, boss, events, until } = duel('hard', true);
-  expect(boss.maxHp).toBe(3600);
-  boss.hp = 1080;
+  expect(boss.maxHp).toBe(2880);
+  boss.hp = 864;
   until(4);
   const drones = w.field!.eclipse.drones;
   expect(new Set(drones.map((d) => d.polarity)).size).toBe(2);

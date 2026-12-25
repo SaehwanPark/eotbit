@@ -316,7 +316,7 @@ it('어려움 쌍성은 양쪽에 역할을 알린 뒤 교대하고 첫 쳐내�
   });
   const b = f.twins!;
   at(b.arena.x + 4.4, b.arena.z + 7);
-  expect(b.maxHp).toBe(9259);
+  expect(b.maxHp).toBe(7408);
   expect(b.partner.maxHp).toBe(b.maxHp);
   b.hp = Math.floor(b.maxHp * 0.54);
   run();
@@ -357,7 +357,7 @@ it('어려움 백야가 광륜 통로를 유지하고 표시한 반전축부터 
     rating: begin('hard'),
   });
   at(noon.x, noon.z + 12);
-  expect(noon.maxHp).toBe(12600);
+  expect(noon.maxHp).toBe(10080);
   w.fighter.hp = 8000;
   noon.hp = noon.maxHp / 2;
   run(2);
@@ -392,7 +392,7 @@ for (const first of ['black', 'white'] as const)
       rating: begin('hard'),
     });
     at(night.x, night.z + 13);
-    expect(night.maxHp).toBe(11280);
+    expect(night.maxHp).toBe(9024);
     night.hurt(20000, w.tick);
     night.release(first, w.tick);
     const since = w.tick;
