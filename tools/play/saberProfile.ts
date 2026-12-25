@@ -1,3 +1,4 @@
+import { displaySample, viewport } from './display';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
@@ -39,7 +40,7 @@ try {
     const training = mode === 'training';
     const ticks = steps.reduce((n, s) => n + s.ticks, 0);
     const page = await browser.newPage({
-      viewport: { width: 1280, height: 720 },
+      viewport,
       deviceScaleFactor: 1,
     });
     const errors: string[] = [];
@@ -56,9 +57,9 @@ try {
       initialSave ? JSON.stringify(initialSave) : '',
     );
     await page.goto(origin + '?stress=' + (training ? 'duel' : 'field'), {
-      waitUntil: 'networkidle',
+      waitUntil: 'domcontentloaded',
     });
-    await page.waitForFunction(() => !!window.__EOTBIT_SAMPLE__);
+    const display = await displaySample(page);
     await page.evaluate(() => {
       window.__EOTBIT_SAMPLE__!.waiting = true;
     });
@@ -131,6 +132,7 @@ try {
       JSON.stringify({
         path,
         version: browser.version(),
+        ...display,
         ...result,
         cues,
         remaining: { effects: active - hums.length, hums, beam },

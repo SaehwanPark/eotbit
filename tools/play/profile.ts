@@ -1,3 +1,4 @@
+import { displaySample, viewport } from './display';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
@@ -27,7 +28,7 @@ try {
   const origin = server.resolvedUrls?.local[0];
   if (!origin) throw new Error('Vite 로컬 주소가 필요합니다.');
   const page = await browser.newPage({
-    viewport: { width: 1280, height: 720 },
+    viewport,
     deviceScaleFactor: 1,
   });
   const errors: string[] = [];
@@ -35,8 +36,8 @@ try {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.goto(origin + '?stress=' + scene, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => !!window.__EOTBIT_SAMPLE__);
+  await page.goto(origin + '?stress=' + scene, { waitUntil: 'domcontentloaded' });
+  const display = await displaySample(page);
   await page.keyboard.press('KeyZ');
   if (scene === 'shots') await page.waitForFunction(() => window.__EOTBIT_SAMPLE__?.shots === 300);
   if (scene === 'duel') await startPlayback(page, await combatLoop(), true);
@@ -90,7 +91,7 @@ try {
     seed: 2026,
     browser: browser.version(),
     gpu,
-    viewport: '1280×720',
+    ...display,
     durationMs: samples.elapsed,
     shots: [samples.minShots, samples.maxShots],
     visible: samples.visible,
