@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { rideTicks } from '../../simulation/field/shortcut';
-import { highlandJourney, type Journey } from '../../domain/progression/journey';
+import { highlandJourney, shrineHeals, type Journey } from '../../domain/progression/journey';
 import { control, Controls, type Control } from '../../simulation/controls';
 import { World, type GameEvent } from '../../simulation/worldRuntime';
 
@@ -14,9 +14,12 @@ function start(save: Journey) {
     if (key) input.set(key, false);
   }
   function fall() {
+    const autoHeal = input.autoHeal;
+    input.autoHeal = false;
     world.fighter.hp = 10;
     world.barrage.shots.spawn('white', world.x, world.ground + 1.1, world.z, 0, 0, 0);
     tap();
+    input.autoHeal = autoHeal;
     expect(world.fighter.hp).toBe(0);
   }
   return { world, campaign: world.campaign!, input, tap, events, fall };
@@ -36,13 +39,50 @@ it('레벨 비용을 한 번만 쓰며 비석에서 나온 뒤 최대 체력과 
   tap(control.close);
   expect(world.fighter.hp).toBe(110);
   tap(control.heal);
-  expect(world.rewards.heals).toBe(1);
+  expect(world.rewards.heals).toBe(shrineHeals);
   world.fighter.hp = 50;
   tap(control.heal);
-  tap(control.heal);
   expect(world.fighter.hp).toBe(96);
-  expect(world.rewards.heals).toBe(0);
-  expect(events.filter((e) => e.type === 'HEAL')).toHaveLength(1);
+  expect(world.rewards.heals).toBe(shrineHeals - 1);
+  tap(control.heal);
+  expect(world.fighter.hp).toBe(110);
+  expect(world.rewards.heals).toBe(shrineHeals - 2);
+  tap(control.heal);
+  expect(world.rewards.heals).toBe(shrineHeals - 2);
+  expect(events.filter((e) => e.type === 'HEAL')).toHaveLength(2);
+});
+
+it('비석 휴식과 이동은 회복 충전을 최소 기준치까지 채우고 초과분은 유지한다', () => {
+  const empty = start({ ...highlandJourney(0), heals: 0 });
+  empty.tap(control.interact);
+  expect(empty.world.rewards.heals).toBe(shrineHeals);
+  expect(empty.campaign.snapshot().heals).toBe(shrineHeals);
+
+  const extra = start({ ...highlandJourney(0), heals: shrineHeals + 2 });
+  extra.tap(control.interact);
+  expect(extra.world.rewards.heals).toBe(shrineHeals + 2);
+  extra.tap(control.lock);
+  extra.tap(control.confirm);
+  expect(extra.world.rewards.heals).toBe(shrineHeals + 2);
+
+  const travelEmpty = start({
+    ...highlandJourney(0),
+    heals: 0,
+    bosses: { monolith: true, eclipse: false },
+    activated: ['entrance', 'midpoint'],
+    checkpoint: 'midpoint',
+  });
+  const stone = travelEmpty.world.field!.stones.find((s) => s.kind === 'midpoint')!;
+  Object.assign(travelEmpty.world, {
+    x: stone.x,
+    z: stone.z,
+    ground: travelEmpty.world.field!.terrain.getTerrainHeight(stone.x, stone.z),
+  });
+  travelEmpty.tap(control.interact);
+  travelEmpty.world.rewards.heals = 0;
+  travelEmpty.tap(control.lock);
+  travelEmpty.tap(control.confirm);
+  expect(travelEmpty.world.rewards.heals).toBe(shrineHeals);
 });
 
 it('자동 회복은 기본 켜짐이며 회복량 손실이 없을 때만 틱당 하나씩 소비한다', () => {

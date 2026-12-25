@@ -17,6 +17,7 @@ import {
   unlocked,
   ownedCores,
   nextRun,
+  shrineHeals,
   type Journey,
   type Shrine,
 } from '../../domain/progression/journey';
@@ -76,7 +77,7 @@ export class Campaign {
   private travel(world: World, target: ReturnType<typeof destinations>[number]) {
     const next = travelTo(this.snapshot(), target.stageId, target.checkpoint);
     if (!next) return;
-    this.transfer(world, next);
+    this.transfer(world, { ...next, heals: Math.max(next.heals, shrineHeals) });
   }
 
   private transfer(world: World, next: Journey) {
@@ -409,6 +410,7 @@ export class Campaign {
       if (stone && !world.inCombat && canRest(stone.kind, this.data.bosses)) {
         this.activate(stone.kind);
         world.respawn();
+        if (this.rewards.heals < shrineHeals) this.rewards.heals = shrineHeals;
         this.cursor = 0;
         this.menu = true;
         this.message = '휴식 완료';

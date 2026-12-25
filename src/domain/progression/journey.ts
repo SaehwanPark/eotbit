@@ -14,6 +14,7 @@ import { initialBuild, type Bosses, type Build, type Core } from './growth';
 
 export const saveVersion = 2;
 export const plainVersion = 6;
+export const shrineHeals = 3;
 export const shrines = ['entrance', 'midpoint', 'threshold'] as const;
 export type Shrine = (typeof shrines)[number];
 export type Echo = Point & {
