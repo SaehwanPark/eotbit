@@ -7,7 +7,8 @@ import { PlaySession } from './session';
 
 // 같은 입력을 한 틱씩 보내고 실제 관절·광검·잔상의 서로 다른 끝점을 비교한다.
 const summary = process.argv.includes('--summary');
-const paths = process.argv.slice(2).filter((s) => s !== '--summary');
+const limits = process.argv.includes('--limits');
+const paths = process.argv.slice(2).filter((s) => s !== '--summary' && s !== '--limits');
 if (!paths.length) paths.push('saber-grip', 'saber-slam', 'saber-cancel', 'saber-ignite');
 const up = new Vector3(0, 1, 0);
 const game = new PlaySession({ width: 1280, height: 720 });
@@ -18,7 +19,9 @@ try {
     );
     await game.start(seed, mode, scene, JSON.stringify(initialSave));
     const track = [];
-    const transitions = [];
+    const transitions: Transition[] = [];
+    let transition: Transition | undefined;
+    let tightest: { tick: number; mm: number } | undefined;
     const checks = createHash('sha256');
     let last: Vector3[] | undefined;
     let peakGrip = 0,
@@ -70,11 +73,43 @@ try {
             player.facing,
           ),
         );
-        if (changed?.isRhythm && last) {
-          const mm = relative.map(
-            (point, i) => Math.round(10000 * point.distanceTo(last![i]!)) / 10,
-          );
-          transitions.push({ tick, hand: mm[0], tip: mm[1], full: mm[2] });
+        // 다음 입력·피격과 순수한 복귀를 분리한다. 한 틱 뒤에 손이 튀는 경우도 잡는다.
+        if (
+          player.action.kind !== 'LOCOMOTION' ||
+          changed ||
+          events.some((e) => e.type === 'HIT' || e.type === 'RESTART')
+        )
+          transition = undefined;
+        if (last && (changed?.isRhythm || transition)) {
+          const delta = {
+            hand: relative[0]!.distanceTo(last[0]!) * 1000,
+            tip: relative[1]!.distanceTo(last[1]!) * 1000,
+            full: relative[2]!.distanceTo(last[2]!) * 1000,
+          };
+          if (changed?.isRhythm) {
+            if (limits) {
+              const id = source + ' 전환 ' + tick;
+              assert(delta.hand <= 200, id + ' 오른손');
+              assert(delta.tip <= 1650, id + ' 보이는 검 끝');
+              assert(delta.full <= 1000, id + ' 본래 길이의 검 끝');
+            }
+            transition = { tick, ...delta, ticks: 1, peak: { ...delta } };
+            transitions.push(transition);
+          } else if (transition) {
+            for (const k of ['hand', 'tip', 'full'] as const)
+              transition.peak[k] = Math.max(transition.peak[k], delta[k]);
+            if (++transition.ticks >= 12) transition = undefined;
+          }
+        }
+        const action = player.action;
+        if (
+          action.kind === 'ATTACK' &&
+          action.comboStep === 3 &&
+          action.phase === 'active' &&
+          tip.floor !== null
+        ) {
+          const mm = (tip.y - tip.floor) * 1000;
+          if (!tightest || tightest.mm > mm) tightest = { tick, mm };
         }
         last = relative;
         checks.update(JSON.stringify([tick, player, combo, events, !!trail]));
@@ -108,6 +143,7 @@ try {
               peakGrip,
               peakGap,
               peakTrail,
+              tightest,
               transitions,
             }
           : { source, track },
@@ -117,6 +153,9 @@ try {
 } finally {
   await game.stop();
 }
+
+type Delta = { hand: number; tip: number; full: number };
+type Transition = Delta & { tick: number; ticks: number; peak: Delta };
 
 function trailError(
   edge: { base: number[]; tip: number[] } | null,
