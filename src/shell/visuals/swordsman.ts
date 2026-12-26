@@ -196,6 +196,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
         blade.quaternion.setFromUnitVectors(up, point.sub(blade.position).normalize());
       }
     }
+    stroke.follow(fighter, body, blade, reach);
     fitGrip(blade);
     stopBlade(world, body, blade);
     stroke.remember(body, blade, reach);

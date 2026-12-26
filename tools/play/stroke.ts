@@ -93,12 +93,6 @@ try {
             full: relative[2]!.distanceTo(last[2]!) * 1000,
           };
           if (changed?.isRhythm) {
-            if (limits) {
-              const id = source + ' 전환 ' + tick;
-              assert(delta.hand <= 200, id + ' 오른손');
-              assert(delta.tip <= 1650, id + ' 보이는 검 끝');
-              assert(delta.full <= 1000, id + ' 본래 길이의 검 끝');
-            }
             transition = { tick, ...delta, ticks: 1, peak: { ...delta }, nextFive: { ...delta } };
             follow = transition;
             transitions.push(transition);
@@ -143,6 +137,9 @@ try {
     if (limits)
       for (const t of transitions) {
         const id = source + ' 전환 직후 ' + t.tick;
+        assert(t.peak.hand <= 200, id + ' 복귀 중 오른손');
+        assert(t.peak.tip <= 1650, id + ' 복귀 중 보이는 검 끝');
+        assert(t.peak.full <= 1000, id + ' 복귀 중 본래 길이의 검 끝');
         assert(t.nextFive.hand <= 767.4, id + ' 5틱 손');
         assert(t.nextFive.full <= 3840.4, id + ' 5틱 검 끝');
       }
