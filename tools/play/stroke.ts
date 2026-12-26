@@ -21,6 +21,7 @@ try {
     const track = [];
     const transitions: Transition[] = [];
     let transition: Transition | undefined;
+    let follow: Transition | undefined;
     let tightest: { tick: number; mm: number } | undefined;
     const checks = createHash('sha256');
     let last: Vector3[] | undefined;
@@ -80,7 +81,10 @@ try {
           events.some((e) => e.type === 'HIT' || e.type === 'RESTART')
         )
           transition = undefined;
-        if (last && (changed?.isRhythm || transition)) {
+        // 막기·회피가 바로 이어지는 다섯 틱도 본다. 재시작한 검사의 자세와는 잇지 않는다.
+        if (follow && (tick - follow.tick >= 5 || events.some((e) => e.type === 'RESTART')))
+          follow = undefined;
+        if (last && (changed?.isRhythm || transition || follow)) {
           const delta = {
             hand: relative[0]!.distanceTo(last[0]!) * 1000,
             tip: relative[1]!.distanceTo(last[1]!) * 1000,
@@ -93,13 +97,14 @@ try {
               assert(delta.tip <= 1650, id + ' 보이는 검 끝');
               assert(delta.full <= 1000, id + ' 본래 길이의 검 끝');
             }
-            transition = { tick, ...delta, ticks: 1, peak: { ...delta } };
+            transition = { tick, ...delta, ticks: 1, peak: { ...delta }, nextFive: { ...delta } };
+            follow = transition;
             transitions.push(transition);
           } else if (transition) {
-            for (const k of ['hand', 'tip', 'full'] as const)
-              transition.peak[k] = Math.max(transition.peak[k], delta[k]);
+            extend(transition.peak, delta);
             if (++transition.ticks >= 12) transition = undefined;
           }
+          if (follow) extend(follow.nextFive, delta);
         }
         const action = player.action;
         if (
@@ -133,6 +138,12 @@ try {
         });
       }
     }
+    if (limits)
+      for (const t of transitions) {
+        const id = source + ' 전환 직후 ' + t.tick;
+        assert(t.nextFive.hand <= 767.4, id + ' 5틱 손');
+        assert(t.nextFive.full <= 3840.4, id + ' 5틱 검 끝');
+      }
     console.log(
       JSON.stringify(
         summary
@@ -155,7 +166,11 @@ try {
 }
 
 type Delta = { hand: number; tip: number; full: number };
-type Transition = Delta & { tick: number; ticks: number; peak: Delta };
+type Transition = Delta & { tick: number; ticks: number; peak: Delta; nextFive: Delta };
+
+function extend(peak: Delta, delta: Delta) {
+  for (const k of ['hand', 'tip', 'full'] as const) peak[k] = Math.max(peak[k], delta[k]);
+}
 
 function trailError(
   edge: { base: number[]; tip: number[] } | null,
