@@ -1,0 +1,48 @@
+{
+  "seed": 1,
+  "setup": "parry",
+  "steps": [
+    {
+      "ticks": 36,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true },
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false }
+      ],
+      "expect": { "player": { "locked": null, "gauge": 100 }, "enemies": [{ "id": 1, "hp": 208 }] }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyF", "down": true },
+        { "kind": "key", "code": "KeyF", "down": false }
+      ],
+      "expect": {
+        "player": { "action": { "kind": "RELEASE_MELEE" }, "gauge": 0, "locked": null },
+        "events": [{ "type": "SLASH" }]
+      }
+    },
+    { "ticks": 8, "capture": true, "expect": { "enemies": [{ "id": 1, "hp": 208 }] } },
+    { "ticks": 1, "capture": true, "expect": { "enemies": [{ "id": 1, "hp": 208 }] } },
+    { "ticks": 8, "capture": true },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "enemies": [{ "id": 1, "hp": 208 }],
+        "player": { "action": { "kind": "RELEASE_RECOVERY" } },
+        "events": [{ "type": "SLASH_MISSED", "tick": 466 }]
+      }
+    },
+    { "ticks": 7, "capture": true },
+    {
+      "ticks": 17,
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" } },
+        "enemies": [{ "id": 1, "hp": 208 }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "seed": 1,
+  "setup": "parry",
+  "steps": [
+    {
+      "ticks": 36,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "KeyS", "down": true }
+      ],
+      "expect": { "player": { "locked": 1, "gauge": 100 }, "enemies": [{ "id": 1, "hp": 208 }] }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyS", "down": false },
+        { "kind": "key", "code": "KeyF", "down": true },
+        { "kind": "key", "code": "KeyF", "down": false }
+      ],
+      "expect": {
+        "player": { "action": { "kind": "RELEASE_MELEE" }, "gauge": 0, "locked": 1 },
+        "events": [{ "type": "SLASH" }]
+      }
+    },
+    { "ticks": 8, "capture": true, "expect": { "enemies": [{ "id": 1, "hp": 208 }] } },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "enemies": [{ "id": 1, "hp": 0 }],
+        "events": [
+          {
+            "type": "SLASH_HIT",
+            "target": 1,
+            "tick": 457,
+            "castPolarity": "white",
+            "damage": 960,
+            "weak": true
+          }
+        ]
+      }
+    },
+    { "ticks": 8, "capture": true },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "enemies": [{ "id": 1, "hp": 0 }],
+        "player": { "action": { "kind": "RELEASE_RECOVERY" } }
+      }
+    },
+    { "ticks": 7, "capture": true },
+    {
+      "ticks": 6,
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" } },
+        "enemies": [{ "id": 1, "hp": 0 }]
+      }
+    }
+  ]
+}
