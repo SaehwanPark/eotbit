@@ -1,16 +1,10 @@
-import { readFile } from 'node:fs/promises';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { readArmorKit } from '../../src/shell/visuals/armorKit';
 import assert from 'node:assert/strict';
 import { control, Controls, type Control } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
-import { createSwordsman } from '../../src/shell/visuals/swordsman';
+import { fittedPlayer, press, sparring } from './player';
 import { measureGrip } from './hilt';
 import { readScenario } from '../play/scenario';
 
-// 각 훈련마다 GLB를 다시 읽어 크기와 피벗의 누적 오차를 막는다.
-const source = process.argv.includes('--base') ? null : await readFile('public/assets/armor.glb');
-const loader = new GLTFLoader();
 for (const mode of [
   'still',
   'hit',
@@ -22,14 +16,7 @@ for (const mode of [
   'dodge',
   'slope',
   'cliff',
-  'saber-cancel',
-  'saber-compass',
-  'saber-slam',
-  'saber-grip',
-  'saber-first',
-  'saber-rise',
-  'saber-ignite',
-  'saber-pair',
+  ...sparring,
 ] as const) {
   const world = new World(
     2026,
@@ -37,8 +24,7 @@ for (const mode of [
     mode === 'slope' || mode === 'cliff' ? 'field' : 'training',
   );
   const keys = new Controls();
-  const kit = source && readArmorKit(await loader.parseAsync(new Uint8Array(source).buffer, ''));
-  const actor = createSwordsman(kit);
+  const actor = await fittedPlayer();
   actor.update(world);
   const problem: number[] = [];
   const contacts: string[] = [];
@@ -92,28 +78,11 @@ for (const mode of [
   }
   if (mode.startsWith('saber-')) {
     // 피격 반동과 회전이 겹친 2격 회복은 제자리 세 번 베기와 다른 어깨 각도를 만든다.
-    const moves = new Map<string, Control>([
-      ['left', control.attack],
-      ['right', control.guard],
-      ['KeyA', control.left],
-      ['KeyV', control.dodge],
-      ['KeyW', control.forward],
-      ['KeyR', control.restart],
-      ['ShiftLeft', control.switch],
-      ['Tab', control.lock],
-      ['Space', control.jump],
-      ['ArrowRight', control.turnRight],
-    ]);
     const replay = await readScenario('tools/play/scenarios/' + mode + '.json');
     assert(replay.seed === 2026 && replay.mode === 'training' && !replay.scene);
     for (const step of replay.steps) {
       assert(!step.reload);
-      for (const input of step.input ?? []) {
-        assert(input.kind !== 'pointer');
-        const key = moves.get(input.kind === 'key' ? input.code : input.button);
-        assert(key);
-        keys.set(key, input.down);
-      }
+      press(keys, step.input);
       advance(step.ticks);
     }
   } else {
