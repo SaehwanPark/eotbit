@@ -8,6 +8,7 @@ import {
   PointLight,
   Raycaster,
   type Object3D,
+  type Plane,
   Vector3,
   type Group,
   type PerspectiveCamera,
@@ -52,6 +53,51 @@ function armorCover(root: Object3D, camera: PerspectiveCamera) {
     }
     return { hidden, mantle };
   };
+}
+
+// 전경 잘라내기까지 반영해 검사와 카메라 사이에 놓인 설원 조형물을 찾는다.
+// 세로 세 지점마다 중심과 어깨 폭 양쪽을 확인한다.
+function snowCover(scene: Scene, camera: PerspectiveCamera, world: World) {
+  if (!world.field?.snow) return null;
+  const parts: Mesh[] = [];
+  for (const root of scene.children) {
+    if (!root.userData['snowStructure']) continue;
+    root.traverseVisible((child) => {
+      if (
+        child instanceof Mesh &&
+        !Array.isArray(child.material) &&
+        child.material.visible &&
+        child.material.opacity >= 0.7
+      )
+        parts.push(child);
+    });
+  }
+  if (!parts.length) throw Error('설원 구조물 누락');
+  const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const cast = new Raycaster();
+  cast.ray.origin.copy(camera.position);
+  cast.near = camera.near;
+  const hidden = [];
+  for (const height of [0.62, 1.22, 1.72]) {
+    for (const side of [-1, 0, 1]) {
+      cast.ray.direction
+        .set(world.x, world.ground + height, world.z)
+        .addScaledVector(right, side * 0.22)
+        .sub(camera.position);
+      cast.far = cast.ray.direction.length();
+      cast.ray.direction.normalize();
+      const hit = cast
+        .intersectObjects(parts, false)
+        .find(
+          ({ object, point }) =>
+            object instanceof Mesh &&
+            !Array.isArray(object.material) &&
+            !object.material.clippingPlanes?.some((p: Plane) => p.distanceToPoint(point) < 0),
+        );
+      if (hit && hit.object instanceof Mesh) hidden.push([height, side, hit.object.geometry.type]);
+    }
+  }
+  return hidden;
 }
 
 // 수동 재생에서만, 실제 렌더 직후의 삼차원 위치와 바닥 투영을 CSS 픽셀로 대조한다.
@@ -289,6 +335,7 @@ export function inspectFrame(
     }
   }
   return {
+    snowCover: snowCover(scene, camera, world),
     mine:
       world.field?.layout.stageId === 3
         ? {
