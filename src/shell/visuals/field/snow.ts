@@ -7,6 +7,8 @@ import {
   DynamicDrawUsage,
   Float32BufferAttribute,
   Group,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -203,19 +205,20 @@ export function snow(scene: Scene, foreground: Plane) {
         foreground,
       ),
     );
-    for (const y of [-1.25, 1.25]) {
-      const rim = new Mesh(new BoxGeometry(3.48, 0.12, 0.32), brass);
-      rim.position.y = y;
-      pane.add(rim);
+    // 전환실에서 종루 너머로 두 거울이 함께 보일 때도 테두리는 거울당 한 번만 그린다.
+    const frame = new InstancedMesh(new BoxGeometry(), brass, 4);
+    const pose = new Matrix4();
+    let index = 0;
+    for (const side of [-1, 1]) {
+      frame.setMatrixAt(index++, pose.makeScale(3.48, 0.12, 0.32).setPosition(0, 1.25 * side, 0));
+      frame.setMatrixAt(index++, pose.makeScale(0.1, 2.46, 0.27).setPosition(1.61 * side, 0, 0));
     }
+    pane.add(frame);
     const frost = clipped(
       new MeshBasicMaterial({ color: 0x91ccdb, transparent: true, opacity: 0.56 }),
       foreground,
     );
     for (const side of [-1, 1]) {
-      const edge = new Mesh(new BoxGeometry(0.1, 2.46, 0.27), brass);
-      edge.position.x = 1.61 * side;
-      pane.add(edge);
       for (const offset of [-0.33, 0, 0.21]) {
         const line = new Mesh(new BoxGeometry(0.072, 1.84, 0.02), frost);
         line.rotation.z = -0.48;
