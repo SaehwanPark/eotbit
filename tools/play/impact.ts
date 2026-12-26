@@ -132,6 +132,39 @@ async function checkTurn(game: PlaySession) {
   assert.notDeepEqual((await capture(1100, 201)).points, pierced.points);
 }
 
+// 훈련장에서 막는 빔은 흰색이다. 본편에서는 흑색 빔의 중성 불꽃도 원래대로 남아야 한다.
+async function checkFieldBeams(game: PlaySession, cloud: number) {
+  const { seed, mode, scene, initialSave, steps } = await readScenario('episode-1-2026');
+  await game.start(seed, mode, scene, JSON.stringify(initialSave));
+  const targets = [2926, 2935, 2961, 6443, 6448, 6459];
+  let tick = 0;
+  for (const step of steps) {
+    if (!targets.length) break;
+    assert(!step.reload);
+    if (step.input) await game.input(step.input);
+    const end = tick + step.ticks;
+    while (tick < end && targets.length) {
+      const next = Math.min(end, targets[0]!);
+      const state = await game.observe(next - tick, next !== targets[0], cloud);
+      tick = next;
+      if (tick !== targets[0]) continue;
+      targets.shift();
+      const black = tick >= 6443;
+      assert(
+        'hazards' in state &&
+          state.hazards.beams.some((b) => b.blocked && b.color === (black ? 'black' : 'white')),
+      );
+      const sparks = await game.page.evaluate(() => window.__EOTBIT_PLAY__!.inspect().sparks);
+      assert.deepEqual(
+        [sparks.length, sparks.filter((s) => s.red).length, sparks.filter((s) => s.blue).length],
+        black ? [19, 14, 0] : [19, 0, 17],
+        '지속 빔의 속성색과 중성 불꽃 ' + tick,
+      );
+    }
+  }
+  assert.equal(targets.length, 0);
+}
+
 const game = new PlaySession({ width: 1280, height: 720 });
 const cloud = process.argv.includes('--dark') ? 900 : 0;
 try {
@@ -274,7 +307,10 @@ try {
       }),
     );
   }
-  if (limits) await checkTurn(game);
+  if (limits) {
+    await checkTurn(game);
+    await checkFieldBeams(game, cloud);
+  }
 } finally {
   await game.stop();
 }
