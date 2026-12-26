@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { quality } from './display';
 import { Line3, Vector3 } from 'three';
 import { readScenario } from './scenario';
 import { PlaySession } from './session';
@@ -27,10 +29,12 @@ async function coverage(rim: Screen[]) {
       canvas.height = image.height;
       const context = canvas.getContext('2d', { willReadFrequently: true })!;
       context.drawImage(image, 0, 0);
+      const mask: string[] = [];
       let visible = 0,
         gold = 0,
         pale = 0;
       for (const p of rim) {
+        mask.push('-');
         const x = Math.round(p.x),
           y = Math.round(p.y);
         if (
@@ -53,18 +57,34 @@ async function coverage(rim: Screen[]) {
           if (r > 184 && g > 112 && r - b > 60 && g - b > 32) warm = true;
           if (r > 226 && g > 208 && r >= g - 4 && r - b > 17 && g - b > 14) flash = true;
         }
+        mask[mask.length - 1] = warm || flash ? '1' : '0';
         if (warm) gold++;
         else if (flash) pale++;
       }
-      return { visible, gold, pale };
+      return { visible, gold, pale, mask: mask.join('') };
     },
     { src: 'data:image/png;base64,' + png.toString('base64'), rim },
   );
 }
 
+const projection = createHash('sha256');
 const digest = createHash('sha256');
 const cloud = process.argv.includes('--dark') ? 900 : 0;
+const limits = process.argv.includes('--limits');
+const side = process.argv.includes('--left')
+  ? 'KeyA'
+  : process.argv.includes('--right')
+    ? 'KeyD'
+    : null;
 const ring = [];
+// 7ba9876에서 외장과 파편만 숨겨 화면에 남았던 점을 보존한다. 지면과 방패 뒤의 호는 밝히지 않는다.
+const control: { projection: string; high: string[]; low: string[] } = JSON.parse(
+  await readFile(new URL('../../docs/graphics/keeper-ring.json', import.meta.url), 'utf8'),
+);
+const comparable = !side && (quality === 'high' ? cloud === 0 : cloud === 900);
+const hidden: number[][] = [];
+let underFloor = 0;
+let originShift = 0;
 let maxOrigin = 0,
   maxOffset = 0,
   maxGuard = 0,
@@ -85,6 +105,9 @@ try {
   });
   for (const step of steps) {
     assert(!step.reload);
+    if (side && tick >= 3708) break;
+    // 첫 조준이 끝나기 전부터 좌우로 이동한다. 고정한 발사축이 검사를 따라 돌면 안 된다.
+    if (side && tick === 3536) await game.input([{ kind: 'key', code: side, down: true }]);
     if (step.input) await game.input(step.input);
     const end = tick + step.ticks;
     const skip = Math.min(end, 3509) - tick;
@@ -101,12 +124,13 @@ try {
       const { beams, rays, signals: circles, blade, keeper } = frame;
       assert.equal(beams.length, rays.length);
       digest.update(JSON.stringify([tick, s.player, s.boss, s.events, beams, s.camera]));
-      if (step.expect && tick === end) assert.partialDeepStrictEqual(s, step.expect);
+      if (!side && step.expect && tick === end) assert.partialDeepStrictEqual(s, step.expect);
       if (beams.length) {
         assert.equal(beams.length, 1);
         const ray = rays[0]!,
           beam = beams[0]!;
         assert(Math.abs(ray.radius - beamRadiusAt(tick, beam.firesAt)) < 1e-5, '빔 외경 ' + tick);
+        originShift = Math.max(originShift, Math.hypot(ray.start.x - beam.x, ray.start.z - beam.z));
         maxOrigin = Math.max(maxOrigin, vector(keeper).distanceTo(vector(ray.start)));
         maxOffset = Math.max(maxOffset, toLine(keeper, ray.start, ray.end));
         if (tick < beam.firesAt) warnings++;
@@ -121,21 +145,53 @@ try {
           maxLength = Math.max(maxLength, t);
         }
       }
+      if (side) continue;
       const charge = circles.find((l) => l.name === 'ChargeSignal');
       assert.equal(!!charge, tick >= 3679 && tick < 3738, '돌격 고리 ' + tick);
       if (charge) {
         signals++;
+        for (const c of circles) {
+          assert.equal(c.rim.length, 56);
+          projection.update(
+            JSON.stringify([
+              tick,
+              c.name,
+              ...[c.center, ...c.rim].map(({ center: { x, y } }) => [
+                Math.round(x * 1000),
+                Math.round(y * 1000),
+              ]),
+            ]),
+          );
+        }
         assert(circles.some((l) => l.name === 'ChargeCountdown'));
-        ring.push({ tick, ...(await coverage(charge.rim.map((p) => p.center))) });
+        const { mask, ...seen } = await coverage(charge.rim.map((p) => p.center));
+        const reference = control[quality][signals - 1]!;
+        if (comparable) assert.equal(mask.length, reference.length);
+        for (let i = 0; i < mask.length; i++) {
+          const point = charge.rim[i]!;
+          if (mask[i] !== '-' && point.floor !== null && point.y < point.floor) underFloor++;
+          if (comparable && reference[i] === '1' && mask[i] !== '1') hidden.push([tick, i]);
+        }
+        ring.push({ tick, ...seen, ...(process.argv.includes('--masks') ? { mask } : {}) });
       }
     }
   }
   assert.deepEqual(failures, []);
   assert.deepEqual(
     { warnings, fired, blocked, signals },
-    { warnings: 66, fired: 132, blocked: 132, signals: 59 },
+    { warnings: 66, fired: 132, blocked: side ? 0 : 132, signals: side ? 0 : 59 },
   );
   assert(maxGuard < 1e-4);
+  const rimHash = side ? null : projection.digest('hex');
+  if (comparable) assert.equal(rimHash, control.projection, '고리 단면의 화면 위치');
+  if (limits) {
+    assert(maxOffset <= 0.041, '코어와 빔 중심축 간격 ' + maxOffset);
+    assert(originShift < 1e-4, '발사 지점 이동 ' + originShift);
+    if (!side) {
+      assert(comparable, '일반은 기본 위상, 저사양은 --dark로 비교하세요.');
+      assert.deepEqual(hidden, [], '외장과 파편에 추가로 묻힌 고리');
+    }
+  }
   console.log(
     JSON.stringify({
       cloud,
@@ -148,6 +204,11 @@ try {
       maxGuard,
       minLength,
       maxLength,
+      projection: rimHash,
+      side,
+      originShift,
+      underFloor,
+      hidden: comparable ? hidden : null,
       digest: digest.digest('hex'),
       ring,
     }),
