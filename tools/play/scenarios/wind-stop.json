@@ -1,0 +1,97 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "episode",
+  "steps": [
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [
+        { "kind": "key", "code": "Enter", "down": true },
+        { "kind": "key", "code": "Enter", "down": false }
+      ],
+      "expect": { "field": { "version": 6, "site": 0 }, "player": { "hp": 100, "airborne": false } }
+    },
+    { "ticks": 216, "capture": true, "input": [{ "kind": "key", "code": "KeyW", "down": true }] },
+    {
+      "ticks": 51,
+      "capture": true,
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyD", "down": true }
+      ]
+    },
+    {
+      "ticks": 30,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "KeyD", "down": false }],
+      "expect": { "player": { "moving": false, "hp": 100, "airborne": false } }
+    },
+    {
+      "ticks": 30,
+      "capture": true,
+      "expect": { "player": { "moving": false, "hp": 100, "airborne": false } }
+    },
+    {
+      "ticks": 30,
+      "capture": true,
+      "expect": { "player": { "moving": false, "hp": 100, "airborne": false } }
+    },
+    {
+      "ticks": 30,
+      "capture": true,
+      "expect": { "player": { "moving": false, "hp": 100, "airborne": false } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "pointer", "x": 1033, "y": 360 }],
+      "expect": { "player": { "moving": false, "hp": 100 } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "pointer", "x": 1240, "y": 360 }],
+      "expect": { "player": { "moving": false, "hp": 100 } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "pointer", "x": 640, "y": 360 }],
+      "expect": { "player": { "moving": false, "hp": 100 } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "pointer", "x": 247, "y": 360 }],
+      "expect": { "player": { "moving": false, "hp": 100 } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "pointer", "x": 40, "y": 360 }],
+      "expect": { "player": { "moving": false, "hp": 100 } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "pointer", "x": 640, "y": 360 }],
+      "expect": { "player": { "moving": false, "hp": 100 } }
+    },
+    { "ticks": 51, "capture": true, "input": [{ "kind": "key", "code": "KeyA", "down": true }] },
+    {
+      "ticks": 102,
+      "capture": true,
+      "input": [
+        { "kind": "key", "code": "KeyA", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true }
+      ]
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "KeyW", "down": false }],
+      "expect": { "player": { "moving": false, "hp": 100 } }
+    }
+  ]
+}
