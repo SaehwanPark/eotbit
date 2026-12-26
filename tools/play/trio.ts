@@ -140,7 +140,17 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
   };
   let previous: { visor: Position; tip: Position & { center: Point } } | null = null;
   const nearest = { face: { tick: 0, px: Infinity }, blade: { tick: 0, px: Infinity } };
-  const covered = { rays: 0, all: 0, half: 0, same: 0, consecutive: 0, end: 0 };
+  const covered = {
+    rays: 0,
+    mantle: 0,
+    rush: 0,
+    rushHalf: 0,
+    all: 0,
+    half: 0,
+    same: 0,
+    consecutive: 0,
+    end: 0,
+  };
   let streak = 0;
   const photos = [];
   const events = [];
@@ -253,6 +263,11 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
       let hidden = false;
       for (const c of visible) {
         covered.rays += c.covered;
+        covered.mantle += c.mantle;
+        if (boss.charge === 'rush') {
+          covered.rush += c.mantle;
+          if (c.covered >= 5) covered.rushHalf++;
+        }
         if (c.covered === 9) covered.all++;
         if (c.covered >= 5) {
           hidden = true;

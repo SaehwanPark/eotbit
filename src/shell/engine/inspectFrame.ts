@@ -34,7 +34,8 @@ function armorCover(root: Object3D, camera: PerspectiveCamera) {
   ray.ray.origin.setFromMatrixPosition(camera.matrixWorld);
   const point = new Vector3();
   return (transform: Matrix4) => {
-    let hidden = 0;
+    let hidden = 0,
+      mantle = 0;
     for (let i = 0; i <= 8; i++) {
       const angle = (i * Math.PI) / 4;
       const radius = i === 0 ? 0 : 0.23;
@@ -42,9 +43,13 @@ function armorCover(root: Object3D, camera: PerspectiveCamera) {
       ray.ray.direction.subVectors(point, ray.ray.origin);
       ray.far = ray.ray.direction.length();
       ray.ray.direction.normalize();
-      if (ray.intersectObjects(parts, false).length) hidden++;
+      const first = ray.intersectObjects(parts, false)[0];
+      if (!first) continue;
+      hidden++;
+      // 불투명한 기사 부품 중 천만 평면이다. 코어를 먼저 가린 부품 하나만 센다.
+      if (first.object instanceof Mesh && first.object.geometry.type === 'PlaneGeometry') mantle++;
     }
-    return hidden;
+    return { hidden, mantle };
   };
 }
 
@@ -123,10 +128,12 @@ export function inspectFrame(
       const center = new Vector3().setFromMatrixPosition(transform);
       const depth = -center.clone().applyMatrix4(camera.matrixWorldInverse).z;
       const span = new Vector3().setFromMatrixColumn(transform, 0).length();
+      const hit = cover?.(transform);
       cores.push({
         black: name === 'DroneCoreBlack',
         ...sample(center),
-        covered: cover?.(transform) ?? 0,
+        covered: hit?.hidden ?? 0,
+        mantle: hit?.mantle ?? 0,
         pixelsPerUnit:
           depth > 0
             ? (span * canvas.clientHeight * 0.5 * camera.projectionMatrix.elements[5]) / depth
