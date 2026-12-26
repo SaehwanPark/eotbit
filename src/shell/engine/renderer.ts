@@ -53,6 +53,13 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     const { ground, ruins } = createCourt(world.seed);
     ruins.material.clippingPlanes = [foreground];
     scene.add(ground);
+    // 장식이 누락되어도 원래 바닥과 판정은 유지한다.
+    try {
+      const { placeSlab } = await import('../visuals/slab');
+      await placeSlab(scene, renderer);
+    } catch (error) {
+      console.warn('훈련장 기본 바닥을 사용합니다.', error);
+    }
   }
   const camera = new PerspectiveCamera(
     VERTICAL_FOV,

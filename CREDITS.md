@@ -16,7 +16,7 @@
 
 ## 직접 제작한 리소스
 
-훈련장 석판·석주·절벽, 검사와 검, 훈련용 드론은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
+훈련장 중앙의 1m 석판(`public/assets/slab.glb`)과 내장 색 맵은 [Blender 스크립트](tools/art/slab.py)로 직접 제작했다. 나머지 훈련장 바닥·석주·절벽, 검사와 검, 훈련용 드론은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
 선돌지기, 그늘바람과 공명 드론, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음을 포함한 효과음 38개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔의 [지속 공명](src/shell/audio/resonance.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `pnpm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
 
