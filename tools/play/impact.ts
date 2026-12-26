@@ -54,10 +54,17 @@ function checkSignals(source: string, track: readonly ContactSample[]) {
     assert(at(201).spread < at(204).spread, '관통은 흡수와 반대');
   }
   if (source === 'slash') {
+    // 극성 없는 흰색 파편이 주색을 덮으면 흑백 성공 신호가 서로 비슷해진다.
+    for (const start of [123, 201]) {
+      const first = at(start);
+      assert(first.spread > at(start + 4).spread && at(start + 4).spread > 0, '완벽 막기 수렴');
+      assert((start === 123 ? first.blue : first.red) > first.n / 2, '완벽 막기의 주색');
+      gap(start + 10, start + 11);
+    }
     tint(123, 136, false);
     tint(201, 214, true);
     assert(at(411).spread < at(414).spread, '쳐내기는 밖으로');
-    assert(at(420).n === 0 || at(420).span < at(411).span);
+    gap(420, 420);
     tint(421, 434, false);
     gap(435, 442);
   }
@@ -88,11 +95,12 @@ function checkSignals(source: string, track: readonly ContactSample[]) {
 
 // 123틱에 이미 받은 탄이다. 다음 틱의 조준 방향과 다시 그린 횟수가 궤적을 바꾸면 안 된다.
 async function checkTurn(game: PlaySession) {
-  const capture = async (x: number) => {
+  const capture = async (x: number, hit: number) => {
     await game.start(22);
     await game.input([{ kind: 'button', button: 'right', down: true }]);
-    const guard = await game.observe(123);
-    assert('events' in guard && guard.events.some((e) => e.type === 'ABSORB'));
+    const guard = await game.observe(hit);
+    const type = hit === 123 ? 'ABSORB' : 'PIERCE';
+    assert('events' in guard && guard.events.some((e) => e.type === type && e.tick === hit));
     await game.input([{ kind: 'pointer', x, y: 360 }]);
     const rows = await game.page.evaluate(() => {
       const play = window.__EOTBIT_PLAY__!;
@@ -107,17 +115,21 @@ async function checkTurn(game: PlaySession) {
     for (const { sparks, again } of rows) assert.deepEqual(again, sparks);
     return { angle: rows[0]!.facing, points: rows.map((r) => r.sparks) };
   };
-  const front = await capture(640);
+  const front = await capture(640, 123);
   for (const x of [1100, 254]) {
-    const turned = await capture(x);
+    const turned = await capture(x, 123);
     assert(Math.abs(turned.angle - front.angle) > 1);
     assert.deepEqual(turned.points, front.points, '시점 전환 후 흡수 위치');
   }
+  // 관통은 기존대로 몸의 회전을 따라간다.
+  const pierced = await capture(640, 201);
+  assert.notDeepEqual((await capture(1100, 201)).points, pierced.points);
 }
 
 const game = new PlaySession({ width: 1280, height: 720 });
 const cloud = process.argv.includes('--dark') ? 900 : 0;
 try {
+  let normalBeam: ContactSample[] = [];
   for (const source of sources) {
     const { seed, mode, scene, initialSave, steps } = await readScenario(
       'tools/play/scenarios/' + source + '.json',
@@ -218,7 +230,26 @@ try {
         track.push({ tick, n, span, spread, red, blue, sweep, streaks, events, shots });
       }
     }
-    if (limits) checkSignals(source, track);
+    if (limits) {
+      checkSignals(source, track);
+      assert(
+        track.every((row) => row.n <= 114),
+        source + ' 동시 파편',
+      );
+      // 완벽 막기의 첫 빛만 306~315틱에 더해지고, 남은 빔은 일반 막기와 같다.
+      if (source === 'hold') normalBeam = track.slice(305, 395);
+      if (source === 'slash') {
+        assert(track[305]!.n > normalBeam[0]!.n);
+        const profile = ({ n, span, spread, red, blue }: ContactSample) => [
+          n,
+          span,
+          spread,
+          red,
+          blue,
+        ];
+        assert.deepEqual(track.slice(315, 395).map(profile), normalBeam.slice(10).map(profile));
+      }
+    }
     const active = track.filter((row) => row.n > 0);
     const ranges: number[][] = [];
     for (const { tick } of active) {
