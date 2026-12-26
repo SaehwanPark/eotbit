@@ -342,6 +342,10 @@ export function inspectFrame(
   }
   return {
     snowCover: snowCover(scene, camera, world),
+    // 설원 종루에 새긴 문양의 기준점. 해제 상태는 이 투영점의 실제 화면에서 읽는다.
+    snowMarks: world.field?.snow
+      ? [-3.1, 0, 3.1].map((x) => screen(new Vector3(x, 4.25, -76)))
+      : [],
     mine:
       world.field?.layout.stageId === 3
         ? {
