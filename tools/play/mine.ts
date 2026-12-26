@@ -301,9 +301,65 @@ async function check(hard: boolean) {
   );
   assert.deepEqual(marks, hard ? [] : Array.from({ length: 5 }, (_, i) => [7363 + i, 10]));
 }
+// 같은 갱도 입구에서 멈추고 후진한다. 입력과 무관하게 같은 곳에서는 같은 빛이 남아야 한다.
+async function turn() {
+  const { seed, mode, scene, initialSave, steps } = await readScenario('chapter-3-2026');
+  await game.start(seed, mode, scene, JSON.stringify(initialSave));
+  let tick = 0;
+  for (const step of steps) {
+    if (step.input) await game.input(step.input);
+    const n = Math.min(939 - tick, step.ticks);
+    await game.observe(n, true, cloud);
+    tick += n;
+    if (tick === 939) break;
+  }
+  const initial = await game.observe(0);
+  assert('player' in initial && initial.tick === 939);
+  const start = await game.page.evaluate(() => window.__EOTBIT_PLAY__!.inspect().mine);
+  assert(start);
+  const seen = new Map<number, number>([[Math.round(initial.player.z * 1e5), start.ambient]]);
+  const digest = createHash('sha256');
+  let step = 0,
+    returned = 0,
+    prev = start.ambient,
+    repeat = 0;
+  for (const [key, down, length] of [
+    ['KeyW', false, 12],
+    ['KeyS', true, 34],
+    ['KeyS', false, 8],
+    ['KeyW', true, 134],
+    ['KeyW', false, 8],
+  ] as const) {
+    await game.input([{ kind: 'key', code: key, down }]);
+    for (let i = 0; i < length; i++) {
+      const state = await game.observe(1, false, cloud);
+      tick++;
+      assert('events' in state && state.tick === tick);
+      const m = await game.page.evaluate(() => window.__EOTBIT_PLAY__!.inspect().mine);
+      assert(m);
+      digest.update(JSON.stringify([state.player, state.events, state.camera, m.torch]));
+      const p = Math.round(state.player.z * 1e5);
+      const past = seen.get(p);
+      if (past !== undefined) {
+        repeat++;
+        returned = Math.max(returned, Math.abs(m.ambient - past));
+      }
+      seen.set(p, m.ambient);
+      step = Math.max(step, Math.abs(m.ambient - prev));
+      prev = m.ambient;
+    }
+  }
+  console.log(JSON.stringify({ tick, repeat, step, returned, hash: digest.digest('hex') }));
+  assert.equal(tick, 1135);
+  assert(repeat > 20 && returned < 1e-6, '입구 정지·왕복 때 위치별 조명 차이');
+}
+
 try {
-  await check(false);
-  await check(true);
+  if (process.argv.includes('--turn')) await turn();
+  else {
+    await check(false);
+    await check(true);
+  }
 } finally {
   await game.stop();
 }
