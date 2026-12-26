@@ -95,6 +95,7 @@ export function createShotTrails(scene: Scene, world: World) {
     arrowShape,
     new MeshBasicMaterial({ color: 0xffedbe, side: DoubleSide }),
   );
+  if (import.meta.env?.DEV) warning.name = 'ReturnArrows';
   warning.frustumCulled = false;
   scene.add(warning);
   let last = -1;

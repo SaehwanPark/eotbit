@@ -43,6 +43,21 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
+  const chapter = /^chapter-([2-7])-(2026|4)(-side)?$/.exec(source);
+  if (chapter)
+    return scenarioSchema.parse(
+      (await import('./expedition/episode')).singleChapter(
+        Number(chapter[2]),
+        !!chapter[3],
+        Number(chapter[1]),
+      ),
+    );
+  if (source === 'coast-tide')
+    return scenarioSchema.parse((await import('./expedition/tide')).coastTide());
+  if (source === 'tide-turn' || source === 'tide-hit')
+    return scenarioSchema.parse(
+      (await import('./expedition/tide')).returningVolley(source === 'tide-turn'),
+    );
   if (source === 'saber-window' || source === 'saber-dodge')
     return scenarioSchema.parse(
       (await import('./expedition/strokeWindow')).strokeWindow(source === 'saber-dodge'),

@@ -189,6 +189,23 @@ export function approach(seed: number) {
   const p = runChapter(sceneJourney('rift', seed)!, seed === 4, true);
   return { seed, scene: 'rift', mode: 'field', steps: p.steps };
 }
+function nextChapter(p: Pilot) {
+  p.act(32);
+  p.act(1, [], ['confirm']);
+  return p.campaign.snapshot();
+}
+
+// 이전 장을 같은 입력으로 마친 저장에서 시작한다. 장 안의 틱을 바로 지정할 수 있다.
+export function singleChapter(seed: number, side: boolean, stage: number) {
+  let initialSave = newJourney(seed);
+  for (let i = 1; i < stage; i++) {
+    initialSave = nextChapter(runChapter(initialSave, side));
+    assert.equal(initialSave.stageId, i + 1);
+  }
+  const { steps } = runChapter(initialSave, side);
+  return { seed, mode: 'field', initialSave, steps };
+}
+
 export function episode(seed: number, side: boolean, end: number, restart = false) {
   let start = newJourney(seed);
   const steps: ScenarioStep[] = [];
@@ -223,9 +240,7 @@ export function episode(seed: number, side: boolean, end: number, restart = fals
       steps.push(...p.steps.slice(before), ...again.steps);
     }
     if (end === 1 || stage === 7) break;
-    p.act(32);
-    p.act(1, [], ['confirm']);
-    start = p.campaign.snapshot();
+    start = nextChapter(p);
     assert.equal(start.stageId, stage + 1);
     steps.push(...p.steps.slice(-2));
   }

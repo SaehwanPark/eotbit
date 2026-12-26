@@ -234,7 +234,21 @@ export function inspectFrame(
           (2 * depth)
       : 0;
   }
+  // 귀환 방향은 이동 직전의 실제 삼각형에서 읽고 탄속과 따로 대조한다.
+  const arrows = scene.getObjectByName('ReturnArrows');
+  const returns = [];
+  if (arrows instanceof Mesh && arrows.visible) {
+    const positions = arrows.geometry.getAttribute('position');
+    for (let i = 0; i < arrows.geometry.drawRange.count; i += 3) {
+      const vertex = (j: number) =>
+        sample(
+          new Vector3().fromBufferAttribute(positions, i + j).applyMatrix4(arrows.matrixWorld),
+        );
+      returns.push({ tip: vertex(0), left: vertex(1), right: vertex(2) });
+    }
+  }
   return {
+    returns,
     tick: world.tick,
     foot: sample(new Vector3(world.x, world.ground, world.z)).center,
     sparks,
@@ -282,6 +296,8 @@ export function inspectFrame(
     shots: Array.from({ length: shots.count }, (_, index) => ({
       index,
       black: !!shots.black[index],
+      tide: shots.tide[index]!,
+      pause: shots.pause[index]!,
       radius: shots.radius[index],
       pixels: shotRadius(index),
       previous: { x: shots.prevX[index]!, y: shots.prevY[index]!, z: shots.prevZ[index]! },
