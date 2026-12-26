@@ -1,4 +1,4 @@
-import { displaySample, viewport } from './display';
+import { displaySample, viewport, qualityQuery } from './display';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
@@ -56,7 +56,7 @@ try {
       },
       initialSave ? JSON.stringify(initialSave) : '',
     );
-    await page.goto(origin + '?stress=' + (training ? 'duel' : 'field'), {
+    await page.goto(origin + '?stress=' + (training ? 'duel' : 'field') + qualityQuery, {
       waitUntil: 'domcontentloaded',
     });
     const display = await displaySample(page);

@@ -12,6 +12,8 @@ export class GameClient {
     const env = getDefaultEnvironment();
     const executable = process.env['EOTBIT_CHROMIUM'];
     if (executable) env['EOTBIT_CHROMIUM'] = executable;
+    const quality = process.env['EOTBIT_QUALITY'];
+    if (quality) env['EOTBIT_QUALITY'] = quality;
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: ['--import', 'tsx', 'tools/play/server.ts'],

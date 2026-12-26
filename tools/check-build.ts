@@ -210,6 +210,21 @@ try {
   await key('Escape');
   await guide.waitFor({ state: 'hidden' });
 
+  // 훈련장과 필드를 오가도 주소의 품질만 이어지고 본편 저장은 그대로여야 한다.
+  const beforeQuality = await saved();
+  const canvas = page.locator('canvas');
+  assert.equal(await canvas.getAttribute('data-quality'), 'high');
+  await page.goto(home + '?training&quality=low', { waitUntil: 'networkidle' });
+  await page.locator('#resume').waitFor();
+  assert.equal(await canvas.getAttribute('data-quality'), 'low');
+  await key('KeyT');
+  await page.waitForURL(home + '?field&quality=low', { waitUntil: 'networkidle' });
+  await page.locator('#resume').waitFor();
+  assert.equal(await canvas.getAttribute('data-quality'), 'low');
+  assert.equal(await saved(), beforeQuality);
+  await page.goto(home, { waitUntil: 'networkidle' });
+  assert.equal(await canvas.getAttribute('data-quality'), 'high');
+
   // 저장이 있는 상태로 새로고침하면 항상 타이틀 메뉴부터 열린다.
   await page.reload({ waitUntil: 'networkidle' });
   await titleMenu.waitFor();

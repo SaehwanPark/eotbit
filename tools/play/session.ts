@@ -1,6 +1,7 @@
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { createServer, type ViteDevServer } from 'vite';
 import { GameSave } from '../../src/shell/storage/gameSave';
+import { quality, qualityQuery } from './display';
 import type { DeviceInput } from './protocol';
 import type { GameMode } from '../../src/simulation/worldRuntime';
 
@@ -85,7 +86,7 @@ export class PlaySession {
     this.faults = [];
     page.on('pageerror', (error) => this.faults.push(error.message));
     await page.goto(
-      `http://127.0.0.1:${address.port}/?playtest&seed=${seed}&${this.mode}${this.scene ? '&scene=' + encodeURIComponent(this.scene) : ''}`,
+      `http://127.0.0.1:${address.port}/?playtest&seed=${seed}&${this.mode}${this.scene ? '&scene=' + encodeURIComponent(this.scene) : ''}${qualityQuery}`,
     );
     return this.waitForGame();
   }
@@ -104,6 +105,8 @@ export class PlaySession {
       .catch((error: unknown) => {
         throw this.faults.length ? new Error(this.faults.join('\n')) : error;
       });
+    const actual = await page.locator('canvas').getAttribute('data-quality');
+    if (actual !== quality) throw Error('품질 설정 불일치');
     // Chrome은 새 문서에서 처음 수신한 좌표부터 movementX/Y를 계산한다.
     await page.mouse.move(this.viewport.width / 2, this.viewport.height / 2);
     return this.observe();

@@ -19,6 +19,9 @@ const canvas = document.querySelector('canvas');
 if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
 
 const params = new URLSearchParams(location.search);
+const quality = params.get('quality') === 'low' ? 'low' : 'high';
+const changeMode = (mode: 'training' | 'field') =>
+  location.assign('?' + mode + (quality === 'low' ? '&quality=low' : ''));
 const manual = import.meta.env.DEV && params.has('playtest');
 const profiling = import.meta.env.DEV && !manual && params.has('stress');
 const training = manual
@@ -93,7 +96,7 @@ function showSaveWarning() {
         : '저장 실패 · V로 다시 저장';
 }
 showSaveWarning();
-const { render, onEvent, memory, updateActor } = await createView(canvas, world);
+const { render, onEvent, memory, updateActor } = await createView(canvas, world, quality);
 const stress = profiling
   ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
   : undefined;
@@ -235,7 +238,7 @@ if (manual) {
         onTraining: () => {
           reloading = true;
           setSkipTitle('1');
-          location.assign('?training');
+          changeMode('training');
         },
       })
     : undefined;
@@ -251,7 +254,7 @@ if (manual) {
       !event.repeat
     ) {
       setSkipTitle('1');
-      location.assign(training ? '?field' : '?training');
+      changeMode(training ? 'field' : 'training');
     }
   });
   if (title?.open) render();

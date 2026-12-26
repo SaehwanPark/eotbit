@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium, type Page } from 'playwright-core';
 import { createServer } from 'vite';
 import { z } from 'zod';
-import { displaySample, viewport } from './display';
+import { displaySample, viewport, qualityQuery } from './display';
 import { startPlayback } from './profileInput';
 import { readScenario } from './scenario';
 
@@ -36,7 +36,7 @@ async function measure(page: Page, origin: string) {
     },
     { key: 'eotbit.profile.' + seed, raw: JSON.stringify(initialSave) },
   );
-  await page.goto(origin + '?' + params, { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '?' + params + qualityQuery, { waitUntil: 'domcontentloaded' });
   const display = await displaySample(page);
   assert.equal(display.buffer, display.viewport);
   await startPlayback(page, inputs, false);

@@ -1,4 +1,4 @@
-import { displaySample, viewport } from './display';
+import { displaySample, viewport, qualityQuery } from './display';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
@@ -36,7 +36,7 @@ try {
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
   });
-  await page.goto(origin + '?stress=' + scene, { waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '?stress=' + scene + qualityQuery, { waitUntil: 'domcontentloaded' });
   const display = await displaySample(page);
   await page.keyboard.press('KeyZ');
   if (scene === 'shots') await page.waitForFunction(() => window.__EOTBIT_SAMPLE__?.shots === 300);

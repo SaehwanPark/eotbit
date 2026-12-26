@@ -43,6 +43,5 @@ export function createBloom(renderer: WebGLRenderer, scene: Scene, camera: Persp
   });
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new EffectPass(camera, bloom, new FXAAEffect()));
-  renderer.info.autoReset = false;
   return composer;
 }

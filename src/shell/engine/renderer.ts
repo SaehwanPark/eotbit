@@ -32,7 +32,8 @@ import { createMonolith } from '../visuals/field/monolith';
 import { createSwordsman } from '../visuals/swordsman';
 import { positionCamera } from './cameraRig';
 
-export async function createView(canvas: HTMLCanvasElement, world: World) {
+export async function createView(canvas: HTMLCanvasElement, world: World, quality: 'high' | 'low') {
+  canvas.dataset['quality'] = quality;
   const renderer = new WebGLRenderer({
     canvas,
     antialias: false,
@@ -99,7 +100,9 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
   const skyLight = new HemisphereLight(0xc8ecff, 0x8793ac, 1.67);
   scene.add(skyLight, sun, sun.target, actor.root);
   const mine = world.field && [3, 7].includes(world.field.layout.stageId) ? mineLight(scene) : null;
-  const composer = createBloom(renderer, scene, camera);
+  // 낮은 품질에서도 같은 해상도와 그림자를 쓴다. 판정 단서가 있는 메시까지 빼지 않는다.
+  const composer = quality === 'low' ? null : createBloom(renderer, scene, camera);
+  renderer.info.autoReset = false;
 
   let closing: ReturnType<typeof morning> | undefined;
   function render(cloudOffset = 0) {
@@ -159,7 +162,8 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     foreground.normal.set(Math.sin(world.yaw), 0, -Math.cos(world.yaw));
     foreground.constant = 0.46 - foreground.normal.x * world.x - foreground.normal.z * world.z;
     renderer.info.reset();
-    composer.render(0);
+    if (composer) composer.render(0);
+    else renderer.render(scene, camera);
     hud(camera);
     return renderer.info.render.calls;
   }
@@ -170,7 +174,8 @@ export async function createView(canvas: HTMLCanvasElement, world: World) {
     world.view.aspect = camera.aspect;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-    composer.setSize(width, height, false);
+    if (composer) composer.setSize(width, height, false);
+    else renderer.setSize(width, height, false);
     render();
   }
 
