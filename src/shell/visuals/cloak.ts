@@ -5,6 +5,7 @@ import {
   Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
+  Vector3,
   type Group,
 } from 'three';
 
@@ -27,8 +28,8 @@ export function createCloak(body: Group) {
     );
     const edge = Math.abs(x) > 0.458;
     const seam = Math.abs(x + 0.08) < 0.024;
-    shade.setHex(edge ? 0x3f6570 : seam ? 0x345163 : 0x18354b);
-    shade.multiplyScalar((1.06 - v * 0.5) * (0.86 + fold * 0.19));
+    shade.setHex(edge ? 0x5f8587 : seam ? 0x3d6570 : fold > 0 ? 0x2a5160 : 0x172f3d);
+    shade.multiplyScalar((1.06 - v * 0.5) * (0.85 + fold * 0.2));
     colors.push(shade.r, shade.g, shade.b);
   }
   cloth.setAttribute('color', new Float32BufferAttribute(colors, 3));
@@ -39,16 +40,40 @@ export function createCloak(body: Group) {
     vertexColors: true,
     side: DoubleSide,
     roughness: 0.9,
+    emissive: new Color(0x08222b),
+    emissiveIntensity: 0.28,
   });
+  // 주름은 시점 왼쪽 위에서 약하게 밝히고 가장자리는 천의 UV에 고정한다.
+  const rimDirection = new Vector3(-0.42, 0.56, 0.72).normalize();
   material.onBeforeCompile = (shader) => {
     shader.uniforms['phase'] = phase;
     shader.uniforms['wind'] = wind;
+    shader.uniforms['cloakRimDirection'] = { value: rimDirection };
+    shader.uniforms['cloakRimColor'] = { value: new Color(0x4f9b9e) };
+    shader.fragmentShader =
+      'uniform vec3 cloakRimDirection; uniform vec3 cloakRimColor; varying vec2 cloakUv;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      float rimFacing=max(dot(normalize(normal),cloakRimDirection),0.);
+      float grazingBase=max(0.,1.-abs(dot(normalize(normal),normalize(vViewPosition))));
+      float grazing=pow(grazingBase,2.);
+      float clothSplit=smoothstep(.12,.6,diffuseColor.g);
+      float clothEdge=1.-smoothstep(0.,.075,min(cloakUv.x,1.-cloakUv.x));
+      float hemEdge=1.-smoothstep(0.,.12,min(cloakUv.y,1.-cloakUv.y));
+      float fabricBand=max(clothEdge,hemEdge*.45);
+      outgoingLight+=cloakRimColor*(.035+.055*clothSplit)*rimFacing*grazing;
+      outgoingLight+=cloakRimColor*fabricBand*(.018+.035*clothSplit);
+      #include <opaque_fragment>
+    `,
+      );
     shader.vertexShader =
-      'uniform float phase,wind;\n' +
+      'uniform float phase,wind; varying vec2 cloakUv;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
+      cloakUv=uv;
       float tail=clamp(-position.y,0.,1.);
       float flutter=sin(phase*1.6+position.x*6.-tail*7.);
       transformed.x+=tail*tail*(.102*sin(phase*.75-tail*2.)-.136*wind);

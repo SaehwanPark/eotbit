@@ -43,8 +43,11 @@ function createBatch(black: boolean, capacity: number, snow = false) {
       varying float facing;
       void main() {
         #ifdef DARK_SHOT
-          float rim = 1.0-smoothstep(0.0,0.14,min(edge.x,min(edge.y,edge.z)));
-          vec3 tint=mix(vec3(0.008,0.003,0.024)+0.045*facing,vec3(2.65,0.016,0.27),rim);
+          // 저사양에서도 흑탄의 검은 면과 파편 사이에 심홍 경계가 남는다.
+          float rim = 1.0-smoothstep(0.0,0.18,min(edge.x,min(edge.y,edge.z)));
+          vec3 ink=mix(vec3(0.006,0.002,0.018),vec3(0.035,0.05,0.085),facing*.42);
+          vec3 edgeTint=mix(vec3(2.38,0.014,0.24),vec3(2.9,0.022,0.34),1.0-facing);
+          vec3 tint=mix(ink,edgeTint,rim);
         #else
           vec3 tint=mix(vec3(0.025,0.84,2.3),vec3(1.2,1.62,1.82),smoothstep(0.32,0.9,facing));
           #ifdef SNOW
