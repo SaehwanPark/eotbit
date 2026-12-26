@@ -58,7 +58,8 @@ async function inspect(source: string, samples: Sample[]) {
         );
         assert(pose.pointLights <= 2 && pose.lights <= 4);
         assert(core.y < floor.y);
-        if (!shot.black) assert(core.p50 > floor.p95, '백탄과 바닥의 밝기 대조 확인 필요');
+        if (shot.black) assert(core.p50 < floor.p50, '흑탄과 바닥의 밝기 대조 확인 필요');
+        else assert(core.p50 > floor.p95, '백탄과 바닥의 밝기 대조 확인 필요');
       }
       if (at === samples.at(-1)![0]) return;
     }
@@ -70,6 +71,7 @@ async function inspect(source: string, samples: Sample[]) {
 async function blade(source: 'wet-field' | 'wet-court') {
   const { mode, seed, scene, steps } = await readScenario(source);
   await game.start(seed, mode, scene);
+  const redMinusBlue = new Map<number, number>();
   for (const step of steps) {
     if (step.input) await game.input(step.input);
     const state = await game.observe(step.ticks);
@@ -90,6 +92,7 @@ async function blade(source: 'wet-field' | 'wet-court') {
     for (let j = y - 5; j <= y + 5; j++)
       for (let i = x - 15; i <= x + 15; i++)
         for (let k = 0; k < 3; k++) mean[k] = mean[k]! + rgb(i, j, k) / (w * h);
+    redMinusBlue.set(tick, mean[0]! - mean[2]!);
     console.log(
       JSON.stringify({
         source,
@@ -103,6 +106,18 @@ async function blade(source: 'wet-field' | 'wet-court') {
         pointLights: pose.pointLights,
         quality,
       }),
+    );
+  }
+  // 같은 바닥 위에서 흑검 쪽이 더 붉어져야 한다. 전환 전후 대조군의 최대 오차는 0.12다.
+  for (const [white, black] of [
+    [16, 33],
+    [80, 60],
+  ] as const) {
+    const w = redMinusBlue.get(white),
+      b = redMinusBlue.get(black);
+    assert(
+      w !== undefined && b !== undefined && b - w > 1,
+      source + ' 검 전환 뒤 반사색 확인 필요',
     );
   }
 }
