@@ -33,10 +33,12 @@ const series = [
   10226, 10238, 10250, 10262, 10274, 10286, 10298, 10310, 10322, 10334, 10346, 10358, 10370, 10382,
 ];
 async function session(side: boolean) {
-  const source = side ? 'episode-1-2026-side' : 'episode-1-2026';
+  const cross = process.argv.includes('--cross');
+  const source = (cross ? 'episode-1-4' : 'episode-1-2026') + (side ? '-side' : '');
   const { seed, mode, scene, initialSave, steps } = await readScenario(source);
-  // 시드 2026 곁길은 기사전이 주 경로보다 475틱 늦다.
-  const times = series.map((t) => t + (side ? 475 : 0));
+  // 두 시드의 기사전 시작 시각 차이를 보정해 같은 공격을 비교한다.
+  const offset = cross ? (side ? 313 : 135) : side ? 475 : 0;
+  const times = series.map((t) => t + offset);
   await game.start(seed, mode, scene, JSON.stringify(initialSave));
   const digest = createHash('sha256');
   let tick = 0;
