@@ -43,6 +43,10 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
+  if (source === 'wet-field' || source === 'wet-court')
+    return scenarioSchema.parse(
+      (await import('./expedition/wet')).wetBlade(source === 'wet-field'),
+    );
   if (source === 'gate-look' || source === 'gate-return')
     return scenarioSchema.parse(
       (await import('./expedition/gate')).gateReturn(source === 'gate-look'),

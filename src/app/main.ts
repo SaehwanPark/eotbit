@@ -96,7 +96,7 @@ function showSaveWarning() {
         : '저장 실패 · V로 다시 저장';
 }
 showSaveWarning();
-const { render, onEvent, memory, updateActor } = await createView(canvas, world, quality);
+const { render, onEvent, memory, updateActor, inspect } = await createView(canvas, world, quality);
 const stress = profiling
   ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
   : undefined;
@@ -211,7 +211,7 @@ if (stress && segment) {
 if (manual) {
   const { exposeSession } = await import('./playtest');
   updateActor();
-  exposeSession(world, events, step, render);
+  if (inspect) exposeSession(world, events, step, render, inspect);
 } else {
   const guide = connectGuide(input, focus?.pause);
   const title = showTitle

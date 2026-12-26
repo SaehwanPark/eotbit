@@ -1,3 +1,4 @@
+import type { inspectFrame } from '../shell/engine/inspectFrame';
 import { unlockedStage } from '../domain/progression/travel';
 import type { GameEvent, World } from '../simulation/worldRuntime';
 
@@ -6,6 +7,7 @@ export function exposeSession(
   events: GameEvent[],
   step: () => void,
   render: (cloudOffset: number) => void,
+  inspect: () => ReturnType<typeof inspectFrame>,
 ) {
   let absorbed = 0,
     overflow = 0;
@@ -203,6 +205,7 @@ export function exposeSession(
   }
   const session = {
     observe,
+    inspect,
     advance(ticks: number, cloudOffset = 0) {
       if (!Number.isInteger(ticks) || ticks < 1 || ticks > 3600)
         throw new RangeError('허용 범위는 1~3600틱입니다.');

@@ -1,3 +1,4 @@
+import { inspectFrame } from './inspectFrame';
 import { counterOrbs } from '../visuals/counterOrbs';
 import { morning } from '../visuals/morning';
 import { mineLight } from '../visuals/field/gorge';
@@ -24,6 +25,7 @@ import { createShatter } from '../visuals/shatter';
 import { createContact } from '../visuals/contact';
 import { createProjectiles } from '../visuals/projectileRenderer';
 import { createShotTrails } from '../visuals/shotTrails';
+import { createWetReflection } from '../visuals/wetReflection';
 import { createTelegraphs } from '../visuals/telegraphs';
 import { createCourt } from '../visuals/stoneCourt';
 import { createLandscape } from '../visuals/field/landscape';
@@ -79,6 +81,10 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     !!world.field?.snow,
   );
   const trails = createShotTrails(scene, world);
+  const wetReflection =
+    !world.field || world.field.layout.stageId === 1
+      ? createWetReflection(scene, world, actor.beam, camera)
+      : null;
   const counters = counterOrbs(scene, world, camera);
   const telegraphs = createTelegraphs(scene, world);
   const shatter = createShatter(scene, world.enemies.length);
@@ -159,6 +165,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       camera.position.set(arena.x + 2, arena.elevation + 3.7, arena.z + 18 - age * 0.023);
       camera.lookAt(arena.x, arena.elevation + 7, arena.z - 46);
     }
+    wetReflection?.();
     contact.update(camera);
     // 검사와 카메라 사이의 석주만 걷어낸다.
     foreground.normal.set(Math.sin(world.yaw), 0, -Math.cos(world.yaw));
@@ -187,6 +194,9 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     // 고정 틱마다 자세를 한 번만 계산한다. 프레임을 건너뛰어도 검 끝의 경로가 이어진다.
     updateActor: () => actor.update(world),
     render,
+    inspect: import.meta.env.DEV
+      ? () => inspectFrame(world, scene, camera, actor.blade, actor.beam.scale.y, canvas)
+      : undefined,
     memory: renderer.info.memory,
     onEvent(event: GameEvent) {
       shatter.onEvent(event);

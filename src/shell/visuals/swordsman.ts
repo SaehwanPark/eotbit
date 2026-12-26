@@ -269,5 +269,5 @@ export function createSwordsman() {
     trail(fighter, length, danger);
     return discharge(world, danger);
   }
-  return { root, blade, update };
+  return { root, blade, beam, update };
 }

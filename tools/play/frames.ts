@@ -56,6 +56,9 @@ try {
       assert.equal(state.tick, tick);
       if (capture) {
         const json = JSON.stringify(state);
+        const pose = await game.page.evaluate(() => window.__EOTBIT_PLAY__!.inspect());
+        assert.equal(pose.tick, tick);
+        await writeFile(folder + '/' + tick + '-pose.json', JSON.stringify(pose));
         await writeFile(`${folder}/${tick}.json`, json);
         await game.page.screenshot({ path: `${folder}/${tick}.png` });
         console.log(tick, createHash('sha256').update(json).digest('hex'));

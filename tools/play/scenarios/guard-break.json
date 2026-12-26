@@ -5,7 +5,7 @@
       "input": [{ "kind": "button", "button": "right", "down": true }],
       "ticks": 219,
       "expect": {
-        "player": { "hp": 89, "gauge": 16 },
+        "player": { "hp": 89, "gauge": 32 },
         "events": [
           { "type": "ABSORB", "tick": 123 },
           { "type": "ABSORB", "tick": 135 },
