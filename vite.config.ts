@@ -3,7 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 async function creditsText() {
   const credits = (await readFile('CREDITS.md', 'utf8'))
-    .split('<!--')[0]!
+    .replace(/<!--[\s\S]*?-->\s*/g, '')
     .replaceAll('public/licenses/', 'licenses/')
     .replace(/^#+ /gm, '')
     .replaceAll('`', '')

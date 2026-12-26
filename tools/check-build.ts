@@ -165,12 +165,22 @@ try {
     assert(credits.includes(clip), clip);
     assert.deepEqual(await readFile('public/saber/' + clip), await readFile('dist/saber/' + clip));
   }
-  for (const track of ['ridge', 'duel', 'victory', 'wind']) {
-    assert(credits.includes(track + '.ogg'));
+  assert(!credits.includes('<!--'));
+  for (const asset of await readdir('public/highland')) {
+    assert(credits.includes(asset), asset);
     assert.deepEqual(
-      await readFile('public/highland/' + track + '.ogg'),
-      await readFile('dist/highland/' + track + '.ogg'),
+      await readFile('public/highland/' + asset),
+      await readFile('dist/highland/' + asset),
     );
+  }
+  // 원본 목록의 주석 뒤에도 2~7장의 제작 경위와 세 음원씩이 있다.
+  for (let stage = 2; stage <= 7; stage++) {
+    const dir = 'episode/' + stage + '/';
+    assert(credits.includes(dir + '{ridge,duel,victory}.ogg'), dir + ' 제작 정보');
+    for (const track of ['ridge', 'duel', 'victory']) {
+      const file = dir + track + '.ogg';
+      assert.deepEqual(await readFile('public/' + file), await readFile('dist/' + file));
+    }
   }
   for (const notice of await readdir('public/licenses')) {
     const license = await readFile('public/licenses/' + notice, 'utf8');
