@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { viewport } from './display';
+import { quality, viewport } from './display';
 import { readScenario } from './scenario';
 import { PlaySession } from './session';
 
@@ -24,7 +24,7 @@ const { mode, seed, scene, initialSave, steps } = await readScenario(source);
 const game = new PlaySession(viewport);
 await mkdir('.playtest', { recursive: true });
 const folder = await mkdtemp('.playtest/frames-');
-console.log(folder, { source, seed, scene, viewport, cloud });
+console.log(folder, { source, seed, scene, viewport, quality, cloud });
 const failures: string[] = [];
 let tick = 0;
 let index = 0;

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 import { z } from 'zod';
+import { viewport, qualityQuery, displaySample } from './display';
 import { chaptersInRecord } from './episode-record';
 import { startPlayback } from './profileInput';
 
@@ -31,7 +32,7 @@ try {
     if (select && select !== 'all' && Number(select) !== chapter) continue;
     const offset = duel ? Math.max(0, Math.min(phase, victory - Math.ceil(seconds * 60) - 12)) : 0;
     const page = await browser.newPage({
-      viewport: { width: 1280, height: 720 },
+      viewport,
       deviceScaleFactor: 1,
     });
     const errors: string[] = [];
@@ -43,10 +44,10 @@ try {
       },
       { raw: JSON.stringify(initial), muted: process.argv[6] === 'muted' },
     );
-    await page.goto(home + '?stress=field' + (choose ? '&choose' : ''), {
+    await page.goto(home + '?stress=field' + (choose ? '&choose' : '') + qualityQuery, {
       waitUntil: 'networkidle',
     });
-    await page.waitForFunction(() => !!window.__EOTBIT_SAMPLE__);
+    const display = await displaySample(page);
     await page.keyboard.press('KeyZ');
     await startPlayback(page, inputs, false);
     await page.evaluate((start) => window.__EOTBIT_SAMPLE__!.seek!(start), offset);
@@ -103,7 +104,9 @@ try {
         resonance: settled.resonance,
       });
     }
-    console.log(JSON.stringify({ seed, chapter, offset, version: browser.version(), ...result }));
+    console.log(
+      JSON.stringify({ seed, chapter, offset, version: browser.version(), ...display, ...result }),
+    );
     await page.close();
   }
 } finally {
