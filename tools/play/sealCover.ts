@@ -9,11 +9,10 @@ const full = reverse || process.argv.includes('--all');
 const windows = full
   ? ([[1, reverse ? 11671 : 11321]] as const)
   : ([
-      [1550, 1670],
-      [1750, 1850],
-      [2090, 2320],
-      [3970, 4290],
+      [1500, 2480],
+      [3970, 4560],
       [5950, 6270],
+      [6700, 6910],
       [7250, 7600],
       [9000, 9450],
       [10800, 11200],
@@ -29,6 +28,7 @@ const seen = windows.map(([from, to]) => ({
   to,
   total: 0,
   covered: 0,
+  overlap: 0,
   blocked: 0,
   worst: 0,
   at: 0,
@@ -51,7 +51,12 @@ try {
       hash.update(
         JSON.stringify([tick, state.player, state.events, state.camera, state.journey?.seals]),
       );
-      const n = points.length;
+      // 비석과 몸이 직접 닿는 곳(검사 중심에서 0.6m 이내)도 기록하되 카메라 쪽 장애물과 구별한다.
+      const n = points.filter((p) => p.gap > 0.6).length;
+      if (points.length) {
+        upcoming.overlap++;
+        if (verbose) console.log(tick, JSON.stringify(points));
+      }
       upcoming.total++;
       if (!n) continue;
       upcoming.covered++;
@@ -60,7 +65,6 @@ try {
         upcoming.worst = n;
         upcoming.at = tick;
       }
-      if (verbose) console.log(tick, points.join(','));
     }
   }
   for (const row of seen) assert.equal(row.total, row.to - row.from + 1);

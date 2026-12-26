@@ -94,7 +94,13 @@ function snowCover(scene: Scene, camera: PerspectiveCamera, world: World) {
             !Array.isArray(object.material) &&
             !object.material.clippingPlanes?.some((p: Plane) => p.distanceToPoint(point) < 0),
         );
-      if (hit && hit.object instanceof Mesh) hidden.push([height, side, hit.object.geometry.type]);
+      if (hit && hit.object instanceof Mesh)
+        hidden.push({
+          height,
+          side,
+          geometry: hit.object.geometry.type as string,
+          gap: cast.far - hit.distance,
+        });
     }
   }
   return hidden;
