@@ -4,16 +4,81 @@ import { mkdir, mkdtemp } from 'node:fs/promises';
 import { readScenario } from './scenario';
 import { PlaySession } from './session';
 
-const scenes: [string, number[]][] = [
-  ['saber-ignite', [35, 42, 47]],
-  ['cliff-lock', [14, 41, 66]],
-  ['homing', [411, 412, 427, 428, 440, 473]],
-  ['counter-pack', [70]],
-  ['saber-eclipse', [1071, 1628, 1670]],
-  ['rear-mine', [1462]],
-  ['rear-bridge', [1220]],
+const extended = process.argv.includes('--journey');
+const scenes: [string, number[]][] = extended
+  ? [
+      [
+        'saber-ignite',
+        [1, 11, 23, 32, 38, 41, 45, 48, 51, 57, 63, 75, 101, 122, 168, 183, 224, 252],
+      ],
+      ['cliff-lock', [1, 5, 10, 18, 23, 29, 36, 45, 50, 57, 61, 65]],
+      [
+        'homing',
+        [
+          340, 385, 406, 410, 413, 415, 417, 420, 423, 425, 426, 429, 434, 438, 446, 451, 458, 464,
+          470,
+        ],
+      ],
+      ['counter-pack', [15, 35, 55, 65, 75, 85, 105, 118]],
+      [
+        'saber-eclipse',
+        [
+          497, 710, 1050, 1064, 1084, 1130, 1311, 1350, 1435, 1510, 1550, 1580, 1610, 1618, 1626,
+          1630, 1638, 1644, 1650, 1655, 1660, 1665, 1668, 1669, 1671, 1672, 1678, 1684, 1688,
+        ],
+      ],
+      ['rear-mine', [1300, 1390, 1416, 1425, 1438, 1445, 1451, 1456, 1459, 1461]],
+      ['rear-bridge', [1060, 1120, 1142, 1163, 1174, 1184, 1190, 1206, 1215, 1219]],
+      ['saber-monolith', [3292, 3487, 3556, 3577, 3625, 3665, 3679, 3738, 3742]],
+    ]
+  : [
+      ['saber-ignite', [35, 42, 47]],
+      ['cliff-lock', [14, 41, 66]],
+      ['homing', [411, 412, 427, 428, 440, 473]],
+      ['counter-pack', [70]],
+      ['saber-eclipse', [1071, 1628, 1670]],
+      ['rear-mine', [1462]],
+      ['rear-bridge', [1220]],
+    ];
+// 전환·반격의 중간 틱과 다른 장의 긴 경고를 확인한다. 저장을 직접 읽어 다음 장에 들어간다.
+const chapters: number[][] = [
+  [1, 632, 1568, 2724, 3255, 4436, 5108, 6230, 7404, 8211, 8797, 9908, 10617, 10752],
+  [
+    1, 95, 607, 610, 623, 632, 784, 1570, 2552, 2606, 2700, 2901, 2919, 3120, 3368, 4424, 5152,
+    5520, 6504, 7559, 8627, 9173, 9517, 9698, 9911, 11312, 12721,
+  ],
+  [
+    1, 607, 622, 632, 859, 1350, 1581, 1790, 1863, 2225, 2960, 3274, 3496, 3552, 3554, 4894, 5592,
+    7033, 7986, 8163, 9136, 9722, 9741, 10270, 10822, 10943, 12312,
+  ],
+  [
+    1, 408, 625, 1630, 1776, 2151, 2999, 3737, 5007, 5072, 5146, 5363, 5381, 5658, 5795, 6765, 9038,
+    10611, 11509, 12077, 12435, 12981, 14348, 15330, 16066, 16964, 17520, 18488, 19114, 19270,
+  ],
+  [
+    1, 305, 613, 1112, 1127, 1190, 1991, 2021, 2832, 2908, 3034, 3400, 3660, 4165, 4920, 5565, 5764,
+    5768, 6085, 6941, 8157, 9048, 9634, 9940, 10164, 10244, 10284, 10772,
+  ],
+  [
+    1, 294, 504, 978, 998, 1006, 1458, 1578, 2173, 2193, 2768, 3028, 4259, 4652, 4803, 4882, 4947,
+    5438, 6605, 7327, 7840, 9000, 9686, 10985, 12933, 13105, 14372, 15506, 16584, 17709, 18788,
+    19235,
+  ],
+  [
+    1, 607, 622, 684, 924, 1487, 1880, 2291, 2394, 2995, 3429, 3511, 4150, 4795, 4938, 5733, 5794,
+    6933, 7621, 9032, 9066, 9070, 9620, 11580, 11900, 12058, 12110, 12246, 14430, 15334, 15475,
+    15594, 15719, 15809, 16291, 16950, 17152, 17216, 17270, 17308, 17544,
+  ],
 ];
+if (extended) scenes.push(['episode-7-2026', chapters[0]!]);
 function viewports() {
+  if (extended)
+    return [
+      [568, 320],
+      [800, 450],
+      [1280, 720],
+      [1920, 1080],
+    ] as const;
   if (process.argv.includes('--edges'))
     return [
       [480, 270],
@@ -69,7 +134,7 @@ async function layout() {
     const clipped: string[] = [];
     const box = {
       value(id: string) {
-        return rects.find((r) => r.id.startsWith(id + '/'))?.id.split('/')[1];
+        return rects.find((r) => r.id.startsWith(id + '/'))?.id.slice(id.length + 1);
       },
       rect(id: string, b: { x: number; y: number; width: number; height: number }) {
         if (!b.width || !b.height) return;
@@ -179,7 +244,31 @@ async function layout() {
     const gauges = rects.filter((r) => r.id === 'enemy').length;
     const active = hud.querySelectorAll('.target:not([hidden]) .enemy-gauge:not([hidden])').length;
     if (gauges < active) missing.push('적 체력');
-    if (hud.classList.contains('battling') && !box.value('boss-name')) missing.push('보스 이름');
+    // 보스 단계·거리·울림이나 해방 문구를 숨기는 경우도 실패로 센다.
+    const labels = [
+      'site',
+      'destination',
+      'distance',
+      'branch',
+      'resonance',
+      'heals',
+      'combo',
+      'ready',
+      'cue',
+      'boss-name',
+      'boss-phase',
+      'boss-percent',
+      'boss-alert',
+      'flood',
+    ];
+    const values: Record<string, string> = {};
+    for (const id of labels) {
+      const el = document.getElementById(id);
+      if (!el || el.closest('[hidden]') || !el.textContent?.trim()) continue;
+      if (!box.value(id)) missing.push(id);
+      else values[id] = el.textContent.trim();
+    }
+    if (hud.classList.contains('battling') && !values['boss-name']) missing.push('보스 이름');
     const overlaps: string[] = [];
     for (const [i, a] of rects.entries())
       for (const b of rects.slice(i + 1)) {
@@ -202,6 +291,7 @@ async function layout() {
       keys: shortcuts.length,
       shortcuts,
       missing,
+      values,
       foot: [Math.round(foot.x), Math.round(foot.y)],
       gauges,
       controlsHeight: hud.querySelector('.controls')!.getBoundingClientRect().height,
@@ -214,14 +304,28 @@ async function layout() {
 
 let failures = 0;
 try {
-  for (const [name, targets] of scenes) {
-    const input = name.startsWith('rear-') ? name : 'tools/play/scenarios/' + name + '.json';
+  for (const [source, ticks] of scenes) {
+    const journey = source === 'episode-7-2026';
+    const input =
+      journey || source.startsWith('rear-') || source === 'saber-monolith'
+        ? source
+        : 'tools/play/scenarios/' + source + '.json';
+    let chapter = 0,
+      targets = ticks;
+    const last = () => !journey || chapter === chapters.length - 1;
     const { seed, mode, scene, initialSave, steps } = await readScenario(input);
     await game.start(seed, mode, scene, JSON.stringify(initialSave));
     let tick = 0,
       done = 0;
     for (const step of steps) {
-      assert(!step.reload);
+      if (step.reload) {
+        assert(journey && !last());
+        assert.equal(done, targets.length);
+        await game.reload();
+        targets = chapters[++chapter]!;
+        tick = done = 0;
+      }
+      const name = journey ? 'stage' + (chapter + 1) : source;
       if (step.input) await game.input(step.input);
       const end = tick + step.ticks;
       for (const target of [...targets.filter((t) => t > tick && t < end), end]) {
@@ -233,6 +337,11 @@ try {
         if (step.expect && target === end) assert.partialDeepStrictEqual(state, step.expect);
         if (!targets.includes(tick)) continue;
         done++;
+        if (journey && (await game.page.locator('#hud.finished,#hud.cinematic').count())) {
+          assert.equal(await game.page.locator('#stamina-value').isVisible(), false);
+          console.error('전투 HUD 숨김', name, tick);
+          continue;
+        }
         const digest = createHash('sha256').update(JSON.stringify(state)).digest('hex');
         for (const [width, height] of sizes) {
           await game.page.setViewportSize({ width, height });
@@ -248,16 +357,17 @@ try {
             state.threats.flatMap((kind, i) => (kind ? ['threat/' + i + '-' + kind] : [])),
           );
           // C를 누른 첫 틱에는 새 표적이 시야 밖에 있다. 돌아선 뒤 같은 대상을 다시 가리켜야 한다.
-          if (player.locked !== null && !(name === 'homing' && tick === 412))
+          if (!extended && player.locked !== null && !(name === 'homing' && tick === 412))
             assert(data.locked, name + ' ' + tick);
           if (
             (name === 'saber-ignite' && tick === 47) ||
-            name.startsWith('rear-') ||
+            (name.startsWith('rear-') && !extended) ||
             (name === 'saber-eclipse' && tick === 1670)
           )
             assert.match(data.cue ?? '', /전환 성공.*기력.*\+/);
           if (name === 'saber-eclipse' && tick === 1670) assert.match(data.alert ?? '', /쳐내기/);
-          if (name === 'rear-bridge') assert.match(data.flood ?? '', /왼쪽 침수.*고정 지붕/);
+          if (name === 'rear-bridge' && !extended)
+            assert.match(data.flood ?? '', /왼쪽 침수.*고정 지붕/);
           if (data.clipped.length || data.overlaps.length || data.missing.length) failures++;
           if (dir)
             await game.page.screenshot({
@@ -269,8 +379,9 @@ try {
         }
         await game.page.setViewportSize({ width: 1280, height: 720 });
       }
-      if (done === targets.length) break;
+      if (last() && done === targets.length) break;
     }
+    assert(last());
     assert.equal(done, targets.length);
   }
   if (!report) assert.equal(failures, 0, '글자·막대·경고·키 영역의 겹침·잘림·누락');
