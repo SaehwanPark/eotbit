@@ -33,6 +33,11 @@ export class FieldEnemy extends Enemy {
   get walking() {
     return this.spawn.role === 'blade' || this.spawn.role === 'beast';
   }
+  // 사격할 수 있는 첫 틱이다. 거리나 공격 순서에 따라 실제 일제 사격은 늦어질 수 있다.
+  get volleyReadyAt() {
+    const { role } = this.spawn;
+    return this.mode === 'pursue' && (role === 'gunner' || role === 'sentry') ? this.due : Infinity;
+  }
   get weight() {
     return this.spawn.role === 'elite'
       ? 'heavy'

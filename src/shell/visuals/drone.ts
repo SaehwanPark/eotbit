@@ -9,6 +9,7 @@ import {
   InstancedMesh,
   Object3D,
   type Scene,
+  MathUtils,
   IcosahedronGeometry,
   Mesh,
   MeshBasicMaterial,
@@ -22,6 +23,8 @@ import type { Enemy } from '../../simulation/enemyRuntime';
 import { FieldEnemy } from '../../simulation/field/fieldEnemy';
 import { Boss } from '../../simulation/bosses/boss';
 import type { World } from '../../simulation/worldRuntime';
+
+import { droneAim } from './droneAim';
 
 export const hoverHeight = (tick: number, enemy: Enemy) =>
   enemy.heightAt(tick) + 0.09 * Math.sin(tick * 0.052 + enemy.id);
@@ -154,7 +157,12 @@ export function createDrones(scene: Scene, world: World) {
   };
   const pose = new Object3D();
   const tint = new Color();
-  return () => {
+  const aim = droneAim(world);
+  const heights = new Map<Enemy, number>();
+  const align = !world.field || world.field.layout.stageId === 1;
+  function update() {
+    heights.clear();
+
     for (const mesh of batches) mesh.count = 0;
     circle.visible = false;
     for (const enemy of world.enemies) {
@@ -175,18 +183,23 @@ export function createDrones(scene: Scene, world: World) {
       const hit = Math.max(0, 1 - (world.tick - enemy.lastHit) / 10);
       const stunned = world.tick < enemy.groggyUntil;
       const accent = enemy.polarity === 'black' ? 0xff3979 : 0x8ffaff;
+      const shot = align ? aim.sample(enemy) : null;
+      const focus = shot?.focus ?? 0;
+      const drift = 1 - focus;
+      const y = hoverHeight(world.tick, enemy) + breathe * 0.17 + hit * 0.09;
       pose.position.set(
-        enemy.x,
-        hoverHeight(world.tick, enemy) + breathe * 0.17 + hit * 0.09,
-        enemy.z,
+        enemy.x + enemy.forceX * hit * drift,
+        MathUtils.lerp(y, shot?.height ?? y, focus),
+        enemy.z + enemy.forceZ * hit * drift,
       );
+      const pitch = -0.19 - hit * 0.23 + (stunned ? 0.51 : 0);
       pose.rotation.set(
-        -0.19 - hit * 0.23 + (stunned ? 0.51 : 0),
-        idle?.look ?? Math.atan2(world.x - enemy.x, world.z - enemy.z),
-        0.06 * Math.sin(world.tick * 0.025) + hit * 0.24,
+        MathUtils.lerp(pitch, shot?.pitch ?? pitch, focus),
+        idle?.look ?? shot?.yaw ?? Math.atan2(world.x - enemy.x, world.z - enemy.z),
+        (0.06 * Math.sin(world.tick * 0.025) + hit * 0.24) * drift,
+        focus > 0 ? 'YXZ' : 'XYZ',
       );
-      pose.position.x += enemy.forceX * hit;
-      pose.position.z += enemy.forceZ * hit;
+      if (shot) heights.set(enemy, pose.position.y);
       pose.scale.setScalar(size);
       pose.updateMatrix();
       if (role) {
@@ -217,5 +230,6 @@ export function createDrones(scene: Scene, world: World) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
-  };
+  }
+  return { update, heights, onEvent: aim.onEvent };
 }

@@ -21,7 +21,7 @@ function element(id: string) {
   return result;
 }
 
-function trackEnemy(enemy: Enemy, hud: HTMLElement) {
+function trackEnemy(enemy: Enemy, hud: HTMLElement, heights: ReadonlyMap<Enemy, number>) {
   const marker = document.createElement('div');
   marker.className = 'target';
   const gauge = document.createElement('div');
@@ -41,7 +41,7 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement) {
       if (!marker.hidden) marker.hidden = true;
       return;
     }
-    const height = hoverHeight(world.tick, enemy);
+    const height = heights.get(enemy) ?? hoverHeight(world.tick, enemy);
     point.set(enemy.x, height, enemy.z).project(camera);
     marker.hidden =
       enemy.hp <= 0 ||
@@ -467,7 +467,7 @@ function floodHud(world: World, hud: HTMLElement) {
     meter.style.setProperty('--left', (timing.remaining / 60) * 100 + '%');
   };
 }
-export function createHud(world: World) {
+export function createHud(world: World, heights: ReadonlyMap<Enemy, number>) {
   const hud = element('hud');
   const stamina = meter('stamina');
   const health = meter('health');
@@ -484,7 +484,7 @@ export function createHud(world: World) {
   const combo = element('combo');
   const resonance = element('resonance');
   const heals = element('heals');
-  const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud));
+  const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud, heights));
   const guide = fieldGuide(world);
   const boss = bossHud(world, hud);
   const threats = threatMarkers(hud, world);
