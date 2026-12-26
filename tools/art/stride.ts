@@ -12,6 +12,8 @@ import { cuttingTest, measureGrip, triangles } from './hilt';
 const routes = ['stride-brake', 'stride-ridge', 'stride-edge'];
 if (process.argv.includes('--extended')) routes.push('saber-stride', ...sparring);
 if (process.argv.includes('--terrain')) routes.push('ridge-light', 'uphill-jump', 'saber-barrage');
+if (process.argv.includes('--more'))
+  routes.push('defense', 'guard-break', 'stride', 'ctrl', 'jump', 'rhythm', 'hold', 'directions');
 const executablePath = process.env['EOTBIT_CHROMIUM'];
 const browser = await chromium.launch({
   headless: true,
@@ -49,7 +51,8 @@ try {
       [-0.245, 0.115].map((z) => new Vector3(x, -0.099, z)),
     );
     const repeat = process.argv.includes('--repeat');
-    const transforms = () => [...legs, cape].flatMap((mesh) => mesh.matrixWorld.toArray());
+    const parts = [...legs, cape, chest, actor.blade, find('RightForearm'), find('LeftForearm')];
+    const transforms = () => parts.flatMap((mesh) => mesh.matrixWorld.toArray());
     // 상체는 허리(0.89m)를 축으로 기울인다. 고관절은 그 축보다 3mm 위에 남는다.
     // 정강이만 맞추고 허벅지를 내리면 무릎과 장화가 붙어도 허리 아래가 빈다.
     const pelvisGap = () => {
@@ -243,12 +246,14 @@ try {
           pelvisGap: peak('pelvisGap'),
           jointGap: peak('jointGap'),
           collar: peak('collar'),
+          contactsWithArm: live.filter((r) => r.touch).map((r) => r.tick),
           soles: live.filter((r) => r.ground < -1e-5).length,
           cloth: live.filter((r) => r.hemFloor < 0 || r.legs.length).length,
         }),
       );
     } else console.log(JSON.stringify({ source, rows }));
-    assert(rows.every((r) => r.hp <= 0 || (r.grip < 1e-4 && !r.touch)));
+    for (const r of rows)
+      if (r.hp > 0) assert(r.grip < 1e-4 && !r.touch, source + ' ' + r.tick + ' 파지·팔 관통');
     if (process.argv.includes('--limits')) {
       for (const row of rows) {
         if (row.hp <= 0) continue;
