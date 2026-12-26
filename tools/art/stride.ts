@@ -33,6 +33,9 @@ try {
       return item;
     };
     const cape = find('Mantle');
+    const chest = cape.parent;
+    assert(chest);
+    const anchor = new Vector3(0, 1.492, 0.23);
     const clothIndex = cape.geometry.index;
     assert(clothIndex);
     const sample = await clothPoints(page, cape);
@@ -77,6 +80,12 @@ try {
         }
         assert(ends > 0);
         hem.divideScalar(ends);
+        // 29열의 목깃 중앙은 흉갑에 묶여 있어야 한다. 천을 통째로 떼거나 늘려 충돌을 피할 수 없다.
+        const collar = chest.worldToLocal(cloth[Math.floor(ends / 2)]!.clone()).distanceTo(anchor);
+        let span = 0;
+        for (let i = ends; i < cloth.length; i++) span += cloth[i]!.distanceTo(cloth[i - ends]!);
+        span /= ends;
+        const stretch = Math.max(...legs.map((mesh) => mesh.scale.y));
         // 절벽 옆에서는 몸이 한 틱에 90도 돌아간다. 뒤로 남은 천과 몸의 회전을 구별한다.
         const worldStep = lastWorld?.distanceTo(hem) ?? 0;
         lastWorld = hem.clone();
@@ -152,6 +161,9 @@ try {
           rests,
           hem: hem.toArray(),
           hemFloor,
+          collar,
+          span,
+          stretch,
           hemStep,
           worldStep,
           pixel: pixel.toArray(),
@@ -164,6 +176,17 @@ try {
     }
     console.log(JSON.stringify({ source, rows }));
     assert(rows.every((r) => r.hp <= 0 || (r.grip < 1e-4 && !r.touch)));
+    if (process.argv.includes('--limits')) {
+      for (const row of rows) {
+        if (row.hp <= 0) continue;
+        const id = source + ' ' + row.tick;
+        assert(row.collar <= 0.1, id + ' 등과 목깃 간격');
+        assert(row.span >= 1.18 && row.span <= 1.5, id + ' 망토 세로 길이');
+        assert(row.stretch <= 1.4, id + ' 다리 신장');
+        assert(row.ground >= -1e-5 && row.hemFloor >= 0, id + ' 지면 관통');
+        assert(row.legs.length === 0, id + ' 망토 관통 ' + row.legs.join(', '));
+      }
+    }
   }
 } finally {
   await browser.close();
