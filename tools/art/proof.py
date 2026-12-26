@@ -13,6 +13,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('source', type=Path)
 parser.add_argument('folder', type=Path)
 parser.add_argument('--only', nargs='+')
+parser.add_argument('--forward-y', action='store_true')
 parser.add_argument('--inspect', action='store_true')
 args = parser.parse_args(sys.argv[sys.argv.index('--')+1:])
 raw = args.source.read_bytes()
@@ -85,7 +86,8 @@ def render():
   camera.data.type = 'ORTHO'
   camera.data.ortho_scale = 2.15*radius
   camera.data.clip_start, camera.data.clip_end = .005*radius, 25*radius
-  for name, eye in [('front',(0,-4,0)),('rear',(0,4,0)),('side',(4,0,0)),('angle',(3,-3,2))]:
+  f = 1 if args.forward_y else -1
+  for name, eye in [('front',(0,4*f,0)),('rear',(0,-4*f,0)),('side',(4,0,0)),('angle',(3,3*f,2))]:
     offset = Vector(eye)*radius
     camera.location = center + offset
     camera.rotation_euler = (-offset).to_track_quat('-Z','Y').to_euler()

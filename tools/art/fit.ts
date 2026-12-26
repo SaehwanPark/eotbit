@@ -1,9 +1,15 @@
+import { readFile } from 'node:fs/promises';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { readArmorKit } from '../../src/shell/visuals/armorKit';
 import assert from 'node:assert/strict';
 import { control, Controls, type Control } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
 import { createSwordsman } from '../../src/shell/visuals/swordsman';
 import { measureGrip } from './hilt';
 
+// 각 훈련마다 GLB를 다시 읽어 크기와 피벗의 누적 오차를 막는다.
+const source = process.argv.includes('--base') ? null : await readFile('public/assets/armor.glb');
+const loader = new GLTFLoader();
 for (const mode of [
   'still',
   'hit',
@@ -22,7 +28,8 @@ for (const mode of [
     mode === 'slope' || mode === 'cliff' ? 'field' : 'training',
   );
   const keys = new Controls();
-  const actor = createSwordsman();
+  const kit = source && readArmorKit(await loader.parseAsync(new Uint8Array(source).buffer, ''));
+  const actor = createSwordsman(kit);
   actor.update(world);
   const problem: number[] = [];
   const contacts: string[] = [];

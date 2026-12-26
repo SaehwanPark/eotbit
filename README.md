@@ -299,7 +299,7 @@ pnpm run profile 1050 field journey # 탐색과 재도전, 엔딩에서 측정 �
 
 [첫 교전 비교](docs/graphics/direction.md)에서 같은 틱의 화면과 이벤트를 저장하고, 실제 Chrome 창에서 그 구간만 세 번 측정하는 명령을 확인할 수 있습니다.
 
-[Blender 석판 왕복](docs/graphics/slab.md)에서 훈련장 중앙의 1m 기준물과 로컬 압축·복구 검증 방법을 확인할 수 있습니다. 게임 실행에는 Blender가 필요하지 않습니다.
+[Blender 석판 왕복](docs/graphics/slab.md)에서 훈련장 중앙의 1m 기준물과 로컬 압축·복구 검증 방법을 확인할 수 있습니다. [검사의 투구와 견갑](docs/graphics/armor.md)은 기존 자세에 맞춰 제작했습니다. 달릴 때와 막은 뒤 2격을 휘두를 때도 같은 손잡이를 잡습니다. 게임 실행에는 Blender가 필요하지 않습니다.
 
 ## 기술 스택
 

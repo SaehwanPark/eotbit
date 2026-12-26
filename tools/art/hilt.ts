@@ -36,11 +36,14 @@ export function measureGrip(root: Object3D, blade: Object3D, margin = 0) {
     const grip = new Vector3(0, side === 'Right' ? 0 : -gripSpacing, 0).applyMatrix4(
       blade.matrixWorld,
     );
-    const overlapBox = overlap(upper, inverse, margin);
+    const pauldron = upper.getObjectByName(side === 'Right' ? 'ShoulderR' : 'ShoulderL');
+    const parts = pauldron instanceof Mesh ? [upper, pauldron] : [upper];
+    const overlapBox = parts.some((part) => overlap(part, inverse, margin));
     const handleMesh = blade.getObjectByName('SwordGrip');
     if (!(handleMesh instanceof Mesh)) throw Error('손잡이 메시 누락');
     return {
-      contact: overlapBox && margin === 0 && cutsHandle(upper, handleMesh, inverse),
+      contact:
+        overlapBox && margin === 0 && parts.some((part) => cutsHandle(part, handleMesh, inverse)),
       distance: wrist.distanceTo(grip),
       overlap: overlapBox,
       wrist: wrist.toArray(),
