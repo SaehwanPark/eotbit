@@ -10,8 +10,11 @@
 
 ```sh
 pnpm run play tools/play/scenarios/field-trio.json
+pnpm exec tsx tools/play/frames.ts tools/play/scenarios/field-trio.json 1 301 1260 1263 1280 1299 1312
 pnpm run play tools/play/scenarios/saber-eclipse.json
 EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts tools/play/scenarios/field-trio.json 980 1340
 ```
 
 [구간 측정기](../../tools/play/segment.ts)는 새 Chrome 컨텍스트에서 입력을 먼저 재생해 시작 위치로 간다. 600ms 예열 후 종료 틱까지 창 모드로 세 차례 잰다. 소리를 끄고 DPR 1에서 실행한다. heapBytes는 종료 직후 V8 표본이며 최대치가 아니다. 장 이동과 새로고침은 한 구간에 섞지 않는다.
+
+[지정 틱 캡처](../../tools/play/frames.ts)는 입력을 바꾸지 않고 관찰 지점만 추가한다. 새로고침 없는 장면을 대상으로 로컬 .playtest/frames-… 폴더에 화면과 관찰 JSON을 남기고 각 JSON의 SHA-256을 출력한다. 해상도를 바꿔도 포인터의 변위는 같다. EOTBIT_CLOUD=900으로 구름 위상만 반 주기 이동할 수 있다. 헤드리스 캡처 시간은 성능 표본에서 제외한다.
