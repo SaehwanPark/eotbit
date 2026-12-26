@@ -1,11 +1,27 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { z } from 'zod';
+import { quality } from './display';
 import { PlaySession } from './session';
 import { readScenario } from './scenario';
 import { ringCoverage } from './ringCoverage';
 
 const game = new PlaySession();
 const cloud = process.argv.includes('--dark') ? 900 : 0;
+// d0d42e9에서 같은 틱의 바깥 56점, 안쪽 56점 순이다. 다른 지점이 밝아져도 사라진 지점은 남긴다.
+const masks = z.record(z.string(), z.string().regex(/^[01-]{112}$/));
+const reference = process.argv.includes('--limits')
+  ? z
+      .object({ projection: z.string(), high: masks, low: masks })
+      .parse(
+        JSON.parse(
+          await readFile(new URL('../../docs/graphics/palace-rings.json', import.meta.url), 'utf8'),
+        ),
+      )
+  : null;
+if (reference) assert.equal(cloud, quality === 'low' ? 900 : 0, '저사양은 --dark로 비교하세요.');
+const hidden: { tick: number; rim: string; point: number }[] = [];
 // 근위대의 돌격 세 번과 금관왕 두 번. 왼쪽 열부터 전조, 돌진 시작, 쳐내기.
 const charges = [
   [2945, 2997, 3034],
@@ -66,6 +82,19 @@ try {
           [charge, other].map((s) => s.rim.map((p) => p.center)),
         );
         assert(outer && inner);
+        if (reference) {
+          const previous = reference[quality][tick];
+          assert(previous, '기준에 없는 고리 ' + tick);
+          const current = outer.mask + inner.mask;
+          assert.equal(current.length, previous.length);
+          for (let i = 0; i < current.length; i++)
+            if (previous[i] === '1' && current[i] !== '1')
+              hidden.push({
+                tick,
+                rim: i < outer.mask.length ? 'outer' : 'inner',
+                point: i % outer.mask.length,
+              });
+        }
         count.shown++;
         if (flood.marks.length) count.warned++;
         count.outer += outer.gold + outer.pale;
@@ -84,7 +113,16 @@ try {
     }
   }
   assert.equal(index, charges.length);
-  console.log(JSON.stringify({ totals, hash: hash.digest('hex') }));
+  const digest = hash.digest('hex');
+  console.log(JSON.stringify({ totals, hash: digest }));
+  if (reference) {
+    assert.equal(digest, reference.projection, '시점·고리·전투 기록');
+    assert.equal(
+      totals.reduce((n, v) => n + v.shown, 0),
+      Object.keys(reference[quality]).length,
+    );
+    assert.deepEqual(hidden, [], '새로 가린 고리 지점 ' + JSON.stringify(hidden));
+  }
 } finally {
   await game.stop();
 }
