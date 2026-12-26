@@ -95,15 +95,17 @@ function skyline(scene: Scene, foreground: Plane) {
 }
 
 function scaleMarks() {
-  const marks = new Group(),
-    unit = new BoxGeometry(0.42, 0.08, 0.61),
-    gold = new MeshBasicMaterial({ color: 0xffd169 });
-  for (let i = 0; i < 6; i++) {
-    const bar = new Mesh(unit, gold);
-    bar.position.x = (i - 2.5) * 0.55;
-    if (import.meta.env?.DEV) bar.name = 'FloodMark';
-    marks.add(bar);
-  }
+  const marks = new InstancedMesh(
+    new BoxGeometry(0.42, 0.08, 0.61),
+    new MeshBasicMaterial({ color: 0xffd169 }),
+    6,
+  );
+  const pose = new Matrix4();
+  for (let i = 0; i < marks.count; i++)
+    marks.setMatrixAt(i, pose.makeTranslation((i - 2.5) * 0.55, 0, 0));
+  // 첫 경고가 한 칸만 남은 시점에 보여도 다음 여섯 칸을 시야에서 빠뜨리지 않는다.
+  marks.computeBoundingSphere();
+  if (import.meta.env?.DEV) marks.name = 'FloodMark';
   return marks;
 }
 
@@ -174,7 +176,7 @@ export function waterBridge(scene: Scene, offset = 0) {
         (clock.zone === 'bridge' || clock.zone === 'slope') && d.side === down ? -2.85 : 0;
       d.warning.visible = d.marks.visible =
         (clock.zone === 'bridge' || clock.zone === 'slope') && d.side === warning;
-      d.marks.children.forEach((b, i) => (b.visible = remaining > 10 * i));
+      d.marks.count = Math.ceil(remaining / 10);
     }
   };
 }
@@ -247,7 +249,7 @@ function dial(scene: Scene, z: number, r: number) {
       cut.material.color.setHex(down === side ? 0x093456 : 0xfba735);
       cut.material.opacity = down === side ? 0.83 : 0.16;
       crack.visible = marks.visible = active && warning === side;
-      marks.children.forEach((b, i) => (b.visible = remaining > i * 10));
+      marks.count = Math.ceil(remaining / 10);
     }
   };
 }

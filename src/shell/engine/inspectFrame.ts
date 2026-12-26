@@ -240,14 +240,17 @@ export function inspectFrame(
   };
   let torch = 0;
   scene.traverseVisible((object) => {
-    if (object.name === 'FloodMark') {
-      const pos = new Vector3().setFromMatrixPosition(object.matrixWorld);
-      const { x, z } = pos;
-      flood.marks.push({
-        x,
-        center: screen(pos),
-        near: [-0.58, 0.58].map((d) => screen(new Vector3(x, 0.04, z + d))),
-      });
+    if (object.name === 'FloodMark' && object instanceof InstancedMesh) {
+      for (let i = 0; i < object.count; i++) {
+        object.getMatrixAt(i, transform);
+        const pos = new Vector3().setFromMatrixPosition(transform).applyMatrix4(object.matrixWorld);
+        const { x, z } = pos;
+        flood.marks.push({
+          x,
+          center: screen(pos),
+          near: [-0.58, 0.58].map((d) => screen(new Vector3(x, 0.04, z + d))),
+        });
+      }
     }
     if (object.name.startsWith('FloodDeck'))
       flood.decks.push({ left: object.name.endsWith('left'), y: object.position.y });
