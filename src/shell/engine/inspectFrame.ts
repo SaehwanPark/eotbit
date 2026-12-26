@@ -218,6 +218,7 @@ export function inspectFrame(
     sword: { base: Marker; handle: Marker; tip: Marker } | null;
   } = { core: null, visor: null, breast: null, sword: null };
   const rays: { start: Marker; end: Marker; radius: number }[] = [];
+  const rift: { name: string; center: Marker }[] = [];
   const signals: { name: string; center: Marker; rim: Marker[] }[] = [];
   const lanes: {
     index: number;
@@ -306,6 +307,11 @@ export function inspectFrame(
       });
     }
     const matrix = object.matrixWorld;
+    if (object.name.startsWith('Rift'))
+      rift.push({
+        name: object.name.slice(4),
+        center: sample(new Vector3().setFromMatrixPosition(matrix)),
+      });
     if (object.name === 'KeeperCore')
       bossParts.core = sample(new Vector3().setFromMatrixPosition(matrix));
     if (object.name === 'RulerTorso') {
@@ -422,6 +428,18 @@ export function inspectFrame(
     rays,
     signals,
     flood,
+    rift,
+    // 수평으로 정면을 볼 때의 소실점이다. 실제 산줄기 위치는 같은 화면의 밝기 경계로 따로 본다.
+    horizon: world.field?.rift
+      ? sample(
+          camera
+            .getWorldDirection(new Vector3())
+            .setY(0)
+            .normalize()
+            .multiplyScalar(300)
+            .add(camera.position),
+        ).center
+      : null,
     sky: inspectSky(world, scene, camera, canvas),
     view: {
       eye: camera.position.toArray(),

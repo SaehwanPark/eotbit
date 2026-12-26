@@ -118,6 +118,10 @@ export function fractured(scene: Scene, field: Field, foreground: Plane) {
   guard.add(jewel);
   const link = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial({ color: 0xffbc52 }));
   const target = new Vector3();
+  if (import.meta.env?.DEV) {
+    jewel.name = 'RiftPartner';
+    link.name = 'RiftLink';
+  }
   scene.add(guard, link);
   emitLight(jewel, link);
   return (w: World) => {

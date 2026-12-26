@@ -80,6 +80,7 @@ function apparition() {
       new MeshBasicMaterial({ color: i === 0 ? 0xb8fcff : 0xff2960, side: DoubleSide }),
     );
     shape.position.set(i ? 1.37 : -1.37, 2.37, 1.35);
+    if (import.meta.env?.DEV) shape.name = 'RiftGlyph' + color;
     body.add(shape);
     emitLight(shape);
     return { shape, color };
@@ -95,6 +96,10 @@ function apparition() {
     }),
   );
   shield.position.y = 2;
+  if (import.meta.env?.DEV) {
+    shield.name = 'RiftShield';
+    mask.name = 'RiftFace';
+  }
   body.add(shield);
   return { body, light, arms, glyphs, shield };
 }
@@ -150,6 +155,12 @@ export function lastDuel(scene: Scene, field: Field) {
   );
   arc.rotation.order = 'YXZ';
   arc.rotation.x = -Math.PI / 2;
+  if (import.meta.env?.DEV) {
+    disc.name = 'RiftSun';
+    claw.name = 'RiftHand';
+    gap.name = 'RiftGap';
+    arc.name = 'RiftSweep';
+  }
   scene.add(body, disc, claw, gap, arc);
   emitLight(disc, ring);
   const dusk = new Color(0xe89571),
@@ -167,6 +178,7 @@ export function lastDuel(scene: Scene, field: Field) {
     if (i % 3 === 1) banks.block(x, 12, z, 2.6, 13, 3, 0x716e65, 0.13);
   }
   const meadow = banks.mesh();
+  if (import.meta.env?.DEV) meadow.name = 'RiftMeadow';
   scene.add(meadow);
   return (w: World) => {
     const { tick } = w,
