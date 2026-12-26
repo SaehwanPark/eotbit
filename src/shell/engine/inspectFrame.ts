@@ -203,9 +203,42 @@ export function inspectFrame(
     if (object instanceof Light) lights++;
     if (object instanceof PointLight) pointLights++;
   });
+  // 실제 접촉 메시의 중심 분산과 반경을 읽는다. 여러 적중이 겹치면 분산은 합친 값이다.
+  const impact = scene.getObjectByName('ImpactFragments');
+  const sweep = scene.getObjectByName('SlashSweep');
+  const homing = scene.getObjectByName('HomingStreaks');
+  const sparks = [];
+  if (impact instanceof InstancedMesh && impact.visible) {
+    const color = new Color();
+    for (let i = 0; i < impact.count; i++) {
+      impact.getMatrixAt(i, transform);
+      impact.getColorAt(i, color);
+      transform.premultiply(impact.matrixWorld);
+      const tip = new Vector3().setFromMatrixColumn(transform, 1);
+      const middle = new Vector3().setFromMatrixPosition(transform);
+      sparks.push({
+        point: middle.toArray(),
+        length: tip.length(),
+        red: color.r > color.g * 1.4,
+        blue: color.b > color.r * 1.4,
+      });
+    }
+  }
   const shots = world.barrage.shots;
+  // 카메라와 평행한 원판이 차지하는 반경을 CSS 픽셀로 구한다.
+  function shotRadius(index: number) {
+    const p = new Vector3(shots.x[index], shots.y[index], shots.z[index]);
+    const depth = -p.applyMatrix4(camera.matrixWorldInverse).z;
+    return depth > 0
+      ? (shots.radius[index]! * camera.projectionMatrix.elements[5] * canvas.clientHeight) /
+          (2 * depth)
+      : 0;
+  }
   return {
     tick: world.tick,
+    sparks,
+    sweep: !!sweep?.visible,
+    homing: homing instanceof InstancedMesh && homing.visible ? homing.count : 0,
     lights,
     pointLights,
     cores,
@@ -249,6 +282,7 @@ export function inspectFrame(
       index,
       black: !!shots.black[index],
       radius: shots.radius[index],
+      pixels: shotRadius(index),
       previous: { x: shots.prevX[index]!, y: shots.prevY[index]!, z: shots.prevZ[index]! },
       velocity: { x: shots.vx[index]!, y: shots.vy[index]!, z: shots.vz[index]! },
       ...sample(new Vector3(shots.x[index], shots.y[index], shots.z[index])),

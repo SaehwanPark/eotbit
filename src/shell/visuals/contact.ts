@@ -36,6 +36,7 @@ export function createContact(scene: Scene, world: World) {
     count * (1 + bursts + world.barrage.beams.length),
   );
   fragments.instanceMatrix.setUsage(DynamicDrawUsage);
+  if (import.meta.env?.DEV) fragments.name = 'ImpactFragments';
   fragments.frustumCulled = false;
   scene.add(fragments);
   emitLight(fragments);
