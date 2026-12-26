@@ -21,6 +21,7 @@ const buttons = new Map<string, Control>([
   ['KeyA', control.left],
   ['KeyV', control.dodge],
   ['KeyW', control.forward],
+  ['KeyS', control.back],
   ['KeyR', control.restart],
   ['KeyD', control.right],
   ['ShiftLeft', control.switch],

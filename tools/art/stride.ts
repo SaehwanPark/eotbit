@@ -11,6 +11,7 @@ import { cuttingTest, measureGrip, triangles } from './hilt';
 
 const routes = ['stride-brake', 'stride-ridge', 'stride-edge'];
 if (process.argv.includes('--extended')) routes.push('saber-stride', ...sparring);
+if (process.argv.includes('--terrain')) routes.push('ridge-light', 'uphill-jump', 'saber-barrage');
 const executablePath = process.env['EOTBIT_CHROMIUM'];
 const browser = await chromium.launch({
   headless: true,
@@ -84,7 +85,13 @@ try {
       assert(!step.reload);
       press(keys, step.input);
       for (let index = 0; index < step.ticks; index++) {
+        const fighter = world.fighter;
         world.advance(keys);
+        // 재시작 전 위치와 새 검사의 첫 자세를 하나의 보폭으로 합산하지 않는다.
+        if (fighter !== world.fighter) {
+          previous = [];
+          lastHem = lastWorld = lastScreen = undefined;
+        }
         actor.update(world);
         const { left, right } = measureGrip(actor.root, actor.blade);
         const points = await sample();
