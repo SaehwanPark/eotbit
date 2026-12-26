@@ -208,6 +208,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     count * tileSize ** 2 * 6,
     material,
   );
+  if (import.meta.env?.DEV && clouds) floor.name = 'SkyTerrain';
   floor.receiveShadow = true;
   floor.sortObjects = false;
   const centers: Vector3[] = [];
