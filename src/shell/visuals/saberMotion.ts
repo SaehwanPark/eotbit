@@ -64,9 +64,10 @@ export function createSaberMotion(
       const shock = Math.max(0, 1 - age / 14);
       body.rotation.x = 0.47 * shock - 0.43 * open * (1 - shock);
       body.position.y -= 0.18 * open;
-      blade.position.x += 0.34 * open;
-      blade.position.z += 0.49 * shock;
-      blade.rotation.z -= open * (1.18 - 1.74 * shock);
+      // 어깨가 열릴 때 손잡이는 오른팔 앞에 남긴다.
+      blade.position.x += 0.15 * open;
+      blade.position.z += 0.06 * shock;
+      blade.rotation.z -= open * (0.57 - 1.13 * shock);
     }
   };
 }
