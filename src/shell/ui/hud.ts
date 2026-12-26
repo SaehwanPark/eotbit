@@ -169,13 +169,14 @@ function bossHud(world: World, hud: HTMLElement) {
     const boss = world.field?.boss;
     if (!boss || world.fighter.hp <= 0) {
       if (!bar.hidden) {
-        hud.classList.remove('battling');
+        hud.classList.remove('battling', 'keeper');
         bar.hidden = alert.hidden = true;
       }
       return;
     }
     if (bar.hidden || name.textContent !== boss.name) {
       hud.classList.add('battling');
+      hud.classList.toggle('keeper', world.field?.layout.stageId === 1 && boss.kind === 'monolith');
       name.textContent = boss.name;
       bar.hidden = false;
     }

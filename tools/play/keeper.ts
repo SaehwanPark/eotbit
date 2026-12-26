@@ -84,9 +84,9 @@ let innerSeen = 0,
 let previous: Vector3 | undefined;
 let maxStep = 0;
 let entryStep = 0;
-// 7ba9876에서 외장과 파편만 숨겨 화면에 남았던 점을 보존한다. 지면과 방패 뒤의 호는 밝히지 않는다.
+// 7ba9876의 외장·파편과 금색 문구를 가린 대조군이다. 안내 글자의 노란색은 고리로 세지 않는다.
 const control: { projection: string; high: string[]; low: string[] } = JSON.parse(
-  await readFile(new URL('../../docs/graphics/keeper-ring.json', import.meta.url), 'utf8'),
+  await readFile(new URL('../../docs/graphics/keeper-arc.json', import.meta.url), 'utf8'),
 );
 const comparable = !side && (quality === 'high' ? cloud === 0 : cloud === 900);
 const hidden: number[][] = [];
@@ -105,6 +105,13 @@ let tick = 0;
 try {
   const { mode, seed, initialSave, steps, scene } = await readScenario('saber-monolith');
   await game.start(seed, mode, scene, JSON.stringify(initialSave));
+  // 대조용으로만 사용한다. 실제 통과 판정에는 안내와 자원 표시를 모두 포함한다.
+  if (process.argv.includes('--no-labels')) {
+    assert(!limits, '안내를 가린 화면으로 통과 판정을 할 수 없습니다.');
+    await game.page.addStyleTag({
+      content: '#boss-alert, .resources {visibility:hidden!important}',
+    });
+  }
   const failures: string[] = [];
   game.page.on('pageerror', (err) => failures.push(err.message));
   game.page.on('console', (msg) => {
@@ -220,7 +227,7 @@ try {
     if (!side) {
       assert(innerSeen >= 2600, '안쪽 시간 눈금 ' + innerSeen);
       assert(comparable, '일반은 기본 위상, 저사양은 --dark로 비교하세요.');
-      assert.deepEqual(hidden, [], '외장과 파편에 추가로 묻힌 고리');
+      assert.deepEqual(hidden, [], '대조 화면에서 읽히던 돌격 고리의 가림');
     }
   }
   console.log(

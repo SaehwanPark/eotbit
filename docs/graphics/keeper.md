@@ -164,3 +164,7 @@ EOTBIT_QUALITY=low pnpm exec tsx tools/play/keeperChain.ts --dark --limits
 EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts duel-3-story 3750 4230 --resources
 EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts duel-7-story 5400 5810 --resources
 ```
+
+## 이후 HUD 변경과의 비교
+
+[전투 안내의 후속 검증](hud.md#선돌지기의-고리와-경고)에서 3,679~3,737틱의 금색 글자와 호를 분리했다. 이 문서의 `keeper-ring.json`은 당시 화면을 기록한 원본이다. 390a60b부터는 같은 시드·입력·투영 위치에 글자가 가린 부분까지 포함한 `keeper-arc.json`을 사용한다. 실제 `--limits` 재생에서는 안내를 계속 표시한다.
