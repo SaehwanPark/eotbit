@@ -47,6 +47,8 @@ try {
     const corners = [-0.1065, 0.1065].flatMap((x) =>
       [-0.245, 0.115].map((z) => new Vector3(x, -0.099, z)),
     );
+    const repeat = process.argv.includes('--repeat');
+    const transforms = () => [...legs, cape].flatMap((mesh) => mesh.matrixWorld.toArray());
     // 상체는 허리(0.89m)를 축으로 기울인다. 고관절은 그 축보다 3mm 위에 남는다.
     // 정강이만 맞추고 허벅지를 내리면 무릎과 장화가 붙어도 허리 아래가 빈다.
     const pelvisGap = () => {
@@ -86,6 +88,18 @@ try {
         actor.update(world);
         const { left, right } = measureGrip(actor.root, actor.blade);
         const points = await sample();
+        // 창 크기나 일시정지로 같은 틱을 다시 그릴 때 지지점과 옷자락이 더 움직이면 안 된다.
+        let drift = 0;
+        if (repeat) {
+          const first = transforms();
+          actor.update(world);
+          const next = transforms();
+          const clothAgain = await sample();
+          for (let i = 0; i < points.length; i++)
+            drift = Math.max(drift, Math.abs(points[i]! - clothAgain[i]!));
+          for (let i = 0; i < first.length; i++)
+            drift = Math.max(drift, Math.abs(first[i]! - next[i]!));
+        }
         const cloth: Vector3[] = [];
         let hemFloor = Infinity;
         const hem = new Vector3();
@@ -185,6 +199,7 @@ try {
           collar,
           span,
           stretch,
+          drift,
           pelvisGap: pelvisGap(),
           jointGap: jointGap(),
           hemStep,
@@ -217,6 +232,7 @@ try {
           },
           maxPixels: peak('screenStep'),
           maxStretch: peak('stretch'),
+          changed: repeat ? live.filter((r) => r.drift > 1e-6).map((r) => r.tick) : undefined,
           pelvisGap: peak('pelvisGap'),
           jointGap: peak('jointGap'),
           collar: peak('collar'),
@@ -230,6 +246,7 @@ try {
       for (const row of rows) {
         if (row.hp <= 0) continue;
         const id = source + ' ' + row.tick;
+        if (repeat) assert(row.drift <= 1e-6, id + ' 중복 갱신');
         assert(row.collar <= 0.1, id + ' 등과 목깃 간격');
         assert(row.span >= 1.18 && row.span <= 1.5, id + ' 망토 세로 길이');
         assert(row.stretch <= 1.4, id + ' 다리 신장');
