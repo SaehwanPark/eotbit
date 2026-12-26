@@ -26,7 +26,8 @@ def shell(name):
   uv = mesh.uv_layers.active
   for face in mesh.loop_triangles:
     a, b, c = (uv.data[loop].uv for loop in face.loops)
-    assert face.area > 0 and abs((a - b).cross(c - b)) > 1e-10, (name, face.index)
+    # 뒤집히거나 접힌 UV는 삼각형 넓이의 절댓값만으로는 잡히지 않는다.
+    assert face.area > 0 and (b - a).cross(c - a) > 1e-10, (name, face.index)
   points = [obj.matrix_world @ vertex.co for vertex in mesh.vertices]
   faces = [tuple(t.vertices) for t in mesh.loop_triangles]
   # GLB가 면마다 복제한 정점을 위치로 묶고 모든 연결 성분의 모서리와 부호 있는 부피를 검사한다.
