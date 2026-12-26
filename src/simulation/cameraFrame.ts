@@ -43,7 +43,9 @@ export class CameraFrame {
       // 점프 중에는 시선 각도를 유지하고 발 높이 변화만 일부 따라간다.
       if (reset || !world.fighter.airborne) this.takeoffY = world.ground;
       const rise = world.ground - this.takeoffY;
-      const targetY = world.ground - Math.max(0, Math.min(1.6, rise * 0.65));
+      // 잠기는 지붕에서 떨어질 때에는 직전 고정석이 보이도록 렌즈를 수면 위에 남긴다.
+      const falling = !locked && world.field?.clockwork?.zone === 'bridge' && world.ground < -0.2;
+      const targetY = falling ? -0.2 : world.ground - Math.max(0, Math.min(1.6, rise * 0.65));
       this.followY += (targetY - this.followY) * (reset ? 1 : 0.24);
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
       this.pitch += (pitch - this.pitch) * blend;

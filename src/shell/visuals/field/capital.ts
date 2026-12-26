@@ -3,6 +3,8 @@ import {
   CylinderGeometry,
   DoubleSide,
   Group,
+  InstancedMesh,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -94,9 +96,10 @@ function skyline(scene: Scene, foreground: Plane) {
 
 function scaleMarks() {
   const marks = new Group(),
+    unit = new BoxGeometry(0.42, 0.08, 0.61),
     gold = new MeshBasicMaterial({ color: 0xffd169 });
   for (let i = 0; i < 6; i++) {
-    const bar = new Mesh(new BoxGeometry(0.42, 0.08, 0.61), gold);
+    const bar = new Mesh(unit, gold);
     bar.position.x = (i - 2.5) * 0.55;
     if (import.meta.env?.DEV) bar.name = 'FloodMark';
     marks.add(bar);
@@ -105,14 +108,18 @@ function scaleMarks() {
 }
 
 function stripe(x: number, z: number) {
-  const crack = new Group(),
-    gold = new MeshBasicMaterial({ color: 0xffb726 });
+  const crack = new InstancedMesh(
+    new BoxGeometry(0.14, 0.08, 1.73),
+    new MeshBasicMaterial({ color: 0xffb726 }),
+    10,
+  );
+  const pose = new Matrix4();
+  let index = 0;
   for (const s of [-1, 1])
     for (let i = 0; i < 5; i++) {
-      const line = new Mesh(new BoxGeometry(0.14, 0.08, 1.73), gold);
-      line.position.set(s * (1.73 + 0.06 * i), 0, (i - 2) * 1.56);
-      line.rotation.y = 0.26 * (i % 2 ? -1 : 1);
-      crack.add(line);
+      pose.makeRotationY(0.26 * (i % 2 ? -1 : 1));
+      pose.setPosition(s * (1.73 + 0.06 * i), 0, (i - 2) * 1.56);
+      crack.setMatrixAt(index++, pose);
     }
   crack.position.set(x, 0.08, z);
   return crack;
