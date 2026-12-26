@@ -6,6 +6,7 @@ import { control, Controls, type Control } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
 import { createSwordsman } from '../../src/shell/visuals/swordsman';
 import { measureGrip } from './hilt';
+import { readScenario } from '../play/scenario';
 
 // 각 훈련마다 GLB를 다시 읽어 크기와 피벗의 누적 오차를 막는다.
 const source = process.argv.includes('--base') ? null : await readFile('public/assets/armor.glb');
@@ -21,6 +22,14 @@ for (const mode of [
   'dodge',
   'slope',
   'cliff',
+  'saber-cancel',
+  'saber-compass',
+  'saber-slam',
+  'saber-grip',
+  'saber-first',
+  'saber-rise',
+  'saber-ignite',
+  'saber-pair',
 ] as const) {
   const world = new World(
     2026,
@@ -81,13 +90,41 @@ for (const mode of [
     tap(control.jump);
     advance(13);
   }
-  for (const duration of [27, 26, 39]) {
-    tap(control.attack);
-    if (mode === 'switch') {
-      advance(10);
-      tap(control.switch);
-      advance(duration - 10);
-    } else advance(duration);
+  if (mode.startsWith('saber-')) {
+    // 피격 반동과 회전이 겹친 2격 회복은 제자리 세 번 베기와 다른 어깨 각도를 만든다.
+    const moves = new Map<string, Control>([
+      ['left', control.attack],
+      ['right', control.guard],
+      ['KeyA', control.left],
+      ['KeyV', control.dodge],
+      ['KeyW', control.forward],
+      ['KeyR', control.restart],
+      ['ShiftLeft', control.switch],
+      ['Tab', control.lock],
+      ['Space', control.jump],
+      ['ArrowRight', control.turnRight],
+    ]);
+    const replay = await readScenario('tools/play/scenarios/' + mode + '.json');
+    assert(replay.seed === 2026 && replay.mode === 'training' && !replay.scene);
+    for (const step of replay.steps) {
+      assert(!step.reload);
+      for (const input of step.input ?? []) {
+        assert(input.kind !== 'pointer');
+        const key = moves.get(input.kind === 'key' ? input.code : input.button);
+        assert(key);
+        keys.set(key, input.down);
+      }
+      advance(step.ticks);
+    }
+  } else {
+    for (const duration of [27, 26, 39]) {
+      tap(control.attack);
+      if (mode === 'switch') {
+        advance(10);
+        tap(control.switch);
+        advance(duration - 10);
+      } else advance(duration);
+    }
   }
   console.log(JSON.stringify({ mode, ticks, max, thinnest, problem, contacts }));
   assert(max < 0.00001);

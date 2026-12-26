@@ -109,3 +109,18 @@ for quality in high low; do
   pnpm exec tsx tools/play/segment.ts saber-monolith 3430 3750 --resources
 done
 ```
+
+## 추가 재생에서 발견한 오른쪽 견갑 접촉
+
+![왼쪽은 첫 통합본, 오른쪽은 수정본으로 2격 회복 213·135·200틱, 질주 39틱과 막기 뒤 109틱이다](../screenshots/g09-clearance.jpg)
+
+발과 천의 동작을 검토하며 옆으로 돌아서 베는 자세와 직전에 피격된 자세를 추가하자, 처음 검사한 1,361개 자세에서 나타나지 않았던 접촉이 세 번 보였다. `saber-cancel` 213, `saber-compass` 135, `saber-slam` 200틱에서 모두 오른쪽 견갑과 손잡이가 교차했다. 어깨를 앞뒤로 2~16cm 옮기는 방법은 세 경우를 함께 해결하지 못했다. 위팔 관절을 기준으로 바깥 폭을 20% 줄이면 손잡이 경계가 한 차례 겹치고 30%에서는 겹치지 않았다. 검을 쥔 쪽에만 30%를 적용했다.
+
+- [자세 검사](../../tools/art/fit.ts)에 훈련장 입력 여덟 개를 추가했다. 전체 3,289틱에서 실제 교차와 기본 경계 상자 겹침은 0회, 1cm 확장 검사는 5회다. 기존 외장으로 돌아가도 실제 교차는 0회다.
+- 일반 171장·저사양 47장의 상태, 이벤트, 카메라가 첫 통합과 일치했다. 네 부품 680삼각형, 63,120바이트로 다시 생성한 원본과 배포 파일이 같다. 누락·깨진 파일·다음 로드 복구를 다시 확인했다.
+
+```sh
+pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-cancel.json 211 212 213 214 215
+pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-compass.json 132 133 134 135 136 137
+pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-slam.json 198 199 200 201 202
+```
