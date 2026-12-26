@@ -206,6 +206,20 @@ export function singleChapter(seed: number, side: boolean, stage: number) {
   return { seed, mode: 'field', initialSave, steps };
 }
 
+// 마지막 해방으로 불돌을 쓰러뜨리기 직전에 멈춰 후반의 직교하는 두 균열을 모두 맞는다.
+export function mineCross() {
+  const route = singleChapter(2026, false, 3);
+  let last = -1;
+  for (const [index, step] of route.steps.entries())
+    if (step.input?.some((e) => e.kind === 'key' && e.code === 'KeyE' && e.down)) last = index;
+  assert(last > 0);
+  const steps: ScenarioStep[] = route.steps.slice(0, last);
+  const start = steps.reduce((n, s) => n + s.ticks, 0);
+  assert.equal(start, 12250);
+  steps.push({ ticks: 310, capture: true });
+  return { ...route, steps };
+}
+
 export function episode(seed: number, side: boolean, end: number, restart = false) {
   let start = newJourney(seed);
   const steps: ScenarioStep[] = [];

@@ -25,7 +25,8 @@ const captures = new Set([
   924, 925, 926, 943, 1683, 1719, 1727, 1817, 1818, 1854, 1937, 1938, 7336, 7344, 7345, 7362, 7363,
   7364, 7365, 7366, 7367, 7368, 9864, 9906, 9907, 10267, 10282, 10318, 10319, 10341, 10342, 10348,
   10438, 10439, 11167, 11208, 11241, 11242, 11248, 947, 958, 959, 977, 995, 1000, 1020, 1034, 1035,
-  1041, 1042, 1047, 1054, 1100, 1122, 1123, 1129, 1130, 1160, 1210, 1211, 1217,
+  1041, 1042, 1047, 1054, 1100, 1122, 1123, 1129, 1130, 1160, 1210, 1211, 1217, 12323, 12372, 12397,
+  12398, 12400, 12401, 12402, 12404, 12405, 12414, 12473, 12475, 12476, 12482, 12483,
 ]);
 
 async function observe() {
@@ -143,12 +144,13 @@ async function measure({ mine, rims, pointers }: Awaited<ReturnType<typeof obser
   );
 }
 
-async function check(hard: boolean) {
-  const source = hard ? 'duel-6-story' : 'chapter-3-2026';
+async function check(source: 'duel-6-story' | 'mine-cross' | 'chapter-3-2026') {
+  const hard = source === 'duel-6-story';
+  const cross = source === 'mine-cross';
   const { seed, mode, scene, initialSave, steps } = await readScenario(source);
-  const spans = hard ? [[924, 1220] as const] : passage;
+  const spans = cross ? [[12322, 12483] as const] : hard ? [[924, 1220] as const] : passage;
   const nearLight = new Set(
-    fade && !hard
+    fade && !hard && !cross
       ? transitions.flatMap((t) => Array.from({ length: 57 }, (_, i) => t - 28 + i))
       : [],
   );
@@ -207,7 +209,16 @@ async function check(hard: boolean) {
         assert.equal(lane.width, 1.72);
         assert.equal(lane.length, 48);
         assert.equal(lane.marks, c.order ?? 0);
-        if (c.at === tick) strikes.push([tick, c.index]);
+        if (c.at === tick) {
+          strikes.push([tick, c.index]);
+          if (cross)
+            assert(
+              state.events.some(
+                (e) =>
+                  e.tick === tick && e.type === 'HIT' && e.source === 'slam' && e.damage === 26,
+              ),
+            );
+        }
         lanes++;
       }
       digest.update(
@@ -284,6 +295,14 @@ async function check(hard: boolean) {
   );
   assert.equal(at, samples.length);
   assert.equal(lanes, hard ? 608 : 164);
+  if (cross) {
+    assert.equal(ring, 74);
+    assert.deepEqual(strikes, [
+      [12398, 0],
+      [12476, 1],
+    ]);
+    return;
+  }
   assert.equal(ring, hard ? 0 : fade ? 192 : 188);
   assert.deepEqual(
     strikes,
@@ -356,9 +375,11 @@ async function turn() {
 
 try {
   if (process.argv.includes('--turn')) await turn();
+  else if (process.argv.includes('--cross')) await check('mine-cross');
   else {
-    await check(false);
-    await check(true);
+    await check('chapter-3-2026');
+    await check('duel-6-story');
+    await check('mine-cross');
   }
 } finally {
   await game.stop();
