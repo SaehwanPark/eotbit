@@ -26,10 +26,11 @@ const training = manual
   : params.has('training') ||
     (profiling && params.get('stress') !== 'field') ||
     (import.meta.env.DEV && params.has('tune'));
-const seed = manual ? Number(params.get('seed')) >>> 0 : referenceSeed;
+const segment = profiling && params.has('segment');
+const seed = manual || segment ? Number(params.get('seed')) >>> 0 : referenceSeed;
 const saveKey = manual ? 'eotbit.dev.' + seed : profiling ? 'eotbit.profile.' + seed : undefined;
 const save = training ? null : new GameSave(() => window.localStorage, saveKey);
-const scene = manual ? params.get('scene') : null;
+const scene = manual || segment ? params.get('scene') : null;
 const episode = manual ? scene === 'episode' || scene === 'rated' : !profiling;
 const previous = save?.read();
 // 주소의 결투 번호는 한 번만 소비한다. 연습 중 새로고침하면 원래 비석에서 이어간다.
@@ -198,9 +199,14 @@ if (import.meta.env.DEV && !manual && params.has('tune')) {
   });
 }
 
+if (import.meta.env.DEV && scene && !previous && !episode)
+  (await import('./playScenes')).setupScene(world, scene);
+if (stress && segment) {
+  stress.waiting = true;
+  updateActor();
+}
 if (manual) {
   const { exposeSession } = await import('./playtest');
-  if (scene && !previous && !episode) (await import('./playScenes')).setupScene(world, scene);
   updateActor();
   exposeSession(world, events, step, render);
 } else {

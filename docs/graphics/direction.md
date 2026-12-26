@@ -7,3 +7,11 @@
 각각 대기·재질·인물 분리·발광만 바꾸며 카메라·형태 규칙·시뮬레이션·저장·HUD 문구를 유지한다. 원경을 차갑게 밀어낸 석재 중심 접근과 회화적으로 큰 명암을 묶은 접근을 독립 제작한다. 각각 초안과 발전안, 같은 장면의 게임 구현을 비교한다. 세 번의 1080p 창 모드 360틱(980→1340), 최초 기준 대비 최대 3 드로콜·텍스처 2개 추가 이내. 60fps·p95 16.7ms·25ms 초과 0.5% 한도 및 G02의 본선 기준을 지킨다. 두 번 연속 개선이 없으면 보류한다. 완성 25, 일관 15, 가독 20, 동작 10, 독창 10, 성능 10, 유지 5, 재사용 5.
 
 ![바람마루 첫 진입부터 두 보스, 갱도, 설원까지 기준 화면](../screenshots/g04-before.jpg)
+
+```sh
+pnpm run play tools/play/scenarios/field-trio.json
+pnpm run play tools/play/scenarios/saber-eclipse.json
+EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts tools/play/scenarios/field-trio.json 980 1340
+```
+
+[구간 측정기](../../tools/play/segment.ts)는 새 Chrome 컨텍스트에서 입력을 먼저 재생해 시작 위치로 간다. 600ms 예열 후 종료 틱까지 창 모드로 세 차례 잰다. 소리를 끄고 DPR 1에서 실행한다. heapBytes는 종료 직후 V8 표본이며 최대치가 아니다. 장 이동과 새로고침은 한 구간에 섞지 않는다.
