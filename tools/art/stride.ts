@@ -190,7 +190,33 @@ try {
         });
       }
     }
-    console.log(JSON.stringify({ source, rows }));
+    if (process.argv.includes('--summary')) {
+      const live = rows.filter((row) => row.hp > 0);
+      const guard = live.find((row) => row.action === 'GUARD');
+      const peak = (key: 'stretch' | 'collar' | 'jointGap' | 'screenStep' | 'slip') =>
+        Math.max(...live.map((row) => row[key]));
+      console.log(
+        JSON.stringify({
+          source,
+          ticks: live.length,
+          contacts: live.reduce((n, r) => n + r.rests, 0),
+          slipMm: Math.round(peak('slip') * 1e5) / 100,
+          overCm: live.filter((r) => r.slip > 0.01).length,
+          guard: guard && {
+            tick: guard.tick,
+            local: guard.hemStep,
+            world: guard.worldStep,
+            pixels: guard.screenStep,
+          },
+          maxPixels: peak('screenStep'),
+          maxStretch: peak('stretch'),
+          jointGap: peak('jointGap'),
+          collar: peak('collar'),
+          soles: live.filter((r) => r.ground < -1e-5).length,
+          cloth: live.filter((r) => r.hemFloor < 0 || r.legs.length).length,
+        }),
+      );
+    } else console.log(JSON.stringify({ source, rows }));
     assert(rows.every((r) => r.hp <= 0 || (r.grip < 1e-4 && !r.touch)));
     if (process.argv.includes('--limits')) {
       for (const row of rows) {
