@@ -6,6 +6,8 @@ import { readScenario } from './scenario';
 import { PlaySession } from './session';
 
 const cloud = process.argv.includes('--dark') ? 900 : 0;
+const fade = process.argv.includes('--fade');
+const transitions = [925, 1938, 7345, 9907, 10439, 11334];
 const report = process.argv.includes('--frames');
 const game = new PlaySession(viewport);
 const passage = [
@@ -145,12 +147,23 @@ async function check(hard: boolean) {
   const source = hard ? 'duel-6-story' : 'chapter-3-2026';
   const { seed, mode, scene, initialSave, steps } = await readScenario(source);
   const spans = hard ? [[924, 1220] as const] : passage;
-  const samples = spans.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i));
+  const nearLight = new Set(
+    fade && !hard
+      ? transitions.flatMap((t) => Array.from({ length: 57 }, (_, i) => t - 28 + i))
+      : [],
+  );
+  const samples = [
+    ...new Set([
+      ...spans.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i)),
+      ...nearLight,
+    ]),
+  ].sort((a, b) => a - b);
   const digest = createHash('sha256');
   const marks: number[][] = [];
   const strikes: number[][] = [];
   const pairs: number[] = [];
   const lines = { soon: [0, 0], later: [0, 0], hit: [0, 0] };
+  const ambient: Record<number, number> = {};
   const luma: Record<number, number> = {};
   let at = 0,
     tick = 0,
@@ -207,10 +220,12 @@ async function check(hard: boolean) {
           directions,
         ]),
       );
-      if (!captures.has(tick)) continue;
+      if (!captures.has(tick) && !nearLight.has(tick)) continue;
       const pixels = await measure(obs);
       if (report) console.log(tick, JSON.stringify(pixels));
       luma[tick] = pixels.luma;
+      ambient[tick] = mine.ambient;
+      if (!captures.has(tick)) continue;
       assert.equal(pixels.gold.length, side.length);
       assert(
         pixels.gold.every((v) => v >= 24),
@@ -234,6 +249,23 @@ async function check(hard: boolean) {
       if (soon.length && later.length) pairs.push(Math.min(...soon) - Math.max(...later));
     }
   }
+  if (nearLight.size) {
+    // 카메라 이동 등도 화면에 반영되므로 조명 자체의 감소와 화면 전체의 변화를 나눠 본다.
+    for (const pivot of transitions) {
+      let drop = 0,
+        at = pivot,
+        light = 0;
+      for (let i = pivot - 27; i <= pivot + 28; i++) {
+        light = Math.max(light, ambient[i - 1]! - ambient[i]!);
+        const change = luma[i - 1]! - luma[i]!;
+        if (change > drop) {
+          drop = change;
+          at = i;
+        }
+      }
+      console.log('drop', pivot, +drop.toFixed(1), at, +light.toFixed(4));
+    }
+  }
   console.log(
     JSON.stringify({
       source,
@@ -252,7 +284,7 @@ async function check(hard: boolean) {
   );
   assert.equal(at, samples.length);
   assert.equal(lanes, hard ? 608 : 164);
-  assert.equal(ring, hard ? 0 : 188);
+  assert.equal(ring, hard ? 0 : fade ? 192 : 188);
   assert.deepEqual(
     strikes,
     hard
