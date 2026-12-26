@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { quality } from './display';
 import { readScenario } from './scenario';
 import { PlaySession } from './session';
 
@@ -165,20 +166,45 @@ try {
     if (source === 'flood-retry') assert.equal(hit, 338);
     if (source === 'clock-gap') assert.equal(silent, 181);
     if (source === 'palace-2026') assert.equal(reloads, 2);
-    const summary = (id: 'scale' | 'diamond') =>
-      samples.reduce(
-        (a, m) => ({
-          target: a.target + m[id].target,
-          clear: a.clear + m[id].clear,
-          count: a.count + m[id].count,
-        }),
-        { target: 0, clear: 0, count: 0 },
+    const summary = (id: 'scale' | 'diamond', until = Infinity) =>
+      samples
+        .filter((s) => s.tick <= until)
+        .reduce(
+          (a, m) => ({
+            target: a.target + m[id].target,
+            clear: a.clear + m[id].clear,
+            count: a.count + m[id].count,
+          }),
+          { target: 0, clear: 0, count: 0 },
+        );
+    const before =
+      source === 'flood-retry'
+        ? { scale: summary('scale', 301), diamond: summary('diamond', 301) }
+        : undefined;
+    if (process.argv.includes('--limits')) {
+      assert.equal(
+        cloud,
+        quality === 'low' ? 900 : 0,
+        '일반은 기본 위상, 저사양은 --dark로 비교하세요.',
       );
+      if (before) {
+        assert.equal(before.scale.count, 152);
+        assert.equal(before.diamond.count, 1505);
+        assert(before.scale.clear >= 120, '침수 직전 다리의 눈금 대비');
+        assert(before.diamond.clear >= (quality === 'low' ? 1230 : 1197), '마름모 대비');
+      }
+      if (source === 'clock-gap') {
+        const ticks = summary('scale');
+        assert.equal(ticks.count, 90);
+        assert(ticks.clear >= 65, '종이 울리지 않는 박자의 눈금 대비');
+      }
+    }
     console.log(
       JSON.stringify({
         source,
         cloud,
         total,
+        before,
         reloads,
         anchor,
         hit,
