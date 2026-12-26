@@ -3,109 +3,8 @@ import { createHash } from 'node:crypto';
 import { readScenario } from './scenario';
 import { PlaySession } from './session';
 import { readPixels } from './pixels';
+import { paths, type Route } from './trioRoutes';
 
-interface Route {
-  source: string;
-  start: number;
-  trio: number;
-  down?: number;
-  images: number[];
-  // G12에서 이 장면에 나타난 코어와 기사 부위별 겹침 횟수.
-  baseline: {
-    points: number;
-    face: number;
-    blade: number;
-    near: number;
-    half: number;
-    // 전환 순간의 실제 이동량을 경로별로 기록한다. m 단위, 소수점 여섯째 자리에서 올림.
-    headStep: number;
-    tipStep: number;
-  };
-}
-const paths: Route[] = process.argv.includes('--cross')
-  ? [
-      {
-        source: 'episode-1-4',
-        start: 8822,
-        trio: 9417,
-        baseline: {
-          points: 3497,
-          face: 174,
-          blade: 368,
-          near: 100,
-          half: 53,
-          headStep: 1.293644,
-          tipStep: 4.584087,
-        },
-        down: 10851,
-        images: [9417, 9682, 9742, 9953, 9959, 9974, 10727],
-      },
-      {
-        source: 'episode-1-4-side',
-        start: 9000,
-        trio: 9595,
-        baseline: {
-          points: 3496,
-          face: 182,
-          blade: 373,
-          near: 94,
-          half: 43,
-          headStep: 1.29518,
-          tipStep: 4.583731,
-        },
-        down: 11029,
-        images: [9595, 9860, 9920, 10131, 10137, 10152, 10905],
-      },
-    ]
-  : [
-      {
-        source: 'tools/play/scenarios/saber-eclipse.json',
-        start: 707,
-        trio: 1071,
-        baseline: {
-          points: 1713,
-          face: 0,
-          blade: 0,
-          near: 0,
-          half: 0,
-          headStep: 1.298614,
-          tipStep: 4.583769,
-        },
-        images: [1071, 1166, 1204, 1242, 1336, 1618, 1628, 1634, 1670],
-      },
-      {
-        source: 'episode-1-2026',
-        start: 8687,
-        trio: 9282,
-        baseline: {
-          points: 3497,
-          face: 173,
-          blade: 362,
-          near: 95,
-          half: 47,
-          headStep: 1.295163,
-          tipStep: 4.583787,
-        },
-        down: 10716,
-        images: [9282, 9439, 9547, 9651, 9818, 9824, 9839, 10592],
-      },
-      {
-        source: 'episode-1-2026-side',
-        start: 9162,
-        trio: 9757,
-        baseline: {
-          points: 3497,
-          face: 177,
-          blade: 354,
-          near: 96,
-          half: 33,
-          headStep: 1.293232,
-          tipStep: 4.583636,
-        },
-        down: 11191,
-        images: [9757, 9914, 10084, 10126, 10314],
-      },
-    ];
 type Position = { x: number; y: number; z: number };
 const distance = (p: Position, q: Position) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
 
@@ -203,10 +102,16 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
   let streak = 0;
   const photos = [];
   const events = [];
-  let summoned = false,
-    won = false;
+  let active = 0;
+  const summons: number[] = [];
+  const mixed: number[] = [];
+  const victories: number[] = [];
   for (const step of steps) {
-    assert(!step.reload);
+    if (step.reload) {
+      await game.reload();
+      tick = streak = 0;
+      previous = null;
+    }
     if (step.input) await game.input(step.input);
     const end = tick + step.ticks;
     const skip = Math.min(end, start - 1) - tick;
@@ -218,7 +123,10 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
       tick++;
       const row = await game.page.evaluate((cloud) => {
         const run = window.__EOTBIT_PLAY__!;
-        const { tick, boss, player, events, camera, progression, enemies } = run.advance(1, cloud);
+        const { tick, boss, player, events, camera, progression, enemies, practice } = run.advance(
+          1,
+          cloud,
+        );
         const { cores, knight, signals } = run.inspect();
         const drones = enemies.filter((e) => e.id >= 1100 && e.id <= 1102 && e.hp > 0);
         return {
@@ -228,6 +136,7 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
           events: events.filter((e) => e.tick === tick),
           camera,
           progression,
+          practice,
           drones,
           cores,
           knight,
@@ -239,13 +148,23 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
       digest.update(JSON.stringify([tick, boss, player, camera, progression, row.events, drones]));
       for (const e of row.events) {
         if (e.type === 'DRONE_TRIO') {
-          assert(tick === trio && boss && e.polarity !== boss.polarity && drones.length === 3);
-          assert(drones.every((d) => d.polarity === e.polarity));
-          summoned = true;
+          assert(boss && e.polarity !== boss.polarity && drones.length === 3);
+          // 어려움의 마지막 연계는 가운데 한 기만 기사와 같은 색으로 남긴다.
+          const chain = row.events.some(
+            (event) => event.type === 'BOSS_CHAIN' && event.pattern === '혼색 드론',
+          );
+          if (chain) mixed.push(tick);
+          for (const drone of drones) {
+            assert.equal(drone.polarity, chain && drone.id === 1101 ? boss.polarity : e.polarity);
+          }
+          summons.push(tick);
         }
         if (e.type === 'BOSS_DEFEATED' && e.boss === 'eclipse') {
-          assert(tick === down && !knight && !drones.length);
-          won = true;
+          assert(!boss);
+          // 결투는 승리 화면 뒤에 직전 전투가 남고, 본편은 격파 직후 모델까지 사라진다.
+          if (row.practice) assert.equal(row.practice.result, 'won');
+          else assert(!knight && !drones.length);
+          victories.push(tick);
         }
         if (
           [
@@ -262,7 +181,12 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
         )
           events.push(e);
       }
-      if (boss?.kind !== 'eclipse') continue;
+      if (boss?.kind !== 'eclipse' || player.hp === 0) {
+        previous = null;
+        streak = 0;
+        continue;
+      }
+      active++;
       assert(knight);
       const { visor, base, tip, breast } = knight;
       assert(Math.abs(distance(base, tip) - 2.1 * 1.14) < 0.0001, '기사 검 길이 ' + tick);
@@ -304,7 +228,10 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
       }
       previous = knight;
       if (signals) warnings++;
-      if (!drones.length) continue;
+      if (!drones.length) {
+        streak = 0;
+        continue;
+      }
       frames++;
       if (boss.charge === 'warning') pose.windup++;
       assert.equal(cores.length, drones.length, source + ' 드론 ' + tick);
@@ -346,31 +273,37 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
     }
     if (step.expect) assert.partialDeepStrictEqual(await game.observe(), step.expect);
   }
-  assert(summoned && (!down || won));
+  assert.deepEqual(mixed, 'retry' in baseline ? baseline.mixed : [], source + ' 혼색 소환');
+  assert.deepEqual(summons, trio, source + ' 소환');
+  assert.deepEqual(victories, down === undefined ? [] : [down], source + ' 격파');
   assert.deepEqual(
     photos.map((q) => q.tick),
     images,
   );
   assert.deepEqual(failures, []);
   if (process.argv.includes('--limits')) {
-    const close = !down;
-    assert.deepEqual(
-      [frames, points, same, pose.windup, warnings],
-      close ? [618, baseline.points, 918, 42, 122] : [1434, baseline.points, 1376, 84, 215],
-      source + ' 드론·경고 노출',
-    );
     assert.equal(pose.below + pose.faceOff, 0, source + ' 지면·시야');
-    assert(pose.tipOff <= (close ? 30 : 0), source + ' 검 끝 이탈');
-    assert(
-      pose.headStep <= baseline.headStep && pose.tipStep <= baseline.tipStep,
-      source + ' 동작 전환',
-    );
-    assert(pose.across <= (close ? 12 : 109), source + ' 검과 투구·흉갑');
-    assert(face <= baseline.face, source + ' 투구·흉갑과 코어');
-    assert(
-      blade <= Math.floor(0.8 * baseline.blade) && pose.bladeNear <= baseline.near,
-      source + ' 검과 코어',
-    );
+    assert(pose.tipOff <= baseline.tipOff, source + ' 검 끝 이탈');
+    assert(pose.tipStep <= baseline.tipStep, source + ' 검 이동');
+    if ('retry' in baseline) {
+      assert.deepEqual([active, frames], [baseline.active, baseline.frames], source + ' 대치·소환');
+    } else {
+      const close = !down;
+      assert.deepEqual(
+        [frames, points, same, pose.windup, warnings],
+        close
+          ? [baseline.frames, baseline.points, 918, 42, 122]
+          : [baseline.frames, baseline.points, 1376, 84, 215],
+        source + ' 드론·경고 노출',
+      );
+      assert(pose.headStep <= baseline.headStep, source + ' 머리 이동');
+      assert(pose.across <= (close ? 12 : 109), source + ' 검과 투구·흉갑');
+      assert(face <= baseline.face, source + ' 투구·흉갑과 코어');
+      assert(
+        blade <= Math.floor(0.8 * baseline.blade) && pose.bladeNear <= baseline.near,
+        source + ' 검과 코어',
+      );
+    }
     assert(covered.half <= baseline.half, source + ' 코어 절반 이상 가림');
   }
   console.log(
@@ -380,6 +313,7 @@ async function inspect({ source, start, trio, down, images, baseline }: Route) {
       start,
       tick,
       digest: digest.digest('hex'),
+      active,
       frames,
       points,
       same,
