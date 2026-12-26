@@ -51,6 +51,10 @@ function skyline(scene: Scene, foreground: Plane) {
       Math.PI / 4,
       roof,
     );
+    if (i % 17 === 0) {
+      city.block(x, h + 0.34, z, w + 1.9, 0.08, w + 1.9, 0x2b5067, 0, Math.PI / 4, roof);
+      city.block(x, h + 0.43, z, w + 1.55, 0.055, w + 1.55, 0xd6a04c, 0, Math.PI / 4, roof);
+    }
     city.block(x, h + 3.2, z, 0.16, 1.8, 0.16, gilded);
     for (let r = 0; r < 3; r++)
       city.block(x - side * (w / 2), h - 1.8, z + (r - 1) * 1.26, 0.25, 1.3, 0.43, 0x18202c);
@@ -65,16 +69,29 @@ function skyline(scene: Scene, foreground: Plane) {
       0.1 + random() * 0.12,
       i % 3 ? 0x55929c : 0x9c9983,
     );
+    if (i % 9 === 0)
+      water.block(
+        ((i * 37) % 230) - 115,
+        -1.695,
+        ((i * 83) % 605) - 535,
+        1.35 + (i % 4) * 0.38,
+        0.012,
+        0.055,
+        0xc19152,
+      );
   }
   const spireX = 18,
     spireZ = -245;
   city.block(spireX, 6, spireZ, 9, 34, 10, 0x453f37);
   for (const height of [1, 7, 14, 22]) {
     city.block(spireX, height, spireZ, 10.6, 0.7, 11.6, gilded);
+    city.block(spireX, height - 0.42, spireZ, 10.05, 0.1, 11.05, 0x25475f);
+    city.block(spireX, height + 0.4, spireZ, 10.1, 0.07, 11.1, 0xd8a24d);
     for (const side of [-1, 1])
       city.block(spireX + side * 4, height + 3.5, spireZ + 5, 0.75, 7, 1, 0x836234);
   }
   city.block(spireX, 26, spireZ, 7, 7.4, 7, 0xc58632, 0, Math.PI / 4, copper);
+  city.block(spireX, 18, spireZ + 5.35, 7.25, 7.25, 0.12, 0x132b40);
   city.block(spireX, 32, spireZ, 0.39, 9, 0.39, gilded);
   const clock = new Mesh(
     new TorusGeometry(3.25, 0.25, 7, 48),
@@ -94,9 +111,10 @@ function skyline(scene: Scene, foreground: Plane) {
   scene.add(walls, surface, water.mesh(), clock);
 }
 
-function scaleMarks() {
+// 5장의 눈금은 앞뒤로 바닥이 보이도록 낮추고 7장 경사면의 폭과 단차는 유지한다.
+function scaleMarks(narrow: boolean) {
   const marks = new InstancedMesh(
-    new BoxGeometry(0.42, 0.08, 0.61),
+    new BoxGeometry(narrow ? 0.34 : 0.42, narrow ? 0.02 : 0.08, narrow ? 0.4 : 0.61),
     new MeshBasicMaterial({ color: 0xffd169 }),
     6,
   );
@@ -140,6 +158,9 @@ export function waterBridge(scene: Scene, offset = 0) {
   for (const z of [-12, -24, -36]) {
     roof.block(0, -0.65, z, 10.4, 1.36, 4, slate);
     roof.block(0, -0.09, z, 10.53, 0.22, 3.89, 0x6a7477);
+    if (!offset) {
+      for (const side of [-1, 1]) roof.block(side * 5, 0.46, z, 0.22, 0.08, 4.05, 0xd8a04b);
+    }
     const mark = new Mesh(rune, glow);
     mark.rotation.x = -Math.PI / 2;
     mark.position.set(0, 0.085, z);
@@ -158,10 +179,11 @@ export function waterBridge(scene: Scene, offset = 0) {
       const block = new Masonry();
       for (let i = 0; i < 8; i++)
         block.block(x, -0.33, z + i - 3.5, 5.07, 0.7, 0.97, i % 2 ? 0x925d3a : 0xbb8a59);
+      if (!offset) block.block(x, 0.035, z + 2.9, 4.2, 0.02, 2.05, 0x172d42);
       const panel = block.mesh();
       const warning = stripe(x, z),
-        marks = scaleMarks();
-      marks.position.set(x, 0.11, z + 2.9);
+        marks = scaleMarks(!offset);
+      marks.position.set(x, offset ? 0.11 : 0.058, z + 2.9);
       if (import.meta.env?.DEV && !offset) panel.name = 'FloodDeck' + side;
       root.add(panel, warning, marks);
       return { panel, side, warning, marks };
@@ -208,14 +230,16 @@ function dial(scene: Scene, z: number, r: number) {
   }
   const sectors = (['left', 'right'] as Side[]).map((side) => {
     const sign = side === 'left' ? -1 : 1;
+    // 돌격 고리의 아래쪽이 바닥과 만나는 안쪽 가장자리는 비운다.
+    plate.block(sign * 8.12, 0.015, z, 3.58, 0.014, 2.08, 0x162d43);
     const cut = new Mesh(
       new RingGeometry(4, r, 48, 1, (sign === 1 ? 0 : Math.PI) - dryAngle, 2 * dryAngle),
       new MeshBasicMaterial({ side: DoubleSide, transparent: true, depthWrite: false }),
     );
     cut.position.set(0, 0.093, z);
     cut.rotation.x = -Math.PI / 2;
-    const marks = scaleMarks();
-    marks.position.set(sign * 8, 0.155, z);
+    const marks = scaleMarks(true);
+    marks.position.set(sign * 8, 0.058, z);
     const edges = new Masonry();
     for (const s of [-1, 1])
       for (let i = 0; i < 8; i++) {
