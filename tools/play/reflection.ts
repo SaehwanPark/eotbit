@@ -41,6 +41,7 @@ async function inspect(source: string, samples: Sample[]) {
         const shot = pose.shots[index]!;
         assert.equal(shot.black, color === 'black');
         const core = await patch(shot.center, 3, 3);
+        assert(shot.ground, '탄 아래에 투영할 바닥이 없습니다.');
         const floor = await patch(shot.ground, 14, 6);
         console.log(
           JSON.stringify({
@@ -78,6 +79,7 @@ async function blade(source: 'wet-field' | 'wet-court') {
     assert(pose.pointLights <= 2 && pose.lights <= 4);
     const expected = tick === 17 || tick === 61 ? 0.16 : tick === 19 ? 0.58 : 1;
     assert(Math.abs(blade.length - expected) < 1e-5, '점화 길이 ' + tick);
+    assert(blade.sample.ground, '검 아래에 투영할 바닥이 없습니다.');
     const x = Math.round(blade.sample.ground.x),
       y = Math.round(blade.sample.ground.y);
     const png = await game.page.screenshot();

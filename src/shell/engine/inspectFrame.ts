@@ -1,5 +1,6 @@
 import { Light, PointLight, Vector3, type Group, type PerspectiveCamera, type Scene } from 'three';
 import type { World } from '../../simulation/worldRuntime';
+import { floorAt } from '../visuals/bladeFloor';
 import { bladeBase, bladeLength } from '../visuals/bladeTrail';
 import { gripSpacing } from '../visuals/grip';
 
@@ -12,9 +13,13 @@ export function inspectFrame(
   length: number,
   canvas: HTMLCanvasElement,
 ) {
-  function sample(position: Vector3) {
+  function sample(position: Vector3, held = false) {
     const { x, y, z } = position;
-    const floor = world.field?.terrain.getTerrainHeight(x, z) ?? 0;
+    // 지형의 높이장만 쓰면 끊긴 발판의 빈자리에도 투영점이 잡힌다.
+    const surface = held
+      ? floorAt(world, x, z)
+      : (world.field?.traversal.surface(world, { x, z }) ?? 0);
+    const floor = Number.isFinite(surface) ? surface : null;
     function screen(point: Vector3) {
       const p = point.project(camera);
       return {
@@ -23,11 +28,18 @@ export function inspectFrame(
         depth: p.z,
       };
     }
-    return { x, y, z, floor, center: screen(position), ground: screen(new Vector3(x, floor, z)) };
+    return {
+      x,
+      y,
+      z,
+      floor,
+      center: screen(position),
+      ground: floor === null ? null : screen(new Vector3(x, floor, z)),
+    };
   }
 
   function grip(localY: number) {
-    return sample(new Vector3(0, localY, 0).applyMatrix4(blade.matrixWorld));
+    return sample(new Vector3(0, localY, 0).applyMatrix4(blade.matrixWorld), true);
   }
   let lights = 0,
     pointLights = 0;
