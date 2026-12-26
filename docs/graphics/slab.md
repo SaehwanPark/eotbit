@@ -18,8 +18,14 @@
 - [Blender 4.5.9 LTS](https://mirrors.dotsrc.org/blender/release/Blender4.5/) macOS arm64 DMG. [SHA-256](https://mirrors.dotsrc.org/blender/release/Blender4.5/blender-4.5.9.sha256) e3a3d7aac381fb4e4d05197f99cd8899484d7e8bc4497c134066e6733f372238, 빌드 8bf95cbd38d1. 앱 복사 후 BLENDER_BIN에 실행 파일을 지정한다.
 - KTX2 대조에만 [KTX-Software 4.4.2](https://github.com/KhronosGroup/KTX-Software/releases/tag/v4.4.2)의 Darwin-arm64.pkg가 필요하다. SHA-256 500bd8f9d63358c3f3a0d83b724c8574436a72c37dc0e4bad90ec1ca38032c3c. 설치본의 bin을 PATH에 둔다. 로컬 검토에서는 pkgutil --expand-full로 풀어 Payload/usr/local의 bin과 lib를 같은 루트로 모았다.
 
+기존 배포본의 재현 기준은 위 4.5.9 LTS다. 2026-12-26 작업 재개 시 macOS의 전역 앱은 5.3.1(6dba84d904e6)이었다. 이 버전에서 실행 경로와 내장 Python 3.13.13을 확인했으며 4.5.9와 같은 GLB를 생성하는지는 확인하지 않았다. 실행 파일을 바꿀 때는 버전을 대조하고 별도 출력에서 검증한 뒤 배포본을 갱신한다.
+
 ```sh
-export BLENDER_BIN="/Applications/Blender.app/Contents/MacOS/Blender"
+if [ -z "${BLENDER_BIN:-}" ]
+then
+  BLENDER_BIN=$(command -v blender || printf '%s' /Applications/Blender.app/Contents/MacOS/Blender)
+fi
+export BLENDER_BIN
 "$BLENDER_BIN" --version
 pnpm install --frozen-lockfile
 pnpm exec gltf-transform --version
