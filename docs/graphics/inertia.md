@@ -38,3 +38,6 @@ pnpm exec tsx tools/play/frames.ts tools/play/scenarios/stride-brake.json 39 42 
 pnpm exec tsx tools/play/frames.ts tools/play/scenarios/stride-ridge.json 210 211 214 217 220 241 242
 pnpm exec tsx tools/play/frames.ts tools/play/scenarios/stride-edge.json 108 109 111 116 123 124 133 134
 ```
+### 몸과 월드의 방향이 다를 때
+
+막기 첫 틱의 몸 기준 자락 이동, 월드 이동, 1280×720에서 자락 중심의 화면 이동을 구분한다. 훈련장은 1.218m·1.218m·165.5px, 오르막은 0.636m·0.636m·90.3px이다. 절벽은 108→109틱에 90도 돌아서므로 몸 기준은 0.512m여도 월드에서는 1.591m, 화면에서는 135.0px 이동한다. 이 전환에서는 천이 몸과 같이 회전해서 생기는 화면의 튐과 다리 관통을 우선해서 확인한다.

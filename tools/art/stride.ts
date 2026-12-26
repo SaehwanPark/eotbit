@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-import { Box3, Matrix4, Mesh, Triangle, Vector3 } from 'three';
+import { Box3, Matrix4, Mesh, PerspectiveCamera, Triangle, Vector2, Vector3 } from 'three';
 import { control, Controls } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
+import { positionCamera } from '../../src/shell/engine/cameraRig';
 import { fittedPlayer } from './player';
 import { readScenario } from '../play/scenario';
 import { clothPoints } from './clothPoints';
@@ -48,6 +49,9 @@ try {
     const floor = (p: Vector3) => world.field?.terrain.getTerrainHeight(p.x, p.z) ?? 0;
     let previous: { point: Vector3; gap: number }[][] = [];
     let lastHem: Vector3 | undefined;
+    let lastWorld: Vector3 | undefined;
+    let lastScreen: Vector2 | undefined;
+    const camera = new PerspectiveCamera(60, 16 / 9, 0.1, 180);
     const identity = new Matrix4();
     const cuts = cuttingTest();
     actor.update(world);
@@ -79,6 +83,15 @@ try {
         }
         assert(ends > 0);
         hem.divideScalar(ends);
+        // 절벽 옆에서는 몸이 한 틱에 90도 돌아간다. 뒤로 남은 천과 몸의 회전을 구별한다.
+        const worldStep = lastWorld?.distanceTo(hem) ?? 0;
+        lastWorld = hem.clone();
+        positionCamera(camera, world);
+        camera.updateMatrixWorld();
+        const ndc = hem.clone().project(camera);
+        const pixel = new Vector2((1 + ndc.x) * 640, (1 - ndc.y) * 360);
+        const screenStep = lastScreen?.distanceTo(pixel) ?? 0;
+        lastScreen = pixel;
         actor.root.worldToLocal(hem);
         const hemStep = lastHem?.distanceTo(hem) ?? 0;
         lastHem = hem;
@@ -146,6 +159,9 @@ try {
           hem: hem.toArray(),
           hemFloor,
           hemStep,
+          worldStep,
+          pixel: pixel.toArray(),
+          screenStep,
           legs: boxes.filter((l) => l.hit).map((l) => l.name),
           grip: Math.max(left.distance, right.distance),
           touch: left.contact || right.contact,
