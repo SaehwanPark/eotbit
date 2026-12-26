@@ -10,6 +10,8 @@ interface Route {
   trio: number;
   down?: number;
   images: number[];
+  // G12에서 이 장면에 나타난 코어와 기사 부위별 겹침 횟수.
+  baseline: { points: number; face: number; blade: number; near: number; half: number };
 }
 const paths: Route[] = process.argv.includes('--cross')
   ? [
@@ -17,6 +19,7 @@ const paths: Route[] = process.argv.includes('--cross')
         source: 'episode-1-4',
         start: 8822,
         trio: 9417,
+        baseline: { points: 3497, face: 174, blade: 368, near: 100, half: 53 },
         down: 10851,
         images: [9417, 9682, 9742, 9953, 9959, 9974, 10727],
       },
@@ -24,6 +27,7 @@ const paths: Route[] = process.argv.includes('--cross')
         source: 'episode-1-4-side',
         start: 9000,
         trio: 9595,
+        baseline: { points: 3496, face: 182, blade: 373, near: 94, half: 43 },
         down: 11029,
         images: [9595, 9860, 9920, 10131, 10137, 10152, 10905],
       },
@@ -33,12 +37,14 @@ const paths: Route[] = process.argv.includes('--cross')
         source: 'tools/play/scenarios/saber-eclipse.json',
         start: 707,
         trio: 1071,
+        baseline: { points: 1713, face: 0, blade: 0, near: 0, half: 0 },
         images: [1071, 1166, 1204, 1242, 1336, 1618, 1628, 1634, 1670],
       },
       {
         source: 'episode-1-2026',
         start: 8687,
         trio: 9282,
+        baseline: { points: 3497, face: 173, blade: 362, near: 95, half: 47 },
         down: 10716,
         images: [9282, 9439, 9547, 9651, 9818, 9824, 9839, 10592],
       },
@@ -46,6 +52,7 @@ const paths: Route[] = process.argv.includes('--cross')
         source: 'episode-1-2026-side',
         start: 9162,
         trio: 9757,
+        baseline: { points: 3497, face: 177, blade: 354, near: 96, half: 33 },
         down: 11191,
         images: [9757, 9914, 10084, 10126, 10314],
       },
@@ -97,7 +104,7 @@ async function patches(points: { center: Point; pixelsPerUnit: number }[]) {
   return samples;
 }
 
-async function inspect({ source, start, trio, down, images }: Route) {
+async function inspect({ source, start, trio, down, images, baseline }: Route) {
   const { seed, mode, scene, initialSave, steps } = await readScenario(source);
   await game.start(seed, mode, scene, JSON.stringify(initialSave));
   const digest = createHash('sha256');
@@ -281,6 +288,24 @@ async function inspect({ source, start, trio, down, images }: Route) {
     images,
   );
   assert.deepEqual(failures, []);
+  if (process.argv.includes('--limits')) {
+    const close = !down;
+    assert.deepEqual(
+      [frames, points, same, pose.windup, warnings],
+      close ? [618, baseline.points, 918, 42, 122] : [1434, baseline.points, 1376, 84, 215],
+      source + ' 드론·경고 노출',
+    );
+    assert.equal(pose.below + pose.faceOff, 0, source + ' 지면·시야');
+    assert(pose.tipOff <= (close ? 30 : 0), source + ' 검 끝 이탈');
+    assert(pose.headStep <= 1.3 && pose.tipStep <= 4.584, source + ' 동작 전환');
+    assert(pose.across <= (close ? 12 : 109), source + ' 검과 투구·흉갑');
+    assert(face <= baseline.face, source + ' 투구·흉갑과 코어');
+    assert(
+      blade <= Math.floor(0.8 * baseline.blade) && pose.bladeNear <= baseline.near,
+      source + ' 검과 코어',
+    );
+    assert(covered.half <= baseline.half, source + ' 코어 절반 이상 가림');
+  }
   console.log(
     JSON.stringify({
       source,
