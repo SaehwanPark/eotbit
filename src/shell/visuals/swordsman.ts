@@ -150,7 +150,13 @@ export function createSwordsman() {
       fighter.hp > 0 ? side * wind + 0.85 * turn : 0,
       fighter.hp > 0 ? 0 : MathUtils.smoothstep(world.tick - fighter.fallenAt, 54, 84),
     );
-    rim.setHex(fighter.polarity === 'white' ? 0x5cceed : 0xff245e);
+    rim.setHex(
+      world.field?.layout.stageId === 1 && fighter.polarity === 'white'
+        ? 0xa9c0c5
+        : fighter.polarity === 'white'
+          ? 0x5cceed
+          : 0xff245e,
+    );
     blade.rotation.set(-0.57, -0.14, -1.06 + 0.12 * swing);
     if (action.kind !== 'GUARD_BREAK' && action.kind !== 'RELEASE_RANGED') {
       carry(world, body, blade, crouch);
