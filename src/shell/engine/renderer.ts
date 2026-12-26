@@ -106,6 +106,8 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
 
   let closing: ReturnType<typeof morning> | undefined;
   function render(cloudOffset = 0) {
+    // 일몰 이후 별도 장면으로 넘어가도 호출 수는 한 프레임 단위다.
+    renderer.info.reset();
     if (world.campaign?.finaleAt != null) {
       closing ??= morning();
       closing(renderer, camera.aspect, world.tick - world.campaign.finaleAt);
@@ -161,7 +163,6 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     // 검사와 카메라 사이의 석주만 걷어낸다.
     foreground.normal.set(Math.sin(world.yaw), 0, -Math.cos(world.yaw));
     foreground.constant = 0.46 - foreground.normal.x * world.x - foreground.normal.z * world.z;
-    renderer.info.reset();
     if (composer) composer.render(0);
     else renderer.render(scene, camera);
     hud(camera);
