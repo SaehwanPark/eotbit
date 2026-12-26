@@ -83,6 +83,7 @@ export function createCloak(body: Group) {
       );
   };
   const cape = new Mesh(cloth, material);
+  cape.name = 'Mantle';
   cape.castShadow = cape.receiveShadow = true;
   cape.position.set(0, 1.492, 0.064);
   body.add(cape);

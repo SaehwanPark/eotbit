@@ -77,6 +77,8 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     const upper = thigh.finish(),
       lower = shin.finish(),
       shoe = sole.finish();
+    lower.name = side > 0 ? 'RightShin' : 'LeftShin';
+    upper.name = side > 0 ? 'RightThigh' : 'LeftThigh';
     shoe.name = side > 0 ? 'RightBoot' : 'LeftBoot';
     lower.geometry.translate(0, 0.43, 0);
     shoe.geometry.translate(0, 0.79, 0);
