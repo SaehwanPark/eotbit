@@ -1,22 +1,43 @@
 import {
+  BufferGeometry,
   BoxGeometry,
+  CircleGeometry,
   ConeGeometry,
   CylinderGeometry,
+  DynamicDrawUsage,
+  Float32BufferAttribute,
   Group,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   OctahedronGeometry,
+  Points,
+  PointsMaterial,
   TorusGeometry,
   type Scene,
   type Plane,
 } from 'three';
-import { handle, mirrors, receiver, seals, shrine, sun } from '../../../domain/world/snow';
+import {
+  farStone,
+  handle,
+  mirrors,
+  receiver,
+  seals,
+  shrine,
+  sun,
+} from '../../../domain/world/snow';
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { World } from '../../../simulation/worldRuntime';
 import { Masonry } from './masonry';
 
-function gate(x: number, z: number) {
+type SnowMaterial = MeshBasicMaterial | MeshStandardMaterial | PointsMaterial;
+
+function clipped<T extends SnowMaterial>(material: T, foreground: Plane) {
+  material.clippingPlanes = [foreground];
+  return material;
+}
+
+function gate(x: number, z: number, foreground: Plane) {
   const frame = new Masonry();
   for (const side of [-1, 1]) {
     frame.block(x + side * 6, 3.9, z, 1.1, 8, 1.2, 0x4c6274);
@@ -25,7 +46,63 @@ function gate(x: number, z: number) {
   }
   frame.block(x, 8, z, 15, 1, 1.8, 0x41536a);
   frame.block(x, 8.7, z, 16, 0.65, 2.2, 0xe4faff);
-  return frame.mesh();
+  const mesh = frame.mesh();
+  mesh.material.clippingPlanes = [foreground];
+  return mesh;
+}
+
+function snowfall(scene: Scene, foreground: Plane) {
+  const count = 240;
+  const cell = 36;
+  const random = mulberry32(1903);
+  const base = new Float32Array(count * 3);
+  const phase = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    base[i * 3] = random() * cell - cell * 0.5;
+    base[i * 3 + 1] = 0.4 + random() * 6;
+    base[i * 3 + 2] = random() * cell - cell * 0.5;
+    phase[i] = random() * Math.PI * 2;
+  }
+  const geometry = new BufferGeometry();
+  const positions = new Float32BufferAttribute(base, 3);
+  positions.setUsage(DynamicDrawUsage);
+  geometry.setAttribute('position', positions);
+  const material = clipped(
+    new PointsMaterial({
+      color: 0x8aa7bf,
+      size: 1.7,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    }),
+    foreground,
+  );
+  const flakes = new Points(geometry, material);
+  flakes.frustumCulled = false;
+  scene.add(flakes);
+  let tick = -1;
+  return (w: World) => {
+    if (w.tick === tick) return;
+    tick = w.tick;
+    const wind = w.tick * 0.024;
+    for (let i = 0; i < count; i++) {
+      const angle = phase[i]!;
+      const fall = (w.tick * 0.012 + angle * 0.61) % 6;
+      // 한꺼번에 순간 이동하지 않도록 각 눈송이를 가까운 반복 위치에 둔다.
+      const x = base[i * 3]!,
+        z = base[i * 3 + 2]!;
+      const gridX = Math.round((w.x - x) / cell) * cell;
+      const gridZ = Math.round((w.z - z) / cell) * cell;
+      positions.setXYZ(
+        i,
+        gridX + x + Math.sin(wind + angle) * 0.16,
+        0.4 + ((base[i * 3 + 1]! - 0.4 + 6 - fall) % 6),
+        gridZ + z + Math.cos(wind * 0.83 + angle) * 0.08,
+      );
+    }
+    positions.needsUpdate = true;
+  };
 }
 
 export function snow(scene: Scene, foreground: Plane) {
@@ -57,7 +134,7 @@ export function snow(scene: Scene, foreground: Plane) {
     ruins.block(x, h, z, 1.22, 0.7, 1.22, 0xabcde0, 0, a, pillar);
     ruins.block(x, h + 0.53, z, 1.32, 0.54, 1.32, 0xecf6ff, 0, a, pillar);
   }
-  for (const { x, z } of [sun, receiver, handle, ...mirrors, { x: 83, z: -54 }, shrine]) {
+  for (const { x, z } of [sun, receiver, handle, ...mirrors, farStone, shrine]) {
     ruins.block(x, 0.46, z, 0.61, 1.22, 0.61, 0x2a415d, 0, 0, pillar);
     ruins.block(x, 1.08, z, 0.7, 0.17, 0.7, 0xdfae62, 0, 0, pillar);
   }
@@ -88,12 +165,30 @@ export function snow(scene: Scene, foreground: Plane) {
   for (const x of [0, 1, 2, 3, 4, 5]) {
     ruins.block(0, 1.1 + 0.17 * x, 67.42, 12.8, 0.065, 0.08, 0x8298a2);
   }
+  // 각 방의 문양이 향하는 쪽의 반대편에 석판을 붙인다.
+  const tablets = [
+    { ...receiver, yaw: Math.PI / 2 },
+    { ...farStone, yaw: -Math.PI / 2 },
+    { x: shrine.x + 8.4, z: 65, yaw: Math.PI },
+  ];
+  for (const { x, z, yaw } of tablets) {
+    const middleX = x - Math.sin(yaw) * 0.23,
+      middleZ = z - Math.cos(yaw) * 0.23;
+    ruins.block(middleX, 1.88, middleZ, 1.74, 3.25, 0.22, 0x172b43, 0, yaw);
+    ruins.block(middleX, 3.34, middleZ, 1.83, 0.09, 0.27, 0xbd9451, 0, yaw);
+    ruins.block(middleX, 3.54, middleZ, 1.88, 0.16, 0.49, 0xecf6ff, 0, yaw);
+  }
+  for (const side of [-1, 1])
+    ruins.block(side * 6.4, 6.45, 67.38, 0.36, 0.2, 0.5, 0xdfae62, 0, side * 0.12);
   ruins.block(0, 3, 68, 15, 7, 1, 0x23405a);
   ruins.block(0, 6.8, 68, 16, 0.94, 1.4, 0xeafaff);
+  const groveMesh = grove.mesh();
+  groveMesh.material.clippingPlanes = [foreground];
   const blocks = ruins.mesh();
   blocks.material.clippingPlanes = [foreground];
-  scene.add(grove.mesh(), blocks, gate(0, -77), gate(0, -118));
-  const brass = new MeshBasicMaterial({ color: 0xf5c56c });
+  scene.add(groveMesh, blocks, gate(0, -77, foreground), gate(0, -118, foreground));
+  const updateSnowfall = snowfall(scene, foreground);
+  const brass = clipped(new MeshBasicMaterial({ color: 0xf5c56c }), foreground);
   const sunStone = new Mesh(new OctahedronGeometry(0.74), brass);
   sunStone.position.set(sun.x, 1.8, sun.z);
   const lever = new Mesh(new BoxGeometry(0.2, 1.4, 0.22), brass);
@@ -103,14 +198,20 @@ export function snow(scene: Scene, foreground: Plane) {
   const panes = mirrors.map((p) => {
     const pane = new Mesh(
       new BoxGeometry(3.25, 2.44, 0.21),
-      new MeshStandardMaterial({ color: 0x264d6c, roughness: 0.12, metalness: 0.42 }),
+      clipped(
+        new MeshStandardMaterial({ color: 0x264d6c, roughness: 0.12, metalness: 0.42 }),
+        foreground,
+      ),
     );
     for (const y of [-1.25, 1.25]) {
       const rim = new Mesh(new BoxGeometry(3.48, 0.12, 0.32), brass);
       rim.position.y = y;
       pane.add(rim);
     }
-    const frost = new MeshBasicMaterial({ color: 0x91ccdb, transparent: true, opacity: 0.56 });
+    const frost = clipped(
+      new MeshBasicMaterial({ color: 0x91ccdb, transparent: true, opacity: 0.56 }),
+      foreground,
+    );
     for (const side of [-1, 1]) {
       const edge = new Mesh(new BoxGeometry(0.1, 2.46, 0.27), brass);
       edge.position.x = 1.61 * side;
@@ -129,7 +230,7 @@ export function snow(scene: Scene, foreground: Plane) {
   const beam = Array.from({ length: 3 }, () => {
     const ray = new Mesh(
       new BoxGeometry(0.135, 0.135, 1),
-      new MeshBasicMaterial({ color: 0xffac38 }),
+      clipped(new MeshBasicMaterial({ color: 0xffac38 }), foreground),
     );
     scene.add(ray);
     return ray;
@@ -154,37 +255,49 @@ export function snow(scene: Scene, foreground: Plane) {
   });
   const barrier = new Mesh(
     new BoxGeometry(0.3, 4, 7),
-    new MeshStandardMaterial({ color: 0x27182a, transparent: true, opacity: 0.74 }),
+    clipped(
+      new MeshStandardMaterial({ color: 0x27182a, transparent: true, opacity: 0.74 }),
+      foreground,
+    ),
   );
   barrier.position.set(62, 2, -54);
   scene.add(barrier);
   const lock = new Mesh(
     new BoxGeometry(11.8, 7.9, 0.46),
-    new MeshStandardMaterial({ color: 0x34475e }),
+    clipped(new MeshStandardMaterial({ color: 0x34475e }), foreground),
   );
   lock.position.set(0, 3.91, -118);
   scene.add(lock);
   const runes = seals.map((_, i) => {
-    const material = new MeshBasicMaterial({ color: 0x647985 });
-    const form = new TorusGeometry(0.99, 0.158, 7, [4, 3, 36][i]);
+    const material = clipped(new MeshBasicMaterial({ color: 0xe1e9e8 }), foreground);
+    const sides = [4, 3, 36][i]!;
+    const form = new TorusGeometry(0.99, 0.158, 7, sides);
     const mark = new Mesh(form, material);
     mark.position.set((i - 1) * 3.1, 4.25, -76);
+    if (i === 1) mark.rotation.z = Math.PI / 2;
     scene.add(mark);
     const other = mark.clone();
     other.position.z = -117.4;
     scene.add(other);
+    const fill = new Mesh(
+      new CircleGeometry(0.965, sides),
+      clipped(new MeshBasicMaterial({ color: 0x162b45 }), foreground),
+    );
+    fill.position.set((i - 1) * 3.1, 4.25, -76.04);
+    if (i === 1) fill.rotation.z = Math.PI / 2;
+    scene.add(fill);
     const sign = mark.clone();
-    const p = [receiver, { x: 83, z: -54 }, shrine][i]!;
-    sign.position.set(p.x, 2.42, p.z);
+    const { x, z, yaw } = tablets[i]!;
+    sign.position.set(x, 2.42, z);
     sign.scale.setScalar(0.64);
-    if (i === 1) sign.rotation.y = -Math.PI / 2;
+    sign.rotation.y = yaw;
     scene.add(sign);
-    return material;
+    return { material, mark, other, fill };
   });
   const mural = [-4, 0, 4].map((x, i) => {
     const glyph = new Mesh(
       new TorusGeometry(1.15, 0.21, 8, i === 1 ? 4 : 36),
-      new MeshBasicMaterial(),
+      clipped(new MeshBasicMaterial(), foreground),
     );
     glyph.position.set(x, 3.5, 67.45);
     scene.add(glyph);
@@ -193,7 +306,7 @@ export function snow(scene: Scene, foreground: Plane) {
   const ending = new Group();
   const disk = new Mesh(
     new CylinderGeometry(3.7, 3.7, 0.3, 48),
-    new MeshBasicMaterial({ color: 0x0a1329 }),
+    clipped(new MeshBasicMaterial({ color: 0x0a1329 }), foreground),
   );
   disk.rotation.x = Math.PI / 2;
   disk.position.y = 7;
@@ -205,7 +318,9 @@ export function snow(scene: Scene, foreground: Plane) {
     if (Math.abs(n) <= 2)
       relief.block(n, 2.4, 0, 0.43, n % 2 ? 1.06 : 1.91, 0.64, 0xddac51, n * 0.19);
   }
-  ending.add(relief.mesh());
+  const reliefMesh = relief.mesh();
+  reliefMesh.material.clippingPlanes = [foreground];
+  ending.add(reliefMesh);
   ending.position.set(0, 0, -412);
   scene.add(ending);
   return (w: World) => {
@@ -230,13 +345,24 @@ export function snow(scene: Scene, foreground: Plane) {
     const black = w.fighter.polarity === 'black';
     decks[1]!.position.y = black ? -3.2 : -0.35;
     decks[3]!.position.y = black ? -0.35 : -3.2;
+    decks[1]!.visible = !black;
+    decks[3]!.visible = black;
     barrier.visible = !black;
+    const nearGate = w.z >= -76;
     mural.forEach((g, i) =>
       g.material.color.setHex(
         done.includes('chime') || state.note > i ? 0x6affda : i === 1 ? 0xff4286 : 0xeefdff,
       ),
     );
-    runes.forEach((m, i) => m.color.setHex(done.includes(seals[i]!) ? 0xffce65 : 0x7198b2));
+    runes.forEach((rune, i) => {
+      const unlocked = done.includes(seals[i]!);
+      rune.material.color.setHex(unlocked ? 0xffe2bd : 0xe1e9e8);
+      rune.mark.visible = nearGate;
+      rune.other.visible = !nearGate;
+      rune.fill.material.color.setHex(unlocked ? 0xffe2bd : 0x162b45);
+      rune.fill.position.z = nearGate ? -76.04 : -117.44;
+    });
+    updateSnowfall(w);
     lock.visible = !(data.bosses.monolith && done.length === 3);
     ending.visible = data.bosses.eclipse;
   };
