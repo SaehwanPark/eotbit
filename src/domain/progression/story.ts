@@ -15,4 +15,5 @@ export const titles: Record<Chapter, readonly [string, string]> = {
 export const openingTicks = 540;
 export const sunsetSilence = 211;
 export const sunsetTicks = 390;
+export const nightDistance = 16;
 export const finaleTicks = 780;

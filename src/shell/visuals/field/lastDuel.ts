@@ -186,6 +186,8 @@ export function lastDuel(scene: Scene, field: Field) {
     const sunset = c.sunsetAt !== null;
     const age = sunset ? tick - c.sunsetAt! : 0;
     const after = !!c.data.night && !sunset;
+    // 백야와 탄이 동시에 사라질 때 남은 빛을 잠시 유지한다.
+    if (sunset && age < 30) scene.environmentIntensity += 0.32 * (1 - age / 30) ** 2;
     const lightening =
       night.active && night.phase === 2
         ? progress((tick - night.secondAt) / 164)
@@ -201,7 +203,8 @@ export function lastDuel(scene: Scene, field: Field) {
     claw.rotation.z = 0.21 - 0.34 * progress((age - sunsetSilence) / 130);
     if (after || sunset) {
       sky
-        .copy(dusk)
+        .copy(scene.fog!.color)
+        .lerp(dusk, after ? 1 : progress(age / 72))
         .lerp(blue, after ? 1 : progress((age - 160) / 110))
         .lerp(morning, lightening);
       scene.fog!.color.copy(sky);
