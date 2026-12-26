@@ -31,7 +31,7 @@ let index = 0;
 try {
   await game.start(seed, mode, scene, JSON.stringify(initialSave));
   game.page.on('console', (message) => {
-    if (message.type() === 'error' || message.text().includes('훈련장 기본 바닥'))
+    if (message.type() === 'error' || message.text().startsWith('[model] '))
       failures.push(message.text());
   });
   for (const step of steps) {

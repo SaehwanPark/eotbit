@@ -333,3 +333,5 @@ pnpm run profile 1050 field journey # 탐색과 재도전, 엔딩에서 측정 �
 [애셋 도입 가이드](.agents/skills/eotbit-assets/SKILL.md)에 따라 무료 자료와 직접 제작한 리소스를 함께 활용합니다. 외부 자료의 출처와 변경 사항은 [크레딧](CREDITS.md)에 기록합니다.
 
 [혼합 탄막과 선돌지기 비교 기준](docs/20-graphics-evidence.md)에서 같은 입력의 전조와 판정 화면을 확인할 수 있습니다.
+
+[바람마루 진입로](docs/graphics/approach.md)에서 시드 두 개의 동선과 풀밭, 첫 관문의 앞뒷면을 함께 비교했습니다.

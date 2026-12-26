@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp } from 'node:fs/promises';
+import { readPixels } from './pixels';
 import { quality } from './display';
 import { readScenario } from './scenario';
 import { PlaySession } from './session';
@@ -22,22 +23,7 @@ async function inspect(scene: 'ridge-light' | 'saber-barrage', cloud = 0) {
     const png = await game.page.screenshot({ path: folder + '/' + scene + '-' + cloud + '.png' });
     // CSS·후처리·톤 매핑이 모두 적용된 실제 PNG에서 읽는다.
     const top = scene === 'ridge-light' ? 418 : 235;
-    const rgba = await game.page.evaluate(
-      async ({ src, top }) => {
-        const image = new Image();
-        image.src = src;
-        await image.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = image.width;
-        canvas.height = image.height;
-        if (canvas.width !== 1280 || canvas.height !== 720) throw Error('1280×720 전용 표본');
-        const context = canvas.getContext('2d')!;
-        context.drawImage(image, 0, 0);
-        return Array.from(context.getImageData(420, top, 350, 40).data);
-      },
-      { src: 'data:image/png;base64,' + png.toString('base64'), top },
-    );
-    const channel = (x: number, y: number, c: number) => rgba[4 * (x - 420 + (y - top) * 350) + c]!;
+    const channel = await readPixels(game.page, png, 420, top, 350, 40);
     const luma = (x: number, y: number) =>
       Math.round(0.2126 * channel(x, y, 0) + 0.7152 * channel(x, y, 1) + 0.0722 * channel(x, y, 2));
     if (scene === 'ridge-light') {

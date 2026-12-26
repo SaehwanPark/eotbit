@@ -59,7 +59,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       const { placeSlab } = await import('../visuals/slab');
       await placeSlab(scene, renderer);
     } catch (error) {
-      console.warn('훈련장 기본 바닥을 사용합니다.', error);
+      console.warn('[model] slab.glb 훈련장 기본 바닥을 사용합니다.', error);
     }
   }
   const camera = new PerspectiveCamera(

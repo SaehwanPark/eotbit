@@ -219,8 +219,8 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   placeRocks(scene, field, foreground, grass);
   const platforms = createCrossings(scene, field, stone);
   const wind = clouds || mine || ice || city ? null : placeGrass(scene, field);
-  const court = createBossCourt(scene, field, field.monolith, foreground);
-  const end = createBossCourt(scene, field, field.eclipse, foreground);
+  const court = await createBossCourt(scene, field, field.monolith, foreground);
+  const end = await createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
     for (let i = 0; i < centers.length; i++) {
       const center = centers[i]!;

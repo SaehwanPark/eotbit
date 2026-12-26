@@ -1,3 +1,4 @@
+import { checkModelRecovery } from './art/recovery';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { chromium, type Browser } from 'playwright-core';
@@ -28,7 +29,8 @@ try {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error' || message.text().startsWith('[model] '))
+      errors.push(message.text());
   });
   page.on('response', (r) => {
     if (!r.ok() && r.status() !== 304) errors.push(r.status() + ' ' + r.url());
@@ -152,6 +154,13 @@ try {
   await guide.locator('summary').click();
   const credits = (await readFile('dist/CREDITS.txt', 'utf8')).trim();
   assert.equal((await guide.locator('pre').innerText()).trim(), credits);
+  for (const model of (await readdir('public/assets')).filter((name) => name.endsWith('.glb'))) {
+    assert(credits.includes(model), model);
+    assert.deepEqual(
+      await readFile('public/assets/' + model),
+      await readFile('dist/assets/' + model),
+    );
+  }
   for (const clip of await readdir('public/saber')) {
     assert(credits.includes(clip), clip);
     assert.deepEqual(await readFile('public/saber/' + clip), await readFile('dist/saber/' + clip));
@@ -433,6 +442,7 @@ try {
   await stone.waitFor();
   assert.equal(await saved(), damaged);
   assert.deepEqual(errors, []);
+  await checkModelRecovery(browser, home);
   console.log(
     'Chrome',
     browser.version(),
