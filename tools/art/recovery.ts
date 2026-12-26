@@ -22,6 +22,8 @@ export async function checkModelRecovery(browser: Browser, home: string) {
     for (const [query, file, selector] of [
       ['field', 'gateway.glb', '#title-menu'],
       ['training', 'slab.glb', '#resume'],
+      ['training', 'drone.glb', '#resume'],
+      ['field', 'drone.glb', '#title-menu'],
     ] as const) {
       const target = '/assets/' + file;
       for (const test of ['missing', 'invalid', 'recovery']) {
@@ -47,6 +49,14 @@ export async function checkModelRecovery(browser: Browser, home: string) {
             s.startsWith('/assets/' + (query === 'field' ? 'slab' : 'gateway') + '.glb '),
           ),
         );
+        const expected = query === 'field' ? 'gateway.glb' : 'slab.glb';
+        for (const name of [expected, 'drone.glb']) {
+          if (name !== file)
+            assert.deepEqual(
+              loads.filter((s) => s.startsWith('/assets/' + name + ' ')),
+              ['/assets/' + name + ' 200'],
+            );
+        }
         assert.deepEqual(errors, []);
       }
     }

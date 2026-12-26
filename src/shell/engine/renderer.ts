@@ -72,8 +72,8 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   );
   const actor = createSwordsman();
   const walkers = createWalkers(scene, world);
-  const drones = createDrones(scene, world);
-  const hud = createHud(world);
+  const drones = await createDrones(scene, world);
+  const hud = createHud(world, drones.centers);
   const shots = createProjectiles(
     scene,
     world.barrage.shots,
@@ -157,7 +157,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     telegraphs();
     shatter.update(world.tick);
     walkers();
-    drones();
+    drones.update();
     positionCamera(camera, world);
     if (world.campaign?.sunsetAt != null) {
       const arena = world.field!.eclipse.arena;
@@ -199,6 +199,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       : undefined,
     memory: renderer.info.memory,
     onEvent(event: GameEvent) {
+      drones.onEvent(event);
       shatter.onEvent(event);
       contact.onEvent(event);
       dust.onEvent(event);
