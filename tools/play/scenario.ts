@@ -54,9 +54,12 @@ export async function readScenario(source: string) {
     );
   if (source === 'coast-tide')
     return scenarioSchema.parse((await import('./expedition/tide')).coastTide());
-  if (source === 'tide-turn' || source === 'tide-hit')
+  if (source === 'tide-turn' || source === 'tide-hit' || source === 'tide-left')
     return scenarioSchema.parse(
-      (await import('./expedition/tide')).returningVolley(source === 'tide-turn'),
+      (await import('./expedition/tide')).returningVolley(
+        source !== 'tide-hit',
+        source === 'tide-left',
+      ),
     );
   if (source === 'saber-window' || source === 'saber-dodge')
     return scenarioSchema.parse(

@@ -7,6 +7,7 @@ type Point = { x: number; y: number; depth: number };
 const game = new PlaySession({ width: 1280, height: 720 });
 const cloud = process.argv.includes('--dark') ? 900 : 0;
 const report = process.argv.includes('--report');
+const mirror = process.argv.includes('--mirror');
 const inside = (p: Point) =>
   p.depth >= -1 && p.depth < 1 && p.x >= 0 && p.x < 1280 && p.y >= 0 && p.y < 720;
 
@@ -66,7 +67,7 @@ function triangle(t: Point, l: Point, r: Point) {
 }
 
 try {
-  for (const source of ['tide-turn', 'tide-hit', 'duel-4-story']) {
+  for (const source of mirror ? ['tide-left'] : ['tide-turn', 'tide-hit', 'duel-4-story']) {
     const { mode, scene, initialSave, seed, steps } = await readScenario(source);
     await game.start(seed, mode, scene, JSON.stringify(initialSave));
     const digest = createHash('sha256');
@@ -161,7 +162,7 @@ try {
         assert.partialDeepStrictEqual(await game.observe(), step.expect);
     }
     assert.equal(stops, 42);
-    if (source === 'tide-turn')
+    if (source === 'tide-turn' || source === 'tide-left')
       assert.deepEqual(checks, [
         [686, 'HIT'],
         [743, 'DODGE'],
