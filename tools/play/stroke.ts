@@ -15,7 +15,7 @@ const game = new PlaySession({ width: 1280, height: 720 });
 try {
   for (const source of paths) {
     const { seed, mode, scene, initialSave, steps } = await readScenario(
-      'tools/play/scenarios/' + source + '.json',
+      source === 'saber-window' ? source : 'tools/play/scenarios/' + source + '.json',
     );
     await game.start(seed, mode, scene, JSON.stringify(initialSave));
     const track = [];
