@@ -117,7 +117,7 @@ export class ProjectilePool {
       return false;
     }
     if (Math.hypot(this.x[i]! - cx, this.z[i]! - cz) < r) return false;
-    this.pause[i] = 42;
+    this.pause[i] = hazards.tidePauseTicks;
     return true;
   }
   move(i: number) {

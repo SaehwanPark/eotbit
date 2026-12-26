@@ -1,4 +1,5 @@
 import {
+  Vector3,
   BufferGeometry,
   MeshBasicMaterial,
   AdditiveBlending,
@@ -11,6 +12,7 @@ import {
   ShaderMaterial,
   type Scene,
 } from 'three';
+import { hazards } from '../../domain/combat/constants';
 import type { World } from '../../simulation/worldRuntime';
 
 // 탄의 본체와 별도로 한 번에 그리는 속도 방향 잔광·발밑 반사광이다.
@@ -91,10 +93,34 @@ export function createShotTrails(scene: Scene, world: World) {
   const arrowShape = new BufferGeometry();
   const arrows = new Float32BufferAttribute(new Float32Array(shots.capacity * 9), 3);
   arrowShape.setAttribute('position', arrows);
+  const coast = world.field?.layout.stageId === 2;
+  const direction = new Vector3(),
+    wing = new Vector3();
+  function coastArrow(index: number, n: number) {
+    const x = shots.x[index]!,
+      z = shots.z[index]!,
+      y = shots.y[index]! + 0.7;
+    const wait = shots.pause[index]!;
+    // 수평 귀환축 둘레로 날개를 펴서, 해수면을 나란히 볼 때도 옆면이 접히지 않는다.
+    direction.set(-shots.vx[index]!, 0, -shots.vz[index]!).normalize();
+    wing.set(world.view.x - x, world.view.y - y, world.view.z - z).cross(direction);
+    if (wing.lengthSq() < 0.0001) wing.set(-direction.z, 0, direction.x);
+    // 대기 마지막 틱까지 빠르게 좁아지며 되돌아갈 쪽으로 길어진다.
+    const ready = ((hazards.tidePauseTicks - wait) / (hazards.tidePauseTicks - 1)) ** 2;
+    wing.setLength(0.23 - ready * 0.04);
+    const back = 0.04 + 0.14 * ready;
+    const tip = 0.78 + 0.42 * ready;
+    const bx = x + direction.x * back,
+      bz = z + direction.z * back;
+    arrows.setXYZ(n, x + direction.x * tip, y, z + direction.z * tip);
+    arrows.setXYZ(n + 1, bx + wing.x, y + wing.y, bz + wing.z);
+    arrows.setXYZ(n + 2, bx - wing.x, y - wing.y, bz - wing.z);
+  }
   const warning = new Mesh(
     arrowShape,
-    new MeshBasicMaterial({ color: 0xffedbe, side: DoubleSide }),
+    new MeshBasicMaterial({ color: coast ? 0xffc553 : 0xffedbe, side: DoubleSide }),
   );
+  if (import.meta.env?.DEV) warning.name = 'ReturnArrows';
   warning.frustumCulled = false;
   scene.add(warning);
   let last = -1;
@@ -110,7 +136,11 @@ export function createShotTrails(scene: Scene, world: World) {
       const x = shots.x[i]!,
         z = shots.z[i]!;
       const ground = world.field?.terrain.getTerrainHeight(x, z) ?? 0;
-      if (shots.pause[i]) {
+      const stopped = coast && shots.pause[i]! > 0;
+      if (stopped) {
+        coastArrow(i, n);
+        n += 3;
+      } else if (shots.pause[i]) {
         const yaw = Math.atan2(-shots.vx[i]!, shots.vz[i]!);
         const y = shots.y[i]! + 0.34;
         for (const a of [0, 2.52, -2.52]) {
@@ -119,7 +149,9 @@ export function createShotTrails(scene: Scene, world: World) {
         }
       }
       centers.setXYZW(i, x, shots.y[i]!, z, shots.black[i] ? -shots.radius[i]! : shots.radius[i]!);
-      velocities.setXYZW(i, shots.vx[i]!, shots.vy[i]!, shots.vz[i]!, ground);
+      // 대기 중에도 판정용 속도는 남아 있다. 화면에만 이전 진행 방향의 꼬리를 지운다.
+      if (stopped) velocities.setXYZW(i, 0, 0, 0, ground);
+      else velocities.setXYZW(i, shots.vx[i]!, shots.vy[i]!, shots.vz[i]!, ground);
     }
     warning.visible = n > 0;
     arrowShape.setDrawRange(0, n);
