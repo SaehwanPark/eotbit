@@ -87,7 +87,10 @@ export class PlaySession {
     page.on('pageerror', (error) => this.faults.push(error.message));
     // 첫 화면의 셰이더 컴파일 실패는 pageerror 없이 콘솔에만 남을 수 있다.
     page.on('console', (message) => {
-      if (message.type() === 'error' && message.text().includes('WebGLProgram: Shader Error'))
+      if (
+        (message.type() === 'error' && message.text().includes('WebGLProgram: Shader Error')) ||
+        message.text().startsWith('[model] ')
+      )
         this.faults.push(message.text());
     });
     await page.goto(

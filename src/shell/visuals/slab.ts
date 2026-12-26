@@ -1,12 +1,5 @@
-import {
-  Box3,
-  GridHelper,
-  Mesh,
-  MeshStandardMaterial,
-  SRGBColorSpace,
-  type Scene,
-  type WebGLRenderer,
-} from 'three';
+import { Box3, GridHelper, SRGBColorSpace, type Scene, type WebGLRenderer } from 'three';
+import { loadModel, part } from './model';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 
@@ -29,17 +22,9 @@ export async function placeSlab(scene: Scene, renderer: WebGLRenderer) {
         file = 'ktx2.glb';
       }
     }
-    const response = await fetch('/assets/' + file, { signal: AbortSignal.timeout(4000) });
-    if (!response.ok) throw Error('석판 HTTP ' + response.status);
-    const model = await loader.parseAsync(await response.arrayBuffer(), '/assets/');
-    const slab = model.scene.getObjectByName('Slab');
-    if (
-      !(slab instanceof Mesh) ||
-      !(slab.material instanceof MeshStandardMaterial) ||
-      slab.material.map?.colorSpace !== SRGBColorSpace ||
-      !slab.geometry.hasAttribute('uv') ||
-      !slab.geometry.hasAttribute('normal')
-    )
+    const model = await loadModel(file, loader);
+    const slab = part(model, 'Slab');
+    if (slab.material.map?.colorSpace !== SRGBColorSpace || !slab.geometry.hasAttribute('uv'))
       throw Error('석판 재질·법선·UV 오류');
     const bounds = new Box3().setFromObject(model.scene, true);
     const deviation = Math.max(

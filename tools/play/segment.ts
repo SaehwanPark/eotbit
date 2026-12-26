@@ -26,7 +26,7 @@ async function measure(page: Page, origin: string) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {
-    if (msg.type() === 'error' || msg.text().includes('훈련장 기본 바닥')) errors.push(msg.text());
+    if (msg.type() === 'error' || msg.text().startsWith('[model] ')) errors.push(msg.text());
   });
   await page.addInitScript(
     ({ key, raw }) => {
