@@ -5,7 +5,8 @@ import { PlaySession } from './session';
 
 const game = new PlaySession();
 const cloud = process.argv.includes('--dark') ? 900 : 0;
-type Marker = { center: { x: number; y: number; depth: number } };
+type Screen = { x: number; y: number; depth: number };
+type Marker = { center: Screen; near: Screen[] };
 
 // 눈금 중앙과 고정석 마름모의 네 변을 따로 본다. 화면을 벗어난 점은 분모에 넣지 않는다.
 async function pixels(marks: Marker[], anchors: Marker[][]) {
@@ -23,8 +24,9 @@ async function pixels(marks: Marker[], anchors: Marker[][]) {
       const results = [ticks, roofs].map((points, index) => {
         const roof = index === 1;
         let count = 0,
-          target = 0;
-        for (const p of points) {
+          target = 0,
+          clear = 0;
+        for (const { center: p, near } of points) {
           const x = Math.round(p.x),
             y = Math.round(p.y);
           if (
@@ -38,6 +40,7 @@ async function pixels(marks: Marker[], anchors: Marker[][]) {
             continue;
           count++;
           const patch = ctx.getImageData(x - 3, y - 3, 7, 7).data;
+          let peak = -1;
           for (let i = 0; i < patch.length; i += 4) {
             const r = patch[i]!,
               g = patch[i + 1]!,
@@ -47,16 +50,38 @@ async function pixels(marks: Marker[], anchors: Marker[][]) {
                 ? g >= 175 && b >= 190 && b - r > 35 && g - r > 23
                 : r > 185 && g >= 115 && r - b > 55 && g - b > 28
             ) {
-              target++;
-              break;
+              peak = Math.max(peak, 0.2126 * r + 0.7152 * g + 0.0722 * b);
             }
           }
+          if (peak >= 0) {
+            target++;
+            // 눈금 앞뒤 지붕과 마름모 안팎의 밝기를 잰다. 화면 밖으로 나가면 대비를 인정하지 않는다.
+            const flanks = near.map((p) => {
+              const x = Math.round(p.x),
+                y = Math.round(p.y);
+              if (
+                x < 1 ||
+                x >= image.width - 1 ||
+                y < 1 ||
+                y >= image.height - 1 ||
+                p.depth < 0 ||
+                p.depth > 1
+              )
+                return 255;
+              const values = [];
+              const data = ctx.getImageData(x - 1, y - 1, 3, 3).data;
+              for (let j = 0; j < data.length; j += 4)
+                values.push(0.2126 * data[j]! + 0.7152 * data[j + 1]! + 0.0722 * data[j + 2]!);
+              return values.sort((a, b) => a - b)[4]!;
+            });
+            if (peak - Math.max(...flanks) >= 48) clear++;
+          }
         }
-        return { target, count };
+        return { target, clear, count };
       });
       return { scale: results[0]!, diamond: results[1]! };
     },
-    { src, ticks: marks.map((m) => m.center), roofs: anchors.flat().map((a) => a.center) },
+    { src, ticks: marks, roofs: anchors.flat() },
   );
 }
 
@@ -142,8 +167,12 @@ try {
     if (source === 'palace-2026') assert.equal(reloads, 2);
     const summary = (id: 'scale' | 'diamond') =>
       samples.reduce(
-        (a, m) => ({ target: a.target + m[id].target, count: a.count + m[id].count }),
-        { target: 0, count: 0 },
+        (a, m) => ({
+          target: a.target + m[id].target,
+          clear: a.clear + m[id].clear,
+          count: a.count + m[id].count,
+        }),
+        { target: 0, clear: 0, count: 0 },
       );
     console.log(
       JSON.stringify({
