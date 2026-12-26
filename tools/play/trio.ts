@@ -33,6 +33,9 @@ const paths: Route[] = [
     images: [9757, 9914, 10084, 10126, 10314],
   },
 ];
+type Position = { x: number; y: number; z: number };
+const distance = (p: Position, q: Position) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+
 const game = new PlaySession({ width: 1280, height: 720 });
 const cloud = process.argv.includes('--dark') ? 900 : 0;
 type Point = { x: number; y: number; depth: number };
@@ -93,6 +96,21 @@ async function inspect({ source, start, trio, down, images }: Route) {
     blade = 0,
     same = 0,
     warnings = 0;
+  // 카메라 밖으로 검을 빼거나 땅에 묻어 겹침 수만 낮추는 경우도 구별한다.
+  const pose = {
+    faceOff: 0,
+    tipOff: 0,
+    below: 0,
+    lowest: Infinity,
+    across: 0,
+    headStep: 0,
+    tipStep: 0,
+    tipTick: 0,
+    windup: 0,
+    bladeNear: 0,
+    faceNear: 0,
+  };
+  let previous: { visor: Position; tip: Position } | null = null;
   const nearest = { face: { tick: 0, px: Infinity }, blade: { tick: 0, px: Infinity } };
   const photos = [];
   const events = [];
@@ -157,9 +175,35 @@ async function inspect({ source, start, trio, down, images }: Route) {
       }
       if (boss?.kind !== 'eclipse') continue;
       assert(knight);
+      const { visor, base, tip, breast } = knight;
+      assert(Math.abs(distance(base, tip) - 2.1 * 1.14) < 0.0001, '기사 검 길이 ' + tick);
+      if (!onScreen(visor.center)) pose.faceOff++;
+      if (!onScreen(tip.center)) pose.tipOff++;
+      if (tip.floor !== null) {
+        const above = tip.y - tip.floor;
+        if (above < 0) pose.below++;
+        pose.lowest = Math.min(pose.lowest, above);
+      }
+      if (
+        Math.min(
+          separation(visor.center, base.center, tip.center),
+          separation(breast.center, base.center, tip.center),
+        ) < 12
+      )
+        pose.across++;
+      if (previous) {
+        const delta = distance(previous.tip, tip);
+        pose.headStep = Math.max(pose.headStep, distance(previous.visor, visor));
+        if (delta > pose.tipStep) {
+          pose.tipStep = delta;
+          pose.tipTick = tick;
+        }
+      }
+      previous = knight;
       if (signals) warnings++;
       if (!drones.length) continue;
       frames++;
+      if (boss.charge === 'warning') pose.windup++;
       assert.equal(cores.length, drones.length, source + ' 드론 ' + tick);
       const visible = cores.filter((c) => onScreen(c.center));
       for (const c of visible) {
@@ -167,6 +211,8 @@ async function inspect({ source, start, trio, down, images }: Route) {
         if (c.black === (boss.polarity === 'black')) same++;
         const head = separation(c.center, knight.visor.center, knight.breast.center);
         const sword = separation(c.center, knight.base.center, knight.tip.center);
+        if (head < 12) pose.faceNear++;
+        if (sword < 12) pose.bladeNear++;
         if (head < 32) face++;
         if (sword < 32) blade++;
         if (head < nearest.face.px) nearest.face = { tick, px: head };
@@ -198,6 +244,7 @@ async function inspect({ source, start, trio, down, images }: Route) {
       face,
       blade,
       nearest,
+      pose,
       warnings,
       events,
       photos,
