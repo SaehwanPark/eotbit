@@ -3,6 +3,7 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -26,6 +27,16 @@ assert sum(face.area for face in mesh.polygons if face.normal.z > .99) > .65
 uv = mesh.uv_layers.active
 assert all(math.isfinite(n) for loop in uv.data for n in loop.uv)
 assert max(loop.uv.x for loop in uv.data) - min(loop.uv.x for loop in uv.data) > .5
+for face in mesh.polygons:
+  a, b, c = (uv.data[i].uv for i in face.loop_indices)
+  assert abs((a - b).cross(c - b)) > 1e-9, 'UV 면적이 0입니다.'
+# GLB는 재질과 법선 경계에서 정점을 분리한다. 복사본만 용접해 면 방향을 검사한다.
+solid = bmesh.new()
+solid.from_mesh(mesh)
+bmesh.ops.remove_doubles(solid, verts=list(solid.verts), dist=1e-6)
+assert all(edge.is_contiguous for edge in solid.edges)
+assert 0.07 < solid.calc_volume(signed=True) <= 0.08001
+solid.free()
 print('Slab', tuple(slab.dimensions), len(mesh.loop_triangles), mesh.materials[0].name)
 
 scene = bpy.context.scene
