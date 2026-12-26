@@ -98,6 +98,7 @@ function scaleMarks() {
   for (let i = 0; i < 6; i++) {
     const bar = new Mesh(new BoxGeometry(0.42, 0.08, 0.61), gold);
     bar.position.x = (i - 2.5) * 0.55;
+    if (import.meta.env?.DEV) bar.name = 'FloodMark';
     marks.add(bar);
   }
   return marks;
@@ -133,6 +134,7 @@ export function waterBridge(scene: Scene, offset = 0) {
     const mark = new Mesh(rune, glow);
     mark.rotation.x = -Math.PI / 2;
     mark.position.set(0, 0.085, z);
+    if (import.meta.env?.DEV && !offset) mark.name = 'FloodAnchor';
     root.add(mark);
     for (const s of [-1, 1]) {
       roof.block(s * 5, 0, z, 0.35, 0.74, 4, gilded);
@@ -151,6 +153,7 @@ export function waterBridge(scene: Scene, offset = 0) {
       const warning = stripe(x, z),
         marks = scaleMarks();
       marks.position.set(x, 0.11, z + 2.9);
+      if (import.meta.env?.DEV && !offset) panel.name = 'FloodDeck' + side;
       root.add(panel, warning, marks);
       return { panel, side, warning, marks };
     }),

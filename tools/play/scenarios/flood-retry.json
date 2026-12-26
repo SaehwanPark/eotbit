@@ -1,0 +1,189 @@
+{
+  "mode": "field",
+  "seed": 2026,
+  "scene": "capital",
+  "steps": [
+    {
+      "ticks": 122,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "warning": "left",
+            "remaining": 60
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 210
+        }
+      },
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": true
+        }
+      ]
+    },
+    {
+      "ticks": 59,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "warning": "left",
+            "remaining": 1
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 210
+        }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "down": "left"
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 210
+        }
+      }
+    },
+    {
+      "ticks": 45,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "down": "left"
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 210
+        }
+      }
+    },
+    {
+      "ticks": 15,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "warning": "right"
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 210
+        }
+      }
+    },
+    {
+      "ticks": 36,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "warning": "right"
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 210
+        }
+      }
+    },
+    {
+      "ticks": 23,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "warning": "right",
+            "remaining": 1
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 210
+        }
+      },
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "down": "right"
+          }
+        },
+        "player": {
+          "airborne": true,
+          "hp": 210
+        }
+      }
+    },
+    {
+      "ticks": 35,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "down": "right"
+          }
+        },
+        "player": {
+          "airborne": true,
+          "hp": 210
+        }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "down": "right"
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 178.5
+        }
+      }
+    },
+    {
+      "ticks": 24,
+      "capture": true,
+      "expect": {
+        "field": {
+          "clock": {
+            "warning": "left"
+          }
+        },
+        "player": {
+          "airborne": false,
+          "hp": 178.5
+        }
+      }
+    }
+  ]
+}
