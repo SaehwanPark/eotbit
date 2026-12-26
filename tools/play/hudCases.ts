@@ -1,4 +1,7 @@
-function viewports(args: readonly string[], extended: boolean) {
+function viewports(
+  args: readonly string[],
+  extended: boolean,
+): readonly (readonly [number, number])[] {
   if (extended)
     return [
       [568, 320],
@@ -114,6 +117,16 @@ const chapters: number[][] = [
 ];
 
 export function hudCases(args: readonly string[]) {
+  if (args.includes('--keeper')) {
+    const scenes: [string, number[]][] = [
+      [
+        'saber-monolith',
+        [3292, 3487, 3556, 3577, 3625, 3665, 3679, 3694, 3727, 3734, 3737, 3738, 3742],
+      ],
+    ];
+    const sizes = ['', '--sweep', '--aspects', '--edges'].flatMap((arg) => viewports([arg], false));
+    return { scenes, chapters, extended: true, sizes };
+  }
   const extended = args.includes('--journey');
   const scenes: [string, number[]][] = extended
     ? [
