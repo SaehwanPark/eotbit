@@ -2,6 +2,7 @@ import {
   Color,
   InstancedMesh,
   Matrix4,
+  Mesh,
   Light,
   PointLight,
   Vector3,
@@ -51,6 +52,25 @@ export function inspectFrame(
   function grip(localY: number) {
     return sample(new Vector3(0, localY, 0).applyMatrix4(blade.matrixWorld), true);
   }
+  const torso = blade.parent;
+  const skeleton = torso?.parent;
+  if (!torso || !skeleton) throw Error('검 기준 관절 누락');
+  function joint(name: string, localY = 0) {
+    const node = skeleton?.getObjectByName(name);
+    if (!node) throw Error('검사 관절 누락 ' + name);
+    return new Vector3(0, localY, 0).applyMatrix4(node.matrixWorld);
+  }
+  // 손잡이 목표점과 실제 손목은 서로 다른 변환 계층에서 읽는다.
+  const left = joint('LeftForearm', -0.325);
+  const right = joint('RightForearm', -0.325);
+  const trail = skeleton.getObjectByName('BladeTrail');
+  if (!(trail instanceof Mesh)) throw Error('검 궤적 누락');
+  const trailWorld = trail.matrixWorld;
+  const edge = trail.geometry.getAttribute('position');
+  const hip = skeleton.worldToLocal(joint('RightThigh'));
+  function endpoint(offset: number) {
+    return new Vector3().fromBufferAttribute(edge, edge.count - offset).applyMatrix4(trailWorld);
+  }
   let lights = 0,
     pointLights = 0;
   const cores = [];
@@ -94,6 +114,14 @@ export function inspectFrame(
     cores,
     lenses,
     blade: {
+      wrist: { left: left.toArray(), right: right.toArray() },
+      trail: trail.visible ? { base: endpoint(2).toArray(), tip: endpoint(1).toArray() } : null,
+      torso: {
+        yaw: torso.rotation.y,
+        pitch: torso.rotation.x,
+        height: torso.position.y,
+        hipZ: hip.z,
+      },
       white: world.fighter.polarity === 'white',
       left: grip(-gripSpacing),
       right: grip(0),

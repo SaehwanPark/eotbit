@@ -70,6 +70,7 @@ export function createBladeTrail(root: Group, blade: Group) {
   });
   material.forceSinglePass = true;
   const trail = new Mesh(geometry, material);
+  if (import.meta.env?.DEV) trail.name = 'BladeTrail';
   trail.frustumCulled = false;
   trail.matrixAutoUpdate = false;
   root.add(trail);

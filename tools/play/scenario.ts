@@ -43,6 +43,10 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
+  if (source === 'saber-window' || source === 'saber-dodge')
+    return scenarioSchema.parse(
+      (await import('./expedition/strokeWindow')).strokeWindow(source === 'saber-dodge'),
+    );
   if (source === 'wet-field' || source === 'wet-court')
     return scenarioSchema.parse(
       (await import('./expedition/wet')).wetBlade(source === 'wet-field'),
