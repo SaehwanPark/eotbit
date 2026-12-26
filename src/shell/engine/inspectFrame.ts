@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   Color,
   InstancedMesh,
   Matrix4,
@@ -164,7 +165,32 @@ export function inspectFrame(
   } = { core: null, visor: null, breast: null, sword: null };
   const rays: { start: Marker; end: Marker; radius: number }[] = [];
   const signals: { name: string; center: Marker; rim: Marker[] }[] = [];
+  const lanes: {
+    index: number;
+    width: number;
+    length: number;
+    x: number;
+    z: number;
+    angle: number;
+  }[] = [];
+  let torch = 0;
   scene.traverseVisible((object) => {
+    if (object.name === 'MineTorch' && object instanceof PointLight) torch = object.distance;
+    if (
+      object.name.startsWith('MineLane') &&
+      object instanceof Mesh &&
+      object.geometry instanceof BoxGeometry
+    ) {
+      const { width, depth } = object.geometry.parameters;
+      lanes.push({
+        index: Number(object.name.slice(8)),
+        width: width * object.scale.x,
+        length: depth * object.scale.z,
+        x: object.position.x,
+        z: object.position.z,
+        angle: -object.rotation.y,
+      });
+    }
     const matrix = object.matrixWorld;
     if (object.name === 'KeeperCore')
       bossParts.core = sample(new Vector3().setFromMatrixPosition(matrix));
@@ -248,6 +274,17 @@ export function inspectFrame(
     }
   }
   return {
+    mine:
+      world.field?.layout.stageId === 3
+        ? {
+            lanes,
+            torch,
+            ambient: scene.environmentIntensity,
+            release: world.field.lastRelease,
+            absorb: world.field.lastAbsorb,
+            cracks: world.field.eclipse.active ? world.field.eclipse.fissures : [],
+          }
+        : null,
     returns,
     tick: world.tick,
     foot: sample(new Vector3(world.x, world.ground, world.z)).center,

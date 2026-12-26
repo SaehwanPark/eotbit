@@ -18,6 +18,7 @@ import { Masonry } from './masonry';
 
 export function mineLight(scene: Scene) {
   const light = new PointLight(0xffd8a8, 0, 9, 1.4);
+  if (import.meta.env?.DEV) light.name = 'MineTorch';
   scene.add(light);
   return (world: World) => {
     const { tick, field, fighter } = world;
@@ -44,6 +45,7 @@ function fractures(scene: Scene) {
       new BoxGeometry(1.72, 0.016, 48),
       new MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }),
     );
+    if (import.meta.env?.DEV) strip.name = 'MineLane' + i;
     const rim = new MeshBasicMaterial({ color: 0xfff2c4, fog: false });
     for (const side of [-1, 1]) {
       const edge = new Mesh(new BoxGeometry(0.05, 0.024, 48), rim);
