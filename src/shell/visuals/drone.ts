@@ -124,6 +124,10 @@ export function createDrones(scene: Scene, world: World) {
     return mesh;
   }
   const packs = { white: shellParts(false).map(batch), black: shellParts(true).map(batch) };
+  if (import.meta.env.DEV) {
+    packs.white[0]!.name = 'DroneCoreWhite';
+    packs.black[0]!.name = 'DroneCoreBlack';
+  }
   const shadows = batch(shadow);
   const metal = new MeshStandardMaterial({
     color: 0xc6d9e0,
