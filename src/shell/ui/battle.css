@@ -460,3 +460,17 @@
     translate: 0 -5dvh;
   }
 }
+
+/* 선돌지기의 돌격 고리가 화면 위로 커진다. 경고를 보스 체력 바로 위에 고정한다. */
+.keeper #boss-alert {
+  top: auto;
+  bottom: calc(var(--rail) + 4.05em);
+  left: auto;
+  right: var(--rim);
+  transform: none;
+}
+@media (min-width: 901px) {
+  .keeper .bars {
+    width: min(21vw, 24rem);
+  }
+}
