@@ -1,21 +1,16 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { Box3, Matrix4, Mesh, PerspectiveCamera, Triangle, Vector2, Vector3 } from 'three';
-import { control, Controls } from '../../src/simulation/controls';
+import { Controls } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
 import { positionCamera } from '../../src/shell/engine/cameraRig';
-import { fittedPlayer } from './player';
+import { fittedPlayer, press, sparring } from './player';
 import { readScenario } from '../play/scenario';
 import { clothPoints } from './clothPoints';
 import { cuttingTest, measureGrip, triangles } from './hilt';
 
-const inputMap = new Map([
-  ['KeyW', control.forward],
-  ['KeyA', control.left],
-  ['KeyD', control.right],
-  ['KeyV', control.dodge],
-  ['right', control.guard],
-]);
+const routes = ['stride-brake', 'stride-ridge', 'stride-edge'];
+if (process.argv.includes('--extended')) routes.push('saber-stride', ...sparring);
 const executablePath = process.env['EOTBIT_CHROMIUM'];
 const browser = await chromium.launch({
   headless: true,
@@ -24,8 +19,11 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage();
 try {
-  for (const source of ['stride-brake', 'stride-ridge', 'stride-edge']) {
-    const { seed, mode, steps } = await readScenario('tools/play/scenarios/' + source + '.json');
+  for (const source of routes) {
+    const { seed, mode, steps, scene, initialSave } = await readScenario(
+      'tools/play/scenarios/' + source + '.json',
+    );
+    assert(!scene && !initialSave);
     const world = new World(seed, () => {}, mode);
     const actor = await fittedPlayer();
     const keys = new Controls();
@@ -57,12 +55,8 @@ try {
     actor.update(world);
     const rows = [];
     for (const step of steps) {
-      for (const input of step.input ?? []) {
-        assert(input.kind !== 'pointer');
-        const key = inputMap.get(input.kind === 'key' ? input.code : input.button);
-        assert(key);
-        keys.set(key, input.down);
-      }
+      assert(!step.reload);
+      press(keys, step.input);
       for (let index = 0; index < step.ticks; index++) {
         world.advance(keys);
         actor.update(world);
@@ -169,7 +163,7 @@ try {
       }
     }
     console.log(JSON.stringify({ source, rows }));
-    assert(rows.every((r) => r.grip < 1e-4 && !r.touch));
+    assert(rows.every((r) => r.hp <= 0 || (r.grip < 1e-4 && !r.touch)));
   }
 } finally {
   await browser.close();

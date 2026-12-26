@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { control, Controls, type Control } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
-import { fittedPlayer } from './player';
+import { fittedPlayer, press, sparring } from './player';
 import { measureGrip } from './hilt';
 import { readScenario } from '../play/scenario';
 
@@ -16,14 +16,7 @@ for (const mode of [
   'dodge',
   'slope',
   'cliff',
-  'saber-cancel',
-  'saber-compass',
-  'saber-slam',
-  'saber-grip',
-  'saber-first',
-  'saber-rise',
-  'saber-ignite',
-  'saber-pair',
+  ...sparring,
 ] as const) {
   const world = new World(
     2026,
@@ -85,28 +78,11 @@ for (const mode of [
   }
   if (mode.startsWith('saber-')) {
     // 피격 반동과 회전이 겹친 2격 회복은 제자리 세 번 베기와 다른 어깨 각도를 만든다.
-    const moves = new Map<string, Control>([
-      ['left', control.attack],
-      ['right', control.guard],
-      ['KeyA', control.left],
-      ['KeyV', control.dodge],
-      ['KeyW', control.forward],
-      ['KeyR', control.restart],
-      ['ShiftLeft', control.switch],
-      ['Tab', control.lock],
-      ['Space', control.jump],
-      ['ArrowRight', control.turnRight],
-    ]);
     const replay = await readScenario('tools/play/scenarios/' + mode + '.json');
     assert(replay.seed === 2026 && replay.mode === 'training' && !replay.scene);
     for (const step of replay.steps) {
       assert(!step.reload);
-      for (const input of step.input ?? []) {
-        assert(input.kind !== 'pointer');
-        const key = moves.get(input.kind === 'key' ? input.code : input.button);
-        assert(key);
-        keys.set(key, input.down);
-      }
+      press(keys, step.input);
       advance(step.ticks);
     }
   } else {
