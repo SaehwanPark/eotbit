@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { z } from 'zod';
 import { readScenario } from './scenario';
 import { PlaySession } from './session';
 import { projectedShots, measureVolley } from './shotContrast';
@@ -8,6 +10,24 @@ import { quality } from './display';
 // 겹쳐 쏘는 네 줄의 탄막에서 같은 탄의 24방향 중심과 외곽이 연속해서 읽히는지 비교한다.
 const game = new PlaySession();
 const dark = process.argv.includes('--dark') ? 900 : 0;
+// 0은 한쪽 이상이 가려짐, 1은 두 중심, 2는 그 사이의 경계까지 구별됨을 뜻한다.
+const baseline = z.object({
+  cloud: z.number(),
+  shots: z.string().regex(/^[01]+$/),
+  gaps: z.string().regex(/^[012]+$/),
+});
+const controls = process.argv.includes('--limits')
+  ? z
+      .record(z.string(), z.object({ digest: z.string(), high: baseline, low: baseline }))
+      .parse(JSON.parse(await readFile('docs/graphics/launch-shots.json', 'utf8')))
+  : undefined;
+
+function preserve(label: string, before: string, after: string) {
+  assert.equal(after.length, before.length, label + ' 표본 수');
+  const lost = [...before].flatMap((v, i) => (after[i]! < v ? [i] : []));
+  assert.deepEqual(lost, [], label + ' 이전에 구별되던 표본');
+}
+
 const series = [
   10094, 10106, 10118, 10130, 10142, 10154, 10166, 10167, 10171, 10178, 10190, 10202, 10214, 10221,
   10226, 10238, 10250, 10262, 10274, 10286, 10298, 10310, 10322, 10334, 10346, 10358, 10370, 10382,
@@ -21,6 +41,7 @@ async function session(side: boolean) {
   const digest = createHash('sha256');
   let tick = 0;
   const frames = [];
+  const boundaries: string[] = [];
   for (const step of steps) {
     if (tick >= times.at(-1)!) break;
     assert(!step.reload);
@@ -36,6 +57,7 @@ async function session(side: boolean) {
       digest.update(JSON.stringify([state, points]));
       // 실제 픽셀 기준은 nextShot.ts와 같다. 탄 인덱스와 위치는 digest에 포함한다.
       const scores = samples.map((s) => (s.core >= 16 && s.outline >= 12 ? '1' : '0')).join('');
+      for (const p of gaps) boundaries.push(!p.centers ? '0' : p.gap >= 44 ? '2' : '1');
       frames.push({
         tick,
         scores,
@@ -57,11 +79,26 @@ async function session(side: boolean) {
     times,
   );
   const samples = frames.map((f) => f.scores).join('');
+  const hash = digest.digest('hex');
+  const neighbors = boundaries.join('');
+  if (controls) {
+    const control = controls[source];
+    assert(control);
+    const reference = control[quality];
+    assert.equal(dark, reference.cloud, '일반은 기본 구름, 저사양은 --dark');
+    assert.equal(hash, control.digest, source + ' 입력·시점·탄 위치');
+    preserve(source + ' 탄', reference.shots, samples);
+    preserve(source + ' 백탄 사이', reference.gaps, neighbors);
+  }
   console.log(
     JSON.stringify({
       source,
       quality,
-      digest: digest.digest('hex'),
+      cloud: dark,
+      digest: hash,
+      pairs: neighbors.length,
+      centers: neighbors.replaceAll('0', '').length,
+      separated: neighbors.split('2').length - 1,
       total: samples.length,
       readable: samples.replaceAll('0', '').length,
       frames,
