@@ -43,6 +43,8 @@ const scenarioSchema = z.object({
 });
 
 export async function readScenario(source: string) {
+  if (source === 'gate-return')
+    return scenarioSchema.parse((await import('./expedition/gate')).gateReturn());
   if (source === 'saber-monolith')
     return scenarioSchema.parse((await import('./expedition/saber')).saberMonolith());
   if (source === 'coast-return')
