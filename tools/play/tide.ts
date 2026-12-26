@@ -1,15 +1,21 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { viewport } from './display';
 import { readScenario } from './scenario';
 import { PlaySession } from './session';
 
 type Point = { x: number; y: number; depth: number };
-const game = new PlaySession({ width: 1280, height: 720 });
+const game = new PlaySession(viewport);
 const cloud = process.argv.includes('--dark') ? 900 : 0;
 const report = process.argv.includes('--report');
 const mirror = process.argv.includes('--mirror');
 const inside = (p: Point) =>
-  p.depth >= -1 && p.depth < 1 && p.x >= 0 && p.x < 1280 && p.y >= 0 && p.y < 720;
+  p.depth >= -1 &&
+  p.depth < 1 &&
+  p.x >= 0 &&
+  p.x < viewport.width &&
+  p.y >= 0 &&
+  p.y < viewport.height;
 
 // 화살표 안쪽 15개 점에서 1픽셀 이내에 남은 금색 면을 센다. 주변 바닥의 넓은 반사를 합산하지 않는다.
 async function coverage(markers: Point[][]) {
@@ -181,12 +187,19 @@ try {
         returned,
         stops,
         checks,
+        viewport,
         readable: n,
         shotsAt,
       }),
     );
-    if (!report && source !== 'duel-4-story')
-      assert(shotsAt.length > 0 && n >= shotsAt.length * 0.9);
+    if (!report && source !== 'duel-4-story') {
+      // 카메라에서 첫 탄열이 사라져 분모가 작아지는 회귀도 함께 잡는다.
+      assert.equal(shotsAt.length, mirror ? 67 : 74);
+      assert(n >= shotsAt.length * 0.9, source + ' 금색 화살촉');
+      const rim = shotsAt.filter((shot) => shot.tick === 708);
+      assert.equal(rim.length, 3);
+      assert(rim.every((shot) => shot.gold >= 10 && shot.area >= 100 && shot.span >= 16));
+    }
   }
 } finally {
   await game.stop();
