@@ -24,7 +24,7 @@ const tau = 2 * Math.PI;
 type Outline = readonly (readonly [number, number])[];
 
 // 각 조각의 앞면을 따로 깎아 금이 간 틈 사이로 중심광이 드러난다.
-function slabs() {
+function cutStone(bevelThickness: number) {
   const rock = new Facets();
   const shape = new Object3D();
   function plate(points: Outline, depth: number, z: number, color: number) {
@@ -36,13 +36,18 @@ function slabs() {
       bevelEnabled: true,
       bevelSegments: 1,
       bevelSize: 0.045,
-      bevelThickness: 0.065,
+      bevelThickness,
     });
     shape.position.z = z - depth;
     shape.updateMatrix();
     rock.stamp(geo, shape.matrix, color);
     geo.dispose();
   }
+  return { rock, shape, plate };
+}
+
+function slabs() {
+  const { rock, shape, plate } = cutStone(0.065);
   for (const side of [-1, 1]) {
     shape.scale.x = side;
     plate(
@@ -121,6 +126,43 @@ function slabs() {
   return body;
 }
 
+// 바람마루의 두 덮개는 각자 움직인다. 몸통과 같은 방식으로 돌의 앞면과 안쪽 단을 한 번에 깎는다.
+function cover(side: number) {
+  const { rock, shape, plate } = cutStone(0.055);
+  shape.scale.x = side;
+  plate(
+    [
+      [0.2, -1.02],
+      [0.72, -0.9],
+      [1.48, -0.38],
+      [1.39, 0.42],
+      [1.2, 1.32],
+      [0.78, 2.64],
+      [0.3, 2.88],
+      [0.18, 2.12],
+      [0.34, 1.22],
+    ],
+    0.52,
+    0.2,
+    0x536b73,
+  );
+  plate(
+    [
+      [0.18, 0.16],
+      [0.48, 0.34],
+      [0.62, 1.2],
+      [0.34, 2.1],
+      [0.22, 1.5],
+    ],
+    0.58,
+    0.25,
+    0x2f454d,
+  );
+  const mesh = rock.mesh();
+  mesh.castShadow = true;
+  return mesh;
+}
+
 function debris() {
   const parts = new Facets();
   const stone = new IcosahedronGeometry(1);
@@ -190,10 +232,12 @@ function orbit() {
 
 export function createMonolith(scene: Scene, world: World) {
   const boss = world.field!.monolith;
+  const first = world.field!.layout.stageId === 1;
   const root = new Group();
   const signs = keeperSigns(scene, root, world);
   const body = slabs(),
     fragments = debris();
+  const covers = first ? ([cover(-1), cover(1)] as const) : null;
   const glow = new MeshBasicMaterial({ side: DoubleSide });
   const inlay = new Mesh(tracery(), glow);
   const runes = new Mesh(
@@ -208,9 +252,9 @@ export function createMonolith(scene: Scene, world: World) {
   );
   const core = new Mesh(new IcosahedronGeometry(0.41, 1), new MeshBasicMaterial());
   if (import.meta.env?.DEV) core.name = 'KeeperCore';
-  core.position.z = 0.49;
+  core.position.z = first ? 0 : 0.49;
   const rim = new Mesh(new TorusGeometry(0.46, 0.061, 6, 40), glow);
-  rim.position.z = 0.48;
+  rim.position.z = first ? 0 : 0.48;
   if (world.field!.layout.stageId === 3) {
     body.material.color.setHex(0xf17a39);
     for (const s of [-1, 1]) {
@@ -257,6 +301,12 @@ export function createMonolith(scene: Scene, world: World) {
     rim.position.z = 1.55;
   }
   root.add(body, fragments, inlay, runes, core, rim);
+  if (covers) {
+    // 52개 눈금은 발사점 바로 앞에 두고, 파편은 안쪽 돌격 고리 뒤로 물린다.
+    inlay.position.z = -0.5;
+    fragments.position.z = -0.75;
+    root.add(...covers);
+  }
   emitLight(core, inlay, rim);
   scene.add(root);
   return () => {
@@ -274,9 +324,33 @@ export function createMonolith(scene: Scene, world: World) {
     const hit = Math.max(0, 1 - (tick - boss.lastHit) / 12);
     const tilt = stunned ? 0.49 : 0;
     root.rotation.set(tilt + hit * 0.16, Math.atan2(world.x - boss.x, world.z - boss.z), 0, 'YXZ');
-    root.position.set(boss.x, boss.heightAt(tick) + Math.sin(t * 2.5) * 0.048, boss.z);
-    root.position.x += boss.forceX * hit * 0.4;
-    root.position.z += boss.forceZ * hit * 0.4;
+    const beam = covers ? world.barrage.beams[0] : undefined;
+    // 맞아 흔들릴 때에도 발사 중인 코어는 실제 광선에서 벗어나지 않는다.
+    if (beam?.active) root.position.set(beam.x, boss.heightAt(tick), beam.z);
+    else
+      root.position.set(
+        boss.x + boss.forceX * hit * 0.4,
+        boss.heightAt(tick) + Math.sin(t * 2.5) * 0.048,
+        boss.z + boss.forceZ * hit * 0.4,
+      );
+    if (covers) {
+      // 발사와 동시에 여섯 틱에 걸쳐 열고, 빔이 끝나도 돌진이 이어지는 동안은 열린다.
+      // 취소된 빔의 예약 시각이나 같은 틱의 이전 렌더에 영향을 받지 않는다.
+      const charging = boss.charge !== 'idle';
+      const fire = beam?.active
+        ? (tick - beam.firesAt + 1) / 6
+        : beam && charging && tick >= beam.stopsAt
+          ? 1 - (tick - beam.stopsAt) / 6
+          : 0;
+      const rush = charging ? (tick - boss.warningAt) / Math.max(1, boss.warningLength) : 0;
+      const opening = dormant ? 0 : 0.42 * Math.min(1, Math.max(0, fire, rush));
+      body.position.z = -0.82 - opening;
+      const [left, right] = covers;
+      left.visible = right.visible = !dormant;
+      left.position.x = -opening * 0.84;
+      right.position.x = opening * 0.84;
+      left.position.z = right.position.z = -0.9 - opening * 0.72;
+    }
     root.scale.setScalar(stunned ? 0.68 : 1);
     fragments.rotation.z = 0.13 * Math.sin(t * 0.96);
     fragments.scale.setScalar(1 + 0.05 * Math.sin(t * 2));
