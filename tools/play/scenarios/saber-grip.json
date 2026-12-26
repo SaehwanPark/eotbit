@@ -1,0 +1,208 @@
+{
+  "seed": 2026,
+  "steps": [
+    {
+      "ticks": 35,
+      "capture": true,
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": true
+        },
+        {
+          "kind": "key",
+          "code": "KeyV",
+          "down": true
+        }
+      ],
+      "expect": {
+        "player": {
+          "action": {
+            "kind": "LOCOMOTION"
+          },
+          "sprinting": true
+        }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [
+        {
+          "kind": "key",
+          "code": "KeyW",
+          "down": false
+        },
+        {
+          "kind": "key",
+          "code": "KeyV",
+          "down": false
+        },
+        {
+          "kind": "button",
+          "button": "right",
+          "down": true
+        }
+      ],
+      "expect": {
+        "player": {
+          "action": {
+            "kind": "GUARD",
+            "elapsed": 0
+          }
+        }
+      }
+    },
+    {
+      "ticks": 26,
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [
+        {
+          "kind": "button",
+          "button": "right",
+          "down": false
+        },
+        {
+          "kind": "button",
+          "button": "left",
+          "down": true
+        },
+        {
+          "kind": "button",
+          "button": "left",
+          "down": false
+        }
+      ],
+      "expect": {
+        "player": {
+          "action": {
+            "kind": "ATTACK",
+            "comboStep": 1,
+            "phase": "startup"
+          }
+        }
+      }
+    },
+    {
+      "ticks": 26,
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [
+        {
+          "kind": "button",
+          "button": "left",
+          "down": true
+        },
+        {
+          "kind": "button",
+          "button": "left",
+          "down": false
+        }
+      ]
+    },
+    {
+      "ticks": 8,
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": {
+            "kind": "ATTACK",
+            "comboStep": 2,
+            "phase": "active"
+          }
+        }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true
+    },
+    {
+      "ticks": 6,
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": {
+            "kind": "ATTACK",
+            "comboStep": 2,
+            "phase": "recovery"
+          }
+        }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "capture": true
+    },
+    {
+      "ticks": 4,
+      "capture": true
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [
+        {
+          "kind": "button",
+          "button": "left",
+          "down": true
+        },
+        {
+          "kind": "button",
+          "button": "left",
+          "down": false
+        }
+      ],
+      "expect": {
+        "player": {
+          "action": {
+            "kind": "ATTACK",
+            "comboStep": 3,
+            "phase": "startup"
+          }
+        }
+      }
+    },
+    {
+      "ticks": 38,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": {
+            "kind": "ATTACK",
+            "comboStep": 3,
+            "phase": "recovery"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -28,3 +28,13 @@ pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-slope.json 269 273
 pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-cliff.json 167 171 176 177 182 200
 pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-barrage.json 102 105 108 109 110 111 113 221 222 232
 ```
+
+## 질주 직후의 파지점
+
+![훈련장 질주와 첫 막기부터 3격 회복까지](../screenshots/g09-grip.jpg)
+
+[질주·막기·세 번의 베기](../../tools/play/scenarios/saber-grip.json)는 시드 2026에서 검사기의 방어 입력을 화면으로 재현한다. 첫 줄은 질주 35, 막기 시작 36, 유지 62틱이다. 둘째 줄은 1격 시작 63, 2격 공격 중 100, 회복 109틱이다. 마지막 줄은 110, 3격 시작 116, 회복 154틱이다. 금속 외장의 영향을 보려고 검 목표점과 팔꿈치 계산은 그대로 둔다.
+
+```sh
+pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-grip.json 35 36 62 63 89 90 98 99 100 101 107 108 109 110 111 115 116 154
+```
