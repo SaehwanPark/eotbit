@@ -80,7 +80,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     scene,
     world.barrage.shots,
     world.releases.shots,
-    !!world.field?.snow,
+    world.field?.snow ? 'snow' : world.field?.layout.stageId === 1 ? 'highland' : 'plain',
   );
   const trails = createShotTrails(scene, world);
   const wetReflection =
