@@ -95,3 +95,6 @@ pnpm exec tsx tools/play/skyline.ts --frames --limits
 EOTBIT_QUALITY=low pnpm exec tsx tools/play/skyline.ts --frames --dark --limits
 pnpm exec tsx tools/play/skyline.ts --frames --alternate --limits
 ```
+
+- ecfd870에서 자유 회전의 시야 가림은 일반·저사양·시드 4에서 0틱이었다. 이동석 가장자리 792·789·792점과 이동 끝 72·72·72점, 471틱 착지와 재충전, 663·1,634틱 복귀와 승강로 저장 복원이 모두 통과했다. 대시·회전·복귀·정상·극성 발판·빔 순서로 일반 최대 호출은 38·63·49·61·46·92, 저사양은 24·45·34·41·31·63회다. 구현 두 안과 같았다.
+- 포맷과 정적 검사, 타입 검사, 배포 빌드, 모델 누락·손상·복구, 훈련장·기존 저장·결투·새 회차를 확인했다. 창 없는 Playwright Chromium에서 [G16의 포인터 잠금 모의](launch.md#배포-파일과-재진입)를 사용했다. 배포 파일의 주 스크립트가 502,224바이트로 500kB 경고선을 넘었다. 다음 장에서 7장 전용 코드의 초기 전송을 따로 점검한다. 프레임 비용은 마지막 창 측정에서 판정한다.
