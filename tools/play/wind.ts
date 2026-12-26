@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { quality } from './display';
 import { readPixels } from './pixels';
 import { readScenario } from './scenario';
@@ -48,6 +48,12 @@ try {
     still = changes(road);
   console.log({ folder, quality, moving, still });
   assert(Math.min(...moving) > Math.max(...still), '풀과 길의 움직임을 구분할 수 없습니다.');
+  const { support, ...gate } = await game.page.evaluate(async (url) => {
+    const { gateClearance }: typeof import('../art/gate') = await import(url);
+    return gateClearance();
+  }, '/tools/art/gate.ts');
+  await writeFile(folder + '/support.json', JSON.stringify(support));
+  console.log(gate);
 } finally {
   await game.stop();
 }

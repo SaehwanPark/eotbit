@@ -16,6 +16,7 @@ import { bossDoor } from '../../../domain/progression/journey';
 import type { Boss } from '../../../simulation/bosses/boss';
 import type { Field } from '../../../simulation/field/field';
 import { Facets } from '../facets';
+import { loadModel, part } from '../model';
 
 function paving(radius: number) {
   const marks = new Facets();
@@ -62,7 +63,7 @@ function paving(radius: number) {
   return marks.mesh();
 }
 
-function gate() {
+export function gate() {
   const parts = new Facets();
   const box = new BoxGeometry();
   const pose = new Object3D();
@@ -96,7 +97,7 @@ function gate() {
   return parts.mesh();
 }
 
-export function createBossCourt(scene: Scene, field: Field, boss: Boss, foreground: Plane) {
+export async function createBossCourt(scene: Scene, field: Field, boss: Boss, foreground: Plane) {
   const { arena } = boss;
   const entry = bossDoor(field.layout.graph, arena);
   const pillars = gate();
@@ -104,6 +105,21 @@ export function createBossCourt(scene: Scene, field: Field, boss: Boss, foregrou
   pillars.position.set(entry.x, arena.elevation, entry.z);
   pillars.rotation.y = angle;
   pillars.material.clippingPlanes = [foreground];
+  // 기존 문과 같은 원점·회전·전경 절단면을 적용한다. 부조가 없어도 문의 위치와 통로는 남는다.
+  if (
+    field.layout.generatorVersion === 6 &&
+    field.layout.stageId === 1 &&
+    boss.kind === 'monolith'
+  ) {
+    try {
+      const relief = part(await loadModel('gateway.glb'), 'Gateway');
+      relief.material.clippingPlanes = [foreground];
+      relief.receiveShadow = true;
+      pillars.add(relief);
+    } catch (error) {
+      console.warn('[model] gateway.glb fallback', error);
+    }
+  }
   const marks = paving(arena.flatRadius);
   marks.position.set(arena.x, arena.elevation + 0.014, arena.z);
   if (field.layout.stageId === 2) {
