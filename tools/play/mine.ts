@@ -6,6 +6,7 @@ import { readScenario } from './scenario';
 import { PlaySession } from './session';
 
 const cloud = process.argv.includes('--dark') ? 900 : 0;
+const limits = process.argv.includes('--limits');
 const fade = process.argv.includes('--fade');
 const transitions = [925, 1938, 7345, 9907, 10439, 11334];
 const report = process.argv.includes('--frames');
@@ -274,6 +275,7 @@ async function check(source: 'duel-6-story' | 'mine-cross' | 'chapter-3-2026') {
           at = i;
         }
       }
+      if (limits) assert(drop <= 10 && light <= 0.03, '주변광 전환 ' + pivot);
       console.log('drop', pivot, +drop.toFixed(1), at, +light.toFixed(4));
     }
   }
@@ -295,6 +297,16 @@ async function check(source: 'duel-6-story' | 'mine-cross' | 'chapter-3-2026') {
   );
   assert.equal(at, samples.length);
   assert.equal(lanes, hard ? 608 : 164);
+  if (limits) {
+    if (hard) {
+      assert.equal(pairs.length, 10);
+      assert(pairs.filter((d) => d >= 24).length >= 8, '동시 예고 우선순위');
+      assert(lines.later[0]! >= 0.8 * lines.later[1]! && lines.later[1]! > 0, '후순위 경계');
+    } else {
+      assert(total > 0 && gold >= 0.7 * total, '돌격 둘레');
+      assert(lines.soon[1]! > 0 && lines.soon[0]! >= 0.65 * lines.soon[1]!, '균열 경계');
+    }
+  }
   if (cross) {
     assert.equal(ring, 74);
     assert.deepEqual(strikes, [
@@ -370,6 +382,7 @@ async function turn() {
   }
   console.log(JSON.stringify({ tick, repeat, step, returned, hash: digest.digest('hex') }));
   assert.equal(tick, 1135);
+  if (limits) assert(step <= 0.01, '입구 한 틱 주변광 변화');
   assert(repeat > 20 && returned < 1e-6, '입구 정지·왕복 때 위치별 조명 차이');
 }
 
