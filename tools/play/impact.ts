@@ -46,10 +46,12 @@ function checkSignals(source: string, track: readonly ContactSample[]) {
     for (let tick = from; tick <= to; tick++) {
       const { n, red, blue } = at(tick);
       if (!n) continue;
-      assert(dark ? red > blue : blue > red, source + ' 발동색 ' + tick);
+      assert((dark ? red : blue) > 0, source + ' 발동색 ' + tick);
+      assert.equal(dark ? blue : red, 0, source + ' 반대 색 혼입 ' + tick);
     }
   }
   if (source === 'hold') {
+    tint(123, 148, false);
     assert(at(123).spread > at(127).spread && at(127).spread > 0);
     assert(at(201).spread < at(204).spread, '관통은 흡수와 반대');
   }
@@ -83,7 +85,11 @@ function checkSignals(source: string, track: readonly ContactSample[]) {
     tint(433, 467, false);
     gap(468, 474);
   }
-  if (source === 'counter-chain') tint(22, 36, true);
+  if (source === 'counter-chain') {
+    tint(22, 36, true);
+    tint(87, 120, false);
+  }
+  if (source === 'saber-eclipse') tint(1444, 1462, true);
   if (source === 'saber-ignite') gap(47, 48);
   if (source === 'saber-slam') {
     tint(165, 172, false);
