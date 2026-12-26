@@ -112,6 +112,8 @@ async function inspect({ source, start, trio, down, images }: Route) {
   };
   let previous: { visor: Position; tip: Position } | null = null;
   const nearest = { face: { tick: 0, px: Infinity }, blade: { tick: 0, px: Infinity } };
+  const covered = { rays: 0, all: 0, half: 0, same: 0, consecutive: 0, end: 0 };
+  let streak = 0;
   const photos = [];
   const events = [];
   let summoned = false,
@@ -206,7 +208,15 @@ async function inspect({ source, start, trio, down, images }: Route) {
       if (boss.charge === 'warning') pose.windup++;
       assert.equal(cores.length, drones.length, source + ' 드론 ' + tick);
       const visible = cores.filter((c) => onScreen(c.center));
+      let hidden = false;
       for (const c of visible) {
+        covered.rays += c.covered;
+        if (c.covered === 9) covered.all++;
+        if (c.covered >= 5) {
+          hidden = true;
+          covered.half++;
+          if (c.black === (boss.polarity === 'black')) covered.same++;
+        }
         points++;
         if (c.black === (boss.polarity === 'black')) same++;
         const head = separation(c.center, knight.visor.center, knight.breast.center);
@@ -217,6 +227,11 @@ async function inspect({ source, start, trio, down, images }: Route) {
         if (sword < 32) blade++;
         if (head < nearest.face.px) nearest.face = { tick, px: head };
         if (sword < nearest.blade.px) nearest.blade = { tick, px: sword };
+      }
+      streak = hidden ? streak + 1 : 0;
+      if (streak > covered.consecutive) {
+        covered.consecutive = streak;
+        covered.end = tick;
       }
       if (images.includes(tick)) {
         const samples = await patches(visible);
@@ -245,6 +260,7 @@ async function inspect({ source, start, trio, down, images }: Route) {
       blade,
       nearest,
       pose,
+      covered,
       warnings,
       events,
       photos,
