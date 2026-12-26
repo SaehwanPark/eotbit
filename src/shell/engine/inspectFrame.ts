@@ -82,9 +82,16 @@ export function inspectFrame(
       core.getMatrixAt(i, transform);
       transform.premultiply(core.matrixWorld);
       const aim = new Vector3(0, 0, 1).transformDirection(transform);
+      const center = new Vector3().setFromMatrixPosition(transform);
+      const depth = -center.clone().applyMatrix4(camera.matrixWorldInverse).z;
+      const span = new Vector3().setFromMatrixColumn(transform, 0).length();
       cores.push({
         black: name === 'DroneCoreBlack',
-        ...sample(new Vector3().setFromMatrixPosition(transform)),
+        ...sample(center),
+        pixelsPerUnit:
+          depth > 0
+            ? (span * canvas.clientHeight * 0.5 * camera.projectionMatrix.elements[5]) / depth
+            : 0,
         dx: aim.x,
         dy: aim.y,
         dz: aim.z,
@@ -103,12 +110,29 @@ export function inspectFrame(
     }
   }
   type Marker = ReturnType<typeof sample>;
-  let keeper: Marker | null = null;
+  const bossParts: {
+    core: Marker | null;
+    visor: Marker | null;
+    breast: Marker | null;
+    sword: { base: Marker; handle: Marker; tip: Marker } | null;
+  } = { core: null, visor: null, breast: null, sword: null };
   const rays: { start: Marker; end: Marker; radius: number }[] = [];
   const signals: { name: string; center: Marker; rim: Marker[] }[] = [];
   scene.traverseVisible((object) => {
     const matrix = object.matrixWorld;
-    if (object.name === 'KeeperCore') keeper = sample(new Vector3().setFromMatrixPosition(matrix));
+    if (object.name === 'KeeperCore')
+      bossParts.core = sample(new Vector3().setFromMatrixPosition(matrix));
+    if (object.name === 'RulerTorso') {
+      bossParts.visor = sample(new Vector3(0, 0.998, 0.377).applyMatrix4(matrix));
+      bossParts.breast = sample(new Vector3(0, 0.45, 0.381).applyMatrix4(matrix));
+    }
+    if (object.name === 'RulerSword') {
+      bossParts.sword = {
+        handle: sample(new Vector3().setFromMatrixPosition(matrix)),
+        base: sample(new Vector3(0, 0.33, 0).applyMatrix4(matrix)),
+        tip: sample(new Vector3(0, 2.43, 0).applyMatrix4(matrix)),
+      };
+    }
     if (object.name === 'BeamTube') {
       rays.push({
         start: sample(new Vector3(0, -0.5, 0).applyMatrix4(matrix)),
@@ -140,7 +164,11 @@ export function inspectFrame(
     pointLights,
     cores,
     lenses,
-    keeper: keeper as Marker | null,
+    keeper: bossParts.core,
+    knight:
+      bossParts.visor && bossParts.breast && bossParts.sword
+        ? { visor: bossParts.visor, breast: bossParts.breast, ...bossParts.sword }
+        : null,
     rays,
     signals,
     beams: world.barrage.beams

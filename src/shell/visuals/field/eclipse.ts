@@ -305,6 +305,10 @@ export function createEclipse(scene: Scene, world: World) {
   const copies = world.field!.snow ? reflections(scene, world) : null;
   const boss = world.field!.eclipse;
   const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = knight();
+  if (import.meta.env?.DEV) {
+    body.name = 'RulerTorso';
+    blade.name = 'RulerSword';
+  }
   if (world.field!.shortcut.sky) {
     const star = new MeshBasicMaterial({ color: 0xffde9a });
     const rays = Array.from({ length: 8 }, (_, i) => {

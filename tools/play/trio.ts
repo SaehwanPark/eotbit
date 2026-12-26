@@ -1,0 +1,211 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readScenario } from './scenario';
+import { PlaySession } from './session';
+import { readPixels } from './pixels';
+
+interface Route {
+  source: string;
+  start: number;
+  trio: number;
+  down?: number;
+  images: number[];
+}
+const paths: Route[] = [
+  {
+    source: 'tools/play/scenarios/saber-eclipse.json',
+    start: 707,
+    trio: 1071,
+    images: [1071, 1166, 1204, 1242, 1336, 1618, 1628, 1634, 1670],
+  },
+  {
+    source: 'episode-1-2026',
+    start: 8687,
+    trio: 9282,
+    down: 10716,
+    images: [9282, 9439, 9547, 9651, 9818, 9824, 9839, 10592],
+  },
+  {
+    source: 'episode-1-2026-side',
+    start: 9162,
+    trio: 9757,
+    down: 11191,
+    images: [9757, 9914, 10084, 10126, 10314],
+  },
+];
+const game = new PlaySession({ width: 1280, height: 720 });
+const cloud = process.argv.includes('--dark') ? 900 : 0;
+type Point = { x: number; y: number; depth: number };
+function onScreen(p: Point) {
+  return p.depth >= 0 && p.depth <= 1 && p.x >= 8 && p.x < 1272 && p.y >= 8 && p.y < 712;
+}
+function separation(p: Point, a: Point, b: Point) {
+  const x = b.x - a.x,
+    y = b.y - a.y;
+  const t = Math.min(
+    1,
+    Math.max(0, ((p.x - a.x) * x + (p.y - a.y) * y) / Math.max(x * x + y * y, 1e-8)),
+  );
+  return Math.hypot(p.x - a.x - t * x, p.y - a.y - t * y);
+}
+// 0.43m 테두리와 ±0.05m 발광부까지 센다. 다른 탄과 겹친 결과는 별도 화면에서 확인한다.
+async function patches(points: { center: Point; pixelsPerUnit: number }[]) {
+  const png = await game.page.screenshot();
+  const samples = [];
+  for (const p of points) {
+    const x = Math.round(p.center.x),
+      y = Math.round(p.center.y);
+    const radius = Math.max(7, Math.ceil(0.48 * p.pixelsPerUnit));
+    const left = Math.max(0, x - radius),
+      top = Math.max(0, y - radius),
+      right = Math.min(1279, x + radius),
+      bottom = Math.min(719, y + radius);
+    const read = await readPixels(game.page, png, left, top, right - left + 1, bottom - top + 1);
+    let crimson = 0,
+      cyan = 0;
+    for (let i = left; i <= right; i++)
+      for (let j = top; j <= bottom; j++) {
+        if ((i - x) ** 2 + (j - y) ** 2 > radius * radius) continue;
+        const r = read(i, j, 0),
+          g = read(i, j, 1),
+          b = read(i, j, 2);
+        if (r >= 160 && r - b >= 65 && r - g >= 78) crimson++;
+        if (b >= 145 && b - r >= 38 && g - r >= 38) cyan++;
+      }
+    samples.push({ x, y, radius, crimson, cyan });
+  }
+  return samples;
+}
+
+async function inspect({ source, start, trio, down, images }: Route) {
+  const { seed, mode, scene, initialSave, steps } = await readScenario(source);
+  await game.start(seed, mode, scene, JSON.stringify(initialSave));
+  const digest = createHash('sha256');
+  const failures: string[] = [];
+  game.page.on('pageerror', (e) => failures.push(e.message));
+  game.page.on('console', (m) => {
+    if (m.type() === 'error' || m.text().startsWith('[model]')) failures.push(m.text());
+  });
+  let tick = 0;
+  let frames = 0,
+    points = 0,
+    face = 0,
+    blade = 0,
+    same = 0,
+    warnings = 0;
+  const nearest = { face: { tick: 0, px: Infinity }, blade: { tick: 0, px: Infinity } };
+  const photos = [];
+  const events = [];
+  let summoned = false,
+    won = false;
+  for (const step of steps) {
+    assert(!step.reload);
+    if (step.input) await game.input(step.input);
+    const end = tick + step.ticks;
+    const skip = Math.min(end, start - 1) - tick;
+    if (skip > 0) {
+      await game.observe(skip, true, cloud);
+      tick += skip;
+    }
+    while (tick < end) {
+      tick++;
+      const row = await game.page.evaluate((cloud) => {
+        const run = window.__EOTBIT_PLAY__!;
+        const { tick, boss, player, events, camera, progression, enemies } = run.advance(1, cloud);
+        const { cores, knight, signals } = run.inspect();
+        const drones = enemies.filter((e) => e.id >= 1100 && e.id <= 1102 && e.hp > 0);
+        return {
+          tick,
+          boss,
+          player,
+          events: events.filter((e) => e.tick === tick),
+          camera,
+          progression,
+          drones,
+          cores,
+          knight,
+          signals: signals.length,
+        };
+      }, cloud);
+      assert.equal(row.tick, tick);
+      const { boss, player, camera, progression, drones, cores, knight, signals } = row;
+      digest.update(JSON.stringify([tick, boss, player, camera, progression, row.events, drones]));
+      for (const e of row.events) {
+        if (e.type === 'DRONE_TRIO') {
+          assert(tick === trio && boss && e.polarity !== boss.polarity && drones.length === 3);
+          assert(drones.every((d) => d.polarity === e.polarity));
+          summoned = true;
+        }
+        if (e.type === 'BOSS_DEFEATED' && e.boss === 'eclipse') {
+          assert(tick === down && !knight && !drones.length);
+          won = true;
+        }
+        if (
+          [
+            'DRONE_TRIO',
+            'BOSS_SWITCH',
+            'BOSS_PHASE',
+            'MELEE_HIT',
+            'DEFEATED',
+            'CHARGE_WARNING',
+            'CHARGE_START',
+            'ENEMY_PARRIED',
+            'BOSS_DEFEATED',
+          ].includes(e.type)
+        )
+          events.push(e);
+      }
+      if (boss?.kind !== 'eclipse') continue;
+      assert(knight);
+      if (signals) warnings++;
+      if (!drones.length) continue;
+      frames++;
+      assert.equal(cores.length, drones.length, source + ' 드론 ' + tick);
+      const visible = cores.filter((c) => onScreen(c.center));
+      for (const c of visible) {
+        points++;
+        if (c.black === (boss.polarity === 'black')) same++;
+        const head = separation(c.center, knight.visor.center, knight.breast.center);
+        const sword = separation(c.center, knight.base.center, knight.tip.center);
+        if (head < 32) face++;
+        if (sword < 32) blade++;
+        if (head < nearest.face.px) nearest.face = { tick, px: head };
+        if (sword < nearest.blade.px) nearest.blade = { tick, px: sword };
+      }
+      if (images.includes(tick)) {
+        const samples = await patches(visible);
+        photos.push({ tick, polarity: boss.polarity, cores: samples });
+      }
+    }
+    if (step.expect) assert.partialDeepStrictEqual(await game.observe(), step.expect);
+  }
+  assert(summoned && (!down || won));
+  assert.deepEqual(
+    photos.map((q) => q.tick),
+    images,
+  );
+  assert.deepEqual(failures, []);
+  console.log(
+    JSON.stringify({
+      source,
+      cloud,
+      start,
+      tick,
+      digest: digest.digest('hex'),
+      frames,
+      points,
+      same,
+      face,
+      blade,
+      nearest,
+      warnings,
+      events,
+      photos,
+    }),
+  );
+}
+try {
+  for (const route of paths) await inspect(route);
+} finally {
+  await game.stop();
+}
