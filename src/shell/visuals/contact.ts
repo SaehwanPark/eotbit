@@ -12,6 +12,14 @@ import {
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { beamEndpoint } from './beam';
 import { emitLight } from '../engine/bloom';
+import {
+  absorbPattern,
+  sparkPattern,
+  slashPattern,
+  redSlashPattern,
+  starRays,
+  type ContactPattern,
+} from './contactPatterns';
 
 const bursts = 10;
 const count = 19;
@@ -20,8 +28,20 @@ const cyan = 0x96faff,
   red = 0xff2766;
 const up = new Vector3(0, 1, 0);
 
+type ContactMode = 'burst' | 'perfect' | 'parry' | ContactPattern;
+type ContactSpot = {
+  start: number;
+  center: Vector3;
+  tint: number;
+  power: number;
+  cut: number;
+  rising: boolean;
+  facing: number;
+  mode: ContactMode;
+};
+
 export function createContact(scene: Scene, world: World) {
-  const spots = Array.from({ length: bursts }, () => ({
+  const makeSpot = (): ContactSpot => ({
     start: -Infinity,
     center: new Vector3(),
     tint: cyan,
@@ -29,13 +49,16 @@ export function createContact(scene: Scene, world: World) {
     cut: 0,
     rising: false,
     facing: 0,
-  }));
+    mode: 'burst',
+  });
+  const spots = Array.from({ length: bursts }, makeSpot);
   const fragments = new InstancedMesh(
     new OctahedronGeometry(1),
     new MeshBasicMaterial(),
     count * (1 + bursts + world.barrage.beams.length),
   );
   fragments.instanceMatrix.setUsage(DynamicDrawUsage);
+  if (import.meta.env?.DEV) fragments.name = 'ImpactFragments';
   fragments.frustumCulled = false;
   scene.add(fragments);
   emitLight(fragments);
@@ -76,6 +99,7 @@ export function createContact(scene: Scene, world: World) {
         if (world.fighter.reaction?.tick !== event.tick) return;
         kick(event.tick, event.type === 'BLOCK' ? 0.017 : 0.035);
         if (event.type === 'HIT') return;
+        spot.mode = 'burst';
         spot.center.set(
           world.x + 0.73 * Math.sin(world.facing),
           world.ground + 1.38,
@@ -93,18 +117,26 @@ export function createContact(scene: Scene, world: World) {
       case 'HOMING_HIT': {
         spot.center.set(event.x, event.y, event.z);
         spot.tint = event.castPolarity === 'black' ? red : cyan;
+        if (event.type === 'SLASH_HIT') {
+          spot.mode = spot.tint === red ? redSlashPattern : slashPattern;
+        } else if (event.type === 'HOMING_HIT') {
+          spot.mode = sparkPattern;
+          if (spot.tint === cyan) spot.tint = 0x10cfff;
+        } else spot.mode = 'burst';
         const heavy =
           event.type === 'SLASH_HIT' || (event.type === 'MELEE_HIT' && event.comboStep === 3);
-        spot.power =
-          (event.type === 'HOMING_HIT' ? 0.46 : heavy ? 1.13 : 0.78) * (event.weak ? 1.36 : 1);
+        spot.power = (heavy ? 1.13 : 0.78) * (event.weak ? 1.36 : 1);
         if (event.type !== 'HOMING_HIT' && event.first) kick(event.tick, 0.035 * spot.power);
         break;
       }
       case 'ENEMY_PARRIED':
       case 'PERFECT_ABSORB':
       case 'ABSORB':
+        if (event.type === 'ENEMY_PARRIED') spot.mode = 'parry';
+        else if (event.type === 'PERFECT_ABSORB') spot.mode = 'perfect';
+        else spot.mode = absorbPattern;
         if (event.type === 'ENEMY_PARRIED') kick(event.tick, 0.05);
-        spot.power = 1;
+        spot.power = event.type === 'ABSORB' ? 1.22 : 1;
         spot.center.set(
           world.x + 1.14 * Math.sin(world.facing),
           world.ground + 1.17,
@@ -117,14 +149,14 @@ export function createContact(scene: Scene, world: World) {
     }
     spot.facing = world.facing;
     spot.rising = event.type === 'MELEE_HIT' && event.comboStep === 2;
-    spot.cut =
+    spot.cut = 0;
+    if (
       event.type === 'MELEE_HIT' &&
       world.fighter.action.kind === 'ATTACK' &&
       !world.fighter.action.aerial
-        ? event.weak
-          ? 1
-          : -1
-        : 0;
+    ) {
+      spot.cut = event.weak ? 1 : -1;
+    }
     spot.start = event.tick;
     slot = (slot + 1) % bursts;
   }
@@ -148,16 +180,55 @@ export function createContact(scene: Scene, world: World) {
       const size = (sustained ? 1.63 - 0.86 * t : 1 - 0.78 * t) * power;
       ray.scale.set(0.017 * size, (0.08 + 0.029 * (i % 4)) * size, 0.013 * size);
       ray.updateMatrix();
-      color
-        .setHex(stream && tint === cyan ? 0x10cfff : i % 4 === 0 ? 0xfff3cd : tint)
-        .multiplyScalar(2.6);
+      let burstTint = tint;
+      if (stream && tint === cyan) burstTint = 0x10cfff;
+      else if (i % 4 === 0) burstTint = 0xfff3cd;
+      color.setHex(burstTint).multiplyScalar(2.6);
+      fragments.setColorAt(fragments.count, color);
+      fragments.setMatrixAt(fragments.count++, ray.matrix);
+    }
+  }
+
+  // 한 번 생긴 흡수·해방 궤적은 이후에 검사의 방향이나 검 색이 바뀌어도 유지한다.
+  function emitPattern(spot: ContactSpot, age: number, pattern: ContactPattern) {
+    const { center, tint, facing, power } = spot;
+    const t = age / pattern.duration;
+    if (t >= 1) return;
+    const fade = 1 - pattern.fadeRate * t;
+    color.setHex(tint).multiplyScalar(pattern.brightness);
+    for (const seed of pattern.seeds) {
+      direction.set(seed.x, seed.y, seed.z).applyAxisAngle(up, -facing).normalize();
+      ray.position.copy(center).addScaledVector(direction, (seed.radius + seed.travel * t) * power);
+      ray.quaternion.setFromUnitVectors(up, direction);
+      const size = fade * seed.scale * power;
+      ray.scale.set(pattern.width * size, pattern.height * size, pattern.depth * size);
+      ray.updateMatrix();
+      fragments.setColorAt(fragments.count, color);
+      fragments.setMatrixAt(fragments.count++, ray.matrix);
+    }
+  }
+
+  function star(center: Vector3, age: number, tint: number, parry: boolean, facing: number) {
+    const t = age / (parry ? 9 : 10);
+    if (t >= 1) return;
+    const fade = 1 - t;
+    for (const raySeed of starRays) {
+      const radius = parry ? 0.12 + 0.76 * t : raySeed.radius + raySeed.travel * t;
+      direction.set(raySeed.x, raySeed.y, raySeed.z).applyAxisAngle(up, -facing);
+      ray.position.copy(center).addScaledVector(direction, radius);
+      ray.quaternion.setFromUnitVectors(up, direction.normalize());
+      const size = fade * raySeed.scale;
+      ray.scale.set(0.032 * size, (parry ? 0.25 : 0.46) * size, 0.022 * size);
+      ray.updateMatrix();
+      const highlight = tint === cyan && raySeed.highlight ? 0xffffff : tint;
+      color.setHex(highlight).multiplyScalar(parry ? 2.5 : 3.1);
       fragments.setColorAt(fragments.count, color);
       fragments.setMatrixAt(fragments.count++, ray.matrix);
     }
   }
 
   // 반발은 손 쪽으로 되튀고 절단은 적중점 양쪽으로 벌어진다. 첫 표적의 방향을 유지한다.
-  function clash(spot: (typeof spots)[number], age: number) {
+  function clash(spot: ContactSpot, age: number) {
     const weak = spot.cut > 0;
     const t = age / (weak ? 8 : 6);
     if (t >= 1) return;
@@ -196,9 +267,13 @@ export function createContact(scene: Scene, world: World) {
     }
     fragments.count = 0;
     for (const spot of spots) {
-      if (tick - spot.start >= life) continue;
-      if (spot.cut) clash(spot, tick - spot.start);
-      else burst(spot.center, tick - spot.start, spot.tint, false, spot.power);
+      const elapsed = tick - spot.start;
+      if (elapsed >= life) continue;
+      if (spot.cut) clash(spot, elapsed);
+      else if (spot.mode === 'burst') burst(spot.center, elapsed, spot.tint, false, spot.power);
+      else if (spot.mode === 'perfect' || spot.mode === 'parry') {
+        star(spot.center, elapsed, spot.tint, spot.mode === 'parry', spot.facing);
+      } else emitPattern(spot, elapsed, spot.mode);
     }
     for (const b of barrage.beams) {
       if (!b.active || !b.blocked) continue;
@@ -207,7 +282,7 @@ export function createContact(scene: Scene, world: World) {
       burst(end, tick - b.firesAt, tint, true);
       const entry = tick - world.fighter.perfectBeamAt;
       if (entry < life && world.fighter.perfectBeamAt >= barrage.absorbedAt)
-        burst(end, entry, tint, false, 1.12);
+        star(end, entry, tint, false, world.facing);
       break;
     }
     const loss = tick - world.fighter.fallenAt;
