@@ -5,7 +5,10 @@ import { readScenario } from './scenario';
 import { projectedShots, shotContrast } from './shotContrast';
 import { PlaySession } from './session';
 
-const { seed, mode, scene, initialSave, steps } = await readScenario('chapter-4-2026');
+const shade = process.argv.includes('--shade');
+const { seed, mode, scene, initialSave, steps } = await readScenario(
+  shade ? 'snow-shade' : 'chapter-4-2026',
+);
 const game = new PlaySession();
 const digest = createHash('sha256');
 const cloud = process.argv.includes('--dark') ? 900 : 0;
@@ -13,7 +16,9 @@ const cloud = process.argv.includes('--dark') ? 900 : 0;
 const volleys = [
   12045, 12245, 12985, 13075, 13345, 13435, 13570, 14407, 14587, 16061, 17609, 17672,
 ];
-const ticks = volleys.flatMap((t) => Array.from({ length: 12 }, (_, i) => t + i * 5));
+const ticks = shade
+  ? Array.from({ length: 56 }, (_, i) => 12045 + i)
+  : volleys.flatMap((t) => Array.from({ length: 12 }, (_, i) => t + i * 5));
 let index = 0,
   tick = 0;
 const observations = [];
@@ -33,7 +38,22 @@ try {
       digest.update(JSON.stringify([state.player, state.events]));
       if (tick !== ticks[index]) continue;
       index++;
+      if (volleys.includes(tick))
+        assert(
+          state.events.some(
+            (e) => e.tick === tick && e.type === 'VOLLEY' && e.polarity === 'white',
+          ),
+          '백탄 발사 ' + tick,
+        );
+      if (shade && tick > 12045) {
+        assert.equal(state.player.locked, null);
+        assert(Math.abs(state.camera.pitch + 0.058) < 1e-6);
+      }
       const points = (await projectedShots(game.page)).filter((p) => !p.black);
+      if (shade) {
+        assert.equal(points.length, 1);
+        assert.equal(points[0]!.index, 0);
+      }
       digest.update(JSON.stringify(points.map(({ index, x, y, r }) => ({ index, x, y, r }))));
       const row = await shotContrast(game.page, points);
       for (const { index, x, y, r, background, core, bright, rim, outline } of row)
@@ -41,9 +61,12 @@ try {
     }
   }
   assert.equal(index, ticks.length);
+  let passed = 0;
   for (const light of [false, true]) {
     const sample = observations.filter((o) => (light ? o.background >= 145 : o.background < 145));
     const readable = sample.filter((o) => o.white >= 16 && o.outline >= 12);
+    passed += readable.length;
+    if (shade) assert(sample.length > 0, '밝은 면과 그늘 모두 확인');
     console.log(
       JSON.stringify({ light, quality, cloud, count: sample.length, readable: readable.length }),
     );
@@ -53,7 +76,9 @@ try {
   );
   if (process.argv.includes('--frames'))
     for (const sample of observations) console.log(JSON.stringify(sample));
-  assert(observations.length > 0);
+  assert.equal(observations.length, shade ? 56 : 209);
+  if (process.argv.includes('--limits'))
+    assert(passed >= (shade ? 56 : quality === 'high' && cloud === 0 ? 198 : 196), '백탄 대비');
 } finally {
   await game.stop();
 }

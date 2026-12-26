@@ -36,6 +36,9 @@ try {
       assert.deepEqual(seals, order.slice(0, seals.length));
       assert(seals.length >= cleared);
       if (reloaded) {
+        assert.equal(field.site, 5);
+        assert.equal(journey.checkpoint, 'midpoint');
+        assert.equal(tick, 1);
         assert.deepEqual(seals, order);
         assert.equal(journey.bosses.monolith, true);
         assert.equal(journey.bosses.eclipse, false);

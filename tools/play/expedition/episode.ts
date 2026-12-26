@@ -220,6 +220,31 @@ export function mineCross() {
   return { ...route, steps };
 }
 
+// 같은 백탄이 나온 틱부터 표적 고정을 풀어 설면과 나무 그늘을 차례로 배경에 둔다.
+export function snowShade() {
+  const route = singleChapter(2026, false, 4);
+  const steps: ScenarioStep[] = [];
+  let remaining = 12045;
+  for (const step of route.steps) {
+    const ticks = Math.min(remaining, step.ticks);
+    steps.push({ ticks, input: step.input });
+    remaining -= ticks;
+    if (!remaining) break;
+  }
+  assert.equal(remaining, 0);
+  steps.push({
+    ticks: 55,
+    input: [
+      { kind: 'key', code: 'Tab', down: true },
+      { kind: 'key', code: 'Tab', down: false },
+      { kind: 'pointer', x: 560, y: 248 },
+    ],
+    capture: true,
+    expect: { player: { locked: null } },
+  });
+  return { ...route, steps };
+}
+
 export function episode(seed: number, side: boolean, end: number, restart = false) {
   let start = newJourney(seed);
   const steps: ScenarioStep[] = [];
