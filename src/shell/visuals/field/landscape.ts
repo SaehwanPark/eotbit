@@ -1,5 +1,7 @@
 import { capital } from './capital';
 import { snow } from './snow';
+import { coordinates } from '../../../domain/world/crossings';
+import { ruin } from '../../../domain/world/sky';
 import { episodeFloor } from '../../../domain/world/episodeFloor';
 import { gorge } from './gorge';
 import { coast } from './coast';
@@ -200,6 +202,9 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     material.roughness = 0.54;
   }
   const terrain = field.terrain;
+  // 평소에는 평면을 맵 밖에 둔다. 하층을 오갈 때도 셰이더의 절단면 개수는 같다.
+  const uncut = clouds ? foreground.clone().setComponents(1, 0, 0, 1 - terrain.minX) : null;
+  if (uncut) material.clippingPlanes = [uncut];
   const count = ((terrain.maxX - terrain.minX) * (terrain.maxZ - terrain.minZ)) / tileSize ** 2;
   // 안개 거리와 타일별 시야 판정은 유지하고, 보이는 석판을 한 번에 그린다.
   const floor = new BatchedMesh(
@@ -226,6 +231,15 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   const court = await createBossCourt(scene, field, field.monolith, foreground);
   const end = await createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
+    if (uncut && material.clippingPlanes) {
+      const { active } = field.traversal;
+      // 렌즈가 입구나 출구에 접근할 때만 상층 절벽을 자른다. 경계에 걸친 1m 격자 한 칸의 대각선까지 포함한다.
+      const atLip =
+        active &&
+        world.ground < active.stones[0]!.y - 1.2 &&
+        Math.abs(coordinates(active, world.view).along) >= ruin(active).half - Math.SQRT2;
+      material.clippingPlanes[0] = atLip ? foreground : uncut;
+    }
     for (let i = 0; i < centers.length; i++) {
       const center = centers[i]!;
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
