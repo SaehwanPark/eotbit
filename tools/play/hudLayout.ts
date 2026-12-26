@@ -59,6 +59,18 @@ async function layout() {
         e.getBoundingClientRect(),
       );
     }
+    // 경로 화살표는 글자가 아니므로 회전 후의 테두리도 따로 대조한다.
+    const compass = hud.querySelector<HTMLElement>('#bearing')!;
+    if (!compass.closest('[hidden]')) {
+      const b = compass.getBoundingClientRect();
+      if (
+        !compass.checkVisibility({ visibilityProperty: true, opacityProperty: true }) ||
+        b.width < 6 ||
+        b.height < 6
+      )
+        throw Error('경로 방향표 누락');
+      box.rect('bearing', b);
+    }
     const directions: string[] = [];
     const circle = hud.querySelector('.threats')!.getBoundingClientRect();
     for (const [i, indicator] of hud.querySelectorAll<HTMLElement>('.threats i').entries()) {
@@ -116,7 +128,12 @@ async function layout() {
       });
     }
     // 발 사이 지면의 중심과 바로 앞 일부를 한글, 키, 적 체력 표시로 가리지 않는다.
-    const foot = window.__EOTBIT_PLAY__!.inspect().foot;
+    const { foot, cores } = window.__EOTBIT_PLAY__!.inspect();
+    const anchor = lock?.getBoundingClientRect();
+    const lockCenter = anchor ? [anchor.x, anchor.y] : null;
+    const onCore =
+      anchor &&
+      cores.some(({ center }) => Math.hypot(anchor.x - center.x, anchor.y - center.y) < 0.5);
     const half = innerHeight * 0.032;
     box.rect('foot', {
       x: foot.x - half,
@@ -131,6 +148,16 @@ async function layout() {
     );
     for (const bar of ['health', 'stamina', 'energy']) {
       if (!rects.some((r) => r.id === 'bar/' + bar && r.w >= 24 && r.h >= 3)) missing.push(bar);
+    }
+    if (
+      hud.classList.contains('battling') &&
+      !rects.some((r) => r.id === 'bar/boss-health' && r.w >= 100 && r.h >= 3)
+    )
+      missing.push('보스 체력');
+    for (const element of hud.querySelectorAll<HTMLElement>('.controls kbd,.releases kbd')) {
+      if (!element.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+      const text = element.innerText;
+      if (!element.parentElement?.innerText.replace(text, '').trim()) missing.push(text + ' 설명');
     }
     const gauges = rects.filter((r) => r.id === 'enemy').length;
     const active = hud.querySelectorAll('.target:not([hidden]) .enemy-gauge:not([hidden])').length;
@@ -186,7 +213,8 @@ async function layout() {
       foot: [Math.round(foot.x), Math.round(foot.y)],
       gauges,
       controlsHeight: hud.querySelector('.controls')!.getBoundingClientRect().height,
-      lockCenter: lock ? [lock.getBoundingClientRect().x, lock.getBoundingClientRect().y] : null,
+      lockCenter,
+      onCore,
       locked: !!lock,
       polarity: hud.querySelector<HTMLElement>('#polarity')!.innerText,
     };
@@ -259,7 +287,15 @@ try {
           if (name === 'saber-eclipse' && tick === 1670) assert.match(data.alert ?? '', /쳐내기/);
           if (name === 'rear-bridge' && !extended)
             assert.match(data.flood ?? '', /왼쪽 침수.*고정 지붕/);
-          if (data.clipped.length || data.overlaps.length || data.missing.length) failures++;
+          // 고정 전환 도중 화면에 들어오는 드론의 중심은 그대로 두고 바깥 꼭짓점만 잘린다.
+          // 이 한 시점도 다른 표시가 잘리거나 표적을 비켜가면 실패한다.
+          const entering = name === 'homing' && tick === 415;
+          if (entering) {
+            assert.equal(player.locked, 2);
+            assert(data.onCore, '고정점과 드론 중심');
+          }
+          const cuts = data.clipped.filter((id) => id !== 'lock' || !entering);
+          if (cuts.length || data.overlaps.length || data.missing.length) failures++;
           if (dir)
             await game.page.screenshot({
               path: dir + '/' + name + '-' + tick + '-' + width + '.png',
