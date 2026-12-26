@@ -11,7 +11,6 @@ const [source, from, to] = z
   .tuple([z.string(), z.coerce.number().int().nonnegative(), z.coerce.number().int().positive()])
   .parse(process.argv.slice(2));
 const { seed, mode, scene, initialSave, steps } = await readScenario(source);
-assert(scene !== 'episode' && scene !== 'rated', '장 전환은 episode-profile을 사용하세요.');
 assert(from < to && to <= steps.reduce((n, s) => n + s.ticks, 0));
 assert(!steps.some((step) => step.reload), '새로고침 없는 한 구간을 지정하세요.');
 const params = new URLSearchParams({
@@ -20,6 +19,7 @@ const params = new URLSearchParams({
   seed: String(seed),
 });
 if (scene) params.set('scene', scene);
+if (scene === 'rated') params.set('choose', '1');
 const inputs = steps.map((step) => ({ ticks: step.ticks, input: step.input ?? [] }));
 
 async function measure(page: Page, origin: string) {
@@ -69,6 +69,8 @@ async function measure(page: Page, origin: string) {
         gpu,
         tick: m.tick,
         hp: m.hp,
+        resonance: m.resonance,
+        shots: m.shots,
         frames: frames.length,
         fps: (frames.length * 1000) / (prev - start),
         p95: frames[Math.floor(frames.length * 0.95)]!,

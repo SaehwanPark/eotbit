@@ -18,3 +18,12 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts tools/play/scenarios/fiel
 [구간 측정기](../../tools/play/segment.ts)는 새 Chrome 컨텍스트에서 입력을 먼저 재생해 시작 위치로 간다. 600ms 예열 후 종료 틱까지 창 모드로 세 차례 잰다. 소리를 끄고 DPR 1에서 실행한다. heapBytes는 종료 직후 V8 표본이며 최대치가 아니다. 장 이동과 새로고침은 한 구간에 섞지 않는다.
 
 [지정 틱 캡처](../../tools/play/frames.ts)는 입력을 바꾸지 않고 관찰 지점만 추가한다. 새로고침 없는 장면을 대상으로 로컬 .playtest/frames-… 폴더에 화면과 관찰 JSON을 남기고 각 JSON의 SHA-256을 출력한다. 해상도를 바꿔도 포인터의 변위는 같다. EOTBIT_CLOUD=900으로 구름 위상만 반 주기 이동할 수 있다. 헤드리스 캡처 시간은 성능 표본에서 제외한다.
+
+## 구도와 범위 확인
+
+기존 등반 경로 외에 실제 새 게임의 첫 전투도 확인한다. 생성기 6에서는 같은 시드라도 평지다. episode-1-2026의 632틱에 드론 셋·백탄 둘·돌격 링이 보인다. 350~710틱으로 구간 측정기를 대조했을 때 710틱의 체력 82·울림 230·남은 탄 0이 헤드리스 재생과 창 모드 세 번 모두 일치했다. 창 모드 1080p에서 기준 드로콜 62, p95는 10.2·10.2·10.0ms였다.
+
+```sh
+pnpm exec tsx tools/play/frames.ts episode-1-2026 1 220 460 582 632 660 710 746 1568
+EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 350 710
+```

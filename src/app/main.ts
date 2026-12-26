@@ -31,7 +31,7 @@ const seed = manual || segment ? Number(params.get('seed')) >>> 0 : referenceSee
 const saveKey = manual ? 'eotbit.dev.' + seed : profiling ? 'eotbit.profile.' + seed : undefined;
 const save = training ? null : new GameSave(() => window.localStorage, saveKey);
 const scene = manual || segment ? params.get('scene') : null;
-const episode = manual ? scene === 'episode' || scene === 'rated' : !profiling;
+const episode = manual || segment ? scene === 'episode' || scene === 'rated' : !profiling;
 const previous = save?.read();
 // 주소의 결투 번호는 한 번만 소비한다. 연습 중 새로고침하면 원래 비석에서 이어간다.
 const request = /^#duel-([0-9]+)(?:-(easy|normal|hard))?$/.exec(location.hash);
