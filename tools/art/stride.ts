@@ -47,6 +47,12 @@ try {
     const corners = [-0.1065, 0.1065].flatMap((x) =>
       [-0.245, 0.115].map((z) => new Vector3(x, -0.099, z)),
     );
+    // 상체는 허리(0.89m)를 축으로 기울인다. 고관절은 그 축보다 3mm 위에 남는다.
+    // 정강이만 맞추고 허벅지를 내리면 무릎과 장화가 붙어도 허리 아래가 빈다.
+    const pelvisGap = () => {
+      const height = chest.position.y + 0.89 * chest.matrix.elements[5]! + 0.003;
+      return Math.max(...[legs[0]!, legs[3]!].map((thigh) => Math.abs(thigh.position.y - height)));
+    };
     // 길이만 상한으로 잘라 내면 무릎 또는 발목이 분리된다. 관절 끝과 다음 부품의 피벗도 대조한다.
     const jointGap = () => {
       let gap = 0;
@@ -179,6 +185,7 @@ try {
           collar,
           span,
           stretch,
+          pelvisGap: pelvisGap(),
           jointGap: jointGap(),
           hemStep,
           worldStep,
@@ -193,7 +200,7 @@ try {
     if (process.argv.includes('--summary')) {
       const live = rows.filter((row) => row.hp > 0);
       const guard = live.find((row) => row.action === 'GUARD');
-      const peak = (key: 'stretch' | 'collar' | 'jointGap' | 'screenStep' | 'slip') =>
+      const peak = (key: 'stretch' | 'collar' | 'pelvisGap' | 'jointGap' | 'screenStep' | 'slip') =>
         Math.max(...live.map((row) => row[key]));
       console.log(
         JSON.stringify({
@@ -210,6 +217,7 @@ try {
           },
           maxPixels: peak('screenStep'),
           maxStretch: peak('stretch'),
+          pelvisGap: peak('pelvisGap'),
           jointGap: peak('jointGap'),
           collar: peak('collar'),
           soles: live.filter((r) => r.ground < -1e-5).length,
@@ -225,6 +233,7 @@ try {
         assert(row.collar <= 0.1, id + ' 등과 목깃 간격');
         assert(row.span >= 1.18 && row.span <= 1.5, id + ' 망토 세로 길이');
         assert(row.stretch <= 1.4, id + ' 다리 신장');
+        assert(row.pelvisGap < 1e-4, id + ' 골반 이탈');
         assert(row.jointGap < 1e-4, id + ' 무릎·발목 이탈');
         assert(row.ground >= -1e-5 && row.hemFloor >= 0, id + ' 지면 관통');
         assert(row.legs.length === 0, id + ' 망토 관통 ' + row.legs.join(', '));
