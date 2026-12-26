@@ -102,7 +102,34 @@ export function inspectFrame(
       lenses.push({ x: center.x, y: center.y, z: center.z, black: color.r > color.b });
     }
   }
+  type Marker = ReturnType<typeof sample>;
+  let keeper: Marker | null = null;
+  const rays: { start: Marker; end: Marker; radius: number }[] = [];
+  const signals: { name: string; center: Marker; rim: Marker[] }[] = [];
   scene.traverseVisible((object) => {
+    const matrix = object.matrixWorld;
+    if (object.name === 'KeeperCore') keeper = sample(new Vector3().setFromMatrixPosition(matrix));
+    if (object.name === 'BeamTube') {
+      rays.push({
+        start: sample(new Vector3(0, -0.5, 0).applyMatrix4(matrix)),
+        end: sample(new Vector3(0, 0.5, 0).applyMatrix4(matrix)),
+        radius: new Vector3().setFromMatrixColumn(matrix, 0).length(),
+      });
+    }
+    if (object.name === 'ChargeSignal' || object.name === 'ChargeCountdown') {
+      const radius = object.name === 'ChargeSignal' ? 1 : 0.84;
+      const rim = Array.from({ length: 56 }, (_, i) => {
+        const theta = (i * Math.PI * 2) / 56;
+        return sample(
+          new Vector3(Math.cos(theta) * radius, Math.sin(theta) * radius, 0).applyMatrix4(matrix),
+        );
+      });
+      signals.push({
+        name: object.name,
+        center: sample(new Vector3().setFromMatrixPosition(matrix)),
+        rim,
+      });
+    }
     if (object instanceof Light) lights++;
     if (object instanceof PointLight) pointLights++;
   });
@@ -113,6 +140,19 @@ export function inspectFrame(
     pointLights,
     cores,
     lenses,
+    keeper: keeper as Marker | null,
+    rays,
+    signals,
+    beams: world.barrage.beams
+      .filter((beam) => beam.active)
+      .map(({ x, z, blocked, color, firesAt, stopsAt }) => ({
+        x,
+        z,
+        blocked,
+        color,
+        firesAt,
+        stopsAt,
+      })),
     blade: {
       wrist: { left: left.toArray(), right: right.toArray() },
       trail: trail.visible ? { base: endpoint(2).toArray(), tip: endpoint(1).toArray() } : null,

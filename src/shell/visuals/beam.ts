@@ -89,6 +89,7 @@ export function beamFx(scene: Scene, beam: Beam) {
     ]),
     material,
   );
+  if (import.meta.env?.DEV) cylinder.name = 'BeamTube';
   cylinder.frustumCulled = false;
   scene.add(cylinder);
   emitLight(cylinder);

@@ -42,6 +42,10 @@ function chargeSignal(scene: Scene, world: World) {
   );
   const streak = new Mesh(new BoxGeometry(0.045, 0.045, 1), translucent(0xffb428, 0.86));
   const other = streak.clone();
+  if (import.meta.env?.DEV) {
+    signal.name = 'ChargeSignal';
+    second.name = 'ChargeCountdown';
+  }
   charge.add(signal, halo, second, streak, other);
   emitLight(signal);
 

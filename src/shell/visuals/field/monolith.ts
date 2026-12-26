@@ -207,6 +207,7 @@ export function createMonolith(scene: Scene, world: World) {
     }),
   );
   const core = new Mesh(new IcosahedronGeometry(0.41, 1), new MeshBasicMaterial());
+  if (import.meta.env?.DEV) core.name = 'KeeperCore';
   core.position.z = 0.49;
   const rim = new Mesh(new TorusGeometry(0.46, 0.061, 6, 40), glow);
   rim.position.z = 0.48;
