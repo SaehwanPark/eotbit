@@ -168,6 +168,18 @@ async function layout() {
       width: 2 * half,
       height: half,
     });
+    const shortcuts = rects.filter((r) => r.id.startsWith('key/')).map((r) => r.id.slice(4));
+    // 전투 HUD를 통째로 숨겨서 겹침 수만 줄일 수 없게 한다.
+    const missing = ['Tab', 'C', 'Space', 'V', '좌클릭', '우클릭', 'Shift', 'I', 'E', 'F'].filter(
+      (key) => !shortcuts.includes(key),
+    );
+    for (const bar of ['health', 'stamina', 'energy']) {
+      if (!rects.some((r) => r.id === 'bar/' + bar && r.w >= 24 && r.h >= 3)) missing.push(bar);
+    }
+    const gauges = rects.filter((r) => r.id === 'enemy').length;
+    const active = hud.querySelectorAll('.target:not([hidden]) .enemy-gauge:not([hidden])').length;
+    if (gauges < active) missing.push('적 체력');
+    if (hud.classList.contains('battling') && !box.value('boss-name')) missing.push('보스 이름');
     const overlaps: string[] = [];
     for (const [i, a] of rects.entries())
       for (const b of rects.slice(i + 1)) {
@@ -187,10 +199,11 @@ async function layout() {
       cue: box.value('cue'),
       alert: box.value('boss-alert'),
       flood: box.value('flood'),
-      keys: rects.filter((r) => r.id.startsWith('key/')).length,
-      shortcuts: rects.filter((r) => r.id.startsWith('key/')).map((r) => r.id.slice(4)),
+      keys: shortcuts.length,
+      shortcuts,
+      missing,
       foot: [Math.round(foot.x), Math.round(foot.y)],
-      gauges: rects.filter((r) => r.id === 'enemy').length,
+      gauges,
       controlsHeight: hud.querySelector('.controls')!.getBoundingClientRect().height,
       lockCenter: lock ? [lock.getBoundingClientRect().x, lock.getBoundingClientRect().y] : null,
       locked: !!lock,
@@ -245,7 +258,7 @@ try {
             assert.match(data.cue ?? '', /전환 성공.*기력.*\+/);
           if (name === 'saber-eclipse' && tick === 1670) assert.match(data.alert ?? '', /쳐내기/);
           if (name === 'rear-bridge') assert.match(data.flood ?? '', /왼쪽 침수.*고정 지붕/);
-          if (data.clipped.length || data.overlaps.length) failures++;
+          if (data.clipped.length || data.overlaps.length || data.missing.length) failures++;
           if (dir)
             await game.page.screenshot({
               path: dir + '/' + name + '-' + tick + '-' + width + '.png',
@@ -260,7 +273,7 @@ try {
     }
     assert.equal(done, targets.length);
   }
-  if (!report) assert.equal(failures, 0, '글자·막대·경고·키 영역의 겹침과 잘림');
+  if (!report) assert.equal(failures, 0, '글자·막대·경고·키 영역의 겹침·잘림·누락');
 } finally {
   await game.stop();
 }
