@@ -14,7 +14,7 @@ if (process.argv.includes('--extended')) routes.push('saber-stride', ...sparring
 if (process.argv.includes('--terrain')) routes.push('ridge-light', 'uphill-jump', 'saber-barrage');
 if (process.argv.includes('--more'))
   routes.push('defense', 'guard-break', 'stride', 'ctrl', 'jump', 'rhythm', 'hold', 'directions');
-if (process.argv.includes('--sweep')) routes.push('saber-window');
+if (process.argv.includes('--sweep')) routes.push('saber-window', 'saber-dodge');
 const executablePath = process.env['EOTBIT_CHROMIUM'];
 const browser = await chromium.launch({
   headless: true,
@@ -25,7 +25,9 @@ const page = await browser.newPage();
 try {
   for (const source of routes) {
     const { seed, mode, steps, scene, initialSave } = await readScenario(
-      source === 'saber-window' ? source : 'tools/play/scenarios/' + source + '.json',
+      source === 'saber-window' || source === 'saber-dodge'
+        ? source
+        : 'tools/play/scenarios/' + source + '.json',
     );
     assert(!scene && !initialSave);
     const world = new World(seed, () => {}, mode);
