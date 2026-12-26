@@ -21,7 +21,7 @@ function element(id: string) {
   return result;
 }
 
-function trackEnemy(enemy: Enemy, hud: HTMLElement, heights: ReadonlyMap<Enemy, number>) {
+function trackEnemy(enemy: Enemy, hud: HTMLElement, centers: ReadonlyMap<Enemy, Vector3>) {
   const marker = document.createElement('div');
   marker.className = 'target';
   const gauge = document.createElement('div');
@@ -41,8 +41,11 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement, heights: ReadonlyMap<Enemy, 
       if (!marker.hidden) marker.hidden = true;
       return;
     }
-    const height = heights.get(enemy) ?? hoverHeight(world.tick, enemy);
-    point.set(enemy.x, height, enemy.z).project(camera);
+    const center = centers.get(enemy);
+    if (center) point.copy(center);
+    else point.set(enemy.x, hoverHeight(world.tick, enemy), enemy.z);
+    top.copy(point);
+    point.project(camera);
     marker.hidden =
       enemy.hp <= 0 ||
       point.z >= 1 ||
@@ -51,7 +54,8 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement, heights: ReadonlyMap<Enemy, 
       Math.abs(point.y) > 1;
     if (marker.hidden) return;
     marker.classList.toggle('locked', locked);
-    top.set(enemy.x, height + 1.28, enemy.z).project(camera);
+    top.y += 1.28;
+    top.project(camera);
     gauge.style.bottom = `${Math.min(45 * (1 - point.y), Math.max(6, (top.y - point.y) * 50 + 2))}dvh`;
     if (enemy.hp !== previousHp) {
       health.style.transform = `scaleX(${enemy.hp / enemy.maxHp})`;
@@ -467,7 +471,7 @@ function floodHud(world: World, hud: HTMLElement) {
     meter.style.setProperty('--left', (timing.remaining / 60) * 100 + '%');
   };
 }
-export function createHud(world: World, heights: ReadonlyMap<Enemy, number>) {
+export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   const hud = element('hud');
   const stamina = meter('stamina');
   const health = meter('health');
@@ -484,7 +488,7 @@ export function createHud(world: World, heights: ReadonlyMap<Enemy, number>) {
   const combo = element('combo');
   const resonance = element('resonance');
   const heals = element('heals');
-  const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud, heights));
+  const trackers = world.enemies.map((enemy) => trackEnemy(enemy, hud, centers));
   const guide = fieldGuide(world);
   const boss = bossHud(world, hud);
   const threats = threatMarkers(hud, world);

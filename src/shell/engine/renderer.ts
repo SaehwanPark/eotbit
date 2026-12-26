@@ -72,8 +72,8 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   );
   const actor = createSwordsman();
   const walkers = createWalkers(scene, world);
-  const drones = createDrones(scene, world);
-  const hud = createHud(world, drones.heights);
+  const drones = await createDrones(scene, world);
+  const hud = createHud(world, drones.centers);
   const shots = createProjectiles(
     scene,
     world.barrage.shots,

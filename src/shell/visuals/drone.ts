@@ -10,6 +10,7 @@ import {
   Object3D,
   type Scene,
   MathUtils,
+  Matrix4,
   IcosahedronGeometry,
   Mesh,
   MeshBasicMaterial,
@@ -17,6 +18,7 @@ import {
   OctahedronGeometry,
   RingGeometry,
   TorusGeometry,
+  type Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Enemy } from '../../simulation/enemyRuntime';
@@ -25,12 +27,58 @@ import { Boss } from '../../simulation/bosses/boss';
 import type { World } from '../../simulation/worldRuntime';
 
 import { droneAim } from './droneAim';
+import { loadModel, part } from './model';
+import { movePlate } from './dronePlates';
 
 export const hoverHeight = (tick: number, enemy: Enemy) =>
   enemy.heightAt(tick) + 0.09 * Math.sin(tick * 0.052 + enemy.id);
 
-function shellParts(black: boolean) {
+async function loadArmor() {
+  try {
+    const data = await loadModel('drone.glb');
+    const shells = [part(data, 'DroneShell'), part(data, 'DroneShift')];
+    for (const mesh of shells) {
+      if (
+        mesh.position.lengthSq() > 1e-8 ||
+        mesh.scale.distanceToSquared({ x: 1, y: 1, z: 1 }) > 1e-8 ||
+        Math.abs(mesh.quaternion.w) < 0.99999 ||
+        !mesh.geometry.hasAttribute('uv') ||
+        !mesh.geometry.hasAttribute('color')
+      )
+        throw Error('드론 외장 피벗·UV·색 오류');
+    }
+    return shells;
+  } catch (error) {
+    console.warn('[model] drone.glb 기본 드론 외장을 사용합니다.', error);
+    return null;
+  }
+}
+
+function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>>, lens: boolean) {
   const rim = new MeshBasicMaterial();
+  const core = new Mesh(
+    black ? new OctahedronGeometry(0.37) : new IcosahedronGeometry(0.31, 1),
+    new MeshStandardMaterial({
+      color: black ? 0x180f26 : 0xedffff,
+      flatShading: true,
+      roughness: 0.3,
+      metalness: 0.32,
+    }),
+  );
+  if (shells) {
+    const ring = new Mesh(
+      new TorusGeometry(0.43, 0.05, 6, black ? 4 : 32).translate(0, 0, 0.18),
+      rim,
+    );
+    const casing = shells.map((source, i) => {
+      const material = source.material.clone();
+      if (black) material.color.multiplyScalar(i ? 0.55 : 0.34);
+      const mesh = new Mesh(source.geometry, material);
+      mesh.castShadow = i === 0;
+      return mesh;
+    });
+    return [core, ...casing, ring];
+  }
   const armor = new MeshStandardMaterial({
     color: black ? 0x405766 : 0x8ca7b4,
     flatShading: true,
@@ -43,15 +91,6 @@ function shellParts(black: boolean) {
     roughness: 0.47,
     metalness: 0.4,
   });
-  const core = new Mesh(
-    black ? new OctahedronGeometry(0.37) : new IcosahedronGeometry(0.31, 1),
-    new MeshStandardMaterial({
-      color: black ? 0x180f26 : 0xedffff,
-      flatShading: true,
-      roughness: 0.3,
-      metalness: 0.32,
-    }),
-  );
   const wings = [];
   const trims = [];
   const lights: BufferGeometry[] = [
@@ -90,14 +129,16 @@ function shellParts(black: boolean) {
     new Mesh(
       mergeGeometries([
         mergeGeometries(lights).toNonIndexed(),
-        new OctahedronGeometry(0.125).translate(0, 0, 0.365),
+        ...(lens ? [] : [new OctahedronGeometry(0.125).translate(0, 0, 0.365)]),
       ]),
       rim,
     ),
   ];
 }
 
-export function createDrones(scene: Scene, world: World) {
+export async function createDrones(scene: Scene, world: World) {
+  const align = !world.field || world.field.layout.stageId === 1;
+  const shells = align ? await loadArmor() : null;
   const circle = new Mesh(
     new RingGeometry(0.77, 0.788, 56),
     new MeshBasicMaterial({
@@ -126,8 +167,15 @@ export function createDrones(scene: Scene, world: World) {
     batches.push(mesh);
     return mesh;
   }
-  const packs = { white: shellParts(false).map(batch), black: shellParts(true).map(batch) };
+  const packs = {
+    white: shellParts(false, shells, align).map(batch),
+    black: shellParts(true, shells, align).map(batch),
+  };
+  const lens = align
+    ? batch(new Mesh(new OctahedronGeometry(0.156).translate(0, 0, 0.365), new MeshBasicMaterial()))
+    : null;
   if (import.meta.env.DEV) {
+    if (lens) lens.name = 'DroneLens';
     packs.white[0]!.name = 'DroneCoreWhite';
     packs.black[0]!.name = 'DroneCoreBlack';
   }
@@ -158,11 +206,10 @@ export function createDrones(scene: Scene, world: World) {
   const pose = new Object3D();
   const tint = new Color();
   const aim = droneAim(world);
-  const heights = new Map<Enemy, number>();
-  const align = !world.field || world.field.layout.stageId === 1;
+  const centers = new Map<Enemy, Vector3>();
+  const moving = new Matrix4(),
+    plate = new Matrix4();
   function update() {
-    heights.clear();
-
     for (const mesh of batches) mesh.count = 0;
     circle.visible = false;
     for (const enemy of world.enemies) {
@@ -197,17 +244,33 @@ export function createDrones(scene: Scene, world: World) {
         MathUtils.lerp(pitch, shot?.pitch ?? pitch, focus),
         idle?.look ?? shot?.yaw ?? Math.atan2(world.x - enemy.x, world.z - enemy.z),
         (0.06 * Math.sin(world.tick * 0.025) + hit * 0.24) * drift,
-        focus > 0 ? 'YXZ' : 'XYZ',
+        align ? 'YXZ' : 'XYZ',
       );
-      if (shot) heights.set(enemy, pose.position.y);
+      if (shot) {
+        const center = centers.get(enemy);
+        if (center) center.copy(pose.position);
+        else centers.set(enemy, pose.position.clone());
+      }
       pose.scale.setScalar(size);
       pose.updateMatrix();
       if (role) {
         const detail = roles[role];
         if (detail) detail.setMatrixAt(detail.count++, pose.matrix);
       }
-      for (const mesh of packs[enemy.polarity]) {
-        mesh.setMatrixAt(mesh.count, pose.matrix);
+      if (lens && shot) {
+        lens.setMatrixAt(lens.count, pose.matrix);
+        // 조준 중 몸체 색과 탄의 색을 섞으면 백탄 직전 흰 점으로 탈색된다.
+        const light = shot.color === 'black' ? 0xff1950 : 0x21dfff;
+        tint.set(focus > 0.1 ? light : accent).multiplyScalar(0.78 + 1.38 * focus);
+        lens.setColorAt(lens.count++, tint);
+      }
+      const pack = packs[enemy.polarity];
+      if (shells && shot) {
+        movePlate(plate, focus, shot.recoil, world.tick + enemy.id);
+        moving.multiplyMatrices(pose.matrix, plate);
+      }
+      for (const mesh of pack) {
+        mesh.setMatrixAt(mesh.count, shells && mesh === pack[2] ? moving : pose.matrix);
         if (mesh.material instanceof MeshBasicMaterial)
           tint.set(hit > 0.7 ? 0xffffff : accent).multiplyScalar(1 + 0.18 * breathe);
         else tint.set(0xffffff).multiplyScalar(1 + hit * 3.2);
@@ -231,5 +294,5 @@ export function createDrones(scene: Scene, world: World) {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }
-  return { update, heights, onEvent: aim.onEvent };
+  return { update, centers, onEvent: aim.onEvent };
 }

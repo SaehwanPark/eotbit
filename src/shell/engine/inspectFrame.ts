@@ -1,4 +1,5 @@
 import {
+  Color,
   InstancedMesh,
   Matrix4,
   Light,
@@ -70,6 +71,17 @@ export function inspectFrame(
       });
     }
   }
+  const lenses = [];
+  const lens = scene.getObjectByName('DroneLens');
+  if (lens instanceof InstancedMesh && lens.visible) {
+    const color = new Color();
+    for (let i = 0; i < lens.count; i++) {
+      lens.getMatrixAt(i, transform);
+      lens.getColorAt(i, color);
+      const center = new Vector3().setFromMatrixPosition(transform.premultiply(lens.matrixWorld));
+      lenses.push({ x: center.x, y: center.y, z: center.z, black: color.r > color.b });
+    }
+  }
   scene.traverseVisible((object) => {
     if (object instanceof Light) lights++;
     if (object instanceof PointLight) pointLights++;
@@ -80,6 +92,7 @@ export function inspectFrame(
     lights,
     pointLights,
     cores,
+    lenses,
     blade: {
       white: world.fighter.polarity === 'white',
       left: grip(-gripSpacing),
