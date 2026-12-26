@@ -43,7 +43,10 @@ def add_prism(
 def mirror(points: list[tuple[float, float]], side: int) -> list[tuple[float, float]]:
   # Keep the articulated shell close to the .311m shoulder pivot; the outer lames
   # still clear the sleeve while leaving the sword-facing inner arc open.
-  return [(side * (0.361 + 0.76 * (x - 0.311)), z) for x, z in points]
+  # 2격을 오른쪽 어깨로 거둘 때 검 손잡이가 바깥쪽 판에 들어오지 않도록
+  # 검을 쥔 쪽만 위팔 관절을 향해 폭을 줄인다.
+  width = 0.7 if side > 0 else 1.0
+  return [(side * (0.311 + width * (0.05 + 0.76 * (x - 0.311))), z) for x, z in points]
 
 
 def add_loop_shell(
