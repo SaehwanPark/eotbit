@@ -134,14 +134,15 @@
             "damage": 34,
             "first": true
           },
+          { "type": "DEFEATED", "tick": 1628, "target": 1102 },
           { "type": "CHARGE_WARNING", "tick": 1628 }
         ],
-        "boss": { "charge": "warning", "hp": 2956 },
+        "boss": { "charge": "warning", "hp": 2356 },
         "player": { "locked": 1200, "polarity": "black", "rhythmReady": false },
         "enemies": [
-          { "id": 1100, "hp": 40 },
-          { "id": 1101, "hp": 40 },
-          { "id": 1102, "hp": 6 }
+          { "id": 1100, "hp": 32 },
+          { "id": 1101, "hp": 32 },
+          { "id": 1102, "hp": 0 }
         ]
       },
       "capture": true

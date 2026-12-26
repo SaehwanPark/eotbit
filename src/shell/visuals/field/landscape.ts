@@ -81,7 +81,7 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
   return geometry;
 }
 
-function terrainMaterial(stone: Texture, grass: Texture, normal: Texture) {
+function terrainMaterial(stone: Texture, grass: Texture, normal: Texture, stageOne: boolean) {
   for (const texture of [stone, grass, normal]) {
     texture.wrapS = texture.wrapT = RepeatWrapping;
     texture.anisotropy = 4;
@@ -94,9 +94,11 @@ function terrainMaterial(stone: Texture, grass: Texture, normal: Texture) {
     metalness: 0.12,
     side: DoubleSide,
   });
-  material.normalScale.set(0.93, 0.93);
+  // 첫 고산 필드에서는 고주파 노이즈보다 넓은 풍화면이 잘 읽힌다.
+  material.normalScale.setScalar(stageOne ? 0.63 : 0.93);
   material.onBeforeCompile = (shader) => {
     shader.uniforms['grass'] = { value: grass };
+    shader.uniforms['stageOne'] = { value: stageOne ? 1 : 0 };
     shader.vertexShader =
       'attribute float paving; varying float slate;\n' +
       shader.vertexShader.replace(
@@ -104,21 +106,24 @@ function terrainMaterial(stone: Texture, grass: Texture, normal: Texture) {
         '#include <begin_vertex>\nslate=paving;',
       );
     shader.fragmentShader =
-      'uniform sampler2D grass; varying float slate;\n' +
+      'uniform sampler2D grass; uniform float stageOne; varying float slate;\n' +
       shader.fragmentShader
         .replace(
           '#include <map_fragment>',
           `
+      vec2 broadUv=mix(vMapUv,vMapUv*vec2(.48,.42),stageOne);
+      // 색과 법선 맵의 돌결을 맞추고 이끼와 얼룩만 넓힌다.
       vec3 rock=texture2D(map,vMapUv).rgb;
-      vec3 moss=texture2D(grass,vMapUv*1.41).rgb;
-      float stain=texture2D(grass,vMapUv*0.36+vec2(.13,.21)).g;
+      vec3 moss=texture2D(grass,mix(vMapUv*1.41,broadUv*.92,stageOne)).rgb;
+      float stain=texture2D(grass,mix(vMapUv*0.36+vec2(.13,.21),broadUv*.24+vec2(.13,.21),stageOne)).g;
       float patina=smoothstep(.036,.23,stain);
-      float amount=smoothstep(0.10,0.92,slate+(moss.g-rock.r)*0.8);
+      float amount=smoothstep(0.10,0.92,slate+(moss.g-rock.r)*mix(.8,.38,stageOne));
       vec3 base=mix(moss*vec3(.59,.83,.69),rock*vec3(.53,.70,.84),amount);
       base*=mix(.54,1.22,patina);
       base*=.83+.26*smoothstep(.046,.24,moss.g);
       float face=1.-smoothstep(-1.,0.,slate);
       base=mix(base,rock*vec3(.13,.19,.26),face);
+      base=mix(base,base*vec3(.72,.86,1.08),stageOne*.52);
       diffuseColor.rgb*=mix(base,vec3(dot(base,vec3(.23,.64,.13))),.24);
     `,
         )
@@ -127,6 +132,7 @@ function terrainMaterial(stone: Texture, grass: Texture, normal: Texture) {
           `
         #include <roughnessmap_fragment>
         roughnessFactor=mix(.89,.32+.53*patina,amount);
+        roughnessFactor=mix(roughnessFactor,.78,stageOne*.38);
       `,
         );
   };
@@ -144,12 +150,17 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   sky.mapping = EquirectangularReflectionMapping;
   scene.background = sky;
   scene.environment = sky;
-  scene.environmentIntensity = 0.37;
+  const stageOne = field.layout.stageId === 1;
+  scene.environmentIntensity = stageOne ? 0.25 : 0.37;
   scene.fog = new FogExp2(
-    new Color(0x859eaf),
-    field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
+    stageOne ? new Color(0x4f718d) : new Color(0x859eaf),
+    stageOne ? 0.0088 : field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
-  const material = terrainMaterial(stone, grass, normal);
+  const material = terrainMaterial(stone, grass, normal, stageOne);
+  if (stageOne) {
+    // 푸른 안개와 맞물리는 슬레이트 색을 잡되 인물 조명은 별도로 보존한다.
+    material.color.setHex(0x9ab9c9);
+  }
   const fragments = field.rift ? fractured(scene, field, foreground) : null;
   if (fragments) material.color.setHex(0xadaebc);
   const clouds = field.layout.stageId === 6 ? buildSky(scene, field, foreground) : null;

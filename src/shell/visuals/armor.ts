@@ -20,7 +20,7 @@ import { Facets } from './facets';
 const steel = 0x283e51,
   black = 0x112130,
   cloth = 0x142732,
-  silver = 0x8096a3,
+  silver = 0x92aab2,
   bronze = 0xb98c55;
 const point = new DodecahedronGeometry(1);
 const block = new BoxGeometry();
@@ -215,7 +215,7 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
         `
           vec3 eye=normalize(vViewPosition);
           float rim=pow(1.-abs(dot(normal,eye)),3.);
-          outgoingLight += polarityTint * rim * .24;
+          outgoingLight += polarityTint * rim * .15;
           #include <opaque_fragment>
           `,
       );
