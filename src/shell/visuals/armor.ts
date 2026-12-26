@@ -76,6 +76,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     const upper = thigh.finish(),
       lower = shin.finish(),
       shoe = sole.finish();
+    shoe.name = side > 0 ? 'RightBoot' : 'LeftBoot';
     lower.geometry.translate(0, 0.43, 0);
     shoe.geometry.translate(0, 0.79, 0);
     const hip = new Vector3(),
@@ -176,6 +177,8 @@ function arm(body: Group, material: MeshStandardMaterial, side: number) {
   lower.stamp(point, black, 0, -0.325, 0, 0.103, 0.117, 0.123);
   const a = upper.finish(),
     b = lower.finish();
+  a.name = side > 0 ? 'RightUpper' : 'LeftUpper';
+  b.name = side > 0 ? 'RightForearm' : 'LeftForearm';
   const delta = new Vector3(),
     elbow = new Vector3(),
     bend = new Vector3();
@@ -265,7 +268,7 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
   grip.stamp(band, black, 0, -0.018, 0, 0.041, 0.467, 0.041);
   for (const y of [-0.218, 0.096, 0.186]) grip.stamp(band, bronze, 0, y, 0, 0.065, 0.044, 0.067);
   grip.stamp(block, silver, 0, 0.131, 0, 0.073, 0.042, 0.358);
-  grip.finish();
+  grip.finish().name = 'SwordGrip';
   const boots = legs(skeleton, material);
   const right = arm(body, material, 1),
     left = arm(body, material, -1);
