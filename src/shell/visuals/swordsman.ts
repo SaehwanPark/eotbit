@@ -1,3 +1,4 @@
+import type { ArmorKit } from './armorKit';
 import { bladeBase, bladeLength, createBladeTrail } from './bladeTrail';
 import { createDischarge } from './discharge';
 import { stopBlade } from './bladeFloor';
@@ -55,7 +56,7 @@ function footShadow() {
   return shade;
 }
 
-export function createSwordsman() {
+export function createSwordsman(kit: ArmorKit | null = null) {
   const root = new Group(),
     body = new Group(),
     blade = new Group();
@@ -71,7 +72,7 @@ export function createSwordsman() {
   });
   body.add(blade);
   const rim = new Color();
-  const { pose, updateArmor } = outfit(root, body, blade, rim);
+  const { pose, updateArmor } = outfit(root, body, blade, rim, kit);
   const cloak = createCloak(body);
   const light = new MeshBasicMaterial();
   const glow = new MeshBasicMaterial({ side: BackSide, transparent: true, depthWrite: false });

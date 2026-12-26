@@ -1,3 +1,4 @@
+import type { ArmorKit } from './armorKit';
 import type { GroundStroke } from './groundStroke';
 import { armorBatch } from './armorBatch';
 import { gripSpacing, shoulderHeight, shoulderWidth } from './grip';
@@ -76,6 +77,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     const upper = thigh.finish(),
       lower = shin.finish(),
       shoe = sole.finish();
+    shoe.name = side > 0 ? 'RightBoot' : 'LeftBoot';
     lower.geometry.translate(0, 0.43, 0);
     shoe.geometry.translate(0, 0.79, 0);
     const hip = new Vector3(),
@@ -160,14 +162,16 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
 }
 
 const down = new Vector3(0, -1, 0);
-function arm(body: Group, material: MeshStandardMaterial, side: number) {
+function arm(body: Group, material: MeshStandardMaterial, side: number, kit: ArmorKit | null) {
   const shoulder = new Vector3(side * shoulderWidth, shoulderHeight, 0);
   const upper = plates(body, material),
     lower = plates(body, material);
   upper.stamp(taper, cloth, 0, -0.146, 0, 0.102, 0.31, 0.113);
-  upper.stamp(point, silver, 0, -0.008, 0, 0.193, 0.145, 0.214, 0, -side * 0.17);
-  upper.stamp(point, steel, 0, 0.022, 0, 0.201, 0.154, 0.217, 0, -side * 0.17);
-  upper.stamp(taper, steel, 0, -0.114, 0, 0.141, 0.111, 0.157, 0, -side * 0.14);
+  if (!kit) {
+    upper.stamp(point, silver, 0, -0.008, 0, 0.193, 0.145, 0.214, 0, -side * 0.17);
+    upper.stamp(point, steel, 0, 0.022, 0, 0.201, 0.154, 0.217, 0, -side * 0.17);
+    upper.stamp(taper, steel, 0, -0.114, 0, 0.141, 0.111, 0.157, 0, -side * 0.14);
+  }
   upper.stamp(band, bronze, 0, -0.235, 0, 0.112, 0.034, 0.11);
   lower.stamp(point, steel, 0, 0, 0, 0.126, 0.14, 0.126);
   lower.stamp(taper, steel, 0, -0.125, 0, 0.103, 0.25, 0.098, Math.PI);
@@ -176,6 +180,9 @@ function arm(body: Group, material: MeshStandardMaterial, side: number) {
   lower.stamp(point, black, 0, -0.325, 0, 0.103, 0.117, 0.123);
   const a = upper.finish(),
     b = lower.finish();
+  if (kit) a.add(side > 0 ? kit.right : kit.left);
+  a.name = side > 0 ? 'RightUpper' : 'LeftUpper';
+  b.name = side > 0 ? 'RightForearm' : 'LeftForearm';
   const delta = new Vector3(),
     elbow = new Vector3(),
     bend = new Vector3();
@@ -199,14 +206,34 @@ function arm(body: Group, material: MeshStandardMaterial, side: number) {
   };
 }
 
-export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) {
+export function outfit(
+  skeleton: Group,
+  body: Group,
+  blade: Group,
+  tint: Color,
+  kit: ArmorKit | null,
+) {
   const material = new MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.52,
     metalness: 0.29,
     side: DoubleSide,
   });
+  material.customProgramCacheKey = () => (kit ? 'plate-finish' : 'base-plate');
   material.onBeforeCompile = (shader) => {
+    if (kit) {
+      shader.vertexShader =
+        'attribute vec2 plateFinish; varying vec2 armorFinish;\n' +
+        shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\narmorFinish=plateFinish;',
+        );
+      shader.fragmentShader =
+        'varying vec2 armorFinish;\n' +
+        shader.fragmentShader
+          .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = armorFinish.x;')
+          .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = armorFinish.y;');
+    }
     shader.uniforms['polarityTint'] = { value: tint };
     shader.fragmentShader =
       'uniform vec3 polarityTint;\n' +
@@ -246,16 +273,19 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
       );
     }
   }
-  // 투구와 목깃의 경계를 분리해 근접전에서도 머리 방향이 드러난다.
-  stamp(point, steel, 0, 1.723, -0.018, 0.216, 0.268, 0.233);
-  stamp(taper, black, 0, 1.641, -0.04, 0.193, 0.228, 0.194, Math.PI);
-  stamp(band, silver, 0, 1.755, -0.035, 0.218, 0.038, 0.238, 0.07);
-  stamp(band, black, 0, 1.689, -0.034, 0.211, 0.085, 0.236, 0.06);
-  stamp(point, steel, 0, 1.81, -0.006, 0.217, 0.181, 0.239);
-  stamp(block, silver, 0, 1.897, -0.063, 0.048, 0.118, 0.324, -0.19);
-  for (const side of [-1, 1]) {
-    stamp(point, steel, side * 0.154, 1.638, -0.101, 0.092, 0.163, 0.144, 0, -side * 0.21);
-    stamp(block, bronze, side * 0.189, 1.657, -0.058, 0.024, 0.139, 0.064, -0.19, side * 0.12);
+  if (kit) kit.attach(body);
+  else {
+    // 투구와 목깃의 경계를 분리해 근접전에서도 머리 방향이 드러난다.
+    stamp(point, steel, 0, 1.723, -0.018, 0.216, 0.268, 0.233);
+    stamp(taper, black, 0, 1.641, -0.04, 0.193, 0.228, 0.194, Math.PI);
+    stamp(band, silver, 0, 1.755, -0.035, 0.218, 0.038, 0.238, 0.07);
+    stamp(band, black, 0, 1.689, -0.034, 0.211, 0.085, 0.236, 0.06);
+    stamp(point, steel, 0, 1.81, -0.006, 0.217, 0.181, 0.239);
+    stamp(block, silver, 0, 1.897, -0.063, 0.048, 0.118, 0.324, -0.19);
+    for (const side of [-1, 1]) {
+      stamp(point, steel, side * 0.154, 1.638, -0.101, 0.092, 0.163, 0.144, 0, -side * 0.21);
+      stamp(block, bronze, side * 0.189, 1.657, -0.058, 0.024, 0.139, 0.064, -0.19, side * 0.12);
+    }
   }
   stamp(point, cloth, 0, 1.51, 0.015, 0.337, 0.167, 0.284);
   stamp(taper, 0x305063, 0, 1.527, 0, 0.276, 0.111, 0.298, 0.07, 0.11);
@@ -265,10 +295,10 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
   grip.stamp(band, black, 0, -0.018, 0, 0.041, 0.467, 0.041);
   for (const y of [-0.218, 0.096, 0.186]) grip.stamp(band, bronze, 0, y, 0, 0.065, 0.044, 0.067);
   grip.stamp(block, silver, 0, 0.131, 0, 0.073, 0.042, 0.358);
-  grip.finish();
+  grip.finish().name = 'SwordGrip';
   const boots = legs(skeleton, material);
-  const right = arm(body, material, 1),
-    left = arm(body, material, -1);
+  const right = arm(body, material, 1, kit),
+    left = arm(body, material, -1, kit);
   const hand = new Vector3(),
     resting = new Vector3(-0.44, 1.17, -0.27);
   const pose = (
@@ -291,5 +321,5 @@ export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color) 
     hand.lerp(resting, kneel);
     left(hand, stride);
   };
-  return { pose, updateArmor: armorBatch(skeleton, material) };
+  return { pose, updateArmor: armorBatch(skeleton, material, kit?.steel) };
 }
