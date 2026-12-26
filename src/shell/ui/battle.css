@@ -1,0 +1,462 @@
+/* 중앙에는 조준점과 방향표를 두고 수치와 키는 가장자리에서 읽는다. */
+#hud {
+  --rim: clamp(10px, 2.5vw, 3rem);
+  --cap: clamp(7px, 2.8dvh, 2rem);
+  --label: clamp(11px, min(1.45vw, 1.9dvh), 16px);
+  --hint: clamp(11px, 1.08vw, 14px);
+  --row: calc(var(--hint) * 1.72);
+  --rail: calc(var(--row) + var(--cap) + 1dvh);
+}
+.resources,
+.location,
+.rewards,
+.controls,
+.releases {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  font-size: var(--label);
+  font-weight: 600;
+}
+.location,
+.resources {
+  top: var(--cap);
+}
+.resources {
+  left: calc(var(--rim) + 0.5em);
+  gap: 1.25em;
+}
+.location {
+  right: var(--rim);
+  text-align: right;
+  gap: 0.9em;
+}
+.location small {
+  font-size: 1em;
+  letter-spacing: 0.16em;
+}
+.location img {
+  width: 2.6em;
+  filter: drop-shadow(0 1px 4px #152a37);
+}
+.location h1 {
+  font-size: 1.25em;
+  line-height: 1.22;
+  margin: 0.14em 0 0;
+  letter-spacing: 0.09em;
+  font-weight: 650;
+}
+#route,
+#boss-alert {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  font-size: var(--label);
+  top: var(--cap);
+  padding: 0.25em 0.9em;
+  letter-spacing: 0.06em;
+  color: #ddfbff;
+  background: linear-gradient(90deg, transparent, #092337bd 28%, #092337bd 72%, transparent);
+}
+#route div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  white-space: nowrap;
+}
+#bearing {
+  width: 1em;
+  height: 1.18em;
+  background: #b4f8ff;
+  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
+}
+#distance,
+#boss-percent,
+.rewards b,
+.stat strong {
+  font-variant-numeric: tabular-nums;
+}
+#route small:not([hidden]) {
+  display: block;
+  margin-top: 0.34em;
+  color: #cbebff;
+  white-space: nowrap;
+  font-size: 0.96em;
+}
+.rewards {
+  top: calc(var(--cap) + 3.6em);
+  right: var(--rim);
+  column-gap: 1.1em;
+  row-gap: 0.24em;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  max-width: 31vw;
+  line-height: 1.4;
+  background: linear-gradient(90deg, transparent, #10243165);
+  padding: 0.2em 0.45em;
+}
+.rewards span {
+  white-space: nowrap;
+}
+.rewards b {
+  margin-left: 0.25em;
+  color: #fff4cf;
+}
+#combo {
+  color: #b5fbff;
+  font-size: 0.96rem;
+}
+#combo[data-color='black'] {
+  color: #ffabca;
+}
+
+.sword-glyph {
+  transform: rotate(45deg);
+  background: var(--ink);
+  border: 2px solid var(--accent);
+  outline: 1px solid #cdebf6a1;
+  outline-offset: 3px;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  box-shadow:
+    0 0 15px #0f293878,
+    inset 0 0 10px #c8eff631;
+}
+.sword-glyph strong {
+  transform: rotate(-45deg);
+  font-size: 1.3em;
+  color: var(--accent);
+}
+
+.bars {
+  width: min(24vw, 24rem);
+}
+.stat {
+  display: grid;
+  grid-template-columns: 2.12em auto 2em;
+  gap: 0.5em;
+  align-items: center;
+  line-height: 1.52;
+}
+.stat strong {
+  font-size: 1.05em;
+  text-align: right;
+}
+#health {
+  background: #f9f7eb;
+}
+#energy {
+  background: #71d5ff;
+}
+
+.track,
+.enemy-gauge {
+  border: 1px solid #e8fafbb3;
+  background: #071e2ab0;
+  padding: 1px;
+  height: 0.39em;
+  transform: skew(-25deg);
+  box-shadow: 0 2px 6px #112a4059;
+}
+.track i,
+.enemy-gauge i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: #80e2bb;
+}
+
+.enemy-gauge {
+  position: absolute;
+  width: clamp(2.5rem, 7vw, 6.5rem);
+  left: 50%;
+  transform: translateX(-50%) skew(-25deg);
+  height: clamp(2px, 0.4dvh, 4px);
+  padding: 1px;
+}
+.enemy-gauge i {
+  background: #ff8d92;
+}
+#hud .stat:last-child .track::after {
+  content: '';
+  position: absolute;
+  top: -0.15rem;
+  bottom: -0.15rem;
+  left: 20%;
+  border-left: 2px solid #fff;
+  filter: drop-shadow(0 0 2px #072c3b);
+}
+
+#hud.charged .releases kbd {
+  color: #0b2131;
+  background: #fff4cf;
+  border-color: white;
+  box-shadow: 0 0 12px #ffdc8485;
+  text-shadow: none;
+}
+#hud.charged #energy {
+  background: #fff4cf;
+  box-shadow: 0 0 12px #ffdc8485;
+}
+
+.controls,
+.releases {
+  bottom: var(--cap);
+  font-size: var(--hint);
+  gap: 1.2vw;
+  align-items: center;
+}
+.controls {
+  left: var(--rim);
+}
+.releases {
+  right: var(--rim);
+}
+.controls > span:not([hidden]),
+.releases > span {
+  display: inline-flex;
+  gap: 0.34em;
+  align-items: center;
+  white-space: nowrap;
+  height: var(--row);
+}
+.controls kbd,
+.releases kbd {
+  display: inline-grid;
+  place-items: center;
+  line-height: 1;
+  box-sizing: border-box;
+  height: var(--row);
+  min-width: var(--row);
+  font-size: 1em;
+  letter-spacing: 0.02em;
+  padding: 0 0.34em;
+  margin: 0;
+  background: #091925b5;
+}
+#ready {
+  position: absolute;
+  bottom: calc(100% + 0.33em);
+  right: 0;
+  color: #fff4cf;
+  font-size: 1em;
+  white-space: nowrap;
+  letter-spacing: 0.08em;
+}
+#cue {
+  position: absolute;
+  bottom: calc(var(--rail) + 0.7em);
+  left: var(--rim);
+  box-sizing: border-box;
+  max-width: 30vw;
+  color: var(--accent);
+  font-size: clamp(11px, 1.26vw, 18px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  word-break: keep-all;
+  padding: 0.26em 0.72em;
+  border-inline-start: 2px solid var(--accent);
+  background: linear-gradient(90deg, #081827da, #0e1f3063);
+  text-shadow: 0 1px 5px #08131b;
+}
+#boss-bar {
+  position: absolute;
+  right: var(--rim);
+  bottom: calc(var(--rail) + 1.35em);
+  width: min(45vw, 44rem);
+  font-size: var(--label);
+  text-shadow:
+    0 1px 4px #071520,
+    0 1px 10px #081925;
+  --boss-color: #aff6ff;
+}
+#boss-bar[data-color='black'] {
+  --boss-color: #ff91b8;
+}
+.boss-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.22em 0.8em;
+  font-size: 1em;
+  margin-bottom: 0.32em;
+}
+#boss-name {
+  margin-right: auto;
+}
+#boss-phase {
+  color: var(--boss-color);
+  font-weight: 700;
+}
+#boss-health {
+  background: var(--boss-color);
+}
+#boss-alert {
+  font-weight: 750;
+  font-size: clamp(11px, 1.66vw, 21px);
+  letter-spacing: 0.12em;
+  max-width: 30vw;
+  word-break: keep-all;
+  color: #c6feff;
+}
+#route:not([hidden]) ~ #boss-alert {
+  top: calc(var(--cap) + 3.7em);
+}
+#boss-alert.warning {
+  color: #ffdc74;
+  background: linear-gradient(90deg, transparent, #3b2721cc 30%, #3b2721cc 70%, transparent);
+}
+
+#boss-alert.impact {
+  color: #ffbcb3;
+  background: linear-gradient(90deg, transparent, #4a1515d9 30%, #4a1515d9 70%, transparent);
+}
+
+#flood {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.56em);
+  padding: 0.26em 0.55em 0.56em;
+  white-space: nowrap;
+  color: #ffe08b;
+  background: #142535dc;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#flood.down {
+  color: #9de8fc;
+}
+#flood::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  color: inherit;
+  background: linear-gradient(to right, currentColor var(--left), transparent var(--left));
+  mask-image: repeating-linear-gradient(
+    to right,
+    black 0 calc(10% - 2px),
+    transparent calc(10% - 2px) 10%
+  );
+}
+
+/* 모드·음향 키의 긴 설명은 도움말에서도 확인할 수 있다. */
+@media (max-width: 1550px) {
+  .controls #bgm-key:not([hidden]),
+  .controls #effects-key:not([hidden]) {
+    display: none;
+  }
+}
+@media (max-width: 1160px) {
+  .controls > .extra-key:not(.cycle-key):not([hidden]) {
+    display: none;
+  }
+  .controls,
+  .releases {
+    gap: 1vw;
+  }
+}
+@media (max-width: 900px) {
+  #hud {
+    --rim: 2vw;
+  }
+  .location img {
+    display: none;
+  }
+  .location small {
+    letter-spacing: 0.07em;
+  }
+  .sword-glyph {
+    width: 1.68em;
+    height: 1.68em;
+    outline-offset: 2px;
+  }
+  .resources {
+    gap: 1em;
+  }
+  .rewards {
+    column-gap: 0.6em;
+  }
+  .rewards #combo {
+    font-size: 1em;
+  }
+  .boss-name {
+    column-gap: 0.55em;
+  }
+  #route,
+  #boss-alert {
+    letter-spacing: 0.01em;
+  }
+}
+@media (max-width: 760px) {
+  #hud {
+    --row: 1.48em;
+    --rail: calc(3.25 * var(--hint) + 1.5dvh);
+  }
+  .controls,
+  .releases {
+    bottom: 1.5dvh;
+    display: grid;
+    gap: 0.22em 0.92em;
+  }
+  .controls {
+    grid-template-columns: repeat(4, max-content);
+  }
+  .releases {
+    grid-template-columns: repeat(2, max-content);
+  }
+  .controls kbd,
+  .releases kbd {
+    padding-inline: 0.26em;
+  }
+  #ready {
+    letter-spacing: 0.02em;
+    bottom: calc(100% + 0.42em);
+  }
+  #boss-bar {
+    bottom: calc(var(--rail) + 0.42em);
+  }
+  #cue {
+    bottom: calc(var(--rail) + 0.55em);
+    padding: 0.24em 0.35em;
+    letter-spacing: 0;
+  }
+  .stat {
+    line-height: 1.39;
+    column-gap: 0.36em;
+  }
+  .bars {
+    width: 23vw;
+  }
+  #route div {
+    gap: 0.44em;
+  }
+  #route small:not([hidden]) {
+    font-size: 1em;
+  }
+  #boss-alert {
+    width: 31vw;
+  }
+  #flood {
+    padding-inline: 0.25em;
+  }
+}
+@media (max-height: 480px) {
+  /* 위에서 들어오는 고정 표적과 밑줄이 포개지지 않게 곁길은 오른쪽으로 뺀다. */
+  #route small:not([hidden]) {
+    position: absolute;
+    left: calc(50% + 6vw);
+    top: 100%;
+    margin-top: 0.1em;
+  }
+  #hud.battling .threats {
+    --r: max(3.3rem, 16dvh);
+    translate: 0 -5dvh;
+  }
+}
