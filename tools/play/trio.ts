@@ -11,28 +11,45 @@ interface Route {
   down?: number;
   images: number[];
 }
-const paths: Route[] = [
-  {
-    source: 'tools/play/scenarios/saber-eclipse.json',
-    start: 707,
-    trio: 1071,
-    images: [1071, 1166, 1204, 1242, 1336, 1618, 1628, 1634, 1670],
-  },
-  {
-    source: 'episode-1-2026',
-    start: 8687,
-    trio: 9282,
-    down: 10716,
-    images: [9282, 9439, 9547, 9651, 9818, 9824, 9839, 10592],
-  },
-  {
-    source: 'episode-1-2026-side',
-    start: 9162,
-    trio: 9757,
-    down: 11191,
-    images: [9757, 9914, 10084, 10126, 10314],
-  },
-];
+const paths: Route[] = process.argv.includes('--cross')
+  ? [
+      {
+        source: 'episode-1-4',
+        start: 8822,
+        trio: 9417,
+        down: 10851,
+        images: [9417, 9682, 9742, 9953, 9959, 9974, 10727],
+      },
+      {
+        source: 'episode-1-4-side',
+        start: 9000,
+        trio: 9595,
+        down: 11029,
+        images: [9595, 9860, 9920, 10131, 10137, 10152, 10905],
+      },
+    ]
+  : [
+      {
+        source: 'tools/play/scenarios/saber-eclipse.json',
+        start: 707,
+        trio: 1071,
+        images: [1071, 1166, 1204, 1242, 1336, 1618, 1628, 1634, 1670],
+      },
+      {
+        source: 'episode-1-2026',
+        start: 8687,
+        trio: 9282,
+        down: 10716,
+        images: [9282, 9439, 9547, 9651, 9818, 9824, 9839, 10592],
+      },
+      {
+        source: 'episode-1-2026-side',
+        start: 9162,
+        trio: 9757,
+        down: 11191,
+        images: [9757, 9914, 10084, 10126, 10314],
+      },
+    ];
 type Position = { x: number; y: number; z: number };
 const distance = (p: Position, q: Position) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
 
@@ -107,10 +124,14 @@ async function inspect({ source, start, trio, down, images }: Route) {
     tipStep: 0,
     tipTick: 0,
     windup: 0,
+    warningStep: 0,
+    warningPixels: 0,
+    warningTick: 0,
+    warningOpen: 0,
     bladeNear: 0,
     faceNear: 0,
   };
-  let previous: { visor: Position; tip: Position } | null = null;
+  let previous: { visor: Position; tip: Position & { center: Point } } | null = null;
   const nearest = { face: { tick: 0, px: Infinity }, blade: { tick: 0, px: Infinity } };
   const covered = { rays: 0, all: 0, half: 0, same: 0, consecutive: 0, end: 0 };
   let streak = 0;
@@ -195,6 +216,20 @@ async function inspect({ source, start, trio, down, images }: Route) {
         pose.across++;
       if (previous) {
         const delta = distance(previous.tip, tip);
+        // 돌진·쳐내기의 큰 이동에 예고 첫 틱의 검 순간 이동이 가려지지 않게 한다.
+        if (boss.charge === 'warning') {
+          const px = Math.hypot(
+            tip.center.x - previous.tip.center.x,
+            tip.center.y - previous.tip.center.y,
+          );
+          if (px > pose.warningPixels) {
+            pose.warningPixels = px;
+            pose.warningTick = tick;
+          }
+          if (row.events.some((e) => e.type === 'CHARGE_WARNING'))
+            pose.warningOpen = Math.max(pose.warningOpen, px);
+          pose.warningStep = Math.max(pose.warningStep, delta);
+        }
         pose.headStep = Math.max(pose.headStep, distance(previous.visor, visor));
         if (delta > pose.tipStep) {
           pose.tipStep = delta;
