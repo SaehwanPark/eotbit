@@ -47,6 +47,21 @@ try {
     const corners = [-0.1065, 0.1065].flatMap((x) =>
       [-0.245, 0.115].map((z) => new Vector3(x, -0.099, z)),
     );
+    // 길이만 상한으로 잘라 내면 무릎 또는 발목이 분리된다. 관절 끝과 다음 부품의 피벗도 대조한다.
+    const jointGap = () => {
+      let gap = 0;
+      for (let i = 0; i < legs.length; i += 3) {
+        for (const [at, offset] of [
+          [i, 0.43],
+          [i + 1, 0.36],
+        ] as const) {
+          const end = new Vector3(0, -offset, 0).applyMatrix4(legs[at]!.matrixWorld);
+          const next = new Vector3().setFromMatrixPosition(legs[at + 1]!.matrixWorld);
+          gap = Math.max(gap, end.distanceTo(next));
+        }
+      }
+      return gap;
+    };
     const floor = (p: Vector3) => world.field?.terrain.getTerrainHeight(p.x, p.z) ?? 0;
     let previous: { point: Vector3; gap: number }[][] = [];
     let lastHem: Vector3 | undefined;
@@ -164,6 +179,7 @@ try {
           collar,
           span,
           stretch,
+          jointGap: jointGap(),
           hemStep,
           worldStep,
           pixel: pixel.toArray(),
@@ -183,6 +199,7 @@ try {
         assert(row.collar <= 0.1, id + ' 등과 목깃 간격');
         assert(row.span >= 1.18 && row.span <= 1.5, id + ' 망토 세로 길이');
         assert(row.stretch <= 1.4, id + ' 다리 신장');
+        assert(row.jointGap < 1e-4, id + ' 무릎·발목 이탈');
         assert(row.ground >= -1e-5 && row.hemFloor >= 0, id + ' 지면 관통');
         assert(row.legs.length === 0, id + ' 망토 관통 ' + row.legs.join(', '));
       }
