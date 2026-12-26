@@ -9,6 +9,7 @@ import {
   DodecahedronGeometry,
   DoubleSide,
   Group,
+  MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
@@ -304,7 +305,12 @@ export function createEclipse(scene: Scene, world: World) {
   const lines = firingLines(scene, world);
   const copies = world.field!.snow ? reflections(scene, world) : null;
   const boss = world.field!.eclipse;
+  const firstStage = world.field!.layout.stageId === 1;
   const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = knight();
+  if (import.meta.env?.DEV) {
+    body.name = 'RulerTorso';
+    blade.name = 'RulerSword';
+  }
   if (world.field!.shortcut.sky) {
     const star = new MeshBasicMaterial({ color: 0xffde9a });
     const rays = Array.from({ length: 8 }, (_, i) => {
@@ -382,6 +388,14 @@ export function createEclipse(scene: Scene, world: World) {
     const crouch = land >= 0 && land < 22 ? 1 - land / 22 : 0;
     const hit = Math.max(0, 1 - (tick - boss.lastHit) / 11);
     const step = boss.moving ? Math.sin(boss.stride * 2.6) : 0;
+    // 멀리선 검을 공중의 코어 아래로 당겨 둔다. 접근하거나 베는 중에는 원래 자세를 따른다.
+    let guard = 0;
+    if (firstStage && boss.active && !stunned && !dash) {
+      const distance = Math.hypot(world.x - boss.x, world.z - boss.z);
+      // 경고 첫 14틱 동안 검을 들어 올린다. 표시·돌진 시점과 검의 길이는 고정이다.
+      const raise = warning ? MathUtils.smoothstep(tick - boss.warningAt, 0, 14) : 0;
+      guard = MathUtils.smoothstep(distance, 5, 10) * (1 - raise) * (1 - strike) * (1 - air);
+    }
     root.position.set(boss.x, boss.ground + boss.lift, boss.z);
     root.rotation.y =
       boss.charge === 'idle'
@@ -390,28 +404,37 @@ export function createEclipse(scene: Scene, world: World) {
     root.position.x += boss.forceX * hit * 0.6;
     root.position.z += boss.forceZ * hit * 0.6;
     root.scale.setScalar(1.14);
-    body.position.y = 1.07 + 0.02 * Math.sin(t * 3.6) - 0.26 * crouch - (stunned ? 0.18 : 0);
+    body.position.y =
+      1.07 + 0.02 * Math.sin(t * 3.6) - 0.26 * crouch - (stunned ? 0.18 : 0) - 0.16 * guard;
     body.rotation.x =
-      (stunned ? 0.94 : dash ? 0.61 : warning ? 0.28 : 0.055) + 0.41 * crouch - 0.14 * hit;
-    body.rotation.y = stunned ? 0.17 : -0.12 + strike * 0.91;
+      (stunned ? 0.94 : dash ? 0.61 : warning ? 0.28 : 0.055) +
+      0.41 * crouch -
+      0.14 * hit +
+      0.3 * guard;
+    body.rotation.y = stunned ? 0.17 : -0.12 + strike * 0.91 + 0.2 * guard;
+    body.rotation.z = 0.15 * guard;
     arm.rotation.x = stunned
       ? 0.22
       : dash
         ? -1.06
         : warning
-          ? -0.66
-          : -0.41 - 0.68 * strike - 1.62 * air;
-    arm.rotation.z = stunned ? -0.18 : -0.42 + strike * 1.23;
+          ? -0.66 + 0.4 * guard
+          : -0.41 - 0.68 * strike - 1.62 * air + 0.4 * guard;
+    arm.rotation.y = 0.2 * guard;
+    arm.rotation.z = stunned ? -0.18 : -0.42 + strike * 1.23 + 0.25 * guard;
     left.rotation.z = 0.3 + 0.25 * strike;
     left.rotation.x = stunned ? 0.15 : dash ? 0.8 : -0.25 + air;
+    const pitch = stunned ? 1.64 : dash ? 2.27 : warning ? 0.52 : 0.39 + strike * 1.5 + 2.15 * air;
     blade.rotation.set(
-      stunned ? 1.64 : dash ? 2.27 : warning ? 0.52 : 0.39 + strike * 1.5 + 2.15 * air,
-      0.09,
-      stunned ? 1.69 : dash ? -0.2 : 0.79 - strike * 2,
+      pitch + 0.45 * guard,
+      0.09 - 0.4 * guard,
+      stunned ? 1.69 : dash ? -0.2 : 0.79 - strike * 2 + 0.03 * guard,
     );
     legs[0]!.rotation.x = 0.21 + step * 0.53 + air * 0.61;
     legs[1]!.rotation.x = -0.18 - step * 0.53 - air * 0.58;
-    cape.rotation.x = (dash ? 0.59 : 0.08) + 0.098 * Math.sin(t * 5.2);
+    // 첫 장의 돌진에서는 망토가 등 위로 솟아 뒤쪽 소환체를 가리지 않게 한다.
+    const flare = firstStage ? 0.18 : 0.59;
+    cape.rotation.x = (dash ? flare : 0.08) + 0.098 * Math.sin(t * 5.2);
     cape.rotation.y = 0.16 + 0.23 * Math.sin(t * 3.1);
     cape.material.color.setHex(dark ? 0x57283f : 0xb4d1db);
     chest.material.emissive.setHex(dark ? 0xff2888 : 0xb8faff).multiplyScalar(hit * 0.68);
