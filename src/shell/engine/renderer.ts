@@ -1,3 +1,4 @@
+import { inspectFrame } from './inspectFrame';
 import { counterOrbs } from '../visuals/counterOrbs';
 import { morning } from '../visuals/morning';
 import { mineLight } from '../visuals/field/gorge';
@@ -187,6 +188,9 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     // 고정 틱마다 자세를 한 번만 계산한다. 프레임을 건너뛰어도 검 끝의 경로가 이어진다.
     updateActor: () => actor.update(world),
     render,
+    inspect: import.meta.env.DEV
+      ? () => inspectFrame(world, scene, camera, actor.blade, actor.beam.scale.y, canvas)
+      : undefined,
     memory: renderer.info.memory,
     onEvent(event: GameEvent) {
       shatter.onEvent(event);

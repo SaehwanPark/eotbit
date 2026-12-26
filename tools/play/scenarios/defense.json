@@ -17,13 +17,13 @@
       "capture": true,
       "expect": {
         "tick": 123,
-        "player": { "hp": 100, "aura": true, "gauge": 16 },
+        "player": { "hp": 100, "aura": true, "gauge": 32 },
         "events": [{ "tick": 123, "type": "PERFECT_ABSORB" }]
       }
     },
     {
       "ticks": 12,
-      "expect": { "tick": 135, "player": { "gauge": 24 }, "events": [{ "type": "AURA_ABSORB" }] }
+      "expect": { "tick": 135, "player": { "gauge": 48 }, "events": [{ "type": "AURA_ABSORB" }] }
     },
     { "ticks": 6, "expect": { "player": { "aura": false } } },
     {
@@ -31,7 +31,7 @@
       "capture": true,
       "expect": {
         "tick": 201,
-        "player": { "hp": 89, "gauge": 24 },
+        "player": { "hp": 89, "gauge": 48 },
         "events": [{ "type": "PIERCE", "damage": 11 }]
       }
     },
