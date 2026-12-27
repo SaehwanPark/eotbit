@@ -26,12 +26,12 @@ const steel = 0x283e51,
   bronze = 0xb98c55;
 const point = new DodecahedronGeometry(1);
 const block = new BoxGeometry();
-const taper = new CylinderGeometry(0.78, 1, 1, 8);
-const band = new CylinderGeometry(0.98, 1, 1, 10);
+const taper = new CylinderGeometry(0.78, 1, 1, 24);
+const band = new CylinderGeometry(0.98, 1, 1, 24);
 
 // 같은 관절을 따라 움직이는 판금과 가죽을 정점 색으로 묶는다.
 function plates(parent: Group, material: MeshStandardMaterial) {
-  const parts = new Facets(),
+  const parts = new Facets(true),
     pose = new Object3D();
   return {
     stamp(
