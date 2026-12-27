@@ -7,7 +7,13 @@ import {
 import { duels } from '../../domain/progression/practice';
 import { destinations, travelTo, lastPlayable } from '../../domain/progression/travel';
 import { Flight } from '../flight';
-import { openingTicks, sunsetTicks, finaleTicks } from '../../domain/progression/story';
+import { freeView } from '../cameraFrame';
+import {
+  openingTicks,
+  sunsetTicks,
+  nightDistance,
+  finaleTicks,
+} from '../../domain/progression/story';
 import { departure } from '../../domain/world/graph';
 import { emptyCombo } from '../../domain/progression/combo';
 import { forge, levelUp, equipCore, statKeys, type Build } from '../../domain/progression/growth';
@@ -341,10 +347,10 @@ export class Campaign {
         const field = world.field!;
         const boss = field.night!;
         world.x = boss.arena.x;
-        world.z = boss.arena.z + 16;
+        world.z = boss.arena.z + nightDistance;
         world.ground = boss.arena.elevation;
         world.yaw = world.facing = 0;
-        world.pitch = 0.278;
+        world.pitch = freeView.tilt;
         world.fighter = new Fighter(world.emit, this.data.build);
         world.flight = new Flight();
         world.flight.floor = world.ground;

@@ -34,6 +34,7 @@ import { createShrines } from '../visuals/field/shrines';
 import { createMonolith } from '../visuals/field/monolith';
 import { createSwordsman } from '../visuals/swordsman';
 import { positionCamera } from './cameraRig';
+import { sunsetShot } from './sunsetShot';
 
 export async function createView(canvas: HTMLCanvasElement, world: World, quality: 'high' | 'low') {
   canvas.dataset['quality'] = quality;
@@ -73,6 +74,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     world.field?.layout.generatorVersion === 6 ? 240 : 180,
   );
   const actor = createSwordsman(await kit);
+  if (import.meta.env?.DEV && world.field?.rift) actor.root.name = 'RiftActor';
   const walkers = createWalkers(scene, world);
   const drones = await createDrones(scene, world);
   const hud = createHud(world, drones.centers);
@@ -112,6 +114,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   const composer = quality === 'low' ? null : createBloom(renderer, scene, camera);
   renderer.info.autoReset = false;
 
+  let sunset: ReturnType<typeof sunsetShot> | undefined;
   let closing: ReturnType<typeof morning> | undefined;
   function render(cloudOffset = 0) {
     // 일몰 이후 별도 장면으로 넘어가도 호출 수는 한 프레임 단위다.
@@ -160,13 +163,9 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     shatter.update(world.tick);
     walkers();
     drones.update();
-    positionCamera(camera, world);
-    if (world.campaign?.sunsetAt != null) {
-      const arena = world.field!.eclipse.arena;
-      const age = world.tick - world.campaign.sunsetAt;
-      camera.position.set(arena.x + 2, arena.elevation + 3.7, arena.z + 18 - age * 0.023);
-      camera.lookAt(arena.x, arena.elevation + 7, arena.z - 46);
-    }
+    const sunsetAt = world.campaign?.sunsetAt;
+    if (sunset && sunsetAt != null) sunset(camera, actor.root, world.tick - sunsetAt);
+    else positionCamera(camera, world);
     wetReflection?.();
     contact.update(camera);
     // 검사와 카메라 사이의 석주만 걷어낸다.
@@ -201,6 +200,8 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       : undefined,
     memory: renderer.info.memory,
     onEvent(event: GameEvent) {
+      if (event.type === 'BOSS_DEFEATED' && world.campaign?.sunsetAt === event.tick)
+        sunset = sunsetShot(world);
       drones.onEvent(event);
       shatter.onEvent(event);
       contact.onEvent(event);

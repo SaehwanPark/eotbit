@@ -5,7 +5,6 @@ import { ruin } from '../../../domain/world/sky';
 import { episodeFloor } from '../../../domain/world/episodeFloor';
 import { gorge } from './gorge';
 import { coast } from './coast';
-import { fractured } from './rift';
 import { sky as buildSky } from './sky';
 import { createCrossings } from './crossings';
 import { createBossCourt } from './bossCourt';
@@ -143,11 +142,12 @@ function terrainMaterial(stone: Texture, grass: Texture, normal: Texture, stageO
 
 export async function createLandscape(scene: Scene, field: Field, foreground: Plane) {
   const loader = new TextureLoader().setPath('/highland/');
-  const [sky, stone, normal, grass] = await Promise.all([
+  const [sky, stone, normal, grass, rift] = await Promise.all([
     new HDRLoader().loadAsync('/highland/overcast_soil_puresky_1k.hdr'),
     loader.loadAsync('stone_tiles_02_diff_1k.jpg'),
     loader.loadAsync('stone_tiles_02_nor_gl_1k.jpg'),
     loader.loadAsync('rocky_terrain_02_diff_1k.jpg'),
+    field.rift ? import('./rift') : null,
   ]);
   sky.mapping = EquirectangularReflectionMapping;
   scene.background = sky;
@@ -163,7 +163,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     // 푸른 안개와 맞물리는 슬레이트 색을 잡되 인물 조명은 별도로 보존한다.
     material.color.setHex(0x9ab9c9);
   }
-  const fragments = field.rift ? fractured(scene, field, foreground) : null;
+  const fragments = rift?.fractured(scene, field, foreground);
   if (fragments) material.color.setHex(0xadaebc);
   const clouds = field.layout.stageId === 6 ? buildSky(scene, field, foreground) : null;
   if (clouds) {

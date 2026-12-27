@@ -105,11 +105,23 @@ export function fractured(scene: Scene, field: Field, foreground: Plane) {
   const form = new Masonry();
   for (let i = 0; i < 5; i++) {
     const a = (i * Math.PI * 2) / 5;
-    form.block(Math.sin(a) * 1.16, Math.cos(a) * 1.16, 0, 0.68, 1.6, 0.88, 0x5b6073, -a);
+    // 중심 보석을 가리지 않도록 같은 반경에서 날카로운 암색 조각을 벌린다.
+    form.block(
+      Math.sin(a) * 1.16,
+      Math.cos(a) * 1.16,
+      0,
+      0.42 + (i % 2) * 0.02,
+      0.74,
+      0.5,
+      i % 2 ? 0x30364a : 0x252b3d,
+      -a,
+      0,
+      shard,
+    );
   }
   guard.add(form.mesh());
   for (let i = 0; i < 2; i++) {
-    const circle = new Mesh(new RingGeometry(1.89 - i * 0.82, 1.98 - i * 0.82, 32), partnerLight);
+    const circle = new Mesh(new RingGeometry(1.72 - i * 0.74, 1.82 - i * 0.74, 32), partnerLight);
     guard.add(circle);
     emitLight(circle);
   }
@@ -118,6 +130,10 @@ export function fractured(scene: Scene, field: Field, foreground: Plane) {
   guard.add(jewel);
   const link = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial({ color: 0xffbc52 }));
   const target = new Vector3();
+  if (import.meta.env?.DEV) {
+    jewel.name = 'RiftPartner';
+    link.name = 'RiftLink';
+  }
   scene.add(guard, link);
   emitLight(jewel, link);
   return (w: World) => {

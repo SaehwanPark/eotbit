@@ -1,6 +1,7 @@
 import type { World } from './worldRuntime';
 
 export const VERTICAL_FOV = 49;
+export const freeView = { radius: 8.6, offset: 0.62, lead: 2.2, height: 0.9, tilt: 0.278 };
 
 // 화면에 그리는 구도와 E의 시야 검사를 같은 시점에서 계산한다.
 export class CameraFrame {
@@ -14,9 +15,9 @@ export class CameraFrame {
   aspect = 16 / 9;
   private yaw = 0;
   private pitch = 0;
-  private radius = 8.6;
-  private offset = 0.62;
-  private lead = 2.2;
+  private radius = freeView.radius;
+  private offset = freeView.offset;
+  private lead = freeView.lead;
   private lift = 0;
   private followY = 0;
   private takeoffY = 0;
@@ -50,9 +51,11 @@ export class CameraFrame {
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
       this.pitch += (pitch - this.pitch) * blend;
       this.radius +=
-        (8.6 - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) * blend;
-      this.lead += ((locked ? Math.min(2.4, range * 0.48) : 2.2) - this.lead) * blend;
-      const shoulder = (locked ? 0.28 + wide * 1.02 : 0.62) + world.barrage.pressure * 0.67;
+        (freeView.radius - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) *
+        blend;
+      this.lead += ((locked ? Math.min(2.4, range * 0.48) : freeView.lead) - this.lead) * blend;
+      const shoulder =
+        (locked ? 0.28 + wide * 1.02 : freeView.offset) + world.barrage.pressure * 0.67;
       this.offset += (shoulder - this.offset) * blend;
       this.sampled = tick;
     }
@@ -67,7 +70,7 @@ export class CameraFrame {
     this.focusX = x + lead * forwardX - offset * forwardZ;
     this.focusY =
       this.followY +
-      0.9 +
+      freeView.height +
       this.lift * 0.51 +
       (locked ? Math.min(1.25, Math.max(0, locked.ground - this.followY) * 0.4) : 0);
     this.focusZ = z + lead * forwardZ + offset * forwardX;

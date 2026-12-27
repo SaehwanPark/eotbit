@@ -7,7 +7,7 @@ import { emptyCombo } from '../domain/progression/combo';
 import { entityId } from '../domain/shared/units';
 import { withinSwing } from './collisionSweep';
 import { Barrage } from './barrage';
-import { CameraFrame } from './cameraFrame';
+import { CameraFrame, freeView } from './cameraFrame';
 import { Rewards } from './rewards';
 import { Releases } from './releaseRuntime';
 import { TrainingPattern } from './trainingPattern';
@@ -90,7 +90,7 @@ export class World {
           new Enemy(entityId(4), -6.25, 1.2, 'white', 40),
         ];
     this.field?.deploy(saved?.rating.difficulty === 'hard');
-    if (this.field) this.pitch = 0.278;
+    if (this.field) this.pitch = freeView.tilt;
     this.fighter = new Fighter(emit, this.campaign?.data.build);
     this.campaign?.place(this);
     this.practice?.place(this);
@@ -124,7 +124,7 @@ export class World {
     this.flight = new Flight();
     this.gait = new Footwork();
     this.z = 5;
-    this.pitch = this.field ? 0.278 : 0.49;
+    this.pitch = this.field ? freeView.tilt : 0.49;
     this.ground = 0;
     this.started = this.moving = false;
     this.locked = null;
