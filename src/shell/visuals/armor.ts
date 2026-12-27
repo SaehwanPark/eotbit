@@ -1,12 +1,15 @@
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { weather } from './grain';
+import { outsole, vamp, sabaton } from './boot';
 import type { ArmorKit } from './armorKit';
 import type { GroundStroke } from './groundStroke';
 import { bootSupport } from './bootSupport';
 import { armorBatch } from './armorBatch';
 import { gripSpacing, shoulderHeight, shoulderWidth } from './grip';
 import {
-  BoxGeometry,
+  Float32BufferAttribute,
   CylinderGeometry,
-  DodecahedronGeometry,
+  SphereGeometry,
   Group,
   DoubleSide,
   MeshStandardMaterial,
@@ -24,13 +27,23 @@ const steel = 0x283e51,
   cloth = 0x142732,
   silver = 0x92aab2,
   bronze = 0xb98c55;
-const point = new DodecahedronGeometry(1);
-const block = new BoxGeometry();
+const point = new SphereGeometry(1, 20, 12);
+const block = new RoundedBoxGeometry(1, 1, 1, 2, 0.13);
 const taper = new CylinderGeometry(0.78, 1, 1, 24);
 const band = new CylinderGeometry(0.98, 1, 1, 24);
 
+// 한 관절에 겹치는 천·가죽·판금은 같은 조명에서도 다른 폭으로 반사한다.
+function finishOf(color: number): [number, number] {
+  if (color === cloth) return [0.92, 0];
+  if (color === black || color === 0x0c1723) return [0.72, 0.02];
+  if (color === bronze) return [0.39, 0.66];
+  if (color === silver) return [0.3, 0.57];
+  return [0.42, 0.48];
+}
+
 // 같은 관절을 따라 움직이는 판금과 가죽을 정점 색으로 묶는다.
 function plates(parent: Group, material: MeshStandardMaterial) {
+  const finishes: number[] = [];
   const parts = new Facets(true),
     pose = new Object3D();
   return {
@@ -51,9 +64,13 @@ function plates(parent: Group, material: MeshStandardMaterial) {
       pose.scale.set(w, h, d);
       pose.updateMatrix();
       parts.stamp(shape, pose.matrix, color);
+      const [rough, metal] = finishOf(color);
+      const count = shape.index?.count ?? shape.getAttribute('position').count;
+      for (let i = 0; i < count; i++) finishes.push(rough, metal);
     },
     finish() {
       const mesh = parts.mesh(material);
+      mesh.geometry.setAttribute('plateFinish', new Float32BufferAttribute(finishes, 2));
       parent.add(mesh);
       return mesh;
     },
@@ -72,9 +89,11 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     shin.stamp(taper, black, 0, -0.616, 0.01, 0.11, 0.337, 0.116, Math.PI);
     shin.stamp(taper, steel, 0, -0.62, -0.017, 0.099, 0.28, 0.128, Math.PI);
     for (const y of [-0.52, -0.733]) shin.stamp(band, silver, 0, y, 0, 0.117, 0.028, 0.13);
-    sole.stamp(block, black, 0, -0.794, -0.055, 0.188, 0.151, 0.315);
-    sole.stamp(point, steel, 0, -0.81, -0.164, 0.123, 0.108, 0.135);
-    sole.stamp(block, 0x0c1723, 0, -0.866, -0.065, 0.213, 0.046, 0.36);
+    sole.stamp(outsole, 0x0c1723, 0, 0, 0, 1, 1, 1);
+    sole.stamp(vamp, black, 0, 0, 0, 1, 1, 1);
+    sole.stamp(sabaton, steel, 0, 0, 0, 1, 1, 1);
+    sole.stamp(band, black, 0, 0.075, 0, 0.105, 0.048, 0.119, 0.16);
+    sole.stamp(band, bronze, 0, 0.086, 0, 0.107, 0.011, 0.12, 0.16);
     const upper = thigh.finish(),
       lower = shin.finish(),
       shoe = sole.finish();
@@ -82,7 +101,6 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     upper.name = side > 0 ? 'RightThigh' : 'LeftThigh';
     shoe.name = side > 0 ? 'RightBoot' : 'LeftBoot';
     lower.geometry.translate(0, 0.43, 0);
-    shoe.geometry.translate(0, 0.79, 0);
     const hip = new Vector3(),
       ankle = new Vector3(),
       knee = new Vector3(),
@@ -224,21 +242,19 @@ export function outfit(
     metalness: 0.29,
     side: DoubleSide,
   });
-  material.customProgramCacheKey = () => (kit ? 'plate-finish' : 'base-plate');
+  material.customProgramCacheKey = () => 'plate-finish';
   material.onBeforeCompile = (shader) => {
-    if (kit) {
-      shader.vertexShader =
-        'attribute vec2 plateFinish; varying vec2 armorFinish;\n' +
-        shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\narmorFinish=plateFinish;',
-        );
-      shader.fragmentShader =
-        'varying vec2 armorFinish;\n' +
-        shader.fragmentShader
-          .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = armorFinish.x;')
-          .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = armorFinish.y;');
-    }
+    shader.vertexShader =
+      'attribute vec2 plateFinish; varying vec2 armorFinish;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\narmorFinish=plateFinish;',
+      );
+    shader.fragmentShader =
+      'varying vec2 armorFinish;\n' +
+      shader.fragmentShader
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = armorFinish.x;')
+        .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = armorFinish.y;');
     shader.uniforms['polarityTint'] = { value: tint };
     shader.fragmentShader =
       'uniform vec3 polarityTint;\n' +
@@ -253,6 +269,7 @@ export function outfit(
       );
   };
 
+  weather(material, 'iron');
   const { stamp, finish } = plates(body, material);
   stamp(taper, cloth, 0, 0.956, 0, 0.273, 0.275, 0.204);
   stamp(taper, steel, 0, 1.193, 0, 0.31, 0.479, 0.226, Math.PI);
@@ -291,10 +308,10 @@ export function outfit(
       stamp(point, steel, side * 0.154, 1.638, -0.101, 0.092, 0.163, 0.144, 0, -side * 0.21);
       stamp(block, bronze, side * 0.189, 1.657, -0.058, 0.024, 0.139, 0.064, -0.19, side * 0.12);
     }
+    stamp(point, cloth, 0, 1.51, 0.015, 0.337, 0.167, 0.284);
+    stamp(taper, 0x305063, 0, 1.527, 0, 0.276, 0.111, 0.298, 0.07, 0.11);
+    stamp(band, bronze, 0, 1.485, 0, 0.292, 0.026, 0.309, 0.02, 0.097);
   }
-  stamp(point, cloth, 0, 1.51, 0.015, 0.337, 0.167, 0.284);
-  stamp(taper, 0x305063, 0, 1.527, 0, 0.276, 0.111, 0.298, 0.07, 0.11);
-  stamp(band, bronze, 0, 1.485, 0, 0.292, 0.026, 0.309, 0.02, 0.097);
   finish();
   const grip = plates(blade, material);
   grip.stamp(band, black, 0, -0.018, 0, 0.041, 0.467, 0.041);

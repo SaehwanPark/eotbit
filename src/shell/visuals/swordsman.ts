@@ -76,8 +76,16 @@ export function createSwordsman(kit: ArmorKit | null = null) {
   const cloak = createCloak(body);
   const light = new MeshBasicMaterial();
   const glow = new MeshBasicMaterial({ side: BackSide, transparent: true, depthWrite: false });
-  const visor = new Mesh(new BoxGeometry(0.244, 0.029, 0.042), light);
-  visor.position.set(0, 1.701, -0.258);
+  const slit = kit ? new BoxGeometry(0.21, 0.018, 0.014, 20) : new BoxGeometry(0.244, 0.029, 0.042);
+  if (kit) {
+    const points = slit.getAttribute('position');
+    for (let i = 0; i < points.count; i++) {
+      const u = points.getX(i) / 0.13;
+      points.setZ(i, points.getZ(i) + 0.075 * (1 - Math.sqrt(1 - u * u) * (1 + 0.47 * u * u)));
+    }
+  }
+  const visor = new Mesh(slit, light);
+  visor.position.set(0, 1.701, kit ? -0.248 : -0.258);
   body.add(visor);
   const beam = new Mesh(new CylinderGeometry(0.031, 0.041, bladeLength, 12), light);
   const edge = new Mesh(new CylinderGeometry(0.057, 0.068, 1.58, 12), glow);

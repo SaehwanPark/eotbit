@@ -1,3 +1,4 @@
+import { weather } from './grain';
 import {
   Color,
   Euler,
@@ -13,26 +14,34 @@ import {
 import type { World } from '../../simulation/worldRuntime';
 
 export function createCloak(body: Group) {
-  const cloth = new PlaneGeometry(1, 1, 28, 19);
+  const cloth = new PlaneGeometry(1, 1, 60, 38);
   const points = cloth.getAttribute('position');
   const colors: number[] = [];
   const shade = new Color();
   for (let i = 0; i < points.count; i++) {
     const x = points.getX(i),
       v = 0.5 - points.getY(i);
-    const fold = Math.cos(x * 21 + 2.2 * v) + 0.37 * Math.sin(x * 43 - v * 4.22);
-    const cut = Math.max(0, Math.sin(x * 47) + 0.41 * Math.cos(x * 23));
-    const hem = 0.17 * x + v ** 8 * (0.23 * cut + 0.055 * Math.sin(x * 101));
+    // 어깨의 촘촘한 주름이 아래서 큰 두 굽이로 풀리고, 닳은 자락에는 깊이가 다른 두 갈래만 남긴다.
+    const u = x + 0.086 * Math.sin(4.2 * v + x * 5) * v;
+    const fold =
+      0.68 * Math.cos(14.5 * u + 1.5 * v) +
+      0.33 * Math.sin(26 * u - v * 3.1) +
+      (1 - v) * 0.19 * Math.sin(46 * u + v * 6);
+    const nick = (at: number, width: number) => Math.max(0, 1 - Math.abs(x - at) / width) ** 1.7;
+    const wear =
+      0.16 * nick(-0.26, 0.063) +
+      0.11 * nick(0.13, 0.084) +
+      0.037 * nick(0.31, 0.04) +
+      0.012 * Math.sin(93 * x + 0.6 * Math.cos(x * 13));
+    const hem = 0.2 * x + 0.145 * x * x + 0.046 * Math.sin(7 * x) + v ** 7 * wear;
     points.setXYZ(
       i,
-      x * (0.47 + 0.56 * v) - 0.23 * v * v,
-      -v * (1.196 - hem),
-      0.14 + v * 0.403 + fold * (0.021 + 0.065 * v),
+      x * (0.435 + 0.38 * v) - 0.272 * v * v,
+      -v * (1.02 - hem),
+      0.145 + v * 0.363 + fold * (0.02 + 0.074 * v),
     );
-    const edge = Math.abs(x) > 0.458;
-    const seam = Math.abs(x + 0.08) < 0.024;
-    shade.setHex(edge ? 0x5f8587 : seam ? 0x3d6570 : fold > 0 ? 0x2a5160 : 0x172f3d);
-    shade.multiplyScalar((1.06 - v * 0.5) * (0.85 + fold * 0.2));
+    shade.setHex(0x234457);
+    shade.multiplyScalar((1.07 - 0.34 * v) * (0.84 + 0.26 * fold));
     colors.push(shade.r, shade.g, shade.b);
   }
   cloth.setAttribute('color', new Float32BufferAttribute(colors, 3));
@@ -65,6 +74,12 @@ export function createCloak(body: Group) {
       float clothEdge=1.-smoothstep(0.,.075,min(cloakUv.x,1.-cloakUv.x));
       float hemEdge=1.-smoothstep(0.,.12,min(cloakUv.y,1.-cloakUv.y));
       float fabricBand=max(clothEdge,hemEdge*.45);
+      float binding = abs(abs(cloakUv.x-.5)-.463);
+      float thread = 1. - smoothstep(.002,.003+fwidth(binding),binding);
+      float vStitch = abs((1.-cloakUv.y) + abs(cloakUv.x-.5)*.45 - .246);
+      thread += (1.-smoothstep(.002,.004+fwidth(vStitch),vStitch)) *
+        (1.-smoothstep(.14,.24,abs(cloakUv.x-.5)));
+      outgoingLight += vec3(.064,.096,.092)*thread;
       outgoingLight+=cloakRimColor*(.035+.055*clothSplit)*rimFacing*grazing;
       outgoingLight+=cloakRimColor*fabricBand*(.018+.035*clothSplit);
       #include <opaque_fragment>
@@ -85,6 +100,7 @@ export function createCloak(body: Group) {
     `,
       );
   };
+  weather(material, 'cloth');
   const cape = new Mesh(cloth, material);
   cape.name = 'Mantle';
   cape.castShadow = cape.receiveShadow = true;

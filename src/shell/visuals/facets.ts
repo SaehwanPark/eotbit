@@ -57,7 +57,8 @@ export class Facets {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3));
     geometry.setAttribute('color', new Float32BufferAttribute(this.colors, 3));
-    if (this.keepNormals) geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
+    if (this.keepNormals)
+      geometry.setAttribute('normal', new Float32BufferAttribute(this.normals, 3));
     else geometry.computeVertexNormals();
     const mesh = new Mesh(geometry, material);
     mesh.receiveShadow = true;

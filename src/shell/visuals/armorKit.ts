@@ -1,3 +1,4 @@
+import { weather } from './grain';
 import { Float32BufferAttribute, type Group } from 'three';
 import { part, loadModel } from './model';
 import { shoulderHeight, shoulderWidth } from './grip';
@@ -21,6 +22,7 @@ export function readArmorKit(data: Awaited<ReturnType<typeof loadModel>>) {
       throw Error('갑옷 피벗·UV·정점 색 오류');
     item.castShadow = item.receiveShadow = true;
   }
+  weather(leather.material, 'leather');
   const steel = helm.material;
   if (leather.material === steel || right.material !== steel || left.material !== steel)
     throw Error('갑옷의 금속과 가죽 재질 오류');
@@ -53,9 +55,9 @@ export function readArmorKit(data: Awaited<ReturnType<typeof loadModel>>) {
 
 export async function loadArmorKit() {
   try {
-    return readArmorKit(await loadModel('armor.glb'));
+    return readArmorKit(await loadModel('windward.glb'));
   } catch (error) {
-    console.warn('[model] armor.glb 기본 투구와 어깨판을 사용합니다.', error);
+    console.warn('[model] windward.glb 기본 투구와 어깨판을 사용합니다.', error);
     return null;
   }
 }

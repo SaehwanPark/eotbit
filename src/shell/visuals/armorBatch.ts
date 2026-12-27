@@ -20,7 +20,7 @@ export function armorBatch(
     const plate =
       node.material === material ? material : node.material === steel ? steel : undefined;
     if (!plate) return;
-    if (steel) {
+    if (steel && !node.geometry.hasAttribute('plateFinish')) {
       const count = node.geometry.getAttribute('position').count;
       const properties = new Float32BufferAttribute(count * 2, 2);
       for (let i = 0; i < count; i++) properties.setXY(i, plate.roughness, plate.metalness);
