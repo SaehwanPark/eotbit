@@ -349,3 +349,5 @@ pnpm run profile 1050 field journey # 탐색과 재도전, 엔딩에서 측정 �
 [바람마루 진입로](docs/graphics/approach.md)에서 시드 두 개의 동선과 풀밭, 첫 관문의 앞뒷면을 함께 비교했습니다.
 
 [검과 탄의 바닥빛](docs/graphics/wet-stone.md)에서 막아야 할 탄과 반사광을 비교했습니다. 훈련장과 바람마루의 검 전환은 `pnpm run play wet-court`와 `pnpm run play wet-field`로 재생할 수 있습니다.
+
+[일곱 장과 열다섯 결투의 출시 점검](docs/graphics/release.md)에서 같은 경로의 변경 전후 화면, 저장 복원 결과와 장별 비용을 확인할 수 있습니다.
