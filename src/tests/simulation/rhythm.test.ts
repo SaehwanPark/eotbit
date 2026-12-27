@@ -20,12 +20,14 @@ it.each([1, 2, 3])('%i격의 마지막 판정에 처음 맞혀도 12틱까지만
     const hit = world.tick;
     expect(fighter.snapshot()).toMatchObject({ comboStep: step, phase: 'active', sinceHit: 0 });
     expect(fighter.rhythmReady).toBe(false);
+    expect(fighter.rhythmCueReady).toBe(false);
     run(since - 1);
+    const success = since === 12;
     expect(fighter.rhythmReady).toBe(true);
+    expect(fighter.rhythmCueReady).toBe(success);
     const before = fighter.stamina;
     tap(control.switch);
     run();
-    const success = since === 12;
     expect(events).toContainEqual({
       type: 'POLARITY_SWITCHED',
       tick: hit + since,
@@ -69,6 +71,7 @@ it('입력 대기와 전환 가능 표시가 실제 전환과 보상을 앞당�
   run(5);
   expect(fighter.lastSwitch).toBe(1);
   expect(fighter.rhythmReady).toBe(false);
+  expect(fighter.rhythmCueReady).toBe(false);
   run();
   expect(fighter.lastSwitch).toBe(19);
   expect(fighter.lastRhythm).toBe(19);

@@ -52,6 +52,15 @@ const ticks = (duration: Seconds) => Math.round(duration * HZ);
 const actionMask =
   control.switch | control.dodge | control.guard | control.attack | control.ranged | control.melee;
 
+function attackSnapshot(action: Attack, tick: number): PlayerAction {
+  return {
+    kind: 'ATTACK',
+    comboStep: action.comboStep,
+    phase: tick < action.activeAt ? 'startup' : tick < action.recoveryAt ? 'active' : 'recovery',
+    sinceHit: action.firstHit === null ? null : seconds((tick - action.firstHit) / HZ),
+  };
+}
+
 // 첫 0.1초에 출발을 가속하되 그 뒤의 이동 거리와 무적 창은 유지한다.
 function dashProgress(age: number, duration: number, boost: number) {
   const t = age / duration;
@@ -161,19 +170,24 @@ export class Fighter {
       case 'DODGE':
         return { kind: 'DODGE', elapsed: seconds(this.age / HZ), isStep: a.isStep };
       case 'ATTACK':
-        return {
-          kind: 'ATTACK',
-          comboStep: a.comboStep,
-          phase:
-            this.now < a.activeAt ? 'startup' : this.now < a.recoveryAt ? 'active' : 'recovery',
-          sinceHit: a.firstHit === null ? null : seconds((this.now - a.firstHit) / HZ),
-        };
+        return attackSnapshot(a, this.now);
     }
   }
 
   get rhythmReady() {
     return (
       this.action.kind === 'ATTACK' && this.now >= this.switchAt && isRhythmWindow(this.snapshot())
+    );
+  }
+
+  // 지금 전환할 수 있어도 화면을 보고 누른 키는 빨라야 다음 틱에 처리된다.
+  get rhythmCueReady() {
+    const next = this.now + 1;
+    return (
+      this.action.kind === 'ATTACK' &&
+      this.rhythmReady &&
+      next < this.action.end &&
+      isRhythmWindow(attackSnapshot(this.action, next))
     );
   }
 
