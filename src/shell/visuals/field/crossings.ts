@@ -27,6 +27,11 @@ export function createCrossings(scene: Scene, field: Field, stone: Texture) {
   );
   const inlay = new InstancedMesh(cube, new MeshBasicMaterial(), 560);
   const wind = new InstancedMesh(new OctahedronGeometry(), new MeshBasicMaterial(), 560);
+  if (import.meta.env?.DEV && field.layout.stageId === 6) {
+    rock.name = 'SkyPlatform';
+    inlay.name = 'SkyInlay';
+    wind.name = 'SkyDraft';
+  }
   const batches = [rock, inlay, wind];
   for (const mesh of batches) {
     mesh.frustumCulled = false;

@@ -1,3 +1,4 @@
+import { inspectSky } from './inspectSky';
 import {
   BoxGeometry,
   Color,
@@ -421,6 +422,7 @@ export function inspectFrame(
     rays,
     signals,
     flood,
+    sky: inspectSky(world, scene, camera, canvas),
     view: {
       eye: camera.position.toArray(),
       feet: sample(new Vector3(world.x, world.ground, world.z)).center,
