@@ -24,6 +24,8 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Enemy } from '../../simulation/enemyRuntime';
+import { volleyPolarity, volleyStep } from '../../simulation/barrage';
+import type { Polarity } from '../../domain/combat/polarity';
 import { FieldEnemy } from '../../simulation/field/fieldEnemy';
 import { Boss } from '../../simulation/bosses/boss';
 import type { World } from '../../simulation/worldRuntime';
@@ -31,6 +33,7 @@ import type { World } from '../../simulation/worldRuntime';
 import { droneAim } from './droneAim';
 import { loadModel, part } from './model';
 import { movePlate } from './dronePlates';
+import { createProjectileBatch } from './projectileRenderer';
 
 export const hoverHeight = (tick: number, enemy: Enemy) =>
   enemy.heightAt(tick) + 0.09 * Math.sin(tick * 0.052 + enemy.id);
@@ -144,6 +147,35 @@ function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>
   };
 }
 
+function createFanPreview(scene: Scene, batches: InstancedMesh[]) {
+  const rounds = {
+    white: createProjectileBatch(false, 3),
+    black: createProjectileBatch(true, 3),
+  };
+  // 장전 중에는 발광을 더하지 않는다. 기체 테두리 앞에서 다섯 탄두가 안쪽으로 모인다.
+  scene.add(rounds.white, rounds.black);
+  batches.push(rounds.white, rounds.black);
+  const local = new Matrix4(),
+    at = new Matrix4();
+  return (pose: Matrix4, fan: number, color: Polarity, focus: number) => {
+    const charge = MathUtils.smoothstep(focus, 0, 0.36);
+    const span = MathUtils.lerp(1.45, 0.82, focus);
+    for (let lane = -fan; lane <= fan; lane++) {
+      const polarity = volleyPolarity(color, lane);
+      const mesh = rounds[polarity];
+      const a = lane * volleyStep;
+      const size =
+        charge * (polarity === 'black' ? 0.173 : 0.125) * (Math.abs(lane) === fan ? 0.72 : 1);
+      local.makeScale(size, size, size);
+      local.setPosition(span * Math.sin(a), 0.075, 0.49 * Math.cos(a));
+      mesh.setMatrixAt(mesh.count++, at.multiplyMatrices(pose, local));
+    }
+    // 발사구의 잔광은 장전한 중앙탄 뒤로 물린다.
+    const scale = 1 - 0.7 * charge;
+    return at.multiplyMatrices(pose, local.makeScale(scale, scale, scale));
+  };
+}
+
 export async function createDrones(scene: Scene, world: World) {
   const align = !world.field || world.field.layout.stageId === 1;
   const shells = align ? await loadArmor() : null;
@@ -218,6 +250,7 @@ export async function createDrones(scene: Scene, world: World) {
   const pose = new Object3D();
   const tint = new Color();
   const aim = droneAim(world);
+  const preview = world.field ? null : createFanPreview(scene, batches);
   const centers = new Map<Enemy, Vector3>();
   const moving = new Matrix4(),
     plate = new Matrix4();
@@ -270,7 +303,9 @@ export async function createDrones(scene: Scene, world: World) {
         if (detail) detail.setMatrixAt(detail.count++, pose.matrix);
       }
       if (lens && shot) {
-        lens.setMatrixAt(lens.count, pose.matrix);
+        const muzzle =
+          shot.fan && preview ? preview(pose.matrix, shot.fan, shot.color, focus) : pose.matrix;
+        lens.setMatrixAt(lens.count, muzzle);
         // 조준 중 몸체 색과 탄의 색을 섞으면 백탄 직전 흰 점으로 탈색된다.
         const light = shot.color === 'black' ? 0xff1950 : 0x21dfff;
         tint.set(focus > 0.1 ? light : accent).multiplyScalar(0.78 + 1.38 * focus);
@@ -307,5 +342,5 @@ export async function createDrones(scene: Scene, world: World) {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }
-  return { update, centers, onEvent: aim.onEvent };
+  return { update, centers, onEvent: aim.onEvent, fanTravel: preview ? aim.fanTravel : null };
 }
