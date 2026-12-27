@@ -164,7 +164,7 @@
 
 검이 닿으면 접점에 불꽃이 튀고 반대 색과 3단 마무리에서 더 길게 멈춥니다. 피해가 들어온 쪽은 화면 가장자리에 표시됩니다. 동색 빔을 제때 막으면 검 위에 파동이 한 번 퍼집니다. 이후에는 검을 타고 흐르는 입자와 낮아지는 공명음으로 흡수와 다음 돌격을 구별하세요.
 
-드론 가까이에서 좌클릭으로 약공격을 잇습니다. 맞힌 뒤 발밑에 흰 원이 뜰 때 `왼쪽 Shift`를 누르면 [새 검이 손잡이부터 켜지고](docs/screenshots/saber-ignite.jpg) 후딜을 끊으며 기본 기력 12를 회복합니다. 상단 검 색이 바뀌고 ‘전환 성공’ 옆에 실제 회복량이 표시됩니다. 일반 전환은 회복 동작을 유지합니다. 드론은 파괴 2초 뒤 다시 나타납니다. 개발 서버의 `/?tune`에서 이동 속도·사거리·시점 감도를 조정할 수 있습니다.
+드론 가까이에서 좌클릭으로 약공격을 잇습니다. 맞힌 뒤 발밑에 흰 원이 뜰 때 `왼쪽 Shift`를 누르면 [새 검이 손잡이부터 켜지고](docs/screenshots/saber-ignite.jpg) 후딜을 끊으며 기본 기력 12를 회복합니다. 상단 검 색이 바뀌고 ‘전환 성공’ 옆에 실제 회복량이 표시됩니다. 일반 전환은 회복 동작을 유지합니다. [지상 베기와 전환](docs/graphics/strokes.md)에서 연속 동작과 바로 회피할 때의 차이를 볼 수 있습니다. 드론은 파괴 2초 뒤 다시 나타납니다. 개발 서버의 `/?tune`에서 이동 속도·사거리·시점 감도를 조정할 수 있습니다.
 
 첫 입력 후 흑색 드론이 혼합 탄막, 빔, 돌격 순서로 공격합니다. 중앙으로 오는 탄에 맞춰 백 → 흑으로 바꾸고 빔이 오기 전에 다시 백으로 바꿉니다. 같은 색 탄·빔을 향해 우클릭을 유지하면 흡수하고, 다른 색은 막기를 관통합니다. 금빛 고리가 보이면 빔이 끝나는 순간 막기를 풀고 돌격이 닿기 직전에 다시 눌러 쳐냅니다.
 
@@ -216,6 +216,8 @@ pnpm run play tools/play/scenarios/saber-slam.json    # 3격의 허공과 측면
 pnpm run play tools/play/scenarios/saber-slope.json   # 오르막에서 3격 제동과 냉각
 pnpm run play tools/play/scenarios/saber-cliff.json   # 절벽 밖의 검 끝
 pnpm run play tools/play/scenarios/saber-ignite.json  # 1격 10·11·18·19틱 전환
+pnpm run play saber-window                           # 세 타격의 전환 가능 시점과 한 틱 늦은 입력
+pnpm run play saber-dodge                            # 전환 직후 제자리와 앞·왼쪽·뒤·오른쪽 회피
 pnpm run play tools/play/scenarios/saber-cancel.json  # 2·3격 직후 전환과 처치 기록
 pnpm run play saber-monolith                         # 빔 완벽 흡수 → 돌격 쳐내기 → 3연타
 pnpm run play tools/play/scenarios/saber-eclipse.json # 드론 3격과 돌격 경고 → 전환

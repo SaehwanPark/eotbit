@@ -27,6 +27,8 @@ const buttons = new Map<string, Control>([
   ['ShiftLeft', control.switch],
   ['Tab', control.lock],
   ['Space', control.jump],
+  ['ControlLeft', control.modifier],
+  ['ArrowLeft', control.turnLeft],
   ['ArrowRight', control.turnRight],
 ]);
 export function press(keys: Controls, events: DeviceInput[] = []) {

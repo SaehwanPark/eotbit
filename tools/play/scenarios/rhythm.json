@@ -37,7 +37,7 @@
           "stamina": 66,
           "rhythmReady": false
         },
-        "enemies": [{ "id": 1, "hp": 220 }]
+        "enemies": [{ "id": 1, "hp": 168 }]
       },
       "capture": true
     },
@@ -45,7 +45,7 @@
       "ticks": 5,
       "expect": {
         "player": { "action": { "phase": "recovery" }, "rhythmReady": true },
-        "enemies": [{ "id": 1, "hp": 220 }]
+        "enemies": [{ "id": 1, "hp": 168 }]
       },
       "capture": true
     },

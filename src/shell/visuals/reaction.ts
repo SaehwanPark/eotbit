@@ -13,8 +13,12 @@ export function react(world: World, body: Group, blade: Group) {
   body.rotation.x += Math.cos(angle) * strength;
   body.rotation.z += Math.sin(angle) * strength;
   body.position.y -= 0.09 * force;
-  blade.position.z += block ? 0.12 * force : strength * 0.62;
-  blade.rotation.z += block ? strength : -strength * 1.28;
+  // 달릴 때 들어 올린 오른손이 피격 반동으로 견갑 안쪽까지 밀리지 않게 한다.
+  const push = block ? 0.12 * force : strength * 0.62;
+  const gap = Math.max(0, -0.39 - blade.position.z);
+  const kind = world.fighter.action.kind;
+  blade.position.z += kind === 'LOCOMOTION' || kind === 'GUARD_BREAK' ? Math.min(gap, push) : push;
+  blade.rotation.z += block ? strength : -strength * (kind === 'GUARD_BREAK' ? 0.13 : 1.28);
   return Math.sin((Math.PI * age) / 15) * (block ? 0.04 : 0.15);
 }
 

@@ -64,38 +64,38 @@ class Pose {
 }
 
 const highRight = new Pose(
-  new Vector3(-0.12, -0.56, -0.07),
+  new Vector3(-0.12, -0.6, -0.09),
   -0.084,
   new Vector3(0.22, 1.49, -0.43),
   new Vector3(0.59, 0.755, -0.38),
 );
 const snap = new Pose(
-  new Vector3(-0.21, 0.03, 0.04),
+  new Vector3(-0.21, 0.07, 0.06),
   -0.133,
   new Vector3(0.035, 1.37, -0.59),
   new Vector3(0.025, -0.07, -1),
 );
 const lowLeft = new Pose(
-  new Vector3(-0.16, 0.69, 0.12),
+  new Vector3(-0.16, 0.74, 0.14),
   -0.118,
   new Vector3(-0.175, 1.145, -0.407),
   new Vector3(-0.872, -0.386, -0.3),
 );
 
 const wideLeft = new Pose(
-  new Vector3(-0.13, 0.78, 0.08),
+  new Vector3(-0.13, 0.84, 0.1),
   -0.137,
   new Vector3(-0.197, 1.175, -0.418),
   new Vector3(-0.945, -0.246, -0.197),
 );
 const rise = new Pose(
-  new Vector3(-0.24, 0.054, -0.04),
+  new Vector3(-0.24, 0.08, -0.06),
   -0.162,
   new Vector3(-0.028, 1.195, -0.566),
   new Vector3(-0.03, 0.14, -1),
 );
 const collar = new Pose(
-  new Vector3(-0.048, -0.693, -0.085),
+  new Vector3(-0.048, -0.75, -0.1),
   -0.053,
   new Vector3(0.226, 1.595, -0.412),
   new Vector3(0.844, 0.478, -0.235),
@@ -127,15 +127,22 @@ const down = new Pose(
   new Vector3(0.188, -0.408, -0.893),
 );
 const strokes = {
-  1: { ready: highRight, cross: snap, stop: lowLeft, recover: leftRest, hip: -0.52 },
-  2: { ready: wideLeft, cross: rise, stop: collar, recover: rightRest, hip: 0.61 },
+  1: { ready: highRight, cross: snap, stop: lowLeft, recover: leftRest, hip: -0.56 },
+  2: { ready: wideLeft, cross: rise, stop: collar, recover: rightRest, hip: 0.66 },
 };
+// 제동한 손을 가슴 앞으로 넘기는 데 쓸 틱. 회피는 세 틱 동안만 이어 붙인다.
+const handoff = 9;
 const grace = Math.round(lightAttack.chainGrace * HZ);
 
 export class GroundStroke {
   private readonly entry = new Pose();
   private readonly current = new Pose();
   private readonly rest = new Pose();
+  private readonly brake = new Pose();
+  private owner?: Fighter;
+  private entryTick = -Infinity;
+  private attackTick = -Infinity;
+  private switchTick = -Infinity;
   private releaseAt = -Infinity;
   private finish = leftRest;
   private startHip = 0;
@@ -147,8 +154,19 @@ export class GroundStroke {
 
   place(fighter: Fighter, body: Group, blade: Group, length: number) {
     const { action, now, started } = fighter;
+    if (this.owner !== fighter) {
+      this.owner = fighter;
+      this.current.read(body, blade, length);
+      this.entryTick = this.attackTick = this.switchTick = this.releaseAt = -Infinity;
+      this.hip = this.plant = this.pivot = 0;
+    }
+    const cancel =
+      this.attackTick === now - 1 && fighter.lastSwitch === now && fighter.lastRhythm === now;
     if (action.kind === 'ATTACK' && !action.aerial) {
-      if (!fighter.age) {
+      this.attackTick = now;
+      this.switchTick = -Infinity;
+      if (!fighter.age && this.entryTick !== now) {
+        this.entryTick = now;
         this.entry.copy(this.current);
         this.startHip = this.hip;
         this.startPlant = this.plant;
@@ -165,6 +183,20 @@ export class GroundStroke {
         this.releaseAt = action.end;
       }
     } else if (
+      !fighter.airborne &&
+      (action.kind === 'LOCOMOTION' || action.kind === 'DODGE') &&
+      (cancel || (fighter.lastSwitch === this.switchTick && now - this.switchTick < handoff))
+    ) {
+      if (cancel && this.switchTick !== now) {
+        this.switchTick = now;
+        this.brake.copy(this.current);
+        this.startHip = this.hip;
+        this.startPlant = this.plant;
+        this.startPivot = this.pivot;
+      }
+      this.releaseAt = -Infinity;
+      return length;
+    } else if (
       action.kind === 'LOCOMOTION' &&
       !fighter.airborne &&
       now >= this.releaseAt &&
@@ -175,12 +207,44 @@ export class GroundStroke {
       this.current.mix(this.finish, this.rest, free);
       this.plant = 0.8 * (1 - free);
     } else {
-      this.releaseAt = -Infinity;
+      this.switchTick = this.releaseAt = -Infinity;
       this.hip = this.plant = this.pivot = 0;
       return length;
     }
     this.current.place(body, blade);
     return this.current.length;
+  }
+
+  // 피격은 새 자세에 한 번만 적용한다. 실제 직전 파지와 새 목표를 섞은 뒤 팔 도달 거리를 맞춘다.
+  follow(fighter: Fighter, body: Group, blade: Group, length: number) {
+    const age = fighter.now - this.switchTick;
+    if (age < 0 || age >= handoff) return;
+    const dash = fighter.action.kind === 'DODGE';
+    // 오른쪽에서 들어 올린 2격은 충격을 받은 뒤 손잡이가 위팔 곁에 머무르지 않게 한다.
+    const first = this.brake.direction.x > 0.55 ? 0.31 : 0.03;
+    const t = lerp(first, 1, Math.min(1, age / (dash ? 3 : handoff)));
+    if (t >= 1) {
+      this.switchTick = -Infinity;
+      this.hip = this.plant = this.pivot = 0;
+      return;
+    }
+    this.rest.read(body, blade, length);
+    this.current.mix(this.brake, this.rest, t);
+    if (this.brake.direction.x < -0.55 && !dash) {
+      // 짧게 켜지는 새 날이 팔 안에 묻히지 않게 첫 제동 때 왼쪽을 열고 어깨 앞에서 거둔다.
+      const reveal = 1 - smoothstep(age, 0, 5);
+      this.current.torso.y += 0.22 * reveal;
+      this.current.hand.x -= 0.068 * reveal;
+      this.current.hand.z -= 0.089 * reveal;
+      const lift = Math.sin(Math.PI * t);
+      this.current.direction.y += 0.262 * lift;
+      this.current.direction.normalize();
+      this.current.hand.y += 0.098 * lift;
+    }
+    this.current.place(body, blade);
+    this.hip = this.startHip * (1 - t);
+    this.plant = this.startPlant * (1 - t);
+    this.pivot = this.startPivot * (1 - t);
   }
 
   private cut(step: 1 | 2, age: number, contact: number, end: number) {
@@ -191,16 +255,16 @@ export class GroundStroke {
 
     // 골반은 어깨보다 먼저 돌아간다. 2격은 오른발을 고정하고 왼발의 하중을 푼다.
     const wind = lerp(this.startHip, step === 1 ? 0.35 : -0.53, smoothstep(age, 0, 2));
-    this.hip = lerp(wind, stroke.hip, smoothstep(age, contact - 4, contact + 1));
+    this.hip = lerp(wind, stroke.hip, smoothstep(age, contact - 6, contact));
     this.pivot = lerp(this.startPivot, step === 2 ? 1 : 0, smoothstep(age, 0, contact - 1));
-    this.plant = lerp(this.startPlant, 1, smoothstep(age, 0, contact - 2)) - 0.2 * settle;
+    this.plant = lerp(this.startPlant, 1, smoothstep(age, 0, contact - 4)) - 0.2 * settle;
     if (age < contact - 3) this.current.mix(this.entry, stroke.ready, prepare);
     else if (age < contact) {
       const t = (age - contact + 3) / 3;
       this.current.mix(stroke.ready, stroke.cross, t * (0.25 + 0.75 * t));
     } else if (age < contact + 4) {
       const t = (age - contact) / 4;
-      this.current.mix(stroke.cross, stroke.stop, 1 - (1 - t) ** 2);
+      this.current.mix(stroke.cross, stroke.stop, 1 - (1 - t) ** 3);
     } else this.current.mix(stroke.stop, stroke.recover, settle);
   }
 
