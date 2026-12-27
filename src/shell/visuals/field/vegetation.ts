@@ -13,6 +13,7 @@ import {
   type Scene,
 } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
+import { plainVersion } from '../../../domain/progression/journey';
 import { worldSeeds, onRoute } from '../../../domain/world/graph';
 import type { Field } from '../../../simulation/field/field';
 import type { World } from '../../../simulation/worldRuntime';
@@ -132,6 +133,13 @@ function tuft(next: () => number) {
   return blades;
 }
 
+// 첫 길에서 좌우의 틈이 어긋나게 풀밭을 가른다. 멀리 있는 틈은 거리만큼 넓힌다.
+function vergeGap(x: number, z: number) {
+  const depth = -z + 0.46 * x;
+  const halfGap = 2.35 - 0.36 * (Math.abs(x) - 3.5) ** 2;
+  return Math.abs(depth - 14) < halfGap || Math.abs(depth / 1.75 - 14) < halfGap;
+}
+
 export function placeGrass(scene: Scene, field: Field) {
   const { terrain, layout } = field;
   const next = mulberry32(worldSeeds(layout.masterSeed).props ^ 0x1bea523);
@@ -154,7 +162,7 @@ export function placeGrass(scene: Scene, field: Field) {
   const pose = new Object3D();
   const color = new Color();
   const clusters: InstancedMesh[] = [];
-  function patch(n: number, sample: () => { x: number; z: number }) {
+  function patch(n: number, sample: () => { x: number; z: number }, opening = false) {
     const mesh = new InstancedMesh(blades, grass, n);
     mesh.count = 0;
     mesh.receiveShadow = true;
@@ -170,12 +178,12 @@ export function placeGrass(scene: Scene, field: Field) {
       pose.position.set(x, terrain.getTerrainHeight(x, z), z);
       pose.rotation.y = next() * 2 * Math.PI;
       pose.scale.setScalar(0.47 + next() * 0.82);
+      color.set(next() < 0.6 ? 0x778161 : 0x7f9077).multiplyScalar(0.7 + next() * 0.47);
+      // 색까지 뽑고 솎아 다음 군락의 위치와 색을 보존한다.
+      if (opening && vergeGap(x, z)) continue;
       pose.updateMatrix();
       mesh.setMatrixAt(mesh.count, pose.matrix);
-      mesh.setColorAt(
-        mesh.count++,
-        color.set(next() < 0.6 ? 0x778161 : 0x7f9077).multiplyScalar(0.7 + next() * 0.47),
-      );
+      mesh.setColorAt(mesh.count++, color);
     }
     mesh.computeBoundingSphere();
     clusters.push(mesh);
@@ -187,11 +195,16 @@ export function placeGrass(scene: Scene, field: Field) {
       const r = site.flatRadius * (0.71 + 0.38 * next());
       return { x: site.x + Math.cos(a) * r, z: site.z + Math.sin(a) * r };
     });
+  const firstField = layout.generatorVersion === plainVersion && layout.stageId === 1;
   for (const route of layout.graph.routes)
-    patch(1200, () => {
-      const p = onRoute(route, next());
-      return { x: p.x + (next() - 0.5) * 11, z: p.z + (next() - 0.5) * 11 };
-    });
+    patch(
+      1200,
+      () => {
+        const p = onRoute(route, next());
+        return { x: p.x + (next() - 0.5) * 11, z: p.z + (next() - 0.5) * 11 };
+      },
+      firstField && route.from.kind === 'entrance',
+    );
   return (world: World) => {
     time.value = world.tick / 32;
     for (const mesh of clusters) {

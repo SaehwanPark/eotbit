@@ -12,7 +12,7 @@ import {
   type Plane,
   type Scene,
 } from 'three';
-import { bossDoor } from '../../../domain/progression/journey';
+import { bossDoor, plainVersion } from '../../../domain/progression/journey';
 import type { Boss } from '../../../simulation/bosses/boss';
 import type { Field } from '../../../simulation/field/field';
 import { Facets } from '../facets';
@@ -63,7 +63,7 @@ function paving(radius: number) {
   return marks.mesh();
 }
 
-export function gate() {
+export function gate(eaves = false) {
   const parts = new Facets();
   const box = new BoxGeometry();
   const pose = new Object3D();
@@ -91,26 +91,38 @@ export function gate() {
     piece(x, 7.51, 1.46, 0.17, 1.26, 0x7c979f);
     piece(side * 4.8, 7.86, 4.7, 0.57, 1.35, 0x2c4759, side * -0.07);
     piece(side * 3.8, 8.49, 4.62, 0.46, 1.1, 0x66848b, side * -0.07);
+    if (eaves) {
+      // 기존 부조 뒤로 두 겹을 포개고 위쪽 돌만 길게 내민다.
+      piece(side * 6.2, 8.67, 4.4, 0.72, 1.24, 0x304853);
+      piece(side * 6.9, 9.24, 6.6, 0.52, 1.44, 0x5e767c);
+    }
   }
-  piece(0, 8.8, 1.14, 1.14, 0.48, 0x324b58, Math.PI / 4);
-  piece(0, 8.8, 0.7, 0.7, 0.5, 0x73babe, Math.PI / 4);
+  if (eaves) {
+    // 회전한 다음 세로로만 늘려 마름모 양옆으로 보이는 하늘의 폭을 지킨다.
+    box.rotateZ(Math.PI / 4);
+    piece(0, 9.16, 1.14, 1.8, 0.48, 0x263e49);
+    piece(0, 9.16, 0.7, 1.1, 0.5, 0x9cbebd);
+  } else {
+    piece(0, 8.8, 1.14, 1.14, 0.48, 0x324b58, Math.PI / 4);
+    piece(0, 8.8, 0.7, 0.7, 0.5, 0x73babe, Math.PI / 4);
+  }
   return parts.mesh();
 }
 
 export async function createBossCourt(scene: Scene, field: Field, boss: Boss, foreground: Plane) {
   const { arena } = boss;
   const entry = bossDoor(field.layout.graph, arena);
-  const pillars = gate();
+  const firstGate =
+    field.layout.generatorVersion === plainVersion &&
+    field.layout.stageId === 1 &&
+    boss.kind === 'monolith';
+  const pillars = gate(firstGate);
   const angle = Math.atan2(entry.x - arena.x, entry.z - arena.z);
   pillars.position.set(entry.x, arena.elevation, entry.z);
   pillars.rotation.y = angle;
   pillars.material.clippingPlanes = [foreground];
   // 기존 문과 같은 원점·회전·전경 절단면을 적용한다. 부조가 없어도 문의 위치와 통로는 남는다.
-  if (
-    field.layout.generatorVersion === 6 &&
-    field.layout.stageId === 1 &&
-    boss.kind === 'monolith'
-  ) {
+  if (firstGate) {
     try {
       const relief = part(await loadModel('gateway.glb'), 'Gateway');
       relief.material.clippingPlanes = [foreground];
