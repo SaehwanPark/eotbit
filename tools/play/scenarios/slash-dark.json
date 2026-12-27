@@ -1,0 +1,47 @@
+{
+  "seed": 1,
+  "setup": "parry",
+  "steps": [
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "expect": { "player": { "polarity": "black", "gauge": 100 } }
+    },
+    {
+      "ticks": 1,
+      "input": [
+        { "kind": "key", "code": "KeyF", "down": true },
+        { "kind": "key", "code": "KeyF", "down": false }
+      ],
+      "expect": {
+        "player": { "action": { "kind": "RELEASE_MELEE" }, "gauge": 0 },
+        "events": [{ "type": "SLASH" }]
+      }
+    },
+    { "ticks": 8, "capture": true },
+    {
+      "ticks": 6,
+      "expect": {
+        "events": [
+          {
+            "type": "SLASH_HIT",
+            "target": 1,
+            "tick": 422,
+            "castPolarity": "black",
+            "damage": 480,
+            "weak": false
+          }
+        ],
+        "player": { "locked": null },
+        "enemies": [{ "id": 1, "hp": 0 }]
+      },
+      "capture": true
+    },
+    { "ticks": 4, "expect": { "player": { "action": { "kind": "RELEASE_RECOVERY" } } } },
+    { "ticks": 12, "expect": { "player": { "action": { "kind": "LOCOMOTION" } } } }
+  ]
+}

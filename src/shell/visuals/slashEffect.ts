@@ -58,6 +58,7 @@ export function createSlashEffect(actor: Group) {
     new RingGeometry(0.55, release.slashReach, 64, 1, Math.PI / 2 - arc, 2 * arc),
     material,
   );
+  if (import.meta.env?.DEV) trail.name = 'SlashSweep';
   trail.rotation.x = -Math.PI / 2;
   trail.position.y = 1.1;
   actor.add(trail);

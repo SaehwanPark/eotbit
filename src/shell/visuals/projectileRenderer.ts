@@ -83,6 +83,7 @@ export function createProjectiles(
     new MeshBasicMaterial({ transparent: true, opacity: 0.78, depthWrite: false }),
     homing.capacity,
   );
+  if (import.meta.env?.DEV) streaks.name = 'HomingStreaks';
   streaks.frustumCulled = false;
   streaks.instanceMatrix.setUsage(DynamicDrawUsage);
   const tint = new Color();

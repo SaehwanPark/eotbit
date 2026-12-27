@@ -25,6 +25,10 @@
       "capture": true,
       "input": [{ "kind": "button", "button": "right", "down": true }]
     },
-    { "ticks": 38, "capture": true, "expect": { "player": { "hp": 100, "gauge": 45 } } }
+    {
+      "ticks": 38,
+      "capture": true,
+      "expect": { "player": { "hp": 100, "gauge": 75, "absorbed": 60 } }
+    }
   ]
 }
