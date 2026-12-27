@@ -19,6 +19,49 @@
         { "kind": "button", "button": "right", "down": true }
       ]
     },
-    { "ticks": 11, "capture": true, "input": [], "expect": { "player": { "hp": 89.2 } } }
+    { "ticks": 11, "capture": true, "input": [], "expect": { "player": { "hp": 89.2 } } },
+    {
+      "ticks": 80,
+      "capture": true,
+      "expect": {
+        "tick": 196,
+        "events": [{ "tick": 187, "type": "BEAM_WARNING", "polarity": "white" }],
+        "hazards": { "beams": [{ "color": "white", "active": false }] }
+      }
+    },
+    {
+      "ticks": 53,
+      "capture": true,
+      "expect": { "tick": 249, "hazards": { "beams": [{ "color": "white", "active": false }] } }
+    },
+    {
+      "ticks": 3,
+      "expect": {
+        "tick": 252,
+        "player": { "gauge": 0 },
+        "hazards": { "beams": [{ "active": false }] }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "tick": 253,
+        "events": [
+          { "tick": 253, "type": "BEAM_START", "polarity": "white" },
+          { "tick": 253, "type": "ABSORB_BEAM", "gauge": 0.8 }
+        ],
+        "hazards": { "beams": [{ "active": true, "blocked": true }] }
+      }
+    },
+    {
+      "ticks": 20,
+      "expect": {
+        "tick": 273,
+        "player": { "hp": 89.2 },
+        "charge": { "absorbed": 17 },
+        "hazards": { "beams": [{ "active": true, "blocked": true }] }
+      }
+    }
   ]
 }
