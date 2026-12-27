@@ -283,6 +283,10 @@ export class Fighter {
   private recoverLanding = 0;
   private jumpUntil = -1;
 
+  get recoveringLanding() {
+    return this.now < this.recoverLanding;
+  }
+
   land() {
     this.airborne = false;
     this.switchedInAir = false;
@@ -299,7 +303,7 @@ export class Fighter {
     if (
       !canJump ||
       this.now > this.jumpUntil ||
-      this.now < this.recoverLanding ||
+      this.recoveringLanding ||
       this.action.kind !== 'LOCOMOTION'
     )
       return false;
@@ -314,7 +318,7 @@ export class Fighter {
 
   private chooseAction(held: number, locked: boolean, angle: number) {
     const pending = this.pending;
-    if (this.now < this.recoverLanding) return;
+    if (this.recoveringLanding) return;
     if (this.airborne) {
       pending.consume(control.guard | control.dodge | control.ranged | control.melee);
       if (pending.has(control.switch) && this.changeSword()) this.switchedInAir = true;

@@ -88,7 +88,7 @@ export function bootSupport(shoe: Mesh, side: number) {
           pitch = shoe.rotation.x;
         } else {
           // 60Hz에서 발을 거두는 중과 체중을 실은 뒤의 이동·회전 속도를 구분한다.
-          const rate = world.moving ? 0.047 : 0.005;
+          const rate = world.moving ? 0.047 : world.gait.landing > 0 ? 0 : 0.005;
           const gain = distance > rate ? rate / distance : 1;
           x += dx * gain;
           z += dz * gain;
