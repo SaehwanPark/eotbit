@@ -16,6 +16,7 @@ import {
   Object3D,
   OctahedronGeometry,
   PlaneGeometry,
+  Quaternion,
   RingGeometry,
   type BufferGeometry,
   type Scene,
@@ -28,7 +29,10 @@ const steel = 0xbbd2da,
   ink = 0x192332,
   white = 0xe0eef0,
   trim = 0xb79963;
-function knight() {
+
+function knight(stage?: number) {
+  const tide = stage === 2,
+    star = stage === 6;
   const root = new Group(),
     body = new Group();
   body.position.y = 1.07;
@@ -76,18 +80,47 @@ function knight() {
   }
 
   const chest = group(body, (p) => {
-    p(taper, ink, 0, 0.26, 0, 0.35, 0.68, 0.26);
-    p(taper, trim, 0, 0.09, 0, 0.36, 0.084, 0.28);
-    p(round, slate, 0, 0.48, 0, 0.42, 0.31, 0.29);
-    p(point, white, 0, 0.48, 0.22, 0.31, 0.37, 0.16);
-    for (const side of [-1, 1]) {
-      p(point, steel, 0.19 * side, 0.46, 0.22, 0.15, 0.37, 0.12, -0.12, -0.68 * side);
-      p(taper, slate, 0.28 * side, -0.1, 0, 0.181, 0.43, 0.265, 0, side * 0.37);
-      p(point, steel, 0.33 * side, -0.12, 0.06, 0.126, 0.33, 0.27, 0, side * 0.42);
-      p(round, slate, 0.445 * side, 0.54, 0, 0.27, 0.22, 0.34);
-      p(round, white, 0.46 * side, 0.61, 0, 0.27, 0.2, 0.34);
-      p(point, steel, 0.58 * side, 0.72, -0.08, 0.148, 0.36, 0.25, -0.5, -0.73 * side);
-      p(point, trim, 0.535 * side, 0.61, 0.266, 0.04, 0.18, 0.04, 0, -0.75 * side);
+    if (tide) {
+      // 칼을 받치는 쪽에 무게를 모으고 반대편 겨드랑이는 비운다.
+      p(taper, ink, 0, 0.23, 0, 0.41, 0.63, 0.26);
+      p(taper, trim, 0, 0.06, 0, 0.43, 0.072, 0.28);
+      p(round, slate, 0, 0.45, 0, 0.58, 0.31, 0.29);
+      p(point, white, 0, 0.48, 0.22, 0.54, 0.255, 0.16);
+      for (const side of [-1, 1]) {
+        p(taper, slate, side * 0.36, -0.12, 0, 0.22, 0.45, 0.27, 0, side * 0.54);
+        p(point, steel, side * 0.41, -0.15, 0.09, 0.17, 0.35, 0.24, 0, side * 0.58);
+      }
+      p(round, slate, -0.57, 0.49, 0, 0.42, 0.27, 0.35);
+      p(point, steel, -0.67, 0.47, 0.064, 0.53, 0.21, 0.34, 0, 0.23);
+      p(point, white, -0.58, 0.61, 0.038, 0.59, 0.15, 0.34, 0, 0.16);
+      p(point, steel, 0.5, 0.55, 0, 0.39, 0.17, 0.32, 0, -0.24);
+    } else if (star) {
+      // 흉갑의 긴 아래 끝에서 두 자락이 갈라진다.
+      p(taper, ink, 0, 0.29, 0, 0.235, 0.68, 0.22);
+      p(taper, trim, 0, 0.04, 0, 0.25, 0.071, 0.235);
+      p(round, slate, 0, 0.48, 0, 0.32, 0.36, 0.29);
+      p(point, white, 0, 0.48, 0.22, 0.21, 0.48, 0.16);
+      for (const side of [-1, 1]) {
+        p(point, steel, 0.185 * side, 0.41, 0.17, 0.112, 0.43, 0.14, 0, -side * 0.26);
+        p(point, slate, 0.15 * side, -0.22, 0.05, 0.18, 0.5, 0.25, 0, side * 0.15);
+        p(point, steel, 0.18 * side, -0.21, 0.18, 0.088, 0.43, 0.125, 0, side * 0.17);
+        p(round, slate, 0.414 * side, 0.55, 0, 0.185, 0.167, 0.255);
+        p(point, white, 0.428 * side, 0.55, 0, 0.174, 0.35, 0.29, 0, side * 0.47);
+      }
+    } else {
+      p(taper, ink, 0, 0.26, 0, 0.35, 0.68, 0.26);
+      p(taper, trim, 0, 0.09, 0, 0.36, 0.084, 0.28);
+      p(round, slate, 0, 0.48, 0, 0.42, 0.31, 0.29);
+      p(point, white, 0, 0.48, 0.22, 0.31, 0.37, 0.16);
+      for (const side of [-1, 1]) {
+        p(point, steel, 0.19 * side, 0.46, 0.22, 0.15, 0.37, 0.12, -0.12, -0.68 * side);
+        p(taper, slate, 0.28 * side, -0.1, 0, 0.181, 0.43, 0.265, 0, side * 0.37);
+        p(point, steel, 0.33 * side, -0.12, 0.06, 0.126, 0.33, 0.27, 0, side * 0.42);
+        p(round, slate, 0.445 * side, 0.54, 0, 0.27, 0.22, 0.34);
+        p(round, white, 0.46 * side, 0.61, 0, 0.27, 0.2, 0.34);
+        p(point, steel, 0.58 * side, 0.72, -0.08, 0.148, 0.36, 0.25, -0.5, -0.73 * side);
+        p(point, trim, 0.535 * side, 0.61, 0.266, 0.04, 0.18, 0.04, 0, -0.75 * side);
+      }
     }
     p(taper, ink, 0, 0.77, 0, 0.192, 0.27, 0.17);
     p(round, steel, 0, 0.985, 0.067, 0.268, 0.343, 0.282);
@@ -112,7 +145,8 @@ function knight() {
   const legs = [-1, 1].map((side) => {
     const leg = new Group();
     root.add(leg);
-    leg.position.set(0.19 * side, 1.01, side * 0.12);
+    const hip = tide ? (side < 0 ? 0.39 : 0.29) : star ? 0.11 : 0.19;
+    leg.position.set(hip * side, 1.01, side * 0.12);
     leg.rotation.z = 0.24 * side;
     group(leg, (p) => {
       p(taper, ink, 0, -0.25, 0.035, 0.16, 0.45, 0.155, -0.2);
@@ -173,6 +207,8 @@ function knight() {
   fabric.computeVertexNormals();
   const cape = new Mesh(fabric, new MeshStandardMaterial({ color: 0xc3e0e5, side: DoubleSide }));
   cape.position.set(0, 0.72, -0.18);
+  if (tide) cape.scale.set(0.68, 0.67, 0.8);
+  if (star) cape.scale.set(0.39, 1, 0.48);
   body.add(cape);
   return {
     root,
@@ -186,6 +222,48 @@ function knight() {
     light,
     cape,
     updateArmor: armorBatch(root, armor),
+  };
+}
+
+function wavePose({ body, arm, left, blade }: ReturnType<typeof knight>, tide: boolean) {
+  const restingBlade = new Quaternion();
+  return (until: number, age: number) => {
+    // 세 번째 발사 뒤에는 돌격 자세로 돌아가고, 다음 연속 사격 전에는 천천히 다시 모은다.
+    const settle = Number.isFinite(age)
+      ? Math.min(MathUtils.smoothstep(age, 24, 42), MathUtils.smoothstep(until, 36, 60))
+      : 0;
+    if (settle === 1) return;
+    const draw = 1 - MathUtils.smoothstep(Math.min(until / 21, age / 6), 0, 1);
+    const open = MathUtils.smoothstep(age, 0, 8) * (1 - MathUtils.smoothstep(age, 10, 23));
+    const pose = (rest: number, target: number) => MathUtils.lerp(target, rest, settle);
+    // 손잡이는 손에 고정한 채 칼의 기울기만 발사 방향을 기준으로 잡는다.
+    restingBlade.copy(blade.quaternion);
+    if (tide) {
+      body.rotation.x += (0.035 + 0.065 * draw) * (1 - settle);
+      body.rotation.y = pose(body.rotation.y, -0.16 + 0.36 * draw - 0.2 * open);
+      body.rotation.z = pose(0, -0.05 + 0.09 * draw);
+      arm.rotation.x = pose(arm.rotation.x, -0.58 - 0.2 * open);
+      arm.rotation.z = pose(arm.rotation.z, -1.08 + 0.41 * draw - 0.22 * open);
+      left.rotation.x = pose(left.rotation.x, -0.11 - 0.32 * draw);
+      left.rotation.z = pose(left.rotation.z, 1.22 - 0.48 * draw + 0.2 * open);
+      blade.quaternion.copy(body.quaternion).multiply(arm.quaternion).invert();
+      blade.rotateY(0.03 - 0.39 * draw + 0.22 * open);
+      blade.rotateZ(1.43 - 0.29 * draw + 0.09 * open);
+    } else {
+      body.rotation.y = pose(body.rotation.y, -0.27 - 0.18 * draw + 0.91 * open);
+      // 칼이 얼굴 앞을 지날 때만 손을 내리고 검끝을 앞으로 눕힌다.
+      const sweep = 4 * open * (1 - open);
+      arm.rotation.x = pose(arm.rotation.x, -0.52 - 0.58 * open + 0.28 * sweep);
+      arm.rotation.y = pose(0, -0.43 + 0.51 * open);
+      arm.rotation.z = pose(arm.rotation.z, -0.89 - 0.37 * draw + 1.46 * open);
+      left.rotation.x = pose(left.rotation.x, -0.26 - 0.44 * open);
+      left.rotation.y = pose(0, -0.82);
+      left.rotation.z = pose(left.rotation.z, 0.58 - 0.29 * draw + 0.22 * open);
+      blade.quaternion.copy(body.quaternion).multiply(arm.quaternion).invert();
+      blade.rotateX(0.14 + 0.29 * open + 1.04 * sweep);
+      blade.rotateZ(0.23 + 0.53 * draw - 1.15 * open);
+    }
+    if (settle > 0) blade.quaternion.slerp(restingBlade, settle);
   };
 }
 
@@ -307,7 +385,9 @@ export function createEclipse(scene: Scene, world: World) {
   const boss = world.field!.eclipse;
   const stage = world.field!.layout.stageId;
   const firstStage = stage === 1;
-  const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = knight();
+  const model = knight(stage);
+  const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = model;
+  const poseWave = stage === 2 || stage === 6 ? wavePose(model, stage === 2) : null;
   if (import.meta.env?.DEV) {
     body.name = 'RulerTorso';
     blade.name = 'RulerSword';
@@ -384,7 +464,8 @@ export function createEclipse(scene: Scene, world: World) {
     const warning = boss.charge === 'warning';
     const stunned = tick < boss.groggyUntil;
     // 해안의 파도는 검기 잔상 대신 지면의 직선으로 진행 방향을 알린다.
-    const wave = stage === 2 ? Infinity : tick - boss.waveAt;
+    const sinceWave = tick - boss.waveAt;
+    const wave = stage === 2 ? Infinity : sinceWave;
     const land = tick - boss.slamAt;
     const strike = wave < 25 ? Math.sin((Math.PI * wave) / 25) : 0;
     const crouch = land >= 0 && land < 22 ? 1 - land / 22 : 0;
@@ -424,14 +505,15 @@ export function createEclipse(scene: Scene, world: World) {
           : -0.41 - 0.68 * strike - 1.62 * air + 0.4 * guard;
     arm.rotation.y = 0.2 * guard;
     arm.rotation.z = stunned ? -0.18 : -0.42 + strike * 1.23 + 0.25 * guard;
-    left.rotation.z = 0.3 + 0.25 * strike;
-    left.rotation.x = stunned ? 0.15 : dash ? 0.8 : -0.25 + air;
+    left.rotation.set(stunned ? 0.15 : dash ? 0.8 : -0.25 + air, 0, 0.3 + 0.25 * strike);
     const pitch = stunned ? 1.64 : dash ? 2.27 : warning ? 0.52 : 0.39 + strike * 1.5 + 2.15 * air;
     blade.rotation.set(
       pitch + 0.45 * guard,
       0.09 - 0.4 * guard,
       stunned ? 1.69 : dash ? -0.2 : 0.79 - strike * 2 + 0.03 * guard,
     );
+    if (poseWave && boss.phase === 1 && boss.charge === 'idle' && !stunned)
+      poseWave(boss.ticksUntilWave(tick), sinceWave);
     legs[0]!.rotation.x = 0.21 + step * 0.53 + air * 0.61;
     legs[1]!.rotation.x = -0.18 - step * 0.53 - air * 0.58;
     // 첫 장의 돌진에서는 망토가 등 위로 솟아 뒤쪽 소환체를 가리지 않게 한다.
