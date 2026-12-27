@@ -1,3 +1,4 @@
+import type { Polarity } from '../combat/polarity';
 import { begin, type Rating } from './difficulty';
 import type { Seal } from '../world/snow';
 import {
@@ -10,7 +11,7 @@ import {
   type Site,
 } from '../world/graph';
 import type { Chapter } from './episode';
-import { initialBuild, type Bosses, type Build, type Core } from './growth';
+import { equipCore, initialBuild, type Bosses, type Build, type Core } from './growth';
 
 export const saveVersion = 2;
 export const plainVersion = 6;
@@ -88,10 +89,10 @@ export function unlocked(progress: Pick<Journey, 'bosses' | 'clears'>): Bosses {
   return progress.clears > 0 ? allRewards : progress.bosses;
 }
 
+type CoreProgress = Pick<Journey, 'stageId' | 'bosses' | 'clears' | 'archive' | 'completions'>;
+
 // 재도전 시 지도의 해금과 달리 이전 완주에서 얻은 빛씨는 계속 보유한다.
-export function ownedCores(
-  data: Pick<Journey, 'stageId' | 'bosses' | 'clears' | 'archive' | 'completions'>,
-): Core[] {
+export function ownedCores(data: CoreProgress): Core[] {
   const bosses = unlocked(data);
   const owned: Core[] = [];
   if (bosses.monolith) owned.push('guardian');
@@ -104,6 +105,15 @@ export function ownedCores(
   });
   if (data.completions) owned.push('dawn');
   return owned;
+}
+
+export function previewCoreChange(data: CoreProgress & Pick<Journey, 'build'>, slot: Polarity) {
+  const owned = ownedCores(data);
+  if (!owned.length) return null;
+  const active = data.build.cores[slot];
+  const core = owned[active === null ? 0 : owned.indexOf(active) + 1] ?? null;
+  const next = equipCore(data.build, unlocked(data), slot, core);
+  return next && { owned, next };
 }
 
 export function nextRun(progress: Journey): Journey {

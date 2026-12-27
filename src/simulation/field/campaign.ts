@@ -16,12 +16,12 @@ import {
 } from '../../domain/progression/story';
 import { departure } from '../../domain/world/graph';
 import { emptyCombo } from '../../domain/progression/combo';
-import { forge, levelUp, equipCore, statKeys, type Build } from '../../domain/progression/growth';
+import { forge, levelUp, statKeys, type Build } from '../../domain/progression/growth';
 import {
   canRest,
   echoAt,
   unlocked,
-  ownedCores,
+  previewCoreChange,
   nextRun,
   shrineHeals,
   type Journey,
@@ -215,7 +215,6 @@ export class Campaign {
 
   private apply(world: World, key: ShrineRow) {
     const { build } = this.data;
-    const bosses = unlocked(this.data);
     let next: Build | null;
     switch (key) {
       case 'forgeWhite':
@@ -229,19 +228,17 @@ export class Campaign {
         break;
       case 'white':
       case 'black': {
-        const owned = ownedCores(this.data);
-        if (owned.length === 0) {
+        const change = previewCoreChange(this.data, key);
+        if (!change) {
           this.message = '선돌지기 처치 후 이용 가능';
           return;
         }
-        const active = build.cores[key];
-        const core = owned[active === null ? 0 : owned.indexOf(active) + 1] ?? null;
-        next = equipCore(build, bosses, key, core);
-        this.message = core ? '빛씨 장착' : '빛씨 해제';
+        next = change.next;
+        this.message = next.cores[key] ? '빛씨 장착' : '빛씨 해제';
         break;
       }
       case 'chip':
-        if (!bosses.eclipse) {
+        if (!unlocked(this.data).eclipse) {
           this.message = '그늘바람 처치 후 이용 가능';
           return;
         }
