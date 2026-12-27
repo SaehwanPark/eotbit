@@ -469,6 +469,14 @@ export function inspectFrame(
       })),
     legs: { left: leg('Left'), right: leg('Right') },
     blade: {
+      // 공중 공격도 ATTACK_START에는 1격으로 기록된다. 이번 틱 실제 첫 접점만 노출한다.
+      aerial: world.fighter.action.kind === 'ATTACK' && world.fighter.action.aerial,
+      impact:
+        world.fighter.strike?.tick === world.tick
+          ? sample(
+              new Vector3(world.fighter.strike.x, world.fighter.strike.y, world.fighter.strike.z),
+            )
+          : null,
       wrist: { left: left.toArray(), right: right.toArray() },
       trail: trail.visible ? { base: endpoint(2).toArray(), tip: endpoint(1).toArray() } : null,
       torso: {
