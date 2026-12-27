@@ -24,7 +24,7 @@ Vite 루트에서 새 게임 → 보통 → 도입 건너뛰기 → 캔버스 �
 
 ## 무엇이 한꺼번에 도는가
 
-[이동 입력](../../src/simulation/worldRuntime.ts#L389)의 좌우 성분이 0일 때 전후 성분이 1에서 −1로 바뀌면 목표각 차이는 π다. [자유 이동](../../src/simulation/worldRuntime.ts#L205)은 이 각도를 즉시 향하고 [검사 모델](../../src/shell/visuals/swordsman.ts#L131)은 그 방향을 통째로 따른다. [어깨와 검의 여운](../../src/simulation/footwork.ts#L47)은 첫 변화에서 최대 0.61 × 0.78라디안으로 제한된다. 이 여운만으로는 몸 전체가 돌아서는 중간 모습이 생기지 않는다.
+[이동 입력](../../src/simulation/worldRuntime.ts#L389)의 좌우 성분이 0일 때 전후 성분이 1에서 −1로 바뀌면 목표각 차이는 π다. [자유 이동](../../src/simulation/worldRuntime.ts#L205)은 이 각도를 즉시 향하고 [감사 당시 검사 모델](https://github.com/SaehwanPark/eotbit/blob/51b1f04/src/shell/visuals/swordsman.ts#L131)은 그 방향을 통째로 따른다. [어깨와 검의 여운](https://github.com/SaehwanPark/eotbit/blob/51b1f04/src/simulation/footwork.ts#L47)은 첫 변화에서 최대 0.61 × 0.78라디안으로 제한된다. [보폭을 다시 시작할 때](https://github.com/SaehwanPark/eotbit/blob/51b1f04/src/simulation/footwork.ts#L111-L120) 양발의 접지도 함께 풀린다.
 
 **후속 [#267](https://github.com/SaehwanPark/eotbit/issues/267)** · [#253의 정지와 첫 베기](form10-result.md#달리다가-첫-베기를-거둘-때)에서는 공격 전 지지발을 봤다. 이번에는 공격을 누르지 않고 방향만 뒤집었다. 자유 질주에서 이 큰 반전에 한해 디딘 발 위로 골반과 어깨가 돌아 다음 발이 나가는지 본다. 이동과 시점은 즉시 응답해야 한다. 검을 가려도 회전 방향이 이미 읽히거나, 수정으로 발이 끌리거나 이어지는 막기·베기의 방향과 판정이 어긋나면 채택하지 않는다.
 
@@ -39,3 +39,9 @@ Steam 공식 영상의 영상 전용 트랙을 초당 세 장씩 직접 봤다. 
 출시일은 같은 날 Steam 상점 자료에서 [엘든링](https://store.steampowered.com/app/1245620/) 2022-02-24, [카잔](https://store.steampowered.com/app/2680010/) 2025-03-27, [Nine Sols](https://store.steampowered.com/app/1809540/) 2024-05-28로 확인했다. 영어 누적 평가는 이번 조회에서 새 집계를 얻지 못해 [같은 날 13차 기록](form13.md#다른-게임에서-발이-놓이는-자리)을 인용한다. 순서대로 94%·441,458건, 93%·10,528건, 95%·21,209건이다. [평론의 재도전 경험](competition.md)은 간접 자료다. 이 동작에 대한 사용자 선호는 조사하지 않았다.
 
 [탄과 빔의 접촉](competition.md#앞으로-지킬-접촉-규칙), [걷기·베기·점프와 점프 공격](form10-result.md), [근거리 혼합탄](form11.md), [방어 손실](form12.md), [선돌지기 입구](form13.md#문-안에-선-두-발)는 기존 기록을 유지한다. 착지 중 피격, 늦은 보스의 위용과 후반 환경, 실제 인체 비례와 엘든링 동등 이상의 동작 품질은 이 장면에서 판정하지 않았다.
+
+## 발을 남겨 둘 수 있는 거리
+
+질주는 초속 8m다. 네 틱이면 몸이 반대쪽으로 약 53cm를 간다. 이미 멀어진 발을 끝까지 고정하면 다리가 늘어나고, 양발을 동시에 돌리면 디딘 자리가 바뀐다. 검을 가려도 먼저 체중을 받는 발과 이어서 내딛는 발이 구별되는지 본다.
+
+2026-12-27에 확인한 Epic Games의 [Pose Warping 중 Orientation과 Stride](https://dev.epicgames.com/documentation/en-us/unreal-engine/pose-warping-in-unreal-engine)는 다리의 진행 방향과 척추의 회전을 나누고 골반과 발 사이의 거리를 제한한다. [Distance Matching의 Curve Generation](https://dev.epicgames.com/documentation/en-us/unreal-engine/distance-matching-in-unreal-engine)은 멈추지 않는 선회에서도 수평 이동량으로 자세를 고를 수 있게 한다. 엇빛에서는 입력을 받은 틱에 이동 방향이 바뀌므로 판정 위치와 시점을 그대로 두고 발을 떼는 시점과 몸의 자세에만 이 원리를 적용한다.
