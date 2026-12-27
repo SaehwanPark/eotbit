@@ -17,7 +17,7 @@
 
 달리다 멈춰 좌클릭하면 [망토 아래 발과 허리띠](docs/graphics/form10-result.md#달리다가-첫-베기를-거둘-때)가 돌아서며 첫 베기를 받칩니다. 검이 왼쪽에서 멈춘 뒤 좌클릭하면 올려베기로 이어집니다.
 
-Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩니다](docs/graphics/form10-result.md#정점에서-검을-내리칠-때). 첫 타격 직후 Shift로 색을 바꾸면 검을 거두며 다음 탄에 대비할 수 있습니다. 내려친 뒤에는 착지하고 12틱이 지나야 막을 수 있습니다.
+Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩니다](docs/graphics/form10-result.md#정점에서-검을-내리칠-때). [검을 어깨로 거두며 바람 소리가 멎었다면](docs/graphics/competition.md#발이-먼저-닿았을-때) 발이 먼저 닿은 겁니다. 다음 점프에서 조금 더 일찍 좌클릭하세요. 첫 타격 직후 Shift로 색을 바꾸면 다음 탄에 대비할 수 있습니다. 내려치기를 시도했다면 착지하고 12틱이 지나야 막을 수 있습니다.
 
 훈련장과 바람마루의 [공명 드론](docs/graphics/drone.md)은 가운데 발사구로 중앙탄의 색을 알려 줍니다. 훈련장에서 [흰 구 양옆에 검은 팔면체](docs/graphics/form11.md#날개-안쪽의-다섯-발)가 모이면 거리를 보세요. 너무 가까우면 흰칼로 가운데 백탄을 받아도 양옆 흑탄이 막기를 뚫습니다. 미리 거리를 벌리거나 회피하세요. 기체의 큰 심홍색 마름모는 드론이 흑색이라는 뜻입니다. 이 드론은 흰칼로 베고, 백색 적을 노린다면 검은칼로 바꾸세요.
 
@@ -249,6 +249,7 @@ pnpm run test:episode # 시드 0~999에서 장별 경로, 저장, 성장과 검 
 pnpm run test:focus # 일반 Chrome에서 시점 잠금과 일시 정지, 복귀 클릭 확인
 pnpm run play tools/play/scenarios/saber-stride.json  # 자유 시점 제동과 고정 시점 막기
 pnpm run play tools/play/scenarios/saber-barrage.json # 혼합 탄 사이 검 끝과 전방 틈
+pnpm run play tools/play/scenarios/saber-fold.json    # 발이 먼저 닿아 거둔 검과 착지 후 막기
 pnpm run play tools/play/scenarios/drone-fan.json     # 근접 내려치기 뒤 드론의 혼합탄과 막기 붕괴
 pnpm run play tools/play/scenarios/saber-first.json   # 질주 → 1격, 상성, 허공과 공중
 pnpm run play tools/play/scenarios/saber-pair.json    # 두 표적에 한 번만 나는 적중음

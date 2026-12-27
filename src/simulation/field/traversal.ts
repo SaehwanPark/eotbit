@@ -327,7 +327,7 @@ export class Traversal {
     world.ground = this.safe.y;
     world.flight = new Flight();
     world.flight.floor = world.ground;
-    f.land();
+    f.land('retry');
     this.lost = null;
     this.sequence = 0;
     if (c) for (const s of c.stones) this.broken.delete(s);
