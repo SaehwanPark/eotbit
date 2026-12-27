@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readScenario } from './scenario';
-import { exposure } from './exposure';
+import { exposure, jewelPixels } from './exposure';
 import { PlaySession } from './session';
 import { sunsetSilence, sunsetTicks } from '../../src/domain/progression/story';
 
 const game = new PlaySession();
 const cloud = process.argv.includes('--dark') ? 900 : 0;
 const chapter = 'chapter-7-2026';
+const cores = [4697, 4727, 4793, 4851, 5106, 5136, 5260, 5651];
 const cuts = [15329, 15719, 16665, 16829];
 const photo = (tick: number) =>
   cuts.some((t) => Math.abs(tick - t) <= 4) ||
@@ -41,6 +42,7 @@ try {
       emitted = '',
       previousZone = '';
     const transitions = [],
+      jewels = [],
       measurements = [],
       zones = [];
     const main = source === chapter;
@@ -91,6 +93,12 @@ try {
           const other = s.enemies.find((e) => e.id === 1001);
           assert(other && other.polarity !== boss.polarity);
           assert(Math.hypot(other.x - partner.center.x, other.z - partner.center.z) < 1e-4);
+          if (main && cores.includes(tick)) {
+            const black = other.polarity === 'black';
+            const count = await jewelPixels(game, partner.center.center, black);
+            jewels.push([tick, other.polarity, count]);
+            if (check) assert(count >= 275, '쌍성 보석 중심 17×17 ' + count + '칸 @' + tick);
+          }
           const points = [frame.keeper.center, partner.center.center];
           if (
             points.every(
@@ -161,6 +169,7 @@ try {
     }
     if (main) {
       assert.equal(sunset, sunsetTicks);
+      assert.equal(jewels.length, cores.length);
       if (check) {
         assert(jump > 0 && jump <= 18, '일몰 중 한 틱의 지평선 이동 ' + jump + 'px @' + steepest);
         for (const t of cuts) {
@@ -186,6 +195,7 @@ try {
         frames,
         attack,
         together,
+        jewels,
         warnings,
         parried,
         sunset,

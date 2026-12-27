@@ -1,4 +1,5 @@
 import type { PlaySession } from './session';
+import { readPixels } from './pixels';
 
 // 720p에서 자원·자막을 피해 화면 양옆과 가운데의 밝기를 구분한다. SDR 화면 표본이며 물리적 조도는 아니다.
 export async function exposure(game: PlaySession) {
@@ -25,4 +26,24 @@ export async function exposure(game: PlaySession) {
       }
     return totals.map((v, i) => Math.round((v / counts[i]!) * 100) / 100);
   }, src);
+}
+
+// 빔 발사체의 보석 중심에서 외장이 가린 극성색을 찾는다. 배경과 탄이 겹치면 원본 화면도 함께 본다.
+export async function jewelPixels(
+  game: PlaySession,
+  center: { x: number; y: number },
+  black: boolean,
+) {
+  const x = Math.round(center.x) - 8;
+  const y = Math.round(center.y) - 8;
+  const rgb = await readPixels(game.page, await game.page.screenshot(), x, y, 17, 17);
+  let count = 0;
+  for (let px = x; px < x + 17; px++)
+    for (let py = y; py < y + 17; py++) {
+      const r = rgb(px, py, 0),
+        g = rgb(px, py, 1),
+        b = rgb(px, py, 2);
+      if (black ? r > 164 && r > 1.5 * g : g > 182 && b > 178 && b >= r) count++;
+    }
+  return count;
 }
