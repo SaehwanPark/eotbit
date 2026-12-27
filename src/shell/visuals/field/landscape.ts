@@ -177,8 +177,11 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     material.color.setHex(0xeac495);
     material.roughness = 0.6;
   }
+  const snowStart = scene.children.length;
   const ice = field.layout.stageId === 4 ? snow(scene, foreground) : null;
   if (ice) {
+    if (import.meta.env?.DEV)
+      for (const obj of scene.children.slice(snowStart)) obj.userData['snowStructure'] = true;
     scene.fog.color.setHex(0xb3c9de);
     scene.fog.density = 0.009;
     material.emissive.setHex(0x6a819a);
