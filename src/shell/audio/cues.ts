@@ -40,6 +40,7 @@ export const cues = {
   shrine: [680, 15, 1],
   victory: [1820, 60, 3],
   defeat: [840, 60, 3],
+  pair: [320, 8, 2],
 } as const;
 // 별도 파일의 길이·간격·우선순위와 재생 배율. 기존 뱅크의 오프셋은 건드리지 않는다.
 export const saberCues = {
@@ -137,6 +138,8 @@ export function cueFor(event: GameEvent, aerial = false): Cue | null {
       return 'pierce';
     case 'BLADE_DROP':
       return 'clatter';
+    case 'COMBO_ADVANCED':
+      return event.count === 2 ? 'pair' : null;
     case 'COMBO_3_COMPLETED':
       return 'triple';
     case 'SHORTCUT_OPEN':
