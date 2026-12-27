@@ -12,7 +12,7 @@ import {
   type Plane,
   type Scene,
 } from 'three';
-import { bossDoor } from '../../../domain/progression/journey';
+import { bossDoor, plainVersion } from '../../../domain/progression/journey';
 import type { Boss } from '../../../simulation/bosses/boss';
 import type { Field } from '../../../simulation/field/field';
 import { Facets } from '../facets';
@@ -100,17 +100,17 @@ export function gate() {
 export async function createBossCourt(scene: Scene, field: Field, boss: Boss, foreground: Plane) {
   const { arena } = boss;
   const entry = bossDoor(field.layout.graph, arena);
+  const firstGate =
+    field.layout.generatorVersion === plainVersion &&
+    field.layout.stageId === 1 &&
+    boss.kind === 'monolith';
   const pillars = gate();
   const angle = Math.atan2(entry.x - arena.x, entry.z - arena.z);
   pillars.position.set(entry.x, arena.elevation, entry.z);
   pillars.rotation.y = angle;
   pillars.material.clippingPlanes = [foreground];
   // 기존 문과 같은 원점·회전·전경 절단면을 적용한다. 부조가 없어도 문의 위치와 통로는 남는다.
-  if (
-    field.layout.generatorVersion === 6 &&
-    field.layout.stageId === 1 &&
-    boss.kind === 'monolith'
-  ) {
+  if (firstGate) {
     try {
       const relief = part(await loadModel('gateway.glb'), 'Gateway');
       relief.material.clippingPlanes = [foreground];
