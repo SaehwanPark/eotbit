@@ -230,6 +230,7 @@ export function inspectFrame(
     sword: { base: Marker; handle: Marker; tip: Marker } | null;
   } = { core: null, visor: null, breast: null, sword: null };
   const rays: { start: Marker; end: Marker; radius: number }[] = [];
+  const dodgeTrail: [number, number, number][] = [];
   const rift: { name: string; center: Marker }[] = [];
   const signals: { name: string; center: Marker; rim: Marker[] }[] = [];
   const lanes: {
@@ -319,6 +320,13 @@ export function inspectFrame(
       });
     }
     const matrix = object.matrixWorld;
+    if (object.name === 'DodgeTrail' && object instanceof Mesh) {
+      // 남은 버퍼를 제외하고 이번에 그린 띠의 양쪽 가장자리만 읽는다.
+      const path = object.geometry.getAttribute('position');
+      const rows = 1 + object.geometry.drawRange.count / 6;
+      for (let i = 0; i < rows * 2; i++)
+        dodgeTrail.push(new Vector3().fromBufferAttribute(path, i).applyMatrix4(matrix).toArray());
+    }
     if (object.name.startsWith('Rift'))
       rift.push({
         name: object.name.slice(4),
@@ -484,6 +492,7 @@ export function inspectFrame(
         stopsAt,
       })),
     legs: { left: leg('Left'), right: leg('Right') },
+    dodgeTrail,
     blade: {
       // 공중 공격도 ATTACK_START에는 1격으로 기록된다. 이번 틱 실제 첫 접점만 노출한다.
       aerial: world.fighter.action.kind === 'ATTACK' && world.fighter.action.aerial,

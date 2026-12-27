@@ -13,13 +13,8 @@ export function footDust(scene: Scene, world: World) {
     new MeshBasicMaterial({ color: 0xc5d4d6, transparent: true, depthWrite: false, opacity: 0.27 }),
     24,
   );
-  const streak = new InstancedMesh(
-    new DodecahedronGeometry(1),
-    new MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.19 }),
-    3,
-  );
-  dust.frustumCulled = streak.frustumCulled = false;
-  scene.add(dust, streak);
+  dust.frustumCulled = false;
+  scene.add(dust);
   const pose = new Object3D();
   const prints = Array.from({ length: 3 }, () => ({
     x: 0,
@@ -43,7 +38,7 @@ export function footDust(scene: Scene, world: World) {
       p.y = world.ground;
     },
     update() {
-      dust.count = streak.count = 0;
+      dust.count = 0;
       for (const p of prints) {
         const t = (world.tick - p.tick) / 16;
         if (t >= 1) continue;
@@ -61,25 +56,9 @@ export function footDust(scene: Scene, world: World) {
           pose.updateMatrix();
           dust.setMatrixAt(dust.count++, pose.matrix);
         }
-        if (!p.dash || world.tick - p.tick >= 15) continue;
-        const dx = world.x - p.x,
-          dz = world.z - p.z;
-        const length = Math.hypot(dx, dz);
-        if (length < 0.1) continue;
-        streak.material.color.setHex(world.fighter.polarity === 'white' ? 0xafffff : 0xff6699);
-        for (let i = 0; i < 3; i++) {
-          const k = 0.77 + i * 0.06;
-          pose.position.set(p.x + k * dx, world.ground + 0.42 + 0.28 * i, p.z + k * dz);
-          pose.rotation.y = Math.atan2(dx, dz);
-          pose.scale.set(0.17 * (1 - t), 0.05 * (1 - t), length * (0.27 - i * 0.04));
-          pose.updateMatrix();
-          streak.setMatrixAt(streak.count++, pose.matrix);
-        }
       }
-      for (const mesh of [dust, streak]) {
-        mesh.visible = mesh.count > 0;
-        if (mesh.visible) mesh.instanceMatrix.needsUpdate = true;
-      }
+      dust.visible = dust.count > 0;
+      if (dust.visible) dust.instanceMatrix.needsUpdate = true;
     },
   };
 }
