@@ -16,7 +16,10 @@ import {
 } from 'three';
 import type { ProjectilePool } from '../../simulation/projectilePool';
 
-function createBatch(black: boolean, capacity: number, snow = false) {
+const whiteLight = { plain: {}, snow: { SNOW: 1 }, highland: { HIGHLAND: 1 } };
+type Light = keyof typeof whiteLight;
+
+function createBatch(black: boolean, capacity: number, light: Light = 'plain') {
   const geometry = black ? new OctahedronGeometry(1) : new IcosahedronGeometry(1, 1);
   const count = geometry.getAttribute('position').count;
   const edges = new Float32Array(count * 3);
@@ -25,22 +28,34 @@ function createBatch(black: boolean, capacity: number, snow = false) {
 
   // 선을 따로 그리지 않고 팔면체 삼각형의 무게중심 좌표로 모서리의 빛을 낸다.
   const material = new ShaderMaterial({
-    defines: black ? { DARK_SHOT: 1 } : snow ? { SNOW: 1 } : {},
+    defines: black ? { DARK_SHOT: 1 } : whiteLight[light],
     vertexShader: `
       attribute vec3 barycentric;
       varying vec3 edge;
       varying float facing;
+      #ifdef HIGHLAND
+        varying float nearShot;
+      #endif
       void main() {
         edge=barycentric;
         vec4 mv=modelViewMatrix*(instanceMatrix*vec4(position,1.0));
         vec3 n=normalize(normalMatrix*mat3(instanceMatrix)*normal);
         facing=max(dot(n,normalize(-mv.xyz)),0.0);
+        #ifdef HIGHLAND
+          // 화면 높이에 대한 지름의 비율. 같은 거리에 있는 탄은 창 크기가 달라도 같은 색이다.
+          float depth=-(modelViewMatrix*instanceMatrix[3]).z;
+          float diameter=projectionMatrix[1][1]*instanceMatrix[0][0]/max(.001,depth);
+          nearShot=smoothstep(.042,.059,diameter);
+        #endif
         gl_Position=projectionMatrix*mv;
       }
     `,
     fragmentShader: `
       varying vec3 edge;
       varying float facing;
+      #ifdef HIGHLAND
+        varying float nearShot;
+      #endif
       void main() {
         #ifdef DARK_SHOT
           // 저사양에서도 흑탄의 검은 면과 파편 사이에 심홍 경계가 남는다.
@@ -50,7 +65,11 @@ function createBatch(black: boolean, capacity: number, snow = false) {
           vec3 tint=mix(ink,edgeTint,rim);
         #else
           vec3 tint=mix(vec3(0.025,0.84,2.3),vec3(1.2,1.62,1.82),smoothstep(0.32,0.9,facing));
-          #ifdef SNOW
+          #ifdef HIGHLAND
+            // 맞닿은 백탄의 앞면은 흰색으로 두고 옆면을 청색으로 구분한다.
+            float rim=1.0-smoothstep(.16,.61,facing);
+            tint=mix(tint,vec3(.012,.59,1.62),nearShot*rim);
+          #elif defined(SNOW)
             tint=mix(vec3(0.008,0.016,0.084),tint,smoothstep(.31,.52,facing));
           #endif
         #endif
@@ -70,11 +89,11 @@ export function createProjectiles(
   scene: Scene,
   hostile: ProjectilePool,
   homing: ProjectilePool,
-  snow = false,
+  light: Light,
 ) {
   const pools = [hostile, homing];
   const capacity = hostile.capacity + homing.capacity;
-  const white = createBatch(false, capacity, snow);
+  const white = createBatch(false, capacity, light);
   const black = createBatch(true, capacity);
   emitLight(white, black);
   // 아군 유도탄만 속도 방향으로 가늘어지는 꼬리를 붙인다.
