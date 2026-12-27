@@ -1,0 +1,42 @@
+{
+  "seed": 22,
+  "steps": [
+    { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 240 },
+    {
+      "input": [
+        { "kind": "button", "button": "right", "down": false },
+        { "kind": "key", "code": "ArrowRight", "down": true }
+      ],
+      "ticks": 39
+    },
+    { "input": [{ "kind": "key", "code": "ArrowRight", "down": false }], "ticks": 6 },
+    { "input": [{ "kind": "key", "code": "Space", "down": true }], "ticks": 1 },
+    {
+      "input": [{ "kind": "key", "code": "Space", "down": false }],
+      "ticks": 20,
+      "expect": {
+        "tick": 306,
+        "events": [{ "type": "BEAM_START", "tick": 306, "polarity": "white" }]
+      }
+    },
+    {
+      "ticks": 8,
+      "capture": true,
+      "expect": {
+        "tick": 314,
+        "player": { "airborne": true, "hp": 89, "gauge": 32 },
+        "hazards": { "beams": [{ "color": "white", "contact": null }] }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "tick": 315,
+        "player": { "airborne": true, "hp": 88.3, "gauge": 32 },
+        "hazards": { "beams": [{ "color": "white", "contact": "HIT" }] },
+        "events": [{ "type": "HIT", "tick": 315, "source": "beam", "damage": 0.7 }]
+      }
+    }
+  ]
+}
