@@ -5,6 +5,8 @@ import type { Beam } from '../../simulation/beamRegistry';
 import type { World } from '../../simulation/worldRuntime';
 import { emitLight } from '../engine/bloom';
 
+export const guardRadius = 1.28;
+
 export function beamRadiusAt(tick: number, firesAt: number) {
   return tick < firesAt ? 0.05 : hazards.beamRadius;
 }

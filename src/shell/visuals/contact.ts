@@ -10,10 +10,12 @@ import {
   type Scene,
 } from 'three';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
-import { beamEndpoint } from './beam';
+import { hazards } from '../../domain/combat/constants';
+import { beamEndpoint, guardRadius } from './beam';
 import { emitLight } from '../engine/bloom';
 import {
   absorbPattern,
+  fracturePattern,
   sparkPattern,
   slashPattern,
   redSlashPattern,
@@ -96,9 +98,16 @@ export function createContact(scene: Scene, world: World) {
       case 'BLOCK':
       case 'HIT':
       case 'PIERCE':
-        if (world.fighter.reaction?.tick !== event.tick) return;
-        kick(event.tick, event.type === 'BLOCK' ? 0.017 : 0.035);
-        if (event.type === 'HIT' || event.source === 'beam') return;
+        if (event.source === 'beam') return;
+        if (world.fighter.reaction?.tick === event.tick)
+          kick(event.tick, event.type === 'BLOCK' ? 0.017 : 0.035);
+        if (event.shot) {
+          spot.mode = fracturePattern;
+          spot.tint = event.shot.polarity === 'white' ? cyan : red;
+          spot.power = 1;
+          break;
+        }
+        if (event.type === 'HIT' || world.fighter.reaction?.tick !== event.tick) return;
         spot.mode = 'burst';
         spot.center.set(
           world.x + 0.73 * Math.sin(world.facing),
@@ -148,6 +157,16 @@ export function createContact(scene: Scene, world: World) {
         return;
     }
     spot.facing = world.facing;
+    if ('shot' in event && event.shot) {
+      const { x, y, z } = event.shot;
+      const radius = event.type === 'HIT' ? hazards.playerRadius : guardRadius;
+      spot.center.set(
+        world.x + x * radius,
+        world.ground + hazards.playerHeight + y * radius,
+        world.z + z * radius,
+      );
+      spot.facing = Math.atan2(x, -z);
+    }
     spot.rising = event.type === 'MELEE_HIT' && event.comboStep === 2;
     spot.cut = 0;
     if (

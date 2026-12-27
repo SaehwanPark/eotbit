@@ -12,11 +12,12 @@ import type { Polarity } from '../domain/combat/polarity';
 import { seconds, type Seconds } from '../domain/shared/units';
 import { control, type Controls } from './controls';
 import type { Enemy } from './enemyRuntime';
-import type { Emit } from './events';
+import type { Emit, ShotContact } from './events';
 import { HZ, FIXED_DT } from './fixedLoop';
 import { InputBuffer } from './inputBuffer';
 
 type ComboStep = 1 | 2 | 3;
+type DefenseSource = IncomingAttack['kind'] | 'wave';
 type Attack = {
   kind: 'ATTACK';
   comboStep: ComboStep;
@@ -76,9 +77,11 @@ export class Fighter {
   private reserve = { white: 0, black: 0 };
   auraUntil = 0;
   lastDefense: DefenseEvent['type'] | null = null;
+  lastDefenseSource: DefenseSource | null = null;
   defenseAt = -Infinity;
   reaction: {
     kind: 'HIT' | 'PIERCE' | 'BLOCK' | 'GUARD_BREAK';
+    source: DefenseSource;
     tick: number;
     angle: number;
   } | null = null;
@@ -423,7 +426,7 @@ export class Fighter {
     this.pending.clear();
   }
 
-  defend(incoming: IncomingAttack, inGuardArc: boolean, angle = 0) {
+  defend(incoming: IncomingAttack, inGuardArc: boolean, angle = 0, shot?: ShotContact) {
     const event = resolveDefense(
       {
         action: this.snapshot(),
@@ -473,6 +476,7 @@ export class Fighter {
       this.recoverAt = this.now + ticks(result.guardBreak.recoveryDelay);
       this.emit({ type: 'GUARD_BREAK', tick: this.now });
     }
+    const source = incoming.kind === 'projectile' && incoming.wave ? 'wave' : incoming.kind;
     // 판정과 별개로 한 번의 충격에만 자세를 싣는다. 지속 피해로 반동을 다시 시작하지 않는다.
     const kind = result.guardBreak ? 'GUARD_BREAK' : event.type;
     if (kind === 'GUARD_BREAK' || kind === 'BLOCK' || kind === 'HIT' || kind === 'PIERCE') {
@@ -484,7 +488,7 @@ export class Fighter {
         result.guardBreak ||
         (entry && (!this.reaction || this.now - this.reaction.tick >= 8 || this.hp <= 0))
       )
-        this.reaction = { kind, tick: this.now, angle };
+        this.reaction = { kind, tick: this.now, angle, source };
     }
     // 빔의 매 틱 수치는 상태로 조회하고 진입 및 판정이 달라진 순간만 알린다.
     if (
@@ -496,6 +500,7 @@ export class Fighter {
         type: event.type,
         tick: this.now,
         source: incoming.kind,
+        ...(shot ? { shot } : {}),
         ...(incoming.kind === 'projectile' && incoming.counterGauge ? { counter: true } : {}),
         damage: event.damage,
         stamina: this.stamina,
@@ -504,6 +509,7 @@ export class Fighter {
     }
     this.defenseAt = this.now;
     this.lastDefense = event.type;
+    this.lastDefenseSource = source;
     return event;
   }
 

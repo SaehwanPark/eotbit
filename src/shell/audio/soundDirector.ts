@@ -1,5 +1,6 @@
 import { music } from './music';
 import { resonance } from './resonance';
+import { incomingSound } from './incoming';
 import { Howl, Howler } from 'howler';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { cueFor, isSaberCue, saberCues, spriteMap, type Cue, type SaberCue } from './cues';
@@ -54,6 +55,7 @@ export function soundDirector(manual: boolean) {
   const effectsToggle = document.querySelector<HTMLInputElement>('#effects-mute');
   const humToggle = document.querySelector<HTMLInputElement>('#hum-mute');
   const hum = resonance();
+  const incoming = incomingSound();
   const voices = new Voices();
   const channels: Howl[] = [];
   const soundtrack = music();
@@ -86,7 +88,10 @@ export function soundDirector(manual: boolean) {
     effects = level;
     for (const sound of channels) sound?.volume(0.56 * level);
     for (const [cue, sound] of samples) sound.volume(saberCues[cue][3] * level);
-    if (!level) blade.stop();
+    if (!level) {
+      blade.stop();
+      incoming.stop();
+    }
   });
   // 이전 단일 음소거 설정만 남아 있는 저장이나 스크립트와 호환한다.
   const legacyMuted = readStoredFlag(legacyMuteKey);
@@ -128,6 +133,7 @@ export function soundDirector(manual: boolean) {
     playing.length = 0;
     blade.stop();
     hum.stop();
+    incoming.stop();
     voices.clear();
   }
   function stop(reset = false) {
@@ -279,6 +285,7 @@ export function soundDirector(manual: boolean) {
     if (!audible) {
       blade.stop();
       hum.stop();
+      incoming.stop();
       return;
     }
     const { action } = world.fighter;
@@ -301,8 +308,13 @@ export function soundDirector(manual: boolean) {
         fadeTail(voice);
     }
     if (humMuted) blade.stop();
-    else blade.sync(world, activeEffects * (duck ? 0.18 : beam ? 0.36 : 1));
+    else
+      blade.sync(
+        world,
+        activeEffects * (duck ? 0.18 : beam || world.barrage.pressingBeam ? 0.36 : 1),
+      );
     hum.sync(beam ? world.fighter.polarity : null, duck, activeEffects);
+    incoming.sync(world, activeEffects * (duck ? 0.22 : beam ? 0.52 : 1));
   }
   return { playSound, stop, sustain };
 }

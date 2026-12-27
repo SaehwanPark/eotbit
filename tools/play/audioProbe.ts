@@ -8,6 +8,7 @@ type AudioProbe = {
   hums: string[];
   active: number;
   beam: number;
+  incoming: number;
   outputMs: number;
 };
 
@@ -48,18 +49,37 @@ export async function installAudioProbe(page: Page) {
         return labels.size;
       };
       const live = new Map<AudioBufferSourceNode, string>();
+      // 검 험은 디코딩한 파일이다. 직접 합성한 접근음·피격음은 따로 세고 음소거 검사에 포함한다.
+      const generated = new WeakSet<AudioBuffer>();
+      const create = AudioContext.prototype.createBuffer;
+      AudioContext.prototype.createBuffer = function (...args) {
+        const buffer = create.apply(this, args);
+        generated.add(buffer);
+        return buffer;
+      };
+      const incoming = {
+        sources: new Set<AudioScheduledSourceNode>(),
+        track(source: AudioScheduledSourceNode) {
+          this.sources.add(source);
+          source.addEventListener('ended', () => this.sources.delete(source));
+        },
+      };
       let outputMs = 0,
         beam = 0;
       const oscillate = OscillatorNode.prototype.start;
       OscillatorNode.prototype.start = function (...args) {
-        beam++;
-        this.addEventListener('ended', () => beam--);
+        if (this.type === 'sawtooth') incoming.track(this);
+        else {
+          beam++;
+          this.addEventListener('ended', () => beam--);
+        }
         return oscillate.apply(this, args);
       };
       const play = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args) {
         const buffer = this.buffer;
-        if (buffer && buffer.duration > 0.01) {
+        if (buffer && this.loop && generated.has(buffer)) incoming.track(this);
+        else if (buffer && buffer.duration > 0.01) {
           const ms = Math.round(buffer.duration * 1000);
           const offset = Math.round((args[1] ?? 0) * 1000);
           sampleRate = buffer.sampleRate;
@@ -82,7 +102,8 @@ export async function installAudioProbe(page: Page) {
         hums: Array.from(live.keys())
           .filter((source) => source.loop && source.buffer)
           .map((source) => labels.get(pcm.key(source.buffer!)) ?? '미확인'),
-        active: live.size,
+        active: live.size + incoming.sources.size,
+        incoming: incoming.sources.size,
         beam,
         outputMs,
         loops: Array.from(live.keys())

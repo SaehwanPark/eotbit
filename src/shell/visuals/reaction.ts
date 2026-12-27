@@ -3,10 +3,32 @@ import type { World } from '../../simulation/worldRuntime';
 
 export function react(world: World, body: Group, blade: Group) {
   const impact = world.fighter.reaction;
-  if (!impact || (impact.kind === 'GUARD_BREAK' && world.fighter.hp > 0)) return 0;
+  const { pressingBeam, pressedAt } = world.barrage;
+  if (pressingBeam) {
+    // 빔은 무릎과 손목을 눌러 버틴다. 이탈하면 같은 틱에 하중을 걷는다.
+    const angle = Math.atan2(pressingBeam.x - world.x, world.z - pressingBeam.z) - world.facing;
+    const load =
+      (0.78 + 0.22 * MathUtils.smoothstep(world.tick - pressedAt, 0, 8)) *
+      (world.fighter.action.kind === 'GUARD_BREAK' ? 0.32 : 1);
+    const lean = (pressingBeam.contact === 'PIERCE' ? 0.25 : 0.32) * load;
+    body.rotation.x += Math.cos(angle) * lean;
+    body.rotation.z += Math.sin(angle) * lean;
+    body.position.y -= 0.11 * load;
+    blade.rotation.z -= 0.18 * load;
+    blade.position.z += Math.min(Math.max(0, -0.39 - blade.position.z), 0.1 * load);
+  }
+  if (
+    !impact ||
+    ((impact.source === 'beam' || impact.kind === 'GUARD_BREAK') && world.fighter.hp > 0)
+  )
+    return 0;
   const age = world.tick - impact.tick;
-  if (age >= 15) return 0;
-  const force = (1 - age / 15) ** 2;
+  const shot = impact.source === 'projectile';
+  const duration = shot ? 11 : 15;
+  if (age >= duration) return 0;
+  const force =
+    (shot ? 1 - MathUtils.smoothstep(age, 0, duration) : (1 - age / duration) ** 2) *
+    (pressingBeam ? 0.45 : 1);
   const block = impact.kind === 'BLOCK';
   const angle = impact.angle - world.facing;
   const strength = force * (block ? 0.12 : impact.kind === 'PIERCE' ? 0.29 : 0.43);
@@ -19,7 +41,7 @@ export function react(world: World, body: Group, blade: Group) {
   const kind = world.fighter.action.kind;
   blade.position.z += kind === 'LOCOMOTION' || kind === 'GUARD_BREAK' ? Math.min(gap, push) : push;
   blade.rotation.z += block ? strength : -strength * (kind === 'GUARD_BREAK' ? 0.13 : 1.28);
-  return Math.sin((Math.PI * age) / 15) * (block ? 0.04 : 0.15);
+  return Math.sin((Math.PI * age) / duration) * (block ? 0.04 : 0.15);
 }
 
 const inverse = new Quaternion(),

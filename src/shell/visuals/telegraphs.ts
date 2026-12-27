@@ -14,7 +14,7 @@ import {
   type Scene,
 } from 'three';
 import { hazards } from '../../domain/combat/constants';
-import { beamFx, contactPoint } from './beam';
+import { beamFx, contactPoint, guardRadius } from './beam';
 import type { World } from '../../simulation/worldRuntime';
 
 // 단색 전조는 뒷면과 앞면을 나눠 그려도 같은 색이 겹친다.
@@ -93,13 +93,13 @@ export function createTelegraphs(scene: Scene, world: World) {
   const warnings = Array.from({ length: world.field ? 8 : 1 }, () => chargeSignal(scene, world));
   const guard = new Group();
   const shield = new Mesh(
-    new SphereGeometry(1.28, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.29),
+    new SphereGeometry(guardRadius, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.29),
     translucent(0x54dfff, 0.1),
   );
   shield.rotation.x = -Math.PI / 2;
   const boundary = new Mesh(new TorusGeometry(1.01, 0.017, 5, 56), translucent(0xbdffff, 0.85));
   boundary.position.z = -0.79;
-  const aura = new Mesh(new SphereGeometry(1.28, 32, 20), translucent(0x6cffff, 0.12));
+  const aura = new Mesh(new SphereGeometry(guardRadius, 32, 20), translucent(0x6cffff, 0.12));
   const flash = new Mesh(new RingGeometry(0.8, 1, 32), translucent(0xc8ffff, 0.8));
   flash.material.blending = AdditiveBlending;
   flash.position.z = -1;
@@ -162,6 +162,7 @@ export function createTelegraphs(scene: Scene, world: World) {
     const perfect = absorbing && fighter.perfectBeamAt >= absorbedAt && age < 18;
     const impact =
       elapsed < 10 &&
+      !(fighter.lastDefense === 'PIERCE' && fighter.lastDefenseSource !== 'wave') &&
       fighter.lastDefense !== 'HIT' &&
       fighter.lastDefense !== 'EVADE' &&
       fighter.lastDefense !== 'ABSORB_BEAM' &&
@@ -179,14 +180,14 @@ export function createTelegraphs(scene: Scene, world: World) {
     if (absorbing) {
       contactPoint(lens.position, world);
       lens.position.y -= hazards.playerHeight;
-      lens.position.z += 1.28;
+      lens.position.z += guardRadius;
     } else lens.position.set(0, 0, 0);
     shield.material.opacity = absorbing ? 0.064 : 0.1;
     boundary.material.opacity = absorbing ? 0.45 : 0.85;
     lens.scale.z = absorbing ? 0.73 : 1;
-    if (absorbing) lens.position.z -= 1.28 * (1 - lens.scale.z);
+    if (absorbing) lens.position.z -= guardRadius * (1 - lens.scale.z);
     flash.visible = absorbing ? perfect : impact;
-    flash.position.z = absorbing ? -1.28 : -1;
+    flash.position.z = absorbing ? -guardRadius : -1;
     flash.scale.setScalar(perfect ? 0.61 + age * 0.059 : 0.23 + elapsed * 0.088);
     flash.material.color.set(color);
     flash.material.opacity = perfect ? 1 - age / 18 : Math.max(0, 0.96 - elapsed * 0.09);

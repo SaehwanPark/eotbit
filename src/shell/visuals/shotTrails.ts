@@ -14,6 +14,7 @@ import {
 } from 'three';
 import { hazards } from '../../domain/combat/constants';
 import type { World } from '../../simulation/worldRuntime';
+import { approachingShot } from '../approach';
 
 // 탄의 본체와 별도로 한 번에 그리는 속도 방향 잔광·발밑 반사광이다.
 export function createShotTrails(scene: Scene, world: World) {
@@ -33,7 +34,9 @@ export function createShotTrails(scene: Scene, world: World) {
   shape.setAttribute('origin', centers);
   shape.setAttribute('velocity', velocities);
 
+  const uniforms = { incoming: { value: -1 }, proximity: { value: 0 } };
   const material = new ShaderMaterial({
+    uniforms,
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
@@ -41,12 +44,16 @@ export function createShotTrails(scene: Scene, world: World) {
     vertexShader: `
       attribute vec4 origin;
       attribute vec4 velocity;
+      uniform int incoming;
+      uniform float proximity;
       varying vec3 uvLayer;
+      varying float approach;
       varying float dark;
       varying float opacity;
       void main(){
         float r=abs(origin.w);
         dark=1.-step(0.,origin.w);
+        approach=gl_InstanceID==incoming ? proximity : 0.;
         uvLayer=position;
         vec4 p=viewMatrix*vec4(origin.xyz,1.);
         opacity=1.;
@@ -55,18 +62,30 @@ export function createShotTrails(scene: Scene, world: World) {
         }else if(position.z<1.5){
           vec3 v=mat3(viewMatrix)*velocity.xyz;
           float back=position.y*.5+.5;
-          vec2 across=vec2(-v.y,v.x)/max(.01,length(v.xy));
+          // 정면 탄은 원근 투영된 진행 방향으로만 짧게 꼬리를 드러낸다.
+          vec2 projected=v.xy;
+          if(approach>0.) projected-=p.xy*v.z/min(-.01,p.z);
+          vec2 flight=projected/max(.01,length(projected));
+          vec2 across=vec2(-flight.y,flight.x);
           p.xyz-=v*.113*back;
+          p.xy-=flight*back*approach*clamp(2.9*r-.113*length(projected),0.,1.45*r);
           p.xy+=across*position.x*r*(1.-.76*back);
         }else{
           float h=origin.y-velocity.w;
-          p=viewMatrix*vec4(origin.x+position.x*r*3.5,velocity.w+.084,origin.z+position.y*r*3.5,1.);
+          vec2 ground=position.xy*3.5;
+          if(approach>0. && length(velocity.xz)>.01){
+            vec2 ahead=normalize(velocity.xz);
+            vec2 side=vec2(ahead.y,-ahead.x);
+            ground=side*position.x*(3.5-1.9*approach)+ahead*(position.y*(3.5+.3*approach)-.44*approach);
+          }
+          p=viewMatrix*vec4(origin.x+ground.x*r,velocity.w+.084,origin.z+ground.y*r,1.);
           opacity=1.-smoothstep(1.1,3.,h);
         }
         gl_Position=projectionMatrix*p;
       }`,
     fragmentShader: `
       varying vec3 uvLayer;
+      varying float approach;
       varying float dark,opacity;
       void main(){
         vec3 hue=mix(vec3(.15,.79,1.),vec3(1.,.025,.13),dark);
@@ -79,8 +98,10 @@ export function createShotTrails(scene: Scene, world: World) {
           float center=1.-smoothstep(.0,1.,abs(uvLayer.x));
           brightness=(center*.36+pow(center,7.)*.54)*pow(1.-back,1.35);
           if(dark>.5)brightness*=mix(.21,1.,smoothstep(.08,.35,abs(uvLayer.x)));
+          float seam=1.-smoothstep(.04,.28,abs(abs(uvLayer.x)-.48));
+          brightness=mix(brightness,(.16*center+.65*seam)*(1.-back*back),approach);
         }else{
-          brightness=.27*pow(max(0.,1.-d),2.4);
+          brightness=(.27+.12*approach)*pow(max(0.,1.-d),2.4);
         }
         gl_FragColor=vec4(hue,opacity*brightness);
         #include <colorspace_fragment>
@@ -131,6 +152,9 @@ export function createShotTrails(scene: Scene, world: World) {
     warning.visible = false;
     let n = 0;
     if (!mesh.visible) return;
+    const shot = approachingShot(world);
+    uniforms.incoming.value = shot?.index ?? -1;
+    uniforms.proximity.value = shot?.near ?? 0;
     shape.instanceCount = shots.count;
     for (let i = 0; i < shots.count; i++) {
       const x = shots.x[i]!,

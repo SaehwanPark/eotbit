@@ -24,7 +24,7 @@
 
 검사의 투구, 양쪽 견갑과 가죽 목깃(`public/assets/armor.glb`)은 [Blender 스크립트](tools/art/armor.py)로 직접 조형했다. 판금과 가죽의 정점 색과 재질을 파일에 넣었다. 외장 파일을 읽지 못하면 기존 Three.js 투구와 어깨판을 사용한다.
 
-선돌지기, 그늘바람, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음·두 번째 동색 처치의 울림을 포함한 효과음 39개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔의 [지속 공명](src/shell/audio/resonance.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `pnpm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
+선돌지기, 그늘바람, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음·두 번째 동색 처치의 울림을 포함한 효과음 39개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔 흡수의 [지속 공명](src/shell/audio/resonance.ts)과 [탄의 접근음·빔에 맞을 때의 마찰음](src/shell/audio/incoming.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `pnpm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
 
 ## 바람마루 음악과 바람 소리
 
