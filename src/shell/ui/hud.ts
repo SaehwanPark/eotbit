@@ -293,7 +293,7 @@ export function promptFor(world: World) {
     return '';
   }
   if (fighter.action.kind === 'RELEASE_RANGED') return '';
-  if (fighter.rhythmReady) return 'Shift   ·   칼 바꾸기';
+  if (fighter.rhythmCueReady) return 'Shift   ·   칼 바꾸기';
   if (tick - fighter.deniedAt < 42 && fighter.deniedAt >= fighter.defenseAt)
     return '해방 게이지 ' + releaseThreshold + ' 필요';
   if (tick - world.rewards.lastTriple < 90 && world.rewards.lastTriple >= fighter.defenseAt)

@@ -161,6 +161,7 @@ export function exposeSession(
         sprinting: world.fighter.sprinting,
         action: world.fighter.snapshot(),
         rhythmReady: world.fighter.rhythmReady,
+        rhythmCueReady: world.fighter.rhythmCueReady,
         polarity: world.fighter.polarity,
         stamina: world.fighter.stamina,
         hp: world.fighter.hp,

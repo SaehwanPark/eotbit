@@ -158,7 +158,7 @@ try {
         changes.map((e) => (e.isRhythm ? 'rhythm' : 'switch')),
       );
       assert.equal(color, player.polarity === 'white' ? '백' : '흑');
-      if (player.rhythmReady) assert.match(message ?? '', /Shift/);
+      assert.equal(message?.includes('Shift'), player.rhythmCueReady);
       if (!changes.length) continue;
       count += changes.length;
       const last = changes.at(-1)!;

@@ -26,7 +26,7 @@ export function createSaberMotion(
   blade.rotation.order = 'YXZ';
 
   return (fighter: Fighter) => {
-    const { action, age, now, polarity } = fighter;
+    const { action, age, now, polarity, rhythmCueReady } = fighter;
     const black = polarity === 'black';
     const accent = black ? 0xff286b : 0x52eaff;
     light.color.set(black ? 0x180820 : 0xcfffff).multiplyScalar(black ? 1 : 2.1);
@@ -43,11 +43,11 @@ export function createSaberMotion(
     slash(fighter, glow);
     const sinceSwitch = now - fighter.lastSwitch;
     const success = fighter.lastSwitch === fighter.lastRhythm && sinceSwitch < 8;
-    pulse.visible = fighter.rhythmReady || success;
+    pulse.visible = rhythmCueReady || success;
     if (pulse.visible) {
-      pulse.material.color.set(fighter.rhythmReady ? 0xffffff : accent);
-      pulse.material.opacity = fighter.rhythmReady ? 0.88 : 0.86 * (1 - sinceSwitch / 8);
-      pulse.scale.setScalar(fighter.rhythmReady ? 0.93 : 0.71 + sinceSwitch / 13);
+      pulse.material.color.set(rhythmCueReady ? 0xffffff : accent);
+      pulse.material.opacity = rhythmCueReady ? 0.88 : 0.86 * (1 - sinceSwitch / 8);
+      pulse.scale.setScalar(rhythmCueReady ? 0.93 : 0.71 + sinceSwitch / 13);
     }
     if (action.kind === 'RELEASE_RANGED') {
       const phase = age / (action.end - fighter.started);
