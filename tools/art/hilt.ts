@@ -53,7 +53,7 @@ export function measureGrip(root: Object3D, blade: Object3D, margin = 0) {
 }
 
 // 두 부품의 실제 삼각형을 검 좌표계로 옮기고 모서리가 다른 삼각형의 면을 통과하는지 양방향으로 본다.
-function triangles(part: Mesh, inverse: Matrix4) {
+export function triangles(part: Mesh, inverse: Matrix4) {
   const transform = new Matrix4().multiplyMatrices(inverse, part.matrixWorld);
   const points = part.geometry.getAttribute('position');
   const index = part.geometry.index;
@@ -67,8 +67,7 @@ function triangles(part: Mesh, inverse: Matrix4) {
   return result;
 }
 
-export function cutsHandle(upper: Mesh, grip: Mesh, inverse: Matrix4) {
-  const steel = triangles(grip, inverse);
+export function cuttingTest() {
   const ray = new Ray(),
     hit = new Vector3();
   function through(a: Vector3, b: Vector3, face: Triangle) {
@@ -84,9 +83,15 @@ export function cutsHandle(upper: Mesh, grip: Mesh, inverse: Matrix4) {
       through(edge.c, edge.a, face)
     );
   }
+  return (a: Triangle, b: Triangle) => cuts(a, b) || cuts(b, a);
+}
+
+export function cutsHandle(upper: Mesh, grip: Mesh, inverse: Matrix4) {
+  const steel = triangles(grip, inverse);
+  const intersect = cuttingTest();
   return triangles(upper, inverse).some(
     (a) =>
       (guard.intersectsTriangle(a) || handle.intersectsTriangle(a)) &&
-      steel.some((b) => cuts(a, b) || cuts(b, a)),
+      steel.some((b) => intersect(a, b)),
   );
 }

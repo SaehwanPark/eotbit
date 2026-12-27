@@ -1,0 +1,88 @@
+{
+  "seed": 2026,
+  "mode": "training",
+  "steps": [
+    { "ticks": 1, "capture": true },
+    {
+      "ticks": 6,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "KeyW", "down": true }],
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" }, "moving": true, "sprinting": false }
+      }
+    },
+    {
+      "ticks": 32,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "KeyV", "down": true }],
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" }, "moving": true, "sprinting": true }
+      }
+    },
+    {
+      "ticks": 3,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" }, "moving": true, "sprinting": true }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "button", "button": "right", "down": true }
+      ],
+      "expect": {
+        "player": {
+          "action": { "kind": "GUARD", "elapsed": 0 },
+          "moving": false,
+          "sprinting": false
+        }
+      }
+    },
+    { "ticks": 1, "capture": true },
+    { "ticks": 2, "capture": true },
+    { "ticks": 4, "capture": true },
+    { "ticks": 6, "capture": true },
+    { "ticks": 8, "capture": true },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "button", "button": "right", "down": false }],
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" }, "moving": false, "sprinting": false }
+      }
+    },
+    { "ticks": 5, "capture": true },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "KeyD", "down": true }],
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" }, "moving": true, "sprinting": false }
+      }
+    },
+    { "ticks": 6, "capture": true },
+    { "ticks": 11, "capture": true },
+    { "ticks": 9, "capture": true },
+    {
+      "ticks": 1,
+      "capture": true,
+      "input": [{ "kind": "key", "code": "KeyD", "down": false }],
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" }, "moving": false, "sprinting": false }
+      }
+    },
+    { "ticks": 3, "capture": true },
+    { "ticks": 7, "capture": true },
+    {
+      "ticks": 16,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" }, "moving": false, "sprinting": false }
+      }
+    }
+  ]
+}

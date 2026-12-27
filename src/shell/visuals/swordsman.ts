@@ -145,12 +145,6 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       -lean * side - 0.16 * turn + 0.034 * idle * Math.sin(wave * 1.9),
       'YXZ',
     );
-    cloak(
-      wave,
-      fighter.hp > 0 ? wind : 0,
-      fighter.hp > 0 ? side * wind + 0.85 * turn : 0,
-      fighter.hp > 0 ? 0 : MathUtils.smoothstep(world.tick - fighter.fallenAt, 54, 84),
-    );
     rim.setHex(
       world.field?.layout.stageId === 1 && fighter.polarity === 'white'
         ? 0xa9c0c5
@@ -266,6 +260,13 @@ export function createSwordsman(kit: ArmorKit | null = null) {
     body.position.x -= body.matrix.elements[4]! * 0.89;
     body.position.z -= body.matrix.elements[6]! * 0.89;
     body.position.y += (1 - body.matrix.elements[5]!) * 0.89;
+    cloak(
+      wave,
+      fighter.hp > 0 ? wind : 0,
+      fighter.hp > 0 ? side * wind - 0.45 * turn : 0,
+      fighter.hp > 0 ? 0 : MathUtils.smoothstep(world.tick - fighter.fallenAt, 54, 84),
+      world,
+    );
     updateArmor();
     trail(fighter, length, danger);
     return discharge(world, danger);

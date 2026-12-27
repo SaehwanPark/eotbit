@@ -1,5 +1,6 @@
 import type { ArmorKit } from './armorKit';
 import type { GroundStroke } from './groundStroke';
+import { bootSupport } from './bootSupport';
 import { armorBatch } from './armorBatch';
 import { gripSpacing, shoulderHeight, shoulderWidth } from './grip';
 import {
@@ -77,6 +78,8 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     const upper = thigh.finish(),
       lower = shin.finish(),
       shoe = sole.finish();
+    lower.name = side > 0 ? 'RightShin' : 'LeftShin';
+    upper.name = side > 0 ? 'RightThigh' : 'LeftThigh';
     shoe.name = side > 0 ? 'RightBoot' : 'LeftBoot';
     lower.geometry.translate(0, 0.43, 0);
     shoe.geometry.translate(0, 0.79, 0);
@@ -85,6 +88,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       knee = new Vector3(),
       axis = new Vector3(),
       bend = new Vector3();
+    const support = bootSupport(shoe);
     function align(mesh: Mesh, start: Vector3, end: Vector3, length: number) {
       axis.subVectors(end, start);
       mesh.position.copy(start);
@@ -138,7 +142,6 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
         plant,
       );
       ankle.lerp(axis.set(side * 0.22, 0.144, 0.56), kneel);
-      shoe.position.copy(ankle);
       shoe.rotation.set(
         pitch + slope * (1 - kneel) + 1.18 * kneel,
         (world.facing - foot.heading) * (1 - plant) - side * (0.18 + unload * 0.22) * plant,
@@ -146,13 +149,15 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
         'YXZ',
       );
       hip.set(side * 0.155, 0.893 + drop, side * twist * 0.16);
+      support(world, ankle, hip, foot.planted || foot.lift < 0.018, cos, sin);
       axis.subVectors(ankle, hip);
       const length = axis.length();
       axis.normalize();
       bend.set(side * 0.22 + 0.64 * Math.sin(foot.heading - world.facing), 0, -1);
       bend.addScaledVector(axis, -bend.dot(axis)).normalize();
       knee
-        .lerpVectors(hip, ankle, 0.52)
+        // 허벅지보다 짧은 정강이(0.36m)는 최대 0.50m 안에서 무릎을 잇는다.
+        .lerpVectors(hip, ankle, Math.max(0.52, 1 - 0.5 / Math.max(0.5, length)))
         .addScaledVector(bend, Math.sqrt(Math.max(0, 0.42 ** 2 - length ** 2 * 0.25)));
       knee.lerp(bend.set(side * 0.233, 0.147, -0.085), kneel);
       align(upper, hip, knee, 0.43);
