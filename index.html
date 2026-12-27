@@ -34,8 +34,8 @@
         </div>
         <div class="location">
           <div>
-            <small id="site">훈련장</small>
-            <h1>바람마루</h1>
+            <h1 id="site">훈련장</h1>
+            <small>바람마루</small>
           </div>
           <img src="/crest.svg" alt="" />
         </div>
@@ -84,23 +84,24 @@
           <span><kbd>R</kbd> <span id="restart-label">다시 시작</span></span>
         </div>
         <div class="controls">
-          <span class="extra-key"><kbd>WASD</kbd> 이동</span>
-          <span><kbd>Tab</kbd> 표적 고정</span>
-          <span class="extra-key cycle-key"><kbd>C</kbd> 표적 변경</span>
-          <span><kbd>Space</kbd> 점프</span><span><kbd>V</kbd> 대시</span>
-          <span><kbd>좌클릭</kbd> 약공격</span>
+          <span class="extra-key" data-learn="MOVE_START"><kbd>WASD</kbd> 이동</span>
+          <span data-learn="ATTACK_START"><kbd>좌클릭</kbd> 약공격</span>
+          <span data-learn="LOCK"><kbd>Tab</kbd> 표적 고정</span>
+          <span class="extra-key cycle-key" data-training><kbd>C</kbd> 표적 변경</span>
+          <span data-learn="DODGE"><kbd>V</kbd> 대시</span>
+          <span data-learn="JUMP"><kbd>Space</kbd> 점프</span>
           <span><kbd>우클릭</kbd> 막기</span>
           <span><kbd>Shift</kbd> 칼 전환</span>
-          <span class="extra-key" id="restart-key"><kbd>R</kbd> 재시작</span>
+          <span><kbd>I</kbd> 도움말</span>
+          <span class="extra-key" data-training><kbd>R</kbd> 재시작</span>
           <span class="extra-key" id="heal-key" hidden><kbd>H</kbd> 회복</span>
-          <span class="extra-key"><kbd>T</kbd> <span id="mode">바람마루</span></span>
-          <span class="extra-key" id="bgm-key"
+          <span class="extra-key" data-training><kbd>T</kbd> 바람마루</span>
+          <span class="extra-key" data-training id="bgm-key"
             ><kbd>M</kbd> <span id="bgm-state">배경음 끄기</span></span
           >
-          <span class="extra-key" id="effects-key"
+          <span class="extra-key" data-training id="effects-key"
             ><kbd>N</kbd> <span id="effects-state">효과음 끄기</span></span
           >
-          <span><kbd>I</kbd> 도움말</span>
         </div>
         <div class="releases">
           <small id="ready" hidden>해방 가능</small>

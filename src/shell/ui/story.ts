@@ -11,7 +11,7 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
   const chapter = c.data.stageId;
   const title = chapterNames[chapter - 1]!;
   document.title = '엇빛 · ' + title;
-  hud.querySelector('h1')!.textContent = title;
+  const difficulty = hud.querySelector('.location small')!;
   document.querySelector('canvas')?.setAttribute('aria-label', title);
   ending.querySelector('small')!.textContent = '제' + chapter + '장 · ' + title;
   ending.querySelector('h2')!.textContent =
@@ -46,9 +46,8 @@ export function createStory(world: World, hud: HTMLElement, ending: HTMLElement)
   let shown = false;
   return () => {
     showDifficulty();
-    const location = hud.querySelector('h1')!;
-    const caption = title + ' · ' + names[c.data.rating.difficulty];
-    if (location.textContent !== caption) location.textContent = caption;
+    const caption = names[c.data.rating.difficulty];
+    if (difficulty.textContent !== caption) difficulty.textContent = caption;
     const playing = c.finaleAt !== null || c.sunsetAt !== null;
     words.hidden = !playing;
     hud.classList.toggle('cinematic', playing);

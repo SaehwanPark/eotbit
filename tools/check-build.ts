@@ -92,6 +92,18 @@ try {
   await key('Enter');
   await page.locator('#chapter').waitFor({ state: 'hidden' });
   await resume();
+  assert.equal(await page.locator('.location small').innerText(), '어려움');
+  assert.deepEqual(await page.locator('.controls kbd:visible').allInnerTexts(), [
+    'WASD',
+    '좌클릭',
+    'Tab',
+    'V',
+    'Space',
+    '우클릭',
+    'Shift',
+    'I',
+  ]);
+  assert.equal(await page.locator('.releases kbd:visible').count(), 0);
   await key('KeyQ');
   await stone.waitFor();
   await key('KeyE');
