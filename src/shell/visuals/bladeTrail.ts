@@ -93,7 +93,9 @@ export function createBladeTrail(root: Group, blade: Group) {
     key.base.set(0, bladeBase, 0).applyMatrix4(blade.matrixWorld);
     key.tip.set(0, bladeBase + bladeLength * length, 0).applyMatrix4(blade.matrixWorld);
     if (now < action.activeAt - Number(ground)) return;
-    const start = Math.max(started, action.activeAt - (ground ? 3 : 1), now - span);
+    // 공중에서는 첫 접촉에 앞선 두 손목 위치까지 잇는다. 나타나는 시점은 판정 첫 틱이다.
+    const lead = heavy ? 1 : ground ? 3 : 2;
+    const start = Math.max(started, action.activeAt - lead, now - span);
     if (now <= start) return;
     tip.points.length = base.points.length = now - start + 1;
     for (let tick = start; tick <= now; tick++) {

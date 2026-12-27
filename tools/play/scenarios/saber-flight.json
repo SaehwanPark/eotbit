@@ -1,0 +1,129 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "steps": [
+    { "ticks": 1 },
+    {
+      "input": [{ "kind": "key", "code": "KeyW", "down": true }],
+      "ticks": 27,
+      "expect": { "player": { "moving": true } }
+    },
+    {
+      "input": [{ "kind": "key", "code": "KeyV", "down": true }],
+      "ticks": 45,
+      "expect": { "player": { "sprinting": true } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 42,
+      "expect": {
+        "player": { "action": { "kind": "LOCOMOTION" } },
+        "events": [{ "type": "ATTACK_START", "tick": 74 }]
+      }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "Space", "down": true },
+        { "kind": "key", "code": "Space", "down": false }
+      ],
+      "ticks": 3,
+      "capture": true,
+      "expect": { "player": { "airborne": true }, "events": [{ "type": "JUMP", "tick": 116 }] }
+    },
+    {
+      "ticks": 18,
+      "capture": true,
+      "expect": { "player": { "airborne": true, "action": { "kind": "LOCOMOTION" } } }
+    },
+    { "ticks": 13, "capture": true },
+    {
+      "ticks": 11,
+      "capture": true,
+      "expect": {
+        "player": { "airborne": false, "recoveringLanding": false },
+        "events": [{ "type": "LAND", "tick": 157 }]
+      }
+    },
+    { "ticks": 17 },
+    {
+      "input": [
+        { "kind": "key", "code": "Space", "down": true },
+        { "kind": "key", "code": "Space", "down": false }
+      ],
+      "ticks": 3,
+      "capture": true,
+      "expect": { "player": { "airborne": true }, "events": [{ "type": "JUMP", "tick": 178 }] }
+    },
+    { "ticks": 11 },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 4,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "startup" } },
+        "events": [{ "type": "ATTACK_START", "tick": 192 }]
+      }
+    },
+    {
+      "ticks": 2,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "startup" } } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": {
+          "airborne": true,
+          "action": { "kind": "ATTACK", "comboStep": 1, "phase": "active" }
+        }
+      }
+    },
+    { "ticks": 2, "capture": true },
+    {
+      "ticks": 2,
+      "capture": true,
+      "expect": {
+        "player": {
+          "action": { "kind": "ATTACK", "comboStep": 1, "phase": "active", "sinceHit": null }
+        }
+      }
+    },
+    {
+      "ticks": 1,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    { "ticks": 8, "capture": true },
+    {
+      "ticks": 7,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" } }
+      }
+    },
+    {
+      "ticks": 1,
+      "expect": {
+        "player": { "airborne": false, "recoveringLanding": true },
+        "events": [{ "type": "LAND", "tick": 219 }]
+      }
+    },
+    {
+      "ticks": 3,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "LOCOMOTION" }, "recoveringLanding": true } }
+    },
+    { "ticks": 8, "capture": true, "expect": { "player": { "recoveringLanding": true } } },
+    { "ticks": 1, "expect": { "player": { "recoveringLanding": false } } }
+  ]
+}

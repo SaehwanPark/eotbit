@@ -3,6 +3,7 @@ import { bladeBase, bladeLength, createBladeTrail } from './bladeTrail';
 import { createDischarge } from './discharge';
 import { stopBlade } from './bladeFloor';
 import { GroundStroke } from './groundStroke';
+import { createAirStroke } from './airStroke';
 import { carry } from './carry';
 import { fitGrip } from './grip';
 import { timing } from '../../domain/combat/constants';
@@ -115,6 +116,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
     inverse = new Quaternion();
   const updateSaber = createSaberMotion(root, body, blade, light, glow);
   const stroke = new GroundStroke();
+  const fly = createAirStroke();
   const trail = createBladeTrail(root, blade);
   const discharge = createDischarge(root, blade);
   let danger = false;
@@ -189,6 +191,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
     if (action.kind !== 'GUARD_BREAK' && action.kind !== 'RELEASE_RANGED') {
       carry(world, body, blade, crouch);
     }
+    const plunge = fly(world, root, body, blade);
     updateSaber(fighter);
     if (action.kind === 'LOCOMOTION' || dash) {
       const output = 0.45 + 0.09 * weight + 0.06 * run + 0.2 * gait.transfer;
@@ -286,7 +289,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
         crouch,
         guard
           ? 0.32 + pressure * 0.65
-          : action.kind === 'ATTACK' || action.kind === 'RELEASE_MELEE'
+          : (action.kind === 'ATTACK' && !action.aerial) || action.kind === 'RELEASE_MELEE'
             ? Math.min(1, fighter.age / 6, (action.end - world.tick) / 9) * 0.65
             : 0,
       ),
@@ -294,6 +297,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       recoil,
       stroke,
       load,
+      plunge,
     );
     // 상체를 골반 높이에서 기울여 허리와 다리가 떨어지지 않도록 한다.
     body.updateMatrix();

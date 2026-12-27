@@ -3,7 +3,7 @@ import { release } from '../../domain/combat/constants';
 import type { Fighter } from '../../simulation/fighter';
 import { fitGrip } from './grip';
 
-type Swing = Extract<Fighter['action'], { kind: 'ATTACK' | 'RELEASE_MELEE' }>;
+type Swing = Extract<Fighter['action'], { kind: 'RELEASE_MELEE' }>;
 
 const ready = { hand: new Vector3(), axis: new Vector3(), torso: new Vector3() },
   direction = new Vector3(),
@@ -21,8 +21,6 @@ function stroke(
   target: Vector3,
   contactTick: number,
 ) {
-  const heavy = action.kind === 'RELEASE_MELEE';
-  const downward = !heavy;
   const wind = Math.min(1, Math.max(0, (now - started) / (action.activeAt - started)));
   const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
   const settle = recovery * recovery * (3 - 2 * recovery);
@@ -31,21 +29,18 @@ function stroke(
     1,
     Math.max(0, (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1)),
   );
-  const sweep = (heavy ? -1 : 1) * (1 - 2 * phase);
-  const turn = (downward ? 0.12 : release.slashHalfAngle) * sweep;
+  const sweep = 2 * phase - 1;
+  const turn = release.slashHalfAngle * sweep;
   const brace = Math.sin(Math.PI * wind) * 0.062;
-  body.position.y = height - (heavy ? 0.135 : 0.07) * load - brace;
+  body.position.y = height - 0.135 * load - brace;
   body.rotation.set(
-    -(downward ? 0.05 + phase * 0.34 : 0.13) * load + ready.torso.x * (1 - load),
+    -0.13 * load + ready.torso.x * (1 - load),
     -turn * 0.48 * load + ready.torso.y * (1 - load),
     -0.09 * turn * load + ready.torso.z * (1 - load),
     'YXZ',
   );
-  const lift = downward ? 0.47 - 0.65 * phase : 0.06;
-  blade.position
-    .set(0.13 * turn, 1.25 + lift, -0.53 + 0.1 * Math.abs(sweep))
-    .lerp(ready.hand, 1 - load);
-  const pitch = downward ? 1.36 - 1.95 * phase : 0.09 * sweep;
+  blade.position.set(0.13 * turn, 1.31, -0.53 + 0.1 * Math.abs(sweep)).lerp(ready.hand, 1 - load);
+  const pitch = 0.09 * sweep;
   const yaw = turn * 0.55;
   direction.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
   direction.lerp(ready.axis, 1 - load).normalize();
@@ -66,8 +61,7 @@ function stroke(
 
 export function specialStroke(fighter: Fighter, root: Group, body: Group, blade: Group) {
   const { action, now, started, strike } = fighter;
-  if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
-  if (action.kind === 'ATTACK' && !action.aerial) return;
+  if (action.kind !== 'RELEASE_MELEE') return;
   ready.hand.copy(blade.position);
   ready.axis.copy(up).applyQuaternion(blade.quaternion);
   ready.torso.set(body.rotation.x, body.rotation.y, body.rotation.z);

@@ -152,6 +152,7 @@ export function exposeSession(
         ground: world.ground,
         ...(world.field?.shortcut.sky ? { canDash: world.flight.canDash(world) } : {}),
         airborne: world.fighter.airborne,
+        recoveringLanding: world.fighter.recoveringLanding,
         floor: world.flight.floor,
         z: world.z,
         facing: world.facing,
