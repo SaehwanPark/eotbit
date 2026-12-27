@@ -1,3 +1,4 @@
+import { weather } from '../grain';
 import { keeperSigns } from './keeper';
 import { emitLight } from '../../engine/bloom';
 import {
@@ -10,6 +11,7 @@ import {
   IcosahedronGeometry,
   Mesh,
   MeshBasicMaterial,
+  MeshStandardMaterial,
   Matrix4,
   Object3D,
   RingGeometry,
@@ -26,8 +28,8 @@ const tau = 2 * Math.PI;
 type Outline = readonly (readonly [number, number])[];
 
 // 각 조각의 앞면을 따로 깎아 금이 간 틈 사이로 중심광이 드러난다.
-function cutStone(bevelThickness: number) {
-  const rock = new Facets();
+function cutStone(bevelThickness: number, fluted = false) {
+  const rock = new Facets(fluted);
   const shape = new Object3D();
   function plate(points: Outline, depth: number, z: number, color: number) {
     const path = new Shape();
@@ -36,8 +38,8 @@ function cutStone(bevelThickness: number) {
     const geo = new ExtrudeGeometry(path, {
       depth,
       bevelEnabled: true,
-      bevelSegments: 1,
-      bevelSize: 0.045,
+      bevelSegments: fluted ? 4 : 1,
+      bevelSize: fluted ? Math.min(0.05, depth * 0.3) : 0.045,
       bevelThickness,
     });
     shape.position.z = z - depth;
@@ -48,8 +50,8 @@ function cutStone(bevelThickness: number) {
   return { rock, shape, plate };
 }
 
-function slabs() {
-  const { rock, shape, plate } = cutStone(0.065);
+function slabs(horned: boolean) {
+  const { rock, shape, plate } = cutStone(0.065, horned);
   for (const side of [-1, 1]) {
     shape.scale.x = side;
     plate(
@@ -122,8 +124,110 @@ function slabs() {
       0.38,
       0x799098,
     );
+    if (horned) {
+      // 옆판의 아래턱은 어둡게 마감하고 앞판은 위로 갈수록 좁아진다.
+      // 발사구 눈금과 뿔이 모이는 자리는 비워 둔다.
+      plate(
+        [
+          [0.84, 0.24],
+          [1.43, 0.18],
+          [1.3, 0.81],
+          [1.04, 0.98],
+          [0.69, 0.67],
+        ],
+        0.34,
+        0.53,
+        0x273139,
+      );
+      plate(
+        [
+          [0.88, 0.34],
+          [1.37, 0.28],
+          [1.24, 0.72],
+          [0.99, 0.87],
+          [0.78, 0.63],
+        ],
+        0.21,
+        0.67,
+        0xa7a4a1,
+      );
+      plate(
+        [
+          [1.26, 0.34],
+          [1.36, 0.32],
+          [1.23, 0.71],
+          [1.09, 0.79],
+        ],
+        0.09,
+        0.71,
+        0xdac49d,
+      );
+      plate(
+        [
+          [0.81, -0.26],
+          [1.42, -0.21],
+          [1.24, -0.89],
+          [0.9, -1.03],
+          [0.67, -0.71],
+        ],
+        0.34,
+        0.48,
+        0x273139,
+      );
+      plate(
+        [
+          [0.88, -0.32],
+          [1.32, -0.28],
+          [1.17, -0.81],
+          [0.92, -0.91],
+          [0.77, -0.68],
+        ],
+        0.19,
+        0.6,
+        0x939da0,
+      );
+      plate(
+        [
+          [0.23, -1.03],
+          [0.62, -0.82],
+          [0.84, -1.1],
+          [0.64, -1.48],
+          [0.31, -1.72],
+        ],
+        0.23,
+        0.47,
+        0x798994,
+      );
+      plate(
+        [
+          [0.33, -1.22],
+          [0.69, -1.02],
+          [0.61, -1.35],
+          [0.38, -1.56],
+        ],
+        0.1,
+        0.52,
+        0x4b5b60,
+      );
+      plate(
+        [
+          [0.92, 1.08],
+          [1.18, 0.98],
+          [1.14, 1.42],
+          [0.83, 2.19],
+        ],
+        0.18,
+        0.41,
+        0xc2ac88,
+      );
+    }
   }
   const body = rock.mesh();
+  if (horned) {
+    body.material.metalness = 0.16;
+    body.material.roughness = 0.57;
+    weather(body.material, 'dressed');
+  }
   body.castShadow = true;
   return body;
 }
@@ -234,8 +338,24 @@ function orbit() {
 
 function createHorns(root: Group, glow: MeshBasicMaterial) {
   const geometry = new ConeGeometry(0.45, 2.55, 6);
+  // 밑동의 검은 소켓과 닳은 청동 테도 뿔 자체의 축으로 돌아간다.
+  const collar = new CylinderGeometry(0.43, 0.49, 0.24, 12);
+  const trim = new CylinderGeometry(0.435, 0.451, 0.055, 12);
+  const socket = weather(
+    new MeshStandardMaterial({ color: 0x503b33, metalness: 0.32, roughness: 0.48 }),
+    'iron',
+  );
+  const bronze = weather(
+    new MeshStandardMaterial({ color: 0xe4aa67, metalness: 0.53, roughness: 0.32 }),
+    'brass',
+  );
   const horns = [-1, 1].map((side) => {
     const horn = new Mesh(geometry, glow);
+    const base = new Mesh(collar, socket),
+      band = new Mesh(trim, bronze);
+    base.position.y = -1.185;
+    band.position.y = -1.072;
+    horn.add(base, band);
     root.add(horn);
     return { side, horn };
   });
@@ -260,7 +380,8 @@ export function createMonolith(scene: Scene, world: World) {
   const first = world.field!.layout.stageId === 1;
   const root = new Group();
   const signs = keeperSigns(scene, root, world);
-  const body = slabs(),
+  const horned = world.field!.layout.stageId === 3;
+  const body = slabs(horned),
     fragments = debris();
   const covers = first ? ([cover(-1), cover(1)] as const) : null;
   const glow = new MeshBasicMaterial({ side: DoubleSide });
@@ -280,8 +401,8 @@ export function createMonolith(scene: Scene, world: World) {
   core.position.z = first ? 0 : 0.49;
   const rim = new Mesh(new TorusGeometry(0.46, 0.061, 6, 40), glow);
   rim.position.z = first ? 0 : 0.48;
-  const horns = world.field!.layout.stageId === 3 ? createHorns(root, glow) : null;
-  if (horns) body.material.color.setHex(0xf17a39);
+  const horns = horned ? createHorns(root, glow) : null;
+  if (horns) body.material.color.setHex(0xffa261);
   const wings = new Group();
   if (world.field!.shortcut.sky) {
     for (const side of [-1, 1])

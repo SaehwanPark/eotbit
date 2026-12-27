@@ -1,5 +1,7 @@
 # 10차 · 검사가 발을 딛고 검을 거두는 순간
 
+이 문서는 수정 전 관찰이다. [10차 반영과 플레이 근거](form10-result.md)에서 바뀐 화면과 남은 차이를 본다.
+
 2026-12-27 EST · v0.83.0 · 367f46f · Apple M3 Max · Playwright Chromium 셸 1259 · 1280×720 DPR 1 high. [비교 원칙](competition.md)에 따라 기본 후방 카메라에서 같은 검으로 움직였다. 아래 틱은 게임 시간이다.
 
 ![바람마루의 검사와 비석, 우측 갓길 바위](../screenshots/form10-field.jpg)

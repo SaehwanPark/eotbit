@@ -1,8 +1,9 @@
+import { boulder } from './boulder';
+import { weather } from '../grain';
 import {
   BufferGeometry,
   Color,
   CylinderGeometry,
-  DodecahedronGeometry,
   DoubleSide,
   Float32BufferAttribute,
   InstancedMesh,
@@ -56,14 +57,25 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane, textur
     );
   };
   const pillars = new InstancedMesh(brokenPillar(), stone, layout.props.length);
-  const rubble = new InstancedMesh(new DodecahedronGeometry(1), stone, layout.props.length * 4);
-  rubble.count = pillars.count = 0;
-  pillars.castShadow = rubble.castShadow = true;
-  pillars.receiveShadow = rubble.receiveShadow = true;
+  const split = stone.clone();
+  split.onBeforeCompile = stone.onBeforeCompile;
+  split.flatShading = false;
+  split.vertexColors = true;
+  weather(split, 'broken');
+  const outcrops = [
+    new InstancedMesh(boulder(2026, 'slab'), split, layout.props.length),
+    new InstancedMesh(boulder(127, 'crag'), split, layout.props.length),
+  ];
+  const rubble = new InstancedMesh(boulder(254, 'shard'), split, layout.props.length * 3);
+  for (const mesh of [pillars, ...outcrops, rubble]) {
+    mesh.count = 0;
+    mesh.castShadow = mesh.receiveShadow = true;
+  }
+  let outcrop = 0;
   for (const p of layout.props) {
     const { x, z, height, radius, yaw, pillar } = p;
     if (terrain.edgeDistance(x, z) > 1.15 || field.traversal.gap(p)) continue;
-    const mesh = pillar ? pillars : rubble;
+    const mesh = pillar ? pillars : outcrops[outcrop++ % outcrops.length]!;
     const y = terrain.getTerrainHeight(x, z);
     pose.position.set(x, y + height * (pillar ? 0.41 : 0.16), z);
     pose.scale.set(radius, height, radius * 0.88);
@@ -102,7 +114,7 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane, textur
       columns.setMatrixAt(columns.count++, pose.matrix);
     }
   }
-  scene.add(pillars, rubble, columns);
+  scene.add(pillars, ...outcrops, rubble, columns);
 }
 
 function tuft(next: () => number) {

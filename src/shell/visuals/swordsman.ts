@@ -13,6 +13,8 @@ import {
   BackSide,
   BoxGeometry,
   MathUtils,
+  LatheGeometry,
+  Vector2,
   Vector3,
   Quaternion,
   Color,
@@ -29,6 +31,21 @@ import { emitLight } from '../engine/bloom';
 import { outfit } from './armor';
 import { createCloak } from './cloak';
 import { createSaberMotion } from './saberMotion';
+
+function bladeShape(radius: number) {
+  // 마지막 한 뼘만 접어 좁힌다. 잔상·접점이 쓰는 검끝과 같은 길이다.
+  const tip = bladeLength / 2;
+  return new LatheGeometry(
+    [
+      new Vector2(0, -tip),
+      new Vector2(radius, -tip),
+      new Vector2(radius * 0.83, tip - 0.225),
+      new Vector2(radius * 0.66, tip - 0.096),
+      new Vector2(0, tip),
+    ],
+    16,
+  );
+}
 
 function footShadow() {
   const shade = new Mesh(
@@ -76,11 +93,19 @@ export function createSwordsman(kit: ArmorKit | null = null) {
   const cloak = createCloak(body);
   const light = new MeshBasicMaterial();
   const glow = new MeshBasicMaterial({ side: BackSide, transparent: true, depthWrite: false });
-  const visor = new Mesh(new BoxGeometry(0.244, 0.029, 0.042), light);
-  visor.position.set(0, 1.701, -0.258);
+  const slit = kit ? new BoxGeometry(0.21, 0.018, 0.014, 20) : new BoxGeometry(0.244, 0.029, 0.042);
+  if (kit) {
+    const points = slit.getAttribute('position');
+    for (let i = 0; i < points.count; i++) {
+      const u = points.getX(i) / 0.13;
+      points.setZ(i, points.getZ(i) + 0.075 * (1 - Math.sqrt(1 - u * u) * (1 + 0.47 * u * u)));
+    }
+  }
+  const visor = new Mesh(slit, light);
+  visor.position.set(0, 1.701, kit ? -0.248 : -0.258);
   body.add(visor);
-  const beam = new Mesh(new CylinderGeometry(0.031, 0.041, bladeLength, 12), light);
-  const edge = new Mesh(new CylinderGeometry(0.057, 0.068, 1.58, 12), glow);
+  const beam = new Mesh(bladeShape(0.041), light);
+  const edge = new Mesh(bladeShape(0.068), glow);
   beam.position.y = edge.position.y = 0.984;
   const spark = new Mesh(new OctahedronGeometry(1), new MeshBasicMaterial());
   blade.add(beam, edge, spark);
