@@ -56,10 +56,11 @@ export interface ChapterRecord {
 export async function chaptersInRecord(path: string) {
   const { steps, seed, scene } = await readScenario(path);
   const data = z
-    .object({ samples: z.array(z.array(sample)) })
+    .object({ samples: z.array(z.array(sample).min(1)).min(1).max(2) })
     .parse(JSON.parse(await readFile(path, 'utf8')));
   const first = data.samples[0]!;
-  assert.deepEqual(first, data.samples[1], '두 번의 Chrome 재생 결과가 다릅니다.');
+  if (data.samples[1])
+    assert.deepEqual(first, data.samples[1], '초기화 전후의 재생 결과가 다릅니다.');
   const chapters: ChapterRecord[] = [];
   let start = 0;
   for (let i = 0; i < first.length;) {

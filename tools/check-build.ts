@@ -1,7 +1,8 @@
 import { checkModelRecovery } from './art/recovery';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { chromium, type Browser } from 'playwright-core';
+import type { Browser } from 'playwright-core';
+import { openPlayBrowser } from './play/browser';
 import { preview } from 'vite';
 import { z } from 'zod';
 import { generateGraph, worldSeeds, generatorVersion } from '../src/domain/world/graph';
@@ -22,8 +23,7 @@ let browser: Browser | undefined;
 try {
   const home = server.resolvedUrls?.local[0];
   assert(home);
-  const executablePath = process.env['EOTBIT_CHROMIUM'];
-  browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+  browser = await openPlayBrowser();
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.setDefaultTimeout(12000);
   const errors: string[] = [];

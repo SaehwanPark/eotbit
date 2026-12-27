@@ -19,6 +19,11 @@ declare global {
   }
 }
 
+assert(
+  process.env['EOTBIT_WINDOW'] === '1',
+  '실제 창이 필요한 마지막 포커스 점검에만 EOTBIT_WINDOW=1을 지정하세요.',
+);
+
 // 실제 requestPointerLock과 rAF를 쓰는 일반 실행에서만 관찰한다. 배포 코드에는 계측을 넣지 않는다.
 const server = await createServer({
   cacheDir: '.playtest/focus-vite',
@@ -50,7 +55,7 @@ const server = await createServer({
 await server.listen();
 const executablePath = process.env['EOTBIT_CHROMIUM'];
 const browser = await chromium.launchPersistentContext('', {
-  viewport: { width: 1100, height: 720 },
+  viewport: { width: 1280, height: 720 },
   headless: false,
   ...(executablePath ? { executablePath } : { channel: 'chrome' }),
 });
@@ -64,7 +69,7 @@ try {
   const resume = async (button: 'left' | 'middle' | 'right') => {
     await overlay.waitFor();
     const before = await sample();
-    await page.mouse.click(550, 360, { button });
+    await page.mouse.click(640, 360, { button });
     await page.waitForFunction(() => !!document.pointerLockElement);
     await overlay.waitFor({ state: 'hidden' });
     await page.waitForFunction((t) => window.focusProbe().tick > t, before.tick);
@@ -79,7 +84,7 @@ try {
     const canvas = document.querySelector('canvas')!;
     canvas.requestPointerLock = () => Promise.reject(new Error('denied'));
   });
-  await page.mouse.click(550, 360);
+  await page.mouse.click(640, 360);
   await page.getByText(/잠금 실패/).waitFor();
   await page.evaluate(() =>
     Reflect.deleteProperty(document.querySelector('canvas')!, 'requestPointerLock'),
@@ -127,7 +132,7 @@ try {
       canvas.dispatchEvent(new MouseEvent('mousemove', { movementX: 90 }));
   });
   await page.waitForFunction(() => window.focusProbe().position[2]! > Math.PI * 2);
-  await page.mouse.click(550, 360);
+  await page.mouse.click(640, 360);
   await page.waitForFunction(() => window.focusProbe().action === 'ATTACK');
   await page.waitForFunction(() => window.focusProbe().shots > 0);
   await page.keyboard.press('Escape');

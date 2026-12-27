@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { openPlayBrowser } from './browser';
 import { createServer } from 'vite';
 import { z } from 'zod';
 import { viewport, qualityQuery, displaySample } from './display';
@@ -19,11 +19,7 @@ const server = await createServer({
   logLevel: 'silent',
   server: { port: 0, host: '127.0.0.1', hmr: false },
 });
-const executablePath = process.env['EOTBIT_CHROMIUM'];
-const browser = await chromium.launch({
-  headless: false,
-  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
-});
+const browser = await openPlayBrowser(process.env['EOTBIT_WINDOW'] === '1');
 try {
   await server.listen();
   const home = server.resolvedUrls?.local[0];

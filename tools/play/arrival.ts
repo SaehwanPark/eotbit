@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
+import { openPlayBrowser } from './browser';
 import { preview } from 'vite';
 import { z } from 'zod';
 import { quality, viewport } from './display';
@@ -32,15 +32,7 @@ const out = await mkdtemp('.playtest/release-');
 console.log(out, quality, viewport, windowed ? '창 모드' : '동작 확인 전용', frames);
 const server = await preview({ preview: { host: '127.0.0.1', port: 0, open: false } });
 try {
-  const executablePath = process.env['EOTBIT_CHROMIUM'];
-  const browser = await chromium.launch({
-    headless: !windowed,
-    ...(executablePath
-      ? { executablePath }
-      : windowed
-        ? { channel: 'chrome' }
-        : { args: ['--enable-gpu'] }),
-  });
+  const browser = await openPlayBrowser(windowed);
   try {
     const origin = server.resolvedUrls?.local[0];
     assert(origin);

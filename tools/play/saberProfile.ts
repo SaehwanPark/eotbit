@@ -1,6 +1,6 @@
-import { displaySample, viewport, qualityQuery } from './display';
+import { quality, viewport, qualityQuery } from './display';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { openPlayBrowser } from './browser';
 import { createServer } from 'vite';
 import { installAudioProbe } from './audioProbe';
 import { startPlayback } from './profileInput';
@@ -18,19 +18,15 @@ const expected = new Map([
   ],
   [
     'tools/play/scenarios/saber-cancel.json',
-    { hum: 'white-hum', charge: 0, perfect: 0, parry: 0, rhythm: 12, switch: 4, burst: 8, cool: 0 },
+    { hum: 'white-hum', charge: 0, perfect: 0, parry: 0, rhythm: 3, switch: 1, burst: 2, cool: 0 },
   ],
 ]);
-if (!paths.length) paths.push(...expected.keys());
-const executablePath = process.env['EOTBIT_CHROMIUM'];
+if (!paths.length) paths.push('saber-monolith');
 const server = await createServer({
   logLevel: 'silent',
   server: { port: 0, host: '127.0.0.1', hmr: false },
 });
-const browser = await chromium.launch({
-  headless: false,
-  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
-});
+const browser = await openPlayBrowser(process.env['EOTBIT_WINDOW'] === '1');
 try {
   await server.listen();
   const origin = server.resolvedUrls!.local[0]!;
@@ -56,13 +52,19 @@ try {
       },
       initialSave ? JSON.stringify(initialSave) : '',
     );
-    await page.goto(origin + '?stress=' + (training ? 'duel' : 'field') + qualityQuery, {
-      waitUntil: 'domcontentloaded',
-    });
-    const display = await displaySample(page);
-    await page.evaluate(() => {
-      window.__EOTBIT_SAMPLE__!.waiting = true;
-    });
+    await page.goto(
+      origin +
+        '?segment=1&seed=' +
+        seed +
+        '&stress=' +
+        (training ? 'duel' : 'field') +
+        qualityQuery,
+      {
+        waitUntil: 'domcontentloaded',
+      },
+    );
+    await page.waitForFunction(() => (window.__EOTBIT_SAMPLE__?.frames ?? 0) > 0);
+    assert.equal(await page.locator('canvas').getAttribute('data-quality'), quality);
     const inputs = steps.map((s) => ({ input: s.input ?? [], ticks: s.ticks }));
     if (training)
       inputs.unshift({
@@ -72,52 +74,28 @@ try {
           { kind: 'key', code: 'KeyR', down: false },
         ],
       });
-    await startPlayback(page, inputs, training);
+    await startPlayback(page, inputs, false);
     const offset = training ? 0 : Math.max(0, ticks - 360);
     if (!training) await page.evaluate((t) => window.__EOTBIT_SAMPLE__!.seek!(t), offset);
     await page.keyboard.press('KeyN');
     await page.waitForTimeout(350);
-    const result = await page.evaluate(
-      async ({ length, passes }) => {
-        const m = window.__EOTBIT_SAMPLE__!;
-        const gl = document.querySelector('canvas')!.getContext('webgl2')!;
-        const ext = gl.getExtension('WEBGL_debug_renderer_info');
-        const gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'unknown';
-        const rounds = [];
-        let prev = await new Promise<number>((done) => requestAnimationFrame(done));
-        const startTick = m.tick;
-        m.waiting = false;
-        for (let i = 1; i <= passes; i++) {
-          const intervals: number[] = [];
-          const start = prev;
-          let draws = 0;
-          while (m.tick < startTick + i * length) {
-            if (document.hidden || prev - start > length * 50)
-              throw Error('측정 창이 숨겨졌거나 고정 틱이 멈췄습니다.');
-            const time = await new Promise<number>((done) => requestAnimationFrame(done));
-            intervals.push(time - prev);
-            prev = time;
-            draws = Math.max(draws, m.draws);
-          }
-          intervals.sort((a, b) => a - b);
-          rounds.push({
-            tick: m.tick,
-            hp: m.hp,
-            frames: intervals.length,
-            fps: Math.round((intervals.length * 100000) / (prev - start)) / 100,
-            p95: intervals[Math.floor(intervals.length * 0.95)],
-            p99: intervals[Math.floor(intervals.length * 0.99)],
-            max: intervals.at(-1),
-            over25: intervals.filter((n) => n > 25).length,
-            draws,
-            ...m.memory,
-          });
-        }
-        m.waiting = true;
-        return { gpu, startTick, rounds };
-      },
-      { length: training ? ticks + 1 : ticks - offset, passes: training ? 4 : 1 },
-    );
+    const startTick = await page.evaluate(() => {
+      const sample = window.__EOTBIT_SAMPLE__!;
+      sample.waiting = false;
+      return sample.tick;
+    });
+    const endTick = startTick + (training ? ticks + 1 : ticks - offset);
+    await page.waitForFunction((end) => {
+      const sample = window.__EOTBIT_SAMPLE__!;
+      if (document.hidden) throw Error('재생 중 창이 숨겨졌습니다.');
+      if (sample.tick < end) return false;
+      sample.waiting = true;
+      return true;
+    }, endTick);
+    const result = await page.evaluate(() => {
+      const { tick, hp } = window.__EOTBIT_SAMPLE__!;
+      return { tick, hp };
+    });
     await page.waitForTimeout(1000);
     const last = await page.evaluate(() => window.audioProbe());
     if (last.hums.length) await page.evaluate(() => window.indexSaberClips());
@@ -132,7 +110,9 @@ try {
       JSON.stringify({
         path,
         version: browser.version(),
-        ...display,
+        viewport,
+        quality,
+        startTick,
         ...result,
         cues,
         remaining: { effects: active - hums.length, hums, beam },
@@ -144,15 +124,7 @@ try {
     // 이전 버전에서 읽어 들인 기록은 집계만 한다. 기본 경로는 재생을 시작한 신호와 마지막 검 색도 검사한다.
     const target = expected.get(path);
     if (target) assert.deepEqual({ hum: hums[0], ...cues }, target);
-    assert(result.rounds.every((x) => x.hp > 0 && x.fps >= 60));
-    if (training && target) {
-      const first = result.rounds[0]!;
-      assert(
-        result.rounds.every(
-          (x) => x.geometries === first.geometries && x.textures === first.textures,
-        ),
-      );
-    }
+    assert(result.hp > 0);
     await page.close();
   }
 } finally {

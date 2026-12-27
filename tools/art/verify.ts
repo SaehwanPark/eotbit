@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { copyFile, mkdir, mkdtemp } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
+import { openPlayBrowser } from '../play/browser';
 import { build, preview } from 'vite';
 
 // 압축 파일과 Basis 디코더는 이 로컬 검증 빌드에만 복사한다.
@@ -13,11 +13,7 @@ const server = await preview({
   build: { outDir },
   preview: { host: '127.0.0.1', port: 0, open: false },
 });
-const executablePath = process.env['EOTBIT_CHROMIUM'];
-const browser = await chromium.launch({
-  headless: true,
-  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
-});
+const browser = await openPlayBrowser();
 try {
   const home = server.resolvedUrls?.local[0];
   assert(home);

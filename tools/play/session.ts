@@ -1,4 +1,5 @@
-import { chromium, type Browser, type Page } from 'playwright-core';
+import type { Browser, Page } from 'playwright-core';
+import { openPlayBrowser } from './browser';
 import { createServer, type ViteDevServer } from 'vite';
 import { GameSave } from '../../src/shell/storage/gameSave';
 import { quality, qualityQuery } from './display';
@@ -45,11 +46,7 @@ export class PlaySession {
         server: { host: '127.0.0.1', port: 0, hmr: false, open: false },
       });
       await this.server.listen();
-      const executablePath = process.env['EOTBIT_CHROMIUM'];
-      this.browser = await chromium.launch({
-        headless: true,
-        ...(executablePath ? { executablePath } : { channel: 'chrome' }),
-      });
+      this.browser = await openPlayBrowser();
       return await this.reset(seed);
     } catch (error) {
       await this.stop();

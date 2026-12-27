@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { openPlayBrowser } from './browser';
 import { createServer } from 'vite';
 import type { Cue } from '../../src/shell/audio/cues';
 import { installAudioProbe } from './audioProbe';
@@ -37,8 +37,7 @@ const server = await createServer({
     },
   ],
 });
-const executablePath = process.env['EOTBIT_CHROMIUM'];
-const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+const browser = await openPlayBrowser();
 try {
   await server.listen();
   const page = await browser.newPage();

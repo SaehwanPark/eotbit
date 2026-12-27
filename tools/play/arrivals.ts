@@ -101,8 +101,10 @@ export async function arrivals(
   const heap = async () => (await cdp.send('Runtime.getHeapUsage')).usedSize;
   page.on('pageerror', (e) => failures.push(e.message));
   page.on('console', (m) => {
-    if (m.type() === 'error' || m.text().startsWith('[model]'))
-      failures.push(m.text().slice(0, 260));
+    if (m.type() === 'error' || m.text().startsWith('[model]')) {
+      const { url } = m.location();
+      failures.push([url, m.text()].filter(Boolean).join(' ').slice(0, 400));
+    }
   });
   page.on('response', (res) => {
     if (!res.ok() && res.status() !== 304) failures.push(res.status() + ' ' + res.url());
@@ -120,17 +122,28 @@ export async function arrivals(
         // 실제 재사용 건수를 센다. 사용자의 브라우저 캐시는 비우지 않는다.
         const bypass = round === 1;
         await cdp.send('Network.setCacheDisabled', { cacheDisabled: bypass });
-        await page.goto(origin + 'CREDITS.txt');
-        await page.evaluate((value) => {
-          sessionStorage.clear();
-          localStorage.clear();
-          localStorage.setItem('eotbit.highland', value);
-          localStorage.setItem('eotbit.bgmMuted', '1');
-          localStorage.setItem('eotbit.effectsMuted', '1');
-        }, raw);
-        await page.goto(origin + '?quality=' + quality + (duel ? '#duel-' + (index - 1) : ''), {
-          waitUntil: 'domcontentloaded',
-        });
+        // 결투 해시만 바뀌어도 새 문서에서 시작한다. 텍스트 페이지는 Chrome이
+        // /favicon.ico를 별도로 요청하므로 빈 탭을 거쳐 게임을 직접 연다.
+        await page.goto('about:blank');
+        const setup = await page.addInitScript(
+          ({ value, site }) => {
+            if (window !== window.top || location.origin !== site) return;
+            sessionStorage.clear();
+            localStorage.clear();
+            localStorage.setItem('eotbit.highland', value);
+            localStorage.setItem('eotbit.bgmMuted', '1');
+            localStorage.setItem('eotbit.effectsMuted', '1');
+          },
+          { value: raw, site: new URL(origin).origin },
+        );
+        try {
+          await page.goto(origin + '?quality=' + quality + (duel ? '#duel-' + (index - 1) : ''), {
+            waitUntil: 'domcontentloaded',
+          });
+        } finally {
+          // Q로 복귀할 때 저장이 덮어씌워지는 버그를 가리지 않는다.
+          await setup.dispose();
+        }
         const resume = page.locator('#resume');
         if (!duel) await page.locator('#title-menu [data-action=continue]').click();
         await resume.waitFor();

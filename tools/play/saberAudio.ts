@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readScenario } from './scenario';
 import { sendInput } from './session';
-import { chromium } from 'playwright-core';
+import { openPlayBrowser } from './browser';
 import { createServer } from 'vite';
 import { installAudioProbe } from './audioProbe';
 import { saberCues } from '../../src/shell/audio/cues';
@@ -11,10 +11,7 @@ const server = await createServer({
   server: { host: '127.0.0.1', port: 0, hmr: false },
 });
 await server.listen();
-const executablePath = process.env['EOTBIT_CHROMIUM'];
-const browser = await chromium.launch({
-  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
-});
+const browser = await openPlayBrowser();
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.setDefaultTimeout(6000);
