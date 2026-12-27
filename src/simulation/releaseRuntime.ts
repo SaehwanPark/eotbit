@@ -238,12 +238,14 @@ export class Releases {
           action.power *
           fighter.stats.melee *
           damageScale(castPolarity, enemy.polarity, fighter.stats.oppositeBonus, action.multiplier);
-      world.emit({
-        type: 'SLASH_HIT',
-        tick,
-        first,
-        ...enemy.contact(tick, damage, castPolarity, -x, -z, 0.4),
-      });
+      const contact = enemy.contact(tick, damage, castPolarity, -x, -z, 0.4);
+      // 처치한 틱에 고정이 풀리고 훈련장의 적은 원위치로 돌아간다.
+      // 칼날이 닿은 면과 파편이 생길 중심을 그 전에 함께 남긴다.
+      if (first && action.target) {
+        const center = { x: enemy.x, z: enemy.z };
+        fighter.strike = { tick, x: contact.x, y: contact.y, z: contact.z, center };
+      }
+      world.emit({ type: 'SLASH_HIT', tick, first, ...contact });
       if (enemy.hp === 0) continue;
       enemy.poise -=
         release.poiseDamage * fighter.stats.poise * (action.power / offense.meleePower);

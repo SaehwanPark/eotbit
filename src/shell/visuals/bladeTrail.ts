@@ -81,10 +81,12 @@ export function createBladeTrail(root: Group, blade: Group) {
     if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
     if (fighter.lastSwitch > started) return;
     const heavy = action.kind === 'RELEASE_MELEE';
+    const sweep = heavy && !action.target;
     const ground = action.kind === 'ATTACK' && !action.aerial;
-    const span = heavy ? 6 : ground && action.comboStep === 2 ? (danger ? 3 : 4) : 3;
-    const since = now - action.recoveryAt;
-    const linger = heavy ? 5 : ground ? 2 : 3;
+    // 고정 참격은 첫 접촉 뒤 두 틱부터 걷힌다. 비고정만 부채꼴 끝까지 따라간다.
+    const span = sweep ? 6 : ground && action.comboStep === 2 ? (danger ? 3 : 4) : 3;
+    const since = now - (heavy && action.target ? action.activeAt + 2 : action.recoveryAt);
+    const linger = sweep ? 5 : ground ? 2 : 3;
     if (ground && action.comboStep === 3 && now >= action.activeAt + span) return;
     if (since >= (danger ? 0 : linger) || now < started || length <= 0) return;
 
@@ -94,7 +96,7 @@ export function createBladeTrail(root: Group, blade: Group) {
     key.tip.set(0, bladeBase + bladeLength * length, 0).applyMatrix4(blade.matrixWorld);
     if (now < action.activeAt - Number(ground)) return;
     // 공중에서는 첫 접촉에 앞선 두 손목 위치까지 잇는다. 나타나는 시점은 판정 첫 틱이다.
-    const lead = heavy ? 1 : ground ? 3 : 2;
+    const lead = sweep ? 1 : ground ? 3 : 2;
     const start = Math.max(started, action.activeAt - lead, now - span);
     if (now <= start) return;
     tip.points.length = base.points.length = now - start + 1;

@@ -390,9 +390,14 @@ export function outfit(
     const { gait, fighter } = world;
     const free = fighter.action.kind === 'LOCOMOTION' || fighter.action.kind === 'ATTACK';
     // 점프에서 검을 올리는 동안만 골반을 푼다. 공중 전환을 해도 무릎의 축이 바뀌지 않는다.
-    const hipTurn = free
-      ? (0.311 + 0.169 * gait.run) * swing - gait.turn * 0.4 - gait.tuck * (0.31 - 0.23 * plunge)
-      : -body.rotation.y;
+    // 참격 뒤에는 디딘 발의 하중을 풀면서 평소의 골반 각으로 돌아간다.
+    const { action } = fighter;
+    const relax =
+      action.kind === 'RELEASE_MELEE' && action.target && world.tick >= action.recoveryAt;
+    const hipTurn =
+      free || relax
+        ? (0.311 + 0.169 * gait.run) * swing - gait.turn * 0.4 - gait.tuck * (0.31 - 0.23 * plunge)
+        : -body.rotation.y;
     const turn = stroke.turn + (gait.pivot?.yaw ?? 0);
     const hip = gait.pivot
       ? MathUtils.lerp(hipTurn, gait.pivot.angle * 0.12, gait.pivot.load)

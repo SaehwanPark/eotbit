@@ -3,6 +3,7 @@ import { lightAttack } from '../../domain/combat/constants';
 import { HZ } from '../../simulation/fixedLoop';
 import type { Fighter } from '../../simulation/fighter';
 import { Pose } from './stancePose';
+import { lockedDraw, lockedStroke } from './specialStroke';
 
 const { smoothstep, lerp } = MathUtils;
 
@@ -93,6 +94,7 @@ export class GroundStroke {
   private readonly entry = new Pose();
   private readonly current = new Pose();
   private readonly rest = new Pose();
+  private readonly contact = new Pose();
   private readonly brake = new Pose();
   private owner?: Fighter;
   private entryTick = -Infinity;
@@ -110,6 +112,19 @@ export class GroundStroke {
   plant = 0;
   pivot = 0;
 
+  constructor(private readonly root: Group) {}
+
+  private enter(fighter: Fighter, delta: number, ready: Pose) {
+    if (fighter.age || this.entryTick === fighter.now) return;
+    this.entryTick = fighter.now;
+    this.entry.copy(this.current);
+    this.entryTurn = Math.atan2(Math.sin(delta), Math.cos(delta));
+    this.entry.face(this.entryTurn, ready.torso.y);
+    this.startHip = this.hip;
+    this.startPlant = this.plant;
+    this.startPivot = this.pivot;
+  }
+
   place(fighter: Fighter, body: Group, blade: Group, length: number, facing: number) {
     const { action, now, started } = fighter;
     const delta = this.owner === fighter ? facing - this.facing : 0;
@@ -123,19 +138,30 @@ export class GroundStroke {
     }
     const cancel =
       this.attackTick === now - 1 && fighter.lastSwitch === now && fighter.lastRhythm === now;
-    if (action.kind === 'ATTACK' && !action.aerial) {
+    if (action.kind === 'RELEASE_MELEE' && action.target) {
+      this.switchTick = this.releaseAt = -Infinity;
+      this.enter(fighter, delta, lockedDraw);
+      const plant = smoothstep(now, started, action.activeAt - 3);
+      const relax = smoothstep(now, action.recoveryAt, action.end - 1);
+      this.turn = this.entryTurn * (1 - plant);
+      this.plant = lerp(this.startPlant, 1, plant) * (1 - relax);
+      this.pivot = this.startPivot * (1 - plant);
+      // 왼발을 딛고 골반부터 돌린 뒤 흉갑과 손을 오른쪽에서 제동한다.
+      this.hip = lerp(
+        lerp(this.startHip, -0.39, plant),
+        0.56,
+        smoothstep(now, action.activeAt - 6, action.activeAt + 3),
+      );
+      this.rest.read(body, blade, length);
+      lockedStroke(fighter, this.root, this.entry, this.contact, this.rest, this.current);
+    } else if (action.kind === 'ATTACK' && !action.aerial) {
       this.attackTick = now;
       this.switchTick = -Infinity;
-      if (!fighter.age && this.entryTick !== now) {
-        this.entryTick = now;
-        this.entry.copy(this.current);
-        this.entryTurn = Math.atan2(Math.sin(delta), Math.cos(delta));
-        const ready = action.comboStep === 3 ? overhead : strokes[action.comboStep].ready;
-        this.entry.face(this.entryTurn, ready.torso.y);
-        this.startHip = this.hip;
-        this.startPlant = this.plant;
-        this.startPivot = this.pivot;
-      }
+      this.enter(
+        fighter,
+        delta,
+        action.comboStep === 3 ? overhead : strokes[action.comboStep].ready,
+      );
       const contact = action.activeAt - started,
         end = action.end - started;
       this.turn = this.entryTurn * (1 - smoothstep(fighter.age, 0, contact - 2));

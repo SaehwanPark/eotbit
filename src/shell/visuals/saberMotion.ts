@@ -1,4 +1,4 @@
-import { specialStroke } from './specialStroke';
+import { freeStroke } from './specialStroke';
 import { DoubleSide, Group, Mesh, MeshBasicMaterial, RingGeometry } from 'three';
 import type { Fighter } from '../../simulation/fighter';
 import { createSlashEffect } from './slashEffect';
@@ -35,7 +35,7 @@ export function createSaberMotion(
     glow.color.set(accent);
     glow.opacity = black ? 0.88 : 0.32;
 
-    specialStroke(fighter, actor, body, blade);
+    freeStroke(fighter, body, blade);
     if (action.kind === 'ATTACK' && !action.aerial && now < action.activeAt) {
       if (!black) light.color.multiplyScalar(0.75);
       glow.opacity *= 0.8;

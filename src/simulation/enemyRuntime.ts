@@ -3,6 +3,9 @@ import type { EntityId } from '../domain/shared/units';
 import type { Polarity } from '../domain/combat/polarity';
 import { HZ } from './fixedLoop';
 
+// 적의 중심에서 공격을 받은 쪽 표면까지의 거리.
+export const contactDepth = 0.56;
+
 export class Enemy {
   hp: number;
   ground = 0;
@@ -59,9 +62,9 @@ export class Enemy {
       damage,
       castPolarity,
       weak,
-      x: this.x - (dx / length) * 0.56,
+      x: this.x - (dx / length) * contactDepth,
       y: this.heightAt(tick),
-      z: this.z - (dz / length) * 0.56,
+      z: this.z - (dz / length) * contactDepth,
     };
   }
 
