@@ -177,7 +177,8 @@
         "player": {
           "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" },
           "polarity": "white",
-          "rhythmReady": true
+          "rhythmReady": true,
+          "rhythmCueReady": true
         }
       }
     },
@@ -258,7 +259,8 @@
         "player": {
           "action": { "kind": "ATTACK", "comboStep": 1, "phase": "recovery" },
           "polarity": "white",
-          "rhythmReady": true
+          "rhythmReady": true,
+          "rhythmCueReady": false
         }
       }
     },
