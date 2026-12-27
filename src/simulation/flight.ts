@@ -100,7 +100,7 @@ export class Flight {
     if (this.velocity <= 0 && floor >= y - 1e-7 && floor <= world.ground + landingTolerance) {
       world.ground = floor;
       this.dashTick = -Infinity;
-      fighter.land();
+      fighter.land('ground');
     } else world.ground = y;
   }
 }

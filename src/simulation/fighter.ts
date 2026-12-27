@@ -290,6 +290,7 @@ export class Fighter {
   airborne = false;
   switchedInAir = false;
   private attacked = false;
+  interruptedPlungeAt = -Infinity;
   private recoverLanding = 0;
   private jumpUntil = -1;
 
@@ -297,7 +298,13 @@ export class Fighter {
     return this.now < this.recoverLanding;
   }
 
-  land() {
+  land(cause: 'ground' | 'retry') {
+    // 이동과 착지가 타격 검사보다 먼저다. 첫 가격 예정 틱에 닿아도 한 번도 베지 못한다.
+    const { action, now } = this;
+    this.interruptedPlungeAt =
+      cause === 'ground' && action.kind === 'ATTACK' && action.aerial && now <= action.activeAt
+        ? now
+        : -Infinity;
     this.airborne = false;
     this.switchedInAir = false;
     if (this.now <= this.jumpUntil) this.jumpUntil = this.now + (this.attacked ? 12 : 1);

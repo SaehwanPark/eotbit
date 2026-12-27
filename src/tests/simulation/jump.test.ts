@@ -91,6 +91,33 @@ it('공중 전환 후 내려치기는 한 번만 적중하고 착지 후 12틱�
   run();
   expect(fighter.action.kind).toBe('ATTACK');
 });
+it.each([0, 6, 7])('착지 %i틱 전 내려치기는 첫 가격 기회가 없을 때만 거둔다', (gap) => {
+  const { fighter, run, tap, input, events } = room(5);
+  tap(control.jump);
+  run(41 - gap);
+  tap(control.attack);
+  run(gap + 1);
+  expect(fighter.interruptedPlungeAt).toBe(gap <= 6 ? 42 : -Infinity);
+  expect(events.some((event) => event.type === 'MELEE_HIT')).toBe(false);
+  expect(fighter.recoveringLanding).toBe(true);
+  input.set(control.guard, true);
+  run(11);
+  expect(fighter.action.kind).toBe('LOCOMOTION');
+  run();
+  expect(fighter.action.kind).toBe('GUARD');
+});
+
+it('추락 후 고정석 복귀로 닫힌 준비 동작은 착지로 거두지 않는다', () => {
+  const { fighter, run, tap } = room(5);
+  tap(control.jump);
+  run();
+  tap(control.attack);
+  run();
+  fighter.land('retry');
+  expect(fighter.recoveringLanding).toBe(true);
+  expect(fighter.interruptedPlungeAt).toBe(-Infinity);
+});
+
 it('같은 지면파는 한 번만 판정하고 흡수·관통·무적·높이를 구별한다', () => {
   for (const key of ['perfect', 'pierce', 'dash', 'jump', 'late', 'early']) {
     const { world, input, tap, run, fighter, events } = room(5);
