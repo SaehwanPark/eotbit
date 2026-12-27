@@ -162,7 +162,7 @@ export function createTelegraphs(scene: Scene, world: World) {
     const perfect = absorbing && fighter.perfectBeamAt >= absorbedAt && age < 18;
     const impact =
       elapsed < 10 &&
-      !(fighter.lastDefense === 'PIERCE' && fighter.reaction?.source !== 'wave') &&
+      !(fighter.lastDefense === 'PIERCE' && fighter.lastDefenseSource !== 'wave') &&
       fighter.lastDefense !== 'HIT' &&
       fighter.lastDefense !== 'EVADE' &&
       fighter.lastDefense !== 'ABSORB_BEAM' &&

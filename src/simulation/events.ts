@@ -5,6 +5,7 @@ import type { Shrine } from '../domain/progression/journey';
 import type { Bosses } from '../domain/progression/growth';
 import type { ShrineRow } from './field/campaign';
 
+// 플레이어 중심에서 최초 접촉한 탄을 향한 단위 법선과 그 탄의 극성.
 export type ShotContact = { x: number; y: number; z: number; polarity: Polarity };
 
 type Contact = {
