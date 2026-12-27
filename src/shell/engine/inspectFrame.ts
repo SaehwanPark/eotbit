@@ -236,6 +236,7 @@ export function inspectFrame(
   }
   return {
     tick: world.tick,
+    foot: sample(new Vector3(world.x, world.ground, world.z)).center,
     sparks,
     sweep: !!sweep?.visible,
     homing: homing instanceof InstancedMesh && homing.visible ? homing.count : 0,

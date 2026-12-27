@@ -56,7 +56,11 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement, centers: ReadonlyMap<Enemy, 
     marker.classList.toggle('locked', locked);
     top.y += 1.28;
     top.project(camera);
-    gauge.style.bottom = `${Math.min(45 * (1 - point.y), Math.max(6, (top.y - point.y) * 50 + 2))}dvh`;
+    // 고정점이 상단의 문구와 가까우면 해당 적 체력만 아래로 보낸다.
+    const screenY = 50 * (1 - point.y);
+    const lift = Math.max(8, (top.y - point.y) * 50 + 2);
+    gauge.style.bottom =
+      screenY < 31 ? 'min(-9dvh, -2.35rem)' : `max(1.55rem, ${Math.min(lift, screenY - 21)}dvh)`;
     if (enemy.hp !== previousHp) {
       health.style.transform = `scaleX(${enemy.hp / enemy.maxHp})`;
       previousHp = enemy.hp;
@@ -165,13 +169,14 @@ function bossHud(world: World, hud: HTMLElement) {
     const boss = world.field?.boss;
     if (!boss || world.fighter.hp <= 0) {
       if (!bar.hidden) {
-        hud.classList.remove('battling');
+        hud.classList.remove('battling', 'keeper');
         bar.hidden = alert.hidden = true;
       }
       return;
     }
     if (bar.hidden || name.textContent !== boss.name) {
       hud.classList.add('battling');
+      hud.classList.toggle('keeper', world.field?.layout.stageId === 1 && boss.kind === 'monolith');
       name.textContent = boss.name;
       bar.hidden = false;
     }

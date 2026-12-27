@@ -1,3 +1,5 @@
+@import './battle.css';
+
 :root {
   font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   color: #f4fbfc;
@@ -32,168 +34,6 @@ canvas {
 #hud[data-color='black'] {
   --accent: #ff80ad;
   --ink: #2c0f28;
-}
-.location,
-.resources,
-.rewards,
-.releases,
-.controls {
-  position: absolute;
-  display: flex;
-  align-items: center;
-}
-.location {
-  top: 5vh;
-  right: 3vw;
-  gap: 0.8rem;
-  text-align: right;
-}
-.location img {
-  width: 2.5rem;
-  filter: drop-shadow(0 1px 4px #152a37);
-}
-.location small {
-  letter-spacing: 0.36em;
-  font-size: 0.75rem;
-}
-#route {
-  position: absolute;
-  text-align: center;
-  top: 5.1vh;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.4rem 1.2rem;
-  background: linear-gradient(90deg, transparent, #0d23376b 27%, #0d23376b 73%, transparent);
-  font-size: 0.88rem;
-  letter-spacing: 0.08em;
-}
-#route div {
-  display: flex;
-  align-items: center;
-  gap: 0.67rem;
-  white-space: nowrap;
-}
-#route small {
-  display: block;
-  margin-top: 0.4rem;
-  color: #cbebff;
-  white-space: nowrap;
-}
-#route small[hidden] {
-  display: none;
-}
-#bearing {
-  width: 1rem;
-  height: 1.2rem;
-  background: #b4f8ff;
-  clip-path: polygon(50% 0, 100% 100%, 50% 76%, 0 100%);
-}
-#distance {
-  color: #d8f8ff;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-}
-.rewards {
-  top: calc(5vh + 3.8rem);
-  right: 3vw;
-  font-size: 0.8rem;
-  gap: 1.1rem;
-  font-weight: 600;
-  background: linear-gradient(90deg, transparent, #10243152 35%, #10243142);
-  padding: 0.3rem 0.6rem 0.3rem 1.4rem;
-}
-.rewards b {
-  font-size: 0.96rem;
-  font-variant-numeric: tabular-nums;
-  margin-left: 0.32rem;
-  color: #fff4cf;
-}
-#combo {
-  color: #b5fbff;
-  font-size: 0.96rem;
-}
-#combo[data-color='black'] {
-  color: #ffabca;
-}
-.releases {
-  bottom: 4vh;
-  right: 3vw;
-  gap: 1rem;
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-.releases small {
-  position: absolute;
-  bottom: 2.15rem;
-  right: 0;
-  color: #fff4cf;
-  white-space: nowrap;
-  font-size: 0.86rem;
-  letter-spacing: 0.12em;
-}
-#hud.charged .releases kbd {
-  color: #0b2131;
-  background: #fff4cf;
-  border-color: white;
-  box-shadow: 0 0 12px #ffdc8485;
-  text-shadow: none;
-}
-#hud.charged #energy {
-  background: #fff4cf;
-  box-shadow: 0 0 12px #ffdc8485;
-}
-h1 {
-  font-size: 1.22rem;
-  letter-spacing: 0.1em;
-  margin: 0.15rem 0 0;
-  font-weight: 600;
-}
-.resources {
-  top: 5vh;
-  left: 3.4vw;
-  gap: 1.25rem;
-}
-.sword-glyph {
-  transform: rotate(45deg);
-  background: var(--ink);
-  border: 2px solid var(--accent);
-  outline: 1px solid #cdebf6a1;
-  outline-offset: 4px;
-  display: grid;
-  place-items: center;
-  width: 2.3rem;
-  height: 2.3rem;
-  box-shadow:
-    0 0 15px #0f293878,
-    inset 0 0 10px #c8eff631;
-}
-.sword-glyph strong {
-  transform: rotate(-45deg);
-  font-size: 1.22rem;
-  color: var(--accent);
-}
-.bars {
-  width: clamp(14rem, 25vw, 25rem);
-}
-.stat {
-  display: grid;
-  grid-template-columns: 3.2rem auto 2rem;
-  align-items: center;
-  gap: 0.45rem;
-  font-size: 0.77rem;
-  font-weight: 600;
-  line-height: 1.46;
-}
-.stat strong {
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-  font-size: 0.88rem;
-}
-#health {
-  background: #f9f7eb;
-}
-#energy {
-  background: #71d5ff;
 }
 #hud.hurt:after {
   position: absolute;
@@ -235,37 +75,6 @@ h1 {
   font-size: 2.5rem;
   letter-spacing: 0.22em;
 }
-.track,
-.enemy-gauge {
-  border: 1px solid #e8fafbb3;
-  background: #071e2ab0;
-  padding: 2px;
-  height: 0.35rem;
-  transform: skew(-25deg);
-  box-shadow: 0 2px 6px #112a4059;
-}
-.track i,
-.enemy-gauge i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-origin: left;
-  background: #80e2bb;
-}
-.controls {
-  bottom: 4vh;
-  left: 3vw;
-  gap: clamp(0.36rem, 0.62vw, 0.86rem);
-  font-size: 0.86rem;
-  font-weight: 600;
-  flex-wrap: wrap;
-  right: calc(3vw + 12.5rem);
-  row-gap: 1.2rem;
-}
-.controls span,
-.releases span {
-  white-space: nowrap;
-}
 kbd {
   font: inherit;
   font-size: 0.8rem;
@@ -277,6 +86,12 @@ kbd {
   padding: 0.22rem 0.45rem;
   margin-right: 0.18rem;
   background: #10222e73;
+}
+@media (max-width: 1050px) {
+  kbd {
+    font-size: 0.7rem;
+    padding: 0.16rem 0.35rem;
+  }
 }
 .target {
   position: absolute;
@@ -301,124 +116,6 @@ kbd {
   border-left-color: #fff;
   border-right-color: #fff;
   transform: scale(1.68) rotate(45deg);
-}
-.enemy-gauge {
-  position: absolute;
-  left: -3.25rem;
-  bottom: clamp(4rem, 12vh, 9rem);
-  width: 6.5rem;
-  height: 0.22rem;
-  padding: 1px;
-}
-.enemy-gauge i {
-  background: #ff8d92;
-}
-#cue {
-  position: absolute;
-  bottom: 17vh;
-  left: 50%;
-  transform: translateX(-50%);
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  white-space: pre;
-  text-shadow:
-    0 1px 5px #08131b,
-    0 1px 12px #08131b;
-  padding: 0.55rem 2rem;
-  background: linear-gradient(90deg, transparent, #0e1f307d, transparent);
-}
-@media (max-width: 1050px) {
-  .controls,
-  .releases {
-    font-size: 0.77rem;
-    column-gap: 0.7rem;
-  }
-  kbd {
-    font-size: 0.7rem;
-    padding: 0.16rem 0.35rem;
-  }
-  .controls {
-    right: calc(3vw + 11rem);
-  }
-}
-@media (max-width: 900px) {
-  #route {
-    left: 55%;
-    font-size: 0.77rem;
-  }
-  .controls {
-    display: grid;
-    grid-template-columns: repeat(5, auto);
-    width: fit-content;
-    row-gap: 0.95rem;
-  }
-  .rewards {
-    gap: 0.75rem;
-    top: calc(5vh + 3rem);
-  }
-  #cue {
-    bottom: 21vh;
-  }
-}
-@media (max-width: 760px) {
-  #route {
-    top: calc(5vh + 4.1rem);
-    left: 50%;
-    padding-top: 0.16rem;
-    font-size: 0.67rem;
-  }
-  .resources {
-    left: 6vw;
-    gap: 0.9rem;
-  }
-  .location img {
-    display: none;
-  }
-  .bars {
-    width: 30vw;
-  }
-  .controls {
-    grid-template-columns: repeat(3, auto);
-    column-gap: 0.7rem;
-    font-size: 0.72rem;
-  }
-  kbd {
-    font-size: 0.68rem;
-  }
-  h1 {
-    font-size: 1rem;
-  }
-  .sword-glyph {
-    width: 1.6rem;
-    height: 1.6rem;
-  }
-  .sword-glyph strong {
-    font-size: 0.95rem;
-  }
-}
-@media (max-width: 560px) {
-  .controls {
-    grid-template-columns: repeat(2, auto);
-    row-gap: 0.75rem;
-  }
-  .rewards {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0.2rem;
-    padding: 0;
-  }
-  .releases {
-    flex-direction: column;
-    align-items: baseline;
-  }
-  .releases small {
-    bottom: 4.4rem;
-  }
-  #cue {
-    bottom: max(22vh, 8rem);
-    font-size: 0.85rem;
-  }
 }
 #save-status {
   z-index: 8;
@@ -677,58 +374,6 @@ kbd {
   #shrine section {
     margin: 0.8em 0;
   }
-  #cue {
-    bottom: 26vh;
-    font-size: 0.75rem;
-  }
-}
-#boss-bar {
-  position: absolute;
-  width: min(44vw, 44rem);
-  bottom: 10.65vh;
-  left: 50%;
-  transform: translateX(-50%);
-  text-shadow:
-    0 1px 4px #071520,
-    0 1px 10px #081925;
-  --boss-color: #aff6ff;
-}
-#boss-bar[data-color='black'] {
-  --boss-color: #ff91b8;
-}
-.boss-name {
-  display: flex;
-  align-items: baseline;
-  gap: 1.25em;
-  margin-bottom: 0.42em;
-  letter-spacing: 0.1em;
-  font-size: clamp(0.74rem, 1.95vh, 1.25rem);
-}
-#boss-name {
-  margin-right: auto;
-}
-#boss-phase {
-  color: var(--boss-color);
-  font-weight: 700;
-}
-#boss-percent {
-  font-variant-numeric: tabular-nums;
-}
-#boss-health {
-  background: var(--boss-color);
-}
-#boss-alert {
-  white-space: nowrap;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  top: 5vh;
-  font-size: clamp(0.82rem, 2.1vh, 1.4rem);
-  color: #c6feff;
-  padding: 0.44em 2.5em;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  background: linear-gradient(90deg, transparent, #092337c7 30%, #092337c7 70%, transparent);
 }
 .twin-role {
   position: absolute;
@@ -746,91 +391,6 @@ kbd {
 .twin-role.rush {
   color: #ffe184;
   background: #301909e8;
-}
-#boss-alert.warning {
-  color: #ffdc74;
-  background: linear-gradient(90deg, transparent, #3b2721cc 30%, #3b2721cc 70%, transparent);
-}
-.battling #cue {
-  bottom: 17.9vh;
-}
-#boss-alert.impact {
-  color: #ffbcb3;
-  background: linear-gradient(90deg, transparent, #4a1515d9 30%, #4a1515d9 70%, transparent);
-}
-@media (max-width: 1050px), (max-height: 580px) {
-  .battling .controls {
-    display: none;
-  }
-  .battling #boss-bar {
-    width: 60vw;
-    bottom: 6vh;
-  }
-  .battling .releases {
-    flex-direction: column;
-    align-items: baseline;
-  }
-  .battling .releases small {
-    bottom: 4.4rem;
-  }
-  .battling #cue {
-    bottom: 18vh;
-  }
-  .boss-name {
-    font-size: clamp(0.65rem, 1.5vw, 0.88rem);
-  }
-  #boss-alert {
-    top: 4vh;
-    left: 54%;
-  }
-}
-@media (max-width: 760px) {
-  .battling .resources {
-    left: 4vw;
-    gap: 0.65rem;
-    z-index: 1;
-  }
-  .battling .bars {
-    width: 23vw;
-  }
-  .battling .enemy-gauge {
-    width: 8vw;
-    left: -4vw;
-  }
-  .battling .stat {
-    grid-template-columns: 2rem auto 1.7rem;
-    gap: 0.25rem;
-  }
-  .battling .stat strong {
-    font-size: 0.78rem;
-  }
-  #boss-alert {
-    max-width: 27vw;
-    padding-inline: 0.7em;
-    font-size: clamp(0.72rem, 2vw, 0.82rem);
-    letter-spacing: 0.12em;
-    text-align: center;
-    white-space: normal;
-    word-break: keep-all;
-  }
-}
-@media (max-height: 480px) {
-  .battling .threats {
-    --r: clamp(2.45rem, 14.4dvh, 4.4rem);
-  }
-  .battling #cue {
-    padding-block: 0.15rem;
-    font-size: 0.75rem;
-  }
-}
-#hud .stat:last-child .track::after {
-  content: '';
-  position: absolute;
-  top: -0.15rem;
-  bottom: -0.15rem;
-  left: 20%;
-  border-left: 2px solid #fff;
-  filter: drop-shadow(0 0 2px #072c3b);
 }
 #hud.finished > :not(#ending, #save-status) {
   visibility: hidden;
@@ -960,27 +520,6 @@ kbd {
 #bgm-key.muted,
 #effects-key.muted {
   color: #ffc995;
-}
-@media (min-width: 1051px) and (max-width: 1350px) {
-  .controls kbd {
-    padding-inline: 0.28rem;
-  }
-}
-@media (max-width: 1230px) {
-  #bgm-state,
-  #effects-state {
-    display: none;
-  }
-}
-@media (min-width: 901px) and (max-width: 1210px) {
-  .cycle-key {
-    display: none;
-  }
-}
-@media (max-width: 760px), (max-height: 420px) {
-  .controls .extra-key {
-    display: none;
-  }
 }
 #resume:not([hidden]) {
   z-index: 6;
@@ -1117,35 +656,6 @@ kbd {
 #difficulty p {
   margin: 2vh 0 4vh;
   color: #c7dbe5;
-}
-
-#flood {
-  position: absolute;
-  left: 0;
-  top: calc(100% + 0.85rem);
-  padding: 0.38rem 0.7rem 0.56rem;
-  white-space: pre;
-  color: #ffe08b;
-  background: #142535dc;
-  font-weight: 700;
-  font-size: clamp(0.72rem, 1.3vw, 0.91rem);
-  font-variant-numeric: tabular-nums;
-}
-#flood.down {
-  color: #9de8fc;
-}
-#flood::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: 3px;
-  color: inherit;
-  background: linear-gradient(to right, currentColor var(--left), transparent var(--left));
-  mask-image: repeating-linear-gradient(
-    to right,
-    black 0 calc(10% - 2px),
-    transparent calc(10% - 2px) 10%
-  );
 }
 
 .threats .refuge {
