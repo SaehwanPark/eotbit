@@ -8,7 +8,8 @@
       "expect": {
         "player": { "hp": 80 },
         "events": [
-          { "type": "ABSORB", "tick": 123 },
+          { "type": "ABSORB", "tick": 123, "gauge": 16 },
+          { "type": "ABSORB", "tick": 135, "gauge": 32 },
           { "type": "ABSORB_BEAM", "tick": 306 },
           { "type": "BLOCK", "tick": 411 }
         ],
