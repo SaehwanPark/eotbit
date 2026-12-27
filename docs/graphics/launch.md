@@ -1,5 +1,7 @@
 # G16 · 바람마루에서 첫 흑탄을 막은 뒤
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.
 
 검은 방어막에서 흑탄을 받아낸 뒤 다가오는 백탄 두 발의 경계를 보고 다음 막기를 준비한다. [혼합 탄막과 기사](../05_visual-guide.md)의 구도에서 같은 극성의 탄이 한 줄로 붙는 순간을 먼저 확인했다. 최초 2171962, 직전 [G15](hud.md) cb48d43, 아래 계측 도구 ce56b71이다.
@@ -11,11 +13,11 @@
 - 두 원본은 [G01](../20-graphics-evidence.md)에서 2026-12-25 UTC에 확인했다. 이번에도 같은 문제를 관찰한 기록을 사용한다. 배치와 명도만 참고했고 스틸에서 타이밍이나 충돌을 추정하지 않았다. 외부 그림·모델·소리는 사용하지 않는다.
 - 2026-12-26 UTC에 Google의 [메모리 문제 찾기](https://developer.chrome.com/docs/devtools/memory-problems)에서 Performance 기록의 수집 전후 힙과 DOM 추이를, MDN의 [transferSize 예제](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming/transferSize)에서 캐시 확인 조건을 살폈다. 전투 표본이 끝난 뒤에만 강제 수집한다. 같은 출처에서 전송량이 0일 때 캐시를 확인하고 본문 크기와 전송 추정치를 구분한다. JS 힙으로 VRAM을 추정하지 않는다.
 
-![왼쪽 최초, 오른쪽 G15. 달리기, 돌격, 빔, 곁길 고정, 소환과 흑탄 흡수](../screenshots/g16-route.jpg)
+[왼쪽 최초, 오른쪽 G15. 달리기, 돌격, 빔, 곁길 고정, 소환과 흑탄 흡수](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g16-route.jpg)
 
 시드 2026에서 `episode-1-2026`과 `episode-1-2026-side`를 처음부터 재생했다. 일반 1280×720에서 경로 89장, 탄막 70장의 해당 시각, 사건, 상태와 카메라가 두 버전에서 일치한다. 위부터 주 경로 301·1,645·2,932, 곁길 6,853, 주 경로 9,607·10,171틱이다. 301틱은 이전 [이동 측정](baseline.md)의 긴 프레임 부근이다. 1,645틱의 처치와 돌격 고리, 2,932틱의 빔 흡수, 곁길에서 검을 바꿀 때 생긴 빔 경고와 드론 고정, 기사와 흑탄의 위치를 본다.
 
-![왼쪽 최초, 오른쪽 G15. 근접전과 교차 탄막의 서로 다른 부하](../screenshots/g16-before.jpg)
+[왼쪽 최초, 오른쪽 G15. 근접전과 교차 탄막의 서로 다른 부하](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g16-before.jpg)
 
 - 위부터 주 경로 1,746·10,167·10,190·10,221·10,238, 곁길 10,749틱이다. 1,746틱의 적탄은 한 발이지만 앞선 효과와 드론, 유도탄이 함께 보인다. 최초에는 70회, 직전에는 76회 그린다. 최대 탄 수가 곧 최대 호출 수라는 가정은 틀린다.
 - 10,167틱에는 72발 속에서 흑탄을 완벽 흡수했다. 10,190틱의 107발 중 기사 앞쪽의 흰 점들이 붙는다. 검을 바꾸고 백탄을 흡수한 뒤 10,221틱에 142발이 겹친다. 오른쪽 검은 팔면체가 둥근 백탄을 지나간다. 다음 흑탄이 시작하는 10,238틱에는 바닥 반사도 다시 강해진다.
@@ -47,7 +49,7 @@ EOTBIT_HEIGHT=1080 ROUNDS=3 FRAMES=60 pnpm exec tsx tools/play/arrival.ts --emul
 
 ## 설계 대조
 
-![왼쪽부터 기존, 삼각면에 빛을 더한 안, 흰 잔광과 반사를 줄인 안](../screenshots/g16-design.jpg)
+[왼쪽부터 기존, 삼각면에 빛을 더한 안, 흰 잔광과 반사를 줄인 안](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g16-design.jpg)
 
 10,094·10,190·10,202틱과 곁길 10,696틱을 같은 위치에서 잘랐다. 두 평가자에게 일반 전체 6장, 일반과 저사양 확대 각 6장을 세 열로 제시하고 그 뒤에 기술 차이를 공개했다. [기존 탄별 결과](launch-shots.json)와 비교할 때는 앞의 두 재생 명령에 `--limits`를 더한다. 65ba15c에서 최초로 이 옵션을 넣고 직전 게임으로 재검증했다. 1,369개의 탄별 결과와 201개 이웃의 상태를 틱 순서대로 대조한다. 이웃은 두 중심 중 하나 이상이 가려짐, 두 중심만 밝음, 경계까지 구별됨의 세 단계다. 이전보다 한 단계라도 떨어지면 실패한다.
 
@@ -59,7 +61,7 @@ EOTBIT_HEIGHT=1080 ROUNDS=3 FRAMES=60 pnpm exec tsx tools/play/arrival.ts --emul
 
 - 기존·B·A, A·기존·B 순으로 봤다. 둘 다 기존과 B에 같은 시각 점수를 줬다. A는 삼각면마다 하얀 모서리를 그려 보스의 하체가 뿌옇게 묻혔다. B는 흰 구체, 잔광, 꼬리, 바닥 빛을 줄여 전체 경계 수가 늘었지만 10,094틱의 12번 탄과 이웃한 두 쌍이 두 경로에서 어두워졌다. 흰 탄 2개와 검은 탄 1개도 각각 구별이 어려워졌다.
 
-![왼쪽부터 기존, 가장자리 음영, 월드 반경에 따른 발광](../screenshots/g16-tint.jpg)
+[왼쪽부터 기존, 가장자리 음영, 월드 반경에 따른 발광](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g16-tint.jpg)
 
 | 보정 | 두 판정 /90 | 일반 경계 | 저사양 경계 | 덜 보인 탄 | 두 중심 손실 | 경계 손실 |
 | --- | --- | --- | --- | ---: | ---: | ---: |
@@ -76,7 +78,7 @@ EOTBIT_HEIGHT=1080 ROUNDS=3 FRAMES=60 pnpm exec tsx tools/play/arrival.ts --emul
 
 ### 투영을 적용한 첫 구현
 
-![1080p 기존, 구체 외곽, 잔광과 꼬리 조정. 첫 고리와 다음 백탄 사이를 대조한다](../screenshots/g16-firstimpl.jpg)
+[1080p 기존, 구체 외곽, 잔광과 꼬리 조정. 첫 고리와 다음 백탄 사이를 대조한다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g16-firstimpl.jpg)
 
 2075254의 화면에서 구현했다. 두 번의 화면 평가는 A·B·기존, B·기존·A 순이었다. 두 사람 모두 세 열의 차이가 작다고 봤다. 시각 점수는 각각 세 열 모두 74점과 73점이다.
 
@@ -92,7 +94,7 @@ EOTBIT_HEIGHT=1080 ROUNDS=3 FRAMES=60 pnpm exec tsx tools/play/arrival.ts --emul
 
 ### 밝은 외곽과 옆면
 
-![G15, 외곽을 밝힌 A, 반사 범위를 조절한 B, 큰 구체의 옆면을 어둡게 한 조합안](../screenshots/g16-light.jpg)
+[G15, 외곽을 밝힌 A, 반사 범위를 조절한 B, 큰 구체의 옆면을 어둡게 한 조합안](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g16-light.jpg)
 
 위부터 일반 1080p의 10,094·10,106·10,190·10,202틱, 곁길 10,696틱이다. 720p 두 품질과 이 확대 구간을 함께 비교했다. 조합·기존·A·B, B·A·기존·조합 순서로 가린 두 회 모두 각 열의 시각 점수는 72/80이다. 한 평가자는 조합의 푸른 경계가 선명해졌지만 백탄의 색까지 달라 보인다고 짚었다. 다음 표의 손실은 시드 2026 네 재생을 합친 값이다.
 
@@ -108,7 +110,7 @@ EOTBIT_HEIGHT=1080 ROUNDS=3 FRAMES=60 pnpm exec tsx tools/play/arrival.ts --emul
 
 ### 통합할 표현
 
-![G15와 최종 보정. 흑탄과 마주치는 백탄의 사이에 청색 경계가 남는다](../screenshots/g16-compare.jpg)
+[G15와 최종 보정. 흑탄과 마주치는 백탄의 사이에 청색 경계가 남는다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g16-compare.jpg)
 
 같은 다섯 시각이다. [마지막 보정](../../src/shell/visuals/projectileRenderer.ts)은 1장에만 적용한다. 투영 행렬의 세로 배율과 균일한 반경을 곱하고 중심 깊이로 나눈 값이 화면 높이에서 지름이 차지하는 비율이다. 4.2~5.9%에서 옆면에 청색을 더한다. 720p의 반경 15.12~21.24px에 해당한다. 밝은 앞면은 유지하고 창 크기 갱신이나 탄별 렌더 호출은 추가하지 않는다. 위 세 탄의 중심은 각각 16·21·21방향을 확보했다.
 

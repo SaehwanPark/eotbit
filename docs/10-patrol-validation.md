@@ -97,7 +97,7 @@
 
 | 수정 전 · HP 82 | 수정 후 · HP 94 |
 |---|---|
-| ![복귀한 고정석 양옆에 백색 탄이 남아 피격된 13678틱](screenshots/patrol-late.jpg) | ![동일한 13678틱의 안전한 고정석](screenshots/patrol-safe.jpg) |
+| [복귀한 고정석 양옆에 백색 탄이 남아 피격된 13678틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-late.jpg) | [동일한 13678틱의 안전한 고정석](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-safe.jpg) |
 
 ## 순찰과 복귀 재현
 
@@ -105,7 +105,7 @@
 
 | 순찰 2042틱 | 순찰 2166틱 | 공격 준비 2291틱 |
 |---|---|---|
-| ![검병이 통로 오른쪽에 있다](screenshots/patrol-wait.jpg) | ![검병이 길 왼쪽으로 이동한다](screenshots/patrol-turn.jpg) | ![플레이어를 보고 검을 들어 올린다](screenshots/patrol-windup.jpg) |
+| [검병이 통로 오른쪽에 있다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-wait.jpg) | ![검병이 길 왼쪽으로 이동한다](screenshots/patrol-turn.jpg) | [플레이어를 보고 검을 들어 올린다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-windup.jpg) |
 
 [복귀와 재접근](../tools/play/scenarios/field-leash.json)에서는 두 백 사수가 1155틱에 발견하고 1270·1278틱에 공격했다. 1483틱에 추격을 멈추고 1665~1706틱에 세 기가 차례로 복귀했다. 3643틱에 다시 발견했다. 비석 복귀 전후 같은 130틱 동안의 순찰 위치, 석단 사수의 고정 높이와 1000틱 동안의 간격은 [필드 테스트](../src/tests/simulation/field.test.ts)로 확인한다.
 
@@ -113,7 +113,7 @@
 
 | 혼합 탄막 123틱 | 빔과 돌격 예고 6850틱 | 통로 돌격 쳐내기 4663틱 |
 |---|---|---|
-| ![백탄을 흡수할 때도 양쪽 흑탄이 보인다](screenshots/patrol-mix.jpg) | ![백색 빔을 받는 검과 선돌지기의 금빛 전조](screenshots/patrol-beam.jpg) | ![통로 돌격을 쳐낸 순간의 검](screenshots/patrol-parry.jpg) |
+| [백탄을 흡수할 때도 양쪽 흑탄이 보인다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-mix.jpg) | [백색 빔을 받는 검과 선돌지기의 금빛 전조](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-beam.jpg) | [통로 돌격을 쳐낸 순간의 검](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-parry.jpg) |
 
 - [혼합 탄막](../tools/play/scenarios/defense.json)에서 완벽 흡수 123틱, 완벽 빔 방어 306틱, 쳐내기 411틱을 확인했다. [공중 내려치기](../tools/play/scenarios/jump.json)는 21틱에 검을 바꾸고 28틱에 판정 구간을 지나 42틱에 착지한다.
 - 본선 입력에서 6677틱에 막은 뒤 좌측 이동으로 바꾸지 않고 우클릭을 유지했다. 선돌지기의 빔을 받기 전 6747틱 게이지는 39다. 6748틱 흡수와 동시에 39.4, 6779틱에 51.8, 6850틱에 80.2가 됐다. 검을 기울여 빔을 받는 동안 다음 금빛 고리가 보였다.
@@ -121,7 +121,7 @@
 
 | 참격 준비 19874틱 | 적중 19882틱 | 회수 19893틱 |
 |---|---|---|
-| ![왼쪽에서 검을 당기는 자세](screenshots/patrol-ready.jpg) | ![검이 그늘바람에게 닿고 체력이 줄어든 순간](screenshots/patrol-hit.jpg) | ![오른쪽으로 빠지며 사라지는 검 궤적](screenshots/patrol-recover.jpg) |
+| [왼쪽에서 검을 당기는 자세](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-ready.jpg) | [검이 그늘바람에게 닿고 체력이 줄어든 순간](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-hit.jpg) | [오른쪽으로 빠지며 사라지는 검 궤적](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/patrol-recover.jpg) |
 
 `npm run test:visibility`는 같은 전투에서 구름 그림자만 900틱 옮긴다. 처음처럼 출발을 15초 늦추면 사수의 순찰 위치까지 달라져 1289틱과 1290틱으로 피격이 갈렸다. 조명만 바꾸면 23쌍의 화면이 달라지고 플레이어·보스 상태와 이벤트가 일치했다. 발을 딛는 경계에서 시뮬레이션과 Chrome 사이에 발생한 1틱 발소리 오차도 수정했다. 곁길 통로 통과에서 19326틱과 19327틱으로 갈렸던 발소리는 19326틱에 일치했다.
 

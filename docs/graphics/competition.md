@@ -1,12 +1,14 @@
 # 소울라이크 선택 기준 · 6차부터
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 > **2026-12-27 사용자 결정: 이력 / 새 접근으로 대체** · #301/#302 등 기능 개선은 보존한다. 기존 25차 미시 감사의 절대 미적 목표는 실패로 판정하며 더 이상의 감사·미시 수정 반복은 중단한다. 대표 검사·선돌지기·장면을 [원화 기준 R1–R8](absolute-rebuild.md)로 재구축한다. 아래 보고서의 접촉 규칙 및 확인된 기능은 보존하고 참조하되, 이전 PR·자체 평가·비교 표본의 상대 우위를 절대 인수로 간주하지 않는다.
 
 **이 게임을 고른 사람이 첫 실패 뒤 무엇을 달리해 보고 싶을까?** 첫 장면에서 약속한 선택을 직접 해 보고, 실패 원인을 읽고, 다음 장소에서 같은 규칙을 새 방식으로 쓸 수 있는지 본다. 비교 단위는 한 번의 결정과 그 결과다. 분량·예산·판매량을 대리 지표로 쓰지 않는다.
 
 [미감 감사](aesthetics.md)의 일곱 축은 이 판단에 계속 적용한다. 색과 기하로 공격을 나누고, 소리와 침묵으로 사건을 잇고, 철학·조형·한글을 한 장면에 담는다. 규칙과 UI는 다음 행동을 남기고, 공간과 빛은 길을 잡고, 보스의 몸은 공격을 예고하고, 배경의 색과 깊이는 전장 너머의 규모를 보여 줘야 한다.
 
-## 다음 감사에서
+## 당시 다음 감사에 사용한 기준 (이력)
 
 - 판본·장면·입력과 처음 기대한 결과를 고정한다. 직접 조작, 기존 기록, 코드, 외부 설명과 평자의 체험을 구분한다. 사람의 첫 선택이나 손맛은 별도 관찰 전까지 미판정이다.
 - 출시된 대형 상용작과 독립작에서 같은 결정을 다룬 사례를 각각 찾는다. 출시일과 리뷰 언어·기간·확인일을 갱신하고, 다른 카메라에서 전이할 수 없는 부분과 호평작의 약점도 적는다.
@@ -16,7 +18,7 @@
 
 **내려치기를 시작한 뒤에도 V로 착지점을 바꿀 수 있을까?** 왼쪽 아래는 ‘방향 + V · 공중 대시 1회’를 권한다. 그대로 눌러도 여섯 틱에 0.5m만 간다. [#297](https://github.com/SaehwanPark/eotbit/issues/297)에서 고친 소진 후 재입력과 달리 이번에는 한 번도 쓰지 않은 상태다.
 
-![99틱, 오른쪽으로 검을 내리긋는 동안에도 왼쪽 아래에 방향과 V를 권하는 한 줄이 남는다](../screenshots/sky25-99.png)
+[99틱, 오른쪽으로 검을 내리긋는 동안에도 왼쪽 아래에 방향과 V를 권하는 한 줄이 남는다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/sky25-99.png)
 
 **직접 관찰** · M3 Max, Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. field / sky 시드 2026에서 W를 유지한다. 72틱 뒤 Space, 18틱 뒤 좌클릭, 3틱 뒤 V를 각각 눌렀다 놓았다. 93틱 준비와 99틱 공격 판정 구간 모두 같은 V 안내가 뜨고 z는 −2.75에서 −3.25m로 변한다. 114틱에는 z −4.5m에 착지하고 기력 116과 착지 경직이 남는다. 공격 없이 첫 V로 3m를 간 기록은 아래 24차 반영분을 재사용했다.
 
@@ -44,7 +46,7 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. [시�
 
 | 90틱 · 첫 입력 직전 · 1회 가능 | 102틱 · 두 번째 입력 뒤 · 소진 |
 | --- | --- |
-| ![첫 부유석까지 76m, 점프 중인 검사와 왼쪽 아래의 V 안내](../screenshots/sky24-90.jpg) | ![첫 부유석까지 72m, 하강 중에도 같은 V 안내](../screenshots/sky24-102.jpg) |
+| [첫 부유석까지 76m, 점프 중인 검사와 왼쪽 아래의 V 안내](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/sky24-90.jpg) | [첫 부유석까지 72m, 하강 중에도 같은 V 안내](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/sky24-102.jpg) |
 
 **직접 관찰** · M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 6장 입구를 여는 field / sky 시드 2026에서 W를 계속 누르고 72틱 뒤 Space, 18틱 뒤 V, 6틱 뒤 V를 각각 눌렀다 놓았다. 90·96·102틱의 z는 −2.5·−5.5·−6.0m, `canDash`는 참·거짓·거짓, 기력은 130이다. 입구 비석 옆에서 제자리 점프 후 D와 V로 오른쪽으로 건널 때는 같은 자리가 ‘공중 대시 1회’에서 ‘착지하면 공중 대시 충전’으로 바뀌었다.
 
@@ -62,7 +64,7 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. [시�
 
 | 90틱 · 첫 V 직전 | 102틱 · 두 번째 V 뒤 |
 | --- | --- |
-| ![점프 중인 검사와 왼쪽 아래의 공중 대시 1회 안내](../screenshots/sky24-dash-90.png) | ![두 번째 V를 누른 뒤에도 남은 착지 충전 안내](../screenshots/sky24-dash-102.png) |
+| [점프 중인 검사와 왼쪽 아래의 공중 대시 1회 안내](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/sky24-dash-90.png) | [두 번째 V를 누른 뒤에도 남은 착지 충전 안내](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/sky24-dash-102.png) |
 
 M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. [시드 2026 입구 입력](../../tools/play/scenarios/sky-entry-dash.json)을 한 번 재생했다. 72틱에는 지상 안내가 보였다. 90·96·102틱의 z는 −2.5·−5.5·−6.0m, `canDash`는 참·거짓·거짓이었다. 첫 6틱에 3m, 재입력 뒤 6틱에 0.5m 전진했다. 기력은 130으로 유지됐다. 113틱까지 충전 안내가 남고 114틱에 입구 바닥(z −7m)에 착지하자 `canDash`가 참으로 돌아오며 지상 안내가 다시 떴다.
 
@@ -74,7 +76,7 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. [시�
 
 | 314틱 · 공중 1.282m · 체력 89 | 315틱 · 공중 1.224m · 체력 88.3 |
 | --- | --- |
-| ![장화 아래를 수평으로 가로지르는 흰 심](../screenshots/beam23-314.jpg) | ![왼쪽에서 장화로 기울어진 심과 몸 뒤로 드러난 바닥](../screenshots/beam23-315.jpg) |
+| [장화 아래를 수평으로 가로지르는 흰 심](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/beam23-314.jpg) | [왼쪽에서 장화로 기울어진 심과 몸 뒤로 드러난 바닥](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/beam23-315.jpg) |
 
 **직접 관찰** · M3 Max, Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 훈련장 시드 22에서 우클릭을 240틱 유지한 뒤 놓고 오른쪽 화살표를 39틱 눌러 옆으로 봤다. 놓고 6틱 뒤 Space를 한 틱 눌렀다. 286틱 점프, 306틱 정점 1.50m에서 백색 빔 발사. 306·314틱 접촉 없음, 315틱 첫 `HIT` 피해 0.7, 해방 32 유지. 체력 정수 표시는 두 화면 모두 89다.
 
@@ -104,7 +106,7 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일�
 
 | 119틱 · 중앙 백탄 둘 | 120틱 · 첫 회피 | 125틱 · 둘째 회피 |
 | --- | --- | --- |
-| ![투구 왼쪽과 표적 아래에 겹쳐 다가오는 흰 원 두 개](../screenshots/evade22-119.jpg) | ![투구 앞은 비고 후속탄 하나와 왼쪽 아래 회피가 남았다](../screenshots/evade22-120.jpg) | ![검사 앞이 비었고 회피 문구는 같다. 흑탄 둘은 하단까지 내려왔다](../screenshots/evade22-125.jpg) |
+| [투구 왼쪽과 표적 아래에 겹쳐 다가오는 흰 원 두 개](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/evade22-119.jpg) | [투구 앞은 비고 후속탄 하나와 왼쪽 아래 회피가 남았다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/evade22-120.jpg) | [검사 앞이 비었고 회피 문구는 같다. 흑탄 둘은 하단까지 내려왔다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/evade22-125.jpg) |
 
 **직접 관찰** · M3 Max, Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 훈련장 시드 1에서 Tab을 눌렀다 놓고 118틱 진행했다. W와 V를 함께 한 틱 누르고 놓았다. 탄 수는 6 → 5 → 4다. 120·125틱 모두 백탄에 대한 `EVADE`가 한 번씩 기록됐다. 각 피해 0, 체력 100, 대시 후 기력 80, 해방 0이다. 두 번째 결과는 남은 탄을 세면 알 수 있다. 시선이 머무는 투구 곁에는 두 번째 통과를 따로 알리는 신호가 없다.
 
@@ -124,9 +126,9 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일�
 
 | 회피 직전 | 회피 판정 |
 | --- | --- |
-| ![119틱, 투구 앞과 그 위에 백탄 두 발이 보이고 왼쪽 어깨 밖은 비어 있다](../screenshots/evade22-pass-119.png) | ![120틱, 왼쪽 어깨를 스치는 선과 그 위에 남은 백탄](../screenshots/evade22-pass-120.png) |
+| [119틱, 투구 앞과 그 위에 백탄 두 발이 보이고 왼쪽 어깨 밖은 비어 있다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/evade22-pass-119.png) | [120틱, 왼쪽 어깨를 스치는 선과 그 위에 남은 백탄](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/evade22-pass-120.png) |
 | 119틱 · 적탄 6발, 대시 시작 | 120틱 · 5발, 첫 백탄 회피 |
-| ![124틱, 투구와 둘째 백탄이 겹치고 왼쪽 선은 사라졌다](../screenshots/evade22-pass-124.png) | ![125틱, 둘째 백탄이 사라진 뒤 어깨 밖으로 새로 휘는 빛](../screenshots/evade22-pass-125.png) |
+| [124틱, 투구와 둘째 백탄이 겹치고 왼쪽 선은 사라졌다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/evade22-pass-124.png) | [125틱, 둘째 백탄이 사라진 뒤 어깨 밖으로 새로 휘는 빛](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/evade22-pass-125.png) |
 | 124틱 · 5발, 첫 빛 소멸 | 125틱 · 4발, 둘째 백탄 회피 |
 
 M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일반 타이틀에서 훈련장을 골랐다. 경량 셸이 시점 잠금을 거부해 같은 버전의 Chromium 본체에서 클릭으로 잠금을 확인했다. 위 네 장은 경량 셸에서 [훈련장 시드 1, Tab 고정 후 118틱, W와 V 한 틱 뒤 해제](../../tools/play/scenarios/projectile-evade.json)를 한 번 재생한 결과다.
@@ -139,7 +141,7 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일�
 
 | 11틱 · 첫 이동 | 25틱 · 무적 마지막 | 26틱 · 대시 중 무적 종료 |
 | --- | --- | --- |
-| ![뒷발과 돌바닥의 흰 마름모 너머까지 뻗은 청록색 덩어리](../screenshots/dodge21-11.jpg) | ![검사가 일어서는 동안에도 세 겹이 오른팔과 장화 사이를 채운다](../screenshots/dodge21-25.jpg) | ![검과 망토는 움직이고 청록색 세 겹만 사라졌다](../screenshots/dodge21-26.jpg) |
+| [뒷발과 돌바닥의 흰 마름모 너머까지 뻗은 청록색 덩어리](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/dodge21-11.jpg) | [검사가 일어서는 동안에도 세 겹이 오른팔과 장화 사이를 채운다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/dodge21-25.jpg) | [검과 망토는 움직이고 청록색 세 겹만 사라졌다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/dodge21-26.jpg) |
 
 **직접 관찰** · M3 Max, Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 훈련장 시드 1에서 Tab을 눌렀다 놓고 10틱 대기, A와 V를 함께 한 틱 누른 뒤 놓았다. x는 0 → −0.532 → −3.403 → −3.457m, 기력은 100 → 80이다. 26틱에도 DODGE가 이어졌다. D와 V로 반대쪽을 확인해도 첫 이동은 0.532m였다.
 
@@ -161,7 +163,7 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일�
 
 | 11틱 · 첫 이동 | 25틱 · 무적 마지막 | 26틱 · 무적 종료 |
 | --- | --- | --- |
-| ![흰 먼지 위쪽에서 끝나는 짧은 청록색 선](../screenshots/dodge21-trail-11.png) | ![오른쪽 견갑 뒤로 휜 빛과 그 아래 드러난 장화와 돌바닥](../screenshots/dodge21-trail-25.png) | ![대시가 이어지는 동안 어깨의 빛만 걷힌 모습](../screenshots/dodge21-trail-26.png) |
+| [흰 먼지 위쪽에서 끝나는 짧은 청록색 선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/dodge21-trail-11.png) | [오른쪽 견갑 뒤로 휜 빛과 그 아래 드러난 장화와 돌바닥](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/dodge21-trail-25.png) | [대시가 이어지는 동안 어깨의 빛만 걷힌 모습](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/dodge21-trail-26.png) |
 | 검사 x = −0.532m. 잔상은 −0.532~0m. | 검사 x = −3.403m. 잔상은 −3.150~−2.625m. | 검사 x = −3.457m. 잔상 없음. |
 
 M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일반 타이틀에서 훈련장을 선택하고 클릭으로 시점을 잠갔다. 위 세 장은 수동 틱 훈련장 시드 1에서 [Tab 고정 후 10틱, A와 V 한 틱 뒤 해제](../../tools/play/scenarios/dodge-trail.json)를 한 번 재생한 기록이다. [같은 화면의 양쪽 가장자리 좌표](../../src/shell/engine/inspectFrame.ts)로 잔상의 x 범위를 확인했다. 기력은 100에서 80으로 줄었다. 26틱에도 대시는 이어졌고 경과 시간은 0.25초였다. 이 구간에는 탄과 빔이 없어 실접촉은 확인하지 않았다.
@@ -172,7 +174,7 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일�
 
 | 표적 고정 유지 | Tab으로 해제 |
 | --- | --- |
-| ![447틱, 적 중앙에 흰 마름모가 겹치고 검사가 뒤로 걷는다](../screenshots/slash20-locked.jpg) | ![447틱, 검사가 카메라 쪽을 향하고 F 참격은 그대로다](../screenshots/slash20-free.jpg) |
+| [447틱, 적 중앙에 흰 마름모가 겹치고 검사가 뒤로 걷는다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/slash20-locked.jpg) | [447틱, 검사가 카메라 쪽을 향하고 F 참격은 그대로다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/slash20-free.jpg) |
 | 457틱 SLASH_HIT · 피해 960, 적 체력 208 → 0 | 466틱 SLASH_MISSED · 적 체력 208 유지 |
 
 **직접 관찰** · M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일반 Vite 루트에서 훈련장을 선택하고 I로 읽은 반격 설명은 ‘F 근접 참격’이다. 별도 수동 틱 훈련장 시드 1에서 [고정](../../tools/play/scenarios/slash-far.json)과 [해제](../../tools/play/scenarios/slash-free.json)의 입력을 사용했다. 411틱 쳐내기 뒤 우클릭을 놓고 S 36틱, 해제 쪽만 후퇴 시작 때 Tab. 두 경우 모두 검사 z=8, 기체 z=3.5에서 S를 놓고 448틱에 백검 F를 썼다. 해방은 모두 0이 됐다.
@@ -193,10 +195,10 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일�
 
 | [고정 유지](../../tools/play/scenarios/slash-far.json) · 447틱 | [Tab으로 해제](../../tools/play/scenarios/slash-free.json) · 447틱 |
 | --- | --- |
-| ![흰 고정점과 금빛 F 옆의 ‘고정한 적만’](../screenshots/slash20-cue-locked.png) | ![고정점이 사라지고 금빛 F 옆에 ‘근접 부채꼴’이 뜬다](../screenshots/slash20-cue-free.png) |
+| [흰 고정점과 금빛 F 옆의 ‘고정한 적만’](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/slash20-cue-locked.png) | [고정점이 사라지고 금빛 F 옆에 ‘근접 부채꼴’이 뜬다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/slash20-cue-free.png) |
 | 457틱에 그 적에게만 칼금이 생겼다. `SLASH_HIT` 피해 960, 체력 208 → 0. | 466틱에 부채꼴 너머로 적이 남았다. `SLASH_MISSED`, 체력 208 유지. |
 
-같은 M3 Max에서 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high로 확인했다. 경량 셸이 시점 잠금을 거부해 같은 버전의 Chromium 본체를 사용했다. 일반 타이틀 → 훈련장 → 클릭으로 시점을 잠근 뒤 Tab으로 고정하고 다시 풀어도 E와 F의 위치는 그대로였다. [I 도움말의 ‘해방’](../screenshots/slash20-guide.jpg)에서 멀리 있는 적 하나와 가까운 여럿을 고르는 법을 읽었다.
+같은 M3 Max에서 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high로 확인했다. 경량 셸이 시점 잠금을 거부해 같은 버전의 Chromium 본체를 사용했다. 일반 타이틀 → 훈련장 → 클릭으로 시점을 잠근 뒤 Tab으로 고정하고 다시 풀어도 E와 F의 위치는 그대로였다. [I 도움말의 ‘해방’](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/slash20-guide.jpg)에서 멀리 있는 적 하나와 가까운 여럿을 고르는 법을 읽었다.
 
 두 화면은 별도 수동 틱 훈련장 시드 1에서 위와 같은 입력으로 재생했다. [재생 기록](../../src/app/playtest.ts)에 447틱의 문구와 해방 가능 표시를 남겼다. 두 경우 모두 448틱에 백검 F가 발동해 해방이 100에서 0으로 줄고 키의 금빛이 꺼졌다. 사람의 오인 빈도와 선호는 미판정이다.
 
@@ -204,7 +206,7 @@ M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일�
 
 **흰 원을 보고 지금 검을 바꾸면 기력이 돌아올까?** 흑색 드론을 벤 뒤 검을 바꾸면 다음 약공격의 상성 이득을 놓친다. 그 대신 즉시 움직이고 기력을 되찾을 수 있을 때가 있다. 아래 장면에서 그 대가는 이미 사라졌다.
 
-![54틱, 두 발을 둘러싼 흰 원과 왼쪽 아래 Shift · 칼 바꾸기. 상시 조작표의 Shift와 별개다.](../screenshots/rhythm19-54.jpg)
+[54틱, 두 발을 둘러싼 흰 원과 왼쪽 아래 Shift · 칼 바꾸기. 상시 조작표의 Shift와 별개다.](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/rhythm19-54.jpg)
 
 **직접 관찰** · Apple M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일반 Vite 루트에서 훈련장을 선택하고 클릭으로 캔버스 시점 잠금까지 확인했다. 아래 경계는 별도 수동 틱 훈련장 시드 2026에서 [첫 베기 입력](../../tools/play/scenarios/saber-first.json)으로 비교했다. W+V 35틱 뒤 둘을 놓고 36틱 좌클릭, 42틱 백검으로 40 피해. 다른 입력 없이 각 화면 직후 왼쪽 Shift를 한 번 눌렀다.
 
@@ -227,7 +229,7 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 | 53틱 · 다음 전환으로 회복 가능 | 54틱 · 아직 검을 바꾸지 않은 경우 |
 | --- | --- |
-| ![두 발을 감싼 흰 원과 왼쪽 아래의 Shift 안내](../screenshots/rhythm19-cue-53.jpg) | ![흰 원과 임시 안내가 사라지고 하단 조작표는 남아 있다](../screenshots/rhythm19-cue-54.jpg) |
+| [두 발을 감싼 흰 원과 왼쪽 아래의 Shift 안내](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/rhythm19-cue-53.jpg) | [흰 원과 임시 안내가 사라지고 하단 조작표는 남아 있다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/rhythm19-cue-54.jpg) |
 | 직후 Shift → 54틱에 흑검, 기력 64.4→76.4, 이동 가능. 붉은 파동과 ‘전환 성공 · 기력 +12’가 뜬다. | 직후 Shift → 55틱에 흑검, 기력 64.4, 1격 후딜 유지. 성공 파동과 문구는 없다. |
 
 위와 같은 M3 Max와 창 없는 Chromium 159.0.8154.6, 1280×720 DPR 1 high에서 일반 타이틀 → 훈련장 → 클릭으로 시점 잠금을 확인했다. 두 화면은 별도 수동 틱 훈련장 시드 2026에서 위와 같은 입력으로 42틱에 처음 맞힌 뒤 각각 재현했다. 두 화면 모두 `rhythmReady`는 참이고, [`rhythmCueReady`](../../src/simulation/fighter.ts)는 53틱에만 참이다. [Web Audio에서 재생을 확인한 결과](../../tools/play/audioProbe.ts) 두 경우에 각각 성공음과 일반 전환음이 한 번씩 시작됐다. 실제 청감과 사람의 오인 빈도는 미판정이다.
@@ -238,7 +240,7 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 | 80틱 · 검을 당긴 마지막 순간 | 84틱 · 예정 시점이 지난 뒤 | 87틱 · 다시 수평으로 |
 | --- | --- | --- |
-| ![투구 오른쪽으로 비스듬히 선 흰칼](../screenshots/form18-80.jpg) | ![드론 옆으로 내려온 검끝과 굽힌 무릎](../screenshots/form18-84.jpg) | ![검이 허리 높이로 돌아왔지만 막기는 아직 시작되지 않았다](../screenshots/form18-87.jpg) |
+| [투구 오른쪽으로 비스듬히 선 흰칼](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form18-80.jpg) | [드론 옆으로 내려온 검끝과 굽힌 무릎](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form18-84.jpg) | [검이 허리 높이로 돌아왔지만 막기는 아직 시작되지 않았다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form18-87.jpg) |
 
 **직접 조작** · M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일반 Vite 루트 → 새 게임 보통 → Enter로 도입 생략 → 클릭으로 시점 잠금. 들머리에서 Space 약 570ms 뒤 좌클릭하자 기력 86과 오른쪽으로 든 흰칼이 보였다. 빈 들판에서는 명중 여부를 판정하지 않았다.
 
@@ -264,9 +266,9 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 | 84틱 · 발이 먼저 닿음 | 84틱 · 허공을 끝까지 벰 | 90틱 · 검을 거둔 뒤 일제사격 |
 | --- | --- | --- |
-| ![오른쪽 어깨 곁에 선 칼날과 깊게 굽힌 무릎](../screenshots/form18-fold.jpg) | ![오른쪽 허리 옆으로 내려간 검끝](../screenshots/form18-miss.jpg) | ![검이 오른쪽으로 빠지고 드론 앞에서 혼합탄이 출발한다](../screenshots/form18-volley.jpg) |
+| [오른쪽 어깨 곁에 선 칼날과 깊게 굽힌 무릎](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form18-fold.jpg) | [오른쪽 허리 옆으로 내려간 검끝](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form18-miss.jpg) | [검이 오른쪽으로 빠지고 드론 앞에서 혼합탄이 출발한다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form18-volley.jpg) |
 
-- [x] **거둠** · 위와 같은 M3 Max, Chromium 159, 1280×720 DPR 1 high에서 [77틱에 누른 입력](../../tools/play/scenarios/saber-fold.json)을 재생했다. 기력 표시는 78→64, 정면 드론 체력은 208 그대로다. 84틱에 오른쪽 골반 관절이 지면에서 52cm까지 낮아지고 날이 위로 선다. 같은 틱의 검끝은 [수정 전](../screenshots/form18-84.jpg) (801, 425)에서 (689, 305)px로 옮겨졌다. 잔상과 불꽃은 없었다.
+- [x] **거둠** · 위와 같은 M3 Max, Chromium 159, 1280×720 DPR 1 high에서 [77틱에 누른 입력](../../tools/play/scenarios/saber-fold.json)을 재생했다. 기력 표시는 78→64, 정면 드론 체력은 208 그대로다. 84틱에 오른쪽 골반 관절이 지면에서 52cm까지 낮아지고 날이 위로 선다. 같은 틱의 검끝은 [수정 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form18-84.jpg) (801, 425)에서 (689, 305)px로 옮겨졌다. 잔상과 불꽃은 없었다.
 - [x] **헛침** · 훈련장 2026에서 접근을 생략하고 40틱에 Space, 70틱에 좌클릭했다. 76~80틱에 잔상을 남기며 벴다. 84틱에 검끝은 날 밑동보다 44cm 아래에 있었다. 앞 장면에서는 149cm 위였다. 녹음을 듣기 전에 두 자세가 구별됐다.
 - [x] **막기** · 가까운 드론의 [흰 구와 양옆 흑팔면체](form11.md#날개-안쪽의-다섯-발)가 84·87틱에 보였다. 90틱에 탄이 나올 때 검은 오른쪽으로 빠졌다. 81틱부터 우클릭해도 92틱까지 회복 중이었고 93틱에 검이 왼쪽으로 넘어가며 방어 원이 나타났다.
 - [x] **효과음** · 훈련장 Web Audio에서 77틱 준비음 → 81틱 거둠 → 90틱 백탄, 헛침에서는 70틱 준비음 → 76틱 휘두르기 순으로 시작했다. 고정 틱을 묶어 진행한 훈련장에서는 소리의 순서만 판단했다. 일반 주소에서 새 게임 보통 → 도입 생략 → 시점 잠금 → I 도움말 → 다시 잠금까지 거쳤다. 경량 셸에서 잠금이 실패해 같은 버전의 Chromium 본체를 창 없이 썼다. [들머리의 실시간 녹음](../saber-sfx/form18-landing.wav)은 점프 약 0.6초 뒤 좌클릭한 Web Audio 출력이다. 검의 지속음 위에서 바람이 짧게 닫혔다. 금속성 적중음은 들리지 않았다. 배경음악은 끄고 녹음했다.
@@ -277,8 +279,8 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 **금빛 고리를 보고 옆으로 피하려면 언제부터 달리기를 멈춰야 할까?** 바람길에 닿았을 때 기력이 15 남았다. 방향을 바꿔 V를 다시 누르자 검사는 오른쪽으로 계속 달렸다. 대시 한 번에 필요한 기력은 이미 지나쳤다.
 
-![체력 100, 기력 15. 앞에는 돌격 고리, 발뒤에는 흰 탄이 겹친다](../screenshots/form17-ring.jpg)
-![체력 82, 기력 12. 오른발을 뻗고 뒤로 먼지가 흩어진다](../screenshots/form17-run.jpg)
+[체력 100, 기력 15. 앞에는 돌격 고리, 발뒤에는 흰 탄이 겹친다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form17-ring.jpg)
+[체력 82, 기력 12. 오른발을 뻗고 뒤로 먼지가 흩어진다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form17-run.jpg)
 
 **직접 조작** · M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일반 Vite 루트 → 새 게임 보통 → Enter로 도입 건너뛰기 → 클릭으로 시점 잠금. 자유 시점에서 W 약 1.6초 뒤 V를 더해 기력 15에서 둘을 놓고 D를 눌렀다. 위 화면을 찍고 HUD를 읽자 이미 체력 82, 기력 15였다. 그 뒤 D를 유지하며 V를 다시 누르고 약 225ms 뒤 아래 화면을 찍었다. **18 피해는 두 번째 V보다 먼저 들어왔다.** 어느 공격이 맞았는지, 더 일찍 눌렀다면 피했을지는 미판정이다.
 
@@ -299,11 +301,11 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 | 바람길에서 한 조작 | 왼쪽 위 자원 막대 |
 | --- | --- |
-| W와 V를 누른 채 질주한다. 밝은 눈금 너머로 초록색이 남는다. | ![대시 비용을 넘긴 기력과 밝은 눈금](../screenshots/form17-sprint.png) |
-| 조금 더 달린다. 채움이 눈금에 못 미치고 둘 다 어두워진다. | ![대시 비용보다 적은 기력과 어두운 눈금](../screenshots/form17-low.png) |
-| 두 키를 놓고 D로 옆걸음한다. 기력이 차면서 눈금이 다시 밝아진다. | ![회복한 기력과 다시 밝아진 눈금](../screenshots/form17-restored.png) |
+| W와 V를 누른 채 질주한다. 밝은 눈금 너머로 초록색이 남는다. | [대시 비용을 넘긴 기력과 밝은 눈금](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form17-sprint.png) |
+| 조금 더 달린다. 채움이 눈금에 못 미치고 둘 다 어두워진다. | [대시 비용보다 적은 기력과 어두운 눈금](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form17-low.png) |
+| 두 키를 놓고 D로 옆걸음한다. 기력이 차면서 눈금이 다시 밝아진다. | [회복한 기력과 다시 밝아진 눈금](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form17-restored.png) |
 
-위와 같은 M3 Max와 Chromium 159에서 일반 주소로 새 게임 보통을 한 번 진행했다. W로 약 1.6초 걷고 V를 더했다. 가려 둔 수치가 26에서 20으로 내려가자 눈금이 어두워졌다. 18에서 두 번째 화면을 찍고 15에서 두 키를 놓았다. [옛 돌담까지 75m](../screenshots/form17-dash.jpg)에서 금빛 고리와 발뒤의 백탄이 보였다. V를 다시 누르지 않고 회복을 기다리자 표시값 21에서 눈금이 밝아졌다. `I`의 이동 안내에 대시 비용과 눈금의 뜻이 함께 보였다. Web Audio에서 기존 백탄·돌격 전조·돌격·피격 효과음의 재생을 확인했다. 청감과 초심자의 판단은 미판정이다.
+위와 같은 M3 Max와 Chromium 159에서 일반 주소로 새 게임 보통을 한 번 진행했다. W로 약 1.6초 걷고 V를 더했다. 가려 둔 수치가 26에서 20으로 내려가자 눈금이 어두워졌다. 18에서 두 번째 화면을 찍고 15에서 두 키를 놓았다. [옛 돌담까지 75m](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form17-dash.jpg)에서 금빛 고리와 발뒤의 백탄이 보였다. V를 다시 누르지 않고 회복을 기다리자 표시값 21에서 눈금이 밝아졌다. `I`의 이동 안내에 대시 비용과 눈금의 뜻이 함께 보였다. Web Audio에서 기존 백탄·돌격 전조·돌격·피격 효과음의 재생을 확인했다. 청감과 초심자의 판단은 미판정이다.
 
 [눈금](../../src/shell/ui/hud.ts#L574-L580)은 [지상 대시 판정](https://github.com/SaehwanPark/eotbit/blob/74f072a073161d557c8d6611493822c410a331e4/src/simulation/fighter.ts#L180-L182)과 같은 기력값을 읽는다. 별도 경계 확인에서 기력이 정확히 20이면 눈금이 어두웠고 같은 틱에 대시가 시작되지 않았다. 20을 조금 넘으면 숫자가 여전히 20으로 보여도 눈금이 밝아지고 지상 대시가 시작됐다. 최대 기력 100과 160에서 눈금 위치는 각각 20%와 12.5%였다. 눈금은 행동 가능 여부나 무적 시작을 알려 주지 않는다.
 
@@ -311,7 +313,7 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 **해방 32를 모았다. 지금 F를 누를까?** 위는 탈진 중, 아래는 다시 움직일 수 있을 때다. 왼쪽을 가리면 두 상태의 오른쪽 키가 똑같이 빛난다.
 
-![탈진과 회복 뒤 하단 원본 폭 비교. 두 장 모두 해방 32%와 금빛 E 유도탄, F 참격이 보인다](../screenshots/form16-ready.jpg)
+[탈진과 회복 뒤 하단 원본 폭 비교. 두 장 모두 해방 32%와 금빛 E 유도탄, F 참격이 보인다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form16-ready.jpg)
 
 **직접 조작** · M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일반 Vite 루트에서 새 게임 → 보통 → Enter로 도입 건너뛰기 → 클릭으로 시점 잠금. 바람길까지 41m에서 기력을 채운 뒤 W+V 약 4초, 놓고 Tab, 흰칼 우클릭. 금빛 고리가 다가오는 동안 양옆의 두 백탄과 첫 흡수 뒤 오른쪽 탄이 보였다. 막기를 놓고 F를 누른 직후 체력 100→95, 기력 36→0, 해방 16→32와 ‘탈진’을 봤다. 기력이 30으로 돌아올 때까지 32가 남았다. Esc로 멈췄다가 클릭으로 복귀한 뒤 다시 F를 누르자 0, 백 1콤보와 울림 100이 이어졌다. 첫 입력과 충돌의 틱 순서나 입력 유실은 단정하지 않는다.
 
@@ -329,18 +331,18 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 **[0.92.0 · #275](https://github.com/SaehwanPark/eotbit/pull/275)** · 두 장면 모두 해방 32%다. 돌격에 막기가 깨진 직후에는 오른쪽 아래에 E와 F의 윤곽만 남는다. 막기를 놓고 다시 행동할 수 있게 되자 같은 자리의 두 키가 금빛으로 채워졌다.
 
-![탈진 중 해방 32%. 오른쪽 아래 E와 F는 테두리와 글자만 밝다](../screenshots/form16-broken.jpg)
-![행동 복귀 직후 해방 32%. 같은 자리의 E와 F가 금빛으로 채워졌다](../screenshots/form16-recovered.jpg)
+[탈진 중 해방 32%. 오른쪽 아래 E와 F는 테두리와 글자만 밝다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form16-broken.jpg)
+[행동 복귀 직후 해방 32%. 같은 자리의 E와 F가 금빛으로 채워졌다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form16-recovered.jpg)
 
 같은 M3 Max와 Chromium에서 일반 주소로 새 게임 보통을 한 번 진행했다. 바람길까지 41m에서 기력을 채우고 W+V로 달려 ‘옛 돌담 82m’에서 멈췄다. Tab으로 고정하고 흰칼로 두 발을 막자 해방이 16 → 32로 오르고 ‘막기를 풀고 해방’이 떴다. 돌격으로 탈진하자 우클릭을 놓고 F를 눌렀다. 기력 표시가 0 → 1로 오를 때도 해방 32%와 두 키의 윤곽은 그대로였다. 복귀를 확인한 화면에서 기력은 9였다. [키의 채움](https://github.com/SaehwanPark/eotbit/blob/eecb5f677ef95b6e38645b07b32b709397b26131/src/shell/ui/hud.ts#L574-L583)은 기력 수치와 무관하게 현재 행동과 공중·착지 상태를 따른다.
 
-[복귀 뒤 F로 벤 순간](../screenshots/form16-spent.jpg) 해방은 32 → 0이 됐고 백 1콤보와 울림 100이 떴다. Web Audio가 실행 중일 때 두 번의 흡수와 막기 붕괴, 참격 효과음의 재생 기록을 확인했다. 탈진 끝의 입력 보관 경계와 실제 청감, 초심자의 오인 빈도는 미판정이다.
+[복귀 뒤 F로 벤 순간](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form16-spent.jpg) 해방은 32 → 0이 됐고 백 1콤보와 울림 100이 떴다. Web Audio가 실행 중일 때 두 번의 흡수와 막기 붕괴, 참격 효과음의 재생 기록을 확인했다. 탈진 끝의 입력 보관 경계와 실제 청감, 초심자의 오인 빈도는 미판정이다.
 
 ## 15차 · 2026-12-27 EST · v0.90.0 · d27045a
 
 **표적을 고정하고 F를 누르면 검이 어디까지 닿는가?** 흰 마름모가 붙은 기체가 깨지고 백 1콤보와 울림 100이 뜬다. 그때 칼끝과 부채꼴은 아직 왼쪽에 있다. 검이 정면을 지날 때는 이미 파편만 남았다.
 
-![왼쪽부터 고정 중인 돌격 기체, 검 왼쪽에서 시작된 궤적과 정면의 파편, 파편 아래로 뒤따라온 부채꼴](../screenshots/form15-slash.jpg)
+[왼쪽부터 고정 중인 돌격 기체, 검 왼쪽에서 시작된 궤적과 정면의 파편, 파편 아래로 뒤따라온 부채꼴](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form15-slash.jpg)
 
 **직접 조작** · M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 일반 Vite 루트 → 새 게임 → 보통 → 도입 건너뛰기 → 시점 잠금. 바람길까지 42m에서 쉬고 W+V 약 4.1초 뒤 놓고 Tab. 중앙 돌격 기체를 고정하고 백검 우클릭으로 해방 32를 모으자마자 놓고 F. 체력 100 → 90, 해방 32 → 0. 위는 같은 위치를 자른 실시간 표본 세 장이다. 피해와 입력의 틱 순서는 추정하지 않았다. F 구간의 출력 계측은 무음이라 타격음 동기는 보류한다. 계속하기로 돌아온 들머리에서 Shift로 흑검을 뽑을 때 ridge.ogg와 switch.wav 동시 재생과 마스터 출력 파형을 확인했다. 청감과 선호는 미판정이다.
 
@@ -386,9 +388,9 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 | 253틱 · 흡수 | 260틱 · 첫 피해 | 265틱 · 지속 피해 |
 |---|---|---|
-| ![검과 막에서 끝나는 빛](../screenshots/contact9-253.jpg) | ![투구를 지나 카메라 쪽까지 이어진 중심광](../screenshots/contact9-260.jpg) | ![검이 내려가도 남은 광선](../screenshots/contact9-265.jpg) |
+| [검과 막에서 끝나는 빛](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-253.jpg) | [투구를 지나 카메라 쪽까지 이어진 중심광](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-260.jpg) | [검이 내려가도 남은 광선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-265.jpg) |
 | 266틱 · 무적 회피 | 285틱 · 경로 이탈 | 306틱 · 훈련장 역색 막기 |
-| ![몸이 기울고 회피가 뜬다](../screenshots/contact9-266.jpg) | ![검사 왼쪽으로 분리된 빔](../screenshots/contact9-285.jpg) | ![검은칼로 막다가 등을 뚫은 백색 빔](../screenshots/contact9-306.jpg) |
+| [몸이 기울고 회피가 뜬다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-266.jpg) | [검사 왼쪽으로 분리된 빔](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-285.jpg) | [검은칼로 막다가 등을 뚫은 백색 빔](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-306.jpg) |
 
 창 없는 Playwright Chromium 셸 1259, M3 Max, 1280×720 DPR 1 high. [쇠뿔 입력](../../tools/play/scenarios/horn-11.json)으로 시드 2026 필드에서 105틱부터 259틱까지 우클릭을 유지했다. 116틱 돌격 막기 이후 체력 89.2. 253틱 발사와 흡수가 함께 시작하고 259틱까지 해방 0.8 → 5.6, 체력 그대로. 260틱에 놓자 빔 HIT와 함께 88.5, 265틱엔 85였다. 266틱 D와 왼쪽 Ctrl로 EVADE, 285틱까지 85를 유지했다. 이때 빔 축과 가로 거리 약 3.92m는 판정 반경 합 1.25m 밖이다.
 
@@ -398,9 +400,9 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 | 117틱 · 백탄 접근 | 123틱 · 완벽 흡수 | 193틱 · 흑탄 접근 |
 |---|---|---|
-| ![가운데 백탄과 양옆 흑탄](../screenshots/contact9-117.jpg) | ![푸른 막과 별 모양 섬광](../screenshots/contact9-123.jpg) | ![막 한가운데로 들어오는 검은 팔면체](../screenshots/contact9-193.jpg) |
+| [가운데 백탄과 양옆 흑탄](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-117.jpg) | [푸른 막과 별 모양 섬광](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-123.jpg) | [막 한가운데로 들어오는 검은 팔면체](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-193.jpg) |
 | 200틱 · 접촉 직전 | 201틱 · 흑탄 관통 | 311틱 · 백색 빔 관통 중 |
-| ![투구 옆까지 온 흑탄](../screenshots/contact9-200.jpg) | ![가운데 탄이 사라지고 검이 들린다](../screenshots/contact9-201.jpg) | ![붉은 막과 등을 덮는 흰 광선](../screenshots/contact9-311.jpg) |
+| [투구 옆까지 온 흑탄](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-200.jpg) | [가운데 탄이 사라지고 검이 들린다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-201.jpg) | [붉은 막과 등을 덮는 흰 광선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-311.jpg) |
 
 훈련장 시드 1에서 [방어 입력](../../tools/play/scenarios/defense.json)대로 Tab 고정 후 118틱부터 우클릭했다. 123틱 백탄에 완벽 흡수, 135틱 후속탄에 오라 흡수로 해방 32 → 48. 201틱 흑탄에 방어 관통으로 체력 100 → 89, 탄 수 9 → 8. 중앙 탄이 사라지고 양옆 백탄은 계속 다가온다. 202틱 우클릭을 놓고 Shift로 검은칼을 뽑아 272틱부터 다시 막았다. 306틱 발사와 함께 관통 피해 0.385, 311틱까지 체력 89 → 86.69, 기력 100 → 93.8. 해방은 48 그대로다. **관통은 막아도 받는 피해다. 광선이 몸 뒤로 계속 나가야 할 이유는 없다.**
 
@@ -418,7 +420,7 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 ### 9차 반영 · 쇠뿔에게 맞다가 구를 때
 
-[0.82.0 · #249](https://github.com/SaehwanPark/eotbit/pull/249)에서 같은 표준 환경과 입력으로 확인했다. 253~259틱 검 앞에서 흡수하며 해방 0.8 → 5.6, 체력 89.2. [수정 전](../screenshots/contact9-265.jpg)과 달리 [265틱의 빛](../screenshots/contact9-body-265.jpg)은 망토 앞에서 끝난다. 260틱과 새 피해 알림이 없는 265틱 모두 실제 광선 종점이 판정 중심에서 입사 쪽 0.45m였다. 체력은 88.5 → 85. 회피한 266틱과 경로 밖 285틱에는 조준 때의 종점까지 이어졌고 체력은 85였다.
+[0.82.0 · #249](https://github.com/SaehwanPark/eotbit/pull/249)에서 같은 표준 환경과 입력으로 확인했다. 253~259틱 검 앞에서 흡수하며 해방 0.8 → 5.6, 체력 89.2. [수정 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-265.jpg)과 달리 [265틱의 빛](../screenshots/contact9-body-265.jpg)은 망토 앞에서 끝난다. 260틱과 새 피해 알림이 없는 265틱 모두 실제 광선 종점이 판정 중심에서 입사 쪽 0.45m였다. 체력은 88.5 → 85. 회피한 266틱과 경로 밖 285틱에는 조준 때의 종점까지 이어졌고 체력은 85였다.
 
 ### 9차 반영 · 한 번 깨지는 탄과 계속 미는 빔
 
@@ -432,9 +434,9 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 ### 울림 450을 들고 뛰어든 뒤
 
-| [2,354틱 · 추락 후 입구](../screenshots/corridor-entry.jpg) | [2,590틱 · 건너편 고정석](../screenshots/corridor-claim.jpg) |
+| [2,354틱 · 추락 후 입구](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/corridor-entry.jpg) | [2,590틱 · 건너편 고정석](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/corridor-claim.jpg) |
 |---|---|
-| ![검은칼 너머 세 발판과 금빛 마름모](../screenshots/corridor-entry.jpg) | ![흰칼 너머 언덕과 적, 왼쪽 아래 울림 500 획득](../screenshots/corridor-claim.jpg) |
+| [검은칼 너머 세 발판과 금빛 마름모](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/corridor-entry.jpg) | [흰칼 너머 언덕과 적, 왼쪽 아래 울림 500 획득](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/corridor-claim.jpg) |
 
 **직접 조작 기록** · M3 Max, 창 없는 Playwright Chromium 셸 1259, 1280×720 DPR 1 high. 시드 2026 필드 쉬움에서 [corridor 입력](../../tools/play/expedition/checkpoints.ts)의 첫 추락부터 왕복 후 재통과까지 한 번 관찰했다. 뒤의 새로고침은 생략했다. 검은칼로 첫 백색 발판을 놓친 뒤 체력 86, 울림 450, 회복 충전 0이었다. 공중 Shift로 백·흑·백을 밟자 체력 86 그대로 금빛 마름모가 사라지고 잔액은 950이 됐다. 2,932틱에 돌아와도 950이었다. [판정](../../src/simulation/field/traversal.ts#L304)은 네 번째 지점에 순서대로 닿을 때 한 번만 지급한다. 재시도 비용은 시간이다. 이 구간에서 체력을 걸고 뛰었다고 해석하면 안 된다.
 
@@ -469,9 +471,9 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 ### 발사를 기다리는 동안 · 후속 [#243](https://github.com/SaehwanPark/eotbit/issues/243)
 
-| [196틱 · 발사 57틱 전](../screenshots/horn-aim-196.jpg) | [249틱 · 발사 4틱 전](../screenshots/horn-aim-249.jpg) |
+| [196틱 · 발사 57틱 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-aim-196.jpg) | [249틱 · 발사 4틱 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-aim-249.jpg) |
 |---|---|
-| ![조준 초반](../screenshots/horn-aim-196.jpg) | ![조준 막바지](../screenshots/horn-aim-249.jpg) |
+| [조준 초반](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-aim-196.jpg) | [조준 막바지](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-aim-249.jpg) |
 
 방어막 너머로 백색 선과 발사점은 선명하다. 그런데 두 화면에서 조준선 굵기와 뿔 자세가 거의 같다. [선의 맥동](../../src/shell/visuals/beam.ts#L67)은 전체 시간에 따라 반복하고 발사 때 굵어진다. [첫 접촉에 맞춘 막기](../../src/domain/combat/defense.ts#L36)는 기본 추가 충전 32와 기력 면제 0.5초를 얻는다. 이 보상을 노리려면 막기를 풀었다가 다시 눌러야 한다. 조준 중간에 시선을 돌려도 끝이 다가오는지 읽을 수 있어야 한다. 발사 전 선은 가늘게 유지하고 발사부가 조여드는 움직임부터 검토한다. 돌격과 같은 금빛 고리를 추가하면 두 공격을 오인할 수 있다.
 
@@ -481,11 +483,11 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 [#243](https://github.com/SaehwanPark/eotbit/issues/243) · v0.81.0 · [구현 8d1c788](https://github.com/SaehwanPark/eotbit/commit/8d1c788e813047351fa0da13c712b30fd5d4d645). 흰칼로 계속 막아 빔을 받거나, 두 뿔이 거의 곧게 섰을 때 다시 막아 완벽 흡수를 노릴 수 있다. [조준에 남은 틱](../../src/shell/visuals/field/monolith.ts#L235)에 맞춰 뿔을 한 번만 모은다. 끝이 화면 위에 잘려도 밑동이 코어 가까이 내려온다. 두 뿔이 벌어지는 순간부터 굵은 빔이 나온다.
 
-| [196틱 · 57틱 전](../screenshots/horn-pose-196.jpg) | [230틱 · 23틱 전](../screenshots/horn-pose-230.jpg) |
+| [196틱 · 57틱 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-pose-196.jpg) | [230틱 · 23틱 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-pose-230.jpg) |
 |---|---|
-| ![양옆으로 벌어진 쇠뿔과 가는 백색 조준선](../screenshots/horn-pose-196.jpg) | ![발사점 쪽으로 내려오는 뿔 밑동](../screenshots/horn-pose-230.jpg) |
-| [249틱 · 4틱 전](../screenshots/horn-pose-249.jpg) | [253틱 · 첫 접촉](../screenshots/horn-fire-253.jpg) |
-| ![거의 곧게 선 두 뿔과 여전히 가는 조준선](../screenshots/horn-pose-249.jpg) | ![두 뿔이 다시 벌어지고 흰칼에 걸린 백색 빔](../screenshots/horn-fire-253.jpg) |
+| [양옆으로 벌어진 쇠뿔과 가는 백색 조준선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-pose-196.jpg) | [발사점 쪽으로 내려오는 뿔 밑동](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-pose-230.jpg) |
+| [249틱 · 4틱 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-pose-249.jpg) | [253틱 · 첫 접촉](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-fire-253.jpg) |
+| [거의 곧게 선 두 뿔과 여전히 가는 조준선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-pose-249.jpg) | [두 뿔이 다시 벌어지고 흰칼에 걸린 백색 빔](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/horn-fire-253.jpg) |
 
 시드 2026의 [일반 막기](../../tools/play/scenarios/horn-11.json)를 273틱까지 연장했다. 창 없는 Playwright Chromium에서 1280×720, DPR 1, high로 한 번 진행했다. 무음으로 같은 틱에서 발사점 양옆의 흰 조각이 좁혀지는 안도 봤다. 마지막에 조각이 코어 눈금과 겹쳤다. 두 뿔은 기존 색과 윤곽만으로 자세가 바뀌고 금빛 돌격 고리와도 구분됐다. 순서를 섞은 196·249틱을 본 별도 AI도 뿔의 차이를 가장 분명하게 봤지만, 벌어진 쪽을 직전으로 골랐다. 정지 화면만 보고 시점까지 맞혔다고 볼 수 없다.
 
@@ -508,7 +510,7 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 **보상과 재도전.** ENDER MAGNOLIA는 정화한 동료에게서 기술을 얻는다. 엇빛은 선돌지기에게 연습한 빔 흡수를 [지킴빛씨](../../src/shell/ui/shrine.ts#L43)로 강화한다. 일반 흡수의 기력 부담을 20% 낮추면서 완벽 흡수의 보너스도 20% 늘려 두 방식이 모두 남는다. [NIGHTREIGN 공식 가이드](https://en.bandainamcoent.eu/elden-ring/news/elden-ring-nightreign-the-official-starter-guide)(2025-06-17)는 실패에도 소량의 화폐를 남기고 첫 승리에 전용 유물을 준다. 엇빛은 장비를 지키되 문 밖 메아리를 찾기 전에 또 쓰러지면 이전 울림을 잃는다. [과거 첫밤 사망 여섯 번은 모두 회수](../13-episode-validation.md)했고 이후 네 완주 경로는 사망이 없었다. 회수 가능성은 확인됐지만 연패 비용과 우회 보상의 매력은 그 기록에서 빠져 있다. 실패 보상을 일괄 늘릴 근거는 약하다.
 
-**처음 고를 이유.** Another Crab’s Treasure에서 평자가 소개한 먹을 수 있는 껍데기는 회복과 방어를 한 물건에 걸었다. 엇빛의 [제목 화면](../screenshots/a4-title.jpg)은 비석과 먼 문으로 방향을 잡지만 흑백 전환의 대가는 보이지 않는다. 첫 소개라면 쇠뿔이 몸을 낮추는 순간부터 131틱 전환까지, 이어 같은 돌격을 견디고 빔을 받아내는 길을 붙이겠다. 같은 적을 상대하면서 반격 기회와 다음 자원 중 무엇을 얻었는지 비교할 수 있다. 제목의 정적과 한글은 유지한다. 이 차별점만으로 상위작을 제치고 선택받거나 장기 탐험을 지탱한다고 판단할 근거는 부족하다.
+**처음 고를 이유.** Another Crab’s Treasure에서 평자가 소개한 먹을 수 있는 껍데기는 회복과 방어를 한 물건에 걸었다. 엇빛의 [제목 화면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/a4-title.jpg)은 비석과 먼 문으로 방향을 잡지만 흑백 전환의 대가는 보이지 않는다. 첫 소개라면 쇠뿔이 몸을 낮추는 순간부터 131틱 전환까지, 이어 같은 돌격을 견디고 빔을 받아내는 길을 붙이겠다. 같은 적을 상대하면서 반격 기회와 다음 자원 중 무엇을 얻었는지 비교할 수 있다. 제목의 정적과 한글은 유지한다. 이 차별점만으로 상위작을 제치고 선택받거나 장기 탐험을 지탱한다고 판단할 근거는 부족하다.
 
 ## 6차 · 2026-12-27 EST · v0.78.0 · 6998bd4
 
@@ -528,12 +530,12 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 앞 둘은 개발·배급 주체를 기준으로 묶은 대형 상용군이다. 제작비나 AAA 등급을 추정하지 않았다. 뒤 셋은 상점 Indie 분류와 다수의 영어 리뷰와 높은 긍정률을 함께 본 독립작이다. 2024년 두 작품은 여전히 최근 리뷰가 쌓이고 각각 3D 장비 교체와 방어 반격을 직접 비교할 수 있어 남겼다. 횡스크롤 두 작품으로 후방 카메라·깊이·화면 밖 판정을 평가하지 않는다.
 
-이번에는 어느 작품도 직접 플레이하지 않았다. 외부 사례는 위 공식 설명과 평자의 플레이 보고를 요약했다. 영상·음원·에셋은 가져오지 않았다. 엇빛은 [제목 캡처](../screenshots/a4-title.jpg)를 열어 보고 현 코드, [이전 표준 플레이와 청취 기록](aesthetics.md), [출시 기록](release.md)을 대조했다. 과거 판본 기록과 시나리오의 기대값은 현 버전 실측과 구분한다. 기준은 창 없는 Playwright Chromium 1280×720 DPR 1 high 한 가지다.
+이번에는 어느 작품도 직접 플레이하지 않았다. 외부 사례는 위 공식 설명과 평자의 플레이 보고를 요약했다. 영상·음원·에셋은 가져오지 않았다. 엇빛은 [제목 캡처](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/a4-title.jpg)를 열어 보고 현 코드, [이전 표준 플레이와 청취 기록](aesthetics.md), [출시 기록](release.md)을 대조했다. 과거 판본 기록과 시나리오의 기대값은 현 버전 실측과 구분한다. 기준은 창 없는 Playwright Chromium 1280×720 DPR 1 high 한 가지다.
 
 ### 첫 장면부터 재도전까지
 
 1. **첫인상과 선택 이유 · 후속**
-   Another Crab’s Treasure는 버려진 물건을 껍데기로 쓰고 깨지면 바꾼다. 설정을 설명하는 장면 하나가 방어 방식까지 소개한다. 엇빛의 제목은 청록 마름모, 가는 한글, 왼쪽 비석과 먼 문의 축이 분명하다. 정지 화면만으로는 왜 검이 둘인지 알기 어렵다. 소개에는 제목 다음에 [두 탄을 잇는 막기](../screenshots/a1-guard.jpg)와 반격을 붙이는 편이 낫다. 새 문구 없이 처음 본 사람이 방어를 공격 자원으로 설명할 수 있는지가 관건이다.
+   Another Crab’s Treasure는 버려진 물건을 껍데기로 쓰고 깨지면 바꾼다. 설정을 설명하는 장면 하나가 방어 방식까지 소개한다. 엇빛의 제목은 청록 마름모, 가는 한글, 왼쪽 비석과 먼 문의 축이 분명하다. 정지 화면만으로는 왜 검이 둘인지 알기 어렵다. 소개에는 제목 다음에 [두 탄을 잇는 막기](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/a1-guard.jpg)와 반격을 붙이는 편이 낫다. 새 문구 없이 처음 본 사람이 방어를 공격 자원으로 설명할 수 있는지가 관건이다.
 
 2. **입력과 공격 판정 · 조건부 강점**
    인왕 3에서는 전환 자체가 일부 강공격에 대한 방어이며 이후 회피와 받아치기 선택도 달라진다. 엇빛의 [전환 기록](strokes.md)은 적중 12틱 뒤와 13틱 뒤에 기력 보상이 12와 0으로 갈린다. [약공격](../../src/simulation/worldRuntime.ts#L245)은 활성 구간·부채꼴·높이·장애물·같은 휘두르기의 중복을 가른다. 경계가 명시돼도 화면의 검 끝과 맞는다는 보장은 없다. 특히 거리 끝의 빗나감과 늦은 전환을 구별하는지 미판정이다. 이견이 생기면 해당 한 타의 접촉 자세와 이벤트, 전환 표지만 맞춰 본다. 지금 판정 범위를 넓힐 근거는 없다.
@@ -551,7 +553,7 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
    인왕 3의 서로 다른 지형은 탐험을 살렸지만 수집물 과밀은 피로를 줬다. 카잔도 풍경을 바꿔도 일반전과 보스전의 반복이 지적됐다. 엇빛은 [해안](return.md)에서 지나간 탄을 다시 보고 [갱도](mine.md)에서 검으로 시야와 표식을 바꾸며 [묘지](sky.md)에서 공중 전환으로 디딜 곳을 고른다. 같은 동사를 길 찾기에 쓰는 변주가 좋다. 다만 장별 기록만으로 두 보스 구조의 반복 피로를 배제할 수 없다. 다음 감사에서는 연속한 두 장에서 직전 장의 습관을 처음 버린 지점을 찾는다. 답이 없을 때만 기존 지형과 적의 만남을 앞당기는 안을 검토한다.
 
 7. **세계·공간·음향 · 시각 강점, 정서 보류**
-   Another Crab’s Treasure에서는 껍데기의 파손과 교체가 바다의 쓰레기를 계속 보게 한다. 엇빛은 [왕도의 낮은 처마와 묘지의 낙차](../screenshots/a6-duels.jpg), [두 기사의 다른 준비 자세](../screenshots/a5-waves.jpg), [해가 지는 끝](../screenshots/g22-sunset.jpg)으로 거리를 나눈다. [악곡 제어](../../src/shell/audio/score.ts)의 침묵은 제목의 저물지 않는 해를 뒤집는 선택이다. 장면 사이의 소리만으로도 그 변화를 예감할 수 있는지는 알 수 없다. 첫 진입과 일몰을 이어 경험한 사람이 어느 순간을 기억하는지 듣기 전에는 악기나 장식을 늘리지 않는다.
+   Another Crab’s Treasure에서는 껍데기의 파손과 교체가 바다의 쓰레기를 계속 보게 한다. 엇빛은 [왕도의 낮은 처마와 묘지의 낙차](../screenshots/a6-duels.jpg), [두 기사의 다른 준비 자세](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/a5-waves.jpg), [해가 지는 끝](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g22-sunset.jpg)으로 거리를 나눈다. [악곡 제어](../../src/shell/audio/score.ts)의 침묵은 제목의 저물지 않는 해를 뒤집는 선택이다. 장면 사이의 소리만으로도 그 변화를 예감할 수 있는지는 알 수 없다. 첫 진입과 일몰을 이어 경험한 사람이 어느 순간을 기억하는지 듣기 전에는 악기나 장식을 늘리지 않는다.
 
 8. **도움말과 정보 · 우선 [#238](https://github.com/SaehwanPark/eotbit/issues/238)**
    Nine Sols는 첫 보스가 받아치기를 익혔는지 묻고 성공하면 바로 반격 자원이 생긴다. 엇빛은 [첫 교전](../screenshots/a3-controls.jpg)에 막기와 전환을 남겼지만 [도움말 첫 문장](https://github.com/SaehwanPark/eotbit/blob/6998bd4/index.html#L122)의 ‘반대 색’이 탄 기준인지 적 기준인지 모호하다. [흑색 드론의 백탄](drone.md)을 백검으로 흡수한 뒤 기본 약공격으로 백검을 유지해 그 드론을 베면 [상성 2배, 흑검으로 바꾸면 1배](../../src/domain/combat/polarity.ts). 무조건 바꾸면 오히려 손해다. 안내에서 **막을 때는 탄과 같은 색, 벨 때는 적과 반대 색**으로 비교 대상을 밝힌다. 반대로 백색 적이면 검을 바꾼다는 것까지 한 설명으로 전달되는지 확인한다.
@@ -567,7 +569,7 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 ## 흰칼로 백탄을 받은 뒤
 
-[#238](https://github.com/SaehwanPark/eotbit/issues/238) · v0.79.0 · [도움말 첫 화면](../screenshots/polarity-guide.png). 흡수는 탄과 같은 색으로, 약공격은 적과 반대 색으로. 반격 항목에서 흑색 적을 그대로 벨 때와 백색 적을 노릴 때를 나란히 읽을 수 있다. 난이도 선택에서도 보통은 탄, 어려움은 적을 짚는다.
+[#238](https://github.com/SaehwanPark/eotbit/issues/238) · v0.79.0 · [도움말 첫 화면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/polarity-guide.png). 흡수는 탄과 같은 색으로, 약공격은 적과 반대 색으로. 반격 항목에서 흑색 적을 그대로 벨 때와 백색 적을 노릴 때를 나란히 읽을 수 있다. 난이도 선택에서도 보통은 탄, 어려움은 적을 짚는다.
 
 창 없는 Playwright Chromium 1280×720, DPR 1, high. 새 게임에서 난이도 설명이 각 한 줄에 들어왔다. 처음 쓴 헤드리스 셸이 시점 잠금을 거부해 Playwright의 Chromium에서 시드 2026 보통 들머리를 이어 열었다. 클릭으로 잠근 뒤 I로 도움말을 열면 잠금이 풀렸다. I로 닫고 클릭해 다시 잠근 뒤 W로 바람길까지 59m에서 58m로 움직였다.
 
@@ -575,10 +577,10 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 ## 막다가 쓰러졌을 때
 
-[#239](https://github.com/SaehwanPark/eotbit/issues/239) · v0.80.0 · [훈련 종료 화면](../screenshots/fatal-pierce.png). “흑탄이 흰칼의 방어를 관통했습니다.” [체력이 처음 0이 된 판정](../../src/simulation/fighter.ts)이 `PIERCE`일 때만 공격과 칼의 이름을 도움말과 같은 두 색으로 쓴다. 지면파는 탄과 방어 판정을 공유하지만 화면에는 파동으로 표시한다.
+[#239](https://github.com/SaehwanPark/eotbit/issues/239) · v0.80.0 · [훈련 종료 화면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/fatal-pierce.png). “흑탄이 흰칼의 방어를 관통했습니다.” [체력이 처음 0이 된 판정](../../src/simulation/fighter.ts)이 `PIERCE`일 때만 공격과 칼의 이름을 도움말과 같은 두 색으로 쓴다. 지면파는 탄과 방어 판정을 공유하지만 화면에는 파동으로 표시한다.
 
 창 없는 Playwright Chromium 1280×720, DPR 1, high. [시드 1 방어 입력](../../tools/play/scenarios/defense.json)의 기존 기록에서는 201틱에 흑탄이 피해 11을 줘 체력 89가 남았다. 개발용 초기 체력만 11로 낮추니 123틱 완벽 흡수부터 201틱 관통까지 기존과 같은 이벤트가 이어지고 그 틱에 쓰러졌다. 274틱에 R로 체력 100을 회복한 뒤 Tab으로 다시 시작해 막지 않았다. 637틱 일반 피격사에는 색 안내가 없었다.
 
-필드와 연습에서는 접촉 조건을 따로 만들었다. 필드에서 흑색 파동에 쓰러진 뒤 메아리 230과 비석 복귀 안내가 남았다. [선돌지기 연습](../screenshots/fatal-beam.png)에서 검은칼로 백색 빔을 막으면 첫 접촉에만 관통 이벤트가 났다. 세 번째 접촉에서 체력 1이 모두 닳아도 두 색이 보였다. R로 같은 결투가 다시 시작됐고 Q로 복귀 요청이 들어갔다. 본편 저장값은 같았다. 같은 틱에 방어를 관통한 뒤 일반 피격으로 체력이 0이 되면 그 뒤 관통이 다시 기록돼도 원인을 표시하지 않았다.
+필드와 연습에서는 접촉 조건을 따로 만들었다. 필드에서 흑색 파동에 쓰러진 뒤 메아리 230과 비석 복귀 안내가 남았다. [선돌지기 연습](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/fatal-beam.png)에서 검은칼로 백색 빔을 막으면 첫 접촉에만 관통 이벤트가 났다. 세 번째 접촉에서 체력 1이 모두 닳아도 두 색이 보였다. R로 같은 결투가 다시 시작됐고 Q로 복귀 요청이 들어갔다. 본편 저장값은 같았다. 같은 틱에 방어를 관통한 뒤 일반 피격으로 체력이 0이 되면 그 뒤 관통이 다시 기록돼도 원인을 표시하지 않았다.
 
 효과음 100%에서 관통음과 패배음이 201틱에 함께 시작하고 255틱에 낙검음이 따로 울렸다. 재생 기록과 Web Audio 혼합 출력 한쪽 채널을 확인했다. 수동 진행이므로 실제 스피커의 균형과 사람이 재도전 때 무엇을 바꾸는지는 미판정이다.

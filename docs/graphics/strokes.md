@@ -1,5 +1,7 @@
 # G11 · 제동 자세에서 새 검을 이어 쥔다
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.
 
 1격과 2격을 어디까지 휘둘렀는지, 맞은 적이 있는지, 이어 벨지 검을 바꿀지를 판단한다. [기본 자세](../17-saber.md)와 [이전 검증](../18-saber-validation.md)의 60Hz 입력을 유지한다. 새 동작은 [직전 기준](inertia.md)의 8634fbc 위에서 준비했다. 팔과 손잡이를 바로잡은 8935f3f가 아래 동작 비교의 기준이다. G01의 시작점은 2171962였다.
@@ -11,7 +13,7 @@
 1. Kendobr의 [상파울루 검술 시연](https://commons.wikimedia.org/wiki/File:Niten-diasamurai1.ogv) 5~14.5초에서 목검이 교차했다가 떨어진 뒤 손을 머리 위로 거둔다. 0.5초 간격으로 보면 거둔 직후 앞사람이 간격을 좁힌다. 엇빛의 제자리 3격에서는 디딤과 수직 하강을 구분하고 전진 거리를 늘리지 않는다.
 2. Clément Bucco-Lechat의 [Kasahara Cup 2013 · 9](https://commons.wikimedia.org/wiki/File:Kasahara_Cup_2013_-_20130929_-_Combat_Kendo_9.webm) 36~38.375초를 0.125초 간격으로 보면 낮게 들어온 두 사람이 접촉하며 상체를 세운다. 팔과 몸의 높이가 바뀌는 순서를 참고한다. 옷에 가린 발이나 타격 순간을 추정해 게임 판정에 대입하지 않는다.
 
-![위에서부터 1·2격의 적중과 제동, 3격 빗나감, 1격 직후 전환, 2·3격 전환](../screenshots/g11-before.jpg)
+[위에서부터 1·2격의 적중과 제동, 3격 빗나감, 1격 직후 전환, 2·3격 전환](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g11-before.jpg)
 
 - [손과 검](../../tools/play/scenarios/saber-grip.json) 69·73·96·100틱. 오른쪽에서 떠난 첫 검이 왼쪽 아래에 멈춘 뒤 오른쪽 쇄골로 돌아간다. 97·98·109틱의 피격으로 대기 자세에 없는 반동도 생긴다.
 - [내려치기](../../tools/play/scenarios/saber-slam.json) 54·59·63·69틱. 머리 위로 모으고 내려치지만 상대가 멀다. 같은 기록의 221·350틱은 적중한다. 빗나갈 때 적중광이 생기지 않아야 한다.
@@ -20,7 +22,7 @@
 
 ## 공격을 시작하기 전의 파지
 
-![왼쪽은 기존, 오른쪽은 피격 반동 보정. 막기 파괴 381·400·411틱과 이동 128·131틱](../screenshots/g11-grip.jpg)
+[왼쪽은 기존, 오른쪽은 피격 반동 보정. 막기 파괴 381·400·411틱과 이동 128·131틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g11-grip.jpg)
 
 [막기 파괴](../../tools/play/scenarios/guard-break.json)의 381~431틱 중 47틱, [달리기](../../tools/play/scenarios/stride.json)의 128~131틱에서 손목은 제자리에 있는데 손잡이가 오른쪽 위팔이나 견갑을 뚫었다. 외장이 없을 때에도 총 54틱에서 그랬다. 막기가 깨지면 몸이 열려도 검은 오른팔 앞에서 받아내고, 이동 중 충격으로 손을 뒤로 밀 수 있는 거리를 제한했다. 이 두 입력의 27개 화면에서 상태·이벤트·카메라는 같다.
 
@@ -67,7 +69,7 @@ pnpm exec tsx tools/art/stride.ts --sweep --summary --limits
 pnpm exec tsx tools/art/stride.ts --extended --repeat --summary
 ```
 
-![왼쪽부터 기존, 발전 A, 발전 B. 1·2격과 머리 위 준비, 1격 취소 직전과 직후, 재점화 완료](../screenshots/g11-design.jpg)
+[왼쪽부터 기존, 발전 A, 발전 B. 1·2격과 머리 위 준비, 1격 취소 직전과 직후, 재점화 완료](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g11-design.jpg)
 
 첫 설계 A(17ebea0)는 골반을 두 틱 일찍 돌리고 B(78737e9)는 어깨를 더 틀어 제동한 손잡이부터 이어 간다. 기존·A·B의 시각 점수는 66·66·66 및 61·61·56이었다. 첫 평가에서는 세 동작의 차이가 작았다. 다음 평가에서는 B의 짧아진 검이 순간적으로 손에 묻혔다. B는 여러 검사가 함께 쓰는 회복 포즈를 바꾸고 지상 취소 이외의 동작에도 반응해 제외했다.
 
@@ -86,7 +88,7 @@ pnpm exec tsx tools/art/stride.ts --extended --repeat --summary
 
 ## 첫 구현과 즉시 회피
 
-![왼쪽부터 기존, A, B. 위부터 1격 직후 검이 바뀌는 152·153·155·160틱과 별도 회피 97틱](../screenshots/g11-trial.jpg)
+[왼쪽부터 기존, A, B. 위부터 1격 직후 검이 바뀌는 152·153·155·160틱과 별도 회피 97틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g11-trial.jpg)
 
 두 제작 에이전트는 2580f07에서 각각 15분 동안 구현하고, 아래 결함을 본 뒤 같은 8분 동안 보정한다. A(7f97cda)는 골반으로 먼저 체중을 옮기며 전환 직전의 상체와 검을 3틱 동안 잇는다. B(6da11ba)는 어깨와 손잡이의 제동을 살리고 피격 전·후 자세를 나눠 저장한다.
 
@@ -124,7 +126,7 @@ pnpm exec tsx tools/art/stride.ts --extended --repeat --summary
 
 점화할 때 어깨를 열고 8틱에 걸쳐 돌아오는 R(28940f1)은 152~154틱에서 72점 중 71점에 색이 잡혔다. 두 블라인드 평가에서 기존·M·R의 시각·동작은 73·70·70과 77·74·74였다. 손의 이동이 더 작은 M을 두 평가자가 골랐지만, 둘 다 기본 장비에서 2격 적중 직후의 손잡이와 위팔이 교차했다. M은 1,205틱, R은 1,205·1,206틱이었다. 그래서 2격 뒤 오른쪽으로 올라간 검을 가슴 앞으로 더 일찍 당겼다.
 
-![왼쪽부터 기존, D, Q. 151~157틱과 160틱. 검이 꺼진 뒤 어느 손에서 다시 켜지는지 본다](../screenshots/g11-brake.jpg)
+[왼쪽부터 기존, D, Q. 151~157틱과 160틱. 검이 꺼진 뒤 어느 손에서 다시 켜지는지 본다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g11-brake.jpg)
 
 같은 9틱에서 위팔 간격을 보정한 D(1dafd4e)와 시작 때 왼쪽 어깨를 여는 Q(7a7cc89)를 비교했다. 왼쪽부터 기존·D·Q다. 비교에 쓴 두 순서에서 시각·동작은 70·70·70과 75·70·70, 기술 검토를 포함한 점수는 74·80·80과 75·80·80이었다. 점수만으로 두 새 동작을 나누기는 어려웠다.
 

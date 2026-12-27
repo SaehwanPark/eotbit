@@ -1,12 +1,14 @@
 # 14차 · 질주 중 뒤로 돌아설 때
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 2026-12-27 EST · v0.89.0 · 51b1f04 · Apple M3 Max · 창 없는 Playwright Chromium 1255 · 1280×720 DPR 1 high
 
 **바람길에서 멀어지는 것은 분명하다. 어느 발을 축으로 돌아섰는지는 보이지 않는다.** 윗줄 가운데의 투구 뒤판이 바로 오른쪽에서 정면의 흰 눈금으로 바뀐다. 같은 순간 백검은 화면 오른쪽 위에서 왼쪽으로 건너간다.
 
 [0.90.0에서 같은 방향으로 돌아선 결과](#왼발에서-오른발로)
 
-![위는 S 직전 두 장과 직후 한 장, 아래는 거리가 늘고 다음 발이 나오는 과정](../screenshots/form14-reversal.jpg)
+[위는 S 직전 두 장과 직후 한 장, 아래는 거리가 늘고 다음 발이 나오는 과정](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form14-reversal.jpg)
 
 ## 문을 향해 뛰다가 출발점으로
 
@@ -18,7 +20,7 @@ Vite 루트에서 새 게임 → 보통 → 도입 건너뛰기 → 캔버스 �
 - **0 → +4** · 바람길 54→55m, 기력 79→78. 발치의 흰 먼지가 퍼지며 화면 왼쪽 장화가 앞으로 나온다. 반전 뒤 보폭은 읽힌다. 지면 기준의 발 밀림이나 입력 손실을 입증한 것은 아니다.
 - **소리** · 기본 믹스의 Howler masterGain에 연결한 AnalyserNode에서 전후 열 표본 모두 파형의 양의 최댓값이 0을 넘었다. 출력만 확인했다. 발 구르는 소리와 디딤의 동기, 음악의 호흡과 타격감은 미판정이다.
 
-![전환 직전의 바람길 55m 표지와 먼 문, 검사와 바닥](../screenshots/form14-road.jpg)
+[전환 직전의 바람길 55m 표지와 먼 문, 검사와 바닥](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form14-road.jpg)
 
 [질주 구도](../05_visual-guide.md#빛칼-개편--질주에서-지상-3격까지)의 백검은 위로 솟는다. 여기서는 낮은 날이 오른쪽으로 뻗은 뒤 들린다. 어느 쪽에서도 길 가운데의 문과 겹치지 않는다. 목깃의 갈색 띠와 판금의 가는 반사, 망토의 넓은 주름은 등 뒤에서도 분리된다. 왼쪽 돌의 큰 각면 한 곳으로 재질 전반을 판단하기는 어렵다. 어두운 길에서 풀과 입석을 지나 회청색 능선과 따뜻한 하늘 사이 문까지 깊이가 이어진다. 상단 ‘바람길’과 마름모가 그 축을 잡아 준다.
 
@@ -50,9 +52,9 @@ Steam 공식 영상의 영상 전용 트랙을 초당 세 장씩 직접 봤다. 
 
 ## 왼발에서 오른발로
 
-**[0.90.0 · #269](https://github.com/SaehwanPark/eotbit/pull/269)** · 망토 아래에 왼발을 남겨 두고 오른무릎을 든다. 허리띠가 먼저 화면 오른쪽을 향한다. 몸을 낮춘 채 옆모습을 보였다가 가슴이 카메라 쪽으로 열리며 오른발로 달려 나온다. [시야 전체와 바람길 55m](../screenshots/form14-turn-road.jpg)
+**[0.90.0 · #269](https://github.com/SaehwanPark/eotbit/pull/269)** · 망토 아래에 왼발을 남겨 두고 오른무릎을 든다. 허리띠가 먼저 화면 오른쪽을 향한다. 몸을 낮춘 채 옆모습을 보였다가 가슴이 카메라 쪽으로 열리며 오른발로 달려 나온다. [시야 전체와 바람길 55m](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form14-turn-road.jpg)
 
-![위는 33·35·38틱의 등과 낮아진 옆모습, 아래는 41·44·49틱의 돌아선 흉갑과 앞으로 뻗는 오른발](../screenshots/form14-pivot.jpg)
+[위는 33·35·38틱의 등과 낮아진 옆모습, 아래는 41·44·49틱의 돌아선 흉갑과 앞으로 뻗는 오른발](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form14-pivot.jpg)
 
 2026-12-27 EST · 구현 [a64e766](https://github.com/SaehwanPark/eotbit/commit/a64e766fe2a8ae36ad7278cc7e36fb147b47898d) · Apple M3 Max · 창 없는 Playwright Chromium 1255 · 1280×720 DPR 1 high.
 

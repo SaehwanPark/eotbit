@@ -1,5 +1,7 @@
 # G08 · 공명 드론의 몸체와 발사축
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.
 
 ## 코어에서 다음 탄을 읽는다
@@ -8,7 +10,7 @@
 
 흑색 드론 앞에 섰을 때 가운데에서 백탄이 나오는지, 내가 흑검을 계속 들지 백검으로 전환할지를 판단한다. 그래픽 전 2171962, 직전 기준 3fb66df이다. [기사가 소환한 드론과 혼합 탄막](../05_visual-guide.md)의 코어·장식 구분과 [공중 장치의 원거리 가독성](references.md)을 참고했다.
 
-![훈련장·들판·곁길과 그늘바람의 소환에서 본 드론](../screenshots/g08-before.jpg)
+[훈련장·들판·곁길과 그늘바람의 소환에서 본 드론](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-before.jpg)
 
 - NieR 스틸 4의 둥근 눈과 관절을 분리하는 명도, 7의 하늘·나무 앞에 놓인 공중 장치 간격을 다시 비교했다. 엇빛에서 발사구와 장갑이 같은 색이면 정면에 떠 있어도 어느 부분이 움직이는지 알기 어렵다. 두 외장은 원점과 축을 공유하되 실루엣을 직접 설계한다. 외부 모델이나 발광 무늬는 가져오지 않는다.
 - 2026-12-26 UTC에 [NASA/JPL-Caltech의 세 번째 비행 기록](https://science.nasa.gov/resource/ingenuitys-shadow-during-third-flight/)에서 500×500 GIF 22프레임을 확인했다. 0~3.15초를 0.45초 간격으로 볼 때 기체 그림자가 위에서 중앙을 지나 아래로 빠지는 동안 가느다란 회전익과 중심의 상대 방향은 거의 유지된다. 촬영 사이에 날개가 정수 회전해 생긴 착시라는 원문 설명을 확인했다. 부유 자세의 작은 변화만으로는 조준 방향을 알리기 어렵다.
@@ -59,8 +61,8 @@ a517eac에서 읽은 이전 좌표와 5025f0f의 보정을 대조했다. 훈련�
 
 [부유·조준·소환의 같은 39개 시점](../../tools/play/frames.ts)에서 첫 심사는 B·현행·A, 재심은 A·B·현행 순서로 진행했다. 두 평가자는 제작에 참여하지 않았고 먼저 모양과 게임 거리의 판독성을 기록한 뒤 부품 수와 오차를 확인했다. 아래 정면부터 사선까지는 게임이 추가하는 중앙 코어·발사구를 제외한 재반입 모델이다.
 
-![위 B 금속 슬리브, 아래 A 분할석의 정면·후면·측면·사선](../screenshots/g08-draft-models.jpg)
-![왼쪽 B, 가운데 3fb66df, 오른쪽 A. 훈련 84·90, 본선 543, 곁길 2207, 그늘바람 1204틱](../screenshots/g08-draft.jpg)
+[위 B 금속 슬리브, 아래 A 분할석의 정면·후면·측면·사선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-draft-models.jpg)
+[왼쪽 B, 가운데 3fb66df, 오른쪽 A. 훈련 84·90, 본선 543, 곁길 2207, 그늘바람 1204틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-draft.jpg)
 
 | 설계 | 첫 심사 완성·일관·가독·독창 | 재심 | 제약과 판정 |
 | --- | --- | --- | --- |
@@ -74,7 +76,7 @@ A 첫 모델은 고정 외장과 잠금판이 겹쳤고 B는 뒤집힌 면이 �
 
 두 설계안은 몸체와 발사구의 색을 선형으로 섞었다. 발사 직전에는 가운데 탄과 같은 색이지만 중간에 붉은색과 청록색이 섞여 흰 점이 됐다. 훈련장 84틱에서는 중심 반경 14px 안에 청록색이 남지 않았다. 기체 움직임을 고정한 뒤 두 설정을 30개 시점에서 확인했다.
 
-![훈련장 78·84·89·90·167틱의 작은 발사구, 첫 설계, 넓힌 발사구](../screenshots/g08-focus.jpg)
+[훈련장 78·84·89·90·167틱의 작은 발사구, 첫 설계, 넓힌 발사구](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-focus.jpg)
 
 | 설정 | 조준도·반경(m)·테두리 두께 반경(m) | 84틱 백 | 89틱 백 | 167틱 흑 |
 | --- | --- | ---: | ---: | ---: |
@@ -86,7 +88,7 @@ A 첫 모델은 고정 외장과 잠금판이 겹쳤고 B는 뒤집힌 면이 �
 
 ## 움직이는 외장을 실제로 연결한 첫 비교
 
-![현행·분리된 석재·열린 금속 덮개 순서의 중간 게임 장면](../screenshots/g08-first-build.jpg)
+[현행·분리된 석재·열린 금속 덮개 순서의 중간 게임 장면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-first-build.jpg)
 
 옆면을 열고 검은 기체의 중앙 백탄이 분리되는지 확인했다. 구현 시각 80점의 순서는 완성도·일관성·가독성·독창성·동작이다. 39개 상태와 카메라는 세 열이 모두 일치했다. 그늘바람 1204틱의 수치는 화면 양끝에 있는 소환 드론의 코어 반경 35px 안의 흑색 속성 픽셀 수다.
 
@@ -100,10 +102,10 @@ A 첫 모델은 고정 외장과 잠금판이 겹쳤고 B는 뒤집힌 면이 �
 
 ## 최종 구현 후보
 
-![왼쪽 금속 덮개 B, 가운데 분할석 A, 오른쪽 기존 외장. 훈련장 45, 본선 543, 곁길 2206·2207, 소환 1204·1242틱](../screenshots/g08-game.jpg)
-![위 B, 아래 A의 배포용 외장만 정면·후면·측면·사선으로 재검토](../screenshots/g08-models.jpg)
+[왼쪽 금속 덮개 B, 가운데 분할석 A, 오른쪽 기존 외장. 훈련장 45, 본선 543, 곁길 2206·2207, 소환 1204·1242틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-game.jpg)
+[위 B, 아래 A의 배포용 외장만 정면·후면·측면·사선으로 재검토](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-models.jpg)
 
-같은 순서로 [흑체의 중앙 백탄과 흑탄](../screenshots/g08-fan.jpg), [저사양에서 구름이 낀 장면](../screenshots/g08-shade.jpg), [흰 드론·검은 드론·소환체의 처치 전후](../screenshots/g08-out.jpg)를 대조했다. 본선 628→629틱, 곁길 2518→2519틱, 그늘바람 1627→1628틱에서 각각 기체 하나의 코어와 외장이 함께 사라지고 살아 있는 기체의 방향은 남는다. 마지막 장면에서는 기사 돌격 예고와 소환체 파편이 한 화면에 들어온다.
+같은 순서로 [흑체의 중앙 백탄과 흑탄](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-fan.jpg), [저사양에서 구름이 낀 장면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-shade.jpg), [흰 드론·검은 드론·소환체의 처치 전후](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-out.jpg)를 대조했다. 본선 628→629틱, 곁길 2518→2519틱, 그늘바람 1627→1628틱에서 각각 기체 하나의 코어와 외장이 함께 사라지고 살아 있는 기체의 방향은 남는다. 마지막 장면에서는 기사 돌격 예고와 소환체 파편이 한 화면에 들어온다.
 
 | 배포 후보 | 외장 크기 | 고정·이동 삼각형 | 서로 다른 이동 행렬 | 폭×높이(m) | 발사축까지 최소 거리 | 발광 테두리 여유 |
 | --- | ---: | --- | ---: | --- | ---: | ---: |
@@ -129,7 +131,7 @@ A 첫 모델은 고정 외장과 잠금판이 겹쳤고 B는 뒤집힌 면이 �
 
 ## 표준 화면에서 금속 덮개를 다시 본 결과
 
-[첫 비교의 왼쪽 B](../screenshots/g08-game.jpg)와 [최종 비교의 오른쪽 C](../screenshots/g08-fins.jpg)를 같은 곁길 2,206틱과 소환 1,204·1,242틱에서 비교했다. B의 호출·기하 증가에 따른 탈락은 철회한다. 정면에서 B는 금속 덮개가 발사구를 잘 감싼다. 옆을 향하는 소환체에서는 덮개가 붉은 테두리 양쪽을 덮어 십자처럼 남는다. C는 검은 중심을 감싼 붉은 사각형과 위아래로 갈라진 날개를 함께 볼 수 있다. 반격할 대상을 찾을 때 속성과 발사 방향이 함께 읽히는 C를 유지한다.
+[첫 비교의 왼쪽 B](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-game.jpg)와 [최종 비교의 오른쪽 C](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-fins.jpg)를 같은 곁길 2,206틱과 소환 1,204·1,242틱에서 비교했다. B의 호출·기하 증가에 따른 탈락은 철회한다. 정면에서 B는 금속 덮개가 발사구를 잘 감싼다. 옆을 향하는 소환체에서는 덮개가 붉은 테두리 양쪽을 덮어 십자처럼 남는다. C는 검은 중심을 감싼 붉은 사각형과 위아래로 갈라진 날개를 함께 볼 수 있다. 반격할 대상을 찾을 때 속성과 발사 방향이 함께 읽히는 C를 유지한다.
 
 ## 비용과 복구
 
@@ -166,8 +168,8 @@ pnpm exec tsx tools/play/segment.ts tools/play/scenarios/saber-eclipse.json 1100
 
 a1c5a89 통합 A의 18회 실측이 전부 기준을 통과했다. 이 모델과 조준도·발사구·속성 테두리·세이브·카메라를 유지하면서 외장의 형태와 이동만 비교했다. 이전과 같은 외부 사례와 발사 16회의 근거를 사용했다. 본선·곁길·훈련·소환 39개 시점에서 다시 대조했다.
 
-![왼쪽 대각선 광석 날개 C, 가운데 후퇴익 D, 오른쪽 통합 분할석 A의 훈련·본선·곁길·소환](../screenshots/g08-outline.jpg)
-![위 C, 가운데 D, 아래 A의 정면·후면·측면·사선](../screenshots/g08-outline-models.jpg)
+[왼쪽 대각선 광석 날개 C, 가운데 후퇴익 D, 오른쪽 통합 분할석 A의 훈련·본선·곁길·소환](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-outline.jpg)
+[위 C, 가운데 D, 아래 A의 정면·후면·측면·사선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-outline-models.jpg)
 
 | 안 | 첫 심사 | 열 순서를 A·C·D로 바꾼 재심 | 이어서 확인할 점 |
 | --- | --- | --- | --- |
@@ -175,15 +177,15 @@ a1c5a89 통합 A의 18회 실측이 전부 기준을 통과했다. 이 모델과
 | C | 22·14·18·7 = 61 | 24·14·18·9 = 65 | 네 핀이 한 기체로 묶이고 중심이 드러난다. 앞뒤가 비슷하므로 전방을 가리키는 홈과 기울기를 보강한다. |
 | D | 23·15·19·5 = 62 | 24·14·17·7 = 62 | 어두운 몸통이 발사구를 둘러싼다. 초안의 날개가 1.65m 뒤로 떨어져 있고 최소 반경은 0.431m라서 그대로 쓰지 않는다. |
 
-C의 첫 파일은 [윗날개에 푸른색이 찍혔다](../screenshots/g08-color.jpg). UV 좌표를 쓰기 전에 색 레이어를 추가하자 내보낸 정점에 팔레트에 없던 (0,0,1)과 (0,1,1)이 들어갔다. UV를 전부 기록하고 나서 색을 생성하도록 바꿔 은청색·황동만 남는지 확인했다. 같은 입력으로 다시 촬영한 뒤 심사했다. C는 17,416B·160삼각형·152자세, D는 34,016B·380삼각형·149자세다. 설계 방향은 C를 우선하고 두 안 모두 최종 전투에 연결한다.
+C의 첫 파일은 [윗날개에 푸른색이 찍혔다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-color.jpg). UV 좌표를 쓰기 전에 색 레이어를 추가하자 내보낸 정점에 팔레트에 없던 (0,0,1)과 (0,1,1)이 들어갔다. UV를 전부 기록하고 나서 색을 생성하도록 바꿔 은청색·황동만 남는지 확인했다. 같은 입력으로 다시 촬영한 뒤 심사했다. C는 17,416B·160삼각형·152자세, D는 34,016B·380삼각형·149자세다. 설계 방향은 C를 우선하고 두 안 모두 최종 전투에 연결한다.
 
 ## 팔각형 외장과 후퇴익을 실제 코어에 연결한 결과
 
 기준 A는 075d283, 두 비교안은 같은 외장용 접점에 연결했다. C는 앞쪽이 두껍고 뒤로 좁아지는 팔각 테두리와 경사진 날개 네 개다. 조준하면서 회전하고 발사할 때 뒤로 밀리며 약간 내려간다. D는 몸체 가까이에 붙인 두 후퇴익과 방향타, 사출촉을 앞으로 밀었다가 뒤로 당기는 구조다.
 
-![왼쪽 분할석 A, 가운데 후퇴익 D, 오른쪽 광석 깃날 C의 훈련 84, 본선 542, 곁길 2206·2518, 소환 1204·1242틱](../screenshots/g08-fins.jpg)
-![같은 순서로 흑색 드론의 중앙탄이 흰색과 검은색일 때의 준비·발사](../screenshots/g08-fins-shot.jpg)
-![위 A, 중간 D, 아래 C의 앞·뒤·옆·사선](../screenshots/g08-fins-models.jpg)
+[왼쪽 분할석 A, 가운데 후퇴익 D, 오른쪽 광석 깃날 C의 훈련 84, 본선 542, 곁길 2206·2518, 소환 1204·1242틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-fins.jpg)
+[같은 순서로 흑색 드론의 중앙탄이 흰색과 검은색일 때의 준비·발사](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-fins-shot.jpg)
+[위 A, 중간 D, 아래 C의 앞·뒤·옆·사선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-fins-models.jpg)
 
 | 안 | 1차 A·D·C | 열을 D·C·A로 돌린 재심 | 판독 차이 |
 | --- | --- | --- | --- |
@@ -201,7 +203,7 @@ C의 첫 파일은 [윗날개에 푸른색이 찍혔다](../screenshots/g08-colo
 
 마지막 두 열은 코어 중심에서 곁길 반경 20px, 소환 35px 안에 보이는 흑색 속성의 색상 픽셀 수다. 본선 542틱은 227px, 84틱은 143px로 세 안의 백색 신호가 같았다. C에서 옆을 향한 코어를 가장 많이 볼 수 있고 모델도 가장 작아 [실제 플레이 후보](../../public/assets/drone.glb)로 정했다.
 
-![C의 본선·곁길·소환체 격파 전후와 마지막 줄 저사양 장면](../screenshots/g08-fins-break.jpg)
+[C의 본선·곁길·소환체 격파 전후와 마지막 줄 저사양 장면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g08-fins-break.jpg)
 
 ### 통합 재검사
 
