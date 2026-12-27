@@ -6,9 +6,9 @@ Chrome 159, 1280×720, 시드 2026. 별도 표기가 없으면 훈련장에서 �
 
 | 혼합 탄막 108틱 · 기존 | 같은 입력 · 오른쪽 어깨 밖으로 들기 |
 |---|---|
-| ![낮게 든 검](screenshots/saber-stride-before.jpg) | ![탄 사이로 읽히는 검 끝](screenshots/saber-stride.jpg) |
+| [낮게 든 검](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-stride-before.jpg) | ![탄 사이로 읽히는 검 끝](screenshots/saber-stride.jpg) |
 
-- [제동과 막기](../tools/play/scenarios/saber-stride.json)에서 42틱까지 전진하고 43틱에 멈춘다. 방어막이 없다. 52틱 재시작 뒤 [고정 시점 흑검](screenshots/saber-lock.jpg)으로 달려 84틱에 막으면 그 틱에 바로 `GUARD_START`와 경과 0을 확인한다. 처음에는 드론에 부딪혀 키를 놓기 전에 멈춰서 접근 거리를 줄이고 실제 이동도 검사했다.
+- [제동과 막기](../tools/play/scenarios/saber-stride.json)에서 42틱까지 전진하고 43틱에 멈춘다. 방어막이 없다. 52틱 재시작 뒤 [고정 시점 흑검](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-lock.jpg)으로 달려 84틱에 막으면 그 틱에 바로 `GUARD_START`와 경과 0을 확인한다. 처음에는 드론에 부딪혀 키를 놓기 전에 멈춰서 접근 거리를 줄이고 실제 이동도 검사했다.
 - [혼합 탄막](../tools/play/scenarios/saber-barrage.json)에서 108·221틱의 여섯 발을 확인한다. 원래 길이로 검을 세우면 오른쪽 백탄에 닿아 질주 중 칼날을 86%까지 줄였다. 109틱 제동과 222틱 막기를 대조했다. 두 입력표 모두 전후 관측값이 일치했다.
 - `npm run test:saber-audio`는 별도 Chrome 세션에서 Web Audio의 시작·종료를 센다. 2초 경계에서 험이 다시 시작하지 않았다. 빔 흡수 중 검 험 한 겹과 공명용 발진기 세 개가 함께 유지되고 막기를 풀면 검 험만 남았다. 제동음은 한 번, 전환과 재시작 뒤에는 험 한 겹, 음소거·일시 정지·포커스 상실 뒤에는 0개였다. 재생 속도 표본은 0.985배였다. 브라우저가 보고한 기본 지연과 출력 지연의 합은 약 37ms였다. 기기별 실제 청취 지연은 측정하지 않았다.
 
@@ -16,7 +16,7 @@ Chrome 159, 1280×720, 시드 2026. 별도 표기가 없으면 훈련장에서 �
 
 | 반대 색 절단 · 44틱 | 동색 반발 · 102틱 |
 |---|---|
-| ![백검과 절단선](screenshots/saber-snap.jpg) | ![흑검과 반발 불꽃](screenshots/saber-rebound.jpg) |
+| [백검과 절단선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-snap.jpg) | [흑검과 반발 불꽃](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-rebound.jpg) |
 
 [첫 베기](../tools/play/scenarios/saber-first.json)의 35→36틱에서 손잡이를 그대로 이어 받는다. 기존에는 질주에서 공격으로 넘어가며 검이 낮아지고 접촉하는 순간 표적으로 꺾였다. 지금은 왼발과 골반으로 먼저 받으며 양손으로 그린 궤적과 적의 실제 접촉점을 분리한다. 이동을 더하지 않고 42~46틱에 판정, 47~62틱에 회복한다. 두 번의 재생 모두 0.43.0과 상태·이벤트가 같았다.
 
@@ -34,9 +34,9 @@ Chrome 159, 1280×720, 시드 2026. 별도 표기가 없으면 훈련장에서 �
 
 | 백검 · 오른쪽 62.9°의 표적 | 흑검 · 백탄 사이의 동색 적중 |
 |---|---|
-| ![낮은 곡선과 옆 표적 절단](screenshots/saber-burst.jpg) | ![붉은 테두리가 있는 파편](screenshots/saber-shards.jpg) |
+| ![낮은 곡선과 옆 표적 절단](screenshots/saber-burst.jpg) | [붉은 테두리가 있는 파편](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-shards.jpg) |
 | 오르막에서 식는 검 끝 | 절벽 밖에서 멈춘 검 끝 |
-| ![오르막 279틱](screenshots/saber-slope.jpg) | ![벼랑 177틱](screenshots/saber-cliff.jpg) |
+| [오르막 279틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-slope.jpg) | ![벼랑 177틱](screenshots/saber-cliff.jpg) |
 
 - [3연타](../tools/play/scenarios/saber-slam.json)에서 54틱에 시작하고 63~68틱에 판정, 69~92틱에 회복한다. 제자리에서 머리 위로 검을 모으고 무릎으로 받는다. 이전에는 옆 표적 쪽으로 검이 꺾였다. 지금은 정면의 좁은 궤적 아래에서 방전하고 실제 접촉점에 절단선이 열린다. 221틱 오른쪽 반대 색 피해 68, 350틱 정면 동색 피해 34는 그대로다. 방전은 새 판정을 만들지 않는다.
 - 생성기 5 바람마루 들머리 비석 0에서 [오르막](../tools/play/scenarios/saber-slope.json)은 W로 210틱, [절벽](../tools/play/scenarios/saber-cliff.json)은 D로 108틱 이동한다. 3격을 시작하고 시점을 돌려 옆에서 확인했다. 발 위치는 고정했다. 기존에는 오르막에 칼이 묻혔다. 판금과 양손 보정 뒤 끝점과 지면의 차이를 재니 평지는 7.5cm, 오르막은 약 7.4cm였다. 회복 후반에 잠깐 다시 묻히는 구간까지 보정했다. 절벽 밖에서는 식지 않는다. 세 기록의 관측 64개와 이벤트 모두 0.45.0과 일치했다.
@@ -46,13 +46,13 @@ Chrome 159, 1280×720, 시드 2026. 별도 표기가 없으면 훈련장에서 �
 
 | 3격 적중 뒤 239틱 | 240틱 · 전환 성공 | 243틱 · 흑검 완성 |
 |---|---|---|
-| ![낮은 백색 방전](screenshots/saber-before-switch.jpg) | ![방전 종료와 검 재점화](screenshots/saber-ignite.jpg) | ![처치 색을 유지한 채 펼친 새 검](screenshots/saber-lit.jpg) |
+| [낮은 백색 방전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-before-switch.jpg) | ![방전 종료와 검 재점화](screenshots/saber-ignite.jpg) | [처치 색을 유지한 채 펼친 새 검](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-lit.jpg) |
 
 [1격 전환](../tools/play/scenarios/saber-ignite.json)에서 첫 접촉은 공격 시작 6틱 뒤다. 10틱에 누른 입력은 46틱에 검·소리를 바꾸지 않고 다음 틱에 한 번만 처리됐다. 11틱과 18틱에 직접 누른 경우도 각각 96·152틱에 후딜을 끊고 기력 12를 회복했다. 19틱에 누른 227틱은 일반 전환으로 회복 동작과 기력을 유지했다. 233틱 전환 직후 바로 누른 입력은 쿨타임 중 만료됐다.
 
 | 171틱 · 일반 전환에 앞선 보상이 남았던 화면 | 같은 입력 · 새 색과 실제 보상에 맞춘 화면 |
 |---|---|
-| ![일반 전환에 남아 있던 성공 문구](screenshots/saber-old-prompt.jpg) | ![일반 전환에는 성공 문구 없음](screenshots/saber-normal.jpg) |
+| [일반 전환에 남아 있던 성공 문구](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-old-prompt.jpg) | [일반 전환에는 성공 문구 없음](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-normal.jpg) |
 
 [2·3격 연계](../tools/play/scenarios/saber-cancel.json)의 103·240틱에는 검을 흑색으로 바꿔도 백색 처치 1콤보가 이어진다. 350틱에는 백검으로 전환한다. 다음 막기·회피에 이전 회복 자세가 남지 않는다. 두 입력표 모두 0.46.0과 상태·이벤트가 두 회차 일치했다. Chrome에서 재생한 파형과 배포 파일의 표본을 대조해 전환 열 번의 실제 색·험·HUD와 성공음 여섯 번, 일반음 네 번을 확인했다. 전환이 성립하지 않은 입력에는 두 소리 모두 없었다.
 
@@ -68,10 +68,10 @@ Chrome 159, 1280×720, 시드 2026. 별도 표기가 없으면 훈련장에서 �
 
 | 틱과 상황 | 0.42.0 | 0.48.0 |
 |---|---|---|
-| 3822 · 선돌지기 · 빔 흡수 중 돌격 경고 | ![개편 전 선돌지기 · 빔 흡수 중 돌격 경고](screenshots/saber-mono-warning-before.jpg) | ![개편 뒤 선돌지기 · 빔 흡수 중 돌격 경고](screenshots/saber-mono-warning.jpg) |
-| 3875 · 쳐내기 직전 | ![개편 전 쳐내기 직전](screenshots/saber-mono-parry-before.jpg) | ![개편 뒤 쳐내기 직전](screenshots/saber-mono-parry.jpg) |
-| 3881 · 쳐내기 판정 | ![개편 전 쳐내기 판정](screenshots/saber-mono-hit-before.jpg) | ![개편 뒤 쳐내기 판정](screenshots/saber-mono-hit.jpg) |
-| 3882 · 쳐낸 다음 틱 | ![개편 전 쳐낸 다음 틱](screenshots/saber-mono-stunned-before.jpg) | ![개편 뒤 쳐낸 다음 틱](screenshots/saber-mono-stunned.jpg) |
+| 3822 · 선돌지기 · 빔 흡수 중 돌격 경고 | [개편 전 선돌지기 · 빔 흡수 중 돌격 경고](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-mono-warning-before.jpg) | ![개편 뒤 선돌지기 · 빔 흡수 중 돌격 경고](screenshots/saber-mono-warning.jpg) |
+| 3875 · 쳐내기 직전 | [개편 전 쳐내기 직전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-mono-parry-before.jpg) | [개편 뒤 쳐내기 직전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-mono-parry.jpg) |
+| 3881 · 쳐내기 판정 | [개편 전 쳐내기 판정](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-mono-hit-before.jpg) | [개편 뒤 쳐내기 판정](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-mono-hit.jpg) |
+| 3882 · 쳐낸 다음 틱 | [개편 전 쳐낸 다음 틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-mono-stunned-before.jpg) | [개편 뒤 쳐낸 다음 틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-mono-stunned.jpg) |
 
 ### 그늘바람
 
@@ -79,14 +79,14 @@ Chrome 159, 1280×720, 시드 2026. 별도 표기가 없으면 훈련장에서 �
 
 | 틱과 상황 | 0.42.0 | 0.48.0 |
 |---|---|---|
-| 1628 · 그늘바람 · 드론 3격과 돌격 경고 | ![개편 전 그늘바람 · 드론 3격과 돌격 경고](screenshots/saber-knight-warning-before.jpg) | ![개편 뒤 그늘바람 · 드론 3격과 돌격 경고](screenshots/saber-knight-warning.jpg) |
-| 1630 · 적중 뒤 흑검 방전 | ![개편 전 적중 뒤 흑검 방전](screenshots/saber-knight-shards-before.jpg) | ![개편 뒤 적중 뒤 흑검 방전](screenshots/saber-knight-shards.jpg) |
-| 1634 · 기력 12 회복과 검 전환 | ![개편 전 기력 12 회복과 검 전환](screenshots/saber-knight-ignite-before.jpg) | ![개편 뒤 기력 12 회복과 검 전환](screenshots/saber-knight-ignite.jpg) |
-| 1670 · 돌진과 후방 흑탄 | ![개편 전 돌진과 후방 흑탄](screenshots/saber-knight-rush-before.jpg) | ![개편 뒤 돌진과 후방 흑탄](screenshots/saber-knight-rush.jpg) |
-| 1677 · 쳐내기 판정 | ![개편 전 쳐내기 판정](screenshots/saber-knight-hit-before.jpg) | ![개편 뒤 쳐내기 판정](screenshots/saber-knight-hit.jpg) |
-| 1680 · 쳐낸 뒤 무방비 | ![개편 전 쳐낸 뒤 무방비](screenshots/saber-knight-stunned-before.jpg) | ![개편 뒤 쳐낸 뒤 무방비](screenshots/saber-knight-stunned.jpg) |
+| 1628 · 그늘바람 · 드론 3격과 돌격 경고 | [개편 전 그늘바람 · 드론 3격과 돌격 경고](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-warning-before.jpg) | [개편 뒤 그늘바람 · 드론 3격과 돌격 경고](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-warning.jpg) |
+| 1630 · 적중 뒤 흑검 방전 | [개편 전 적중 뒤 흑검 방전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-shards-before.jpg) | ![개편 뒤 적중 뒤 흑검 방전](screenshots/saber-knight-shards.jpg) |
+| 1634 · 기력 12 회복과 검 전환 | [개편 전 기력 12 회복과 검 전환](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-ignite-before.jpg) | [개편 뒤 기력 12 회복과 검 전환](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-ignite.jpg) |
+| 1670 · 돌진과 후방 흑탄 | [개편 전 돌진과 후방 흑탄](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-rush-before.jpg) | ![개편 뒤 돌진과 후방 흑탄](screenshots/saber-knight-rush.jpg) |
+| 1677 · 쳐내기 판정 | [개편 전 쳐내기 판정](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-hit-before.jpg) | [개편 뒤 쳐내기 판정](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-hit.jpg) |
+| 1680 · 쳐낸 뒤 무방비 | [개편 전 쳐낸 뒤 무방비](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-stunned-before.jpg) | [개편 뒤 쳐낸 뒤 무방비](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-knight-stunned.jpg) |
 
-![640×360에서 겹치지 않는 체력과 쳐내기, 후방 표식과 기력 회복량](screenshots/saber-compact.jpg)
+[640×360에서 겹치지 않는 체력과 쳐내기, 후방 표식과 기력 회복량](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-compact.jpg)
 
 [화면 크기 검사](../tools/play/saberHud.ts)에서 640×360으로 줄였을 때 체력 수치와 쳐내기 안내가 겹쳤다. 작은 화면의 상태 막대와 적 체력 막대를 좁히고 전환 안내 위에 표식 공간을 남겼다. 1670틱을 1280×720, 960×540, 800×450, 640×360, 568×320으로 재생해 두 쌍의 표시 사이에 각각 여백이 있는지 검사한다. 마우스 시작 위치는 각 창의 중앙이다. 처음에는 640×360 창의 바깥 경계에 포인터가 있어 우클릭이 빠졌고 801틱에 돌격 피해 28을 받았다.
 
@@ -94,7 +94,7 @@ Chrome 159, 1280×720, 시드 2026. 별도 표기가 없으면 훈련장에서 �
 
 | 등 뒤 백탄 · 96틱 | 흑탄 · 173틱 | 돌격과 3격 · 369틱 |
 |---|---|---|
-| ![둥근 백탄 표식](screenshots/saber-rear-white.jpg) | ![마름모 흑탄 표식](screenshots/saber-rear-black.jpg) | ![화면 밖 돌격과 빔 옆의 수직 베기](screenshots/saber-rear-charge.jpg) |
+| [둥근 백탄 표식](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-rear-white.jpg) | [마름모 흑탄 표식](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-rear-black.jpg) | [화면 밖 돌격과 빔 옆의 수직 베기](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/saber-rear-charge.jpg) |
 
 [자유 시점](../tools/play/scenarios/saber-compass.json)에서 오른쪽으로 78틱 돌아 적을 등졌다. 306틱에 빔 옆에 서서 3연타한다. 같은 방향의 빔 표식이 366틱부터 돌격 표식으로 바뀐다. 좌우각 3.12, 상하각 0.49라디안을 유지했다. 396틱까지 관측 19개와 이벤트 19개가 두 버전에서 일치했다.
 

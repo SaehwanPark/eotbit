@@ -94,7 +94,7 @@ npx tsx tools/play/episode-profile.ts 기록경로 20 all boss
 
 | 3,523틱 수정 전 | 같은 입력 수정 후 |
 |---|---|
-| ![첫밤 앞에서 쓰러져 울림 7,800을 남긴 장면](screenshots/sigil-before.png) | ![체력 1과 울림 7,800으로 다음 문양을 앞둔 장면](screenshots/sigil-after.png) |
+| [첫밤 앞에서 쓰러져 울림 7,800을 남긴 장면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/sigil-before.png) | [체력 1과 울림 7,800으로 다음 문양을 앞둔 장면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/sigil-after.png) |
 
 별도 `sunset-2026`과 `sunset-4`는 울림 333을 지닌 문 앞 저장으로 시작했다. 백야를 쓰러뜨린 뒤 각각 17,629틱과 17,784틱에 다시 열고 첫밤에게 1,256틱에 쓰러졌다. 재접속 후 491틱까지 333을 회수하고 백야를 거치지 않고 첫밤에 재진입했다.
 

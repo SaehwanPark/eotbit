@@ -1,5 +1,7 @@
 # G06 · 풀밭에서 다음 문의 위치를 읽기
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 [A4 · 비석과 먼 문](aesthetics.md#비석과-먼-문)에서 아래의 열린 부조를 유지하고, 평지 첫 문의 처마와 마름모, 들머리의 풀 간격을 다듬었다. 아래의 마름모 크기와 픽셀 수는 당시 기록이다.
 
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.
@@ -8,7 +10,7 @@
 
 기준 48bcf09, 그래픽 도입 전 기록 2171962. 시드 2026과 4에서 생성기 6의 바람마루 들머리 → 바람길 → 옛 돌담 → 선돌지기의 문까지 주 경로를 따라간다. 두 시드 사이에는 드론·장식물 배치와 회피 입력 차이가 있으므로 한 시드 안에서만 같은 입력으로 비교한다.
 
-![시드 2026과 4의 진입 직후, 달리기, 다음 교전 직전과 문 통과 직전](../screenshots/g06-before.jpg)
+[시드 2026과 4의 진입 직후, 달리기, 다음 교전 직전과 문 통과 직전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-before.jpg)
 
 - 1·240틱에는 잔디가 같은 높이로 나란히 이어지고, 기울어진 돌기둥과 둥근 돌을 제외하면 양옆이 비어 있다. 중앙 위쪽의 문은 안개에 묻혀 가로대가 일부 끊겨 보인다. 950틱 두 번째 평지에서도 돌·풀이 비슷하게 반복된다. 2026의 582틱 경고·607틱 완벽 흡수·632틱의 돌격, 4의 627틱처럼 카메라가 내려가면 바닥 무늬가 위협과 경쟁하기 쉽다.
 - 2026-12-26 UTC 확인. David E. Wieprecht의 [USGS 옐로스톤 협곡 현무암 사진, 1996-09-15](https://www.usgs.gov/media/images/columnar-jointed-basaltic-lava-flow-narrows-grand-can-0) 중앙에는 수직으로 갈라진 어두운 단면이 있고, 얇은 사선 균열이 그 면들을 가로지른다. [NPS 브라이스 캐니언 Inspiration Point 표제 사진](https://www.nps.gov/places/000/inspiration-point-viewpoint.htm)에서 오른쪽 침식 기둥의 꼭대기는 높이가 다르고 골이 깊을수록 어둡다. 사진은 배치와 높낮이 대조용이다. 첫 사진은 퍼블릭 도메인으로 표시됐고 두 사진 모두 배포본에 넣지 않는다.
@@ -33,7 +35,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 350 710
 
 ## 길 안내 설계
 
-![왼쪽부터 절리로 감싼 길, 실제 화면, 낮은 바위와 풀밭을 둔 길](../screenshots/g06-studies.jpg)
+[왼쪽부터 절리로 감싼 길, 실제 화면, 낮은 바위와 풀밭을 둔 길](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-studies.jpg)
 
 위는 240틱, 아래는 2310틱의 구도 연구다. 두 그림은 배치 의도를 강조한 스케치다. 실제 문의 크기와 원근은 가운데를 따른다. 제작에 참여하지 않은 평가자가 순서와 가공 방식을 모르는 상태에서 먼저 문과 조우, 이동할 수 있는 면적을 보고, 가설 공개 뒤 설계를 채점했다. 동작·비용은 실기 비교까지 보류했다.
 
@@ -47,7 +49,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 350 710
 
 ## 첫 구현에서 발견한 문제
 
-![현행, B, A의 진입·전진·두 번째 평지·급회전·곁길](../screenshots/g06-first.jpg)
+[현행, B, A의 진입·전진·두 번째 평지·급회전·곁길](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-first.jpg)
 
 그림은 차례로 2026의 1·240틱, 4의 950틱, 카메라의 오른쪽 389틱, 2026 곁길의 980틱이다. 두 후보 모두 71개 기본 화면, 구름 위상을 900틱 옮긴 저사양 18개, 문 아래 11개, 두 곁길 30개에서 현행과 상태·이벤트·카메라가 일치했다. 그러나 화면과 모델을 독립 검토한 결과 둘 다 탈락했다.
 
@@ -66,15 +68,15 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 350 710
 
 ## 수정한 절벽과 바람
 
-![A의 스캔 바위, B의 절리와 리브, A와 B의 잎을 정면, 뒤, 측면, 사선에서 확인](../screenshots/g06-models.jpg)
+[A의 스캔 바위, B의 절리와 리브, A와 B의 잎을 정면, 뒤, 측면, 사선에서 확인](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-models.jpg)
 
 두 GLB를 각각 빈 Blender 장면에 다시 불러와 메시를 한 종류씩 분리했다. A는 바위의 옆면에 늘어지던 결을 다시 입히고 밝은 갈색을 식혔다. B는 높낮이가 다른 여섯 석재로 절벽을 만들고, 무너진 석재 두 무더기를 마지막 문 양쪽에 보탰다. 게임에서는 두 후보 모두 해당 장의 지면 높이를 따라 놓았다. 단위는 m, 세 모델 모두 피벗은 바닥 중심, UV는 하나씩이다. B의 바위 높이는 원본 5.45m, 무너진 담은 5.20m, 풀은 0.99m다.
 
-![왼쪽부터 B, A, 현행의 첫 화면, 240, 950, 2310틱과 두 번의 근접 교전](../screenshots/g06-route.jpg)
+[왼쪽부터 B, A, 현행의 첫 화면, 240, 950, 2310틱과 두 번의 근접 교전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-route.jpg)
 
 2026의 1·240틱, 4의 950틱, 2026의 2310·582틱, 4의 627틱 순이다. 검사 머리 위 먼 문, 뒤쪽 사수의 빛과 금색 링, 두 흰 탄의 위치를 기준으로 봤다. B는 먼 기둥이 도열하던 선을 끊어 높이와 간격을 달리했다. A는 바위 측면이 자연스러워졌지만 돌과 겹쳐 잘 보이지 않는 풀이 많다. 오른쪽 현행은 중앙 전투 장면을 읽기 편하지만 멀리서 길 양옆이 비어 있다.
 
-![같은 순서의 급회전, 두 곁길, 저사양 그늘과 문 아래](../screenshots/g06-turn.jpg)
+[같은 순서의 급회전, 두 곁길, 저사양 그늘과 문 아래](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-turn.jpg)
 
 389·390틱 급회전, 2026 곁길 980틱, 4 곁길 2050틱, 4 본선 1430틱 저사양·구름 +900, 두 본선의 2664·2765틱이다. 어느 후보도 달리는 검사와 전조를 덮지 않았다. B의 측면 실루엣이 복잡해지는 각도도 있다.
 
@@ -119,7 +121,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 2320 2680
 
 거리 비교에는 개발용 복제본 1040fe6에서 `bossCourt.ts`의 `pillars.visible`만 false로 바꿔 같은 틱을 찍었다. 주변을 고정한 채 실제로 문이 덮는 구역을 식별하기 위해서다. 원근을 판별하는 보조 지표로 상단 240행의 8비트 RGB에서 |Δ(0.21R + 0.72G + 0.07B)|가 18 이상인 점과 40 이상인 점을 센다. 2026의 1틱에는 현행 문이 x=604~669, y=105~147, 240틱에는 x=600~673, y=101~145에 걸친다. 2310틱에는 상부가 화면 밖으로 잘린다. 픽셀이 늘어도 통로나 적을 가리면 불합격이다. 회차별 정면·반대편과 보스전도 눈으로 다시 검토한다.
 
-![현행, 두꺼운 외벽, 높은 중앙 장식을 더한 문의 두 거리](../screenshots/g06-gate-studies.jpg)
+[현행, 두꺼운 외벽, 높은 중앙 장식을 더한 문의 두 거리](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-gate-studies.jpg)
 
 문 부분만 확대한 240·2310틱이다. 두 그림의 덧그림은 크기와 각도를 과장한 도식으로, 특히 오른쪽은 하향 장식이 원래 상인방보다 낮게 걸려 있고 가운데는 기둥 바깥의 돌이 떨어져 보인다. 실물은 원래 문 좌표계를 쓰고 이 두 문제를 검사한다. 두 후보 모두 문을 통째로 바꾸지 않고 기존 기둥과 가로대 바깥에 맞는 부조만 만든다.
 
@@ -133,7 +135,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 2320 2680
 
 ## 상인방 두 가지를 실제 문에 끼워 보기
 
-![C와 D 부조만 떼어내 앞·뒤·옆·사선에서 확인](../screenshots/g06-gate-models.jpg)
+[C와 D 부조만 떼어내 앞·뒤·옆·사선에서 확인](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-gate-models.jpg)
 
 위가 C, 아래가 D다. Blender 4.5.9 LTS에서 직접 만들고 한 메시, 한 재질, 피벗 (0,0,0), 면마다 정점 색, UV 한 벌로 내보냈다. 둘 다 외부 텍스처와 애니메이션이 없다. 기둥과 통로의 물리는 기존 지형을 그대로 쓴다. 첫 출력의 C에서 총 18조각 중 9개가, D에서 16조각 중 6개가 지지대와 떨어져 있었다. C의 뒤집힌 면, D의 모따기 뒤 면적이 사라진 삼각형도 바로잡은 뒤에 평가했다.
 
@@ -142,7 +144,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 2320 2680
 | C | 26,536 B | 284 | 13.34 × 1.04 × 7.99 | 18/18 | 7.55m |
 | D | 64,452 B | 704 | 14.97 × 0.51 × 6.45 | 16/16 | 7.85m |
 
-![왼쪽부터 C, D, 기존 문. 처음·달리기·두 번째 평지·저사양의 먼 문](../screenshots/g06-gate-detail.jpg)
+[왼쪽부터 C, D, 기존 문. 처음·달리기·두 번째 평지·저사양의 먼 문](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-gate-detail.jpg)
 
 | 순서 | 안 | 완성 | 일관 | 가독 | 동작 | 독창 | 성능 | 유지 | 재사용 | 합계 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -157,7 +159,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 2320 2680
 
 ## 상부 간격과 통과 시야
 
-![왼쪽부터 위를 연 C, 아치를 든 C, 첫 C, 기존 문의 1·240틱과 저사양 240틱, 시드 4의 950틱](../screenshots/g06-gate-gap.jpg)
+[왼쪽부터 위를 연 C, 아치를 든 C, 첫 C, 기존 문의 1·240틱과 저사양 240틱, 시드 4의 950틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-gate-gap.jpg)
 
 위가 열린 안은 마름모 양옆에만 돌을 남긴다. 아치를 들어 올린 안은 마름모 윗끝 9.61m와 아치 최저 중앙 높이 10.17m 사이에 하늘을 보인다. 각각 304삼각형, 28,504·27,972바이트, 20·18개 조각이 모두 연결됐다. 마름모 분리를 우선해 원안과 이 두 설정을 섞어 비교한 두 평가자는 각각 현행 74·71점, 위를 연 안 69·68점, 아치를 든 안 70·66점으로 현행을 선호했다(시각 80점). 상부가 선명해져도 마름모와 배경 사이 하늘이 좁아질 수 있다.
 
@@ -172,7 +174,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 2320 2680
 
 위 표는 문을 지운 화면과 명도 차가 18 이상인 픽셀 수다. 복귀 때는 카메라를 들어 전체 높이로 비교했다. 40 기준으로도 1틱 현행 687, C 927, D 819, 아치 939, 열림 868이다. 가까워지면 오히려 2026의 2310틱에서 원래 문의 강한 대비가 넓다. 픽셀 수를 점수에 가산하지 않았다.
 
-![같은 열 순서에서 두 교전·곁길·전진·복귀·정지 회전](../screenshots/g06-gate-return.jpg)
+[같은 열 순서에서 두 교전·곁길·전진·복귀·정지 회전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-gate-return.jpg)
 
 4의 627틱, 2026의 582틱, 4의 곁길 2050틱과 본선 2765틱, 2026의 복귀 3527틱과 정지 회전 3683틱이다. 네 안 모두 기존 시뮬레이션 상태·이벤트와 카메라가 기본 71개, 저사양·구름 18개, 문 아래 11개, 두 곁길 30개, 복귀 16개, 근접 회전 16개에서 일치했다. 전진 11개와 복귀 3652틱 이후 9개에서 x=320~959의 RGB 채널 차는 최대 1/255다. 문에 멈춰 좌우로 보면 기둥이 중앙에 들어와 배경 픽셀이 바뀐다. 3676·3683틱에 각각 좌우 90°를 보고, 3678·3685틱에 약 138°를 돌아봐도 검사보다 앞에 불투명한 장식이 끼지 않았다.
 
@@ -226,7 +228,7 @@ pnpm exec tsx tools/play/wind.ts
   --python tools/art/gate_fit.py -- public/assets/gateway.glb .playtest/wind-XXXXXX/support.json
 ```
 
-![채택한 부조를 다시 열어 본 정면·뒤·옆·사선](../screenshots/g06-gate-final.jpg)
+[채택한 부조를 다시 열어 본 정면·뒤·옆·사선](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g06-gate-final.jpg)
 
 새 폴더에 다시 내보낸 GLB의 SHA-256은 `a99a1c2665a1ad60300db68bf60f5d9fa7cd552988067d75b42a0336ea05cb5f`로 배포본과 일치한다. 13.34×1.04×7.50m, 피벗은 문 중앙 지면이다. [기존 문의 실제 삼각형](../../tools/art/gate.ts)과의 접합, 면 방향과 부호 있는 부피, UV 면적, 통행 여유 7.55m, 중앙 폭 2.96m의 열린 하늘을 확인했다. 바람은 기본 화질에서 14.15·16.70·14.82%, 저사양에서 15.21·17.33·15.50%, 고정 바닥은 두 설정 모두 0%다.
 

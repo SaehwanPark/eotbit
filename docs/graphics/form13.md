@@ -1,5 +1,7 @@
 # 13차 · 선돌지기의 문에서 멈추면
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 2026-12-27 EST · v0.88.0 · a6a4ffc · Apple M3 Max · Playwright Chromium 1255 · 1280×720 DPR 1 high
 
 **첫 백탄 두 줄 사이의 바닥은 잘 보인다. 발밑에서는 전장을 두른 띠가 두 장화 위를 지난다.** 뒤로 물러설 수 있는 끝과 지금 선 자리를 구분하는 데 필요한 단서가 한곳에서 겹친다.
@@ -8,7 +10,7 @@
 
 | 문 안에서 정지 | 첫 두 줄이 벌어질 때 |
 |---|---|
-| ![문 오른편 기둥에서 이어진 하늘색 띠가 두 다리와 지면을 함께 덮는다](../screenshots/form13-gate.jpg) | ![밝은 두 호 사이에 어두운 바닥이 보이고 앞줄 아래 반사광이 퍼진다](../screenshots/form13-fan.jpg) |
+| [문 오른편 기둥에서 이어진 하늘색 띠가 두 다리와 지면을 함께 덮는다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form13-gate.jpg) | [밝은 두 호 사이에 어두운 바닥이 보이고 앞줄 아래 반사광이 퍼진다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form13-fan.jpg) |
 
 ## 직접 조작한 범위
 
@@ -46,7 +48,7 @@
 
 | 멈춰서 표적 고정 | 첫 백탄 두 줄 |
 |---|---|
-| ![두 발이 지면에 닿고 그림자 아래로 흰 선이 이어진다](../screenshots/form13-boots.jpg) | ![선돌 아래의 짧은 탄열과 양옆으로 퍼진 앞줄 사이에 어두운 바닥이 남는다](../screenshots/form13-arcs.jpg) |
+| [두 발이 지면에 닿고 그림자 아래로 흰 선이 이어진다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form13-boots.jpg) | [선돌 아래의 짧은 탄열과 양옆으로 퍼진 앞줄 사이에 어두운 바닥이 남는다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form13-arcs.jpg) |
 
 같은 M3 Max와 창 없는 Playwright Chromium 1255, 1280×720 DPR 1 high에서 [수정본](https://github.com/SaehwanPark/eotbit/commit/30c0428a8173898237d1c1a0bad4bf50d484ed8d)을 한 번 플레이했다. 위와 같은 새 게임 보통 경로에서 바람길까지 44m를 남기고 기력 64에서 99까지 쉬었다. W+V로 직진해 보스 바가 뜨면 두 키를 놓고 Tab을 눌렀다. 정지 직후와 첫 두 줄이 벌어진 화면 모두 체력 70, 선돌지기 1단계 백 100%였다.
 

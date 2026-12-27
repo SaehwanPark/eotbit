@@ -1,5 +1,7 @@
 # G21 · 하늘의 묘지에서 다시 올라갈 곳
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.
 
 [6장](../11-episode-one.md)의 이동석이 닿을 곳을 보고 공중 대시로 건넌다. 발을 헛디디면 한 층 아래에서 자유롭게 돌아보며 기류를 찾는다. 최초 2171962, 직전 왕도 1fce6ad, 관측을 추가한 c553a6c다. [화면 목표](../05_visual-guide.md)는 보랏빛 구름 위의 잔해, 착지면과 이동 끝, 낮은 복귀로다.
@@ -11,7 +13,7 @@
 
 ## 움직이는 돌과 고정된 표식
 
-![왕복 양끝과 공중 대시, 하층 낙하와 회전, 기류로 복귀한 뒤 정상까지](../screenshots/g21-landing.jpg)
+[왕복 양끝과 공중 대시, 하층 낙하와 회전, 기류로 복귀한 뒤 정상까지](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g21-landing.jpg)
 
 - 시드 2026, 1280×720에서 앞 두 줄은 `rescue-2026` 300·420·444·445·450·471틱이다. 좌우로 0.66m씩 왕복하는 발판에 444틱부터 여섯 틱 동안 3m 공중 대시로 접근했다. 451틱에 다시 눌러도 추가 대시가 없다. 471틱에는 첫 구간 1번 돌에 착지해 다음 대시가 충전된다. 공중 대시는 기력과 무적을 주지 않는다.
 - 셋째~다섯째 줄은 `stair-2026` 31·46·125·300·612·663·870·1,168·1,634틱이다. 46틱에 3.2m 떨어져 아래층에 섰다. 125틱에는 캐릭터와 기류가 화면 안으로 투영되지만 화면 전체를 상층 지형이 가린다. 663틱에 2번 구간 0번 돌, 1,634틱에는 8번 돌로 돌아온다. 마지막 줄은 `summit-2026` 681·1,085·1,163틱이다.
@@ -35,7 +37,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts chapter-6-2026 17915 1830
 
 ## 하층 시야 보정
 
-![왼쪽부터 기존, 하층 전체에 적용한 절단면, 입구·출구에 렌즈가 다가올 때만 자른 결과](../screenshots/g21-turn.jpg)
+[왼쪽부터 기존, 하층 전체에 적용한 절단면, 입구·출구에 렌즈가 다가올 때만 자른 결과](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g21-turn.jpg)
 
 - 위에서부터 시드 2026의 46·106·125·148·300·612·663틱이다. 하층에 있는 동안 머리 위의 발판을 감춰도 입구와 출구에 닿은 지형은 남았다. 검사와 카메라 사이에 원래 석주를 가리던 절단면을 지면에도 썼다. 하층 전체에서 켜면 회전 중 가림은 사라졌지만 복귀 지점 612틱에서 오른쪽 벽까지 사라졌다.
 - 3c7de7b에서 [지면](../../src/shell/visuals/field/landscape.ts)의 절단면은 6장에만 둔다. 렌즈가 아래 통로의 두 끝에 닿거나 1m 격자 한 칸의 대각선보다 가까워지고 검사가 하층일 때만 켠다. 그 밖에는 맵 바깥으로 옮겨 재질의 절단면 개수가 달라지지 않게 한다. 612틱은 기존과 픽셀까지 같다.
@@ -44,7 +46,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts chapter-6-2026 17915 1830
 
 ## 설계에서 남은 문제
 
-![왼쪽부터 공통 보정, 다면체를 세 겹 쌓은 A, 이동석에 단면 대비를 준 B](../screenshots/g21-design.jpg)
+[왼쪽부터 공통 보정, 다면체를 세 겹 쌓은 A, 이동석에 단면 대비를 준 B](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g21-design.jpg)
 
 대시 300·420·450, 계단 125·612·1,168, 승강로 4,595, 본선 11,062·18,110틱이다. 두 평가자가 B·기준·A와 A·B·기준 순서로 봤다.
 
@@ -59,9 +61,9 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts chapter-6-2026 17915 1830
 
 ## 구름을 둥글게 바꾼 첫 구현
 
-![왼쪽부터 공통 기준, 둥근 덩어리 A, 바람을 따라 비운 B](../screenshots/g21-arches.jpg)
+[왼쪽부터 공통 기준, 둥근 덩어리 A, 바람을 따라 비운 B](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g21-arches.jpg)
 
-![420·125·1168틱의 오른쪽, 같은 순서로 확대](../screenshots/g21-forms.jpg)
+[420·125·1168틱의 오른쪽, 같은 순서로 확대](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g21-forms.jpg)
 
 대시 420·450, 하층 125·148, 등반 1,168, 정상 1,085, 승강로 1,659, 본선 11,089, 저사양 등반 1,168틱이다. 073eda7 A는 구름 높이와 배경색을 조정하고 둥근 구름에 작은 그늘을 겹쳤다. 76b350a B는 바람 방향 양쪽 10m를 비우고 길게 늘인 구름을 높이별로 나눴다. 기존 유적과 섬의 위치는 유지했다. 같은 기하 버퍼 묶음에 넣었지만 원래 다면체보다 삼각형 수가 많아졌다.
 
@@ -70,9 +72,9 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts chapter-6-2026 17915 1830
 
 ## 같은 구간에서 확인한 보정 결과
 
-![왼쪽부터 3c7de7b, 보정 A, 보정 B. 위와 같은 시점](../screenshots/g21-mist.jpg)
+[왼쪽부터 3c7de7b, 보정 A, 보정 B. 위와 같은 시점](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g21-mist.jpg)
 
-![오른쪽 구름과 절벽이 맞닿는 곳의 변화](../screenshots/g21-forms2.jpg)
+[오른쪽 구름과 절벽이 맞닿는 곳의 변화](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g21-forms2.jpg)
 
 | 구현 | 구름 처리 | 대시 420틱 | 하층 125틱 | 등반 1,168틱 |
 | --- | --- | ---: | ---: | ---: |

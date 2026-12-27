@@ -1,5 +1,7 @@
 # G04 · 첫 교전의 미술 방향
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.
 
 [두 외부 사례](references.md)와 [실측 예산](baseline.md)을 먼저 고정했다. 기준 b59700c. 첫 교전에서 검을 바꿀지, 접근하는 드론을 쳐낼지 판단할 수 있어야 한다.
@@ -8,7 +10,7 @@
 
 각각 대기·재질·인물 분리·발광만 바꾸며 카메라·형태 규칙·시뮬레이션·저장·HUD 문구를 유지한다. 원경을 차갑게 밀어낸 석재 중심 접근과 회화적으로 큰 명암을 묶은 접근을 독립 제작한다. 각각 초안과 발전안, 같은 장면의 게임 구현을 비교한다. 당시에는 창 모드 실측과 성능 배점도 썼다. 현재는 같은 교전에서 인물·탄·돌격 경고가 구별되는지 본다.
 
-![바람마루 첫 진입부터 두 보스, 갱도, 설원까지 기준 화면](../screenshots/g04-before.jpg)
+[바람마루 첫 진입부터 두 보스, 갱도, 설원까지 기준 화면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g04-before.jpg)
 
 ```sh
 pnpm run play tools/play/scenarios/field-trio.json
@@ -32,13 +34,13 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 350 710
 
 ## 설계 비교
 
-![위쪽 청회색 석재, 아래쪽 큰 명암 면의 초안과 발전 과정](../screenshots/g04-design.jpg)
+[위쪽 청회색 석재, 아래쪽 큰 명암 면의 초안과 발전 과정](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g04-design.jpg)
 
 위는 A, 아래는 B다. 왼쪽 두 칸은 각각 넓은 면을 나눈 초안과 재질을 보강한 그림이다. 두 그림 모두 검의 속성이나 탄 배치가 다르므로 판정 비교에는 쓰지 않았다. 오른쪽은 카메라 구도와 흰 드론 셋, 백탄 두 발과 흑검 위치를 1260틱에 맞춘 최종 구도다. 디자인 평가자는 A·B·현행 순서를 가리고 본 뒤 밝은 바닥에서 검사와 검을 한눈에 분리할 수 있는 A를 우선했다. B의 중앙 여백은 유효하나 바닥과 망토가 섞이고, A도 날개가 맞닿으면 적의 수가 흐려진다. 서로의 결과를 공유하지 않고 각각 실제 카메라에서 HUD와 경고를 복원해 시험했다.
 
 ## 실제 전투 비교
 
-![각 행 왼쪽부터 석재와 얇은 날개, 큰 명암 면, 기준 화면](../screenshots/g04-game.jpg)
+[각 행 왼쪽부터 석재와 얇은 날개, 큰 명암 면, 기준 화면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g04-game.jpg)
 
 왼쪽 A, 가운데 B, 오른쪽은 시작 화면이다. 위부터 등반의 1260·1263·1312, 새 게임의 1·632틱이다. 헤드리스 Chrome에서 두 경로와 두 보스, 갱도·설원까지 19개 관찰의 JSON이 모두 같았다. 두 후보 모두 기존 CC0 맵과 직접 작성한 셰이더·형상만 쓴다.
 
@@ -56,7 +58,7 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 350 710
 
 ## 두 번째 비교
 
-![왼쪽부터 명암을 다시 나눈 B, 현행, 드론 신호를 복원한 A](../screenshots/g04-final.jpg)
+[왼쪽부터 명암을 다시 나눈 B, 현행, 드론 신호를 복원한 A](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g04-final.jpg)
 
 새 평가자는 B·현행·A의 순서를 모른 채 먼저 화면을 비교했다. 각 행은 평지 입구, 1260·1263·1299틱, 선돌지기 빔과 돌격 3679틱이다. 두 후보의 19개 관찰이 기준 상태와 일치했다. 평균은 모두 약 120fps, 25ms 초과는 0, 최대 63회 호출, 종료 G/T는 42/30이었다. 1080p p95는 A 10.1·10.2·9.9ms, B 10.0·10.3·10.2ms였다. 기동·힙 중앙값은 A 466ms·25.1MiB, B 475ms·15.9MiB였다.
 
@@ -66,6 +68,6 @@ EOTBIT_HEIGHT=1080 pnpm exec tsx tools/play/segment.ts episode-1-2026 350 710
 
 [7c1ac39](https://github.com/SaehwanPark/eotbit/commit/7c1ac39)에서 등반 1509틱과 그늘바람 1688틱을 초기화하고 각각 다시 재생했다. 첫 그늘바람 시도는 제어기 연결이 10초를 넘어 틱 0 이전에 중단됐다. 동일 입력을 다시 실행해 두 재생이 일치했다. 기동 제한과 기대값은 낮추지 않았다. 통합 캡처와 A의 19개 상태는 동일했다. PNG 12장은 완전히 같고 나머지는 1280×720에서 장당 1~3픽셀 차이다. 두 보스 모두 경고 링의 양쪽 호가 남았다. 갱도에서 흑검의 붉은 모서리, 설원에서 어두운 망토와 봉인의 선이 유지됐다.
 
-![상단은 두 경로, 가운데는 두 보스, 하단은 갱도와 설원의 통합 캡처](../screenshots/g04-integrated.jpg)
+[상단은 두 경로, 가운데는 두 보스, 하단은 갱도와 설원의 통합 캡처](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g04-integrated.jpg)
 
 1080p 등반 세 번 119.7~120.0fps, p95 10.1·10.2·9.9ms, 63회 호출, G/T 42/30, 기동 중앙값 500ms. 평지 세 번 120.0fps, p95 10.0·10.2·10.0ms, 62회 호출, G/T 48/28, 기동 중앙값 437ms. 여섯 번 모두 25ms 초과 0. 구름 위상을 바꾼 23쌍의 판정이 일치했다. 568×320에서 후방 흑탄과 전환 안내 간격이 1.6px여서 G15에서 다시 본다. 다음 기준은 [비주얼 가이드](../05_visual-guide.md#일곱-장에-적용할-명암-기준)에 반영했다.

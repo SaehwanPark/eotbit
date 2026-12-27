@@ -1,12 +1,14 @@
 # G09 · 검사의 투구와 어깨
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.
 
 ## 뒤에서 달릴 때 머리, 양손, 검 끝을 찾는다
 
 기준은 그래픽 전 2171962와 드론을 반영한 9898560이다. [질주와 세 차례의 제동](../05_visual-guide.md), [판금 겹침과 등 뒤 무기 방향](references.md)을 [바람마루 미술 방향](direction.md)에 맞춰 다시 봤다.
 
-![달리기, 조준 방향, 근접 공격, 사면과 절벽](../screenshots/g09-before.jpg)
+[달리기, 조준 방향, 근접 공격, 사면과 절벽](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-before.jpg)
 
 2026-12-26 UTC에 Cleveland Museum of Art의 [독일제 오른쪽 어깨와 위팔 보호구 1916.1946.d](https://www.clevelandart.org/art/1916.1946.d)와 [고딕 등판 1916.1613](https://www.clevelandart.org/art/1916.1613) 대표 사진을 대조했다. 전자는 큰 곡면 아래에 얇은 판들이 수평으로 겹치고 작은 황동 고정구와 어두운 가장자리로 이어진다. 후자는 어깨 쪽이 넓고 허리가 잘록하며 서로 겹치는 띠가 아래에서 다시 벌어진다. 두 사진은 미술관이 개방한 자료지만 형태 관찰에만 썼다. 전시품의 크기·무게나 가동 범위를 그대로 게임 체형과 동작에 적용하지 않는다.
 
@@ -33,7 +35,7 @@ pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-barrage.json 102 1
 
 ## 질주 직후의 파지점
 
-![훈련장 질주와 첫 막기부터 3격 회복까지](../screenshots/g09-grip.jpg)
+[훈련장 질주와 첫 막기부터 3격 회복까지](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-grip.jpg)
 
 [질주·막기·세 번의 베기](../../tools/play/scenarios/saber-grip.json)는 시드 2026에서 검사기의 방어 입력을 화면으로 재현한다. 첫 줄은 질주 35, 막기 시작 36, 유지 62틱이다. 둘째 줄은 1격 시작 63, 2격 공격 중 100, 회복 109틱이다. 마지막 줄은 110, 3격 시작 116, 회복 154틱이다. 금속 외장의 영향을 보려고 검 목표점과 팔꿈치 계산은 그대로 둔다.
 
@@ -43,14 +45,14 @@ pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-grip.json 35 36 62
 
 ## 투구와 목깃의 두 차례 설계
 
-![왼쪽 가벼운 분절 B, 가운데 기존, 오른쪽 넓은 판금 A의 질주와 전환·측면](../screenshots/g09-design.jpg)
-![각 줄은 A 초안, B 초안, A 발전, B 발전이다. 열은 정면·후면·측면·사선이고 게임의 망토·무기·위팔은 제외했다](../screenshots/g09-models.jpg)
+[왼쪽 가벼운 분절 B, 가운데 기존, 오른쪽 넓은 판금 A의 질주와 전환·측면](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-design.jpg)
+[각 줄은 A 초안, B 초안, A 발전, B 발전이다. 열은 정면·후면·측면·사선이고 게임의 망토·무기·위팔은 제외했다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-models.jpg)
 
 처음에 A는 109틱, B는 100·109틱에 오른쪽 견갑과 손잡이가 실제로 만났다. 두 제작자가 각각 견갑 안쪽과 위쪽을 다듬고 같은 1,361개 자세를 재생했다. 두 모델 모두 관통은 사라졌다. 위치를 고정한 49개 시점에서 첫 판정은 B 21·13·16·7 = 57, 기존 21·14·15·6 = 56, A 23·13·18·8 = 62였다. 밝은 견갑과 가죽의 명도 차이는 좋았지만 사선에서 가죽 판이 등에 얹은 짐처럼 보였다. 정면 투구에도 떨어진 부품이 보였다.
 
 각자 한 차례 더 발전시켰다. 투구는 수평 단면의 폭과 기울기를 바꿔 뒤통수의 곡률을 만들었다. A는 벌어진 3단 판금과 꺾인 갈색 띠, B는 둥근 목띠와 짧은 어깨 조각으로 망토가 보이는 부분을 넓혔다.
 
-![왼쪽 A, 가운데 B, 오른쪽 기존. 질주 39, 방향 전환 244, 오르막 273, 막기 109, 교전 1263, 막기 뒤 2격 회복 109틱](../screenshots/g09-neck.jpg)
+[왼쪽 A, 가운데 B, 오른쪽 기존. 질주 39, 방향 전환 244, 오르막 273, 막기 109, 교전 1263, 막기 뒤 2격 회복 109틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-neck.jpg)
 
 | 안 | 초안 → 발전판 삼각형·바이트 | A·B·기존 순서로 심사 | 기존·A·B 순서로 재심 |
 | --- | --- | --- | --- |
@@ -75,11 +77,11 @@ pnpm exec tsx tools/play/frames.ts tools/play/scenarios/saber-grip.json 35 36 62
 - 특히 강한 19개 화면에서 넓은 겹판 A의 거칠기를 0.31·0.42·0.52로 바꾸자 이 수는 4,406·4,698·3,510이었다. 밝은 두 면의 색을 낮춰 0.52에서 12로 줄였다. 더 어두운 0.56 안도 12였으나 금속과 안감 구분이 어려웠다. 이때의 두 평가에서 분절형 B가 앞섰다. 기존 71·80, A 76·77, B 79·83이다.
 - 분절형의 가죽 옆면에는 금속의 푸른 모서리색이 들어가 있어 갈색으로 통일했다. 불필요한 면별 난수도 없앴다. 같은 19개 화면에서 B의 밝은 픽셀은 변화 전 817, 거칠기 0.49와 0.54에서 각각 97·18이었다. 검 끝과 분리되면서 그늘에서도 어깨 띠가 남는 0.49를 비교에 썼다.
 
-![위는 넓은 A, 아래는 분절형 B의 정면·후면·측면·사선. 목과 몸, 위팔은 제외한 네 외장만 보인다](../screenshots/g09-shells.jpg)
+[위는 넓은 A, 아래는 분절형 B의 정면·후면·측면·사선. 목과 몸, 위팔은 제외한 네 외장만 보인다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-shells.jpg)
 
-![왼쪽 기존, 가운데 A, 오른쪽 B의 질주 39, 전환 244, 비탈 273, 회복 109, 곁길 2515, 갱도 163틱](../screenshots/g09-choice.jpg)
+[왼쪽 기존, 가운데 A, 오른쪽 B의 질주 39, 전환 244, 비탈 273, 회복 109, 곁길 2515, 갱도 163틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-choice.jpg)
 
-![같은 순서로 탄막 109, 둘과의 근접전 71, 들판 1263, 쳐내기 3738틱](../screenshots/g09-play.jpg)
+[같은 순서로 탄막 109, 둘과의 근접전 71, 들판 1263, 쳐내기 3738틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-play.jpg)
 
 | 안 | 첫 판정 A·기존·B | 재심 B·A·기존 | 추가 판정 기존·B·A | 전체 일반 화면에서 강한 흰색 |
 | --- | --- | --- | --- | --- |
@@ -114,7 +116,7 @@ done
 
 ## 추가 재생에서 발견한 오른쪽 견갑 접촉
 
-![왼쪽은 첫 통합본, 오른쪽은 수정본으로 2격 회복 213·135·200틱, 질주 39틱과 막기 뒤 109틱이다](../screenshots/g09-clearance.jpg)
+[왼쪽은 첫 통합본, 오른쪽은 수정본으로 2격 회복 213·135·200틱, 질주 39틱과 막기 뒤 109틱이다](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g09-clearance.jpg)
 
 발과 천의 동작을 검토하며 옆으로 돌아서 베는 자세와 직전에 피격된 자세를 추가하자, 처음 검사한 1,361개 자세에서 나타나지 않았던 접촉이 세 번 보였다. `saber-cancel` 213, `saber-compass` 135, `saber-slam` 200틱에서 모두 오른쪽 견갑과 손잡이가 교차했다. 어깨를 앞뒤로 2~16cm 옮기는 방법은 세 경우를 함께 해결하지 못했다. 위팔 관절을 기준으로 바깥 폭을 20% 줄이면 손잡이 경계가 한 차례 겹치고 30%에서는 겹치지 않았다. 검을 쥔 쪽에만 30%를 적용했다.
 

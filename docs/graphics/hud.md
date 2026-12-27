@@ -1,5 +1,7 @@
 # G15 · 검을 바꾼 뒤 봐야 할 곳
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 **현재 필드 안내** · [A3 들머리와 첫 교전](aesthetics.md#처음-익히는-키와-교전-중의-선택)부터는 아래의 키 열 개를 항상 표시하는 조건을 훈련장에만 적용한다. 필드에서는 막기·칼 전환·도움말 세 키와 충전 뒤 두 해방 키, 수치와 경고를 [확인한다](../../tools/play/hudLayout.ts).
 
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.
@@ -13,7 +15,7 @@
 - Capcom의 [Monster Hunter Rise 매뉴얼](https://game.capcom.com/manual/MHRISE/en/switch/page/4/1)에서 Health Gauge 삽화의 녹색 체력과 노란 기력이 같은 쪽에서 시작한다. 작은 창에서 비교할 두 막대와 수치를 나란히 두는 근거다. 엇빛에서 노랑은 강한 전조라 막대 색을 그대로 가져오지 않는다.
 - Isaiah Everin의 [Signals and Light, Enemy Combat Design VI](https://signalsandlight.substack.com/p/how-do-enemy-attacks-work-with-the)에서 Ragnarök를 설명하는 금색 방향표가 인물 허리 양옆에 있다. 왼쪽 아래의 자원은 방향표와 떨어져 있다. 비평가의 화면 기록이며 표식이 나타나는 시간은 이 그림에서 알 수 없다. 엇빛에서는 허리마다 검과 흡수 원이 겹친다. 위협 방향과 검 색은 기존 도형·극성을 유지한다.
 
-![기존의 고정·전환, 화면 밖 공격과 보스 경고](../screenshots/g15-before.jpg)
+[기존의 고정·전환, 화면 밖 공격과 보스 경고](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g15-before.jpg)
 
 소리 없이 Playwright로 [입력](../../tools/play/scenarios)을 재생한다. 일반 1280×720에서 같은 위치에 포인터를 보냈다. 고정 틱마다 실제 뷰포트를 바꾸고 글꼴과 다음 화면을 기다려 18개 상황을 확인했다. 별도로 [기존의 후방 검사](../../tools/play/saberHud.ts)는 처음부터 5개 창 크기에서 진행한다.
 
@@ -60,7 +62,7 @@ pnpm exec tsx tools/play/saberHud.ts
 
 ## 첫 배치 실험
 
-![왼쪽부터 기존, 고정 안내, 상황별 안내. 적중 전환·근접 고정·침수·기사 돌격](../screenshots/g15-design.jpg)
+[왼쪽부터 기존, 고정 안내, 상황별 안내. 적중 전환·근접 고정·침수·기사 돌격](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g15-design.jpg)
 
 세 열의 568×320을 같은 너비로 줄였다. 표와 다른 순서로 두 번 나눠 28개 전체 화면과 10개 부분 확대를 비교한 뒤 코드와 수치를 공개했다. 첫 판정은 A·기존·B, 재판정은 B·A·기존 순서였다. 숫자는 화면 80점에 유지보수와 재사용 각 5점을 더한 값이다.
 
@@ -77,7 +79,7 @@ pnpm exec tsx tools/play/saberHud.ts
 
 ## 작은 창 보정
 
-![보정 전 기준, A, B. 568×320의 전환·절벽·침수·보스](../screenshots/g15-adjust.jpg)
+[보정 전 기준, A, B. 568×320의 전환·절벽·침수·보스](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g15-adjust.jpg)
 
 | 설계 | 두 판정 /90 | 기본 468건 중 겹침 | 추가 1,220건 중 겹침 / 문구 잘림 | 키·게이지 누락 |
 | --- | --- | ---: | ---: | ---: |
@@ -95,7 +97,7 @@ pnpm exec tsx tools/play/saberHud.ts
 
 ### 첫 구현
 
-![왼쪽부터 기존, A, B의 전환·고정·후방 백탄과 흑탄](../screenshots/g15-implementation.jpg)
+[왼쪽부터 기존, A, B의 전환·고정·후방 백탄과 흑탄](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g15-implementation.jpg)
 
 | d015b07에서 분기 | 두 평가 /90 | 기본 겹침 | 중간 폭 겹침 | 추가 겹침·문구 잘림 | 손잡이와 겹친 횟수 |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -110,7 +112,7 @@ pnpm exec tsx tools/play/saberHud.ts
 
 ### 보정과 결합안
 
-![왼쪽부터 기존, A, B, 결합안. 568×320에서 위부터 전환, 절벽 고정, 침수 1,220틱, 기사 1,670틱](../screenshots/g15-combined.jpg)
+[왼쪽부터 기존, A, B, 결합안. 568×320에서 위부터 전환, 절벽 고정, 침수 1,220틱, 기사 1,670틱](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g15-combined.jpg)
 
 | d015b07에서 분기 | 두 평가 /90 | 기본 겹침 화면·쌍 | 중간 겹침 화면 | 추가 겹침 화면·쌍 | 추가 문구 잘림 | 손잡이·탄 중심·드론 핵과 겹친 횟수 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -125,7 +127,7 @@ pnpm exec tsx tools/play/saberHud.ts
 
 ### 통합 검증과 남는 가림
 
-![왼쪽 기존, 오른쪽 결합안. 2장 백탄, 5장 연사, 침수 진입, 고정점 진입](../screenshots/g15-limits.jpg)
+[왼쪽 기존, 오른쪽 결합안. 2장 백탄, 5장 연사, 침수 진입, 고정점 진입](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g15-limits.jpg)
 
 - 6374c1f에서 일반과 저사양 각각 468 + 666 + 1,220건을 다시 재생했다. 저사양은 `EOTBIT_QUALITY=low`와 `--dark`로 구름 900을 적용했다. 위 명령에서 `--report`를 빼면 통과 조건을 강제한다. 8d5accd에서 경로 화살표와 키의 동작 이름, 보스 막대와 단계도 검사한다. 두 품질에서 키·막대 누락, 문구 잘림과 겹침은 0건이었다. 기존과 상태·수치·카메라·표적·경고가 같았다. 일반 108장은 결합안과 PNG가 같았다. 기본 468건의 조상 요소에 의한 잘림은 없었고 키 글씨는 최소 11px, 자원 막대 폭은 최소 61px였다.
 - 화면으로 들어오는 `homing` 415틱에는 앞서 기록한 두 크기에서 고정점 외곽이 계속 걸린다. 이 시각에 한해 잘린 마름모를 보고하면서 표적 2의 중심과 화면 표시가 0.5px 이내로 맞는지 확인한다. 같은 장면의 문자와 막대도 검사한다.
@@ -134,7 +136,7 @@ pnpm exec tsx tools/play/saberHud.ts
 
 ## 선돌지기의 고리와 경고
 
-![첫 두 행의 왼쪽은 6374c1f, 오른쪽은 390a60b다. 마지막은 568×320에서 고친 두 시점](../screenshots/g15-keeper.jpg)
+[첫 두 행의 왼쪽은 6374c1f, 오른쪽은 390a60b다. 마지막은 568×320에서 고친 두 시점](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/g15-keeper.jpg)
 
 [선돌지기 연계](keeper.md)를 다시 확인했다. 시드 2026의 `saber-monolith`에서 3,679틱에 돌격 경고가 나오고 3,737틱에 쳐내기 직전까지 고리가 커진다. 위의 문구 경계 검사는 통과했지만 금색 고리 위에 새 경고가 놓였다. 투영은 같아도 3,679틱 (606, 34)와 (637, 50) 등 기존 대조군에서는 검출한 15곳이 두 품질에서 빠졌다.
 

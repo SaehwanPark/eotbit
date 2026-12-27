@@ -1,5 +1,7 @@
 # 12차 · 백탄을 받은 채 돌격까지 막으면
 
+> **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
+
 2026-12-27 EST · v0.87.0 · 4843416 · Apple M3 Max · Playwright Chromium 159.0.8154.6 (1255) · 1280×720 DPR 1 high
 
 **흰칼로 두 번 받아 해방 48을 모았다. 우클릭을 계속 누르자 ‘돌격 방어’가 뜨고 체력은 95가 됐다.** 다음에 같은 자리에서 손을 떼야 하는 이유가 보이는가?
@@ -8,17 +10,17 @@
 
 ## 일반 주소에서 첫 교전까지
 
-![바람길까지 32m, 세 기체와 문](../screenshots/form12-road.jpg)
+[바람길까지 32m, 세 기체와 문](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form12-road.jpg)
 
 빈 브라우저 컨텍스트로 로컬 Vite 루트에서 새 게임 → 보통 → 1장 바람마루를 열었다. [기본 시드](../../src/domain/world/graph.ts)는 2026이다. [11차](form11.md)와 달리 이번에는 Playwright 캐시의 전체 Chromium을 창 없이 써서 클릭 후 실제 캔버스 잠금과 Web Audio 실행을 확인했다. 개발 장면·저장 주입·수동 틱 진행 없이 한 번 이어 갔다.
 
 W+V 약 3.5초 후 놓고 32m에서 쉬었다. W+V 약 3.1초, 두 키를 놓고 Tab 한 번, 우클릭 유지. 오른쪽 사격 기체에 흰 마름모가 붙고 중앙의 긴 날개가 금빛 고리를 두른 채 들어왔다. 아래는 시간순 원본이다. 초 단위 입력은 같은 틱을 보장하지 않는다.
 
-![완벽 흡수, 체력 100 해방 32](../screenshots/form12-1.jpg)
+[완벽 흡수, 체력 100 해방 32](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form12-1.jpg)
 
-![흡수, 체력 100 해방 48, 앞까지 들어온 돌격](../screenshots/form12-2.jpg)
+[흡수, 체력 100 해방 48, 앞까지 들어온 돌격](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form12-2.jpg)
 
-![돌격 방어, 체력 95 해방 48](../screenshots/form12-3.jpg)
+[돌격 방어, 체력 95 해방 48](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form12-3.jpg)
 
 ## 받은 것과 내준 것
 
@@ -38,7 +40,7 @@ W+V 약 3.5초 후 놓고 32m에서 쉬었다. W+V 약 3.1초, 두 키를 놓고
 
 | 백탄 흡수 | 돌격을 막은 직후 |
 |---|---|
-| ![흰 마름모는 사수에, 금빛 고리는 돌격병에 남은 흡수 순간](../screenshots/form12-absorb.jpg) | ![막을 유지한 채 돌격 방어 · 체력 감소가 뜬 순간](../screenshots/form12-guard.jpg) |
+| [흰 마름모는 사수에, 금빛 고리는 돌격병에 남은 흡수 순간](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form12-absorb.jpg) | [막을 유지한 채 돌격 방어 · 체력 감소가 뜬 순간](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/form12-guard.jpg) |
 
 같은 M3 Max와 Chromium 1255에서 일반 주소로 새 게임 보통을 시작했다. 캔버스 잠금 뒤 W+V로 바람길 32m까지 가서 기력을 채웠다. 다시 W+V로 옛 돌담 79m까지 가서 두 키를 놓고 Tab 한 번, 흰칼 우클릭을 유지했다. 위 장면은 체력·기력·해방 막대와 숫자를 가린 채 소리 없이 확인했다. ‘완벽 흡수 → 흡수 → 돌격 방어 · 체력 감소’가 이어져도 오른쪽 사수의 마름모와 ‘막기를 풀고 해방’이 남았다. 돌격 직전과 직후 HUD 기록은 체력 100→95, 기력 50→15, 해방 48→48이었다.
 
