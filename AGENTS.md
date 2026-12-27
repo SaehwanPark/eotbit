@@ -3,9 +3,12 @@
 동색 탄을 막기로 흡수하고 반대 색으로 반격한다. 검을 바꿔도 처치 콤보는 유지된다.
 첫 목표는 바람마루에서 이 선택을 두 보스까지 이어 가는 것이다.
 
+**현 단계 최우선 검증 원칙** · [표준 플레이](docs/contributing/engineering.md#표준-플레이) 한 가지(1280×720, DPR 1, 기본 화질 `high`)에서 화면과 소리의 품질을 우선한다. 변경에 필요한 최소 계약·스모크 확인과 시청각 확인이 끝나면 멈춘다. 실행 불가 등 정상 플레이를 막는 오류는 고친다. 메모리·GC·FPS·p95·드로콜 등 성능 수치는 채점·통과·보류·재측정·되돌림에 쓰지 않는다. 이 원칙이 이슈·로드맵·스킬의 기존 통과 조건보다 우선한다.
+
 - 규칙은 [GDD](docs/01_project-proposal-gdd.md), 계층은 [아키텍처](docs/02_technical-architecture.md), 범위는 [로드맵](docs/03_roadmap-and-implementation-notes.md)에서 필요한 절만 읽는다.
+- 그래픽 후보의 [평가와 종료](docs/19-graphics-roadmap.md#평가와-종료)에도 같은 원칙을 적용한다. [산출물 정리](docs/contributing/engineering.md#작업-산출물-정리)는 단계마다 진행한다.
 - 구현 전 [개발 원칙](docs/contributing/engineering.md)을 따른다. 코드와 런타임이 모두 그대로면 테스트·CI를 돌리지 않고 버전도 유지한다.
-- 브라우저 개발·검증은 Chrome 또는 Chromium만 대상으로 한다. 다른 브라우저 테스트는 생략한다. GitHub CI는 기본적으로 실행하지 않고 [필수 조건](docs/contributing/engineering.md#검증-범위와-github-크레딧)을 충족할 때만 최소한으로 쓴다.
+- 테스트는 Playwright로 한정한다. 평소에는 창 없는 Chromium을 쓰고, 설치된 Chrome은 꼭 필요한 마지막 품질 점검에만 사용한다. 사용자 포커스와 마우스를 빼앗지 않는다. GitHub CI는 기본적으로 실행하지 않고 [필수 조건](docs/contributing/engineering.md#검증-범위와-github-크레딧)을 충족할 때만 최소한으로 쓴다.
 - 기능 검증은 환경 구축 후 로컬 AI 테스트 플레이를 우선한다. 별도 요청이 없으면 사람의 확인·플레이를 기다리지 않고 자율 진행하며 피드백은 GitHub 이슈로 비동기 처리한다.
 - 로컬 플레이는 [eotbit-play](.agents/skills/eotbit-play/SKILL.md), 실패 기록 재생과 수정 전후 비교는 [eotbit-replay](.agents/skills/eotbit-replay/SKILL.md)를 따른다.
 - 수직 슬라이스·GitHub 이슈는 [eotbit-slice](.agents/skills/eotbit-slice/SKILL.md)로 시작한다.
