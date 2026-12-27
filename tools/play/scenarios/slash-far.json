@@ -4,6 +4,7 @@
   "steps": [
     {
       "ticks": 36,
+      "capture": true,
       "input": [
         { "kind": "button", "button": "right", "down": false },
         { "kind": "key", "code": "KeyS", "down": true }
