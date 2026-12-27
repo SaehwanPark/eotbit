@@ -9,12 +9,14 @@ import {
   RingGeometry,
   SphereGeometry,
   Group,
+  Vector3,
   type Plane,
   type Scene,
 } from 'three';
 import { bossDoor, plainVersion } from '../../../domain/progression/journey';
 import type { Boss } from '../../../simulation/bosses/boss';
 import type { Field } from '../../../simulation/field/field';
+import type { World } from '../../../simulation/worldRuntime';
 import { Facets } from '../facets';
 import { loadModel, part } from '../model';
 
@@ -109,6 +111,33 @@ export function gate(eaves = false) {
   return parts.mesh();
 }
 
+function revealBoots(material: MeshBasicMaterial) {
+  const shins = new Vector3();
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms['shins'] = { value: shins };
+    // 시선과의 거리를 면 안에서 구해야 원통의 성긴 꼭짓점 사이에서도 양발이 드러난다.
+    const varying = 'varying vec3 vSightOffset;\n';
+    shader.vertexShader =
+      varying +
+      'uniform vec3 shins;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec3 offset = (modelMatrix * vec4(position, 1.)).xyz - shins;
+        vSightOffset = cross(normalize(cameraPosition - shins), offset);`,
+      );
+    // 원통 바깥에서 보는 앞면만 걷는다. 안쪽에서 보는 경계와 별도 바닥 선은 그대로 둔다.
+    shader.fragmentShader =
+      varying +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        if (gl_FrontFacing) diffuseColor.a *= smoothstep(.52, 1.35, length(vSightOffset));`,
+      );
+  };
+  return shins;
+}
+
 export async function createBossCourt(scene: Scene, field: Field, boss: Boss, foreground: Plane) {
   const { arena } = boss;
   const entry = bossDoor(field.layout.graph, arena);
@@ -155,6 +184,7 @@ export async function createBossCourt(scene: Scene, field: Field, boss: Boss, fo
     }),
   );
   boundary.position.set(arena.x, arena.elevation + 0.43, arena.z);
+  const shins = firstGate ? revealBoots(boundary.material) : null;
   scene.add(pillars, marks, boundary);
   // 들머리에서 봤던 일식이 정상의 문 바로 위에 남는다.
   if (boss.kind === 'eclipse' && field.layout.stageId === 1) {
@@ -171,9 +201,10 @@ export async function createBossCourt(scene: Scene, field: Field, boss: Boss, fo
     sun.lookAt(0, 0, 0);
     scene.add(sun);
   }
-  return (z: number) => {
+  return ({ x, ground, z }: World) => {
     boundary.visible =
       (boss.active && boss.arena === arena) || (boss.kind === 'eclipse' && !!field.night?.active);
+    if (boundary.visible) shins?.set(x, ground + 0.32, z);
     marks.visible = Math.abs(z - arena.z) < 105;
     pillars.visible =
       marks.visible || (field.layout.generatorVersion === 6 && Math.abs(z - arena.z) < 225);

@@ -252,7 +252,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     ice?.(world);
     platforms(world);
     wind?.(world);
-    court(world.z);
-    end(world.z);
+    court(world);
+    end(world);
   };
 }
