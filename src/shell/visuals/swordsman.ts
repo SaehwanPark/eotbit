@@ -144,30 +144,38 @@ export function createSwordsman(kit: ArmorKit | null = null) {
     const drive =
       dash && world.moving ? Math.max(0, 1 - fighter.age / (action.duration * 0.65)) : 0;
     const crouch = dash ? Math.min(1, (action.duration - fighter.age) / 7) : 0;
-    const lean = weight * (guard ? 0.09 : 0.18 + run * 0.15) + drive * 0.57 - brake * 0.15;
+    // 속도는 입력을 놓는 즉시 멎는다. 반동은 직전 보폭이 풀리는 동안 무릎으로 받는다.
+    const stride =
+      action.kind === 'LOCOMOTION' && !fighter.airborne ? weight * (1 - gait.guardPose) : 0;
+    const stop = action.kind === 'LOCOMOTION' ? 4 * brake * (1 - brake) : brake;
+    const lean = weight * (guard ? 0.09 : 0.126 + run * 0.243) + drive * 0.57 - stop * 0.121;
+    const load = -stride * Math.cos((phase - 0.2 + run * 0.067) * Math.PI * 2);
     // 지지발이 몸 아래를 지날 때 골반을 낮추고 발을 뗄 때 편다.
     const bob =
       weight *
       (-0.069 -
-        (guard ? 0.018 : 0.052 + 0.016 * run) * Math.cos((phase - 0.2 + run * 0.07) * 4 * Math.PI));
+        (guard ? 0.018 : 0.029 + 0.032 * run) * Math.cos((phase - 0.2 + run * 0.07) * 4 * Math.PI));
     const idle = (1 - weight) * Number(!fighter.airborne && action.kind === 'LOCOMOTION');
     body.position.set(
-      0,
+      load * (0.065 - 0.018 * run),
       bob +
         0.014 * idle * Math.sin(wave * 3.8) -
-        0.115 * brake -
+        0.092 * stop -
         0.105 * gait.guardPose -
         crouch * 0.215 -
         0.19 * gait.landing -
         0.08 * push,
-      0,
+      -0.03 * stride * run,
     );
     if (dash && action.isStep && forward < -0.5)
       body.position.y += 0.35 * Math.sin((Math.PI * fighter.age) / action.duration);
     body.rotation.set(
       -lean * forward - 0.22 * tuck - 0.17 * gait.landing - 0.13 * push,
-      0.22 * swing + turn + 0.16 * tuck + idle * 0.037 * Math.sin(wave * 1.9),
-      -lean * side - 0.16 * turn + 0.034 * idle * Math.sin(wave * 1.9),
+      (0.22 + stride * run * 0.091) * swing +
+        turn +
+        0.16 * tuck +
+        idle * 0.037 * Math.sin(wave * 1.9),
+      -lean * side - 0.16 * turn - 0.073 * load + 0.034 * idle * Math.sin(wave * 1.9),
       'YXZ',
     );
     rim.setHex(
@@ -207,6 +215,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       body,
       blade,
       action.kind === 'LOCOMOTION' ? 1 - 0.14 * run : 1,
+      world.facing,
     );
     const recoil = react(world, body, blade);
     const { pressure, absorbing } = world.barrage;
@@ -284,6 +293,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       kneel,
       recoil,
       stroke,
+      load,
     );
     // 상체를 골반 높이에서 기울여 허리와 다리가 떨어지지 않도록 한다.
     body.updateMatrix();
@@ -296,6 +306,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       fighter.hp > 0 ? side * wind - 0.45 * turn : 0,
       fighter.hp > 0 ? 0 : MathUtils.smoothstep(world.tick - fighter.fallenAt, 54, 84),
       world,
+      stroke.turn,
     );
     updateArmor();
     trail(fighter, length, danger);

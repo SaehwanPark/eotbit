@@ -148,10 +148,21 @@ export function inspectFrame(
   const torso = blade.parent;
   const skeleton = torso?.parent;
   if (!torso || !skeleton) throw Error('검 기준 관절 누락');
-  function joint(name: string, localY = 0) {
+  function joint(name: string, localY = 0, localZ = 0) {
     const node = skeleton?.getObjectByName(name);
     if (!node) throw Error('검사 관절 누락 ' + name);
-    return new Vector3(0, localY, 0).applyMatrix4(node.matrixWorld);
+    return new Vector3(0, localY, localZ).applyMatrix4(node.matrixWorld);
+  }
+  // 보행 목표와 구별해 화면에 그려진 장화·무릎과 그 아래 실제 발판을 읽는다.
+  function leg(side: 'Right' | 'Left') {
+    const boot = side + 'Boot';
+    return {
+      hip: sample(joint(side + 'Thigh')),
+      knee: sample(joint(side + 'Shin')),
+      ankle: sample(joint(boot)),
+      heel: sample(joint(boot, -0.099, 0.079)),
+      toe: sample(joint(boot, -0.099, -0.195)),
+    };
   }
   // 손잡이 목표점과 실제 손목은 서로 다른 변환 계층에서 읽는다.
   const left = joint('LeftForearm', -0.325);
@@ -456,6 +467,7 @@ export function inspectFrame(
         firesAt,
         stopsAt,
       })),
+    legs: { left: leg('Left'), right: leg('Right') },
     blade: {
       wrist: { left: left.toArray(), right: right.toArray() },
       trail: trail.visible ? { base: endpoint(2).toArray(), tip: endpoint(1).toArray() } : null,
