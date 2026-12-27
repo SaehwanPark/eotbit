@@ -541,6 +541,7 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
       combo.hidden = current.count === 0;
       if (current.count !== 0) {
         combo.dataset['color'] = current.polarity;
+        combo.classList.toggle('one-left', current.count === 2);
         combo.textContent =
           (current.polarity === 'white' ? '백' : '흑') + ' ' + current.count + '콤보';
       }

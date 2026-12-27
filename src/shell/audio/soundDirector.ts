@@ -61,6 +61,7 @@ export function soundDirector(manual: boolean) {
   const blade = saberHum();
   const samples = new Map<SaberCue, Howl>();
   const playing: (Voice | undefined)[] = [];
+  let pairAt = -1;
   // 종료 콜백이 교체보다 늦게 도착해도 새 소리를 지우지 않는다.
   function ended(id: number) {
     const slot = playing.findIndex((voice) => voice?.id === id);
@@ -120,6 +121,7 @@ export function soundDirector(manual: boolean) {
   channels.push(bank);
   show();
   function stopEffects(reset = false) {
+    pairAt = -1;
     bell.stop();
     soundtrack.stop(reset, 'effects');
     for (const voice of playing) voice?.sound.stop(voice.id);
@@ -213,6 +215,12 @@ export function soundDirector(manual: boolean) {
     const { action } = world.fighter;
     const cue = cueFor(event, action.kind === 'ATTACK' && action.aerial);
     if (!cue) return;
+    // 타격음의 첫머리는 비워 둔다. 함께 쓰러진 적으로 콤보가 완성되면 예고를 생략한다.
+    if (cue === 'pair') {
+      if (effects && world.rewards.lastTriple !== event.tick) pairAt = event.tick + 12;
+      return;
+    }
+    if (cue === 'triple') pairAt = -1;
     const pan = panFrom(event, world);
     if (event.type === 'POLARITY_SWITCHED') {
       for (const voice of playing)
@@ -275,6 +283,8 @@ export function soundDirector(manual: boolean) {
     }
     const { action } = world.fighter;
     if (!Howler.usingWebAudio || Howler.ctx.state === 'running') {
+      if (world.tick === pairAt && world.rewards.combo.count === 2 && world.fighter.hp > 0)
+        emit('pair', world.tick, 0);
       if (world.gait.brakedAt === world.tick) emit('brake', world.tick, 0);
       if (coolingStarted) emit('cool', world.tick, 0);
     }

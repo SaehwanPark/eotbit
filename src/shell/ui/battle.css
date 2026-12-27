@@ -111,6 +111,17 @@
 #combo[data-color='black'] {
   color: #ffabca;
 }
+#combo.one-left {
+  background: linear-gradient(
+      90deg,
+      currentColor 30%,
+      transparent 30% 35%,
+      currentColor 35% 65%,
+      transparent 65% 70%,
+      color-mix(in srgb, currentColor 30%, transparent) 70%
+    )
+    left bottom / 100% 2px no-repeat;
+}
 
 .sword-glyph {
   transform: rotate(45deg);
