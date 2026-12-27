@@ -1,5 +1,6 @@
 import type { ArmorKit } from './armorKit';
 import { bladeBase, bladeLength, createBladeTrail } from './bladeTrail';
+import { createDodgeTrail } from './dodgeTrail';
 import { createDischarge } from './discharge';
 import { stopBlade } from './bladeFloor';
 import { GroundStroke } from './groundStroke';
@@ -7,8 +8,6 @@ import { createLockedCut } from './slashEffect';
 import { createAirStroke } from './airStroke';
 import { carry } from './carry';
 import { fitGrip } from './grip';
-import { timing } from '../../domain/combat/constants';
-import { HZ } from '../../simulation/fixedLoop';
 import { collapse, react } from './reaction';
 import { contactPoint } from './beam';
 import {
@@ -20,7 +19,6 @@ import {
   Vector3,
   Quaternion,
   Color,
-  CylinderGeometry,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -81,14 +79,6 @@ export function createSwordsman(kit: ArmorKit | null = null) {
     blade = new Group();
   const shade = footShadow();
   root.add(body, shade);
-  const trails = Array.from({ length: 3 }, (_, i) => {
-    const ghost = new Mesh(
-      new CylinderGeometry(0.21, 0.39, 1.22, 7),
-      new MeshBasicMaterial({ transparent: true, opacity: 0.21 - i * 0.055, depthWrite: false }),
-    );
-    root.add(ghost);
-    return ghost;
-  });
   body.add(blade);
   const rim = new Color();
   const { pose, updateArmor } = outfit(root, body, blade, rim, kit);
@@ -119,6 +109,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
   const stroke = new GroundStroke(root);
   const fly = createAirStroke();
   const trail = createBladeTrail(root, blade);
+  const dodgeTrail = createDodgeTrail(root, body, glow.color);
   const lockedCut = createLockedCut(root, blade);
   const discharge = createDischarge(root, blade);
   let danger = false;
@@ -139,15 +130,6 @@ export function createSwordsman(kit: ArmorKit | null = null) {
     const side = Math.sin(gait.heading - world.facing),
       forward = Math.cos(gait.heading - world.facing);
     const dash = action.kind === 'DODGE';
-    trails.forEach((ghost, i) => {
-      ghost.visible = dash && fighter.age < timing.dodgeInvincibility * HZ && world.moving;
-      if (!dash || !ghost.visible) return;
-      const angle = action.angle - world.facing;
-      const length = (i + 1) * 0.4;
-      ghost.position.set(-Math.sin(angle) * length, 0.76, Math.cos(angle) * length);
-      ghost.rotation.set(-0.45 * Math.cos(angle), 0, -0.45 * Math.sin(angle));
-      ghost.material.color.setHex(fighter.polarity === 'white' ? 0x85faff : 0xff397b);
-    });
     const drive =
       dash && world.moving ? Math.max(0, 1 - fighter.age / (action.duration * 0.65)) : 0;
     const crouch = dash ? Math.min(1, (action.duration - fighter.age) / 7) : 0;
@@ -332,6 +314,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       stroke.turn + pivotYaw,
     );
     updateArmor();
+    dodgeTrail(world);
     lockedCut(fighter, length);
     trail(fighter, length, danger);
     return discharge(world, danger);

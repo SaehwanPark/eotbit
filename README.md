@@ -200,7 +200,9 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 ## 훈련장
 
-같은 이동 키를 떼고 첫 입력부터 0.22초 안에 다시 누르면 대시합니다. `I`에서 더블탭을 끌 수 있습니다. 표적 고정 중에는 표적을 보며 3.5m, 자유 이동 중에는 4.2m 이동합니다. 두 대시 모두 처음 0.25초 동안 무적이며 무적이 끝나면 잔상이 사라집니다. 질주 중 기력이 바닥나면 걷다가 12가 모이면 다시 달립니다.
+같은 이동 키를 떼고 첫 입력부터 0.22초 안에 다시 누르면 대시합니다. `I`에서 더블탭을 끌 수 있습니다. 표적 고정 중에는 표적을 보며 3.5m, 자유 이동 중에는 4.2m 이동합니다. 질주 중 기력이 바닥나면 걷다가 12가 모이면 다시 달립니다.
+
+두 대시 모두 처음 0.25초 동안 무적입니다. `Tab`으로 드론을 고정하고 `A`와 `V`를 함께 눌러 왼쪽으로 피하세요. [오른쪽 어깨 뒤로 이어지는 가는 빛](docs/graphics/competition.md#어깨-뒤의-빛이-사라지는-순간)이 사라지면 발이 아직 움직여도 다시 공격에 맞습니다.
 
 검이 닿으면 접점에 불꽃이 튀고 반대 색과 3단 마무리에서 더 길게 멈춥니다. 피해가 들어온 쪽은 화면 가장자리에 표시됩니다. 동색 빔을 제때 막으면 검 위에 파동이 한 번 퍼집니다. 이후에는 검을 타고 흐르는 입자와 낮아지는 공명음으로 흡수와 다음 돌격을 구별하세요.
 
@@ -262,6 +264,7 @@ pnpm run play tools/play/scenarios/saber-cliff.json   # 절벽 밖의 검 끝
 pnpm run play tools/play/scenarios/saber-ignite.json  # 1격 10·11·18·19틱 전환
 pnpm run play saber-window                           # 세 타격의 전환 가능 시점과 한 틱 늦은 입력
 pnpm run play saber-dodge                            # 전환 직후 제자리와 앞·왼쪽·뒤·오른쪽 회피
+pnpm run play tools/play/scenarios/dodge-trail.json  # 횡대시 첫 이동과 무적 종료 전후
 pnpm run play tools/play/scenarios/saber-cancel.json  # 2·3격 직후 전환과 처치 기록
 pnpm run play saber-monolith                         # 빔 완벽 흡수 → 돌격 쳐내기 → 3연타
 pnpm run play tools/play/scenarios/saber-eclipse.json # 드론 3격과 돌격 경고 → 전환
