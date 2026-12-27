@@ -5,6 +5,8 @@ description: 엇빛의 플레이 가능한 변경을 창 없는 Playwright Chrom
 
 # 조작으로 결과 확인하기
 
+현재 [R1–R8](../../../docs/graphics/absolute-rebuild.md): 시트와 정적 Blender 파츠/조합 단계는 직접 원화 대조를 먼저 적용하고 전체 게임 검사를 강요하지 않는다. 동작/통합 단계에서 단일 기준 해상도로 변경 장면만 확인한다. 기능이 통과했어도 미감의 절대 인수는 별도이며 AI의 합격은 사람 선호/작품 우열이 아니다.
+
 저장소 루트에서 `pnpm install --frozen-lockfile`로 준비한다. [표준 플레이](../../../docs/contributing/engineering.md#표준-플레이)는 Playwright의 창 없는 Chromium 한 가지(1280×720, DPR 1, `high`)다. 기존 셸을 사용하려면 실행 파일의 절대 경로를 `EOTBIT_CHROMIUM`에 지정한다. 설치된 Chrome은 꼭 필요한 마지막 품질 점검에서만 허용한다. 포커스를 옮기지 않는다.
 
 1. 확인할 행동과 예상 결과를 정한다. 변경한 장면만 한 번 확인한다. 첫 연결 자체를 점검할 때는 `pnpm run play`를 쓴다. [이동 시나리오](../../../tools/play/scenarios/movement.json)는 시드 0에서 W를 36틱 누른 뒤 놓고 마우스를 움직인다. 37틱의 위치는 (0, 2)이고 이동 시작·정지 이벤트는 1틱과 37틱이다.
