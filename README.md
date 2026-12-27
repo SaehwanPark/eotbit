@@ -23,7 +23,7 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 막을 때 검의 양쪽으로 빗살이 모이면 흡수에 성공한 겁니다. 막기를 유지하면 [투구 옆으로 다음 탄](docs/graphics/aesthetics.md#연속으로-막을-때)이 보입니다. 완벽하게 막으면 별 모양의 빛이 안으로 모이고, 돌격을 쳐내면 밖으로 튑니다. [막기와 해방을 구별하는 순간](docs/graphics/impact.md)
 
-해방을 20 이상 모으면 막기를 풀고 `F`로 베세요. `Tab`으로 고정하면 거리에 관계없이 한 적만 맞습니다. 가까이서는 [검이 첫 파편을 지나고](docs/graphics/impact.md#검이-첫-파편을-지날-때), 멀리서는 그 적에게만 짧은 칼금이 생깁니다. 가까운 적 여럿을 부채꼴로 베려면 먼저 고정을 푸세요.
+해방을 20 이상 모으면 막기를 풀고 [`F` 옆의 안내](docs/graphics/competition.md#참격을-쓰기-직전)를 보세요. `Tab`으로 표적을 고정해 ‘고정한 적만’이 뜨면 멀리서도 그 적 하나를 노릴 수 있습니다. 가까이서는 [검이 첫 파편을 지나고](docs/graphics/impact.md#검이-첫-파편을-지날-때), 멀리서는 그 적에게만 짧은 칼금이 생깁니다. 가까운 적 여럿을 베려면 고정을 풀고 ‘근접 부채꼴’이 뜰 때 `F`를 누르세요.
 
 빔을 흡수하면 검 앞에서 빛이 멈춥니다. 피해를 받거나 막기가 무너지면 [몸에 닿은 곳](docs/screenshots/contact9-body-265.jpg)에서 끊깁니다. 무적 회피 중이거나 경로를 벗어나면 빔이 등 뒤까지 이어집니다.
 
@@ -72,7 +72,7 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 | 같은 이동 키 두 번 또는 `Ctrl` + 이동 키 | 방향 대시 후 이동 키를 유지해 질주. 브라우저 단축키와 겹치면 이동 중 `V`를 눌러 대시하고 유지해 질주합니다. |
 | `Space`, 공중 좌클릭 | 점프와 체공당 한 번 내려치기. 탐험 점프는 무료이며 전투 중 점프는 기력 10, 내려치기는 14를 씁니다. |
 | `Shift`, 우클릭 | 지상·공중에서 검 전환, 지상에서 막기 |
-| 좌클릭, `E`, `F` | 약공격, 유도탄, 근접 참격. 게이지 20부터 해방합니다. |
+| 좌클릭, `E`, `F` | 약공격, 유도탄, 참격. 게이지 20부터 해방합니다. |
 
 자유 시점에서는 점프해도 바라보는 각도가 유지됩니다. 발판 아래를 확인하려면 마우스로 직접 내려다보세요.
 
@@ -88,7 +88,7 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 [들머리와 첫 교전](docs/screenshots/a3-controls.jpg)에서 왼쪽 아래의 **우클릭 막기 · Shift 칼 전환 · I 도움말**은 같은 자리에 있습니다. 옆의 밑줄 친 키는 동작을 해 보면 사라지고 첫 교전에서 모두 접힙니다. 전체 조작은 언제든 `I`로 다시 볼 수 있습니다.
 
-해방을 20 이상 모으면 오른쪽 아래에 `E` 유도탄과 `F` 참격이 뜹니다. 막기가 깨져도 모은 힘은 남습니다. 막기를 풀고 [두 키가 금빛으로 채워지면](docs/graphics/competition.md#해방-키가-다시-켜질-때) 바로 해방할 수 있습니다.
+해방을 20 이상 모으면 오른쪽 아래에 `E`와 `F`가 뜹니다. 막기가 깨져도 모은 힘은 남습니다. 막기를 풀고 [두 키가 금빛으로 채워지면](docs/graphics/competition.md#해방-키가-다시-켜질-때) 바로 해방할 수 있습니다. 금빛이어도 가까이에 적이 없으면 근접 부채꼴은 빗나갑니다.
 
 밝은 구체와 높은 차임은 백색, 심홍색 테두리가 있는 팔면체와 낮은 신스음은 흑색입니다. [바람마루의 백탄](docs/graphics/launch.md)이 가까워지면 옆면이 짙은 청색으로 보입니다. 흰 중심을 보고 흰칼로 막으세요. 화면 밖에서 접근하면 그 방향에 색과 모양이 표시됩니다. 금속음과 금빛 고리는 검의 색과 무관하게 돌격을 알립니다.
 
@@ -281,6 +281,8 @@ pnpm run play tools/play/scenarios/guard-break.json # 탈진과 회복
 pnpm run play tools/play/scenarios/homing.json     # 막기·쳐내기로 충전 후 E로 백색 3콤보
 pnpm run play tools/play/scenarios/combo-override.json # 백 2콤보에서 흑 표적 고정과 처치
 pnpm run play tools/play/scenarios/slash.json      # 쳐내기 직후 F 적중
+pnpm run play tools/play/scenarios/slash-far.json  # 4.5m에서 F 고정한 적만 → 457틱 적중
+pnpm run play tools/play/scenarios/slash-free.json # 같은 거리에서 F 근접 부채꼴 → 466틱 빗나감
 pnpm run play tools/play/scenarios/slash-miss.json # 방향을 돌려 F 실패 후 0.4초 후딜
 pnpm run play tools/play/scenarios/field-trio.json # 끊긴 돌다리와 첫 구역 3콤보
 pnpm run play tools/play/scenarios/field-leash.json # 추격 한계, 제자리 복귀와 재진입
