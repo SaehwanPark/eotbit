@@ -211,3 +211,7 @@ Howler 혼합 출력의 왼쪽 채널을 들었으나 수동 진행 중 소리�
 [비석 확인](../../tools/play/shrineCores.ts) · `pnpm exec tsx tools/play/shrineCores.ts`. 창 없는 Playwright Chromium 1280×720, DPR 1, high. 시드 2026의 완료 저장에서 1틱 뒤 Q → ↑ 세 번 → Enter를 입력마다 1틱씩 진행했다. 4틱에 검은칼만 비우는 예고를 지나 5틱에 흰칼을 골랐다. 6틱에 흰칼의 빛씨 변경(`UPGRADE`, `white`)이 한 번 기록됐고 두 칼의 표시와 장착 상태, 개발용 저장값이 예고와 일치했다. 나머지 진행 상태는 같았다. [예고와 적용](../../src/domain/progression/journey.ts)은 보유 순서와 [기존 장착 규칙](../../src/domain/progression/growth.ts)을 공유한다.
 
 화면과 접근성 트리에서 두 행과 여덟 효과를 확인했다. 무음으로 조작했고 음향은 위 4차 감사의 관찰을 재사용했다. 실제 화면 읽기 프로그램이나 사람의 초견은 평가하지 않았다.
+
+## 6차부터 · 장르 경쟁력
+
+[소울라이크 비교 감사](competition.md)에서 일곱 미감 축을 유지하며 첫 선택부터 실패 후 재도전까지 출시작과 대조한다.
