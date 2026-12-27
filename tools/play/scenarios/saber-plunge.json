@@ -1,0 +1,120 @@
+{
+  "seed": 2026,
+  "mode": "training",
+  "steps": [
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 39,
+      "expect": { "player": { "sprinting": true } }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "Space", "down": true },
+        { "kind": "key", "code": "Space", "down": false }
+      ],
+      "ticks": 1,
+      "expect": { "player": { "airborne": true }, "events": [{ "type": "JUMP", "tick": 40 }] }
+    },
+    { "ticks": 13 },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 4,
+      "capture": true,
+      "expect": {
+        "player": {
+          "airborne": true,
+          "action": { "kind": "ATTACK", "comboStep": 1, "phase": "startup" }
+        },
+        "events": [{ "type": "ATTACK_START", "tick": 54 }]
+      }
+    },
+    {
+      "ticks": 2,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "ATTACK", "comboStep": 1, "phase": "startup" } },
+        "enemies": [{ "id": 1, "hp": 208 }]
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": {
+          "airborne": true,
+          "action": { "kind": "ATTACK", "comboStep": 1, "phase": "active" }
+        },
+        "events": [{ "type": "MELEE_HIT", "tick": 60, "target": 1, "damage": 56, "first": true }],
+        "enemies": [{ "id": 1, "hp": 152 }]
+      }
+    },
+    { "ticks": 3 },
+    {
+      "input": [
+        { "kind": "key", "code": "ShiftLeft", "down": true },
+        { "kind": "key", "code": "ShiftLeft", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": {
+          "polarity": "white",
+          "action": { "kind": "ATTACK", "comboStep": 1, "phase": "active" }
+        }
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "airborne": true, "polarity": "black", "action": { "kind": "LOCOMOTION" } },
+        "events": [{ "type": "POLARITY_SWITCHED", "tick": 65, "isRhythm": true, "staminaGain": 12 }]
+      }
+    },
+    { "ticks": 3, "capture": true },
+    { "ticks": 3 },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 1,
+      "expect": { "player": { "airborne": true, "action": { "kind": "LOCOMOTION" } } }
+    },
+    {
+      "ticks": 9,
+      "capture": true,
+      "expect": {
+        "player": { "airborne": false, "recoveringLanding": true },
+        "events": [{ "type": "LAND", "tick": 81 }],
+        "enemies": [{ "id": 1, "hp": 152 }]
+      }
+    },
+    {
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "ticks": 3,
+      "capture": true,
+      "expect": { "player": { "action": { "kind": "LOCOMOTION" }, "recoveringLanding": true } }
+    },
+    {
+      "ticks": 8,
+      "expect": { "player": { "action": { "kind": "LOCOMOTION" }, "recoveringLanding": true } }
+    },
+    {
+      "ticks": 1,
+      "expect": {
+        "player": { "action": { "kind": "GUARD" }, "recoveringLanding": false },
+        "events": [{ "type": "GUARD_START", "tick": 93 }],
+        "enemies": [{ "id": 1, "hp": 152 }]
+      }
+    }
+  ]
+}
