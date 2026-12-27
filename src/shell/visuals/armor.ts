@@ -150,7 +150,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
         : 0;
       const { push, tuck, landing } = world.gait;
       const inAir = world.fighter.airborne;
-      const extend = inAir ? MathUtils.smoothstep(world.flight.drop(world.ground), 0.07, 0.98) : 0;
+      const extend = inAir ? MathUtils.smoothstep(-world.flight.verticalStep, -0.032, 0.12) : 0;
       const pitch =
         (foot.pitch - 0.59 * curl) * (1 - kneel) * (1 - plant) -
         (side < 0 ? 0.15 : 0.43) * push +
@@ -182,9 +182,9 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       const unload = side < 0 ? pivot : 0;
       if (inAir) {
         // 뒷발 끝을 차고 올라 왼쪽 무릎부터 당긴다. 검을 뽑은 동안만 양 무릎을 더 벌린다.
-        ankle.x += side * tuck * (0.034 + 0.096 * plunge);
+        ankle.x += side * tuck * (0.034 + (side < 0 ? 0.192 : 0.12) * plunge);
         ankle.y +=
-          tuck * (side < 0 ? 0.087 * plunge : -0.038 * plunge) - (side > 0 ? 0.068 : 0) * push;
+          tuck * (side < 0 ? 0.098 * plunge : -0.14 * plunge) - (side > 0 ? 0.068 : 0) * push;
         ankle.z += side * tuck * (0.074 * (1 - extend) + 0.048 * plunge);
       }
       const { action } = world.fighter;
@@ -387,11 +387,10 @@ export function outfit(
     plunge: number,
   ) => {
     const { gait, fighter } = world;
-    const free =
-      fighter.action.kind === 'LOCOMOTION' ||
-      (fighter.action.kind === 'ATTACK' && !fighter.action.aerial);
+    const free = fighter.action.kind === 'LOCOMOTION' || fighter.action.kind === 'ATTACK';
+    // 점프에서 검을 올리는 동안만 골반을 푼다. 공중 전환을 해도 무릎의 축이 바뀌지 않는다.
     const hipTurn = free
-      ? (0.311 + 0.169 * gait.run) * swing - gait.turn * 0.4 - gait.tuck * 0.31
+      ? (0.311 + 0.169 * gait.run) * swing - gait.turn * 0.4 - gait.tuck * (0.31 - 0.23 * plunge)
       : -body.rotation.y;
     const twist = hipTurn + (stroke.hip - hipTurn) * stroke.plant - stroke.turn;
     // 허리띠와 양 다리의 회전축을 공유하고, 흉갑과 팔꿈치만 한 박자 늦게 따라온다.
@@ -399,13 +398,18 @@ export function outfit(
     pelvis.position.copy(body.position);
     pelvis.position.y += 0.893;
     for (const leg of boots) leg(world, pelvis, brace, kneel, recoil, stroke, plunge);
-    const stride = free
+    const walk = free
       ? (1 - stroke.plant) *
           gait.weight *
           (0.47 + 0.7 * gait.run) *
           Math.cos((gait.phase - 0.112) * 2 * Math.PI) +
         0.46 * stroke.hip * stroke.plant
-      : plunge * MathUtils.clamp((body.rotation.x + 0.19) * 3.6, -1, 1);
+      : 0;
+    const stride = MathUtils.lerp(
+      walk,
+      MathUtils.clamp((body.rotation.x + 0.19) * 3.6, -1, 1),
+      plunge,
+    );
     right(blade.position, stride);
     hand.set(0, -gripSpacing, 0).applyQuaternion(blade.quaternion).add(blade.position);
     hand.lerp(resting, kneel);

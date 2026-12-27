@@ -12,30 +12,30 @@ const bladeReach = bladeBase + bladeLength;
 // 어깨 밖에서 끌어 올린 검을 앞으로 내보낸다. 흉곽이 먼저 닫히고
 // 판정이 끝날 때 날을 멈춘다. 세 방향 모두 검사 기준의 단위축이다.
 const draw = new Pose(
-  new Vector3(0.01, -0.63, -0.131),
+  new Vector3(0.01, -0.7, -0.092),
   -0.025,
   new Vector3(0.218, 1.698, -0.352),
-  new Vector3(0.473, 0.872, -0.13),
+  new Vector3(0.565, 0.81, -0.161),
   1,
-  0.046,
+  -0.055,
   -0.018,
 );
 const reach = new Pose(
-  new Vector3(-0.286, -0.325, -0.101),
-  -0.053,
-  new Vector3(0.184, 1.398, -0.506),
-  new Vector3(0.407, -0.127, -0.904),
+  new Vector3(-0.36, -0.83, 0.055),
+  -0.079,
+  new Vector3(0.219, 1.401, -0.568),
+  new Vector3(0.488, -0.335, -0.807),
   1,
-  0.066,
-  0.071,
+  -0.16,
+  0.049,
 );
 const stop = new Pose(
-  new Vector3(-0.446, -0.186, -0.083),
-  -0.083,
-  new Vector3(0.18, 1.137, -0.46),
-  new Vector3(0.399, -0.774, -0.483),
+  new Vector3(-0.512, -0.482, 0.136),
+  -0.108,
+  new Vector3(0.196, 1.201, -0.552),
+  new Vector3(0.452, -0.78, -0.435),
   1,
-  0.048,
+  -0.175,
   0.054,
 );
 
@@ -43,7 +43,10 @@ const stop = new Pose(
 // 팔을 모으고 발이 바닥에 가까워지면 원래의 파지로 돌아온다.
 function balance(world: World, ready: Pose) {
   const { tuck, push } = world.gait;
-  const drop = smoothstep(world.flight.drop(world.ground), 0, 0.77);
+  // 정점에서도 손목이 멎지 않도록 상승 속도가 줄 때부터 검을 수평으로 돌린다.
+  const drop =
+    0.4 * smoothstep(-world.flight.verticalStep, -0.055, 0.048) +
+    0.6 * smoothstep(world.flight.drop(world.ground), 0, 0.77);
   const rise = tuck * (1 - drop);
   const descend = tuck * drop;
   ready.torso.x += 0.127 * rise - 0.083 * descend;
@@ -58,11 +61,12 @@ function balance(world: World, ready: Pose) {
 
 function absorb(landing: number, ready: Pose) {
   // 착지 반동은 무릎과 허리로 받는다. 검날은 몸 옆에 남고 두 번째 호를 그리지 않는다.
-  ready.center.y -= 0.052 * landing;
-  ready.center.x -= 0.032 * landing;
-  ready.torso.x -= 0.078 * landing;
-  ready.torso.y -= 0.147 * landing;
-  ready.hand.y -= 0.049 * landing;
+  ready.center.y -= 0.125 * landing;
+  ready.center.x -= 0.046 * landing;
+  ready.center.z -= 0.074 * landing;
+  ready.torso.x -= 0.152 * landing;
+  ready.torso.y -= 0.198 * landing;
+  ready.hand.y -= 0.08 * landing;
   ready.hand.z += 0.048 * landing;
   ready.direction.y += 0.073 * landing;
   ready.direction.normalize();
@@ -169,7 +173,7 @@ export function createAirStroke() {
       current.mix(ready, draw, smoothstep(age, 0, pull));
     } else if (now < action.activeAt) {
       const drive = (age - pull) / 3;
-      current.mix(draw, reach, drive * (0.33 + 0.67 * drive));
+      current.mix(draw, reach, drive * (1.27 - 0.27 * drive));
       current.torso.lerpVectors(draw.torso, reach.torso, drive);
     } else if (now < action.recoveryAt) {
       const sweep = (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1);
@@ -184,6 +188,8 @@ export function createAirStroke() {
         smoothstep(now, action.recoveryAt, action.end - 3),
       );
     }
+    // 무릎을 접은 동안 검을 내릴 어깨 반대편으로 허리를 비운다.
+    current.center.x *= 0.24 + 0.76 * world.gait.tuck;
     place(world, root, body, blade);
     last.read(body, blade, 1);
     lastAttack = now < action.end - 1 ? now : -Infinity;

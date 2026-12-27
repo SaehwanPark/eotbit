@@ -42,6 +42,10 @@ export class Flight {
     return this.velocity > 0;
   }
 
+  get verticalStep() {
+    return this.velocity;
+  }
+
   available(world: World) {
     return !world.fighter.airborne || world.tick - this.leftAt <= 0.12 * HZ;
   }
