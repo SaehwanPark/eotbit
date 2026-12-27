@@ -122,7 +122,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     if (world.campaign?.finaleAt != null) {
       closing ??= morning();
       closing(renderer, camera.aspect, world.tick - world.campaign.finaleAt);
-      hud(camera);
+      hud.render(camera);
       return renderer.info.render.calls;
     }
     if (landscape) {
@@ -173,7 +173,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     foreground.constant = 0.46 - foreground.normal.x * world.x - foreground.normal.z * world.z;
     if (composer) composer.render(0);
     else renderer.render(scene, camera);
-    hud(camera);
+    hud.render(camera);
     return renderer.info.render.calls;
   }
   function resize() {
@@ -202,6 +202,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     onEvent(event: GameEvent) {
       if (event.type === 'BOSS_DEFEATED' && world.campaign?.sunsetAt === event.tick)
         sunset = sunsetShot(world);
+      hud.onEvent?.(event);
       drones.onEvent(event);
       shatter.onEvent(event);
       contact.onEvent(event);

@@ -12,7 +12,7 @@ import { createShrineMenu } from './shrine';
 import { threatMarkers } from './threats';
 import type { Enemy } from '../../simulation/enemyRuntime';
 import { Boss } from '../../simulation/bosses/boss';
-import type { World } from '../../simulation/worldRuntime';
+import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { hoverHeight } from '../visuals/drone';
 
 function element(id: string) {
@@ -78,12 +78,8 @@ function fieldGuide(world: World) {
   const branch = element('branch');
   const field = world.field;
   if (!field) return null;
-  element('mode').textContent = '훈련장';
   element('fallen-title').textContent = '쓰러졌습니다';
-  element('restart-key').hidden = true;
-  element('heal-key').hidden = false;
   element('restart-label').textContent = '마지막 비석으로 복귀';
-  let lastSite = -1;
   let lastDistance = -1;
   let lastTick = -1;
   return () => {
@@ -101,10 +97,6 @@ function fieldGuide(world: World) {
         (field.shortcut.riding
           ? field.shortcut.upper.site
           : (field.snow?.target(world) ?? section?.route.to ?? field.next)));
-    if (current.id !== lastSite) {
-      lastSite = current.id;
-      site.textContent = current.name;
-    }
     const spur = field.layout.graph.routes.find(
       (r) => r.from === current && r.to.kind === 'branch',
     )?.to;
@@ -476,8 +468,33 @@ function floodHud(world: World, hud: HTMLElement) {
     meter.style.setProperty('--left', (timing.remaining / 60) * 100 + '%');
   };
 }
+
+// 필드에 들어올 때만 펼친다. 키를 눌러도 실제 동작이 시작되지 않았다면 힌트를 남긴다.
+function openingHints(hud: HTMLElement) {
+  hud.classList.add('field');
+  const pending = new Map<string, HTMLElement>();
+  for (const key of hud.querySelectorAll<HTMLElement>('[data-learn]'))
+    pending.set(key.dataset['learn']!, key);
+  return {
+    onEvent(event: GameEvent) {
+      if (event.type === 'LOCK' && event.target === null) return;
+      const key = pending.get(event.type);
+      if (!key) return;
+      key.hidden = true;
+      pending.delete(event.type);
+    },
+    update(world: World) {
+      if (!pending.size || !world.inCombat) return;
+      for (const key of pending.values()) key.hidden = true;
+      pending.clear();
+    },
+  };
+}
+
 export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   const hud = element('hud');
+  const hints = world.field ? openingHints(hud) : null;
+  const healKey = element('heal-key');
   const stamina = meter('stamina');
   const health = meter('health');
   const energy = meter('energy');
@@ -503,8 +520,9 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   let previousCombo: typeof world.rewards.combo | undefined;
   let previousResonance = -1;
   let previousHeals = -1;
-  return (camera: PerspectiveCamera) => {
+  function render(camera: PerspectiveCamera) {
     story?.();
+    hints?.update(world);
     const finished = world.campaign?.showingExit && world.tick - world.campaign.victoryAt >= 30;
     if (ending.hidden === !!finished) {
       ending.hidden = !finished;
@@ -536,6 +554,8 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
       if (ready.textContent !== label) ready.textContent = label;
     }
     const rewards = world.rewards;
+    healKey.hidden =
+      !world.field || !rewards.heals || fighter.hp <= 0 || fighter.hp >= fighter.stats.maxHp;
     if (previousCombo !== rewards.combo) {
       const current = rewards.combo;
       combo.hidden = current.count === 0;
@@ -600,5 +620,6 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
       lastCue = message;
     }
     for (const track of trackers) track(world, camera);
-  };
+  }
+  return { render, onEvent: hints?.onEvent };
 }

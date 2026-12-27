@@ -42,9 +42,14 @@
 .location h1 {
   font-size: 1.25em;
   line-height: 1.22;
-  margin: 0.14em 0 0;
+  margin: 0 0 0.14em;
   letter-spacing: 0.09em;
   font-weight: 650;
+}
+.field .location small {
+  color: #d3e2e7;
+  font-weight: 500;
+  letter-spacing: 0.065em;
 }
 #route,
 #boss-alert {
@@ -249,6 +254,58 @@
   padding: 0 0.34em;
   margin: 0;
   background: #091925b5;
+}
+#hud.field .controls > [data-training],
+#hud.field:not(.charged) .releases {
+  display: none;
+}
+.field .controls [data-learn] {
+  order: 1;
+  font-weight: 500;
+  color: #d3e2e7;
+}
+.field .controls [data-learn] kbd {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #d9ebef80;
+  background: transparent;
+  color: #edf5f6;
+  box-shadow: none;
+  padding-inline: 0.12em;
+  min-width: 1.25em;
+}
+@media (min-width: 1161px) {
+  .field .location > div {
+    display: flex;
+    align-items: baseline;
+    gap: 1.1em;
+  }
+  .field .location h1 {
+    margin: 0;
+    font-size: 1.42em;
+    letter-spacing: 0.075em;
+  }
+  .field .location,
+  .field .controls,
+  .field .releases {
+    text-shadow:
+      0 1px 3px #07141f,
+      0 1px 7px #07141fcc;
+  }
+  .field .controls,
+  .field .releases {
+    gap: 1.55em;
+    letter-spacing: 0.035em;
+  }
+  .field .controls > span:not([hidden]),
+  .field .releases > span {
+    gap: 0.5em;
+  }
+  .field .controls :nth-child(1 of [data-learn]:not([hidden])) {
+    margin-left: 0.65em;
+    padding-left: 2.2em;
+    border-left: 1px solid #d9ebef55;
+  }
 }
 #ready {
   position: absolute;

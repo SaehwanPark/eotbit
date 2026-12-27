@@ -143,9 +143,17 @@ async function layout() {
     });
     const shortcuts = rects.filter((r) => r.id.startsWith('key/')).map((r) => r.id.slice(4));
     // 전투 HUD를 통째로 숨겨서 겹침 수만 줄일 수 없게 한다.
-    const missing = ['Tab', 'C', 'Space', 'V', '좌클릭', '우클릭', 'Shift', 'I', 'E', 'F'].filter(
-      (key) => !shortcuts.includes(key),
-    );
+    const field = hud.classList.contains('field');
+    const required = ['우클릭', 'Shift', 'I'];
+    if (!field) required.push('Tab', 'C', 'Space', 'V', '좌클릭');
+    if (!field || hud.classList.contains('charged')) required.push('E', 'F');
+    const missing = required.filter((key) => !shortcuts.includes(key));
+    if (
+      field &&
+      !hud.classList.contains('charged') &&
+      shortcuts.some((k) => k === 'E' || k === 'F')
+    )
+      missing.push('충전 전 해방 안내');
     for (const bar of ['health', 'stamina', 'energy']) {
       if (!rects.some((r) => r.id === 'bar/' + bar && r.w >= 24 && r.h >= 3)) missing.push(bar);
     }
