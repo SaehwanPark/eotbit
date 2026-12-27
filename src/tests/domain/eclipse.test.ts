@@ -1,5 +1,22 @@
 import { expect, it } from 'vitest';
-import { openEclipse, advanceEclipse, eclipseAction } from '../../domain/bosses/eclipse';
+import {
+  openEclipse,
+  advanceEclipse,
+  eclipseAction,
+  ticksUntilWave,
+} from '../../domain/bosses/eclipse';
+
+it('세 준비 동작은 발사 틱에서 닫히고 2단계에는 예고하지 않는다', () => {
+  const start = openEclipse(200, 1000);
+  for (const at of [264, 309, 354, 1164]) {
+    expect(ticksUntilWave(start, at - 1)).toBe(1);
+    expect(ticksUntilWave(start, at)).toBe(0);
+    expect(eclipseAction(start, at)).toBe('wave');
+  }
+  expect(ticksUntilWave(start, 355)).toBe(Infinity);
+  const next = advanceEclipse(start, 250, 600, 1000);
+  expect(ticksUntilWave(next, 314)).toBe(Infinity);
+});
 
 it('검기·측면 돌격·드론 소환이 끝나면 색을 바꾸며 체력 손실 기준도 재설정한다', () => {
   const start = openEclipse(200, 1000);
