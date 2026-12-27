@@ -392,16 +392,20 @@ export function promptFor(world: World) {
         if (c.kind === 'steps' && (wind.warning || wind.gusting))
           return (wind.direction > 0 ? '돌풍 →' : '← 돌풍') + '   ·   고정석 위에서 기다리세요';
         if (c.kind === 'bridge') return '극성 다리   ·   흰색은 흰칼, 붉은색은 검은칼   ·   Shift';
-        if (c.kind === 'floating')
+      }
+      if (fighter.airborne || c?.kind === 'floating') {
+        const dash = world.flight.dashState(world);
+        if (fighter.airborne && dash === 'blocked')
+          return fighter.action.kind === 'ATTACK' && fighter.action.aerial
+            ? '내려치기 중에는 공중 대시 불가'
+            : '지금은 공중 대시 불가';
+        if (c?.kind === 'floating')
           return (
             'Space 점프   ·   이동 중 공중 V   ·   ' +
-            (world.flight.canDash(world) ? '1회' : '착지하면 충전')
+            (dash === 'unavailable' ? '착지하면 충전' : '1회')
           );
+        return dash === 'ready' ? '방향 + V   ·   공중 대시 1회' : '착지하면 공중 대시 충전';
       }
-      if (fighter.airborne)
-        return world.flight.canDash(world)
-          ? '방향 + V   ·   공중 대시 1회'
-          : '착지하면 공중 대시 충전';
       if (world.field!.current.id === 0 && world.z < 0)
         return '첫 부유석   ·   W + Space 후 V로 공중 대시';
     }

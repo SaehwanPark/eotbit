@@ -10,6 +10,7 @@ export class Flight {
   dashTick = -Infinity;
   private dashAngle = 0;
 
+  // 착지하면 충전되고, 내려치기처럼 잠시 입력이 막혀도 잔량은 유지된다.
   canDash(world: World) {
     return (
       (world.field?.layout.stageId === 6 || (!!world.field?.rift && riftZone(world) === 'ruins')) &&
@@ -17,13 +18,14 @@ export class Flight {
     );
   }
 
+  dashState(world: World): 'unavailable' | 'blocked' | 'ready' {
+    if (!this.canDash(world)) return 'unavailable';
+    if (!world.fighter.airborne || world.fighter.action.kind !== 'LOCOMOTION') return 'blocked';
+    return 'ready';
+  }
+
   dash(world: World, angle: number) {
-    if (
-      !this.canDash(world) ||
-      !world.fighter.airborne ||
-      world.fighter.action.kind !== 'LOCOMOTION'
-    )
-      return;
+    if (this.dashState(world) !== 'ready') return;
     this.dashAngle = angle;
     this.dashTick = world.tick;
     this.leftAt = -Infinity;
