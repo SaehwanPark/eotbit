@@ -538,6 +538,7 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   const polarity = element('polarity');
   const cue = element('cue');
   const ready = element('ready');
+  const slashHint = element('slash-hint');
   const combo = element('combo');
   const resonance = element('resonance');
   const heals = element('heals');
@@ -590,6 +591,8 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
       !fighter.recoveringLanding;
     hud.classList.toggle('charged', charged);
     hud.classList.toggle('release-ready', canRelease);
+    const slashLabel = world.locked ? '고정한 적만' : '근접 부채꼴';
+    if (slashHint.textContent !== slashLabel) slashHint.textContent = slashLabel;
     if (ready.hidden === charged) ready.hidden = !charged;
     if (charged) {
       const label =
