@@ -9,6 +9,7 @@ export type IncomingAttack =
   | { readonly kind: 'slam'; readonly damage: number }
   | {
       readonly kind: 'projectile';
+      readonly wave?: true;
       readonly counterGauge?: number;
       readonly polarity: Polarity;
       readonly damage: number;

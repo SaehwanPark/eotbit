@@ -69,10 +69,10 @@
 #guide dd {
   margin: 0;
 }
-#guide .white-signal {
+.white-signal {
   color: #b8f8ff;
 }
-#guide .black-signal {
+.black-signal {
   color: #ff96bd;
 }
 #guide .rush-signal {

@@ -86,6 +86,11 @@ export class Fighter {
   parriedAt = -Infinity;
   strike: { tick: number; x: number; y: number; z: number } | null = null;
   fallenAt = -Infinity;
+  fatalPierce: {
+    source: 'projectile' | 'beam' | 'wave';
+    attack: Polarity;
+    saber: Polarity;
+  } | null = null;
   lastDamage = -Infinity;
   perfectBeamAt = -Infinity;
   private guardRegenDue = false;
@@ -437,6 +442,14 @@ export class Fighter {
       this.build.cores[this.polarity],
     );
     if (beamRecovery) this.guardRegenDue = false;
+    // 지속 빔은 반동과 이벤트가 없는 틱에도 체력을 소진할 수 있다.
+    if (this.hp > 0 && result.hp === 0 && event.type === 'PIERCE' && 'polarity' in incoming) {
+      this.fatalPierce = {
+        source: incoming.kind === 'projectile' && incoming.wave ? 'wave' : incoming.kind,
+        attack: incoming.polarity,
+        saber: this.polarity,
+      };
+    }
     this.hp = result.hp;
     this.stamina = result.stamina;
     this.absorbed += result.gained;

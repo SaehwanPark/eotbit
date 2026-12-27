@@ -85,7 +85,7 @@ export class Barrage {
         continue;
       if (world.ground - world.flight.floor > waveTop || world.fighter.hp <= 0) continue;
       world.defend(
-        { kind: 'projectile', polarity: wave.polarity, damage: 14 },
+        { kind: 'projectile', wave: true, polarity: wave.polarity, damage: 14 },
         a === undefined ? dx : -Math.sin(a),
         a === undefined ? dz : Math.cos(a),
       );
