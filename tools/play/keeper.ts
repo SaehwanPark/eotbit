@@ -4,70 +4,17 @@ import { readFile } from 'node:fs/promises';
 import { quality } from './display';
 import { Line3, Vector3 } from 'three';
 import { readScenario } from './scenario';
+import { ringCoverage } from './ringCoverage';
 import { PlaySession } from './session';
 import { beamRadiusAt } from '../../src/shell/visuals/beam';
 
 type Point = { x: number; y: number; z: number };
-type Screen = { x: number; y: number; depth: number };
 const vector = ({ x, y, z }: Point) => new Vector3(x, y, z);
 function toLine(p: Point, a: Point, b: Point) {
   const axis = new Line3(vector(a), vector(b));
   return axis.closestPointToPoint(vector(p), true, new Vector3()).distanceTo(vector(p));
 }
 const game = new PlaySession({ width: 1280, height: 720 });
-
-// 56개 고리 정점 각각의 ±3px에서 실제 금색과 쳐내기 직전의 밝은 노랑을 구분한다. 화면 밖의 호는 따로 남긴다.
-async function coverage(rims: Screen[][]) {
-  const png = await game.page.screenshot();
-  return game.page.evaluate(
-    async ({ src, rims }) => {
-      const image = new Image();
-      image.src = src;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      const context = canvas.getContext('2d', { willReadFrequently: true })!;
-      context.drawImage(image, 0, 0);
-      return rims.map((rim) => {
-        const mask: string[] = [];
-        let visible = 0,
-          gold = 0,
-          pale = 0;
-        for (const p of rim) {
-          mask.push('-');
-          const x = Math.round(p.x),
-            y = Math.round(p.y);
-          if (
-            x < 3 ||
-            x >= image.width - 3 ||
-            y < 3 ||
-            y >= image.height - 3 ||
-            p.depth < 0 ||
-            p.depth > 1
-          )
-            continue;
-          visible++;
-          const pixels = context.getImageData(x - 3, y - 3, 7, 7).data;
-          let warm = false,
-            flash = false;
-          for (let i = 0; i < pixels.length; i += 4) {
-            const r = pixels[i]!,
-              g = pixels[i + 1]!,
-              b = pixels[i + 2]!;
-            if (r > 184 && g > 112 && r - b > 60 && g - b > 32) warm = true;
-            if (r > 226 && g > 208 && r >= g - 4 && r - b > 17 && g - b > 14) flash = true;
-          }
-          mask[mask.length - 1] = warm || flash ? '1' : '0';
-          if (warm) gold++;
-          else if (flash) pale++;
-        }
-        return { visible, gold, pale, mask: mask.join('') };
-      });
-    },
-    { src: 'data:image/png;base64,' + png.toString('base64'), rims },
-  );
-}
 
 const projection = createHash('sha256');
 const digest = createHash('sha256');
@@ -186,7 +133,8 @@ try {
         }
         const countdown = circles.find((c) => c.name === 'ChargeCountdown');
         assert(countdown);
-        const [outer, inner] = await coverage(
+        const [outer, inner] = await ringCoverage(
+          game.page,
           [charge, countdown].map((c) => c.rim.map((p) => p.center)),
         );
         assert(outer && inner);

@@ -228,8 +228,54 @@ export function inspectFrame(
     edges: { edge: ReturnType<typeof screen>; outside: ReturnType<typeof screen> }[];
     marks: number;
   }[] = [];
+  type FloodMarker = {
+    center: ReturnType<typeof screen>;
+    x: number;
+    near: ReturnType<typeof screen>[];
+  };
+  const flood = {
+    marks: [] as FloodMarker[],
+    anchors: [] as FloodMarker[][],
+    decks: [] as { left: boolean; y: number }[],
+  };
   let torch = 0;
   scene.traverseVisible((object) => {
+    if (object.name === 'FloodMark' && object instanceof InstancedMesh) {
+      for (let i = 0; i < object.count; i++) {
+        object.getMatrixAt(i, transform);
+        const pos = new Vector3().setFromMatrixPosition(transform).applyMatrix4(object.matrixWorld);
+        const { x, z } = pos;
+        flood.marks.push({
+          x,
+          center: screen(pos),
+          near: [-0.58, 0.58].map((d) => screen(new Vector3(x, 0.04, z + d))),
+        });
+      }
+    }
+    if (object.name.startsWith('FloodDeck'))
+      flood.decks.push({ left: object.name.endsWith('left'), y: object.position.y });
+    if (object.name === 'FloodAnchor') {
+      const corners = [0, 1, 2, 3].map((i) =>
+        new Vector3(Math.cos((i * Math.PI) / 2), Math.sin((i * Math.PI) / 2), 0).multiplyScalar(
+          0.78,
+        ),
+      );
+      flood.anchors.push(
+        corners.flatMap((a, i) =>
+          [0, 0.25, 0.5, 0.75].map((t) => {
+            const point = a.clone().lerp(corners[(i + 1) % 4]!, t);
+            const pos = point.clone().applyMatrix4(object.matrixWorld);
+            return {
+              x: pos.x,
+              center: screen(pos),
+              near: [0.58, 1.42].map((k) =>
+                screen(point.clone().multiplyScalar(k).applyMatrix4(object.matrixWorld)),
+              ),
+            };
+          }),
+        ),
+      );
+    }
     if (object.name === 'MineTorch' && object instanceof PointLight) torch = object.distance;
     if (
       object.name.startsWith('MineLane') &&
@@ -374,6 +420,12 @@ export function inspectFrame(
         : null,
     rays,
     signals,
+    flood,
+    view: {
+      eye: camera.position.toArray(),
+      feet: sample(new Vector3(world.x, world.ground, world.z)).center,
+      crown: sample(new Vector3(world.x, world.ground + 1.84, world.z)).center,
+    },
     beams: world.barrage.beams
       .filter((beam) => beam.active)
       .map(({ x, z, blocked, color, firesAt, stopsAt }) => ({
