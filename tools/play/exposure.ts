@@ -47,3 +47,17 @@ export async function jewelPixels(
     }
   return count;
 }
+
+// 첫밤을 앞둔 720p 본선의 산등성이. 맑은 하늘에 남은 밝은 노란색만 센다.
+export async function sunPixels(game: PlaySession) {
+  const rgb = await readPixels(game.page, await game.page.screenshot(), 456, 38, 368, 162);
+  let count = 0;
+  for (let x = 456; x < 824; x++)
+    for (let y = 38; y < 200; y++) {
+      const r = rgb(x, y, 0),
+        g = rgb(x, y, 1),
+        b = rgb(x, y, 2);
+      if (r > 215 && g > 175 && r - b > 55) count++;
+    }
+  return count;
+}

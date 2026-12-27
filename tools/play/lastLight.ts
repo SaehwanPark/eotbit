@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readScenario } from './scenario';
-import { exposure, jewelPixels } from './exposure';
+import { exposure, jewelPixels, sunPixels } from './exposure';
 import { PlaySession } from './session';
 import { sunsetSilence, sunsetTicks } from '../../src/domain/progression/story';
 
@@ -36,6 +36,7 @@ try {
       none = 0,
       split = 0;
     let previousHorizon: number | undefined;
+    let remainingSun: number | undefined;
     let jump = 0,
       steepest = 0;
     let prior = '',
@@ -157,6 +158,7 @@ try {
           }
           previousHorizon = y;
         }
+        if (main && tick === cuts[1]! - 1) remainingSun = await sunPixels(game);
         if (main && photo(tick)) {
           assert(frame.horizon);
           measurements.push([
@@ -171,6 +173,7 @@ try {
       assert.equal(sunset, sunsetTicks);
       assert.equal(jewels.length, cores.length);
       if (check) {
+        assert.equal(remainingSun, 0, '복귀 직전 지평선 위에 남은 해');
         assert(jump > 0 && jump <= 18, '일몰 중 한 틱의 지평선 이동 ' + jump + 'px @' + steepest);
         for (const t of cuts) {
           const a = measurements.find((s) => s[0] === t - 1);
@@ -199,6 +202,7 @@ try {
         warnings,
         parried,
         sunset,
+        remainingSun,
         both,
         one,
         none,
