@@ -86,6 +86,7 @@ export function exposeSession(
       confirmingRun: world.campaign?.confirmingRun ?? false,
       opening: world.campaign?.opening ?? false,
       endingVisible: document.getElementById('ending')?.hidden === false,
+      cue: document.querySelector<HTMLElement>('#cue:not([hidden])')?.innerText ?? '',
       slashHint: document.getElementById('slash-hint')?.textContent ?? '',
       releaseReady: document.querySelector('#hud.release-ready') !== null,
       shrine: world.campaign

@@ -1,0 +1,69 @@
+{
+  "seed": 2026,
+  "mode": "field",
+  "scene": "sky",
+  "steps": [
+    {
+      "input": [{ "kind": "key", "code": "KeyW", "down": true }],
+      "ticks": 72,
+      "capture": true,
+      "expect": {
+        "field": { "stage": 6, "site": 0 },
+        "player": { "airborne": false, "canDash": true },
+        "cue": "첫 부유석 · W + Space 후 V로 공중 대시"
+      }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "Space", "down": true },
+        { "kind": "key", "code": "Space", "down": false }
+      ],
+      "ticks": 18,
+      "capture": true,
+      "expect": {
+        "player": { "airborne": true, "canDash": true, "stamina": 130 },
+        "cue": "방향 + V · 공중 대시 1회"
+      }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6,
+      "capture": true,
+      "expect": {
+        "player": { "airborne": true, "canDash": false, "stamina": 130 },
+        "cue": "착지하면 공중 대시 충전"
+      }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": true },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 6,
+      "capture": true,
+      "expect": {
+        "player": { "airborne": true, "canDash": false, "stamina": 130 },
+        "cue": "착지하면 공중 대시 충전"
+      }
+    },
+    {
+      "ticks": 11,
+      "expect": {
+        "player": { "airborne": true, "canDash": false },
+        "cue": "착지하면 공중 대시 충전"
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "tick": 114,
+        "player": { "airborne": false, "canDash": true, "stamina": 130 },
+        "cue": "첫 부유석 · W + Space 후 V로 공중 대시"
+      }
+    }
+  ]
+}
