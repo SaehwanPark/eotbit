@@ -199,3 +199,15 @@ Howler 혼합 출력의 왼쪽 채널을 들었으나 수동 진행 중 소리�
 - **소리와 여백** · 휴식 때 [비석 효과음](../../src/shell/audio/cues.ts)이 한 번 호출되고 Howler 혼합 출력이 약 0.7초에 걸쳐 잦아들었다. 이 표본에서 7장 진행곡 호출은 그 뒤에 기록됐다. 음악과 겹칠 때의 균형은 판단하지 않았다. [저녁별의 원음 유지](#저녁별의-세-번의-발사--a7) 결론을 따른다.
 
 창 없는 Playwright Chromium 1280×720, DPR 1, high. 실시간 이어하기에서 시점 잠금이 거부돼 개발용 `?playtest&field&scene=complete&seed=2026&quality=high`로 [완료 저장](../../src/app/playScenes.ts)을 열었다. M·N으로 음소거를 풀고 1틱 진행한 뒤 Q, ↑ 세 번, Enter, Tab을 입력마다 1틱씩 진행했다. [메뉴 표시](../../src/shell/ui/shrine.ts)와 [장착 순서](../../src/simulation/field/campaign.ts)를 대조했다. 음향은 호출과 출력 파형만 확인했다. 사람의 초견 오인율, 실제 청취의 정서와 작품 간 우열은 미판정이다.
+
+### Enter 한 번 뒤 두 칼에 남는 빛씨 · A8
+
+[#234](https://github.com/SaehwanPark/eotbit/issues/234) · v0.78.0 · 기준 d56cdf6. [적용 전](../screenshots/a8-preview.png)에는 흰칼 **별 → 새벽**, 검은칼 **새벽 → 비어 있음**이 보인다. [적용 후](../screenshots/a8-equipped.png)에는 흰칼의 새벽을 뺄 차례다. 검은칼의 빈자리는 그대로여서 ‘유지’로 표시한다.
+
+2026-12-27에 영국 정부의 [제출 전 확인 예시](https://design-system.service.gov.uk/patterns/check-answers/)에서 항목과 빈 응답을 한 줄에 놓은 부분, W3C WAI의 [배달 시간표](https://www.w3.org/WAI/tutorials/tables/two-headers/)에서 행·열 제목이 각 값과 연결되는 방식을 봤다. 비석에서는 별도 확인 단계 없이 두 칼만 비교한다.
+
+같은 5틱에서 예고를 오른쪽 제목 밑에 두면 결과가 먼저 보이지만 여덟 효과의 행간이 좁아졌다. 왼쪽 목록 아래에 두면 현재 값이 한 번 더 나오는 대신 두 화살표가 선택한 칼 가까이 모인다. 오른쪽에는 다음에 꽂을 빛씨의 효과를 굵게 남겼다. 기존 화면과 두 배치를 순서만 바꿔 본 별도 AI도 왼쪽을 택했다.
+
+[비석 확인](../../tools/play/shrineCores.ts) · `pnpm exec tsx tools/play/shrineCores.ts`. 창 없는 Playwright Chromium 1280×720, DPR 1, high. 시드 2026의 완료 저장에서 1틱 뒤 Q → ↑ 세 번 → Enter를 입력마다 1틱씩 진행했다. 4틱에 검은칼만 비우는 예고를 지나 5틱에 흰칼을 골랐다. 6틱에 흰칼의 빛씨 변경(`UPGRADE`, `white`)이 한 번 기록됐고 두 칼의 표시와 장착 상태, 개발용 저장값이 예고와 일치했다. 나머지 진행 상태는 같았다. [예고와 적용](../../src/domain/progression/journey.ts)은 보유 순서와 [기존 장착 규칙](../../src/domain/progression/growth.ts)을 공유한다.
+
+화면과 접근성 트리에서 두 행과 여덟 효과를 확인했다. 무음으로 조작했고 음향은 위 4차 감사의 관찰을 재사용했다. 실제 화면 읽기 프로그램이나 사람의 초견은 평가하지 않았다.
