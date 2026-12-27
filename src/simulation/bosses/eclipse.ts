@@ -16,6 +16,7 @@ import {
   advanceEclipse,
   eclipseAction,
   openEclipse,
+  ticksUntilWave,
   type EclipseClock,
 } from '../../domain/bosses/eclipse';
 import { hazards } from '../../domain/combat/constants';
@@ -155,11 +156,15 @@ export class Eclipse extends Boss {
     }
   }
 
+  ticksUntilWave(tick: number) {
+    return this.active && tick >= this.groggyUntil ? ticksUntilWave(this.clock, tick) : Infinity;
+  }
+
   private wave(world: World) {
+    this.waveAt = world.tick;
     if (world.campaign!.data.stageId === 2) return this.tide(world);
     const angle = this.aim(world);
     this.waveAngle = angle;
-    this.waveAt = world.tick;
     this.shoot(world, this.x, this.z, angle, 17, 12, this.polarity);
     // 좌우 검기는 중앙보다 조금 늦게 도착하여 퍼펙트 흡수의 오라에 들어온다.
     for (const side of [-1, 1]) {

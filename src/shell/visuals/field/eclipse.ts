@@ -305,7 +305,8 @@ export function createEclipse(scene: Scene, world: World) {
   const lines = firingLines(scene, world);
   const copies = world.field!.snow ? reflections(scene, world) : null;
   const boss = world.field!.eclipse;
-  const firstStage = world.field!.layout.stageId === 1;
+  const stage = world.field!.layout.stageId;
+  const firstStage = stage === 1;
   const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = knight();
   if (import.meta.env?.DEV) {
     body.name = 'RulerTorso';
@@ -382,7 +383,8 @@ export function createEclipse(scene: Scene, world: World) {
     const dash = boss.charge === 'rush';
     const warning = boss.charge === 'warning';
     const stunned = tick < boss.groggyUntil;
-    const wave = tick - boss.waveAt;
+    // 해안의 파도는 검기 잔상 대신 지면의 직선으로 진행 방향을 알린다.
+    const wave = stage === 2 ? Infinity : tick - boss.waveAt;
     const land = tick - boss.slamAt;
     const strike = wave < 25 ? Math.sin((Math.PI * wave) / 25) : 0;
     const crouch = land >= 0 && land < 22 ? 1 - land / 22 : 0;

@@ -34,14 +34,19 @@ export function advanceEclipse(
     : clock;
 }
 
+const waveTicks = [64, 109, 154];
+
+export function ticksUntilWave(clock: EclipseClock, tick: number) {
+  if (clock.phase !== 1) return Infinity;
+  const age = (tick - clock.since) % 900;
+  return (waveTicks.find((at) => at >= age) ?? Infinity) - age;
+}
+
 export function eclipseAction(clock: EclipseClock, tick: number) {
   const age = (tick - clock.since) % 900;
   if (clock.phase === 1) {
+    if (ticksUntilWave(clock, tick) === 0) return 'wave';
     switch (age) {
-      case 64:
-      case 109:
-      case 154:
-        return 'wave';
       case 185:
       case 463:
       case 860:
