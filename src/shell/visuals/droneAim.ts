@@ -3,9 +3,19 @@ import { hazards } from '../../domain/combat/constants';
 import type { Polarity } from '../../domain/combat/polarity';
 import type { Enemy } from '../../simulation/enemyRuntime';
 import { FieldEnemy } from '../../simulation/field/fieldEnemy';
+import { FIXED_DT } from '../../simulation/fixedLoop';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 
-type Firing = { tick: number; height: number; yaw: number; pitch: number; polarity: Polarity };
+const aimTicks = 16;
+
+type Firing = {
+  tick: number;
+  height: number;
+  yaw: number;
+  pitch: number;
+  polarity: Polarity;
+  fanLife: number;
+};
 
 // 발사 준비는 공격 순서·사거리에 따라 연장될 수 있다. 실제 반동은 발사 이벤트에만 연결한다.
 function preparation(world: World, enemy: Enemy) {
@@ -49,7 +59,17 @@ export function droneAim(world: World) {
       yaw: Math.atan2(vx, vz),
       pitch: -Math.atan2(shots.vy[index]!, Math.hypot(vx, vz)),
       polarity: event.polarity,
+      fanLife: enemy === world.pattern.enemy && shots.count - first > 1 ? shots.life[index]! : 0,
     });
+  }
+
+  function fanTravel(index: number) {
+    const fired = firing.get(world.pattern.enemy);
+    if (!fired?.fanLife) return 0;
+    // 발사 틱부터 이동한다. 피격 뒤 풀의 마지막 탄이 빈 슬롯으로 옮겨도 수명은 함께 옮겨진다.
+    const steps = world.tick - fired.tick + 1;
+    if (world.barrage.shots.life[index] !== fired.fanLife - steps) return 0;
+    return steps * hazards.projectileSpeed * FIXED_DT;
   }
 
   function sample(enemy: Enemy) {
@@ -61,7 +81,7 @@ export function droneAim(world: World) {
     const rest = age < 0 ? 0 : 1 - MathUtils.smoothstep(age, 1, 12);
     const focus = beam
       ? 1
-      : Math.max(rest, ready ? 1 - MathUtils.smoothstep(ready.ticks, 0, 16) : 0);
+      : Math.max(rest, ready ? 1 - MathUtils.smoothstep(ready.ticks, 0, aimTicks) : 0);
     const dx = (beam?.endX ?? world.x) - enemy.x,
       dz = (beam?.endZ ?? world.z) - enemy.z;
     const summoned = !!world.field && !(enemy instanceof FieldEnemy);
@@ -78,7 +98,10 @@ export function droneAim(world: World) {
     const color =
       beam?.color ?? (rest && fired ? fired.polarity : (ready?.polarity ?? enemy.polarity));
     const recoil = age >= 0 && age < 10 ? Math.sin((age / 10) * Math.PI) : 0;
-    return { height, yaw, pitch, focus, recoil, color };
+    const fan =
+      !beam && ready && 'fan' in ready && ready.ticks > 0 && ready.ticks < aimTicks ? ready.fan : 0;
+    const charge = fan ? MathUtils.smoothstep(focus, 0, 0.36) : 0;
+    return { height, yaw, pitch, focus, recoil, color, fan, charge };
   }
-  return { onEvent, sample };
+  return { onEvent, sample, fanTravel };
 }

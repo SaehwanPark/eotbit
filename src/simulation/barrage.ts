@@ -7,6 +7,11 @@ import { Beam } from './beamRegistry';
 import { ProjectilePool } from './projectilePool';
 import type { World } from './worldRuntime';
 
+// 중앙에서 몇 발 떨어졌는지로 발사와 장전 표시의 방향·색을 함께 정한다.
+export const volleyStep = 0.32;
+export const volleyPolarity = (center: Polarity, lane: number) =>
+  lane % 2 === 0 ? center : opposite(center);
+
 export interface Wave {
   x: number;
   z: number;
@@ -105,8 +110,8 @@ export class Barrage {
 
   volley(world: World, x: number, z: number, angle: number, color: Polarity, fan = 2) {
     for (let i = -fan; i <= fan; i++) {
-      const direction = angle + i * 0.32;
-      const tint = i % 2 === 0 ? color : opposite(color);
+      const direction = angle + i * volleyStep;
+      const tint = volleyPolarity(color, i);
       this.shots.spawn(
         tint,
         x,

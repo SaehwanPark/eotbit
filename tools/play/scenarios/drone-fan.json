@@ -1,0 +1,84 @@
+{
+  "seed": 2026,
+  "mode": "training",
+  "steps": [
+    {
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false },
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 37
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyV", "down": false },
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "Space", "down": true },
+        { "kind": "key", "code": "Space", "down": false }
+      ],
+      "ticks": 15
+    },
+    {
+      "input": [
+        { "kind": "button", "button": "left", "down": true },
+        { "kind": "button", "button": "left", "down": false }
+      ],
+      "ticks": 27,
+      "capture": true,
+      "expect": {
+        "player": { "locked": 1, "polarity": "white", "recoveringLanding": true },
+        "enemies": [{ "id": 1, "hp": 152, "polarity": "black" }],
+        "events": [
+          { "type": "MELEE_HIT", "tick": 59 },
+          { "type": "LAND", "tick": 79 }
+        ]
+      }
+    },
+    {
+      "input": [{ "kind": "button", "button": "right", "down": true }],
+      "ticks": 9,
+      "capture": true,
+      "expect": { "hazards": { "shots": 0 } }
+    },
+    { "ticks": 1, "capture": true, "expect": { "hazards": { "shots": 0 } } },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "recoveringLanding": true },
+        "hazards": { "shots": 5 },
+        "events": [{ "type": "VOLLEY", "tick": 90, "polarity": "white" }]
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "action": { "kind": "GUARD" }, "recoveringLanding": false },
+        "events": [{ "type": "GUARD_START", "tick": 91 }]
+      }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": { "player": { "hp": 100, "gauge": 0 }, "hazards": { "shots": 5 } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "player": { "hp": 78, "stamina": 0, "gauge": 16, "action": { "kind": "GUARD_BREAK" } },
+        "hazards": { "shots": 2 },
+        "events": [
+          { "type": "PIERCE", "tick": 93, "shot": { "polarity": "black" }, "damage": 11 },
+          { "type": "ABSORB", "tick": 93, "shot": { "polarity": "white" }, "gauge": 16 },
+          { "type": "GUARD_BREAK", "tick": 93 },
+          { "type": "PIERCE", "tick": 93, "shot": { "polarity": "black" }, "damage": 11 }
+        ]
+      }
+    },
+    { "ticks": 1, "capture": true, "expect": { "hazards": { "shots": 2 } } }
+  ]
+}

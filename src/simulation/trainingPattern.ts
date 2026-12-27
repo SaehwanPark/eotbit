@@ -43,7 +43,7 @@ export class TrainingPattern {
     const phase = ((tick - this.firstTick) % 600) + 1;
     const planned = volleys.find((v) => v.phase >= phase);
     if (!planned) return;
-    return { polarity: planned.polarity, ticks: planned.phase - phase };
+    return { polarity: planned.polarity, fan: planned.fan, ticks: planned.phase - phase };
   }
 
   private rush(world: World) {

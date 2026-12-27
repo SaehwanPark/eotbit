@@ -26,11 +26,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Enemy } from '../../simulation/enemyRuntime';
 import { FieldEnemy } from '../../simulation/field/fieldEnemy';
 import { Boss } from '../../simulation/bosses/boss';
-import type { World } from '../../simulation/worldRuntime';
+import type { GameEvent, World } from '../../simulation/worldRuntime';
 
 import { droneAim } from './droneAim';
 import { loadModel, part } from './model';
 import { movePlate } from './dronePlates';
+import { createDroneFan } from './droneFan';
 
 export const hoverHeight = (tick: number, enemy: Enemy) =>
   enemy.heightAt(tick) + 0.09 * Math.sin(tick * 0.052 + enemy.id);
@@ -218,6 +219,7 @@ export async function createDrones(scene: Scene, world: World) {
   const pose = new Object3D();
   const tint = new Color();
   const aim = droneAim(world);
+  const fan = world.field ? null : createDroneFan(scene, world, batches);
   const centers = new Map<Enemy, Vector3>();
   const moving = new Matrix4(),
     plate = new Matrix4();
@@ -270,7 +272,8 @@ export async function createDrones(scene: Scene, world: World) {
         if (detail) detail.setMatrixAt(detail.count++, pose.matrix);
       }
       if (lens && shot) {
-        lens.setMatrixAt(lens.count, pose.matrix);
+        const muzzle = shot.fan && fan ? fan.preview(pose.matrix, shot) : pose.matrix;
+        lens.setMatrixAt(lens.count, muzzle);
         // 조준 중 몸체 색과 탄의 색을 섞으면 백탄 직전 흰 점으로 탈색된다.
         const light = shot.color === 'black' ? 0xff1950 : 0x21dfff;
         tint.set(focus > 0.1 ? light : accent).multiplyScalar(0.78 + 1.38 * focus);
@@ -284,9 +287,11 @@ export async function createDrones(scene: Scene, world: World) {
       for (const { mesh, followsWing } of pack) {
         // 날개와 그 위의 걸쇠만 조준·반동을 함께 따른다.
         mesh.setMatrixAt(mesh.count, followsWing && shot ? moving : pose.matrix);
-        if (mesh.material instanceof MeshBasicMaterial)
-          tint.set(hit > 0.7 ? 0xffffff : accent).multiplyScalar(1 + 0.18 * breathe);
-        else tint.set(0xffffff).multiplyScalar(1 + hit * 3.2);
+        if (mesh.material instanceof MeshBasicMaterial) {
+          // 기체의 고정 극성은 남기되 장전 중인 탄의 모서리보다 한 단계 낮춘다.
+          const rim = shot && hit <= 0.7 ? 1 - 0.65 * shot.charge : 1;
+          tint.set(hit > 0.7 ? 0xffffff : accent).multiplyScalar(rim + 0.18 * breathe);
+        } else tint.set(0xffffff).multiplyScalar(1 + hit * 3.2);
         mesh.setColorAt(mesh.count++, tint);
       }
       pose.position.set(enemy.x, enemy.ground + 0.024, enemy.z);
@@ -300,6 +305,7 @@ export async function createDrones(scene: Scene, world: World) {
         circle.scale.setScalar(size);
       }
     }
+    fan?.finish();
     for (const mesh of batches) {
       mesh.visible = mesh.count > 0;
       if (!mesh.visible) continue;
@@ -307,5 +313,9 @@ export async function createDrones(scene: Scene, world: World) {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }
-  return { update, centers, onEvent: aim.onEvent };
+  function onEvent(event: GameEvent) {
+    aim.onEvent(event);
+    fan?.onEvent(event);
+  }
+  return { update, centers, onEvent, fanTravel: fan ? aim.fanTravel : null };
 }
