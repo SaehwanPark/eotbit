@@ -22,7 +22,7 @@
 
 훈련장과 바람마루 공명 드론의 두 외장 부품(`public/assets/drone.glb`)은 [Blender 스크립트](tools/art/drone.py)로 직접 만들었다. 드론의 코어와 발사구, 역할 표식, 다른 장의 드론과 로드 실패 시 대체 도형은 Three.js로 구성했다.
 
-검사의 투구, 양쪽 견갑과 가죽 목깃(`public/assets/armor.glb`)은 [Blender 스크립트](tools/art/armor.py)로 직접 조형했다. 판금과 가죽의 정점 색과 재질을 파일에 넣었다. 외장 파일을 읽지 못하면 기존 Three.js 투구와 어깨판을 사용한다.
+검사의 투구, 양쪽 견갑과 가죽 목깃(`public/assets/windward.glb`)은 [Blender 5.3.1 스크립트](tools/art/windward.py)로 직접 조형했다. 이전 [외장 원본](tools/art/armor.py)과 `armor.glb`도 보존했다. 외장 파일을 읽지 못하면 Three.js 투구와 어깨판을 사용한다. [표면의 연마흔과 얼룩](src/shell/visuals/grain.ts)은 코드로 생성하고 갓길 바위에 기존 바위 지면 재질을 함께 투영한다.
 
 선돌지기, 그늘바람, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음·두 번째 동색 처치의 울림을 포함한 효과음 39개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔 흡수의 [지속 공명](src/shell/audio/resonance.ts)과 [탄의 접근음·빔에 맞을 때의 마찰음](src/shell/audio/incoming.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `pnpm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
 
