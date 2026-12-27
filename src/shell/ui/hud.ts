@@ -1,4 +1,5 @@
 import { mirrorGlyphs } from '../../domain/bosses/ruler';
+import { movement } from '../../domain/combat/constants';
 import { snowHint } from './snowHint';
 import { keepers } from '../../domain/progression/chapters';
 import { createStory } from './story';
@@ -524,6 +525,7 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   const hints = world.field ? openingHints(hud) : null;
   const healKey = element('heal-key');
   const stamina = meter('stamina');
+  const staminaTrack = element('stamina-track');
   const health = meter('health');
   const energy = meter('energy');
   const impact = element('impact');
@@ -546,6 +548,7 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   const flood = floodHud(world, hud);
   let lastCue = '';
   let lastColor = '';
+  let lastMaxStamina = 0;
   let previousCombo: typeof world.rewards.combo | undefined;
   let previousResonance = -1;
   let previousHeals = -1;
@@ -569,6 +572,12 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
       polarity.textContent = lastColor === 'white' ? '백' : '흑';
     }
     stamina(fighter.stamina, fighter.maxStamina);
+    if (lastMaxStamina !== fighter.maxStamina) {
+      lastMaxStamina = fighter.maxStamina;
+      staminaTrack.style.setProperty('--dodge-cost', String(movement.dodgeCost / lastMaxStamina));
+    }
+    // 눈금은 숫자를 올림하기 전의 기력만 나타낸다. 다른 동작 중에도 비용은 비교할 수 있다.
+    staminaTrack.classList.toggle('has-dodge-stamina', fighter.hasDodgeStamina);
     health(fighter.hp, fighter.stats.maxHp);
     energy(Math.floor(fighter.gauge + 1e-8));
     const charged = fighter.gauge >= releaseThreshold;
