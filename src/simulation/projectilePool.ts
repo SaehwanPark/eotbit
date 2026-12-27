@@ -5,6 +5,7 @@ import { segmentHitsSphere } from './collisionSweep';
 
 export class ProjectilePool {
   count = 0;
+  readonly entryNormal = { x: 0, y: 0, z: 0 };
   readonly x: Float32Array;
   readonly y: Float32Array;
   readonly z: Float32Array;
@@ -160,6 +161,7 @@ export class ProjectilePool {
       this.y[i]! - hazards.playerHeight - ground,
       this.z[i]! - z,
       this.radius[i]! + hazards.playerRadius,
+      this.entryNormal,
     );
   }
 }

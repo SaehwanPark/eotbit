@@ -18,7 +18,10 @@ const tailAfter: Partial<Record<Cue, number>> = {
   sear: 13,
 };
 
-export function panFrom(event: GameEvent, listener: { x: number; z: number; yaw: number }) {
+export function panFrom(
+  event: GameEvent | { x: number; z: number },
+  listener: { x: number; z: number; yaw: number },
+) {
   if (!('x' in event)) return 0;
   const dx = event.x - listener.x,
     dz = event.z - listener.z;

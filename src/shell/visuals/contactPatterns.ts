@@ -73,6 +73,20 @@ export const sparkPattern: ContactPattern = {
   fadeRate: 1,
   brightness: 2.7,
 };
+// 단발은 맞은 면을 따라 두 갈래로 깨지고, 다음 탄이 닿기 전에 걷힌다.
+export const fracturePattern: ContactPattern = {
+  seeds: mirrorPairs([
+    { x: 1, y: 0.08, z: -0.16, radius: 0.23, travel: 0.46, scale: 1 },
+    { x: 0.62, y: 0.55, z: -0.45, radius: 0.15, travel: 0.34, scale: 0.66 },
+    { x: 0.68, y: -0.44, z: -0.28, radius: 0.14, travel: 0.38, scale: 0.54 },
+  ]),
+  duration: 8,
+  width: 0.044,
+  height: 0.24,
+  depth: 0.029,
+  fadeRate: 1,
+  brightness: 2.35,
+};
 export const slashPattern: ContactPattern = {
   seeds: cuts,
   duration: 8,

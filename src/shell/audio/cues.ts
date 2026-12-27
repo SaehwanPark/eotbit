@@ -133,9 +133,9 @@ export function cueFor(event: GameEvent, aerial = false): Cue | null {
     case 'BLOCK':
       return 'block';
     case 'HIT':
-      return 'hurt';
+      return event.source === 'beam' ? null : 'hurt';
     case 'PIERCE':
-      return 'pierce';
+      return event.source === 'beam' ? null : 'pierce';
     case 'BLADE_DROP':
       return 'clatter';
     case 'COMBO_ADVANCED':

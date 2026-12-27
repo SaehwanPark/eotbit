@@ -14,7 +14,7 @@ import { TrainingPattern } from './trainingPattern';
 import { type Controls, control } from './controls';
 import { Enemy } from './enemyRuntime';
 import { Boss } from './bosses/boss';
-import type { Emit } from './events';
+import type { Emit, ShotContact } from './events';
 import { windBoost } from '../domain/world/crossings';
 import { Flight } from './flight';
 import { Footwork } from './footwork';
@@ -114,9 +114,9 @@ export class World {
     this.emit({ tick: this.tick, type: 'LOCK', target: enemy?.id ?? null });
   }
 
-  defend(attack: IncomingAttack, dx: number, dz: number) {
+  defend(attack: IncomingAttack, dx: number, dz: number, shot?: ShotContact) {
     const front = dx * Math.sin(this.facing) - dz * Math.cos(this.facing) >= 0;
-    return this.fighter.defend(attack, front, Math.atan2(dx, -dz));
+    return this.fighter.defend(attack, front, Math.atan2(dx, -dz), shot);
   }
 
   respawn() {

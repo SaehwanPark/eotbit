@@ -96,6 +96,8 @@ export class Barrage {
   readonly beams: Beam[];
   absorbing = false;
   absorbedAt = -Infinity;
+  pressingBeam: Beam | undefined;
+  pressedAt = -Infinity;
   pressure = 0;
   constructor(capacity = 2) {
     this.beams = Array.from({ length: capacity }, () => new Beam());
@@ -121,6 +123,8 @@ export class Barrage {
   clear() {
     this.absorbing = false;
     this.absorbedAt = -Infinity;
+    this.pressingBeam = undefined;
+    this.pressedAt = -Infinity;
     this.pressure = 0;
     this.counters.pending.length = 0;
     this.waves.length = 0;
@@ -160,16 +164,18 @@ export class Barrage {
       ) {
         shots.remove(i);
       } else if (shots.hits(i, prevX, prevZ, world.x, world.z, prevGround, world.ground)) {
-        // 가드 방향은 관통 뒤 위치가 아닌 입사 방향으로 정한다.
+        // 가드 판정은 속도 방향을 쓰고, 탄을 제거하기 전에 접촉 법선을 따로 남긴다.
+        const polarity = shots.black[i] ? 'black' : 'white';
         world.defend(
           {
             kind: 'projectile',
-            polarity: shots.black[i] ? 'black' : 'white',
+            polarity,
             damage: shots.damage[i]!,
             ...(shots.counter[i] ? { counterGauge: shots.counter[i]! } : {}),
           },
           -shots.vx[i]!,
           -shots.vz[i]!,
+          { ...shots.entryNormal, polarity },
         );
         shots.remove(i);
       } else if (!shots.life[i]) shots.remove(i);
@@ -180,11 +186,15 @@ export class Barrage {
     }
     // 십자 빔에서 뒤의 광선이 막기를 깨면 검의 접점도 그 틱에 체표로 옮긴다.
     let blocked = false;
+    let pressing: Beam | undefined;
     for (const beam of this.beams) {
       if (!beam.active) beam.contact = null;
       else if (beam.blocked && world.fighter.action.kind !== 'GUARD') beam.contact = 'GUARD_BREAK';
       blocked ||= beam.blocked;
+      if (beam.contact === 'HIT' || beam.contact === 'PIERCE') pressing ??= beam;
     }
+    if (pressing && !this.pressingBeam) this.pressedAt = world.tick;
+    this.pressingBeam = pressing;
     if (blocked && !this.absorbing) this.absorbedAt = world.tick;
     this.absorbing = blocked;
     this.pressure = blocked ? 1 : Math.max(0, this.pressure - 1 / 10);

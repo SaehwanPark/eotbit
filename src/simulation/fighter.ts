@@ -12,7 +12,7 @@ import type { Polarity } from '../domain/combat/polarity';
 import { seconds, type Seconds } from '../domain/shared/units';
 import { control, type Controls } from './controls';
 import type { Enemy } from './enemyRuntime';
-import type { Emit } from './events';
+import type { Emit, ShotContact } from './events';
 import { HZ, FIXED_DT } from './fixedLoop';
 import { InputBuffer } from './inputBuffer';
 
@@ -79,6 +79,7 @@ export class Fighter {
   defenseAt = -Infinity;
   reaction: {
     kind: 'HIT' | 'PIERCE' | 'BLOCK' | 'GUARD_BREAK';
+    source: IncomingAttack['kind'] | 'wave';
     tick: number;
     angle: number;
   } | null = null;
@@ -423,7 +424,7 @@ export class Fighter {
     this.pending.clear();
   }
 
-  defend(incoming: IncomingAttack, inGuardArc: boolean, angle = 0) {
+  defend(incoming: IncomingAttack, inGuardArc: boolean, angle = 0, shot?: ShotContact) {
     const event = resolveDefense(
       {
         action: this.snapshot(),
@@ -484,7 +485,12 @@ export class Fighter {
         result.guardBreak ||
         (entry && (!this.reaction || this.now - this.reaction.tick >= 8 || this.hp <= 0))
       )
-        this.reaction = { kind, tick: this.now, angle };
+        this.reaction = {
+          kind,
+          tick: this.now,
+          angle,
+          source: incoming.kind === 'projectile' && incoming.wave ? 'wave' : incoming.kind,
+        };
     }
     // 빔의 매 틱 수치는 상태로 조회하고 진입 및 판정이 달라진 순간만 알린다.
     if (
@@ -496,6 +502,7 @@ export class Fighter {
         type: event.type,
         tick: this.now,
         source: incoming.kind,
+        ...(shot ? { shot } : {}),
         ...(incoming.kind === 'projectile' && incoming.counterGauge ? { counter: true } : {}),
         damage: event.damage,
         stamina: this.stamina,

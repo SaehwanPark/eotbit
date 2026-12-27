@@ -5,6 +5,8 @@ import type { Shrine } from '../domain/progression/journey';
 import type { Bosses } from '../domain/progression/growth';
 import type { ShrineRow } from './field/campaign';
 
+export type ShotContact = { x: number; y: number; z: number; polarity: Polarity };
+
 type Contact = {
   target: EntityId;
   damage: number;
@@ -99,6 +101,7 @@ export type GameEvent = { tick: number } & (
   | {
       type: DefenseEvent['type'];
       source: IncomingAttack['kind'];
+      shot?: ShotContact;
       counter?: boolean;
       damage: number;
       stamina: number;
