@@ -95,6 +95,7 @@ export const hazards = {
   projectileRadius: 0.38,
   projectileSpeed: 12,
   projectileDamage: 20,
+  tidePauseTicks: 42,
   beamRadius: 0.8,
   beamDamagePerSecond: 42,
   beamWarning: seconds(1.1),
