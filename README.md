@@ -25,7 +25,7 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 해방을 20 이상 모으면 막기를 풀고 [`F` 옆의 안내](docs/graphics/competition.md#참격을-쓰기-직전)를 보세요. `Tab`으로 표적을 고정해 ‘고정한 적만’이 뜨면 멀리서도 그 적 하나를 노릴 수 있습니다. 가까이서는 [검이 첫 파편을 지나고](docs/graphics/impact.md#검이-첫-파편을-지날-때), 멀리서는 그 적에게만 짧은 칼금이 생깁니다. 가까운 적 여럿을 베려면 고정을 풀고 ‘근접 부채꼴’이 뜰 때 `F`를 누르세요.
 
-빔을 흡수하면 검 앞에서 빛이 멈춥니다. 피해를 받거나 막기가 무너지면 [몸에 닿은 곳](docs/screenshots/contact9-body-265.jpg)에서 끊깁니다. 무적 회피 중이거나 경로를 벗어나면 빔이 등 뒤까지 이어집니다.
+빔을 흡수하면 검 앞에서 빛이 멈춥니다. 피해를 받거나 막기가 무너지면 [몸에 닿은 곳](docs/screenshots/contact9-body-265.jpg)에서 끊깁니다. [점프에서 내려올 때](docs/graphics/competition.md#점프에서-내려오며-빔-가장자리에-닿을-때)는 심 위의 옅은 빛에만 닿아도 맞습니다. 무적 회피 중이거나 경로를 벗어나면 빔이 등 뒤까지 이어집니다.
 
 가장 가까이 날아드는 탄은 짧은 꼬리가 보이고 바람 소리가 높아집니다. 막기를 뚫은 [한 발](docs/screenshots/contact9-shock-201.jpg)은 닿은 자리에서 깨지고 검사가 한 번 움찔합니다. [빔에 밀릴 때](docs/screenshots/contact9-pressure-311.jpg)는 피해가 멈출 때까지 몸이 눌리고 낮은 마찰음이 이어집니다.
 
@@ -268,6 +268,7 @@ pnpm run play saber-window                           # 세 타격의 전환 가�
 pnpm run play saber-dodge                            # 전환 직후 제자리와 앞·왼쪽·뒤·오른쪽 회피
 pnpm run play tools/play/scenarios/dodge-trail.json  # 횡대시 첫 이동과 무적 종료 전후
 pnpm run play tools/play/scenarios/projectile-evade.json # 전진 대시로 피한 두 백탄과 그 사이
+pnpm run play tools/play/scenarios/beam-descent.json # 점프 하강 중 빔에 닿기 직전과 첫 피해
 pnpm run play tools/play/scenarios/saber-cancel.json  # 2·3격 직후 전환과 처치 기록
 pnpm run play saber-monolith                         # 빔 완벽 흡수 → 돌격 쳐내기 → 3연타
 pnpm run play tools/play/scenarios/saber-eclipse.json # 드론 3격과 돌격 경고 → 전환

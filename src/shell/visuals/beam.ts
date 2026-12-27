@@ -19,15 +19,17 @@ export function contactPoint(out: Vector3, world: World) {
 }
 
 const up = new Vector3(0, 1, 0);
-export function beamEndpoint(out: Vector3, world: World, beam: Beam) {
-  if (!beam.contact) return out.set(beam.endX, beam.endGround + hazards.playerHeight, beam.endZ);
-  if (!beam.blocked) {
-    const { x, y, z } = beam.entryNormal;
-    const r = hazards.playerRadius;
-    return out.set(world.x + r * x, world.ground + hazards.playerHeight + r * y, world.z + r * z);
-  }
+function beamTarget(out: Vector3, world: World, beam: Beam) {
+  if (!beam.blocked) return out.set(beam.endX, beam.endGround + hazards.playerHeight, beam.endZ);
   contactPoint(out, world).applyAxisAngle(up, -world.facing);
   return out.set(out.x + world.x, out.y + world.ground, out.z + world.z);
+}
+
+export function beamEndpoint(out: Vector3, world: World, beam: Beam) {
+  if (!beam.contact || beam.blocked) return beamTarget(out, world, beam);
+  const { x, y, z } = beam.entryNormal;
+  const r = hazards.playerRadius;
+  return out.set(world.x + r * x, world.ground + hazards.playerHeight + r * y, world.z + r * z);
 }
 
 export function beamFx(scene: Scene, beam: Beam) {
@@ -107,8 +109,8 @@ export function beamFx(scene: Scene, beam: Beam) {
   cylinder.frustumCulled = false;
   scene.add(cylinder);
   emitLight(cylinder);
-  const axis = new Vector3(0, 1, 0),
-    direction = new Vector3();
+  const direction = new Vector3(),
+    contact = new Vector3();
   return (world: World) => {
     cylinder.visible = beam.active;
     if (!beam.active) return;
@@ -116,16 +118,23 @@ export function beamFx(scene: Scene, beam: Beam) {
     const source = world.field?.boss;
     const startY = source?.heightAt(tick) ?? beam.ground + hazards.playerHeight;
     cylinder.position.set(beam.x, startY, beam.z);
-    beamEndpoint(direction, world, beam).sub(cylinder.position);
-    cylinder.position.addScaledVector(direction, 0.5);
-    const span = direction.length();
-    cylinder.quaternion.setFromUnitVectors(axis, direction.normalize());
+    beamTarget(direction, world, beam).sub(cylinder.position);
+    let span = direction.length();
+    direction.normalize();
+    const onBody = !!beam.contact && !beam.blocked;
+    if (onBody) {
+      // 외피가 먼저 닿아도 심은 꺾이지 않는다. 체표를 입사 축에 투영해 두 겹을 함께 자른다.
+      beamEndpoint(contact, world, beam).sub(cylinder.position);
+      span = Math.max(0, Math.min(span, contact.dot(direction)));
+    }
+    cylinder.position.addScaledVector(direction, span * 0.5);
+    cylinder.quaternion.setFromUnitVectors(up, direction);
     // 공통 반경을 깊이 패스에도 전달해야 Bloom이 조준선 바깥까지 번지지 않는다.
     const r = beamRadiusAt(tick, beam.firesAt);
     cylinder.scale.set(r, span, r);
     uniforms.dark.value = beam.color === 'black';
     uniforms.activeBeam.value = tick >= beam.firesAt;
-    uniforms.onBody.value = !!beam.contact && !beam.blocked;
+    uniforms.onBody.value = onBody;
     uniforms.time.value = tick / 60;
     uniforms.distanceToEnd.value = span;
   };
