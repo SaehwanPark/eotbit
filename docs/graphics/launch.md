@@ -35,7 +35,7 @@ pnpm run build
 EOTBIT_HEIGHT=1080 ROUNDS=3 FRAMES=60 pnpm exec tsx tools/play/arrival.ts --emulate-lock stage1 duel1 duel2
 ```
 
-마지막 명령은 창 없는 Playwright에서 포인터 잠금 동작만 모의한다. 실제 입력 잠금과 시간 표본은 전체 최종 점검에서 `--emulate-lock`을 빼고 `--window`로 분리한다. 새 진입과 재방문을 세 번씩 비교한다.
+마지막 명령은 창 없는 Playwright에서 포인터 잠금 동작만 모의한다. [최종 점검](release.md#배포본에서의-첫-진입과-복귀)에서는 실제 잠금을 확인할 때 `--emulate-lock`을 빼고 창 없는 정식 Chrome을 쓴다. 별도 창에서는 작업 중인 마우스를 잡지 않도록 잠금 없이 측정하는 구간과 모의 잠금 뒤의 참고치를 구분한다. 새 진입과 재방문을 세 번씩 비교한다.
 
 ## 시도할 범위
 
