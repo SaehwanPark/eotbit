@@ -19,6 +19,15 @@ export function carry(world: World, body: Group, blade: Group, crouch: number) {
   const aim = lockedPose * (1 - 0.89 * lift);
   const trailing = weight * Math.cos((gait.phase - 0.115) * 2 * Math.PI);
   body.rotation.y -= 0.29 - 0.2 * aim + 0.1 * sprint + 0.2 * crouch;
+  if (fighter.action.kind === 'LOCOMOTION' && !fighter.airborne && run > 0) {
+    // YXZ 회전에서 검 쪽으로 열린 어깨가 전경사까지 옆으로 돌리지 않게 한다.
+    const { x: pitch, y: yaw, z: roll } = body.rotation;
+    const sin = Math.sin(yaw),
+      cos = Math.cos(yaw);
+    const blend = sprint * (1 - gait.guardPose);
+    body.rotation.x = MathUtils.lerp(pitch, cos * pitch - sin * roll, blend);
+    body.rotation.z = MathUtils.lerp(roll, sin * pitch + cos * roll, blend);
+  }
   blade.position.set(
     0.24 + 0.05 * lift - 0.11 * aim - 0.13 * stop + 0.038 * trailing,
     1.057 + 0.29 * lift + 0.12 * aim + 0.09 * tuck + 0.06 * transfer + 0.037 * trailing,

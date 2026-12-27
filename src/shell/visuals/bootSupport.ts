@@ -108,6 +108,13 @@ export function bootSupport(shoe: Mesh, side: number) {
       ankle.x = (x - world.x) * cos + (z - world.z) * sin;
       ankle.z = -(x - world.x) * sin + (z - world.z) * cos;
       shoe.rotation.set(pitch, world.facing + yaw, 0, 'YXZ');
+      if (world.moving && fighter.action.kind === 'LOCOMOTION') {
+        // 발목을 축으로 돌리면 착지한 굽과 차고 나가는 앞코가 바닥을 쓸게 된다.
+        const pivot = pitch > 0 ? 0.079 : -0.195;
+        const roll = pivot * (1 - Math.cos(pitch)) + 0.099 * Math.sin(pitch);
+        ankle.x += Math.sin(shoe.rotation.y) * roll;
+        ankle.z += Math.cos(shoe.rotation.y) * roll;
+      }
     }
     if (grounded && (world.field || planted)) settle(world, ankle, hip, cos, sin);
     shoe.position.copy(ankle);

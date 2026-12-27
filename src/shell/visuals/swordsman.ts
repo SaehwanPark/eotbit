@@ -215,6 +215,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       body,
       blade,
       action.kind === 'LOCOMOTION' ? 1 - 0.14 * run : 1,
+      world.facing,
     );
     const recoil = react(world, body, blade);
     const { pressure, absorbing } = world.barrage;
@@ -305,6 +306,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       fighter.hp > 0 ? side * wind - 0.45 * turn : 0,
       fighter.hp > 0 ? 0 : MathUtils.smoothstep(world.tick - fighter.fallenAt, 54, 84),
       world,
+      stroke.turn,
     );
     updateArmor();
     trail(fighter, length, danger);

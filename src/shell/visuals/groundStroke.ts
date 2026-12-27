@@ -103,12 +103,18 @@ export class GroundStroke {
   private startHip = 0;
   private startPlant = 0;
   private startPivot = 0;
+  private facing = 0;
+  private entryTurn = 0;
+  turn = 0;
   hip = 0;
   plant = 0;
   pivot = 0;
 
-  place(fighter: Fighter, body: Group, blade: Group, length: number) {
+  place(fighter: Fighter, body: Group, blade: Group, length: number, facing: number) {
     const { action, now, started } = fighter;
+    const delta = this.owner === fighter ? facing - this.facing : 0;
+    this.facing = facing;
+    this.turn = 0;
     if (this.owner !== fighter) {
       this.owner = fighter;
       this.current.read(body, blade, length);
@@ -123,12 +129,16 @@ export class GroundStroke {
       if (!fighter.age && this.entryTick !== now) {
         this.entryTick = now;
         this.entry.copy(this.current);
+        this.entryTurn = Math.atan2(Math.sin(delta), Math.cos(delta));
+        const ready = action.comboStep === 3 ? overhead : strokes[action.comboStep].ready;
+        this.entry.face(this.entryTurn, ready.torso.y);
         this.startHip = this.hip;
         this.startPlant = this.plant;
         this.startPivot = this.pivot;
       }
       const contact = action.activeAt - started,
         end = action.end - started;
+      this.turn = this.entryTurn * (1 - smoothstep(fighter.age, 0, contact - 2));
       if (action.comboStep === 3) {
         this.rest.read(body, blade, length);
         this.slam(fighter.age, contact, end);
@@ -205,7 +215,10 @@ export class GroundStroke {
   private cut(step: 1 | 2, age: number, contact: number, end: number) {
     const stroke = strokes[step];
     this.finish = stroke.recover;
-    const prepare = step === 2 ? age / (contact - 3) : smoothstep(age, 0, contact - 3);
+    const prepare =
+      step === 2 || Math.abs(this.entryTurn) > 0.5
+        ? age / (contact - 3)
+        : smoothstep(age, 0, contact - 3);
     const settle = smoothstep(age, contact + (step === 1 ? 5 : 7), end - 1);
 
     // 골반은 어깨보다 먼저 돌아간다. 2격은 오른발을 고정하고 왼발의 하중을 푼다.
@@ -229,7 +242,7 @@ export class GroundStroke {
       }
     } else if (age < contact + 4) {
       const t = (age - contact) / 4;
-      this.current.mix(stroke.cross, stroke.stop, 1 - (1 - t) ** 3);
+      this.current.mix(stroke.cross, stroke.stop, 1 - (1 - t) ** (step === 1 ? 2.18 : 3));
       if (step === 1) {
         const brace = 1 - (1 - t) ** 2;
         this.current.torso.lerpVectors(stroke.cross.torso, stroke.stop.torso, brace);

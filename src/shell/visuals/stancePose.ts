@@ -3,6 +3,7 @@ import { MathUtils, Quaternion, Vector3, type Group } from 'three';
 const up = new Vector3(0, 1, 0);
 const axis = new Vector3();
 const inverse = new Quaternion();
+const rotation = new Quaternion();
 const { lerp } = MathUtils;
 
 // 손잡이는 가슴을 기준으로, 검의 축은 발을 기준으로 둔다. 어깨의 회전이 검에 두 번 더해지지 않는다.
@@ -38,6 +39,15 @@ export class Pose {
     this.length = source.length;
   }
 
+  face(delta: number, target: number) {
+    // 공격 입력이 바꾼 발밑 좌표계로 직전 자세를 옮겨 월드의 손잡이와 검끝을 지킨다.
+    // 검을 들 때는 ±π 경계에서도 준비 자세 쪽으로 짧게 돈다.
+    const angle = this.torso.y + delta - target;
+    this.torso.y = target + Math.atan2(Math.sin(angle), Math.cos(angle));
+    this.center.applyAxisAngle(up, delta);
+    this.direction.applyAxisAngle(up, delta);
+  }
+
   mix(from: Pose, to: Pose, t: number) {
     this.torso.lerpVectors(from.torso, to.torso, t);
     this.center.lerpVectors(from.center, to.center, t);
@@ -51,6 +61,10 @@ export class Pose {
       const y = lerp(a.y, b.y, t);
       const width = Math.sqrt(1 - y * y);
       this.direction.set(width * Math.sin(yaw), y, -width * Math.cos(yaw));
+    } else if (a.dot(b) < 0 && a.lengthSq() && b.lengthSq()) {
+      // 직각보다 큰 선회는 정규화한 선형 보간의 중앙 한 틱에 회전이 몰린다.
+      rotation.setFromUnitVectors(a, b);
+      this.direction.copy(a).applyQuaternion(inverse.identity().slerp(rotation, t));
     } else this.direction.lerpVectors(a, b, t).normalize();
     this.length = lerp(from.length, to.length, t);
   }

@@ -117,7 +117,14 @@ export function createCloak(body: Group) {
   let pitch = 0;
   let angle = 0;
   let lean = 0;
-  return (time: number, motion: number, sideways: number, fallen: number, world: World) => {
+  return (
+    time: number,
+    motion: number,
+    sideways: number,
+    fallen: number,
+    world: World,
+    entryTurn: number,
+  ) => {
     cape.scale.z = 1 - 0.71 * fallen;
     phase.value = time * 3.19;
     const { action, age } = world.fighter;
@@ -129,7 +136,9 @@ export function createCloak(body: Group) {
     wind.value = motion + 0.78 * flare;
     if (last !== world.fighter || lastTick !== world.tick) {
       const reset = last !== world.fighter || world.tick - lastTick !== 1;
-      const turn = world.facing - facing;
+      // 조준축이 한 번에 바뀌어도 천은 실제로 돈 골반을 따라간다.
+      const heading = world.facing - entryTurn;
+      const turn = heading - facing;
       // 멈춰 서면 회전의 여운을 줄여 방어 원 앞을 천이 덮지 않게 한다.
       lag = reset
         ? 0
@@ -140,10 +149,10 @@ export function createCloak(body: Group) {
               lag + (1 - world.gait.brake * 0.8) * Math.atan2(Math.sin(turn), Math.cos(turn)),
             ),
           ) * 0.84;
-      facing = world.facing;
+      facing = heading;
       const follow = reset ? 1 : 0.22;
       pitch += (body.rotation.x * 0.28 - pitch) * follow;
-      angle += (body.rotation.y * 0.22 - angle) * follow;
+      angle += ((body.rotation.y - entryTurn) * 0.22 - angle) * follow;
       lean += (body.rotation.z * 0.18 - lean) * follow;
       sway += (sideways * 0.11 - sway) * follow;
       last = world.fighter;
@@ -159,7 +168,7 @@ export function createCloak(body: Group) {
         0.04 * Math.sin(time * 4) +
         0.35 * fallen -
         lift,
-      angle - sway + lag - Math.min(0.16, motion * 0.075),
+      entryTurn + angle - sway + lag - Math.min(0.16, motion * 0.075),
       lean - 0.103 - 0.09 * flare + 0.052 * Math.sin(time * 2.1),
     );
     // 목깃은 흉갑에 고정한다. 몸이 돌아설 때 회전 잔량은 천 쪽에서만 한 번 반영한다.

@@ -21,6 +21,7 @@ import {
   CylinderGeometry,
   SphereGeometry,
   Group,
+  MathUtils,
   DoubleSide,
   MeshStandardMaterial,
   Mesh,
@@ -139,9 +140,14 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
         dz = foot.z - world.z;
       const cos = Math.cos(world.facing),
         sin = Math.sin(world.facing);
-      const pitch = foot.pitch * (1 - kneel) * (1 - plant);
       // 걷기는 발을 지면 가까이 스치고 질주는 뒤꿈치를 접어 다리를 회수한다.
       const travel = world.fighter.action.kind === 'LOCOMOTION' && !world.fighter.airborne;
+      const curl = travel
+        ? world.gait.run *
+          MathUtils.smoothstep(foot.lift, 0, 0.28) *
+          MathUtils.smoothstep(-foot.pitch, -0.08, 0.36)
+        : 0;
+      const pitch = (foot.pitch - 0.59 * curl) * (1 - kneel) * (1 - plant);
       const lift = travel ? foot.lift * (0.51 + 0.49 * world.gait.run) : foot.lift;
       const terrain = world.field?.terrain;
       const ground = world.fighter.airborne
@@ -163,7 +169,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       const base = 0.103 * Math.cos(pitch) + heel * Math.abs(Math.sin(pitch));
       ankle.set(
         dx * cos + dz * sin + side * brace * 0.082,
-        ground + base + lift,
+        ground + base + lift - 0.041 * curl,
         -dx * sin + dz * cos + side * (brace * 0.16 + recoil),
       );
       const unload = side < 0 ? pivot : 0;
@@ -188,7 +194,8 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       axis.subVectors(ankle, hip);
       const length = axis.length();
       axis.normalize();
-      bend.set(side * 0.22 + 0.64 * Math.sin(foot.heading - world.facing), 0, -1);
+      bend.set(side * 0.22 + 0.64 * Math.sin(foot.heading - world.facing + stroke.turn), 0, -1);
+      if (stroke.turn) bend.applyAxisAngle(down, -stroke.turn);
       bend.addScaledVector(axis, -bend.dot(axis)).normalize();
       // 두 뼈의 길이 차이를 반영해 발이 엉덩이 쪽으로 접혀도 무릎판이 튀지 않게 한다.
       const thighLength = 0.438,
@@ -364,7 +371,7 @@ export function outfit(
     const hipTurn = free
       ? (0.311 + 0.169 * gait.run) * swing - gait.turn * 0.4 - gait.tuck * 0.31
       : -body.rotation.y;
-    const twist = hipTurn + (stroke.hip - hipTurn) * stroke.plant;
+    const twist = hipTurn + (stroke.hip - hipTurn) * stroke.plant - stroke.turn;
     // 허리띠와 양 다리의 회전축을 공유하고, 흉갑과 팔꿈치만 한 박자 늦게 따라온다.
     pelvis.rotation.set(0, -twist, 0.066 * load * (1 - stroke.plant), 'YXZ');
     pelvis.position.copy(body.position);
