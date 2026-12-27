@@ -4,8 +4,8 @@ import type { Campaign } from '../../simulation/field/campaign';
 export const names: Record<Difficulty, string> = { easy: '쉬움', normal: '보통', hard: '어려움' };
 const details = {
   easy: '검술과 모험에 집중하세요. 해방 없이도 마지막 결투를 끝낼 수 있습니다.',
-  normal: '쓰러진 적이 반격합니다. 같은 색으로 받아 모은 힘을 해방하세요.',
-  hard: '증원과 새 보스 연계에 대비하세요. 흡수한 뒤 반대 색으로 반격하세요.',
+  normal: '쓰러진 적이 반격합니다. 탄과 같은 색으로 흡수해 모은 힘을 해방하세요.',
+  hard: '증원과 새 보스 연계에 대비하세요. 적과 반대 색의 칼로 베면 더 강합니다.',
 };
 
 export function difficultyPanel(c: Campaign, hud: HTMLElement) {
