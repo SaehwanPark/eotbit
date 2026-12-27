@@ -18,17 +18,30 @@ export function segmentHitsSphere(
   by: number,
   bz: number,
   radius: number,
+  entryNormal?: { x: number; y: number; z: number },
 ): boolean {
   const dx = bx - ax,
     dy = by - ay,
     dz = bz - az;
   const lengthSquared = dx * dx + dy * dy + dz * dz;
-  const fraction =
-    lengthSquared === 0
-      ? 0
-      : Math.min(1, Math.max(0, -(ax * dx + ay * dy + az * dz) / lengthSquared));
+  const dot = ax * dx + ay * dy + az * dz;
+  const fraction = lengthSquared === 0 ? 0 : Math.min(1, Math.max(0, -dot / lengthSquared));
   const x = ax + dx * fraction,
     y = ay + dy * fraction,
     z = az + dz * fraction;
-  return x * x + y * y + z * z <= radius * radius;
+  const hit = x * x + y * y + z * z <= radius * radius;
+  if (hit && entryNormal) {
+    // 판정에 쓴 두 반경의 합으로 최초 접촉을 찾는다. 이미 겹쳤다면 시작점이 입사 쪽이다.
+    const outside = ax * ax + ay * ay + az * az - radius * radius;
+    const discriminant = Math.max(0, dot * dot - lengthSquared * outside);
+    const t = outside > 0 ? (-dot - Math.sqrt(discriminant)) / lengthSquared : 0;
+    const nx = ax + dx * t,
+      ny = ay + dy * t,
+      nz = az + dz * t;
+    const length = Math.hypot(nx, ny, nz) || 1;
+    entryNormal.x = nx / length;
+    entryNormal.y = ny / length;
+    entryNormal.z = nz / length;
+  }
+  return hit;
 }

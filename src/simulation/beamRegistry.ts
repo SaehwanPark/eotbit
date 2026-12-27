@@ -16,7 +16,13 @@ export class Beam {
   endZ = 0;
   firesAt = 0;
   stopsAt = 0;
-  blocked = false;
+  contact: 'ABSORB_BEAM' | 'PERFECT_BEAM' | 'HIT' | 'PIERCE' | 'GUARD_BREAK' | null = null;
+  readonly entryNormal = { x: 0, y: 0, z: 0 };
+
+  get blocked() {
+    return this.contact === 'ABSORB_BEAM' || this.contact === 'PERFECT_BEAM';
+  }
+
   private entered = false;
   private perfectAt: number | null = null;
 
@@ -67,7 +73,7 @@ export class Beam {
     }
     this.firesAt = world.tick + Math.round(hazards.beamWarning * HZ);
     this.stopsAt = this.firesAt + duration;
-    this.blocked = false;
+    this.contact = null;
     this.entered = false;
     this.perfectAt = null;
     world.emit({ type: 'BEAM_WARNING', x: this.x, z: this.z, polarity: color, tick: world.tick });
@@ -75,7 +81,7 @@ export class Beam {
 
   advance(world: World) {
     const { tick } = world;
-    this.blocked = false;
+    this.contact = null;
     if (!this.active || tick < this.firesAt) return;
     if (tick >= this.stopsAt) {
       this.active = false;
@@ -94,6 +100,7 @@ export class Beam {
         this.endGround - world.ground,
         this.endZ - world.z,
         hazards.playerRadius + hazards.beamRadius,
+        this.entryNormal,
       )
     )
       return;
@@ -112,9 +119,14 @@ export class Beam {
       dz,
     );
     this.entered = true;
-    this.blocked =
-      world.fighter.action.kind === 'GUARD' &&
-      (impact.type === 'ABSORB_BEAM' || impact.type === 'PERFECT_BEAM');
+    // 지속 피해 틱에는 이벤트가 생략돼도 이 광선의 접촉은 남는다.
+    if (
+      impact.type === 'HIT' ||
+      impact.type === 'PIERCE' ||
+      impact.type === 'ABSORB_BEAM' ||
+      impact.type === 'PERFECT_BEAM'
+    )
+      this.contact = impact.type;
     if (impact.type === 'PERFECT_BEAM') this.perfectAt = tick;
   }
 }

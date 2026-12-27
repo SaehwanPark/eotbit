@@ -86,6 +86,7 @@ it('게이지 포화 뒤에도 동색 빔만 막고, 놓고 다시 받아도 퍼
   input.set(control.guard, false);
   advance(1);
   expect(beam.blocked).toBe(false);
+  expect(beam.contact).toBe('HIT');
   expect(world.barrage.absorbing).toBe(false);
   input.set(control.guard, true);
   advance(1);
@@ -97,10 +98,11 @@ it('게이지 포화 뒤에도 동색 빔만 막고, 놓고 다시 받아도 퍼
   expect(world.fighter.lastDefense).toBe('PIERCE');
   expect(world.barrage.absorbing).toBe(false);
   advance(11);
+  expect(beam.contact).toBe('PIERCE');
   expect(world.barrage.pressure).toBe(0);
 });
 
-it('같은 틱의 두 번째 빔이 가드를 깨면 먼저 막았던 접점도 사라진다', () => {
+it('두 번째 빔에 막기가 깨지면 두 광선 모두 그 틱에 검에서 체표로 옮긴다', () => {
   const { world, input, advance } = training();
   for (const beam of world.barrage.beams) beam.aim(world, 0, -2.5, Math.PI, 'white', 30);
   input.set(control.guard, true);
@@ -109,5 +111,5 @@ it('같은 틱의 두 번째 빔이 가드를 깨면 먼저 막았던 접점도 
   advance(1);
   expect(world.fighter.action.kind).toBe('GUARD_BREAK');
   expect(world.barrage.absorbing).toBe(false);
-  expect(world.barrage.beams.every((b) => !b.blocked)).toBe(true);
+  expect(world.barrage.beams.every((b) => b.contact === 'GUARD_BREAK')).toBe(true);
 });

@@ -98,7 +98,7 @@ export function createContact(scene: Scene, world: World) {
       case 'PIERCE':
         if (world.fighter.reaction?.tick !== event.tick) return;
         kick(event.tick, event.type === 'BLOCK' ? 0.017 : 0.035);
-        if (event.type === 'HIT') return;
+        if (event.type === 'HIT' || event.source === 'beam') return;
         spot.mode = 'burst';
         spot.center.set(
           world.x + 0.73 * Math.sin(world.facing),

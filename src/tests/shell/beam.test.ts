@@ -14,17 +14,32 @@ it('빔 경고의 마지막 틱과 공격의 첫 틱은 서로 다른 반경을 
   const end = new Vector3();
   beamEndpoint(end, world, beam);
   expect(end.z).toBeCloseTo(25);
-  beam.blocked = true;
+  beam.contact = 'ABSORB_BEAM';
   beamEndpoint(end, world, beam);
   expect(end.z).toBeCloseTo(world.z - 1.1);
   expect(end.x - world.x).toBeGreaterThan(0.7);
   expect(end.y).toBeGreaterThan(world.ground + 1);
 });
 
+it('비스듬히 닿은 광선만 입사 쪽 체표에서 멈추고 이탈하면 다시 끝까지 이어진다', () => {
+  const world = new World(1, () => {});
+  const beam = world.barrage.beams[0]!;
+  beam.aim(world, world.x + 1, world.z - 5, Math.PI, 'white', 90);
+  world.tick = beam.firesAt;
+  beam.advance(world);
+  const end = beamEndpoint(new Vector3(), world, beam);
+  expect(end.x - world.x).toBeCloseTo(0.8 * hazards.playerRadius);
+  expect(end.z - world.z).toBeCloseTo(-0.6 * hazards.playerRadius);
+  world.x -= 0.3;
+  world.tick++;
+  beam.advance(world);
+  expect(beamEndpoint(end, world, beam).z).toBeCloseTo(beam.endZ);
+});
+
 it('검이 돌아가면 빔 접점도 검의 오른쪽에서 함께 돈다', () => {
   const world = new World(2026, () => {});
   const beam = world.barrage.beams[0]!;
-  beam.blocked = true;
+  beam.contact = 'PERFECT_BEAM';
   world.barrage.absorbedAt = world.tick;
   world.facing = Math.PI / 2;
   const point = beamEndpoint(new Vector3(), world, beam);

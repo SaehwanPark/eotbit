@@ -196,6 +196,7 @@ export function exposeSession(
             color: beam.color,
             active: world.tick >= beam.firesAt,
             blocked: beam.blocked,
+            contact: beam.contact,
           })),
         charge: world.pattern.charge,
       },
