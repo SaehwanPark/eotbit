@@ -134,6 +134,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       recoil: number,
       stroke: GroundStroke,
       plunge: number,
+      turn: number,
     ) => {
       const { plant, pivot } = stroke;
       const foot = world.gait.feet[side < 0 ? 0 : 1]!;
@@ -215,8 +216,8 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       axis.subVectors(ankle, hip);
       const length = axis.length();
       axis.normalize();
-      bend.set(side * 0.22 + 0.64 * Math.sin(foot.heading - world.facing + stroke.turn), 0, -1);
-      if (stroke.turn) bend.applyAxisAngle(down, -stroke.turn);
+      bend.set(side * 0.22 + 0.64 * Math.sin(foot.heading - world.facing + turn), 0, -1);
+      if (turn) bend.applyAxisAngle(down, -turn);
       bend.addScaledVector(axis, -bend.dot(axis)).normalize();
       // 두 뼈의 길이 차이를 반영해 발이 엉덩이 쪽으로 접혀도 무릎판이 튀지 않게 한다.
       const thighLength = 0.438,
@@ -392,12 +393,16 @@ export function outfit(
     const hipTurn = free
       ? (0.311 + 0.169 * gait.run) * swing - gait.turn * 0.4 - gait.tuck * (0.31 - 0.23 * plunge)
       : -body.rotation.y;
-    const twist = hipTurn + (stroke.hip - hipTurn) * stroke.plant - stroke.turn;
+    const turn = stroke.turn + (gait.pivot?.yaw ?? 0);
+    const hip = gait.pivot
+      ? MathUtils.lerp(hipTurn, gait.pivot.angle * 0.12, gait.pivot.load)
+      : hipTurn;
+    const twist = hip + (stroke.hip - hip) * stroke.plant - turn;
     // 허리띠와 양 다리의 회전축을 공유하고, 흉갑과 팔꿈치만 한 박자 늦게 따라온다.
     pelvis.rotation.set(0, -twist, 0.066 * load * (1 - stroke.plant), 'YXZ');
     pelvis.position.copy(body.position);
     pelvis.position.y += 0.893;
-    for (const leg of boots) leg(world, pelvis, brace, kneel, recoil, stroke, plunge);
+    for (const leg of boots) leg(world, pelvis, brace, kneel, recoil, stroke, plunge, turn);
     const walk = free
       ? (1 - stroke.plant) *
           gait.weight *
