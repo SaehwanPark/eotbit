@@ -2,7 +2,7 @@ import { names as difficultyNames } from './difficulty';
 import { duels } from '../../domain/progression/practice';
 import { chapterNames } from '../../domain/progression/episode';
 import { offense, stamina } from '../../domain/combat/constants';
-import { unlocked, ownedCores } from '../../domain/progression/journey';
+import { previewCoreChange, unlocked } from '../../domain/progression/journey';
 import {
   attributes,
   forgeCost,
@@ -112,9 +112,38 @@ function effects(before: Build, after: Build, key: Stat | 'forge') {
   }
 }
 
-function preview(world: World, key: ShrineRow) {
-  const { build } = world.campaign!.data;
-  const bosses = unlocked(world.campaign!.data);
+function corePreview(before: Build, after: Build) {
+  const table = document.createElement('table');
+  table.className = 'core-preview';
+  const header = table.createTHead().insertRow();
+  for (const label of ['빛씨', '현재', 'Enter 적용 후']) {
+    const heading = document.createElement('th');
+    heading.scope = 'col';
+    heading.textContent = label;
+    header.append(heading);
+  }
+  const body = table.createTBody();
+  for (const slot of ['white', 'black'] as const) {
+    const row = body.insertRow();
+    const blade = document.createElement('th');
+    blade.scope = 'row';
+    blade.textContent = slot === 'white' ? '흰칼' : '검은칼';
+    row.append(blade);
+    row.insertCell().textContent = value(before, slot);
+    const result = row.insertCell();
+    if (before.cores[slot] === after.cores[slot]) {
+      result.textContent = '유지';
+    } else {
+      result.className = 'changed';
+      result.textContent = '→ ' + value(after, slot);
+    }
+  }
+  return table;
+}
+
+function preview(world: World, key: ShrineRow, list: HTMLElement) {
+  const data = world.campaign!.data;
+  const { build } = data;
   const required = (label: string, cost: number, stock: number) => {
     const price = line(
       '필요한 ' + label,
@@ -139,16 +168,27 @@ function preview(world: World, key: ShrineRow) {
       ];
     }
     case 'white':
-    case 'black':
-      if (!bosses.monolith) return [line('선돌지기를 쓰러뜨리면 지킴빛씨를 얻습니다.')];
+    case 'black': {
+      const change = previewCoreChange(data, key);
+      if (!change) return [line('선돌지기를 쓰러뜨리면 지킴빛씨를 얻습니다.')];
+      list.append(corePreview(build, change.next));
+      const descriptions = document.createElement('ul');
+      descriptions.setAttribute('aria-label', '보유한 빛씨의 효과');
+      for (const core of change.owned) {
+        const effect = document.createElement('li');
+        effect.textContent = coreDescriptions[core];
+        if (core === change.next.cores[key]) effect.className = 'next-core';
+        descriptions.append(effect);
+      }
       return [
-        ...ownedCores(world.campaign!.data).map((core) => line(coreDescriptions[core])),
+        descriptions,
         line('Enter로 빛씨를 바꾸거나 뺍니다. 다른 칼에 꽂힌 빛씨는 이쪽으로 옮깁니다.'),
       ];
+    }
     case 'chip':
       return [
         line(
-          bosses.eclipse
+          unlocked(data).eclipse
             ? '갈래빛 · 해방 게이지가 20 이상이면 절반만 씁니다. 쓴 양의 110%만큼 위력을 냅니다.'
             : '그늘바람을 쓰러뜨리면 갈래빛을 얻습니다.',
         ),
@@ -281,7 +321,7 @@ export function createShrineMenu(world: World, hud: HTMLElement, panel: HTMLElem
     const selected = rows[cursor]!;
     const title = document.createElement('h2');
     title.textContent = names[selected];
-    detail.append(title, ...preview(world, selected));
+    detail.append(title, ...preview(world, selected, list));
     const footer = document.createElement('footer');
     const replay =
       (campaign.data.bosses.eclipse ? '      R  출구' : '') +
