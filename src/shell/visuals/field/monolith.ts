@@ -17,6 +17,8 @@ import {
   TorusGeometry,
   type Scene,
 } from 'three';
+import { hazards } from '../../../domain/combat/constants';
+import { HZ } from '../../../simulation/fixedLoop';
 import type { World } from '../../../simulation/worldRuntime';
 import { Facets } from '../facets';
 
@@ -230,6 +232,29 @@ function orbit() {
   return segments.mesh().geometry;
 }
 
+function createHorns(root: Group, glow: MeshBasicMaterial) {
+  const geometry = new ConeGeometry(0.45, 2.55, 6);
+  const horns = [-1, 1].map((side) => {
+    const horn = new Mesh(geometry, glow);
+    root.add(horn);
+    return { side, horn };
+  });
+  const warningTicks = Math.round(hazards.beamWarning * HZ);
+  return (world: World) => {
+    const beam = world.barrage.beams[0]!;
+    const remaining = beam.firesAt - world.tick;
+    const aiming =
+      world.field!.monolith.active && beam.active && beam.color === 'white' && remaining > 0;
+    const progress = aiming ? 1 - remaining / warningTicks : 0;
+    // 가까이서 뿔 끝이 잘려도 밑동이 코어를 향해 내려온다. 발사와 동시에 벌어진다.
+    const draw = progress * progress;
+    for (const { side, horn } of horns) {
+      horn.position.set(side * (1.25 - 0.56 * draw), 2.48 - 0.28 * draw, 0.66);
+      horn.rotation.z = -side * (0.73 - 0.6 * draw);
+    }
+  };
+}
+
 export function createMonolith(scene: Scene, world: World) {
   const boss = world.field!.monolith;
   const first = world.field!.layout.stageId === 1;
@@ -255,15 +280,8 @@ export function createMonolith(scene: Scene, world: World) {
   core.position.z = first ? 0 : 0.49;
   const rim = new Mesh(new TorusGeometry(0.46, 0.061, 6, 40), glow);
   rim.position.z = first ? 0 : 0.48;
-  if (world.field!.layout.stageId === 3) {
-    body.material.color.setHex(0xf17a39);
-    for (const s of [-1, 1]) {
-      const horn = new Mesh(new ConeGeometry(0.45, 2.55, 6), glow);
-      horn.position.set(s * 1.25, 2.48, 0.66);
-      horn.rotation.z = -s * 0.73;
-      root.add(horn);
-    }
-  }
+  const horns = world.field!.layout.stageId === 3 ? createHorns(root, glow) : null;
+  if (horns) body.material.color.setHex(0xf17a39);
   const wings = new Group();
   if (world.field!.shortcut.sky) {
     for (const side of [-1, 1])
@@ -318,6 +336,7 @@ export function createMonolith(scene: Scene, world: World) {
     root.visible = !world.campaign!.data.bosses.monolith && Math.abs(world.z - boss.z) < 88;
     if (world.field!.snow && (world.campaign!.data.seals?.length ?? 0) < 2) root.visible = false;
     if (!root.visible) return;
+    horns?.(world);
     const stunned = tick < boss.groggyUntil;
     const t = tick / 60;
     const dark = boss.polarity === 'black';
