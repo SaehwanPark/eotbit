@@ -491,6 +491,26 @@ function openingHints(hud: HTMLElement) {
   };
 }
 
+const pierceNames = {
+  white: { projectile: '백탄', beam: '백색 빔', wave: '백색 파동', saber: '흰칼' },
+  black: { projectile: '흑탄', beam: '흑색 빔', wave: '흑색 파동', saber: '검은칼' },
+};
+
+function showFatalPierce(line: HTMLElement, cause: World['fighter']['fatalPierce']) {
+  line.hidden = !cause;
+  if (!cause) {
+    line.replaceChildren();
+    return;
+  }
+  const attack = document.createElement('span');
+  const saber = document.createElement('span');
+  attack.className = cause.attack + '-signal';
+  attack.textContent = pierceNames[cause.attack][cause.source];
+  saber.className = cause.saber + '-signal';
+  saber.textContent = pierceNames[cause.saber].saber;
+  line.replaceChildren(attack, '이 ', saber, '의 방어를 관통했습니다.');
+}
+
 export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   const hud = element('hud');
   const hints = world.field ? openingHints(hud) : null;
@@ -500,6 +520,7 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   const energy = meter('energy');
   const impact = element('impact');
   const fallen = element('fallen');
+  const pierce = element('fatal-pierce');
   const ending = element('ending');
   const story = createStory(world, hud, ending);
   const lost = element('lost');
@@ -520,6 +541,7 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   let previousCombo: typeof world.rewards.combo | undefined;
   let previousResonance = -1;
   let previousHeals = -1;
+  let previousPierce: World['fighter']['fatalPierce'] = null;
   function render(camera: PerspectiveCamera) {
     story?.();
     hints?.update(world);
@@ -574,6 +596,10 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
     if (previousHeals !== rewards.heals) {
       previousHeals = rewards.heals;
       heals.textContent = String(previousHeals);
+    }
+    if (fighter.fatalPierce !== previousPierce) {
+      previousPierce = fighter.fatalPierce;
+      showFatalPierce(pierce, previousPierce);
     }
     if (world.practice) {
       const { result } = world.practice;
