@@ -6,6 +6,8 @@ import { FieldEnemy } from '../../simulation/field/fieldEnemy';
 import { FIXED_DT } from '../../simulation/fixedLoop';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 
+const aimTicks = 16;
+
 type Firing = {
   tick: number;
   height: number;
@@ -79,7 +81,7 @@ export function droneAim(world: World) {
     const rest = age < 0 ? 0 : 1 - MathUtils.smoothstep(age, 1, 12);
     const focus = beam
       ? 1
-      : Math.max(rest, ready ? 1 - MathUtils.smoothstep(ready.ticks, 0, 16) : 0);
+      : Math.max(rest, ready ? 1 - MathUtils.smoothstep(ready.ticks, 0, aimTicks) : 0);
     const dx = (beam?.endX ?? world.x) - enemy.x,
       dz = (beam?.endZ ?? world.z) - enemy.z;
     const summoned = !!world.field && !(enemy instanceof FieldEnemy);
@@ -97,8 +99,9 @@ export function droneAim(world: World) {
       beam?.color ?? (rest && fired ? fired.polarity : (ready?.polarity ?? enemy.polarity));
     const recoil = age >= 0 && age < 10 ? Math.sin((age / 10) * Math.PI) : 0;
     const fan =
-      !beam && ready && 'fan' in ready && ready.ticks > 0 && ready.ticks < 16 ? ready.fan : 0;
-    return { height, yaw, pitch, focus, recoil, color, fan };
+      !beam && ready && 'fan' in ready && ready.ticks > 0 && ready.ticks < aimTicks ? ready.fan : 0;
+    const charge = fan ? MathUtils.smoothstep(focus, 0, 0.36) : 0;
+    return { height, yaw, pitch, focus, recoil, color, fan, charge };
   }
   return { onEvent, sample, fanTravel };
 }

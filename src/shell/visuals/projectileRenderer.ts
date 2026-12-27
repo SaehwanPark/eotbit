@@ -20,6 +20,8 @@ import type { ProjectilePool } from '../../simulation/projectilePool';
 const whiteLight = { plain: {}, snow: { SNOW: 1 }, highland: { HIGHLAND: 1 } };
 type Light = keyof typeof whiteLight;
 
+export const fanSpreadDistance = 1.4;
+
 export function createProjectileBatch(black: boolean, capacity: number, light: Light = 'plain') {
   const geometry = black ? new OctahedronGeometry(1) : new IcosahedronGeometry(1, 1);
   const count = geometry.getAttribute('position').count;
@@ -122,11 +124,15 @@ export function createProjectiles(
         const mesh = shots.black[i] ? black : white;
         const radius = shots.radius[i]!;
         const travel = shots === hostile && fanTravel ? fanTravel(i) : 0;
-        if (travel > 0 && travel < 1.4) {
+        if (travel > 0 && travel < fanSpreadDistance) {
           // 같은 점에서 겹쳐 나오는 다섯 발은 판정 구의 진행 방향 끝에 탄두를 맞춘다.
           // 검은 면이 흰 구에 파묻히지 않게 먼저 키우고, 퍼지면 원래 반경까지 채운다.
           const head = Math.min(radius, (travel + radius) * (shots.black[i] ? 0.218 : 0.152));
-          const size = MathUtils.lerp(head, radius, MathUtils.smoothstep(travel, 0.6, 1.4));
+          const size = MathUtils.lerp(
+            head,
+            radius,
+            MathUtils.smoothstep(travel, 0.6, fanSpreadDistance),
+          );
           direction.set(shots.vx[i]!, shots.vy[i]!, shots.vz[i]!).setLength(radius - size);
           matrix.makeScale(size, size, size);
           matrix.setPosition(
