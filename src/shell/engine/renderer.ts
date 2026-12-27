@@ -24,6 +24,7 @@ import { createWalkers } from '../visuals/walkers';
 import { createDrones } from '../visuals/drone';
 import { createShatter } from '../visuals/shatter';
 import { createContact } from '../visuals/contact';
+import { createProjectileEvade } from '../visuals/projectileEvade';
 import { createProjectiles } from '../visuals/projectileRenderer';
 import { createShotTrails } from '../visuals/shotTrails';
 import { createWetReflection } from '../visuals/wetReflection';
@@ -86,6 +87,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     drones.fanTravel,
   );
   const trails = createShotTrails(scene, world);
+  const evade = createProjectileEvade(scene, world);
   const wetReflection =
     !world.field || world.field.layout.stageId === 1
       ? createWetReflection(scene, world, actor.beam, camera)
@@ -159,6 +161,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     dust.update();
     shots();
     trails();
+    evade.update();
     counters();
     telegraphs();
     shatter.update(world.tick);
@@ -207,6 +210,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       drones.onEvent(event);
       shatter.onEvent(event);
       contact.onEvent(event);
+      evade.onEvent(event);
       dust.onEvent(event);
     },
   };

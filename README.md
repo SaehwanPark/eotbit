@@ -204,6 +204,8 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 두 대시 모두 처음 0.25초 동안 무적입니다. `Tab`으로 드론을 고정하고 `A`와 `V`를 함께 눌러 왼쪽으로 피하세요. [오른쪽 어깨 뒤로 이어지는 가는 빛](docs/graphics/competition.md#어깨-뒤의-빛이-사라지는-순간)이 사라지면 발이 아직 움직여도 다시 공격에 맞습니다.
 
+정면에서 백탄 두 발이 잇따라 올 때는 `W`와 `V`로 파고들어 보세요. [왼쪽 어깨 밖으로 청백색 빛이 두 번](docs/graphics/competition.md#두-백탄이-어깨를-스친-순간) 스치면 둘째 탄까지 피한 겁니다. 일반 적탄을 피할 때마다 탄의 색으로 잠깐 보이는 빛입니다. 무적 시간은 늘어나지 않습니다.
+
 검이 닿으면 접점에 불꽃이 튀고 반대 색과 3단 마무리에서 더 길게 멈춥니다. 피해가 들어온 쪽은 화면 가장자리에 표시됩니다. 동색 빔을 제때 막으면 검 위에 파동이 한 번 퍼집니다. 이후에는 검을 타고 흐르는 입자와 낮아지는 공명음으로 흡수와 다음 돌격을 구별하세요.
 
 드론 가까이에서 좌클릭으로 약공격을 잇습니다. 맞힌 뒤 [발밑의 흰 원과 왼쪽 아래 ‘Shift · 칼 바꾸기’](docs/graphics/competition.md#흰-원이-닫히는-순간)가 보이면 바로 `왼쪽 Shift`를 누르세요. [새 검이 손잡이부터 켜지고](docs/screenshots/saber-ignite.jpg) 후딜을 끊으며 기본 기력 12를 회복합니다. 상단 검 색이 바뀌고 ‘전환 성공’ 옆에 실제 회복량이 표시됩니다. 두 신호가 사라진 뒤에는 검을 바꿔도 후딜이 남습니다.
@@ -265,6 +267,7 @@ pnpm run play tools/play/scenarios/saber-ignite.json  # 1격 10·11·18·19틱 �
 pnpm run play saber-window                           # 세 타격의 전환 가능 시점과 한 틱 늦은 입력
 pnpm run play saber-dodge                            # 전환 직후 제자리와 앞·왼쪽·뒤·오른쪽 회피
 pnpm run play tools/play/scenarios/dodge-trail.json  # 횡대시 첫 이동과 무적 종료 전후
+pnpm run play tools/play/scenarios/projectile-evade.json # 전진 대시로 피한 두 백탄과 그 사이
 pnpm run play tools/play/scenarios/saber-cancel.json  # 2·3격 직후 전환과 처치 기록
 pnpm run play saber-monolith                         # 빔 완벽 흡수 → 돌격 쳐내기 → 3연타
 pnpm run play tools/play/scenarios/saber-eclipse.json # 드론 3격과 돌격 경고 → 전환

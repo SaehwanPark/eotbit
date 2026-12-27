@@ -1,0 +1,75 @@
+{
+  "seed": 1,
+  "steps": [
+    {
+      "input": [
+        { "kind": "key", "code": "Tab", "down": true },
+        { "kind": "key", "code": "Tab", "down": false }
+      ],
+      "ticks": 118
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": true },
+        { "kind": "key", "code": "KeyV", "down": true }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "tick": 119,
+        "player": {
+          "hp": 100,
+          "stamina": 80,
+          "gauge": 0,
+          "action": { "kind": "DODGE", "isStep": true }
+        },
+        "hazards": { "shots": 6 }
+      }
+    },
+    {
+      "input": [
+        { "kind": "key", "code": "KeyW", "down": false },
+        { "kind": "key", "code": "KeyV", "down": false }
+      ],
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "tick": 120,
+        "player": { "hp": 100, "stamina": 80, "gauge": 0 },
+        "hazards": { "shots": 5 },
+        "events": [
+          {
+            "type": "EVADE",
+            "tick": 120,
+            "source": "projectile",
+            "shot": { "polarity": "white" },
+            "damage": 0
+          }
+        ]
+      }
+    },
+    {
+      "ticks": 4,
+      "capture": true,
+      "expect": { "tick": 124, "hazards": { "shots": 5 } }
+    },
+    {
+      "ticks": 1,
+      "capture": true,
+      "expect": {
+        "tick": 125,
+        "player": { "hp": 100, "stamina": 80, "gauge": 0 },
+        "hazards": { "shots": 4 },
+        "events": [
+          {
+            "type": "EVADE",
+            "tick": 125,
+            "source": "projectile",
+            "shot": { "polarity": "white" },
+            "damage": 0
+          }
+        ]
+      }
+    }
+  ]
+}
