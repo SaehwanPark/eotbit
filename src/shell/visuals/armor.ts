@@ -1,6 +1,16 @@
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { weather } from './grain';
 import { outsole, vamp, sabaton } from './boot';
+import {
+  cuisse,
+  thighPlate,
+  kneeGuard,
+  greave,
+  vambrace,
+  gauntlet,
+  cuirass,
+  tasset,
+} from './armorForms';
 import type { ArmorKit } from './armorKit';
 import type { GroundStroke } from './groundStroke';
 import { bootSupport } from './bootSupport';
@@ -26,7 +36,8 @@ const steel = 0x283e51,
   black = 0x112130,
   cloth = 0x142732,
   silver = 0x92aab2,
-  bronze = 0xb98c55;
+  bronze = 0xb98c55,
+  gunmetal = 0x506572;
 const point = new SphereGeometry(1, 20, 12);
 const block = new RoundedBoxGeometry(1, 1, 1, 2, 0.13);
 const taper = new CylinderGeometry(0.78, 1, 1, 24);
@@ -50,12 +61,12 @@ function plates(parent: Group, material: MeshStandardMaterial) {
     stamp(
       shape: BufferGeometry,
       color: number,
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      h: number,
-      d: number,
+      x = 0,
+      y = 0,
+      z = 0,
+      w = 1,
+      h = 1,
+      d = 1,
       rx = 0,
       rz = 0,
     ) {
@@ -82,13 +93,15 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     const thigh = plates(skeleton, material),
       shin = plates(skeleton, material),
       sole = plates(skeleton, material);
-    thigh.stamp(taper, black, 0, -0.212, 0, 0.134, 0.43, 0.141, Math.PI);
-    thigh.stamp(taper, steel, 0, -0.205, -0.031, 0.131, 0.25, 0.138, Math.PI);
-    shin.stamp(point, silver, 0, -0.428, -0.066, 0.139, 0.169, 0.148);
-    shin.stamp(point, steel, 0, -0.44, -0.082, 0.136, 0.157, 0.145);
-    shin.stamp(taper, black, 0, -0.616, 0.01, 0.11, 0.337, 0.116, Math.PI);
-    shin.stamp(taper, steel, 0, -0.62, -0.017, 0.099, 0.28, 0.128, Math.PI);
-    for (const y of [-0.52, -0.733]) shin.stamp(band, silver, 0, y, 0, 0.117, 0.028, 0.13);
+    thigh.stamp(cuisse, cloth);
+    thigh.stamp(band, black, 0, -0.258, 0, 0.123, 0.039, 0.13, -0.09);
+    thigh.stamp(thighPlate, steel);
+    shin.stamp(point, black, 0, 0, 0, 0.098, 0.109, 0.092);
+    shin.stamp(taper, black, 0, -0.205, 0, 0.084, 0.314, 0.09, Math.PI);
+    shin.stamp(greave, steel);
+    shin.stamp(band, gunmetal, 0, -0.152, 0.01, 0.105, 0.018, 0.118, -0.094);
+    shin.stamp(kneeGuard, gunmetal);
+    shin.stamp(point, bronze, side * 0.117, -0.011, -0.048, 0.009, 0.021, 0.021);
     sole.stamp(outsole, 0x0c1723, 0, 0, 0, 1, 1, 1);
     sole.stamp(vamp, black, 0, 0, 0, 1, 1, 1);
     sole.stamp(sabaton, steel, 0, 0, 0, 1, 1, 1);
@@ -100,7 +113,6 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     lower.name = side > 0 ? 'RightShin' : 'LeftShin';
     upper.name = side > 0 ? 'RightThigh' : 'LeftThigh';
     shoe.name = side > 0 ? 'RightBoot' : 'LeftBoot';
-    lower.geometry.translate(0, 0.43, 0);
     const hip = new Vector3(),
       ankle = new Vector3(),
       knee = new Vector3(),
@@ -189,18 +201,20 @@ function arm(body: Group, material: MeshStandardMaterial, side: number, kit: Arm
   const shoulder = new Vector3(side * shoulderWidth, shoulderHeight, 0);
   const upper = plates(body, material),
     lower = plates(body, material);
-  upper.stamp(taper, cloth, 0, -0.146, 0, 0.102, 0.31, 0.113);
+  upper.stamp(taper, cloth, 0, -0.146, 0, 0.103, 0.335, 0.113, Math.PI);
   if (!kit) {
     upper.stamp(point, silver, 0, -0.008, 0, 0.193, 0.145, 0.214, 0, -side * 0.17);
     upper.stamp(point, steel, 0, 0.022, 0, 0.201, 0.154, 0.217, 0, -side * 0.17);
     upper.stamp(taper, steel, 0, -0.114, 0, 0.141, 0.111, 0.157, 0, -side * 0.14);
   }
-  upper.stamp(band, bronze, 0, -0.235, 0, 0.112, 0.034, 0.11);
-  lower.stamp(point, steel, 0, 0, 0, 0.126, 0.14, 0.126);
-  lower.stamp(taper, steel, 0, -0.125, 0, 0.103, 0.25, 0.098, Math.PI);
-  lower.stamp(band, silver, 0, -0.1, 0, 0.119, 0.044, 0.117);
-  lower.stamp(band, bronze, 0, -0.238, 0, 0.093, 0.034, 0.093);
-  lower.stamp(point, black, 0, -0.325, 0, 0.103, 0.117, 0.123);
+  upper.stamp(band, steel, 0, -0.214, 0, 0.101, 0.053, 0.11, 0.05);
+  upper.stamp(band, bronze, 0, -0.232, 0, 0.103, 0.012, 0.112, 0.05);
+  lower.stamp(point, black, 0, 0, 0, 0.085, 0.082, 0.089);
+  lower.stamp(gauntlet, black);
+  lower.stamp(vambrace, steel);
+  lower.stamp(band, gunmetal, 0, -0.087, 0, 0.101, 0.016, 0.098);
+  lower.stamp(band, bronze, 0, -0.237, 0, 0.075, 0.012, 0.075);
+  lower.stamp(point, gunmetal, side * 0.049, -0.323, 0.003, 0.038, 0.051, 0.072);
   const a = upper.finish(),
     b = lower.finish();
   if (kit) a.add(side > 0 ? kit.right : kit.left);
@@ -272,27 +286,17 @@ export function outfit(
   weather(material, 'iron');
   const { stamp, finish } = plates(body, material);
   stamp(taper, cloth, 0, 0.956, 0, 0.273, 0.275, 0.204);
-  stamp(taper, steel, 0, 1.193, 0, 0.31, 0.479, 0.226, Math.PI);
-  stamp(taper, black, 0, 1.024, 0, 0.282, 0.129, 0.223);
-  stamp(band, bronze, 0, 1.006, 0, 0.284, 0.035, 0.225);
-  stamp(block, bronze, 0, 1.016, -0.222, 0.117, 0.106, 0.031);
+  stamp(cuirass, steel);
+  stamp(taper, black, 0, 1.016, 0, 0.272, 0.115, 0.21);
+  stamp(band, bronze, 0, 1.002, 0, 0.265, 0.014, 0.209);
+  stamp(block, bronze, 0, 1.016, -0.216, 0.113, 0.073, 0.024);
   for (const side of [-1, 1]) {
-    stamp(point, steel, side * 0.157, 1.318, -0.121, 0.225, 0.211, 0.166, 0.27, side * 0.272);
-    stamp(block, silver, side * 0.123, 1.35, -0.272, 0.025, 0.266, 0.025, 0, -side * 0.91);
+    stamp(block, gunmetal, side * 0.085, 1.356, -0.247, 0.018, 0.215, 0.018, 0, -side * 0.84);
     for (let i = 0; i < 3; i++) {
-      const y = 0.818 + i * 0.088;
-      stamp(
-        block,
-        i === 2 ? steel : black,
-        side * (0.269 - i * 0.025),
-        y,
-        -0.012,
-        0.088,
-        0.12,
-        0.333,
-        0.1,
-        side * 0.24,
-      );
+      const y = 0.81 + i * 0.079;
+      const x = side * (0.27 - i * 0.024);
+      stamp(tasset, i === 2 ? gunmetal : steel, x, y, 0, 1, 1, 1, 0.11, side * 0.24);
+      stamp(point, bronze, x + side * 0.037, y + 0.006, 0.1, 0.015, 0.013, 0.012);
     }
   }
   if (kit) kit.attach(body);

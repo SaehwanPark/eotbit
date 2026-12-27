@@ -63,10 +63,10 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane, textur
   split.vertexColors = true;
   weather(split, 'broken');
   const outcrops = [
-    new InstancedMesh(boulder(2026), split, layout.props.length),
-    new InstancedMesh(boulder(127), split, layout.props.length),
+    new InstancedMesh(boulder(2026, 'slab'), split, layout.props.length),
+    new InstancedMesh(boulder(127, 'crag'), split, layout.props.length),
   ];
-  const rubble = new InstancedMesh(boulder(254, true), split, layout.props.length * 3);
+  const rubble = new InstancedMesh(boulder(254, 'shard'), split, layout.props.length * 3);
   for (const mesh of [pillars, ...outcrops, rubble]) {
     mesh.count = 0;
     mesh.castShadow = mesh.receiveShadow = true;

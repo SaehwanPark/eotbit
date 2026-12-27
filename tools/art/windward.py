@@ -7,13 +7,13 @@ from pathlib import Path
 import bpy
 
 # Linear colours. Shared ring colours keep the mottling continuous through the UV seam.
-STEEL = (0.168, 0.245, 0.295)
-EDGE = (0.355, 0.436, 0.468)
-BLUE = (0.082, 0.128, 0.166)
+STEEL = (0.094, 0.142, 0.175)
+EDGE = (0.381, 0.448, 0.462)
+BLUE = (0.032, 0.057, 0.086)
 RECESS = (0.019, 0.033, 0.046)
 BRASS = (0.354, 0.211, 0.093)
-HIDE = (0.157, 0.059, 0.025)
-WELT = (0.249, 0.114, 0.048)
+HIDE = (0.086, 0.037, 0.021)
+WELT = (0.213, 0.085, 0.041)
 SEAM = (0.052, 0.019, 0.012)
 
 
@@ -110,7 +110,7 @@ def create_helm():
     spine = max(0, 1 - abs(c) * 3.1) * max(0, -s)
     y -= 0.009 * spine * min(1, (1.936 - z) * 14)
     fold = max(0, 1 - abs(z - 1.718) / 0.070)
-    return x, y, z - 0.027 * spine * fold
+    return x, y, z - 0.027 * spine * fold + 0.016 * abs(c) * fold
 
   helm.stack([
     (1.616, .105, .121, .024, RECESS),
@@ -155,13 +155,42 @@ def create_helm():
     (1.788, .035, .025, .145, BLUE),
   ], 24, visor)
 
-  # Small recessed diamond clasp at the rear seam. No emissive crest.
+  # A folded spine links the crown and the low-cut nape. The narrow
+  # highlights on either side turn with the armour, without emitting light.
   helm.stack([
-    (1.681, .004, .006, -.146, BLUE),
-    (1.704, .024, .010, -.151, EDGE),
-    (1.709, .026, .012, -.152, BRASS),
-    (1.732, .005, .006, -.159, BRASS),
+    (1.678, .004, .007, -.152, RECESS),
+    (1.705, .039, .016, -.159, BLUE),
+    (1.723, .032, .015, -.166, EDGE),
+    (1.734, .027, .014, -.168, BLUE),
+    (1.777, .015, .013, -.171, STEEL),
+    (1.804, .015, .013, -.172, STEEL),
+    (1.835, .014, .014, -.166, STEEL),
+    (1.863, .013, .016, -.151, STEEL),
+    (1.888, .012, .020, -.130, STEEL),
+    (1.909, .010, .025, -.102, STEEL),
+    (1.925, .009, .029, -.070, STEEL),
+    (1.936, .007, .042, -.028, STEEL),
+    (1.941, .003, .020, -.007, STEEL),
   ], 8)
+  # Recessed diamond clasp at the rear seam.
+  helm.stack([
+    (1.687, .004, .006, -.168, BLUE),
+    (1.705, .019, .010, -.177, EDGE),
+    (1.709, .021, .012, -.177, BRASS),
+    (1.732, .005, .006, -.181, BRASS),
+  ], 8)
+  for side in (-1, 1):
+    def hinge(p, c, s):
+      x, y, z = p
+      return x + side * .147, y, z
+    helm.stack([
+      (1.669, .008, .011, .026, BLUE),
+      (1.693, .022, .035, .016, BLUE),
+      (1.714, .024, .037, .013, STEEL),
+      (1.722, .024, .036, .012, BRASS),
+      (1.729, .022, .027, .010, BLUE),
+      (1.744, .013, .014, .006, STEEL),
+    ], 16, hinge)
   return helm.mesh('Helm')
 
 
@@ -177,7 +206,8 @@ def create_shoulder(side, name):
     x = side * .311 + scale * (x + side * .057)
     outside = (.5 + .5 * c * side)
     tilt = min(1, max(0, (1.562 - z) / .127))
-    return x, y, z - tilt * (.049 * outside**2 + .010 * s)
+    scallop = .018 * max(0, -s)**3 * tilt
+    return x, y, z - tilt * (.049 * outside**2 + .010 * s) - scallop
 
   # One connected pressed shell. Turned rims stand proud of dark channels.
   # Stagger the joints and flare the lowest plate towards the outer arm.
@@ -197,7 +227,9 @@ def create_shoulder(side, name):
     (1.397, .156, .177, -.023, EDGE),
     (1.405, .158, .178, -.023, STEEL),
     (1.415, .155, .174, -.023, BLUE),
-    (1.422, .153, .172, -.022, STEEL),
+    (1.422, .153, .172, -.022, RECESS),
+    (1.428, .154, .173, -.021, BLUE),
+    (1.434, .155, .173, -.021, STEEL),
     (1.451, .150, .167, -.020, STEEL),
     (1.485, .141, .155, -.017, STEEL),
     (1.510, .120, .136, -.015, STEEL),
@@ -206,6 +238,18 @@ def create_shoulder(side, name):
     (1.557, .030, .036, -.011, STEEL),
     (1.560, .010, .012, -.011, STEEL),
   ], 28, fan)
+  # Leather keeper and brass head at the loose rear end of each lame.
+  def keeper(p, c, s):
+    x, y, z = p
+    return x + side * (.407 if side > 0 else .428), y, z
+  for i in range(3):
+    z = 1.207 + .077*i
+    shoulder.stack([
+      (z, .009, .012, -.17, BLUE),
+      (z+.007, .018, .016, -.177, RECESS),
+      (z+.015, .015, .016, -.181, BRASS),
+      (z+.026, .009, .010, -.176, BRASS),
+    ], 12, keeper)
   return shoulder.mesh(name)
 
 
