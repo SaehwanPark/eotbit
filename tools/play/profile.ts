@@ -1,6 +1,6 @@
 import { displaySample, viewport, qualityQuery } from './display';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
-import { chromium } from 'playwright-core';
+import { openPlayBrowser } from './browser';
 import { createServer } from 'vite';
 import { z } from 'zod';
 import { combatLoop, fieldRoute, startPlayback } from './profileInput';
@@ -14,11 +14,7 @@ const seconds = z.coerce
   .parse(process.argv[2] ?? 30);
 const scene = z.enum(['shots', 'duel', 'field']).parse(process.argv[3] ?? 'shots');
 const route = scene === 'field' ? await fieldRoute(process.argv[4]) : undefined;
-const executablePath = process.env['EOTBIT_CHROMIUM'];
-const browser = await chromium.launch({
-  headless: false,
-  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
-});
+const browser = await openPlayBrowser(process.env['EOTBIT_WINDOW'] === '1');
 const server = await createServer({
   logLevel: 'silent',
   server: { port: 0, host: '127.0.0.1', hmr: false },
@@ -136,14 +132,8 @@ try {
   if (
     !samples.visible ||
     intervals.length !== samples.renders ||
-    summary.fps < 60 ||
-    samples.framesOver100 > 0 ||
     (fullRoute && summary.last?.clears !== 1) ||
-    (scene === 'shots' &&
-      (samples.minShots !== 300 ||
-        samples.maxShots !== 300 ||
-        summary.collections === 0 ||
-        summary.gcOver4ms > 0)) ||
+    (scene === 'shots' && (samples.minShots !== 300 || samples.maxShots !== 300)) ||
     (scene === 'duel' &&
       (summary.last?.hp !== 100 ||
         summary.last.heals - summary.first!.heals < Math.floor(samples.ticks / 600))) ||

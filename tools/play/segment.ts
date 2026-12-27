@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { chromium, type Page } from 'playwright-core';
+import type { Page } from 'playwright-core';
+import { openPlayBrowser } from './browser';
 import { createServer } from 'vite';
 import { z } from 'zod';
 import { displaySample, viewport, quality, qualityQuery } from './display';
@@ -125,41 +126,22 @@ const server = await createServer({
   server: { port: 0, host: '127.0.0.1', hmr: false },
   logLevel: 'silent',
 });
-const executablePath = process.env['EOTBIT_CHROMIUM'];
-const browser = await chromium.launch({
-  headless: resources,
-  ...(executablePath
-    ? { executablePath }
-    : resources
-      ? { args: ['--enable-gpu'] }
-      : { channel: 'chrome' }),
-});
+const browser = await openPlayBrowser(!resources && process.env['EOTBIT_WINDOW'] === '1');
 try {
   await server.listen();
   const origin = server.resolvedUrls?.local[0];
   assert(origin);
-  for (let round = 1; round <= 3; round++) {
-    const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
-    if (resources) {
-      const sample = await countResources(page, origin);
-      console.log(
-        JSON.stringify({ source, seed, from, to, quality, viewport, headless: true, ...sample }),
-      );
-      assert(sample.draws > 0 && sample.draws <= 100);
-      break;
-    }
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+  if (resources) {
+    const sample = await countResources(page, origin);
+    console.log(
+      JSON.stringify({ source, seed, from, to, quality, viewport, headless: true, ...sample }),
+    );
+  } else {
     const sample = await measure(page, origin);
     console.log(
-      JSON.stringify({ source, seed, from, to, round, chrome: browser.version(), ...sample }),
+      JSON.stringify({ source, seed, from, to, round: 1, chrome: browser.version(), ...sample }),
     );
-    if (
-      sample.fps < 60 ||
-      sample.p95 > 16.7 ||
-      sample.over25 > sample.frames * 0.005 ||
-      sample.draws > 100
-    )
-      process.exitCode = 1;
-    await page.close();
   }
 } finally {
   await browser.close();

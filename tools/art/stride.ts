@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { openPlayBrowser } from '../play/browser';
 import { Box3, Matrix4, Mesh, PerspectiveCamera, Triangle, Vector2, Vector3 } from 'three';
 import { Controls } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
@@ -15,12 +15,7 @@ if (process.argv.includes('--terrain')) routes.push('ridge-light', 'uphill-jump'
 if (process.argv.includes('--more'))
   routes.push('defense', 'guard-break', 'stride', 'ctrl', 'jump', 'rhythm', 'hold', 'directions');
 if (process.argv.includes('--sweep')) routes.push('saber-window', 'saber-dodge');
-const executablePath = process.env['EOTBIT_CHROMIUM'];
-const browser = await chromium.launch({
-  headless: true,
-  ...(executablePath ? { executablePath } : {}),
-  args: ['--enable-gpu'],
-});
+const browser = await openPlayBrowser();
 const page = await browser.newPage();
 try {
   for (const source of routes) {

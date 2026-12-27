@@ -276,11 +276,13 @@ pnpm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·�
 
 배포물에는 `CREDITS.txt`와 `licenses/`를 포함합니다. 게임 안의 **도움말 → 제작 정보와 라이선스**에서도 같은 고지를 볼 수 있습니다. [효과음 합성](tools/sound-bank.ts)은 `pnpm run audio`로 다시 실행할 수 있습니다. 빛칼의 모노 배포 음원은 FFmpeg가 설치된 환경에서 `pnpm run audio:saber`로 별도 변환합니다.
 
-현재 개발 대상은 Chrome과 Chromium입니다. 다른 브라우저 테스트는 생략합니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
+표준 플레이는 1280×720, DPR 1, 기본 화질 `high`입니다. Playwright에서 변경한 동작과 화면·소리만 확인하고, 이미 통과한 검사는 반복하지 않습니다. 설치된 Chrome은 꼭 필요한 최종 품질 점검에서만 씁니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
 
 ### 로컬 AI 플레이
 
-`pnpm run play`는 설치된 Chrome을 헤드리스로 엽니다. Chromium은 `EOTBIT_CHROMIUM` 환경 변수에 실행 파일의 절대 경로를 지정합니다. 별도 서버를 미리 띄울 필요가 없습니다. [이동 시나리오](tools/play/scenarios/movement.json)를 초기화 전후 두 번 실행해 상태·이벤트를 비교하고 `.playtest/run-…/`에 캡처와 기록을 남깁니다. 다른 시나리오나 실패 기록은 `pnpm run play 경로/record.json`으로 재생합니다.
+`pnpm run play`는 창 없는 Playwright Chromium에서 [이동 시나리오](tools/play/scenarios/movement.json)를 한 번 실행하고 `.playtest/run-…/`에 캡처와 기록을 남깁니다. 기존 Chromium 셸을 쓰려면 `EOTBIT_CHROMIUM`에 실행 파일의 절대 경로를 지정합니다. 셸이 없으면 `pnpm exec playwright-core install --only-shell chromium`으로 준비할 수 있습니다. 별도 서버를 띄울 필요가 없습니다.
+
+다른 시나리오나 실패 기록은 `pnpm run play 경로/record.json`으로 재생합니다. 초기화 전후 비교가 필요할 때만 `--check-reset`을 추가합니다. [빛칼 효과음](tools/play/saberProfile.ts)은 `pnpm run profile:saber`로 선돌지기 한 장면에서 신호와 음소거를 확인합니다.
 
 MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`로 세션을 열고 `game_reset`으로 초기화합니다. 도구 기본값은 훈련장입니다. 필드는 `game_start`나 재생 파일에 `"mode": "field"`를 지정하며 초기화할 때 모드가 유지됩니다. `game_reset`은 새 브라우저 컨텍스트를 열고 `game_reload`는 같은 컨텍스트의 저장 기록을 다시 읽습니다. `game_input`으로 키·마우스를 보내고 `game_step`으로 60Hz 고정 틱을 진행합니다. `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
 
@@ -288,26 +290,13 @@ MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 s
 
 일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
 
-### 탐색 경로와 렌더링 측정
+### 탐색 경로와 과거 측정 기록
 
 `pnpm run play rated-normal-2026-0`은 첫 선택 화면부터 일곱 장과 엔딩, 비석 복귀, 새 회차까지 진행합니다. 난이도는 `easy`, `normal`, `hard`, 시드는 `2026`, `4`, 길은 본선 `0`, 곁길 `1`로 바꿀 수 있습니다. `pnpm run play rated-practice-hard`는 비석에서 15개 연습을 열어 격파 후 저장을 대조합니다. [장별 측정과 대조 경로](docs/16-difficulty-runs.md)
 
-[에피소드 검증](docs/13-episode-validation.md)에서 네 경로의 호출법과 재현 조건을 확인할 수 있습니다. 완주 기록을 `pnpm exec tsx tools/play/episode-report.ts 기록경로`에 넘기면 장별 틱, 강화, 피격 원인과 재도전을 집계합니다. `pnpm exec tsx tools/play/episode-profile.ts 기록경로 20 all boss`는 각 장의 보스전 후반을 실제 시간으로 측정합니다.
+[에피소드 검증](docs/13-episode-validation.md)에서 네 경로의 호출법과 재현 조건을 확인할 수 있습니다. 완주 기록을 `pnpm exec tsx tools/play/episode-report.ts 기록경로`에 넘기면 장별 틱, 강화, 피격 원인과 재도전을 집계합니다. 이전 등반 지형의 [여섯 경로 기록](docs/10-patrol-validation.md)과 [바람마루 측정 기록](docs/06_highland-validation.md)은 당시 재현 조건을 담고 있습니다.
 
-아래 명령들은 이전 등반 지형의 비교용입니다.
-
-`pnpm run play:journey`는 시드 2026에서 [AI가 만든 입력](tools/play/expedition/journey.ts)을 등반 시작 상태에서 두 번 재생합니다. 두 곁길을 거친 경로와 `pnpm run play main-route`의 본선을 비교합니다. [여섯 가지 경로의 전투 기록](docs/10-patrol-validation.md)은 60Hz 시뮬레이션 기준이며 강화와 전투 전략에 따라 달라집니다.
-
-```sh
-pnpm run profile 60 shots           # 투사체 300발 유지
-pnpm run profile 600 duel           # 막기·쳐내기·유도탄을 10분간 반복
-pnpm run profile 210 field          # 곁길을 생략한 빠른 완주
-pnpm run profile 1050 field journey # 탐색과 재도전, 엔딩에서 측정 종료
-```
-
-실제 속도 측정은 로컬 Chrome 창에서 기본 1280×720, DPR 1로 진행합니다. `EOTBIT_HEIGHT=1080 pnpm run profile 30 shots`로 1920×1080을 선택할 수 있습니다. [장면별 예산과 반복 조건](docs/graphics/baseline.md)은 `profile:saber`에도 적용합니다. 창을 보이는 상태로 두고 조작하지 않습니다. `.playtest/profile-…/result.json`에 렌더 호출, 고정 틱, 프레임 간격, 드로우콜, JS 힙과 GC를 남깁니다. [검증 기록](docs/06_highland-validation.md)에서 기기와 측정 조건, 부하별 결과를 비교할 수 있습니다.
-
-[첫 교전 비교](docs/graphics/direction.md)에서 같은 틱의 화면과 이벤트를 저장하고, 실제 Chrome 창에서 그 구간만 세 번 측정하는 명령을 확인할 수 있습니다.
+[첫 교전](docs/graphics/direction.md)의 시점별 화면과 이벤트를 비교할 때는 [표준 플레이](docs/contributing/engineering.md#표준-플레이)를 따릅니다. 과거의 [해상도별 예산](docs/graphics/baseline.md)과 성능 수치는 현재 단계의 채점·통과·보류·재측정·롤백에 쓰지 않습니다. 별도 프로파일링은 실제 문제가 생길 때로 미룹니다. 포커스 검사는 실제 창과 포인터 잠금이 필요해 마지막 품질 점검에서 `EOTBIT_WINDOW=1`을 지정해야만 실행됩니다.
 
 [Blender 석판 왕복](docs/graphics/slab.md)에서 훈련장 중앙의 1m 기준물과 로컬 압축·복구 검증 방법을 확인할 수 있습니다. [검사의 투구와 견갑](docs/graphics/armor.md)은 기존 자세에 맞춰 제작했습니다. 달릴 때와 막은 뒤 2격을 휘두를 때도 같은 손잡이를 잡습니다. 게임 실행에는 Blender가 필요하지 않습니다.
 

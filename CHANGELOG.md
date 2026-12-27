@@ -3,6 +3,7 @@
 ## 0.71.1 · 2026-12-26 · [#215](https://github.com/SaehwanPark/eotbit/pull/215)
 
 - 배포판의 장과 결투를 여는 Playwright 검사에서 Chrome이 준비 페이지의 아이콘을 찾다 중단되던 문제를 고쳤습니다. 실패하면 콘솔 오류가 난 주소도 함께 표시합니다.
+- 로컬 플레이는 창 없는 Playwright로 한 번 실행합니다. 초기화 비교는 `--check-reset`으로 선택할 수 있습니다. 성능 수치는 진단 기록에만 남기며 시각·음향 검증 결과에 영향을 주지 않습니다.
 
 ## 0.71.0 · 2026-12-26 · [#214](https://github.com/SaehwanPark/eotbit/pull/214)
 

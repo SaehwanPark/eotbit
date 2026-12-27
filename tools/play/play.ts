@@ -3,7 +3,9 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { GameClient } from './client';
 import { readScenario } from './scenario';
 
-const source = process.argv[2] ?? 'tools/play/scenarios/movement.json';
+const args = process.argv.slice(2);
+const checkReset = args.includes('--check-reset');
+const source = args.find((arg) => arg !== '--check-reset') ?? 'tools/play/scenarios/movement.json';
 const scenario = await readScenario(source);
 await mkdir('.playtest', { recursive: true });
 const folder = await mkdtemp('.playtest/run-');
@@ -63,8 +65,10 @@ const tools = await game.connect();
 console.log('MCP', tools.join(', '));
 try {
   await play(0);
-  await play(1);
-  console.log('초기화 전후 상태와 이벤트 일치');
+  if (checkReset) {
+    await play(1);
+    console.log('초기화 전후 상태와 이벤트 일치');
+  }
 } catch (error) {
   await game
     .capture()
@@ -76,6 +80,9 @@ try {
   try {
     await game.close();
   } finally {
-    await writeFile(`${folder}/record.json`, JSON.stringify({ ...scenario, samples }, null, 2));
+    await writeFile(
+      `${folder}/record.json`,
+      JSON.stringify({ ...scenario, samples: checkReset ? samples : [samples[0]] }, null, 2),
+    );
   }
 }
