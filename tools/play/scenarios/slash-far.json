@@ -9,7 +9,13 @@
         { "kind": "button", "button": "right", "down": false },
         { "kind": "key", "code": "KeyS", "down": true }
       ],
-      "expect": { "player": { "locked": 1, "gauge": 100 }, "enemies": [{ "id": 1, "hp": 208 }] }
+      "expect": {
+        "tick": 447,
+        "slashHint": "고정한 적만",
+        "releaseReady": true,
+        "player": { "locked": 1, "gauge": 100 },
+        "enemies": [{ "id": 1, "hp": 208 }]
+      }
     },
     {
       "ticks": 1,
@@ -19,6 +25,8 @@
         { "kind": "key", "code": "KeyF", "down": false }
       ],
       "expect": {
+        "tick": 448,
+        "releaseReady": false,
         "player": { "action": { "kind": "RELEASE_MELEE" }, "gauge": 0, "locked": 1 },
         "events": [{ "type": "SLASH" }]
       }

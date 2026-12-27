@@ -11,7 +11,13 @@
         { "kind": "key", "code": "Tab", "down": true },
         { "kind": "key", "code": "Tab", "down": false }
       ],
-      "expect": { "player": { "locked": null, "gauge": 100 }, "enemies": [{ "id": 1, "hp": 208 }] }
+      "expect": {
+        "tick": 447,
+        "slashHint": "근접 부채꼴",
+        "releaseReady": true,
+        "player": { "locked": null, "gauge": 100 },
+        "enemies": [{ "id": 1, "hp": 208 }]
+      }
     },
     {
       "ticks": 1,
@@ -21,6 +27,8 @@
         { "kind": "key", "code": "KeyF", "down": false }
       ],
       "expect": {
+        "tick": 448,
+        "releaseReady": false,
         "player": { "action": { "kind": "RELEASE_MELEE" }, "gauge": 0, "locked": null },
         "events": [{ "type": "SLASH" }]
       }
