@@ -398,12 +398,12 @@ export function promptFor(world: World) {
             (world.flight.canDash(world) ? '1회' : '착지하면 충전')
           );
       }
-      if (world.field!.current.id === 0 && world.z < 0)
-        return '첫 부유석   ·   W + Space 후 V로 공중 대시';
       if (fighter.airborne)
         return world.flight.canDash(world)
           ? '방향 + V   ·   공중 대시 1회'
           : '착지하면 공중 대시 충전';
+      if (world.field!.current.id === 0 && world.z < 0)
+        return '첫 부유석   ·   W + Space 후 V로 공중 대시';
     }
     if (shortcut.riding) return '바람샘   ·   해가림문으로 이동 중';
     const spring = shortcut.nearby(world);
