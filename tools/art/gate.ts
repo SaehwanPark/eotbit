@@ -24,14 +24,14 @@ export async function gateClearance() {
       right = Math.max(right, p.x);
       bottom = Math.min(bottom, p.y);
     }
-    // 1.14m 정사각형을 45° 돌린 마름모 양옆으로 약 0.67m씩 비운다.
+    // 세로로 길게 깎은 마름모의 반폭은 1.14 / √2m다. 양옆으로 약 0.67m씩 비운다.
     if (left < 1.4799 && right > -1.4799) throw Error('관문의 마름모를 가리는 부조');
     if (left < 4.8499 && right > -4.8499) headroom = Math.min(headroom, bottom);
   }
   if (!Number.isFinite(headroom) || headroom < 7.4999)
     throw Error('관문 통행 여유 부족 ' + headroom);
   // 설치 전 모델과 접합할 기존 문 면을 Blender에 넘긴다.
-  const base = gate();
+  const base = gate(true);
   const support = Array.from(base.geometry.getAttribute('position').array);
   base.geometry.dispose();
   base.material.dispose();

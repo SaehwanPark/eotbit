@@ -18,7 +18,7 @@
 
 훈련장 중앙의 1m 석판(`public/assets/slab.glb`)과 내장 색 맵은 [Blender 스크립트](tools/art/slab.py)로 직접 제작했다. 나머지 훈련장 바닥·석주·절벽, 검사의 몸체·망토와 검은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
-바람마루의 선돌지기 문 부조(`public/assets/gateway.glb`)는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. 원래 문의 기둥과 바닥은 Three.js로 그린다.
+바람마루의 선돌지기 문 부조(`public/assets/gateway.glb`)는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. [문의 기둥과 두 겹 처마, 가운데 마름모와 바닥](src/shell/visuals/field/bossCourt.ts)은 Three.js 도형으로 만들었다.
 
 훈련장과 바람마루 공명 드론의 두 외장 부품(`public/assets/drone.glb`)은 [Blender 스크립트](tools/art/drone.py)로 직접 만들었다. 드론의 코어와 발사구, 역할 표식, 다른 장의 드론과 로드 실패 시 대체 도형은 Three.js로 구성했다.
 
