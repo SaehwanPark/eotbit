@@ -2,28 +2,36 @@ import { MathUtils, Vector3, type Group } from 'three';
 import { lightAttack } from '../../domain/combat/constants';
 import { HZ } from '../../simulation/fixedLoop';
 import type { Fighter } from '../../simulation/fighter';
-
 import { Pose } from './stancePose';
 
 const { smoothstep, lerp } = MathUtils;
 
 const highRight = new Pose(
-  new Vector3(-0.12, -0.6, -0.09),
-  -0.084,
+  new Vector3(-0.125, -0.61, -0.1),
+  -0.096,
   new Vector3(0.22, 1.49, -0.43),
   new Vector3(0.59, 0.755, -0.38),
+  1,
+  0.049,
+  -0.022,
 );
 const snap = new Pose(
-  new Vector3(-0.21, 0.07, 0.06),
-  -0.133,
+  new Vector3(-0.25, 0.13, 0.048),
+  -0.15,
   new Vector3(0.035, 1.37, -0.59),
   new Vector3(0.025, -0.07, -1),
+  1,
+  -0.068,
+  0.063,
 );
 const lowLeft = new Pose(
-  new Vector3(-0.16, 0.74, 0.14),
-  -0.118,
+  new Vector3(-0.186, 0.77, 0.16),
+  -0.155,
   new Vector3(-0.175, 1.145, -0.407),
   new Vector3(-0.872, -0.386, -0.3),
+  1,
+  -0.091,
+  0.046,
 );
 
 const wideLeft = new Pose(
@@ -51,6 +59,9 @@ const leftRest = new Pose(
   -0.085,
   new Vector3(-0.152, 1.159, -0.408),
   new Vector3(-0.871, -0.375, -0.31),
+  1,
+  -0.035,
+  0.015,
 );
 const rightRest = new Pose(
   new Vector3(-0.095, -0.54, -0.046),
@@ -71,7 +82,7 @@ const down = new Pose(
   new Vector3(0.188, -0.408, -0.893),
 );
 const strokes = {
-  1: { ready: highRight, cross: snap, stop: lowLeft, recover: leftRest, hip: -0.56 },
+  1: { ready: highRight, cross: snap, stop: lowLeft, recover: leftRest, hip: -0.67 },
   2: { ready: wideLeft, cross: rise, stop: collar, recover: rightRest, hip: 0.66 },
 };
 // 제동한 손을 가슴 앞으로 넘기는 데 쓸 틱. 회피는 세 틱 동안만 이어 붙인다.
@@ -195,20 +206,35 @@ export class GroundStroke {
     const stroke = strokes[step];
     this.finish = stroke.recover;
     const prepare = step === 2 ? age / (contact - 3) : smoothstep(age, 0, contact - 3);
-    const settle = smoothstep(age, contact + 7, end - 1);
+    const settle = smoothstep(age, contact + (step === 1 ? 5 : 7), end - 1);
 
     // 골반은 어깨보다 먼저 돌아간다. 2격은 오른발을 고정하고 왼발의 하중을 푼다.
     const wind = lerp(this.startHip, step === 1 ? 0.35 : -0.53, smoothstep(age, 0, 2));
-    this.hip = lerp(wind, stroke.hip, smoothstep(age, contact - 6, contact));
+    const drive = smoothstep(age, step === 1 ? 1.5 : 0, contact - (step === 1 ? 1 : 0));
+    this.hip = lerp(wind, stroke.hip, drive) * (1 - 0.35 * settle);
     this.pivot = lerp(this.startPivot, step === 2 ? 1 : 0, smoothstep(age, 0, contact - 1));
-    this.plant = lerp(this.startPlant, 1, smoothstep(age, 0, contact - 4)) - 0.2 * settle;
+    this.plant = lerp(this.startPlant, 1, smoothstep(age, 0, contact - 2)) - 0.2 * settle;
     if (age < contact - 3) this.current.mix(this.entry, stroke.ready, prepare);
     else if (age < contact) {
       const t = (age - contact + 3) / 3;
       this.current.mix(stroke.ready, stroke.cross, t * (0.25 + 0.75 * t));
+      if (step === 1) {
+        // 골반을 먼저 보내고 어깨는 한 박자 늦게, 손목은 판정 직전에 풀어 준다.
+        this.current.center.lerpVectors(
+          stroke.ready.center,
+          stroke.cross.center,
+          smoothstep(t, 0, 1),
+        );
+        this.current.torso.lerpVectors(stroke.ready.torso, stroke.cross.torso, t);
+      }
     } else if (age < contact + 4) {
       const t = (age - contact) / 4;
       this.current.mix(stroke.cross, stroke.stop, 1 - (1 - t) ** 3);
+      if (step === 1) {
+        const brace = 1 - (1 - t) ** 2;
+        this.current.torso.lerpVectors(stroke.cross.torso, stroke.stop.torso, brace);
+        this.current.center.y -= 0.035 * Math.sin(t * Math.PI);
+      }
     } else this.current.mix(stroke.stop, stroke.recover, settle);
   }
 

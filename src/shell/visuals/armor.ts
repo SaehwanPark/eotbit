@@ -118,7 +118,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       knee = new Vector3(),
       axis = new Vector3(),
       bend = new Vector3();
-    const support = bootSupport(shoe);
+    const support = bootSupport(shoe, side);
     function align(mesh: Mesh, start: Vector3, end: Vector3, length: number) {
       axis.subVectors(end, start);
       mesh.position.copy(start);
@@ -127,8 +127,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
     }
     return (
       world: World,
-      drop: number,
-      twist: number,
+      pelvis: Group,
       brace: number,
       kneel: number,
       recoil: number,
@@ -141,6 +140,9 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       const cos = Math.cos(world.facing),
         sin = Math.sin(world.facing);
       const pitch = foot.pitch * (1 - kneel) * (1 - plant);
+      // 걷기는 발을 지면 가까이 스치고 질주는 뒤꿈치를 접어 다리를 회수한다.
+      const travel = world.fighter.action.kind === 'LOCOMOTION' && !world.fighter.airborne;
+      const lift = travel ? foot.lift * (0.51 + 0.49 * world.gait.run) : foot.lift;
       const terrain = world.field?.terrain;
       const ground = world.fighter.airborne
         ? 0
@@ -161,7 +163,7 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
       const base = 0.103 * Math.cos(pitch) + heel * Math.abs(Math.sin(pitch));
       ankle.set(
         dx * cos + dz * sin + side * brace * 0.082,
-        ground + base + foot.lift,
+        ground + base + lift,
         -dx * sin + dz * cos + side * (brace * 0.16 + recoil),
       );
       const unload = side < 0 ? pivot : 0;
@@ -178,17 +180,27 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
         0,
         'YXZ',
       );
-      hip.set(side * 0.155, 0.893 + drop, side * twist * 0.16);
+      hip
+        .set(side * 0.155, 0, 0)
+        .applyQuaternion(pelvis.quaternion)
+        .add(pelvis.position);
       support(world, ankle, hip, foot.planted || foot.lift < 0.018, cos, sin);
       axis.subVectors(ankle, hip);
       const length = axis.length();
       axis.normalize();
       bend.set(side * 0.22 + 0.64 * Math.sin(foot.heading - world.facing), 0, -1);
       bend.addScaledVector(axis, -bend.dot(axis)).normalize();
+      // 두 뼈의 길이 차이를 반영해 발이 엉덩이 쪽으로 접혀도 무릎판이 튀지 않게 한다.
+      const thighLength = 0.438,
+        shinLength = 0.411;
+      const along = Math.min(
+        length,
+        0.5 * (length + (thighLength ** 2 - shinLength ** 2) / Math.max(0.001, length)),
+      );
       knee
-        // 허벅지보다 짧은 정강이(0.36m)는 최대 0.50m 안에서 무릎을 잇는다.
-        .lerpVectors(hip, ankle, Math.max(0.52, 1 - 0.5 / Math.max(0.5, length)))
-        .addScaledVector(bend, Math.sqrt(Math.max(0, 0.42 ** 2 - length ** 2 * 0.25)));
+        .copy(hip)
+        .addScaledVector(axis, along)
+        .addScaledVector(bend, Math.sqrt(Math.max(0, thighLength ** 2 - along ** 2)));
       knee.lerp(bend.set(side * 0.233, 0.147, -0.085), kneel);
       align(upper, hip, knee, 0.43);
       align(lower, knee, ankle, 0.36);
@@ -233,7 +245,11 @@ function arm(body: Group, material: MeshStandardMaterial, side: number, kit: Arm
     delta.subVectors(hand, shoulder);
     const length = delta.length();
     delta.normalize();
-    bend.set(side * (0.76 + 0.14 * stride), -0.72 + 0.12 * side * stride, 0.93);
+    bend.set(
+      side * 0.76 + 0.28 * stride,
+      -0.72 + 0.24 * side * stride,
+      0.93 - 0.22 * side * stride,
+    );
     bend.addScaledVector(delta, -bend.dot(delta)).normalize();
     elbow
       .lerpVectors(shoulder, hand, 0.5)
@@ -285,20 +301,25 @@ export function outfit(
 
   weather(material, 'iron');
   const { stamp, finish } = plates(body, material);
-  stamp(taper, cloth, 0, 0.956, 0, 0.273, 0.275, 0.204);
+  const pelvis = new Group();
+  pelvis.name = 'Pelvis';
+  skeleton.add(pelvis);
+  const belt = plates(pelvis, material);
+  belt.stamp(taper, cloth, 0, 0.956, 0, 0.273, 0.275, 0.204);
   stamp(cuirass, steel);
-  stamp(taper, black, 0, 1.016, 0, 0.272, 0.115, 0.21);
-  stamp(band, bronze, 0, 1.002, 0, 0.265, 0.014, 0.209);
-  stamp(block, bronze, 0, 1.016, -0.216, 0.113, 0.073, 0.024);
+  belt.stamp(taper, black, 0, 1.016, 0, 0.272, 0.115, 0.21);
+  belt.stamp(band, bronze, 0, 1.002, 0, 0.265, 0.014, 0.209);
+  belt.stamp(block, bronze, 0, 1.016, -0.216, 0.113, 0.073, 0.024);
   for (const side of [-1, 1]) {
     stamp(block, gunmetal, side * 0.085, 1.356, -0.247, 0.018, 0.215, 0.018, 0, -side * 0.84);
     for (let i = 0; i < 3; i++) {
       const y = 0.81 + i * 0.079;
       const x = side * (0.27 - i * 0.024);
-      stamp(tasset, i === 2 ? gunmetal : steel, x, y, 0, 1, 1, 1, 0.11, side * 0.24);
-      stamp(point, bronze, x + side * 0.037, y + 0.006, 0.1, 0.015, 0.013, 0.012);
+      belt.stamp(tasset, i === 2 ? gunmetal : steel, x, y, 0, 1, 1, 1, 0.11, side * 0.24);
+      belt.stamp(point, bronze, x + side * 0.037, y + 0.006, 0.1, 0.015, 0.013, 0.012);
     }
   }
+  belt.finish().geometry.translate(0, -0.893, 0);
   if (kit) kit.attach(body);
   else {
     // 투구와 목깃의 경계를 분리해 근접전에서도 머리 방향이 드러난다.
@@ -334,14 +355,28 @@ export function outfit(
     kneel: number,
     recoil: number,
     stroke: GroundStroke,
+    load: number,
   ) => {
-    const hipTurn =
-      world.fighter.action.kind === 'LOCOMOTION'
-        ? -0.31 * swing - world.gait.turn * 0.4 - world.gait.tuck * 0.31
-        : -body.rotation.y;
+    const { gait, fighter } = world;
+    const free =
+      fighter.action.kind === 'LOCOMOTION' ||
+      (fighter.action.kind === 'ATTACK' && !fighter.action.aerial);
+    const hipTurn = free
+      ? (0.311 + 0.169 * gait.run) * swing - gait.turn * 0.4 - gait.tuck * 0.31
+      : -body.rotation.y;
     const twist = hipTurn + (stroke.hip - hipTurn) * stroke.plant;
-    for (const leg of boots) leg(world, body.position.y, twist, brace, kneel, recoil, stroke);
-    const stride = world.fighter.action.kind === 'LOCOMOTION' ? world.gait.run * swing : 0;
+    // 허리띠와 양 다리의 회전축을 공유하고, 흉갑과 팔꿈치만 한 박자 늦게 따라온다.
+    pelvis.rotation.set(0, -twist, 0.066 * load * (1 - stroke.plant), 'YXZ');
+    pelvis.position.copy(body.position);
+    pelvis.position.y += 0.893;
+    for (const leg of boots) leg(world, pelvis, brace, kneel, recoil, stroke);
+    const stride = free
+      ? (1 - stroke.plant) *
+          gait.weight *
+          (0.47 + 0.7 * gait.run) *
+          Math.cos((gait.phase - 0.112) * 2 * Math.PI) +
+        0.46 * stroke.hip * stroke.plant
+      : 0;
     right(blade.position, stride);
     hand.set(0, -gripSpacing, 0).applyQuaternion(blade.quaternion).add(blade.position);
     hand.lerp(resting, kneel);
