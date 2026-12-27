@@ -1,12 +1,12 @@
 import { Group, MathUtils, Quaternion, Vector3 } from 'three';
 import type { World } from '../../simulation/worldRuntime';
 
-export function react(world: World, body: Group, blade: Group) {
+export function react(world: World, body: Group, blade: Group, poseFacing: number) {
   const impact = world.fighter.reaction;
   const { pressingBeam, pressedAt } = world.barrage;
   if (pressingBeam) {
     // 빔은 무릎과 손목을 눌러 버틴다. 이탈하면 같은 틱에 하중을 걷는다.
-    const angle = Math.atan2(pressingBeam.x - world.x, world.z - pressingBeam.z) - world.facing;
+    const angle = Math.atan2(pressingBeam.x - world.x, world.z - pressingBeam.z) - poseFacing;
     const load =
       (0.78 + 0.22 * MathUtils.smoothstep(world.tick - pressedAt, 0, 8)) *
       (world.fighter.action.kind === 'GUARD_BREAK' ? 0.32 : 1);
@@ -30,7 +30,7 @@ export function react(world: World, body: Group, blade: Group) {
     (shot ? 1 - MathUtils.smoothstep(age, 0, duration) : (1 - age / duration) ** 2) *
     (pressingBeam ? 0.45 : 1);
   const block = impact.kind === 'BLOCK';
-  const angle = impact.angle - world.facing;
+  const angle = impact.angle - poseFacing;
   const strength = force * (block ? 0.12 : impact.kind === 'PIERCE' ? 0.29 : 0.43);
   body.rotation.x += Math.cos(angle) * strength;
   body.rotation.z += Math.sin(angle) * strength;

@@ -1,4 +1,5 @@
 import { type Polarity } from '../domain/combat/polarity';
+import { SprintPivot } from './sprintPivot';
 import type { World } from './worldRuntime';
 
 const boot = (side: number) => ({
@@ -11,10 +12,11 @@ const boot = (side: number) => ({
   planted: false,
 });
 const smooth = (x: number) => x * x * (3 - 2 * x);
+const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 // 발의 지지점은 월드 좌표다. 렌더를 건너뛴 틱에도 착지와 발소리가 일치해야 한다.
 export class Footwork {
-  readonly feet = [boot(-1), boot(1)];
+  readonly feet = [boot(-1), boot(1)] as const;
   phase = 0;
   heading = 0;
   weight = 0;
@@ -23,6 +25,8 @@ export class Footwork {
   brake = 0;
   private walking = false;
   private sprinting = false;
+  private freeSprintAt = -Infinity;
+  pivot: SprintPivot | null = null;
   brakedAt = -Infinity;
 
   private initialized = false;
@@ -44,17 +48,14 @@ export class Footwork {
     return this.weight * Math.cos((this.phase - 0.035) * 2 * Math.PI);
   }
 
-  // 입력 방향과 판정은 즉시 바뀐다. 어깨와 검만 회전의 여운을 남긴다.
+  // 입력 방향과 판정은 즉시 바뀐다. 보통 선회에서는 어깨와 검에만 여운을 남긴다.
   private transition(world: World) {
     const { fighter, facing, tick } = world;
-    const delta = facing - this.previousFacing;
+    const delta = wrap(facing - this.previousFacing);
     this.previousFacing = facing;
     this.turn =
       this.initialized && fighter.action.kind === 'LOCOMOTION'
-        ? Math.max(
-            -0.61,
-            Math.min(0.61, this.turn + Math.atan2(Math.sin(delta), Math.cos(delta))),
-          ) * 0.78
+        ? Math.max(-0.61, Math.min(0.61, this.turn + delta)) * 0.78
         : 0;
     if (this.initialized && fighter.polarity !== this.polarity) this.switchedAt = tick;
     this.polarity = fighter.polarity;
@@ -69,6 +70,7 @@ export class Footwork {
           : 0;
     this.lockedPose += (Number(!!world.locked) - this.lockedPose) * 0.22;
     this.jumpPose(world);
+    return delta;
   }
 
   private jumpPose(world: World) {
@@ -90,9 +92,30 @@ export class Footwork {
     }
   }
 
+  private alignStride(world: World, angle: number, delta: number, half: number, support: number) {
+    const direction = Math.cos(angle - this.heading);
+    const freeSprint = this.sprinting && !world.locked;
+    // 두 키 사이에 한 렌더 구간(최대 3틱) 동안 이동 입력이 비어도 같은 반전이다.
+    if (
+      freeSprint &&
+      world.tick - this.freeSprintAt <= 4 &&
+      Math.abs(delta) > (5 * Math.PI) / 6 &&
+      direction < -0.8
+    ) {
+      const arc = wrap(delta + (this.pivot?.yaw ?? 0));
+      this.pivot = new SprintPivot(world, arc, angle, half, support);
+    } else if (!this.walking || direction < 0.45) {
+      this.pivot = null;
+      this.phase = 0.125;
+      for (const foot of this.feet) foot.planted = false;
+    }
+    this.freeSprintAt = freeSprint ? world.tick : -Infinity;
+    this.heading = angle;
+  }
+
   advance(world: World, dx: number, dz: number, distance = 0) {
     const { fighter, facing, x, z } = world;
-    this.transition(world);
+    const delta = this.transition(world);
     const dash = fighter.action.kind === 'DODGE';
     const walking = !fighter.airborne && !dash && world.moving;
     const guard = fighter.action.kind === 'GUARD';
@@ -111,15 +134,21 @@ export class Footwork {
     const half = guard ? 0.79 : 1.48 + this.run * 0.72;
     const support = guard ? 0.54 : 0.43 - 0.15 * this.run;
     const reach = support * half;
+    if (world.locked || fighter.airborne || fighter.action.kind !== 'LOCOMOTION') {
+      this.freeSprintAt = -Infinity;
+      this.pivot = null;
+    }
     if (walking) {
-      const angle = Math.atan2(dx, -dz);
-      if (!this.walking || Math.cos(angle - this.heading) < 0.45) {
-        this.phase = 0.125;
-        for (const foot of this.feet) foot.planted = false;
-      }
-      this.heading = angle;
-      this.phase = (this.phase + distance / (2 * half)) % 1;
+      this.alignStride(world, Math.atan2(dx, -dz), delta, half, support);
+      if (!this.pivot) this.phase = (this.phase + distance / (2 * half)) % 1;
     } else if (fighter.action.kind === 'DODGE') this.heading = fighter.action.angle;
+    if (this.pivot) {
+      this.turn = 0;
+      this.phase = this.pivot.advance(world.tick, distance / (2 * half));
+      if (this.pivot.blend === 1) this.pivot = null;
+    }
+    const pivot = this.pivot;
+    const footFacing = facing - (pivot?.yaw ?? 0);
     const lateral = Math.sin(this.heading - facing);
     const forward = Math.cos(this.heading - facing);
     // 횡이동에서는 양발이 교차하지 않게 진행축에 수직인 간격도 남긴다.
@@ -131,13 +160,22 @@ export class Footwork {
         ? 0.21
         : 0.08 + this.tuck * 0.29 + this.landing * 0.12;
     // 누적 이동량은 보존하고, 발을 딛는 경계에서만 삼각함수의 마지막 자리 오차를 없앤다.
-    const stepPhase = Math.round(this.phase * 1e9) / 1e9;
+    const stepPhase = Math.round((pivot?.phase ?? this.phase) * 1e9) / 1e9;
     for (const foot of this.feet) {
       const { side } = foot;
       const phase = (stepPhase + (side > 0 ? 0.5 : 0)) % 1;
       const stance = walking && phase < support;
       if (!dash && !walking && foot.planted && this.brake > 0.35) {
         foot.pitch *= 0.56;
+        continue;
+      }
+      if (stance && side === pivot?.side) {
+        // 180도 반전에서 디딘 발은 월드에 두고, 떠 있던 발만 닿을 때 한 번 울린다.
+        foot.lift = Math.max(0, foot.lift - 0.105);
+        foot.pitch *= 0.62;
+        if (!foot.planted && !foot.lift)
+          world.emit({ type: 'FOOTFALL', tick: world.tick, x: foot.x, z: foot.z });
+        foot.planted = foot.lift === 0;
         continue;
       }
       if (stance && foot.planted) {
@@ -154,37 +192,46 @@ export class Footwork {
       const tx =
         x +
         Math.sin(dir) * progress +
-        Math.cos(facing) * spread +
+        Math.cos(footFacing) * spread +
         Math.sin(facing) * spread * lateral;
       const tz =
         z -
         Math.cos(dir) * progress +
-        Math.sin(facing) * spread -
+        Math.sin(footFacing) * spread -
         Math.cos(facing) * spread * lateral;
       const ease =
         !this.initialized || dash || stance
           ? 1
           : walking
-            ? 0.36 + 0.64 * t
+            ? (0.36 + 0.64 * t) * (pivot ? 0.32 + 0.68 * pivot.blend : 1)
             : fighter.airborne
               ? 0.56
               : 0.31;
       foot.x += (tx - foot.x) * ease;
       foot.z += (tz - foot.z) * ease;
       const angle =
-        walking || dash ? facing + Math.atan2(lateral, Math.abs(forward) + 0.35) : facing;
-      foot.heading +=
-        Math.atan2(Math.sin(angle - foot.heading), Math.cos(angle - foot.heading)) * ease;
-      foot.lift = walking
-        ? Math.sin(Math.PI * t) * (guard ? 0.09 : 0.24 + 0.17 * this.run)
-        : dash
-          ? drive * (side > 0 ? 0.12 : 0.045)
-          : foot.lift * (1 - ease);
-      foot.pitch = walking ? (stance ? 0.25 : -0.46 + 0.72 * smooth(t)) : foot.pitch * (1 - ease);
-      if (dash) foot.pitch = -drive * (side > 0 ? 0.48 : 0.12);
-      if (fighter.airborne) {
+        walking || dash ? footFacing + Math.atan2(lateral, Math.abs(forward) + 0.35) : facing;
+      foot.heading += wrap(angle - foot.heading) * ease;
+      if (walking) {
+        const lift = Math.sin(Math.PI * t) * (guard ? 0.09 : 0.24 + 0.17 * this.run);
+        const pitch = stance ? 0.25 : -0.46 + 0.72 * smooth(t);
+        if (pivot && !stance) {
+          // 반대 발이 이미 공중이면 그 높이에서 새 보폭으로 넘어간다.
+          foot.lift += (lift - foot.lift) * ease;
+          foot.pitch += (pitch - foot.pitch) * ease;
+        } else {
+          foot.lift = lift;
+          foot.pitch = pitch;
+        }
+      } else if (fighter.airborne) {
         foot.lift = (side > 0 ? 0.38 : 0.29) * this.tuck + 0.04;
         foot.pitch = -(0.14 + (side > 0 ? 0.67 : 0.21) * this.tuck);
+      } else if (dash) {
+        foot.lift = drive * (side > 0 ? 0.12 : 0.045);
+        foot.pitch = -drive * (side > 0 ? 0.48 : 0.12);
+      } else {
+        foot.lift *= 1 - ease;
+        foot.pitch *= 1 - ease;
       }
       if (stance && this.walking) {
         world.emit({ type: 'FOOTFALL', tick: world.tick, x: foot.x, z: foot.z });
