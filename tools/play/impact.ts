@@ -212,6 +212,7 @@ try {
               homing,
               streaks: frame.homing,
               sweep,
+              cut: frame.lockedCut,
               spread,
               span,
               n,
@@ -248,7 +249,7 @@ try {
         assert.equal(homing, streaks, source + ' 유도탄 ' + tick);
         if (source === 'saber-slam' && tick < 90)
           assert.equal(n, 0, '빗나간 공격의 적중광 ' + tick);
-        // 고정 F는 멀어도 맞는다. 자유 시점의 같은 궤적은 빗나갈 때도 검기만 지나간다.
+        // 고정 F의 칼금은 첫 파편에 닿는다. 자유 시점은 빗나갈 때도 부채꼴이 남는다.
         if (source.startsWith('slash')) {
           const first =
             source === 'slash-dark'
@@ -256,13 +257,28 @@ try {
               : source === 'slash-far' || source === 'slash-free'
                 ? 457
                 : 421;
-          assert.equal(sweep, tick >= first && tick < first + 16, source + ' 검기 ' + tick);
+          const free = source === 'slash-free' || source === 'slash-miss';
+          assert.equal(sweep, free && tick >= first && tick < first + 16, source + ' 검기 ' + tick);
+          assert.equal(
+            !!r.cut,
+            !free && tick >= first && tick < first + 3,
+            source + ' 칼금 ' + tick,
+          );
           if ((source === 'slash-free' && tick >= 448) || (source === 'slash-miss' && tick >= 425))
             assert.equal(n, 0, source + ' 적중광 ' + tick);
-          if (tick === first && source !== 'slash-miss' && source !== 'slash-free')
-            assert(events.some((e) => e.type === 'SLASH_HIT') && n > 0);
+          if (tick === first && !free) {
+            const hit = events.find((e) => e.type === 'SLASH_HIT');
+            const shards = events.find((e) => e.type === 'DEFEATED');
+            assert(hit && shards && hit.target === shards.target && n > 0 && r.cut);
+            const { start, end, gap } = r.cut;
+            assert(Math.hypot(end[0] - shards.x, end[1] - shards.y, end[2] - shards.z) < 0.001);
+            if (source === 'slash-far') {
+              assert(gap > 1);
+              assert(Math.hypot(start[0] - hit.x, start[1] - hit.y, start[2] - hit.z) < 0.001);
+            } else assert(gap < 0.001, source + ' 칼날과 절단선 사이의 틈');
+          }
         }
-        if (events.some((e) => e.type === 'RESTART')) assert(!n && !sweep && !streaks);
+        if (events.some((e) => e.type === 'RESTART')) assert(!n && !sweep && !streaks && !r.cut);
         checks.update(
           JSON.stringify([tick, player, camera, progression, events, enemies, boss, homing, shots]),
         );

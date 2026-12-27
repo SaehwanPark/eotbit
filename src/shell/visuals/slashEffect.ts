@@ -3,12 +3,65 @@ import {
   DoubleSide,
   Group,
   Mesh,
+  MeshBasicMaterial,
+  OctahedronGeometry,
   RingGeometry,
   ShaderMaterial,
-  type MeshBasicMaterial,
+  Vector3,
 } from 'three';
 import { release } from '../../domain/combat/constants';
+import { contactDepth } from '../../simulation/enemyRuntime';
 import type { Fighter } from '../../simulation/fighter';
+import { emitLight } from '../engine/bloom';
+import { bladeBase, bladeLength } from './bladeTrail';
+
+export function createLockedCut(actor: Group, blade: Group) {
+  const cut = new Mesh(
+    new OctahedronGeometry(1),
+    new MeshBasicMaterial({
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  if (import.meta.env?.DEV) cut.name = 'LockedCut';
+  actor.add(cut);
+  emitLight(cut);
+  const start = new Vector3(),
+    end = new Vector3(),
+    axis = new Vector3(),
+    up = new Vector3(0, 1, 0);
+  return ({ action, strike, now }: Fighter, length: number) => {
+    cut.visible = false;
+    if (action.kind !== 'RELEASE_MELEE' || !action.target || !action.hit || !strike) return;
+    const age = now - strike.tick;
+    if (strike.tick < action.activeAt || age < 0 || age >= 3) return;
+    if (!age) {
+      // 보정이 끝난 칼날에서 가장 가까운 곳을 한 번만 잡는다. 검이 빠져나간 뒤에 선을 끌지 않는다.
+      end.set(strike.x, strike.y, strike.z);
+      start.set(0, bladeBase, 0).applyMatrix4(blade.matrixWorld);
+      axis.copy(up).transformDirection(blade.matrixWorld);
+      const along = cut.position.subVectors(end, start).dot(axis);
+      start.addScaledVector(axis, Math.max(0, Math.min(along, bladeLength * length) - 0.16));
+      // 멀면 검에서 광선을 쏘지 않고 맞은 면에서 기체 중심까지의 짧은 칼금만 남긴다.
+      if (start.distanceTo(end) > bladeLength || along < 0) start.copy(end);
+      axis.subVectors(end, actor.position).setY(0).normalize();
+      end.addScaledVector(axis, contactDepth);
+      axis.subVectors(end, start).applyAxisAngle(up, -actor.rotation.y);
+      cut.scale.y = axis.length() * 0.5;
+      cut.quaternion.setFromUnitVectors(up, axis.normalize());
+      cut.material.color
+        .set(action.castPolarity === 'white' ? 0x96faff : 0xff2766)
+        .multiplyScalar(2.2);
+    }
+    cut.position
+      .lerpVectors(start, end, 0.5)
+      .sub(actor.position)
+      .applyAxisAngle(up, -actor.rotation.y);
+    cut.visible = true;
+    cut.scale.x = cut.scale.z = 0.045 * (1 - age / 3);
+    cut.material.opacity = 1 - age / 3;
+  };
+}
 
 export function createSlashEffect(actor: Group) {
   const arc = release.slashHalfAngle;
@@ -74,7 +127,7 @@ export function createSlashEffect(actor: Group) {
     const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
     const tension = wind * (1 - recovery);
     glow.opacity += 0.38 * tension;
-    trail.visible = now >= action.activeAt && now < action.recoveryAt + 7;
+    trail.visible = !action.target && now >= action.activeAt && now < action.recoveryAt + 7;
     if (!trail.visible) return;
     const dark = action.castPolarity === 'black';
     uniforms.accent.value.set(dark ? 0x0d0418 : 0x3cdeff);

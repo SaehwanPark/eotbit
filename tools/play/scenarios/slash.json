@@ -16,16 +16,16 @@
     },
     { "ticks": 8, "capture": true },
     {
-      "ticks": 6,
+      "ticks": 1,
       "expect": {
-        "events": [{ "type": "SLASH_HIT", "target": 1, "damage": 960 }],
+        "events": [{ "type": "SLASH_HIT", "tick": 421, "first": true, "target": 1, "damage": 960 }],
         "player": { "locked": null },
         "enemies": [{ "id": 1, "hp": 0 }],
         "progression": { "combo": { "count": 1, "polarity": "black" }, "resonance": 100 }
       },
       "capture": true
     },
-    { "ticks": 4, "expect": { "player": { "action": { "kind": "RELEASE_RECOVERY" } } } },
+    { "ticks": 9, "expect": { "player": { "action": { "kind": "RELEASE_RECOVERY" } } } },
     { "ticks": 12, "expect": { "player": { "action": { "kind": "LOCOMOTION" } } } }
   ]
 }

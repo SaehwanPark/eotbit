@@ -3,6 +3,7 @@ import { bladeBase, bladeLength, createBladeTrail } from './bladeTrail';
 import { createDischarge } from './discharge';
 import { stopBlade } from './bladeFloor';
 import { GroundStroke } from './groundStroke';
+import { createLockedCut } from './slashEffect';
 import { createAirStroke } from './airStroke';
 import { carry } from './carry';
 import { fitGrip } from './grip';
@@ -115,9 +116,10 @@ export function createSwordsman(kit: ArmorKit | null = null) {
     up = new Vector3(0, 1, 0),
     inverse = new Quaternion();
   const updateSaber = createSaberMotion(root, body, blade, light, glow);
-  const stroke = new GroundStroke();
+  const stroke = new GroundStroke(root);
   const fly = createAirStroke();
   const trail = createBladeTrail(root, blade);
+  const lockedCut = createLockedCut(root, blade);
   const discharge = createDischarge(root, blade);
   let danger = false;
   function update(world: World) {
@@ -330,6 +332,7 @@ export function createSwordsman(kit: ArmorKit | null = null) {
       stroke.turn + pivotYaw,
     );
     updateArmor();
+    lockedCut(fighter, length);
     trail(fighter, length, danger);
     return discharge(world, danger);
   }

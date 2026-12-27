@@ -238,12 +238,11 @@ export class Releases {
           action.power *
           fighter.stats.melee *
           damageScale(castPolarity, enemy.polarity, fighter.stats.oppositeBonus, action.multiplier);
-      world.emit({
-        type: 'SLASH_HIT',
-        tick,
-        first,
-        ...enemy.contact(tick, damage, castPolarity, -x, -z, 0.4),
-      });
+      const contact = enemy.contact(tick, damage, castPolarity, -x, -z, 0.4);
+      // 처치한 틱에 고정이 풀려도 검은 파편을 낸 그 지점을 지나간다.
+      if (first && action.target)
+        fighter.strike = { tick, x: contact.x, y: contact.y, z: contact.z };
+      world.emit({ type: 'SLASH_HIT', tick, first, ...contact });
       if (enemy.hp === 0) continue;
       enemy.poise -=
         release.poiseDamage * fighter.stats.poise * (action.power / offense.meleePower);

@@ -3,6 +3,7 @@ import {
   BoxGeometry,
   Color,
   InstancedMesh,
+  Line3,
   Matrix4,
   Mesh,
   Light,
@@ -363,6 +364,19 @@ export function inspectFrame(
   // 실제 접촉 메시의 중심 분산과 반경을 읽는다. 여러 적중이 겹치면 분산은 합친 값이다.
   const impact = scene.getObjectByName('ImpactFragments');
   const sweep = scene.getObjectByName('SlashSweep');
+  const cut = scene.getObjectByName('LockedCut');
+  // 접점에 남긴 선의 양 끝과 보정된 날 사이의 실제 거리를 읽는다.
+  let lockedCut = null;
+  if (cut?.visible) {
+    const start = new Vector3(0, -1, 0).applyMatrix4(cut.matrixWorld);
+    const end = new Vector3(0, 1, 0).applyMatrix4(cut.matrixWorld);
+    const edge = new Line3(
+      new Vector3(0, bladeBase, 0).applyMatrix4(blade.matrixWorld),
+      new Vector3(0, bladeBase + bladeLength * length, 0).applyMatrix4(blade.matrixWorld),
+    );
+    const gap = start.distanceTo(edge.closestPointToPoint(start, true, new Vector3()));
+    lockedCut = { start: start.toArray(), end: end.toArray(), gap };
+  }
   const homing = scene.getObjectByName('HomingStreaks');
   const sparks = [];
   if (impact instanceof InstancedMesh && impact.visible) {
@@ -426,6 +440,7 @@ export function inspectFrame(
     foot: sample(new Vector3(world.x, world.ground, world.z)).center,
     sparks,
     sweep: !!sweep?.visible,
+    lockedCut,
     homing: homing instanceof InstancedMesh && homing.visible ? homing.count : 0,
     lights,
     pointLights,
