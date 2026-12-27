@@ -198,6 +198,26 @@
 .enemy-gauge i {
   background: #ff8d92;
 }
+#stamina-track::after {
+  content: '';
+  position: absolute;
+  /* 양쪽 여백 1px를 제외한 채움 너비에 맞춘다. */
+  left: calc(1px + (100% - 2px) * var(--dodge-cost));
+  transform: translateX(-50%);
+  top: -4px;
+  bottom: -2px;
+  width: 9px;
+  border-top: 3px solid;
+  color: #668584;
+  background: linear-gradient(currentColor 0 0) center / 3px 100% no-repeat;
+  filter: drop-shadow(0 0 1px #051e27) drop-shadow(0 0 1px #051e27);
+}
+#stamina-track.has-dodge-stamina::after {
+  color: #d0ffea;
+}
+#stamina-track:not(.has-dodge-stamina) #stamina {
+  background: #5b9b8b;
+}
 #hud .stat:last-child .track::after {
   content: '';
   position: absolute;

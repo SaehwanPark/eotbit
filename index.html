@@ -22,7 +22,7 @@
             </div>
             <div class="stat">
               <span>기력</span>
-              <div class="track"><i id="stamina"></i></div>
+              <div class="track" id="stamina-track"><i id="stamina"></i></div>
               <strong id="stamina-value">100</strong>
             </div>
             <div class="stat">
@@ -130,6 +130,8 @@
               <kbd>Space</kbd> 점프, 공중 좌클릭 내려치기<br />
               <kbd>WASD</kbd>를 두 번 누르거나 <kbd>Ctrl</kbd>과 함께 눌러 대시하고, 이동 키를
               유지해 질주하세요. 브라우저 단축키와 겹치면 이동 중 <kbd>V</kbd>를 누르세요.<br />
+              지상 대시 한 번에 드는 기력은 <span id="guide-dodge-cost"></span>입니다. 남은 기력이
+              그보다 많을 때만 기력 막대의 눈금이 밝아집니다.<br />
               <label
                 ><input type="checkbox" id="double-tap" checked /> 이동 키를 두 번 눌러 대시</label
               >

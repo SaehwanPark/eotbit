@@ -177,6 +177,10 @@ export class Fighter {
     );
   }
 
+  get hasDodgeStamina() {
+    return this.stamina > movement.dodgeCost;
+  }
+
   private changeSword() {
     const change = switchSword({
       action: this.snapshot(),
@@ -336,7 +340,7 @@ export class Fighter {
     if (pending.has(control.switch) && this.rhythmReady && this.changeSword()) return;
 
     if (this.action.kind === 'LOCOMOTION' || this.action.kind === 'GUARD') {
-      if (pending.has(control.dodge) && this.stamina > movement.dodgeCost) {
+      if (pending.has(control.dodge) && this.hasDodgeStamina) {
         pending.consume(control.dodge);
         this.spend(movement.dodgeCost);
         this.action = {
