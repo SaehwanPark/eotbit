@@ -5,6 +5,8 @@ import {
   Mesh,
   Light,
   PointLight,
+  Raycaster,
+  type Object3D,
   Vector3,
   type Group,
   type PerspectiveCamera,
@@ -14,6 +16,42 @@ import type { World } from '../../simulation/worldRuntime';
 import { floorAt } from '../visuals/bladeFloor';
 import { bladeBase, bladeLength } from '../visuals/bladeTrail';
 import { gripSpacing } from '../visuals/grip';
+
+// 검과 코어가 화면에서 겹쳐도 코어가 앞에 있으면 보인다. 전조·표식은 제외하고
+// 불투명한 기사 메시가 코어의 중앙과 반경 0.23m 원 위 8곳까지의 선을 막는지 센다.
+function armorCover(root: Object3D, camera: PerspectiveCamera) {
+  const parts: Mesh[] = [];
+  root.traverseVisible((part) => {
+    if (
+      part instanceof Mesh &&
+      !Array.isArray(part.material) &&
+      part.material.depthWrite &&
+      !part.material.transparent
+    )
+      parts.push(part);
+  });
+  const ray = new Raycaster();
+  ray.ray.origin.setFromMatrixPosition(camera.matrixWorld);
+  const point = new Vector3();
+  return (transform: Matrix4) => {
+    let hidden = 0,
+      mantle = 0;
+    for (let i = 0; i <= 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      const radius = i === 0 ? 0 : 0.23;
+      point.set(radius * Math.cos(angle), radius * Math.sin(angle), 0).applyMatrix4(transform);
+      ray.ray.direction.subVectors(point, ray.ray.origin);
+      ray.far = ray.ray.direction.length();
+      ray.ray.direction.normalize();
+      const first = ray.intersectObjects(parts, false)[0];
+      if (!first) continue;
+      hidden++;
+      // 불투명한 기사 부품 중 천만 평면이다. 코어를 먼저 가린 부품 하나만 센다.
+      if (first.object instanceof Mesh && first.object.geometry.type === 'PlaneGeometry') mantle++;
+    }
+    return { hidden, mantle };
+  };
+}
 
 // 수동 재생에서만, 실제 렌더 직후의 삼차원 위치와 바닥 투영을 CSS 픽셀로 대조한다.
 export function inspectFrame(
@@ -73,6 +111,11 @@ export function inspectFrame(
   }
   let lights = 0,
     pointLights = 0;
+  const knightRoot =
+    world.field?.layout.stageId === 1 && world.field.boss?.kind === 'eclipse'
+      ? scene.getObjectByName('RulerTorso')?.parent
+      : null;
+  const cover = knightRoot?.visible ? armorCover(knightRoot, camera) : null;
   const cores = [];
   const transform = new Matrix4();
   for (const name of ['DroneCoreWhite', 'DroneCoreBlack']) {
@@ -82,9 +125,19 @@ export function inspectFrame(
       core.getMatrixAt(i, transform);
       transform.premultiply(core.matrixWorld);
       const aim = new Vector3(0, 0, 1).transformDirection(transform);
+      const center = new Vector3().setFromMatrixPosition(transform);
+      const depth = -center.clone().applyMatrix4(camera.matrixWorldInverse).z;
+      const span = new Vector3().setFromMatrixColumn(transform, 0).length();
+      const hit = cover?.(transform);
       cores.push({
         black: name === 'DroneCoreBlack',
-        ...sample(new Vector3().setFromMatrixPosition(transform)),
+        ...sample(center),
+        covered: hit?.hidden ?? 0,
+        mantle: hit?.mantle ?? 0,
+        pixelsPerUnit:
+          depth > 0
+            ? (span * canvas.clientHeight * 0.5 * camera.projectionMatrix.elements[5]) / depth
+            : 0,
         dx: aim.x,
         dy: aim.y,
         dz: aim.z,
@@ -103,12 +156,29 @@ export function inspectFrame(
     }
   }
   type Marker = ReturnType<typeof sample>;
-  let keeper: Marker | null = null;
+  const bossParts: {
+    core: Marker | null;
+    visor: Marker | null;
+    breast: Marker | null;
+    sword: { base: Marker; handle: Marker; tip: Marker } | null;
+  } = { core: null, visor: null, breast: null, sword: null };
   const rays: { start: Marker; end: Marker; radius: number }[] = [];
   const signals: { name: string; center: Marker; rim: Marker[] }[] = [];
   scene.traverseVisible((object) => {
     const matrix = object.matrixWorld;
-    if (object.name === 'KeeperCore') keeper = sample(new Vector3().setFromMatrixPosition(matrix));
+    if (object.name === 'KeeperCore')
+      bossParts.core = sample(new Vector3().setFromMatrixPosition(matrix));
+    if (object.name === 'RulerTorso') {
+      bossParts.visor = sample(new Vector3(0, 0.998, 0.377).applyMatrix4(matrix));
+      bossParts.breast = sample(new Vector3(0, 0.45, 0.381).applyMatrix4(matrix));
+    }
+    if (object.name === 'RulerSword') {
+      bossParts.sword = {
+        handle: sample(new Vector3().setFromMatrixPosition(matrix)),
+        base: sample(new Vector3(0, 0.33, 0).applyMatrix4(matrix)),
+        tip: sample(new Vector3(0, 2.43, 0).applyMatrix4(matrix)),
+      };
+    }
     if (object.name === 'BeamTube') {
       rays.push({
         start: sample(new Vector3(0, -0.5, 0).applyMatrix4(matrix)),
@@ -140,7 +210,11 @@ export function inspectFrame(
     pointLights,
     cores,
     lenses,
-    keeper: keeper as Marker | null,
+    keeper: bossParts.core,
+    knight:
+      bossParts.visor && bossParts.breast && bossParts.sword
+        ? { visor: bossParts.visor, breast: bossParts.breast, ...bossParts.sword }
+        : null,
     rays,
     signals,
     beams: world.barrage.beams
