@@ -15,13 +15,14 @@
           "kills": 3,
           "resonance": 450
         },
-        "progression": { "combo": { "count": 0 }, "heals": 1 },
+        "progression": { "combo": { "count": 0 } },
         "events": [
           { "type": "COMBO_ADVANCED", "polarity": "white", "count": 1 },
           { "type": "COMBO_ADVANCED", "polarity": "white", "count": 2 },
           {
             "type": "COMBO_3_COMPLETED",
-            "polarity": "white"
+            "polarity": "white",
+            "heals": 1
           },
           {
             "type": "ARENA_CLEARED",
