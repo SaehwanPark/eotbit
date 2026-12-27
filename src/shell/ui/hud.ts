@@ -145,7 +145,7 @@ function openingHint(world: World, boss: Boss) {
   const distance = Math.hypot(boss.x - world.x, boss.z - world.z);
   const charged = fighter.gauge >= releaseThreshold;
   if (!charged && (distance > 2.8 || remaining < 36)) return '무방비';
-  if (fighter.polarity === boss.polarity) return '무방비  ·  Shift 반대 색';
+  if (fighter.polarity === boss.polarity) return '무방비  ·  Shift 보스와 반대 색';
   if (!charged) return '무방비  ·  약공격';
   return distance <= 3 ? '무방비  ·  F 근접 반격' : '무방비  ·  E 원거리 반격';
 }
