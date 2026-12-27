@@ -83,7 +83,6 @@ function fieldGuide(world: World) {
   element('restart-key').hidden = true;
   element('heal-key').hidden = false;
   element('restart-label').textContent = '마지막 비석으로 복귀';
-  let lastSite = -1;
   let lastDistance = -1;
   let lastTick = -1;
   return () => {
@@ -101,10 +100,6 @@ function fieldGuide(world: World) {
         (field.shortcut.riding
           ? field.shortcut.upper.site
           : (field.snow?.target(world) ?? section?.route.to ?? field.next)));
-    if (current.id !== lastSite) {
-      lastSite = current.id;
-      site.textContent = current.name;
-    }
     const spur = field.layout.graph.routes.find(
       (r) => r.from === current && r.to.kind === 'branch',
     )?.to;
