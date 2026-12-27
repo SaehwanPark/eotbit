@@ -328,6 +328,53 @@ kbd {
   background: linear-gradient(90deg, #427784, #29475c);
   border-left-color: #b4f8ff;
 }
+#shrine section:has(.core-preview) {
+  max-height: none;
+}
+#shrine .core-preview {
+  width: 100%;
+  table-layout: fixed;
+  margin-top: 1.1em;
+  padding: 0.6em 0.9em 0;
+  border-top: 1px solid #79a9b96b;
+  border-spacing: 0;
+  font-size: 0.95em;
+  line-height: 1.85;
+  text-align: left;
+  white-space: nowrap;
+}
+#shrine .core-preview thead {
+  font-size: 0.86em;
+  color: #abd0db;
+}
+#shrine .core-preview th {
+  text-align: inherit;
+  font-weight: inherit;
+}
+#shrine .core-preview th:first-child {
+  width: 26%;
+}
+#shrine .core-preview th:last-child {
+  width: 40%;
+}
+#shrine .core-preview .changed,
+#shrine .next-core {
+  color: #b4f8ff;
+  font-weight: bold;
+}
+#shrine article ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#shrine article li,
+#shrine article ul + div {
+  margin: 0.5em 0;
+  text-wrap: balance;
+}
+#shrine article ul + div {
+  color: #bfdae1;
+}
 #shrine article {
   align-self: start;
   min-height: 16em;
