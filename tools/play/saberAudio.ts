@@ -87,7 +87,8 @@ try {
     ['동색', ['snap', 'rebound']],
     ['두 표적', ['snap', 'sear']],
     ['허공', ['snap']],
-    ['공중', ['swing']],
+    ['공중', ['plungeDraw', 'swing']],
+    ['착지로 거둠', ['plungeDraw', 'plungeFold']],
   ] as const) {
     await page.keyboard.press('r');
     await step();
@@ -107,12 +108,14 @@ try {
       await page.keyboard.up('v');
       await page.keyboard.up('w');
     }
-    if (kind === '공중') await page.keyboard.press('Space');
+    const aerial = kind === '공중' || kind === '착지로 거둠';
+    if (aerial) await page.keyboard.press('Space');
+    if (kind === '착지로 거둠') await step(37);
     const start = (await state()).starts.length;
     await page.mouse.click(640, 360);
     await step(11);
     assert.deepEqual((await state()).starts.slice(start), expected, kind);
-    if (kind === '공중') continue;
+    if (aerial) continue;
     await step(16);
     const second = (await state()).starts.length;
     await page.mouse.click(640, 360);

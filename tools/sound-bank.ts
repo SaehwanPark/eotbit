@@ -236,9 +236,28 @@ const score: Record<Cue, readonly Voice[]> = {
     [1760, 0.081, 0.17, 1760, 0.029],
     [2644, 0.03, 0.086, 2644, 0.029],
   ],
+  plungeDraw: [],
+  plungeFold: [],
 };
 
 const rate = 24000;
+// 칼을 들 때 넓어지는 바람 대역을 발이 닿으면 좁힌다. 금속성 배음과 충격의 첫머리는 뺀다.
+function plungeWind(samples: Float32Array, closing: boolean) {
+  const random = mulberry32(closing ? 281 : 280);
+  let air = 0,
+    low = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const u = i / samples.length;
+    const width = closing ? (1 - u) ** 2 : u;
+    const cutoff = 420 + 1540 * width;
+    air += (random() * 2 - 1 - air) * (1 - Math.exp((-2 * Math.PI * cutoff) / rate));
+    low += (air - low) * 0.07;
+    const envelope = closing
+      ? Math.sin(Math.PI * Math.min(0.5, 2.6 * u)) * (1 - u) ** 1.6
+      : Math.sin(Math.PI * Math.min(0.5, 0.7 * u)) ** 2 * Math.min(1, 4 * (1 - u));
+    samples[i] = (air - low) * envelope * (closing ? 0.32 : 0.19);
+  }
+}
 const map = spriteMap();
 const length = Object.values(map).reduce((n, [, ms]) => n + (ms + 24) * (rate / 1000), 0);
 const wav = Buffer.alloc(length * 2 + 44);
@@ -292,6 +311,8 @@ for (const name of Object.keys(score) as Cue[]) {
     for (let i = lag; i < samples.length; i++)
       samples[i] = samples[i]! + dry[i - lag]! * 0.139 * Math.exp(-delay * 13);
   }
+  // 착지 뒤 울림이 남지 않도록 반사음을 넣지 않은 바람만 쓴다.
+  if (name === 'plungeDraw' || name === 'plungeFold') plungeWind(samples, name === 'plungeFold');
   for (let i = 0; i < samples.length; i++) {
     const fade = Math.min(1, (samples.length - 1 - i) / 72);
     const value = Math.tanh(samples[i]! * 1.55) * 0.66 * fade;

@@ -116,6 +116,7 @@ export function soundDirector(manual: boolean) {
       pool: 1,
       sprite: spriteMap(),
       onend: ended,
+      onfade: ended,
       onloaderror: () => {
         failed = true;
         show();
@@ -199,9 +200,10 @@ export function soundDirector(manual: boolean) {
   });
   function fadeTail(voice: Voice) {
     const { sound, id, cue } = voice;
-    if (voice.fading || !isSaberCue(cue) || !sound.playing(id)) return;
+    if (voice.fading || !sound.playing(id)) return;
+    const gain = isSaberCue(cue) ? saberCues[cue][3] : 0.56;
     voice.fading = true;
-    sound.fade(saberCues[cue][3] * effects, 0, 45, id);
+    sound.fade(gain * effects, 0, cue === 'plungeDraw' ? 14 : 45, id);
   }
   function playSound(event: GameEvent, world: World) {
     if (event.type !== 'BOSS_DEFEATED' || (!bgmMuted && !document.hidden && bgm > 0))
@@ -290,6 +292,18 @@ export function soundDirector(manual: boolean) {
     }
     const { action } = world.fighter;
     if (!Howler.usingWebAudio || Howler.ctx.state === 'running') {
+      // 착지와 타격 검사가 모두 끝난 뒤에만 바람을 풀어 준다. 접촉음의 첫머리는 비운다.
+      if (world.fighter.interruptedPlungeAt === world.tick) {
+        for (const voice of playing) if (voice?.cue === 'plungeDraw') fadeTail(voice);
+        emit('plungeFold', world.tick, 0);
+      } else if (
+        action.kind === 'ATTACK' &&
+        action.aerial &&
+        action.activeAt === world.tick &&
+        action.firstHit === null
+      ) {
+        emit('swing', world.tick, 0);
+      }
       if (world.tick === pairAt && world.rewards.combo.count === 2 && world.fighter.hp > 0)
         emit('pair', world.tick, 0);
       if (world.gait.brakedAt === world.tick) emit('brake', world.tick, 0);

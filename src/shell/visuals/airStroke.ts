@@ -38,6 +38,13 @@ const stop = new Pose(
   -0.175,
   0.054,
 );
+// 내밀던 팔꿈치를 옆구리로 당긴다. 막기와 반대쪽인 오른 어깨 밖에 날을 세운다.
+const fold = new Pose(
+  new Vector3(-0.416, -0.754, -0.085),
+  0,
+  new Vector3(0.215, 1.455, -0.307),
+  new Vector3(0.285, 0.956, 0.063),
+);
 
 // 평지의 42틱을 재지 않는다. 낙하 거리에 맞춰 정점에서 수평으로 벌렸던
 // 팔을 모으고 발이 바닥에 가까워지면 원래의 파지로 돌아온다.
@@ -74,6 +81,7 @@ function absorb(landing: number, ready: Pose) {
 
 export function createAirStroke() {
   const ready = new Pose(),
+    tucked = new Pose(),
     current = new Pose(),
     last = new Pose();
   const hand = new Vector3(),
@@ -149,11 +157,31 @@ export function createAirStroke() {
     if (airborne) balance(world, ready);
     else if (fighter.recoveringLanding) absorb(world.gait.landing, ready);
     if (!attacking) {
+      const interrupted = fighter.interruptedPlungeAt;
+      if (!airborne && fighter.recoveringLanding && Number.isFinite(interrupted)) {
+        const elapsed = now - interrupted;
+        const raised = lastAttack === interrupted - 1;
+        // 착지 반동을 무릎으로 받고, 아직 검을 들지 못했다면 작게 접는다.
+        const pull = raised ? opening : 0;
+        const retract = smoothstep(elapsed + 1, 0, 3);
+        const release = smoothstep(elapsed, 4, 11);
+        tucked.mix(ready, fold, (0.35 + 0.65 * pull) * (1 - release));
+        current.mix(raised ? last : ready, tucked, retract);
+        const weight = world.gait.landing * (1 - release);
+        current.center.copy(ready.center);
+        current.center.y -= 0.047 * weight;
+        current.center.z += 0.107 * weight;
+        // 가슴 앞을 다시 베지 않도록 검끝을 옆으로 돌린 뒤에 손을 푼다.
+        current.direction.z += 0.52 * Math.sin(release * Math.PI) * pull;
+        current.direction.normalize();
+        place(world, root, body, blade);
+        return pull * (1 - release);
+      }
       if (now - lastAttack > 7) {
         ready.place(body, blade);
         return 0;
       }
-      // 전환이나 이른 착지가 판정을 끝내도 직전의 팔부터 거둔다.
+      // 전환하거나 가격을 마친 뒤에는 직전의 팔부터 거둔다.
       // 무릎 압축은 착지와 같은 틱에 작동한다.
       const resume = smoothstep(now - lastAttack, 0, 7);
       current.mix(last, ready, resume);
