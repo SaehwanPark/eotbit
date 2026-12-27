@@ -1,3 +1,5 @@
+import { droneJoint } from './droneJoint';
+import { weather } from './grain';
 import { emitLight } from '../engine/bloom';
 import {
   BoxGeometry,
@@ -70,14 +72,17 @@ function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>
       new TorusGeometry(0.43, 0.05, 6, black ? 4 : 32).translate(0, 0, 0.18),
       rim,
     );
+    const { socket, slider } = droneJoint(black);
     const casing = shells.map((source, i) => {
       const material = source.material.clone();
       if (black) material.color.multiplyScalar(i ? 0.55 : 0.34);
-      const mesh = new Mesh(source.geometry, material);
+      material.metalness = i ? 0.29 : 0.48;
+      material.roughness = i ? 0.43 : 0.35;
+      const mesh = new Mesh(source.geometry, weather(material, 'iron'));
       mesh.castShadow = i === 0;
       return mesh;
     });
-    return [core, ...casing, ring];
+    return { fixed: [core, casing[0]!, ring, socket], joint: [casing[1]!, slider] };
   }
   const armor = new MeshStandardMaterial({
     color: black ? 0x405766 : 0x8ca7b4,
@@ -122,18 +127,21 @@ function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>
   }
   const hull = new Mesh(mergeGeometries(wings), armor);
   hull.castShadow = true;
-  return [
-    core,
-    hull,
-    new Mesh(mergeGeometries(trims), plate),
-    new Mesh(
-      mergeGeometries([
-        mergeGeometries(lights).toNonIndexed(),
-        ...(lens ? [] : [new OctahedronGeometry(0.125).translate(0, 0, 0.365)]),
-      ]),
-      rim,
-    ),
-  ];
+  return {
+    fixed: [
+      core,
+      hull,
+      new Mesh(mergeGeometries(trims), plate),
+      new Mesh(
+        mergeGeometries([
+          mergeGeometries(lights).toNonIndexed(),
+          ...(lens ? [] : [new OctahedronGeometry(0.125).translate(0, 0, 0.365)]),
+        ]),
+        rim,
+      ),
+    ],
+    joint: [],
+  };
 }
 
 export async function createDrones(scene: Scene, world: World) {
@@ -167,17 +175,21 @@ export async function createDrones(scene: Scene, world: World) {
     batches.push(mesh);
     return mesh;
   }
-  const packs = {
-    white: shellParts(false, shells, align).map(batch),
-    black: shellParts(true, shells, align).map(batch),
-  };
+  function packParts(black: boolean) {
+    const { fixed, joint } = shellParts(black, shells, align);
+    return [
+      ...fixed.map((model) => ({ mesh: batch(model), followsWing: false })),
+      ...joint.map((model) => ({ mesh: batch(model), followsWing: true })),
+    ];
+  }
+  const packs = { white: packParts(false), black: packParts(true) };
   const lens = align
     ? batch(new Mesh(new OctahedronGeometry(0.156).translate(0, 0, 0.365), new MeshBasicMaterial()))
     : null;
   if (import.meta.env.DEV) {
     if (lens) lens.name = 'DroneLens';
-    packs.white[0]!.name = 'DroneCoreWhite';
-    packs.black[0]!.name = 'DroneCoreBlack';
+    packs.white[0]!.mesh.name = 'DroneCoreWhite';
+    packs.black[0]!.mesh.name = 'DroneCoreBlack';
   }
   const shadows = batch(shadow);
   const metal = new MeshStandardMaterial({
@@ -269,8 +281,9 @@ export async function createDrones(scene: Scene, world: World) {
         movePlate(plate, focus, shot.recoil, world.tick + enemy.id);
         moving.multiplyMatrices(pose.matrix, plate);
       }
-      for (const mesh of pack) {
-        mesh.setMatrixAt(mesh.count, shells && mesh === pack[2] ? moving : pose.matrix);
+      for (const { mesh, followsWing } of pack) {
+        // 날개와 그 위의 걸쇠만 조준·반동을 함께 따른다.
+        mesh.setMatrixAt(mesh.count, followsWing && shot ? moving : pose.matrix);
         if (mesh.material instanceof MeshBasicMaterial)
           tint.set(hit > 0.7 ? 0xffffff : accent).multiplyScalar(1 + 0.18 * breathe);
         else tint.set(0xffffff).multiplyScalar(1 + hit * 3.2);
