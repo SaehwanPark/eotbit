@@ -572,7 +572,15 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
     health(fighter.hp, fighter.stats.maxHp);
     energy(Math.floor(fighter.gauge + 1e-8));
     const charged = fighter.gauge >= releaseThreshold;
+    // 탈진이 끝나기 전에도 기력은 회복된다. 키의 채움은 지상에서 해방할 수 있을 때만 돌려준다.
+    const canRelease =
+      charged &&
+      fighter.hp > 0 &&
+      fighter.action.kind === 'LOCOMOTION' &&
+      !fighter.airborne &&
+      !fighter.recoveringLanding;
     hud.classList.toggle('charged', charged);
+    hud.classList.toggle('release-ready', canRelease);
     if (ready.hidden === charged) ready.hidden = !charged;
     if (charged) {
       const label =

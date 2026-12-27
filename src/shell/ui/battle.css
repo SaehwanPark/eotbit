@@ -208,7 +208,7 @@
   filter: drop-shadow(0 0 2px #072c3b);
 }
 
-#hud.charged .releases kbd {
+#hud.release-ready .releases kbd {
   color: #0b2131;
   background: #fff4cf;
   border-color: white;
