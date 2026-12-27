@@ -277,7 +277,7 @@ const feedback = {
   PIERCE: '방어 관통',
   HIT: '',
   EVADE: '회피',
-  BLOCK: '돌격 방어',
+  BLOCK: '방어 · 무피해',
   ENEMY_PARRIED: '쳐내기 성공  ·  무방비',
   PERFECT_BEAM: '빔 완벽 흡수',
   ABSORB_BEAM: '빔 흡수',
@@ -309,8 +309,16 @@ export function promptFor(world: World) {
     tick - fighter.defenseAt < 36 &&
     fighter.lastDefense &&
     (fighter.lastDefense !== 'ABSORB_BEAM' || world.barrage.absorbing)
-  )
+  ) {
+    // 같은 틱에 다른 공격으로 체력을 잃어도 참격 방어에는 손실을 붙이지 않는다.
+    if (
+      fighter.lastDefense === 'BLOCK' &&
+      fighter.lastDefenseSource === 'charge' &&
+      fighter.lastDamage === fighter.defenseAt
+    )
+      return '돌격 방어 · 체력 감소';
     return feedback[fighter.lastDefense];
+  }
   const campaign = world.campaign;
   if (campaign) {
     const { traversal, shortcut } = world.field!;
