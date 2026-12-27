@@ -18,7 +18,12 @@ export function contactPoint(out: Vector3, world: World) {
 
 const up = new Vector3(0, 1, 0);
 export function beamEndpoint(out: Vector3, world: World, beam: Beam) {
-  if (!beam.blocked) return out.set(beam.endX, beam.endGround + hazards.playerHeight, beam.endZ);
+  if (!beam.contact) return out.set(beam.endX, beam.endGround + hazards.playerHeight, beam.endZ);
+  if (!beam.blocked) {
+    const { x, y, z } = beam.entryNormal;
+    const r = hazards.playerRadius;
+    return out.set(world.x + r * x, world.ground + hazards.playerHeight + r * y, world.z + r * z);
+  }
   contactPoint(out, world).applyAxisAngle(up, -world.facing);
   return out.set(out.x + world.x, out.y + world.ground, out.z + world.z);
 }
@@ -26,6 +31,7 @@ export function beamEndpoint(out: Vector3, world: World, beam: Beam) {
 export function beamFx(scene: Scene, beam: Beam) {
   const uniforms = {
     activeBeam: { value: false },
+    onBody: { value: false },
     dark: { value: false },
     time: { value: 0 },
     distanceToEnd: { value: 0 },
@@ -52,7 +58,7 @@ export function beamFx(scene: Scene, beam: Beam) {
       varying float inner;
       varying vec3 surface, eye, axis;
       uniform float time, distanceToEnd;
-      uniform bool dark, activeBeam;
+      uniform bool dark, activeBeam, onBody;
       void main() {
         vec3 glow = dark ? vec3(2.1,0.028,0.36) : vec3(0.08,1.13,1.9);
         vec3 core = dark ? vec3(.012,.002,.027) : vec3(1.54,2.1,2.4);
@@ -75,6 +81,12 @@ export function beamFx(scene: Scene, beam: Beam) {
         } else {
           float outside=1.-smoothstep(.01,.19,facing);
           float strand=.48*helix+.19*outside+.055*sparks;
+          if(onBody){
+            // 나선을 체표 직전의 짧은 갈라짐으로 모은다. 종점 뒤로 별도 잔광을 남기지 않는다.
+            float remaining=distanceToEnd-along;
+            float edge=1.-smoothstep(.012,.085,remaining);
+            strand=mix(.12+.34*edge,strand,smoothstep(.0,.38,remaining));
+          }
           vec3 tint=mix(glow*.52,core,center);
           tint+=glow*strand;
           gl_FragColor=vec4(tint,min(1.,.065+center*.22+strand));
@@ -111,6 +123,7 @@ export function beamFx(scene: Scene, beam: Beam) {
     cylinder.scale.set(r, span, r);
     uniforms.dark.value = beam.color === 'black';
     uniforms.activeBeam.value = tick >= beam.firesAt;
+    uniforms.onBody.value = !!beam.contact && !beam.blocked;
     uniforms.time.value = tick / 60;
     uniforms.distanceToEnd.value = span;
   };

@@ -125,7 +125,10 @@ export class Barrage {
     this.counters.pending.length = 0;
     this.waves.length = 0;
     this.shots.count = 0;
-    for (const beam of this.beams) beam.active = beam.blocked = false;
+    for (const beam of this.beams) {
+      beam.active = false;
+      beam.contact = null;
+    }
   }
 
   update(world: World, prevX: number, prevZ: number, prevGround = world.ground) {
@@ -175,10 +178,11 @@ export class Barrage {
     for (const beam of this.beams) {
       if (world.fighter.hp > 0 && beam.active) beam.advance(world);
     }
-    // 십자 빔에서 뒤에 처리한 광선이 가드를 깨면 먼저 막았던 접점도 그 틱에 지운다.
+    // 십자 빔에서 뒤의 광선이 막기를 깨면 검의 접점도 그 틱에 체표로 옮긴다.
     let blocked = false;
     for (const beam of this.beams) {
-      if (!beam.active || world.fighter.action.kind !== 'GUARD') beam.blocked = false;
+      if (!beam.active) beam.contact = null;
+      else if (beam.blocked && world.fighter.action.kind !== 'GUARD') beam.contact = 'GUARD_BREAK';
       blocked ||= beam.blocked;
     }
     if (blocked && !this.absorbing) this.absorbedAt = world.tick;
