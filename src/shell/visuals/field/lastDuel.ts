@@ -13,7 +13,7 @@ import {
   SphereGeometry,
   type Scene,
 } from 'three';
-import { sunsetSilence } from '../../../domain/progression/story';
+import { sunsetSilence, sunsetTicks } from '../../../domain/progression/story';
 import { sweepReach } from '../../../simulation/bosses/night';
 import type { Field } from '../../../simulation/field/field';
 import type { World } from '../../../simulation/worldRuntime';
@@ -23,13 +23,19 @@ import { Masonry } from './masonry';
 const progress = (n: number) => Math.max(0, Math.min(1, n));
 const pitchBlack = 0x171423;
 
-function palm() {
+function palm(extended = false) {
   const hand = new Masonry();
-  hand.block(0, 0, 0, 1.08, 1.38, 0.44, pitchBlack);
-  for (let i = -2; i <= 2; i++) {
+  hand.block(0, extended ? -0.22 : 0, 0, 1.08, extended ? 1.78 : 1.38, 0.44, pitchBlack);
+  const fingers = extended ? [-1.5, -0.5, 0.5, 1.5] : [-2, -1, 0, 1, 2];
+  for (const i of fingers) {
     const length = 1.32 - Math.abs(i) * 0.27;
     hand.block(i * 0.29, 0.49 + length * 0.5, 0, 0.205, length, 0.22, pitchBlack, -i * 0.145);
     hand.block(i * 0.33, 0.52 + length, 0.11, 0.17, 0.36, 0.38, 0x53415c, -i * 0.19);
+  }
+  if (extended) {
+    // 일몰 전용 손목과 짧게 벌어진 엄지로 지평선 아래 연결을 만든다.
+    hand.block(-0.58, 0.2, 0.02, 0.25, 0.58, 0.24, pitchBlack, -0.58);
+    hand.block(-0.82, 0.02, 0.11, 0.17, 0.28, 0.38, 0x53415c, -0.58);
   }
   return hand.mesh();
 }
@@ -91,7 +97,7 @@ function apparition() {
       color: 0xf4c380,
       wireframe: true,
       transparent: true,
-      opacity: 0.105,
+      opacity: 0.07,
       depthWrite: false,
     }),
   );
@@ -118,7 +124,7 @@ export function lastDuel(scene: Scene, field: Field) {
     new MeshBasicMaterial({ color: 0xffe2ac, fog: false }),
   );
   disc.add(ring);
-  const claw = palm();
+  const claw = palm(true);
   claw.scale.setScalar(4.8);
   const pivot = new Group();
   const gold = new MeshBasicMaterial({ color: 0xffc455 });
@@ -174,8 +180,20 @@ export function lastDuel(scene: Scene, field: Field) {
     const x = arena.x + Math.sin(a) * 65,
       z = arena.z + Math.cos(a) * 65;
     if (Math.abs(x) < 23 && z > arena.z) continue;
-    banks.block(x, -1, z, 29, 8 + (i % 4), 23, i % 2 ? 0x7d975c : 0x577448, 0, a, hill);
-    if (i % 3 === 1) banks.block(x, 12, z, 2.6, 13, 3, 0x716e65, 0.13);
+    const hillColor = i % 3 === 0 ? 0x354b44 : i % 2 ? 0x4e6255 : 0x40584d;
+    banks.block(
+      x,
+      -2 + (i % 3) * 0.35,
+      z,
+      22 + (i % 4) * 2.4,
+      6.5 + (i % 5) * 0.8,
+      19 + (i % 3) * 2,
+      hillColor,
+      0,
+      a,
+      hill,
+    );
+    if (i % 3 === 1) banks.block(x, 10, z, 2.6, 10 + (i % 4), 3, 0x5b5e59, 0.13);
   }
   const meadow = banks.mesh();
   if (import.meta.env?.DEV) meadow.name = 'RiftMeadow';
@@ -193,11 +211,17 @@ export function lastDuel(scene: Scene, field: Field) {
         ? progress((tick - night.secondAt) / 164)
         : Number(c.data.bosses.eclipse);
     disc.visible = !after && w.z < arena.z + 105;
-    disc.position.set(arena.x, arena.elevation + 17 - 22 * progress(age / 188), arena.z - 58);
+    // 마지막 60틱에는 해가 산 뒤로 낮아져 손의 역광이 자연스럽게 닫힌다.
+    const sunsetDrop = progress((age - (sunsetTicks - 60)) / 60);
+    disc.position.set(
+      arena.x,
+      arena.elevation + 17 - 15 * progress(age / (sunsetTicks - 60)) - 17 * sunsetDrop,
+      arena.z - 58,
+    );
     claw.visible = sunset && age >= sunsetSilence;
     claw.position.set(
       arena.x,
-      arena.elevation - 10 + progress((age - sunsetSilence) / 121) * 19,
+      arena.elevation - 12 + progress((age - sunsetSilence) / 121) * 14.5 - 16 * sunsetDrop,
       arena.z - 48,
     );
     claw.rotation.z = 0.21 - 0.34 * progress((age - sunsetSilence) / 130);
@@ -234,7 +258,7 @@ export function lastDuel(scene: Scene, field: Field) {
     body.rotation.x = tick < night.groggyUntil ? 0.67 : night.charge === 'rush' ? 0.45 : 0;
     light.color.setHex(night.polarity === 'white' ? 0xbdfaff : 0xff315e);
     shield.visible = night.shielding;
-    shield.material.opacity = night.interlude ? 0.18 : 0.105;
+    shield.material.opacity = night.interlude ? 0.13 : 0.07;
     for (const { shape, color } of glyphs)
       shape.visible = night.shielding && !night.interlude && !night.extinguished.has(color);
     for (const { s, shoulder, elbow } of arms) {
