@@ -21,7 +21,103 @@ import type { World } from '../../../simulation/worldRuntime';
 import { Masonry } from './masonry';
 
 const gilded = 0xe8af57,
-  slate = 0x364655;
+  slate = 0x364655,
+  waterline = -1.73;
+
+function drownedQuarter(city: Masonry, water: Masonry) {
+  // 양 끝은 들리고 가운데는 길게 처진 지붕. 기운 집의 낮은 처마는 실제 수면에 잠긴다.
+  const tiles = new PlaneGeometry(1, 1, 10, 4);
+  const vertices = tiles.getAttribute('position');
+  for (let i = 0; i < vertices.count; i++) {
+    const x = vertices.getX(i),
+      z = -vertices.getY(i);
+    const rise = 1 - Math.max(2 * Math.abs(z), 5 * Math.abs(x) - 1.5);
+    const tip = Math.abs(2 * x) ** 3 * Math.abs(2 * z);
+    vertices.setXYZ(i, x, rise ** 2 + 0.22 * tip, z);
+  }
+
+  function hall(
+    x: number,
+    y: number,
+    z: number,
+    width: number,
+    depth: number,
+    height: number,
+    tint: number,
+    yaw: number,
+    roll = 0,
+  ) {
+    const overhang = 0.86 * width;
+    const shadow = 0x354b56;
+    city.block(x, y, z, width, height, depth, tint, roll, yaw, tiles);
+    city.block(x, y - 0.24, z, width, height, depth, shadow, roll, yaw, tiles);
+    city.block(x, y + height, z, width * 0.64, 0.28, 0.48, tint, roll, yaw);
+    city.block(x, y - 0.34, z, overhang, 0.42, depth * 0.8, shadow, roll, yaw);
+    if (y < waterline) {
+      // 처마의 반사는 수면에 잘게 끊어 남긴다. 긴 금빛 선은 시계판의 균열에만 쓴다.
+      for (let i = 0; i < 9; i++) {
+        const along = (width * (((i * 5) % 9) - 4)) / 12;
+        water.block(
+          x + along,
+          waterline + 0.026,
+          z + depth / 2 + i * 0.83,
+          1.2 + (i % 3) * 0.83,
+          0.012,
+          0.38,
+          i % 2 ? 0x436671 : 0x917d64,
+        );
+      }
+      return;
+    }
+    city.block(x, y / 2 - 1, z, width * 0.75, y + 2, depth * 0.57, shadow, 0, yaw);
+    for (const span of [-0.37, -0.19, 0.19, 0.37]) {
+      const dx = width * span,
+        dz = depth * 0.36;
+      city.block(
+        x + dx * Math.cos(yaw) + dz * Math.sin(yaw),
+        y / 2 - 1,
+        z + dz * Math.cos(yaw) - dx * Math.sin(yaw),
+        0.58,
+        y + 2,
+        0.62,
+        0x776952,
+        0,
+        yaw,
+      );
+    }
+  }
+
+  // 먼 종루의 층 사이로 녹청색 그늘이 남고, 앞 회랑은 층의 아래쪽을 가린다.
+  function belfry(x: number, z: number, height: number, width: number) {
+    city.block(x, height * 0.3 - 1, z, width * 0.6, height * 0.6 + 2, width * 0.51, 0x283b48);
+    // 두 지붕 사이를 관통하는 창으로 산빛이 조금 비친다.
+    for (const post of [-0.24, -0.12, 0.12, 0.24])
+      city.block(
+        x + post * width,
+        height * 0.78,
+        z,
+        width * 0.072,
+        height * 0.44,
+        width * 0.41,
+        0x293f48,
+      );
+    for (const level of [0.58, 1]) {
+      const w = width * (1.2 - 0.3 * level);
+      city.block(x, height * level - 0.45, z, w * 0.88, 0.9, w * 0.7, 0x375560);
+      city.block(x, height * level, z, w, 2.7, w * 0.79, 0x536a6a, 0, 0, tiles);
+    }
+    city.block(x, height + 3.1, z, width * 0.28, 1, 0.68, 0x435a60);
+  }
+  belfry(-55, -586, 6.7, 13);
+  belfry(42, -580, 13.8, 12);
+  hall(-74, 3.8, -570, 33, 10, 3.3, 0x786a54, -0.12);
+  hall(68, 4.1, -571, 27, 9, 3.2, 0x7f735e, 0.17);
+  hall(-35, 1.2, -530, 23, 8, 3, 0xa47648, -0.22);
+  hall(53, 1.8, -548, 26, 9, 3.5, 0x996a44, 0.21);
+  hall(-41, -1.85, -512, 29, 10, 2.7, 0xb98751, 0.14, -0.084);
+  hall(35, -1.83, -527, 19, 9, 2.6, 0x906a4a, -0.13, 0.08);
+}
+
 function skyline(scene: Scene, foreground: Plane) {
   const city = new Masonry(),
     water = new Masonry(),
@@ -105,7 +201,8 @@ function skyline(scene: Scene, foreground: Plane) {
     new MeshStandardMaterial({ color: 0x103543, roughness: 0.37, metalness: 0.27 }),
   );
   surface.rotation.x = -Math.PI / 2;
-  surface.position.set(0, -1.73, -218);
+  surface.position.set(0, waterline, -218);
+  drownedQuarter(city, water);
   const walls = city.mesh();
   walls.material.clippingPlanes = [foreground];
   scene.add(walls, surface, water.mesh(), clock);

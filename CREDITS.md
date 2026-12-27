@@ -63,7 +63,7 @@
 
 ## 검은돌가
 
-묶인 배, 수면, 선착장과 폐광 궤도는 Three.js 도형으로 제작했다. OpenAI Sound에서 생성한 타악기와 현악기 중심의 원곡을 진행곡, 전투곡과 승리곡으로 나눠 Opus로 변환했다. 배포 경로는 `public/episode/2/{ridge,duel,victory}.ogg`다.
+묶인 배, 수면, 선착장과 폐광 궤도, [잔물결의 견갑과 흉갑](src/shell/visuals/field/eclipse.ts)은 Three.js 도형으로 제작했다. OpenAI Sound에서 생성한 타악기와 현악기 중심의 원곡을 진행곡, 전투곡과 승리곡으로 나눠 Opus로 변환했다. 배포 경로는 `public/episode/2/{ridge,duel,victory}.ogg`다.
 
 ## 붉은 협곡
 
@@ -75,11 +75,11 @@
 
 ## 잠긴 왕도
 
-지붕과 종루, 회전 톱니, 시계판·바늘과 왕관을 Three.js 도형으로 만들었다. 바람마루 도입에 쓴 종을 박자 신호에 재사용했다. OpenAI Sound로 생성한 원곡의 도입부와 빠른 현악 합주, 마지막 합주 구간을 각각 진행곡·전투곡·승리곡으로 나눠 페이드 후 Opus로 변환했다. 배포 경로는 `public/episode/5/{ridge,duel,victory}.ogg`다.
+[물에 잠긴 처마와 먼 탑](src/shell/visuals/field/capital.ts), 종루와 회전 톱니, 시계판·바늘과 왕관을 Three.js 도형으로 만들었다. 바람마루 도입에 쓴 종을 박자 신호에 재사용했다. OpenAI Sound로 생성한 원곡의 도입부와 빠른 현악 합주, 마지막 합주 구간을 각각 진행곡·전투곡·승리곡으로 나눠 페이드 후 Opus로 변환했다. 배포 경로는 `public/episode/5/{ridge,duel,victory}.ogg`다.
 
 ## 하늘의 묘지
 
-보랏빛 구름과 부유석, 칼 무덤과 높은 결투장, 날개와 별 장식은 Three.js 도형으로 만들었다. OpenAI Sound에서 생성한 원곡의 관악 선율, 현악 합주와 마지막 팡파르를 진행·전투·승리용으로 나눠 페이드 후 Opus로 변환했다. 배포 경로는 `public/episode/6/{ridge,duel,victory}.ogg`다.
+[구름과 부유석, 칼 무덤과 높은 결투장](src/shell/visuals/field/sky.ts), 날개와 별 장식, [저녁별의 흉갑과 팔](src/shell/visuals/field/eclipse.ts)은 Three.js 도형으로 만들었다. OpenAI Sound에서 생성한 원곡의 관악 선율, 현악 합주와 마지막 팡파르를 진행·전투·승리용으로 나눠 페이드 후 Opus로 변환했다. 배포 경로는 `public/episode/6/{ridge,duel,victory}.ogg`다.
 
 ## 엇빛의 틈
 
