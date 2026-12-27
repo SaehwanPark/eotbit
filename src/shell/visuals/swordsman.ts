@@ -165,6 +165,10 @@ export function createSwordsman(kit: ArmorKit | null = null) {
     const parry = Math.max(0, 1 - (world.tick - fighter.parriedAt) / 10);
     if (gait.guardPose > 0) {
       const blend = gait.guardPose;
+      // 막기는 골반을 축으로 검 쪽에 기대 중앙 탄로를 연다. 쳐내기와 빔의 자세는 유지한다.
+      const brace = blend * (1 - parry) * (1 - world.barrage.pressure);
+      body.rotation.z += 0.3 * brace;
+      body.position.y -= 0.055 * brace;
       body.rotation.y = MathUtils.lerp(body.rotation.y, 0.28 - 0.46 * parry, blend);
       blade.position.lerp(point.set(0.12, 1.31 + 0.12 * parry, -0.5 - 0.09 * parry), blend);
       inverse.setFromUnitVectors(
