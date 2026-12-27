@@ -1,3 +1,4 @@
+import { loadArmorKit } from '../visuals/armorKit';
 import { inspectFrame } from './inspectFrame';
 import { counterOrbs } from '../visuals/counterOrbs';
 import { morning } from '../visuals/morning';
@@ -48,6 +49,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   const scene = new Scene();
   scene.background = new Color(0xb7cfd9);
   scene.fog = new FogExp2(0xadc6d5, 0.025);
+  const kit = loadArmorKit();
   const landscape = world.field ? await createLandscape(scene, world.field, foreground) : null;
   const shrines = world.field ? createShrines(scene, world, foreground) : null;
   const monolith = world.field ? createMonolith(scene, world) : null;
@@ -70,7 +72,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     0.1,
     world.field?.layout.generatorVersion === 6 ? 240 : 180,
   );
-  const actor = createSwordsman();
+  const actor = createSwordsman(await kit);
   const walkers = createWalkers(scene, world);
   const drones = await createDrones(scene, world);
   const hud = createHud(world, drones.centers);

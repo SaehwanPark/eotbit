@@ -16,11 +16,13 @@
 
 ## 직접 제작한 리소스
 
-훈련장 중앙의 1m 석판(`public/assets/slab.glb`)과 내장 색 맵은 [Blender 스크립트](tools/art/slab.py)로 직접 제작했다. 나머지 훈련장 바닥·석주·절벽, 검사와 검은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
+훈련장 중앙의 1m 석판(`public/assets/slab.glb`)과 내장 색 맵은 [Blender 스크립트](tools/art/slab.py)로 직접 제작했다. 나머지 훈련장 바닥·석주·절벽, 검사의 몸체·망토와 검은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
 바람마루의 선돌지기 문 부조(`public/assets/gateway.glb`)는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. 원래 문의 기둥과 바닥은 Three.js로 그린다.
 
 훈련장과 바람마루 공명 드론의 두 외장 부품(`public/assets/drone.glb`)은 [Blender 스크립트](tools/art/drone.py)로 직접 만들었다. 드론의 코어와 발사구, 역할 표식, 다른 장의 드론과 로드 실패 시 대체 도형은 Three.js로 구성했다.
+
+검사의 투구, 양쪽 견갑과 가죽 목깃(`public/assets/armor.glb`)은 [Blender 스크립트](tools/art/armor.py)로 직접 조형했다. 판금과 가죽의 정점 색과 재질을 파일에 넣었다. 외장 파일을 읽지 못하면 기존 Three.js 투구와 어깨판을 사용한다.
 
 선돌지기, 그늘바람, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음을 포함한 효과음 38개를 제작했다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔의 [지속 공명](src/shell/audio/resonance.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `pnpm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
 
