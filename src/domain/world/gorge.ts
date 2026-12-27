@@ -1,8 +1,10 @@
 import type { Polarity } from '../combat/polarity';
 import type { Point } from './graph';
 
+export const releaseLightTicks = 120;
+
 export function sight(color: Polarity, tick: number, absorb: number, release: number) {
-  if (tick - release < 120) return 52;
+  if (tick - release < releaseLightTicks) return 52;
   const radius = color === 'white' ? 9 : 4;
   return radius + Math.max(0, 1 - (tick - absorb) / 54) * 6;
 }

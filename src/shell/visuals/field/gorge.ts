@@ -12,12 +12,13 @@ import {
 } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
 import { riftZone } from '../../../domain/world/rift';
-import { sight } from '../../../domain/world/gorge';
+import { releaseLightTicks, sight } from '../../../domain/world/gorge';
 import type { World } from '../../../simulation/worldRuntime';
 import { Masonry } from './masonry';
 
 export function mineLight(scene: Scene) {
   const light = new PointLight(0xffd8a8, 0, 9, 1.4);
+  if (import.meta.env?.DEV) light.name = 'MineTorch';
   scene.add(light);
   return (world: World) => {
     const { tick, field, fighter } = world;
@@ -27,8 +28,17 @@ export function mineLight(scene: Scene) {
       ? riftZone(world) === 'shadow'
       : world.z < -60 && !world.campaign!.data.bosses.eclipse;
     const radius = sight(fighter.polarity, tick, field!.lastAbsorb, field!.lastRelease);
-    const flash = ruler.active && tick >= ruler.slamAt && tick < ruler.slamAt + 167;
-    const brightness = !dim || radius === 52 || flash ? 1 : 0.16;
+    const flashEnd = ruler.slamAt + 167;
+    const flash = ruler.active && tick >= ruler.slamAt && tick < flashEnd;
+    let brightness = !dim || radius === 52 || flash ? 1 : 0.16;
+    if (dim && !inRift && brightness < 1) {
+      // 입구에서 멈추거나 뒤로 걸어도 같은 위치에는 같은 빛이 남는다.
+      const depth = Math.min(1, (-60 - world.z) / 8);
+      // 해방과 내려찍기가 겹치면 늦게 끝난 쪽의 잔광만 남긴다. 시야 반경은 즉시 돌아온다.
+      const releaseEnd = field!.lastRelease + releaseLightTicks;
+      const end = tick >= flashEnd ? Math.max(releaseEnd, flashEnd) : releaseEnd;
+      brightness = Math.max(1 - 0.84 * depth, 1 - (tick - end) / 22);
+    }
     light.position.set(world.x, world.ground + 1.7, world.z);
     light.distance = Math.hypot(radius, 1.7);
     light.intensity = dim ? (radius >= 9 ? 22 : 13) : 0;
@@ -44,6 +54,7 @@ function fractures(scene: Scene) {
       new BoxGeometry(1.72, 0.016, 48),
       new MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false }),
     );
+    if (import.meta.env?.DEV) strip.name = 'MineLane' + i;
     const rim = new MeshBasicMaterial({ color: 0xfff2c4, fog: false });
     for (const side of [-1, 1]) {
       const edge = new Mesh(new BoxGeometry(0.05, 0.024, 48), rim);
@@ -59,11 +70,11 @@ function fractures(scene: Scene) {
     }
     strip.add(marks);
     scene.add(strip);
-    return { strip, marks };
+    return { strip, marks, rim };
   });
   return (world: World) => {
     const boss = world.field!.eclipse;
-    lanes.forEach(({ strip: lane, marks }, i) => {
+    lanes.forEach(({ strip: lane, marks, rim }, i) => {
       const crack = boss.fissures[i];
       lane.visible = false;
       if (
@@ -78,9 +89,11 @@ function fractures(scene: Scene) {
       marks.visible = !!crack.order;
       lane.position.set(crack.x, boss.ground + 0.055, crack.z);
       lane.rotation.y = -crack.angle;
+      // 다음 순서의 경계는 남기되, 먼저 터지는 줄과 같은 밝기로 보이지 않게 한다.
+      rim.color.setHex(left > 88 ? 0x9aa0ae : 0xfff2c4);
       lane.material.color.setHex(left > 88 ? 0x965674 : left > 0 ? 0xff580c : 0xffdf46);
       lane.material.opacity = left > 88 ? 0.13 : left > 0 ? 0.27 + 0.32 * (1 - left / 75) : 0.9;
-      lane.scale.y = left > 0 ? 1 : 1 + 7 * (left + 6);
+      lane.scale.y = left > 0 ? 1 : 1 + 0.34 * (left + 6);
     });
   };
 }

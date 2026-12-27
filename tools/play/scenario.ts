@@ -52,6 +52,8 @@ export async function readScenario(source: string) {
         Number(chapter[1]),
       ),
     );
+  if (source === 'mine-cross')
+    return scenarioSchema.parse((await import('./expedition/episode')).mineCross());
   if (source === 'coast-tide')
     return scenarioSchema.parse((await import('./expedition/tide')).coastTide());
   if (source === 'tide-turn' || source === 'tide-hit' || source === 'tide-left')

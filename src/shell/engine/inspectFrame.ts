@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   Color,
   InstancedMesh,
   Matrix4,
@@ -62,6 +63,15 @@ export function inspectFrame(
   length: number,
   canvas: HTMLCanvasElement,
 ) {
+  function screen(point: Vector3) {
+    const p = point.project(camera);
+    return {
+      x: ((1 + p.x) * canvas.clientWidth) / 2,
+      y: ((1 - p.y) * canvas.clientHeight) / 2,
+      depth: p.z,
+    };
+  }
+
   function sample(position: Vector3, held = false) {
     const { x, y, z } = position;
     // 지형의 높이장만 쓰면 끊긴 발판의 빈자리에도 투영점이 잡힌다.
@@ -69,14 +79,6 @@ export function inspectFrame(
       ? floorAt(world, x, z)
       : (world.field?.traversal.surface(world, { x, z }) ?? 0);
     const floor = Number.isFinite(surface) ? surface : null;
-    function screen(point: Vector3) {
-      const p = point.project(camera);
-      return {
-        x: ((1 + p.x) * canvas.clientWidth) / 2,
-        y: ((1 - p.y) * canvas.clientHeight) / 2,
-        depth: p.z,
-      };
-    }
     return {
       x,
       y,
@@ -164,7 +166,46 @@ export function inspectFrame(
   } = { core: null, visor: null, breast: null, sword: null };
   const rays: { start: Marker; end: Marker; radius: number }[] = [];
   const signals: { name: string; center: Marker; rim: Marker[] }[] = [];
+  const lanes: {
+    index: number;
+    width: number;
+    length: number;
+    x: number;
+    z: number;
+    angle: number;
+    edges: { edge: ReturnType<typeof screen>; outside: ReturnType<typeof screen> }[];
+    marks: number;
+  }[] = [];
+  let torch = 0;
   scene.traverseVisible((object) => {
+    if (object.name === 'MineTorch' && object instanceof PointLight) torch = object.distance;
+    if (
+      object.name.startsWith('MineLane') &&
+      object instanceof Mesh &&
+      object.geometry instanceof BoxGeometry
+    ) {
+      const { width, depth } = object.geometry.parameters;
+      lanes.push({
+        index: Number(object.name.slice(8)),
+        width: width * object.scale.x,
+        length: depth * object.scale.z,
+        x: object.position.x,
+        z: object.position.z,
+        angle: -object.rotation.y,
+        marks:
+          object.children.find((child) => child.visible && child.type === 'Group')?.children
+            .length ?? 0,
+        // 바닥을 따라 양쪽 경계와 바로 바깥을 투영한다. 활성 시점에는 띠가 솟는다.
+        edges: [-1, 1].flatMap((side) =>
+          Array.from({ length: 64 }, (_, i) => {
+            const z = depth * ((i + 0.5) / 64 - 0.5);
+            const project = (x: number) =>
+              screen(new Vector3(x * side, 0.012, z).applyMatrix4(object.matrixWorld));
+            return { edge: project(width / 2 - 0.025), outside: project(width / 2 + 0.32) };
+          }),
+        ),
+      });
+    }
     const matrix = object.matrixWorld;
     if (object.name === 'KeeperCore')
       bossParts.core = sample(new Vector3().setFromMatrixPosition(matrix));
@@ -248,6 +289,17 @@ export function inspectFrame(
     }
   }
   return {
+    mine:
+      world.field?.layout.stageId === 3
+        ? {
+            lanes,
+            torch,
+            ambient: scene.environmentIntensity,
+            release: world.field.lastRelease,
+            absorb: world.field.lastAbsorb,
+            cracks: world.field.eclipse.active ? world.field.eclipse.fissures : [],
+          }
+        : null,
     returns,
     tick: world.tick,
     foot: sample(new Vector3(world.x, world.ground, world.z)).center,
