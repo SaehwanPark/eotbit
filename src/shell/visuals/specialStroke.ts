@@ -52,13 +52,13 @@ export const lockedDraw = new Pose(
   -0.026,
 );
 const cross = new Pose(
-  new Vector3(-0.142, 0.105, 0.015),
-  -0.145,
-  new Vector3(-0.025, 1.56, -0.495),
+  new Vector3(-0.13, 0.035, 0.015),
+  -0.12,
+  new Vector3(0.032, 1.607, -0.478),
   new Vector3(0, 0, -1),
   1,
-  -0.047,
-  0.065,
+  -0.013,
+  0.04,
 );
 const stop = new Pose(
   new Vector3(-0.128, -0.74, -0.104),
@@ -80,7 +80,14 @@ const hand = cross.hand
   .add(pivot)
   .add(cross.center);
 
-export function lockedStroke(fighter: Fighter, root: Group, entry: Pose, rest: Pose, pose: Pose) {
+export function lockedStroke(
+  fighter: Fighter,
+  root: Group,
+  entry: Pose,
+  contact: Pose,
+  rest: Pose,
+  pose: Pose,
+) {
   const { action, now, started, strike } = fighter;
   if (action.kind !== 'RELEASE_MELEE' || !action.target) return;
   const draw = action.activeAt - 5;
@@ -88,8 +95,13 @@ export function lockedStroke(fighter: Fighter, root: Group, entry: Pose, rest: P
   if (now >= action.recoveryAt)
     return pose.mix(stop, rest, MathUtils.smoothstep(now, action.recoveryAt, action.end - 1));
 
-  // 준비 중에는 처음 고른 적의 가까운 면을 향한다. 적중 후에는 적의 이동이나 고정 변경을 따라가지 않는다.
-  const target = cross.direction;
+  // 맞은 순간의 축을 보존한다. 이후 검사 자신이 밀려나도 옛 접점을 다시 겨누지 않는다.
+  if (now > action.activeAt) {
+    const swing = (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1);
+    return pose.mix(contact, stop, 1 - (1 - swing) ** 2.6);
+  }
+  contact.copy(cross);
+  const target = contact.direction;
   if (strike && strike.tick >= action.activeAt) {
     target.set(strike.x, strike.y, strike.z).sub(root.position);
   } else {
@@ -108,10 +120,5 @@ export function lockedStroke(fighter: Fighter, root: Group, entry: Pose, rest: P
       -forward,
     )
     .normalize();
-  if (now < action.activeAt) {
-    pose.mix(lockedDraw, cross, ((now - draw) / (action.activeAt - draw)) ** 2);
-  } else {
-    const swing = (now - action.activeAt) / (action.recoveryAt - action.activeAt - 1);
-    pose.mix(cross, stop, 1 - (1 - swing) ** 2.6);
-  }
+  pose.mix(lockedDraw, contact, ((now - draw) / (action.activeAt - draw)) ** 2);
 }

@@ -375,7 +375,8 @@ export function inspectFrame(
       new Vector3(0, bladeBase + bladeLength * length, 0).applyMatrix4(blade.matrixWorld),
     );
     const gap = start.distanceTo(edge.closestPointToPoint(start, true, new Vector3()));
-    lockedCut = { start: start.toArray(), end: end.toArray(), gap };
+    const centerGap = end.distanceTo(edge.closestPointToPoint(end, true, new Vector3()));
+    lockedCut = { start: start.toArray(), end: end.toArray(), gap, centerGap };
   }
   const homing = scene.getObjectByName('HomingStreaks');
   const sparks = [];

@@ -94,6 +94,7 @@ export class GroundStroke {
   private readonly entry = new Pose();
   private readonly current = new Pose();
   private readonly rest = new Pose();
+  private readonly contact = new Pose();
   private readonly brake = new Pose();
   private owner?: Fighter;
   private entryTick = -Infinity;
@@ -152,7 +153,7 @@ export class GroundStroke {
         smoothstep(now, action.activeAt - 6, action.activeAt + 3),
       );
       this.rest.read(body, blade, length);
-      lockedStroke(fighter, this.root, this.entry, this.rest, this.current);
+      lockedStroke(fighter, this.root, this.entry, this.contact, this.rest, this.current);
     } else if (action.kind === 'ATTACK' && !action.aerial) {
       this.attackTick = now;
       this.switchTick = -Infinity;

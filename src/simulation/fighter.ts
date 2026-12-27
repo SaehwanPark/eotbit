@@ -87,7 +87,13 @@ export class Fighter {
   } | null = null;
   frostUsedAt = -Infinity;
   parriedAt = -Infinity;
-  strike: { tick: number; x: number; y: number; z: number } | null = null;
+  strike: {
+    tick: number;
+    x: number;
+    y: number;
+    z: number;
+    center?: { x: number; z: number };
+  } | null = null;
   fallenAt = -Infinity;
   fatalPierce: {
     source: 'projectile' | 'beam' | 'wave';

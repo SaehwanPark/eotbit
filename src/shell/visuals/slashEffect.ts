@@ -10,7 +10,6 @@ import {
   Vector3,
 } from 'three';
 import { release } from '../../domain/combat/constants';
-import { contactDepth } from '../../simulation/enemyRuntime';
 import type { Fighter } from '../../simulation/fighter';
 import { emitLight } from '../engine/bloom';
 import { bladeBase, bladeLength } from './bladeTrail';
@@ -32,7 +31,7 @@ export function createLockedCut(actor: Group, blade: Group) {
     up = new Vector3(0, 1, 0);
   return ({ action, strike, now }: Fighter, length: number) => {
     cut.visible = false;
-    if (action.kind !== 'RELEASE_MELEE' || !action.target || !action.hit || !strike) return;
+    if (action.kind !== 'RELEASE_MELEE' || !action.target || !action.hit || !strike?.center) return;
     const age = now - strike.tick;
     if (strike.tick < action.activeAt || age < 0 || age >= 3) return;
     if (!age) {
@@ -43,9 +42,15 @@ export function createLockedCut(actor: Group, blade: Group) {
       const along = cut.position.subVectors(end, start).dot(axis);
       start.addScaledVector(axis, Math.max(0, Math.min(along, bladeLength * length) - 0.16));
       // 멀면 검에서 광선을 쏘지 않고 맞은 면에서 기체 중심까지의 짧은 칼금만 남긴다.
-      if (start.distanceTo(end) > bladeLength || along < 0) start.copy(end);
-      axis.subVectors(end, actor.position).setY(0).normalize();
-      end.addScaledVector(axis, contactDepth);
+      const { x, z } = strike.center;
+      const range = Math.hypot(x - actor.position.x, z - actor.position.z);
+      if (
+        range > release.slashReach + release.slashRadius ||
+        start.distanceTo(end) > bladeLength ||
+        along < 0
+      )
+        start.copy(end);
+      end.set(x, strike.y, z);
       axis.subVectors(end, start).applyAxisAngle(up, -actor.rotation.y);
       cut.scale.y = axis.length() * 0.5;
       cut.quaternion.setFromUnitVectors(up, axis.normalize());

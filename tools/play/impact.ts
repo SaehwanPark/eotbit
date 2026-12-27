@@ -275,7 +275,10 @@ try {
             if (source === 'slash-far') {
               assert(gap > 1);
               assert(Math.hypot(start[0] - hit.x, start[1] - hit.y, start[2] - hit.z) < 0.001);
-            } else assert(gap < 0.001, source + ' 칼날과 절단선 사이의 틈');
+            } else {
+              assert(gap < 0.001, source + ' 칼날과 절단선 사이의 틈');
+              assert(r.cut.centerGap < 0.3, source + ' 첫 파편을 벗어난 칼날');
+            }
           }
         }
         if (events.some((e) => e.type === 'RESTART')) assert(!n && !sweep && !streaks && !r.cut);
