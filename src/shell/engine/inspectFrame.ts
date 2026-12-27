@@ -1,4 +1,14 @@
-import { Light, PointLight, Vector3, type Group, type PerspectiveCamera, type Scene } from 'three';
+import {
+  Color,
+  InstancedMesh,
+  Matrix4,
+  Light,
+  PointLight,
+  Vector3,
+  type Group,
+  type PerspectiveCamera,
+  type Scene,
+} from 'three';
 import type { World } from '../../simulation/worldRuntime';
 import { floorAt } from '../visuals/bladeFloor';
 import { bladeBase, bladeLength } from '../visuals/bladeTrail';
@@ -43,6 +53,35 @@ export function inspectFrame(
   }
   let lights = 0,
     pointLights = 0;
+  const cores = [];
+  const transform = new Matrix4();
+  for (const name of ['DroneCoreWhite', 'DroneCoreBlack']) {
+    const core = scene.getObjectByName(name);
+    if (!(core instanceof InstancedMesh) || !core.visible) continue;
+    for (let i = 0; i < core.count; i++) {
+      core.getMatrixAt(i, transform);
+      transform.premultiply(core.matrixWorld);
+      const aim = new Vector3(0, 0, 1).transformDirection(transform);
+      cores.push({
+        black: name === 'DroneCoreBlack',
+        ...sample(new Vector3().setFromMatrixPosition(transform)),
+        dx: aim.x,
+        dy: aim.y,
+        dz: aim.z,
+      });
+    }
+  }
+  const lenses = [];
+  const lens = scene.getObjectByName('DroneLens');
+  if (lens instanceof InstancedMesh && lens.visible) {
+    const color = new Color();
+    for (let i = 0; i < lens.count; i++) {
+      lens.getMatrixAt(i, transform);
+      lens.getColorAt(i, color);
+      const center = new Vector3().setFromMatrixPosition(transform.premultiply(lens.matrixWorld));
+      lenses.push({ x: center.x, y: center.y, z: center.z, black: color.r > color.b });
+    }
+  }
   scene.traverseVisible((object) => {
     if (object instanceof Light) lights++;
     if (object instanceof PointLight) pointLights++;
@@ -52,6 +91,8 @@ export function inspectFrame(
     tick: world.tick,
     lights,
     pointLights,
+    cores,
+    lenses,
     blade: {
       white: world.fighter.polarity === 'white',
       left: grip(-gripSpacing),
@@ -66,6 +107,8 @@ export function inspectFrame(
       index,
       black: !!shots.black[index],
       radius: shots.radius[index],
+      previous: { x: shots.prevX[index]!, y: shots.prevY[index]!, z: shots.prevZ[index]! },
+      velocity: { x: shots.vx[index]!, y: shots.vy[index]!, z: shots.vz[index]! },
       ...sample(new Vector3(shots.x[index], shots.y[index], shots.z[index])),
     })),
   };

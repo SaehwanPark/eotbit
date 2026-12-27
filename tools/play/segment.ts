@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import { chromium, type Page } from 'playwright-core';
 import { createServer } from 'vite';
 import { z } from 'zod';
-import { displaySample, viewport, qualityQuery } from './display';
+import { displaySample, viewport, quality, qualityQuery } from './display';
 import { startPlayback } from './profileInput';
 import { readScenario } from './scenario';
 
 // 같은 전투의 준비 구간을 건너뛰되 이동·전조·피격을 일으킨 입력은 모두 보낸다.
+const resources = process.argv[5] === '--resources';
 const [source, from, to] = z
   .tuple([z.string(), z.coerce.number().int().nonnegative(), z.coerce.number().int().positive()])
-  .parse(process.argv.slice(2));
+  .parse(process.argv.slice(2, resources ? 5 : undefined));
 const { seed, mode, scene, initialSave, steps } = await readScenario(source);
 assert(from < to && to <= steps.reduce((n, s) => n + s.ticks, 0));
 assert(!steps.some((step) => step.reload), '새로고침 없는 한 구간을 지정하세요.');
@@ -22,7 +23,7 @@ if (scene) params.set('scene', scene);
 if (scene === 'rated') params.set('choose', '1');
 const inputs = steps.map((step) => ({ ticks: step.ticks, input: step.input ?? [] }));
 
-async function measure(page: Page, origin: string) {
+async function prepare(page: Page, origin: string) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {
@@ -41,6 +42,40 @@ async function measure(page: Page, origin: string) {
   assert.equal(display.buffer, display.viewport);
   await startPlayback(page, inputs, false);
   await page.evaluate((t) => window.__EOTBIT_SAMPLE__!.seek!(t), from);
+  return { display, errors };
+}
+
+// 헤드리스에서는 각 고정 틱의 호출·할당 수만 비교한다. 프레임 시간과 로딩을 판정하지 않는다.
+async function countResources(page: Page, origin: string) {
+  const { errors } = await prepare(page, origin);
+  const result = await page.evaluate(
+    async ({ from, to }) => {
+      const sample = window.__EOTBIT_SAMPLE__!;
+      let draws = 0,
+        peak = from,
+        geometries = 0,
+        textures = 0;
+      for (let t = from; t <= to; t++) {
+        if (t > from) sample.seek!(t);
+        await new Promise(requestAnimationFrame);
+        if (sample.tick !== t) throw Error('자원 표본 틱 불일치 ' + t);
+        if (sample.draws > draws) {
+          draws = sample.draws;
+          peak = t;
+        }
+        geometries = Math.max(geometries, sample.memory.geometries);
+        textures = Math.max(textures, sample.memory.textures);
+      }
+      return { draws, peak, geometries, textures, hp: sample.hp, tick: sample.tick };
+    },
+    { from, to },
+  );
+  assert.deepEqual(errors, []);
+  return result;
+}
+
+async function measure(page: Page, origin: string) {
+  const { display, errors } = await prepare(page, origin);
   await page.waitForTimeout(600);
   const cdp = await page.context().newCDPSession(page);
   const result = await page.evaluate(
@@ -92,8 +127,12 @@ const server = await createServer({
 });
 const executablePath = process.env['EOTBIT_CHROMIUM'];
 const browser = await chromium.launch({
-  headless: false,
-  ...(executablePath ? { executablePath } : { channel: 'chrome' }),
+  headless: resources,
+  ...(executablePath
+    ? { executablePath }
+    : resources
+      ? { args: ['--enable-gpu'] }
+      : { channel: 'chrome' }),
 });
 try {
   await server.listen();
@@ -101,6 +140,14 @@ try {
   assert(origin);
   for (let round = 1; round <= 3; round++) {
     const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+    if (resources) {
+      const sample = await countResources(page, origin);
+      console.log(
+        JSON.stringify({ source, seed, from, to, quality, viewport, headless: true, ...sample }),
+      );
+      assert(sample.draws > 0 && sample.draws <= 100);
+      break;
+    }
     const sample = await measure(page, origin);
     console.log(
       JSON.stringify({ source, seed, from, to, round, chrome: browser.version(), ...sample }),

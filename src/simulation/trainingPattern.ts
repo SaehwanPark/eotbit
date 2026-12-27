@@ -6,6 +6,13 @@ import { segmentHitsSphere } from './collisionSweep';
 
 type Charge = 'idle' | 'warning' | 'rush' | 'return';
 
+// 훈련장 발사와 발사 직전 자세가 같은 시간표를 읽는다.
+const volleys = [
+  { phase: 90, polarity: 'white', fan: 2 },
+  { phase: 102, polarity: 'white', fan: 0 },
+  { phase: 168, polarity: 'black', fan: 2 },
+] as const;
+
 export class TrainingPattern {
   private firstTick: number | null = null;
   private rushUntil = 0;
@@ -29,6 +36,14 @@ export class TrainingPattern {
 
   start(tick: number) {
     this.firstTick ??= tick;
+  }
+
+  upcomingVolley(tick: number) {
+    if (this.firstTick === null || this.charge !== 'idle' || tick < this.enemy.groggyUntil) return;
+    const phase = ((tick - this.firstTick) % 600) + 1;
+    const planned = volleys.find((v) => v.phase >= phase);
+    if (!planned) return;
+    return { polarity: planned.polarity, ticks: planned.phase - phase };
   }
 
   private rush(world: World) {
@@ -107,16 +122,12 @@ export class TrainingPattern {
     const phase = ((tick - firstTick) % 600) + 1;
     const { x, z } = enemy;
     const aim = Math.atan2(world.x - x, z - world.z);
+    const volley = volleys.find((v) => v.phase === phase);
+    if (volley) {
+      barrage.volley(world, x, z, aim, volley.polarity, volley.fan);
+      return;
+    }
     switch (phase) {
-      case 90:
-        barrage.volley(world, x, z, aim, 'white');
-        break;
-      case 102:
-        barrage.volley(world, x, z, aim, 'white', 0);
-        break;
-      case 168:
-        barrage.volley(world, x, z, aim, 'black');
-        break;
       case 240:
         barrage.beams[0]?.aim(world, x, z, aim, 'white', 90);
         break;

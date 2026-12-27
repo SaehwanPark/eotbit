@@ -52,11 +52,11 @@ try {
     await page.locator('canvas').click();
     await page.locator('#resume').waitFor({ state: 'hidden' });
     await page.screenshot({ path: outDir + '/' + name + '.png' });
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate((file) => {
       const resources = performance
         .getEntriesByType('resource')
         .filter((e): e is PerformanceResourceTiming => e instanceof PerformanceResourceTiming);
-      const slab = resources.find((e) => e.name.endsWith('.glb'))!;
+      const slab = resources.find((e) => e.name.endsWith('/' + file + '.glb'))!;
       return {
         bytes: slab.decodedBodySize,
         transferMs: slab.duration,
@@ -64,7 +64,7 @@ try {
           (e) => e.name.includes('basis_transcoder') && e.name.endsWith('.wasm'),
         ),
       };
-    });
+    }, file);
     assert.equal(result.wasm, name === 'ktx2');
     assert.deepEqual(errors, []);
     console.log(name, result);
