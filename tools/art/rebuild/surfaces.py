@@ -122,6 +122,28 @@ def gloving():
     return color,orm,norm
 
 
+def wool():
+    """Broken diagonal ridges and loose nap over a two-over-two weave."""
+    rng=np.random.default_rng(931472)
+    y,x=np.mgrid[:SIZE,:SIZE]*(2*np.pi/SIZE)
+    warp=grain(rng,0.68,5)
+    weft=grain(rng,5.5,0.7)
+    nap=grain(rng,0.38,0.49)
+    mottle=grain(rng,26,14)
+    u=x*176+0.17*weft+0.23*mottle
+    v=y*172+0.19*warp
+    bias=(u-v)*0.25+0.14*weft
+    crossing=0.5+0.5*np.sin(bias)
+    knot=crossing*np.cos(u)+(1-crossing)*np.cos(v)
+    ridge=0.61*np.cos(2*bias)+0.5*knot
+    thread=0.28*warp+0.11*weft+0.43*nap
+    dye=1.0+0.079*mottle+0.31*ridge+0.26*thread
+    loose=np.maximum(0,nap+0.3*warp-1.84)
+    base=(dye+0.27*loose)[:,:,None]*np.array([0.146,0.15,0.164])
+    pack=np.stack([np.ones_like(dye),0.84-0.075*ridge+0.051*thread,dye*0],axis=2)
+    return base,pack,tangent_normal(ridge+0.56*thread+0.12*loose,0.235)
+
+
 def outsole():
     rng=np.random.default_rng(250119)
     porous=grain(rng,0.9,0.9)
@@ -162,9 +184,9 @@ def paint(name, rgb, metal, rough, *, emission=0, textures=None):
     shader.inputs["Base Color"].default_value = (*rgb, 1)
     shader.inputs["Metallic"].default_value = metal
     shader.inputs["Roughness"].default_value = rough
-    if name in ("Twill","Canvas"):
+    if name in ("Twill","Canvas","Wool"):
         shader.inputs["Specular IOR Level"].default_value = 0.24
-        shader.inputs["Sheen Weight"].default_value = 0.075
+        shader.inputs["Sheen Weight"].default_value = 0.094 if name=="Wool" else 0.075
     if emission:
         shader.inputs["Emission Color"].default_value = (*rgb, 1)
         shader.inputs["Emission Strength"].default_value = emission
@@ -195,6 +217,7 @@ def materials():
         "edge": paint("Worn", (0.31, 0.30, 0.29), 0.9, 0.33),
         "band": paint("Oxide", (0.031, 0.034, 0.044), 0.82, 0.46, textures=bake("oxide-v1", oxide)),
         "mask": paint("Visor", (0.008, 0.009, 0.01), 0.33, 0.64, textures=bake("black-v1", blackening)),
+        "wool": paint("Wool", (0.0174,0.0177,0.0217), 0, 0.84, textures=bake("wool-v2", wool)),
         "twill": paint("Twill", (0.015,0.016,0.021), 0, 0.79, textures=bake("weave-v1", twill)),
         "welt": paint("Binding", (0.036,0.037,0.045), 0, 0.60),
         "rubber": paint("Sole", (0.010,0.010,0.013), 0, 0.72, textures=bake("sole-v1", outsole)),
