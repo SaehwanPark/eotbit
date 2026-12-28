@@ -14,6 +14,8 @@ from studio import empty_scene, inspect
 from surfaces import ROOT, materials, tile_scale
 
 STUDIES = {
+    "pauldron": dict(target=(0.222,0.004,1.536), span=0.262, aspect=1.05,
+                      angles=(0,90,180,(39,15),(136,-12)), side="L"),
     "cuirass": dict(target=(0,-0.012,1.461), span=0.437, aspect=1.03,
                     angles=(0,90,180,(38,7),(216,-3))),
     "body": dict(target=(0,0,1.465), span=0.655, aspect=0.79, fine=True,
@@ -41,7 +43,15 @@ def main():
         path = directory / (tag + ".png")
         if path.exists():
             raise FileExistsError(path)
-        inspect(scene, objects, path, **STUDIES[args.part])
+        study = STUDIES[args.part].copy()
+        side = study.pop("side", None)
+        if side:
+            for obj in objects:
+                obj.hide_render = not obj["wind_joint"].endswith("." + side)
+            objects = [obj for obj in objects if not obj.hide_render]
+            if not objects:
+                raise ValueError(f"{tag}: no pieces on {side}")
+        inspect(scene, objects, path, **study)
         return
 
     path = ROOT / "art/rebuild/parts" / (tag + ".blend")

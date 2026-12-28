@@ -24,3 +24,25 @@ def rivet(part, name, center, normal, radius=0.0055):
     lathe(part, name + ".Cap", center, normal, profile([
         (-0.03,0.78), (0.24,0.78), (0.42,0.69), (0.57,0.51), (0.64,0.26), (0.65,0.01),
     ]), "edge", steps=24)
+
+
+def interleaf(part, name, x, z, direction, under, over, radius=0.004):
+    """A short, double-shouldered pin, seated inside the two shells."""
+    import bpy
+
+    bpy.context.view_layer.update()
+    joint = Vector((x,0,z))
+    axis = Vector((0,direction,0))
+    surfaces = []
+    for leaf in (under,over):
+        obj = part.collection.objects[leaf]
+        ok, at, _, _ = obj.ray_cast(joint, axis)
+        if not ok:
+            raise ValueError(f"{name} misses {leaf}")
+        surfaces.append(at)
+    length = (surfaces[1]-surfaces[0]).dot(axis)
+    if length <= 0.003:
+        raise ValueError(f"{name} has no sliding clearance")
+    shape = [(0.0009,radius), (0.002,radius), (0.003,radius*0.66),
+             (length-0.001,radius*0.66), (length,radius), (length+0.0013,radius)]
+    lathe(part, name, surfaces[0], axis, shape, "band", steps=14)
