@@ -3,16 +3,16 @@
 import json
 import struct
 import sys
+from math import cos, sin
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import numpy as np
+from actions import source
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-
-from actions import source
 from packet import AXES, FORMATS, TYPES
 from skin import WORK
 
@@ -95,7 +95,9 @@ def surfaces(file):
 
 def sweep(path, choices, verbose=False):
     joints, parts = surfaces(path)
-    camera = Vector((-0.62, 6.0698, 3.2601))
+    # Standard free-view position. In-game sprint and overhead cuts
+    # also have moving views, which require the actual play recording.
+    camera = Vector((-1.04, 6.73 * cos(0.168) - 2.2, 0.9 + 6.73 * sin(0.168)))
     samples = np.column_stack((np.zeros((25, 2)), np.linspace(0.21, 1.76, 25), np.ones(25)))
     for idx, take in enumerate(source(), 1):
         if idx not in choices:
@@ -141,9 +143,7 @@ def sweep(path, choices, verbose=False):
                         ".",
                     )
                 print(i, blocked, xyz["hilt"].mean(axis=0).round(2))
-        print(
-            {k: (min(v), max(v), max(v, key=lambda a: a[1]), len(v)) for k, v in hits.items()}, flush=True
-        )
+        print({k: (min(v), max(v), max(v, key=lambda a: a[1]), len(v)) for k, v in hits.items()}, flush=True)
     return True
 
 

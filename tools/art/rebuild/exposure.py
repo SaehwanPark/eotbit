@@ -11,9 +11,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bpy
-from mathutils import Vector
-
 from assembly import plate_path
+from mathutils import Vector
 from still import place
 from studio import softbox
 
@@ -37,9 +36,7 @@ def gallery(scene, night):
     # A broad opening in the overcast, a cooler strip from the side and a diffuse bounce.
     softbox("Window", (-3.5, -1.55, 5.64), (0, 0, 1), 475 if night else 402, (3.25, 1.6), (0.80, 0.9, 1))
     softbox("High slit", (3.65, 1.92, 4.36), (0, 0, 1.2), 248, (1.16, 3), (0.91, 0.96, 1))
-    softbox(
-        "Bounce", (-1.14, 4.6, 2.08), (0, 0, 0.86), 112 if night else 183, (4.9, 2.8), (1, 0.918, 0.84)
-    )
+    softbox("Bounce", (-1.14, 4.6, 2.08), (0, 0, 0.86), 112 if night else 183, (4.9, 2.8), (1, 0.918, 0.84))
     # A grey floor catches real shoe and blade shadows. No painted contact marks.
     mat = bpy.data.materials.new("Ground")
     node = mat.node_tree.nodes.get("Principled BSDF")
@@ -94,9 +91,9 @@ def angle(scene, name):
         target = Vector((-0.812, -0.184, 1.093))
         project(scene, target + Vector((-0.642, 3.217, -0.318)), target, size=(1440, 810), fov=46.35)
     elif name == "low":
-        # The painter sees the heels low on the horizon and a foreshortened
-        # hilt. A low lens keeps the lower pleat distinct from the blade.
-        project(scene, (0.194, 4.24, 0.415), (0.31, 0, 1.337), size=(880, 814), fov=37.6)
+        # Match the upright back study from hip height. The lower still on
+        # the original plate foreshortens the hilt more than the other two.
+        project(scene, (0.194, 4.24, 1.07), (0.31, 0, 1.22), size=(880, 814), fov=37.6)
     elif name == "ground":
         target = Vector((-0.106, -0.64, 1.17))
         project(scene, target + Vector((-3.70, 2.19, 0.836)), target, size=(1072, 944), fov=41)
@@ -110,8 +107,8 @@ def angle(scene, name):
 
 def match_camera(scene):
     # In Blender the rear view maps left to +X and the ground to XY.
-    focus = Vector((-0.62, -2.2, 0.9))
-    eye = focus + Vector((0, 8.6 * cos(0.278), 8.6 * sin(0.278)))
+    focus = Vector((-1.04, -2.2, 0.9))
+    eye = focus + Vector((0, 6.73 * cos(0.168), 6.73 * sin(0.168)))
     project(scene, eye, focus, size=(1280, 720), fov=49)
 
 

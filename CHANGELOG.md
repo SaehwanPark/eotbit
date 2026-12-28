@@ -1,5 +1,10 @@
 # 엇빛 변경 기록
 
+## 0.107.0 · 2026-12-28 · [#326](https://github.com/SaehwanPark/eotbit/pull/326)
+
+- 검사의 [망토와 견갑](docs/graphics/return/fighter.md)을 새로 만들었습니다. 바람마루에서 [질주](docs/graphics/return/sprint.webm)할 때 어깨 아래부터 천이 벌어지고, 걸음을 멈춘 뒤 옷자락이 따라 내려옵니다.
+- [세 번의 베기와 공중 공격](docs/graphics/return/return.webm)에서 먼저 디딘 발 위로 골반과 어깨가 돌아갑니다. 점프 공격 직후 이동 키를 놓아도 앞발로 충격을 받아 냅니다. 자유 시점은 위로 넘긴 검끝까지 담도록 두 번째 베기부터 서서히 물러납니다. 입력과 타격 판정은 그대로입니다.
+
 ## 0.106.0 · 2026-12-28 · [#321](https://github.com/SaehwanPark/eotbit/pull/321)
 
 - [바람길과 옛 돌담](docs/graphics/r8/README.md)에서 드론이 날개와 렌즈를 움직여 조준합니다. 검병은 발을 디디며 베고 [방어막에 칼이 걸리면](docs/graphics/r8/clasp-guard.webm) 손목부터 거둡니다. 공명수는 앞굽으로 땅을 칩니다. 뒤따르는 적이 검사를 가릴 때 시야가 열립니다.

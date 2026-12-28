@@ -10,6 +10,8 @@ import { Mantle } from './mantle';
 import { Swivel } from './arms';
 import { meet, clearGround, cooling } from './contact';
 import { fit } from './fit';
+import { groundFeet } from './footing';
+import { settle } from './legs';
 
 type Key = { state: string; tick: number; from: Pose };
 type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boolean };
@@ -24,7 +26,7 @@ export class WindMotion {
   private last: Drawing | undefined;
   private key: Key | undefined;
   private flying = false;
-  private contactTick = -Infinity;
+  private landing: { tick: number; from: Pose } | undefined;
   private tick = -Infinity;
   private stepTick = -Infinity;
   footfall(tick: number) {
@@ -40,14 +42,15 @@ export class WindMotion {
     if (!last) {
       this.key = undefined;
       this.flying = false;
-      this.contactTick = -Infinity;
+      this.landing = undefined;
       this.steps.reset();
       this.cloth = new Mantle();
       this.twist = new Swivel();
       this.resistance = new Pressure();
     }
     const { action } = f;
-    if (this.flying && !f.airborne) this.contactTick = tick;
+    if (last && this.flying && !f.airborne) this.landing = { tick, from: last };
+    if (f.airborne || action.kind !== 'LOCOMOTION') this.landing = undefined;
     this.flying = f.airborne;
     const pace = gait(world, h);
     const fallen = f.hp <= 0;
@@ -83,17 +86,20 @@ export class WindMotion {
               : action.kind === 'DODGE'
                 ? bound(from, world, h)
                 : this.steps.pose(world, h, pace, from, time, tick === this.stepTick);
-    const landing = tick - this.contactTick;
-    if (stance && landing < 16 && time === landing && action.kind === 'LOCOMOTION')
-      land(p, from, world, landing);
+    // Releasing the movement key at touchdown starts a new gait but
+    // must not discard the landing boot or restart the compression.
+    if (this.landing && tick - this.landing.tick < 16)
+      land(p, this.landing.from, world, tick - this.landing.tick);
     if (
       last &&
       (stance || (action.kind === 'DODGE' && (f.age < 2 || f.age >= action.duration * 0.77)))
     )
       this.steps.support(p, last, h);
     if (!fallen) {
+      groundFeet(world, p, h.face);
       this.resistance.apply(p, f, h.face, world.barrage.beams);
       reignite(p, f);
+      settle(p);
       if (f.strike && f.strike.tick >= f.started && f.now - f.strike.tick < 4) {
         fit(p);
       }

@@ -64,21 +64,72 @@ export function overcast(skin: WindSkin) {
     if (!(mat instanceof MeshStandardMaterial) || name === 'Wind.Polarity' || name === 'Wind.Inlay')
       continue;
     mat.envMap = sky;
-    mat.envMapIntensity = metal.has(name) ? 1.12 : 0.77;
+    mat.envMapIntensity = metal.has(name) ? 1.4 : 0.77;
+    // Stretched bright metal and the blackened backing have distinct
+    // responses to the narrow sky opening as the shoulder turns.
+    if (name === 'Wind.Worn') {
+      mat.roughness = 0.315;
+      mat.envMapIntensity = 2.14;
+      mat.color.setRGB(0.49, 0.47, 0.439);
+    }
+    if (name === 'Wind.Blued') {
+      mat.roughness = 0.78;
+      mat.color.setRGB(1.08, 1.06, 1.025);
+      // The small opening to the right of the ravine is narrower than
+      // the filtered lookup at the distance of a moving shoulder.
+      mat.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+          vec3 wetView = normalize(vViewPosition);
+          vec3 seen = transformDirectionByInverseViewMatrix(reflect(-wetView, normal),viewMatrix);
+          float sideLight = max(0.,dot(seen,normalize(vec3(.86,.31,-.46))));
+          float openSky = smoothstep(-.18,.46,seen.y);
+          float edge = pow(1.-clamp(dot(normal,wetView),0.,1.),3.);
+          outgoingLight += vec3(.72,.86,1.)*(openSky*edge*.082+pow(sideLight,12.)*.22)
+                            *metalnessFactor*(1.-roughnessFactor*.61);
+          #include <opaque_fragment>
+          `,
+        );
+      };
+    }
+    if (name === 'Wind.Hide') {
+      mat.color.setRGB(1.64, 1.39, 1.15);
+      mat.roughness = 0.877;
+    }
     if (mat.map) mat.map.anisotropy = 4;
     if (mat.normalMap) mat.normalMap.anisotropy = 4;
     if (name === 'Wind.Worsted' || name === 'Wind.Wool') {
       // The grazing reflection of the outer nap is lost in glTF's
       // metallic-roughness approximation of the Blender wool.
       mat.onBeforeCompile = (shader) => {
-        shader.fragmentShader = shader.fragmentShader.replace(
-          '#include <opaque_fragment>',
-          `
-         float graze=1.-max(0.,dot(normal,normalize(vViewPosition)));
-         outgoingLight+=vec3(.042,.05,.061)*pow(graze,3.)*roughnessFactor;
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <normal_fragment_maps>',
+            `
+          // Skinning moves the free hem farther than the shoulder. Bring
+          // the normal back toward the deformed surface before the weave.
+          vec3 areaNormal=cross(dFdx(vViewPosition),dFdy(vViewPosition));
+          float areaLength=length(areaNormal);
+          if(areaLength>1e-10){
+            vec3 surface=areaNormal/areaLength;
+            normal=normalize(mix(normal, surface, .38));
+          }
+          #include <normal_fragment_maps>
+          `,
+          )
+          .replace(
+            '#include <opaque_fragment>',
+            `
+         float graze=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+         vec3 skyNormal=transformDirectionByInverseViewMatrix(normal, viewMatrix);
+         float napLight=smoothstep(-.56,.93,dot(skyNormal, normalize(vec3(-.64,.84,.32))));
+         float fibre=pow(graze,2.4)*(.21+.79*napLight);
+         outgoingLight+=vec3(.084,.098,.112)*fibre*roughnessFactor;
+         outgoingLight+=diffuseColor.rgb*(napLight*.63-.21);
          #include <opaque_fragment>
        `,
-        );
+          );
       };
     }
   }

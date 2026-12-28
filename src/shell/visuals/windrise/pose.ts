@@ -17,6 +17,7 @@ export type Foot = {
   x: number;
   y: number;
   clearance: number;
+  floor?: number;
   yaw: number;
   pitch: number;
   aim: number;

@@ -3,6 +3,28 @@ import type { World } from './worldRuntime';
 export const VERTICAL_FOV = 49;
 export const freeView = { radius: 8.6, offset: 0.62, lead: 2.2, height: 0.9, tilt: 0.278 };
 
+function onRidge(world: World) {
+  const layout = world.field?.layout;
+  return !world.practice && layout?.stageId === 1 && layout.generatorVersion === 6;
+}
+
+export function initialTilt(world: World) {
+  return onRidge(world) ? 0.168 : freeView.tilt;
+}
+
+// Keep the silhouette clear of the road ahead. Give back the usual field
+// of view before a nearby attack, without steering the player's yaw or pitch.
+function approach(world: World) {
+  const field = world.field;
+  if (!field || world.locked || field.boss || !onRidge(world)) return 0;
+  let distance = 19;
+  for (const e of field.enemies) {
+    if (e.hp > 0) distance = Math.min(distance, Math.hypot(world.x - e.x, world.z - e.z));
+  }
+  const t = Math.max(0, (distance - 7) / 12);
+  return t * t * (3 - 2 * t);
+}
+
 // 화면에 그리는 구도와 E의 시야 검사를 같은 시점에서 계산한다.
 export class CameraFrame {
   x = 0;
@@ -67,17 +89,27 @@ export class CameraFrame {
       }
       this.followY += (targetY + 0.167 * draw - this.followY) * (reset ? 1 : 0.24);
       this.pitch += (pitch - this.pitch) * blend;
+      const travel = approach(world);
+      // The second cut gives the lens time to clear the path of the
+      // overhead return. Never change the look angle chosen by the player.
+      const { action, sprinting } = world.fighter;
+      const overhead = action.kind === 'ATTACK' && action.comboStep >= 2;
+      const running = sprinting && !world.fighter.airborne;
+      const advance = travel * (overhead ? 0.55 : running ? 2.56 : 1.87);
+      const pull = travel && !reset ? (running ? 0.084 : 0.112) : blend;
       this.radius +=
         (freeView.radius -
+          advance -
           1.334 * draw -
           close * 1.7 +
           (boss ? 1.15 : 0) +
           1.24 * this.lift -
           this.radius) *
-        blend;
+        pull;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : freeView.lead) - this.lead) * blend;
-      const shoulder = (locked ? 0.28 + wide * 1.02 : freeView.offset) + held * 0.67 - draw * 0.384;
-      this.offset += (shoulder - this.offset) * blend;
+      const flank = freeView.offset + travel * (overhead ? 0.56 : running ? 0.25 : 0.42);
+      const shoulder = (locked ? 0.28 + wide * 1.02 : flank) + held * 0.67 - draw * 0.384;
+      this.offset += (shoulder - this.offset) * pull;
       this.sampled = tick;
     }
     // 구름 너머 목적지는 도입부에만 비춘다. 이동을 시작하면 입력 시점으로 돌아온다.

@@ -147,7 +147,7 @@ function carry(run: number) {
   w.grip.set(-0.282, -0.436, 1.309);
   w.sword.copy(blade([-0.549, -0.364, 0.752]));
   w.arms = [reach([0.048, 0.019, [0.21, -0.81, -0.23]]), reach([0.009, 0.004, [-0.19, 0.42, -1]])];
-  w.draft.set(23, 19, -11);
+  w.draft.set(27, 30, -14);
   return blend(w, study('sprint'), run);
 }
 
@@ -156,29 +156,31 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3): Pose {
     guard = pace === 'guard';
   const run = Number(sprint);
   const stamp = phase % 1;
-  const sway = Math.sin(Math.PI * (phase - 0.1)),
+  const sway = Math.sin(Math.PI * (phase + (sprint ? 0.115 : 0.046))),
     hit = Math.cos(tau * phase);
   const compress = 0.5 + 0.5 * Math.cos(tau * (stamp - (sprint ? 0.245 : 0.31)));
-  const high = sprint ? 1.034 : guard ? 0.958 : 0.993;
-  const bob = guard ? -0.028 * compress : -compress * (sprint ? 0.095 : 0.061);
+  // The pelvis crosses onto the loaded hip before the chest follows.
+  // Release through the toes, leaving the weapon briefly behind the rise.
+  const high = sprint ? 1.043 : guard ? 0.958 : 1.004;
+  const bob = guard ? -0.028 * compress : -compress * (sprint ? 0.121 : 0.077);
   const p = carry(run);
-  p.seat.set(-0.033 * sway, -0.014 * hit, high + bob);
+  p.seat.set(-(sprint ? 0.049 : 0.054) * sway, -0.016 * hit - 0.022 * run, high + bob);
   const stride = guard ? 0.46 : 1;
   const twist = Math.cos(Math.PI * (phase - 0.025)) * stride;
-  p.hips.set(12 * twist, 3 + 5 * run, (sprint ? 4 : 3) * sway);
-  p.ribs.x = (sprint ? -6 : -14) - Math.cos(Math.PI * (phase - 0.115)) * 9 * stride;
-  p.ribs.y = (sprint ? 21 : 12) + 2.7 * compress - 6 * (1 + dir.y);
-  p.ribs.z = -1 - 3 * sway + dir.x * 6;
+  p.hips.set((sprint ? 15 : 13) * twist, 3 + 6 * run, (sprint ? 5.2 : 4) * sway);
+  p.ribs.x = (sprint ? -17 : -15) - Math.cos(Math.PI * (phase - 0.153)) * 11 * stride;
+  p.ribs.y = (sprint ? 32 : 12) + 4.1 * compress - 6 * (1 + dir.y);
+  p.ribs.z = -1 - 5 * run - 4.4 * Math.sin(Math.PI * (phase - 0.06)) + dir.x * 6;
   p.look.x -= twist * 3;
   p.look.y += 1.6 * Math.sin(tau * (phase - 0.15));
   p.look.z -= sway * 1.2;
   // The hilt travels less than the chest. The weight of the tip counters
   // the upper body's rising stroke after the passing foot.
-  const lag = Math.cos(Math.PI * (phase - 0.215));
-  p.grip.x += 0.024 * lag + 0.016 * run;
-  p.grip.y += 0.016 * sway + 0.002;
-  p.grip.z += bob * 0.68 + 0.026 * Math.sin(tau * (phase - 0.05));
-  p.sword.premultiply(turn(3.4 * lag, 3.8 * Math.sin(tau * (phase - 0.19)), 3 * lag));
+  const lag = Math.cos(Math.PI * (phase - 0.26));
+  p.grip.x += 0.045 * lag - 0.029 * run;
+  p.grip.y += 0.021 * sway + 0.002 - 0.038 * run;
+  p.grip.z += bob * 0.73 + 0.023 * Math.sin(tau * (phase - 0.105));
+  p.sword.premultiply(turn(5.1 * lag, 4.9 * Math.sin(tau * (phase - 0.25)), 4.5 * lag - 5.5 * run));
   p.arms[1].pole.x -= 0.12 * lag;
   for (const side of sides) {
     const step = cycle(pace, side, phase, dir);

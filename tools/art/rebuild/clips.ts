@@ -174,6 +174,6 @@ function bake(take: Take) {
   return { name: take.name, frames, markers };
 }
 
-const directory = '.playtest/rebuild/r4';
+const directory = process.env['WINDRISE_WORK'] ?? '.playtest/rebuild/r4';
 mkdirSync(directory, { recursive: true });
 writeFileSync(directory + '/keys.json', JSON.stringify({ hz: HZ, takes: takes.map(bake) }));

@@ -21,8 +21,11 @@ function pass(a: Pose, b: Pose, t: number, mid: Triple, edge: Quaternion) {
   const drive = ease(-0.19, 0.72, t),
     chest = ease(-0.07, 0.88, t);
   const hands = ease(0.015, 0.94, t),
-    steel = ease(-0.13, 0.97, t);
-  const p = blend(a, b, drive, chest, hands, steel, drive, ease(0.19, 1.31, t));
+    steel = ease(0.065, 0.985, t);
+  // The turn of the rib-cage catches the broad panel before the hands
+  // cross it. The hanging weight still has to follow through the spring.
+  const hem = b.cutFold > a.cutFold ? ease(0.035, 1.04, t) : ease(0.22, 1.31, t);
+  const p = blend(a, b, drive, chest, hands, steel, drive, hem);
   const bow = midpoint(a.grip, b.grip, mid);
   p.grip.addScaledVector(bow, 4 * hands * (1 - hands));
   p.sword.copy(a.sword).slerp(edge, steel).slerp(edge.clone().slerp(b.sword, steel), steel);
@@ -48,8 +51,8 @@ function arrest() {
   p.hips.x += 4;
   p.ribs.set(48, 28, 5);
   p.grip.set(0.44, -0.239, 0.885);
-  p.arms[1].forward += 0.026;
-  p.arms[1].lift -= 0.041;
+  p.arms[1].forward += 0.01;
+  p.arms[1].lift -= 0.021;
   return p;
 }
 
@@ -76,10 +79,11 @@ function first(from: Pose, t: number) {
     drawn,
     stop,
     (t - 3.4) / 7.6,
-    [0.03, -0.605, 1.204],
+    [0.03, -0.605, 1.143],
     blade([-0.23, -0.969, -0.12]),
   );
-  p.hips.x += 3.5 * Math.sin(Math.PI * ease(3, 9, t));
+  p.hips.x += 4.7 * Math.sin(Math.PI * ease(3, 9, t));
+  p.seat.x += 0.037 * Math.sin(Math.PI * ease(5, 13, t));
   gather(from, stop, t, 5, 6);
   p.feet = stop.feet;
   return p;
@@ -103,13 +107,14 @@ function second(from: Pose, t: number) {
     drawn,
     stop,
     (t - 2.55) / 8.45,
-    [-0.051, -0.526, 1.21],
+    [-0.051, -0.526, 1.092],
     blade([0.046, -0.996, -0.04], -17),
   );
   const lift = Math.sin(Math.PI * ease(4, 11, t));
   p.arms[0].pole.lerp(new Vector3(0.51, -0.88, 0.227), lift * 0.88);
   p.arms[1].forward += lift * 0.039;
   p.ribs.x += 10.5 * Math.sin(Math.PI * ease(1, 10, t));
+  p.seat.x -= 0.055 * Math.sin(Math.PI * ease(2, 13, t));
   // The right foot bears the change of direction while the left boot
   // picks up. The heel resets only after the hips have come around.
   p.feet[0] = strideTo(from.feet[0], stop.feet[0], t / 5, 0.038);
@@ -160,7 +165,8 @@ function third(from: Pose, t: number) {
   p.feet[0] = strideTo(from.feet[0], stop.feet[0], t / 8, 0.117);
   p.feet[1] = strideTo(from.feet[1], stop.feet[1], (t - 8) / 6, 0.105);
   const settle = ease(4.6, 8.8, t) * (1 - ease(8.8, 14.5, t));
-  p.seat.y += 0.086 * settle;
+  p.seat.y += 0.1 * settle;
+  p.seat.x += 0.064 * settle;
   p.grip.y += 0.052 * settle;
   return p;
 }
@@ -185,7 +191,9 @@ export function cut(from: Pose, f: Fighter) {
     );
     p.seat.x -= 0.047 * Math.sin(ease(4, 20, brake) * Math.PI);
   }
-  p.ribs.y += 1.96 * bounce - rise * (step === 3 ? 13 : 3);
+  const recoil = Math.sin(Math.PI * ease(1, 11, brake));
+  p.ribs.y += 3.1 * recoil - rise * (step === 3 ? 13 : 3);
+  p.ribs.x += (step === 1 ? 3.2 : step === 2 ? -3.2 : -1.6) * recoil;
   p.look.y -= rise * (step === 3 ? 20 : 4);
   p.sword.premultiply(
     turn(
