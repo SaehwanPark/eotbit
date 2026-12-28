@@ -1,8 +1,8 @@
 # 엇빛 변경 기록
 
-## 0.123.0 후보 · 2026-12-28 · [#364](https://github.com/SaehwanPark/eotbit/pull/364)
+## 0.123.0 · 2026-12-28 · [#364](https://github.com/SaehwanPark/eotbit/pull/364)
 
-- [바람마루 첫 칼의 망토](docs/graphics/return/fold.md)를 낮춰 굽힌 팔꿈치를 드러냈지만 자루와 검날이 가려져 병합을 보류했습니다.
+- [바람마루에서 첫 칼을 낮게 벨 때](docs/graphics/return/sweep.md) 망토가 오른쪽 뒤로 펼쳐져 왼팔부터 검날까지 보입니다. 검을 거두면 자락이 허리 뒤를 돌아 왼쪽으로 내려옵니다.
 
 ## 0.122.0 · 2026-12-28 · [#360](https://github.com/SaehwanPark/eotbit/pull/360)
 
