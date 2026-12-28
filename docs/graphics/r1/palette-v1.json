@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/palette-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/cloak-v3.png",
+    "art/rebuild/sheets/blade-v2.png",
+    "docs/concept-art/mixed-barrage.jpeg",
+    "docs/concept-art/knight-and-drones.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Convert the reference plates into a single low-key materials and color palette for the SAME Eotbit foreground black swordsman in Blender. Wide 2:1 landscape on simple warm light gray background, Korean title \"엇빛 · 재료와 극성\" and subtitle \"보완 디자인\". Top strip: four detailed material swatches, each a macro close-up of one real surface from references, lit by same raking soft cool sky: gently convex dark blued brushed steel with small edge chips and clean silver lip; heavy matte near-black blue twill wool with frayed broken edge, plain weave without decoration; charcoal fine compression fabric gathered into parallel folds; near-black charcoal leather flap pocket with worn creases, straight stitching and one small dulled snap. Under each, small horizontal plain color chips for shadow, base and edge local color. Bottom strip two identical enlarged back three-quarter views tightly framed from crown of helmet through belt, same posture and soft light. Show rear notch of identical helmet, triple-lame right shoulder, collar, cape V, outer arm inset and large unbroken dark cloth. Left has very thin cool cyan luminous accents, right has the exact same placements in crimson as the fifth original. Keep all other colors identical and subdued, no blade in front of the materials. No skin is exposed. No labels, text, lettering or numbers beyond the Korean title. Low-gloss micro-wear distinguishes surfaces; no ornamental engraving, gold, fantasy trim or speckle everywhere."
+}
