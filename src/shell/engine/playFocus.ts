@@ -14,7 +14,9 @@ export function playFocus(
   let discardMotion = false;
   const locked = () => document.pointerLockElement === canvas;
   function pause() {
-    if (state === 'requesting' || state === 'playing') loading.ready();
+    // A blur between the title click and the first menu render pauses the loop.
+    // Leave the resume prompt reachable even if that frame never arrives.
+    if (state === 'requesting' || state === 'playing' || state === 'menu') loading.ready();
     state = state === 'menu' || state === 'pausedMenu' ? 'pausedMenu' : 'paused';
     input.clear();
     stopSound();

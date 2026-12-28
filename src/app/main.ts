@@ -114,7 +114,13 @@ const { render, onEvent, memory, updateActor, inspect } = await createView(
 const stress = profiling
   ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
   : undefined;
-const focus = manual || profiling ? undefined : playFocus(canvas, input, stop, loading);
+function finishEntry(playing = false) {
+  if (!reloading) loading.ready(playing);
+}
+const focus =
+  manual || profiling
+    ? undefined
+    : playFocus(canvas, input, stop, { entering: loading.entering, ready: finishEntry });
 function reload(label = '다음 장면을 불러오는 중') {
   reloading = true;
   loading.wait(label);
@@ -285,7 +291,7 @@ if (manual) {
     if (!title?.open && !guide.open && (!focus || focus.active)) {
       advance((focus?.elapsed(delta) ?? delta) / 1000);
       const draws = render();
-      if (!reloading) loading.ready(focus?.mouse);
+      finishEntry(focus?.mouse);
       stress?.rendered(draws);
     }
     requestAnimationFrame(frame);
