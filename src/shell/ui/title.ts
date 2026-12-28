@@ -3,6 +3,8 @@ import { level } from '../../domain/progression/growth';
 import type { Journey } from '../../domain/progression/journey';
 import { names as difficultyNames } from './difficulty';
 
+declare const __EOTBIT_BUILD__: string | null;
+
 export const skipTitleKey = 'eotbit.skipTitle';
 export type SkipTitleMode = '1' | 'new' | null;
 
@@ -49,6 +51,10 @@ export function createTitleMenu(options: TitleMenuOptions) {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-labelledby', 'title-heading');
   root.append(panel);
+
+  // Move the initial label into the menu so later transitions leave it hidden.
+  const build = document.getElementById('build-label')!;
+  if (__EOTBIT_BUILD__) build.textContent = __EOTBIT_BUILD__;
 
   let open = true;
   let confirming = false;
@@ -158,7 +164,7 @@ export function createTitleMenu(options: TitleMenuOptions) {
       ? '↑ ↓  선택　　Enter  확정　　Q · Esc  취소'
       : '↑ ↓  선택　　Enter  확인　　I  도움말';
 
-    panel.replaceChildren(crest, subtitle, heading, summary, nav, footer);
+    panel.replaceChildren(crest, subtitle, heading, summary, nav, footer, build);
   }
 
   function onKeyDown(event: KeyboardEvent) {
