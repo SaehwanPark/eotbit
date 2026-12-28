@@ -169,12 +169,12 @@ export class Bearing {
       : opening && !broken && !charging && (beam || ray.firesAt <= clock.since)
         ? 1 - force
         : 0;
+    const elapsedAtGate = tick - clock.since;
+    const entering = opening && !charging && !broken && !beam && elapsedAtGate < firstFan + 20;
     return {
       ...shots,
-      threshold:
-        opening && !charging && !broken && !beam && tick - clock.since < firstFan + 13
-          ? threshold(tick - clock.since)
-          : quiet,
+      threshold: entering ? threshold(elapsedAtGate) : quiet,
+      cover: waiting ? spread : entering ? 1 - ease(elapsedAtGate, firstFan + 3, firstFan + 20) : 0,
       opening,
       spread,
       arrest,
