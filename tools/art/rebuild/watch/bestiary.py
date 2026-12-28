@@ -60,15 +60,81 @@ def inspect(label):
     stage(scene, label, max(1.47, span), (0, 0, 0), (0, -8, 0.476), span, False)
 
 
+COMPONENTS = (
+    "crown-v3",
+    "antler-v3",
+    "nape-v4",
+    "keel-v3",
+    "flank-v4",
+    "scapula-v3",
+    "forearm-v2",
+    "stifle-v3",
+    "cleats-v2",
+)
+
+
+def assemble(label):
+    from ibex_axes import BEAST
+    from mount import append
+
+    scene = study(label)
+    pieces = append(scene, *COMPONENTS)
+    joints = {o["joint"] for o in pieces}
+    assert joints == set(BEAST), joints.symmetric_difference(BEAST)
+    save(label)
+
+
+def pair(label):
+    from atelier import LIGHT
+    from series import reverse
+
+    scene, source = use(label)
+    dark = {}
+    for obj, base in source:
+        other = obj.copy()
+        scene.collection.objects.link(other)
+        mat = obj.material_slots[0].material
+        if mat.name.split(".")[1] in LIGHT:
+            mat.node_tree.nodes.get("Principled BSDF").inputs[
+                "Emission Strength"
+            ].default_value = 0
+        if mat.name not in dark:
+            dark[mat.name] = reverse(mat)
+        other.material_slots[0].link = "OBJECT"
+        other.material_slots[0].material = dark[mat.name]
+        for part, x, angle in [(obj, -0.956, -90), (other, 1.161, -37)]:
+            part.matrix_world = (
+                Matrix.Translation((x, 0, 0))
+                @ Matrix.Rotation(radians(angle), 4, "Z")
+                @ base
+            )
+    stage(scene, label + "-pair", 4.6, (0, 0, 0.91), (0, -8, 0.371), 4.46)
+
+
 if __name__ == "__main__":
     label, *args = sys.argv[sys.argv.index("--") + 1 :]
-    if args == ["--review"]:
+    if label.startswith("ibex-"):
+        if args == ["--review"]:
+            pair(label)
+        elif not args:
+            assemble(label)
+        else:
+            raise ValueError(args)
+    elif args == ["--review"]:
         inspect(label)
     else:
-        from limbs import scapula
+        from limbs import cleats, forearm, scapula, stifle
         from thorax import flank, keel, nape
 
-        parts = {"nape": nape, "keel": keel, "flank": flank, "scapula": scapula}
+        parts = {
+            "nape": nape,
+            "keel": keel,
+            "flank": flank,
+            "scapula": scapula,
+            "forearm": forearm,
+            "stifle": stifle,
+            "cleats": cleats,
+        }
         study(label)
         parts[label.split("-")[0]]()
         save(label)
