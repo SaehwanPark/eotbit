@@ -53,31 +53,53 @@ def section(t, s, k):
 
 
 def horn(s):
-    core = [section(j / 64, s, 0.922) for j in range(65)]
+    core = [section(j / 64, s, 0.879) for j in range(65)]
     join_rows("Horn core", F, "Smalt", core)
     stops = [0.004, 0.149, 0.282, 0.398, 0.515, 0.646, 0.78, 0.908, 0.9998]
     for i, (a, b) in enumerate(pairwise(stops)):
-        profiles = [section(a, s, 0.958), section(a + 0.0022, s, 1.0)]
-        profiles.extend(section(a + (b - a) * j / 8, s, 1.0) for j in range(1, 8))
-        profiles.extend((section(b - 0.0037, s, 1.0), section(b - 0.0017, s, 0.967)))
-        join_rows("Horn plate", F, "Ivory", profiles, 0.00072 if i < 5 else 0)
+        # Recessed, tempered flanks sit under an ivory striking face.
+        # The reveal is deep at the root and disappears into the point.
+        reveal = 0.007 * (1 - a) + 0.001
+        last = b - reveal
+        profiles = [section(a, s, 0.926), section(a + 0.0037, s, 1.037)]
+        profiles.extend(
+            section(a + (last - a) * j / 10, s, 1.034 - j * 0.006) for j in range(1, 10)
+        )
+        profiles.extend((section(last - 0.003, s, 0.965), section(last, s, 0.92)))
+        join_rows("Horn plate", F, "Burnish", profiles, 0.00082 if i < 5 else 0)
+        crown = []
+        for row in profiles[1:-1]:
+            front = (row[0] + row[1]) * 0.5
+            rise = (front - row[6]) * 0.034
+            crown.append(
+                [
+                    row[10],
+                    row[0] + rise,
+                    front + rise * 1.29,
+                    row[1] + rise,
+                    row[2],
+                    row[1] - rise * 1.72,
+                    row[0] - rise * 1.72,
+                ]
+            )
+        join_rows("Ivory arris", F, "Ivory", crown)
         if i < 6:
             row = profiles[1]
             cord(
                 "Horn seam",
                 F,
-                "Burnish",
-                [row[9], row[10], row[0], row[1], row[2], row[3]],
-                0.0016 * (1.0 - a),
-                7,
+                "Lip",
+                [row[j] for j in (8, 9, 10, 0, 1, 2, 3, 4)],
+                0.0031 * (1.0 - a),
+                8,
             )
-            for j in (0, 1):
+            for j in (0, 4):
                 cord(
                     "Horn line",
                     F,
                     "Lip",
-                    [r[j] for r in profiles[1:-1]],
-                    0.00117 * (1.0 - b),
+                    [r[j] for r in crown],
+                    0.00192 * (1.0 - a),
                     7,
                 )
 
