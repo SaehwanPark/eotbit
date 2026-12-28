@@ -65,7 +65,7 @@ def flat_copy(mat):
     return flat
 
 
-def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400, fine=False):
+def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400, fine=False, roll=0):
     """Linked instances, not turntable poses saved into the source asset."""
     # At zero bearing the lens sits on -Y. Positive pitch looks upward from below.
     n = len(angles)
@@ -76,7 +76,8 @@ def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400,
             bearing, pitch = bearing
         else:
             pitch = 0
-        basis = (Matrix.Rotation(radians(-pitch), 4, "X")
+        basis = (Matrix.Rotation(radians(roll), 4, "Y")
+                 @ Matrix.Rotation(radians(-pitch), 4, "X")
                  @ Matrix.Rotation(radians(-bearing), 4, "Z")
                  @ Matrix.Translation(-Vector(target)))
         for row in (0,1):
