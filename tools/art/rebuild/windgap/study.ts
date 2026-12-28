@@ -11,6 +11,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { createBloom } from '../../../../src/shell/engine/bloom';
+import { escarpment } from '../../../../src/shell/visuals/windgap/escarpment';
 import { weather } from '../../../../src/shell/visuals/windgap/weather';
 import { VERTICAL_FOV, freeView } from '../../../../src/simulation/cameraFrame';
 
@@ -54,6 +55,8 @@ async function inspect() {
   cam.position.set(offset, height + radius * Math.sin(tilt), z - lead + radius * Math.cos(tilt));
   cam.lookAt(offset, height, z - lead);
   if (where === 'sky') cam.lookAt(0.62, 4, -196);
+  if (where === 'ledge') cam.lookAt(13.21, 0.15, -195);
+  if (where === 'gallery') cam.lookAt(-13.21, 0.15, -193);
   const front = await weather(renderer);
   front.update(0, 1);
   scene.add(front.shell);
@@ -61,7 +64,11 @@ async function inspect() {
   scene.environmentIntensity = 0.53;
   scene.background = new Color(0x506271);
   scene.fog = new FogExp2(0x8295a3, 0.0132);
-  if (piece !== 'sky') throw Error('unknown piece ' + piece);
+  if (piece !== 'sky') {
+    const ridge = escarpment();
+    ridge.update(0);
+    scene.add(ridge.bank);
+  }
   const composer = createBloom(renderer, scene, cam);
   composer.setSize(1280, 720);
   composer.render(0);

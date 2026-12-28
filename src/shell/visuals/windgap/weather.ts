@@ -10,9 +10,12 @@ import {
   type WebGLRenderer,
 } from 'three';
 
+import { shafts } from './shafts';
+
 // The reflection and visible sky have the same bright fissure. The
 // hemispherical response also includes the dark ground and the two banks.
 const atmosphere = `
+${shafts}
 uniform sampler2D front;
 uniform float amount, time, probe;
 varying vec3 north;
@@ -24,7 +27,10 @@ vec3 overcast(vec3 dir) {
   vec2 uv = vec2(.5+longitude/6.2831853+offset, 1.+(altitude-1.57079633)/1.71);
   vec3 s = texture2D(front,uv).rgb;
   s *= s;
-  return .87 * s / max(vec3(.002),1.-s);
+  vec3 radiance=.87*s/max(vec3(.002),1.-s);
+  float fog=1.-smoothstep(.007,.095,dir.y+.024*(s.g-.39));
+  vec3 horizon=vec3(.311,.402,.486)+vec3(.061,.059,.054)*dir.x;
+  return mix(radiance,horizon,fog*.679)+openings(dir);
 }
 
 void main(){

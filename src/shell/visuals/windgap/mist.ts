@@ -1,0 +1,63 @@
+import { Data3DTexture, LinearFilter, RedFormat, RepeatWrapping } from 'three';
+import { mulberry32 } from '../../../domain/shared/prng';
+
+import { shafts } from './shafts';
+
+// The same three-dimensional field drives pooling in the clefts and
+// grazing clouds of vapour above the rim. Do not put sheets in the path.
+export function vapour() {
+  const next = mulberry32(71205);
+  const n = 64;
+  const data = new Uint8Array(n ** 3);
+  for (let i = 0; i < data.length; i++) data[i] = next() * 256;
+  const texture = new Data3DTexture(data, n, n, n);
+  texture.format = RedFormat;
+  texture.minFilter = texture.magFilter = LinearFilter;
+  texture.wrapS = texture.wrapT = texture.wrapR = RepeatWrapping;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+export const valleyAir = `
+${shafts}
+uniform highp sampler3D wetAir;
+uniform float clock;
+float gust(vec3 p) { return texture(wetAir,p/64.).r; }
+float turbulence(vec3 p) {
+  return .48*gust(p)+.288*gust(2.11*p.yzx)+.152*gust(4.3*p.zxy)+.08*gust(8.93*p);
+}
+
+vec3 air(vec3 c, vec3 where) {
+  vec3 ray=where-cameraPosition;
+  float r=length(ray);
+  vec3 eye=ray/max(r,.001);
+  float sunlight=pow(max(dot(eye,normalize(vec3(.45,.12,-1.))),0.),12.);
+  float high=smoothstep(-23.,29.,where.y);
+  vec3 sky=mix(vec3(.124,.188,.256),vec3(.192,.261,.343),smoothstep(176.,1100.,r));
+  sky+=vec3(.071,.072,.067)*sunlight;
+  float aerial=exp(-.00136*r*(1.15-.255*high));
+  c=mix(sky,c,aerial);
+
+  // Sample the column from the dry lip to the visible face. Only a low
+  // sightline can cross the denser, wind-driven layer on the valley floor.
+  float lengthInAir=min(r,216.);
+  float stepSize=lengthInAir/10.;
+  vec3 wind=vec3(.29*clock,.031*clock,.158*clock);
+  float vapour=0.;
+  for (int i=0;i<10;i++){
+    float d=(float(i)+.5)*stepSize;
+    vec3 p=cameraPosition+eye*d;
+    float hollow=6.4*(gust((p+wind)*.031)-.5);
+    float damp=smoothstep(16.,63.,d)*smoothstep(-5.3,11.,-p.y+hollow);
+    if(damp>0.){
+      float folds=turbulence((p+wind)*vec3(.123,.31,.138));
+      vapour+=damp*smoothstep(.328,.687,folds);
+    }
+  }
+  float bank=turbulence((where+wind)*vec3(.188,.39,.155));
+  float eddy=smoothstep(.335,.81,bank-.029*where.y);
+  vapour=.027*stepSize*vapour + eddy*.801*smoothstep(52.,133.,r)*(1.-smoothstep(180.,423.,r));
+  vec3 white=vec3(.247,.323,.407)+vec3(.141,.142,.133)*sunlight;
+  return mix(c,white,(1.-exp(-vapour))*.83)+openings(eye)*smoothstep(35.,482.,r);
+}
+`;
