@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/field-v1.png",
+  "inputs": [
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/mixed-barrage.jpeg",
+    "docs/concept-art/monolith-beam.jpeg",
+    "docs/concept-art/knight-and-drones.jpeg",
+    "docs/concept-art/saber-discharge.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Turn the provided original Eotbit highland art into a matching landscape environment production sheet of ONE playable location in two views, a large panorama above a second wide shot. Top: approach view inspired by original image 1 (sprint), close behind where a person would be, camera low over broad rough slate flagstones and dark pools on a nearly level path. Fractured low stones, dark muted olive grass tufts along the margins, worn uneven converging edges, a continuous, unobstructed, almost flat walkway leads across the plateau to the ring of the arena. Keep the entire center level and playable with no drop or offset, no pit, cliff or missing bridge in the path. Broken aqueduct fragments far to the RIGHT on receding cliff slopes through a low sea of mist, ruin on distant left, shaft of diffuse cold light from high right through storm clouds. Below: view upon reaching that same open level arena, composition and horizon from images 2,3,4,5; ancient broad irregular fractured wet slate paving, a small nearly flush circular mosaic of several concentric segmented stone rings with a dark center centered in the open middle. Tallest standing cracked monolith left of center by the edge and one leaning standing stone at far left, short broken slabs in tufts on right. Ring is only a small portion of playable court. Frame the approach through a gap between tilted standing stones at the far end, no threshold or physical barrier. Keep center both before and beyond open for approach and onward passage through rear, no tall monuments on axis. Deep layered eroded strata and grassy crags both sides, lifting valley mist below a quiet distant central saddle, same stormy blue-grey overcast balance as original. Distinct rough, locally glossy near planes, irregular stone sizes, very restrained color and faint blue breaks in wet reflections. No figures, enemies, shots, HUD, signs or light effects. No pools of gold, no glowing runes, no artistic rearrangement of main silhouettes. Authentic AAA environment key art, coherent scale, matched direction of light and landmarks, no painted frame. Widescreen horizontal sheet with two wide horizontal panels stacked vertically, high resolution. Small white unobtrusive Korean heading \"엇빛 · 바람마루\" and \"보완 디자인\" at upper left. No labels elsewhere."
+}

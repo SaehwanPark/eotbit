@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/field-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/field-v1.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/monolith-beam.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Anchor geography of the two views in the FIRST Eotbit image for the exact same view direction in both panels, looking toward a distant V-shaped blue saddle through the same storm clouds. It is the same road and same valley, separated by just 25 meters of forward progress. Upper and lower panel should SHARE THE SAME distant mountain ridge silhouettes and SAME broken aqueduct far across the valley. In the LOWER image restore that SAME distant set of broken stone arches atop the far RIGHT cliff under the streaks of sun, roughly 80% across the screen, and small remnant broken arch on distant LEFT, as seen above. Their position and distant scale same as in upper shot. Sharp deep cut stratified crags descending on the left, quiet central valley and low fog below, wet dark flat stones. Preserve lower shot's leaning stone on left, adjacent cracked pair of standing pillars left of center, low pile on right. The circular stone paving in bottom panel should be flat and FLUSH with the road, subtler edge, slightly smaller, no steps. It must be unmistakably clear that playable road extends straight on beyond central circular motif into mist as far as the horizon. Upper image same: maintain an open straight nearly level route extending past the circle between stones. Soft realistic light, preserve subtle local reflections and natural grass, detail and negative space from first image. No boss or character, no HUD, tiny title \"엇빛 · 바람마루\" \"보완 디자인\" in Korean only, 2 wide stacked views exactly as first image, 16:9."
+}
