@@ -1,6 +1,29 @@
-import { MathUtils } from 'three';
+import { CubicBezierCurve3, MathUtils, type Object3D } from 'three';
 import { Joints, limb, ramp, sides, turn, vector, type Sign } from './joints';
 import type { Action, Steps } from './steps';
+
+// The horns sweep back over the neck. Use the control points of
+// watch/antler.py in glTF axes, rigidly attached to the current face.
+export function hornAxes(j: Joints, root: Object3D) {
+  const rest = j.rest('Face');
+  const face = j.point('Face');
+  const rotation = j.at('Face').direction;
+  root.updateMatrix();
+  return sides.map((s) => {
+    const point = (x: number, y: number, z: number) =>
+      vector(s * x, y, z)
+        .sub(rest)
+        .applyQuaternion(rotation)
+        .add(face)
+        .applyMatrix4(root.matrix);
+    return new CubicBezierCurve3(
+      point(0.071, 1.196, 1.042),
+      point(0.118, 1.733, 1.021),
+      point(0.301, 1.939, 0.468),
+      point(0.311, 1.587, 0.209),
+    );
+  });
+}
 
 export function beat(age: number) {
   // Only the front feet lift. The hind pair remains the fulcrum of the

@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.116.0 · 2026-12-28 · [#345](https://github.com/SaehwanPark/eotbit/pull/345)
+
+- 옛 돌담에서 [공명수의 옆 돌격](docs/graphics/return/antler.md)을 막으면 뿔이 방어막을 가로지르는 곳에 금빛이 일고, 검사가 밀려날 때 짧은 반사가 막을 따라갑니다. 돌격 판정과 밀림 거리는 그대로입니다.
+
 ## 0.115.0 · 2026-12-28 · [#344](https://github.com/SaehwanPark/eotbit/pull/344)
 
 - 바람마루 검사가 [질주를 멈추고 베거나 뛰어오를 때](docs/graphics/return/transfer.md) 디딘 다리로 몸을 받습니다. 셋째 칼을 내리기 전에 앞발이 닿고, 공중에서 검을 들어도 도약 때 접은 무릎이 이어집니다. 공격 판정과 입력 시간은 같습니다.

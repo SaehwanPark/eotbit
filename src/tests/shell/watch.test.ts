@@ -8,9 +8,9 @@ import { Field } from '../../simulation/field/field';
 import { onApproach } from '../../shell/visuals/watch/post';
 import { skeleton } from '../../../tools/art/rebuild/watch/motion';
 import { Steps } from '../../shell/visuals/watch/steps';
-import { Joints, vector } from '../../shell/visuals/watch/joints';
+import { Joints, turn, vector } from '../../shell/visuals/watch/joints';
 import { cuttingEdge, warden, shaft } from '../../shell/visuals/watch/warden';
-import { ibex } from '../../shell/visuals/watch/ibex';
+import { hornAxes, ibex } from '../../shell/visuals/watch/ibex';
 
 it('배포 리그를 한 장면에 불러도 검병과 공명수의 양쪽 무릎을 원래 이름과 부모로 찾는다', async () => {
   // Keep every node in scene order, including names shared by two rigs.
@@ -171,6 +171,34 @@ it.each([false, true])(
     expect(place(lead).distanceTo(anchored)).toBeLessThan(1e-5);
   },
 );
+
+it('옆에서 막은 돌격은 뿔의 윗굽이에 걸리고 반사는 밀려나는 막을 따른다', () => {
+  // ibex-rush, tick 1880. The near horn passes outside the rim.
+  const j = skeleton('Ibex');
+  j.set('Face', turn(0, 0.148912), vector(0, 0.958547, 0.990727));
+  const root = new Group();
+  root.position.set(-3.574381, 0, -107.065207);
+  root.rotation.y = -1.017134;
+  const guard = new Receiver({
+    chest: new Group(),
+    blade: new Group(),
+    beam: new Group(),
+    meshes: new Map(),
+  });
+  guard.apex.set(-4.49415, 1.420509, -107.168404);
+  guard.outward.set(Math.sin(0.28), 0, -Math.cos(0.28));
+  guard.right.set(Math.cos(0.28), 0, Math.sin(0.28));
+  const axes = hornAxes(j, root);
+  const mark = guard.horn(axes)!;
+  const at = mark(vector());
+  const centre = guard.apex.clone().addScaledVector(guard.outward, -shieldArc);
+  expect(at.distanceTo(centre)).toBeCloseTo(shieldArc, 6);
+  expect(at.distanceTo(axes[0]!.getPoint(0.768))).toBeLessThan(0.003);
+  expect(guard.horn([axes[1]!])).toBeUndefined();
+  const shove = vector(-0.357, -0.021, 0.368);
+  guard.apex.add(shove);
+  expect(mark(vector()).distanceTo(at.add(shove))).toBeLessThan(1e-6);
+});
 
 it('공명수가 뒷굽을 축으로 일어났다가 충격파가 나는 틱에만 두 앞굽이 다시 닿는다', () => {
   const { j, tick, at } = strike('Ibex');
