@@ -104,9 +104,15 @@ function flanking(c: StoneCue, frame: Matrix4, pivot: Vector3, side: number, hig
   const t = c.tick * 0.023 + h * 0.82 + side * 0.6;
   const sway = c.started * (1 - c.drop) * (1 - c.brace);
   const x =
-    0.048 * sway * Math.sin(t) + c.fan * (high ? 0.083 : 0.348) + 0.099 * c.force + 0.046 * c.brace;
+    0.048 * sway * Math.sin(t) +
+    c.fan * (high ? 0.083 : 0.348) +
+    0.099 * c.force +
+    0.046 * c.brace +
+    c.spread * (high ? 0.319 : 0.204);
   const y = 0.085 * sway * Math.sin(t + 0.78) + c.brace * 0.289 + c.kick * 0.214;
-  const z = h * (0.056 * sway * Math.cos(t) + 0.132 * c.force + c.fan * 0.067);
+  const z =
+    h * (0.056 * sway * Math.cos(t) + 0.132 * c.force + c.fan * 0.067) +
+    c.spread * (high ? 0.127 : -0.044);
   const swing = 0.067 * sway * Math.sin(t + 0.5) + 0.114 * c.brace + 0.103 * c.fan;
   return frame
     .clone()
@@ -121,7 +127,7 @@ function cheek(c: StoneCue, frame: Matrix4, pivot: Vector3, port: Vector3, side:
     .clone()
     .multiply(
       move(
-        side * (0.082 * c.force + 0.108 * c.fan),
+        side * (0.082 * c.force + 0.108 * c.fan + 0.263 * c.spread),
         0.043 * Math.sin(t + 0.82) * loose + 0.254 * c.brace,
         0.057 * Math.sin(t) * loose,
       ),

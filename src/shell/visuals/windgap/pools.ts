@@ -41,7 +41,9 @@ export function pools(environment: Texture) {
       float margin=max(road,max(court*.845,max(patrol,fork)*.912));
       float narrow=.153*(seep(10.051*p)-.5);
       float gutter=1.-smoothstep(.054,.146,abs(radial-${dial}-.078));
-      float depth=runnel(p)+narrow+.076*margin+.234*gutter;
+      // Only the recessed gutter holds a continuous film at the dial.
+      float apron=smoothstep(${dial},3.1,radial)*(1.-smoothstep(7.,11.,radial));
+      float depth=runnel(p)+narrow+.076*margin+.234*gutter-.158*apron;
       float cover=smoothstep(.694,.786,depth)*margin*(1.-smoothstep(6.,11.,p.y));
       if(cover<.006) discard;
       diffuseColor.a*=.783*cover;

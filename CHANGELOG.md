@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.118.0 · 2026-12-28 · [#350](https://github.com/SaehwanPark/eotbit/pull/350)
+
+- [선돌지기의 문에 다가가면](docs/graphics/return/summit.md) 옅은 산허리 앞에 여섯 돌이 떠 있습니다. 길의 반사는 돌단 앞에서 잦아들고, 흰 탄 세 줄이 지나면 양옆 돌이 핵 쪽으로 모입니다.
+
 ## 0.117.0 · 2026-12-28 · [#349](https://github.com/SaehwanPark/eotbit/pull/349)
 
 - 바람마루에서 [첫 백탄을 맞으면](docs/graphics/return/shoulder.md) 닿은 쪽의 어깨와 검이 밀립니다. 곧바로 막을 때 앞발을 디디며 검을 세웁니다. 피해량과 막기 시점은 같습니다.

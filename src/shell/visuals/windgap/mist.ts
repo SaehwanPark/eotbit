@@ -48,6 +48,7 @@ vec3 air(vec3 c, vec3 where) {
   vec3 wind=vec3(.29*clock,.031*clock,.158*clock);
   float vapour=0.;
   float east=0.;
+  float saddle=0.;
   for (int i=0;i<10;i++){
     float d=(float(i)+.5)*stepSize;
     vec3 p=cameraPosition+eye*d;
@@ -60,6 +61,11 @@ vec3 air(vec3 c, vec3 where) {
               *(1.-smoothstep(14.,39.,abs(p.z+183.)));
     float plume=bank*smoothstep(4.,18.,d)*smoothstep(-6.,.8,
       -p.y+.55*hollow+.106*(p.x-10.));
+    // A bank of cool air trapped north of the court. Integrate only
+    // the path behind the rim, leaving the keeper and the road clear.
+    float hollowNorth = smoothstep(205.,228.,-p.z)*(1.-smoothstep(250.,301.,-p.z))
+                     *(1.-smoothstep(9.,34.,abs(p.x+.08*(p.z+230.))));
+    saddle+=hollowNorth*(1.-smoothstep(3.,13.,p.y+.51*hollow))*reach;
     if(damp+plume>0.){
       float folds=turbulence((p+wind)*vec3(.123,.31,.138));
       vapour+=damp*smoothstep(.337,.707,folds);
@@ -70,7 +76,7 @@ vec3 air(vec3 c, vec3 where) {
   float eddy=smoothstep(.335,.81,bank-.029*where.y);
   vapour=.021*stepSize*vapour + eddy*1.11*smoothstep(31.,117.,r)*(1.-smoothstep(180.,423.,r));
   east*=.064*stepSize;
-  vapour+=east;
+  vapour+=east+.031*stepSize*saddle;
   vec3 white=vec3(.247,.323,.407)+vec3(.141,.142,.133)*sunlight;
   white+=vec3(.093,.09,.079)*(1.-exp(-east));
   return mix(c,white,(1.-exp(-vapour))*.83)+openings(eye)*smoothstep(35.,482.,r);

@@ -144,9 +144,22 @@ export class Bearing {
         )
       : 0;
     const start = !active ? 0 : clock.phase === 2 ? 1 : ease(tick - clock.since, 0, 33);
+    // Leave the space between the six orbiting stones open on approach.
+    // Once the first beam fires, its port stays dated to this cycle even
+    // after it switches off. Do not reopen the wings during the rush.
+    const waiting =
+      !active &&
+      world.field!.layout.stageId === 1 &&
+      world.field!.layout.generatorVersion === plainVersion;
+    const spread = waiting
+      ? ease(world.z - boss.z, 56, 32)
+      : opening && !broken && !charging && (beam || ray.firesAt <= clock.since)
+        ? 1 - force
+        : 0;
     return {
       ...shots,
       opening,
+      spread,
       arrest,
       tick,
       angle: this.angle,

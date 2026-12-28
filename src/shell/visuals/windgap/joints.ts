@@ -53,9 +53,11 @@ function fitted(stamp: Flag) {
     true,
   );
   for (const [r0, r1, count, yaw] of [
-    [0.536, 1.037, 9, 0.24],
+    // Align the two facing joints with the split in the stone above.
+    // Stagger the middle course so the break cannot read as a ray.
+    [0.536, 1.037, 9, turn / 4],
     [1.037, 1.556, 14, -0.153],
-    [1.556, dial, 21, 0.06],
+    [1.556, dial, 21, turn / 4],
   ] as const) {
     for (let i = 0; i < count; i++) {
       const a0 = yaw + (turn * i) / count,

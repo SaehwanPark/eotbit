@@ -88,6 +88,14 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
        vec3 plant=vec3(.069,.083,.037)*(.38+.87*seep(128.*xz)+.41*texelRoughness.r);
        diffuseColor.rgb=mix(diffuseColor.rgb*(1.-stain*.391),plant,moss);
        roughnessFactor=mix(roughnessFactor,.854,moss);
+       // The road collects runoff. Outside the dial the crowned apron
+       // drains to either side, breaking the long mirror before the rim.
+       float apron=smoothstep(-.09,.57,course)*(1.-smoothstep(4.9,9.2,course+.92*(tide-.5)));
+       float pavement=apron*(.8+.2*split);
+       puddle*=1.-.86*pavement;
+       damp*=1.-.41*pavement;
+       roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.52+.18*lip),pavement);
+       diffuseColor.rgb*=1.-.24*pavement;
        // The raised outer course sheds rain towards the apron. The
        // east-facing edge catches the break in cloud over the valley.
        float east=smoothstep(-1.4,1.39,seat.x+.37*seat.y);
@@ -140,14 +148,16 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
         float skyPatch=.47+.45*shelterLight+.21*damp+.971*puddle;
         // The same slit in the cloud crosses the wet court and breaks
         // into glints in the old ruts beyond the shadow of the jambs.
-        float slit=abs(seat.x+.168*seat.y-3.66+1.72*(tide-.5));
-        float opening=(1.-smoothstep(.5,4.5,slit))*(1.-smoothstep(6.,33.,abs(seat.y-6.)));
-        skyPatch+=opening*(.26+1.31*puddle+.73*shelterLight);
+        float slit=abs(seat.x+.051*(seat.y-8.)+1.53*(tide-.5));
+        float opening=(1.-smoothstep(.24,2.53,slit))*smoothstep(5.,12.,seat.y)
+                    *(1.-smoothstep(21.,38.,seat.y));
+        skyPatch+=opening*(.31+1.31*puddle+.74*shelterLight);
+        skyPatch*=1.-.57*pavement;
         float bankShade=.427+.573*smoothstep(.39,.76,split+(.4-lip)*.274);
         outgoingLight+=daylight*(skyPatch-1.)-passSun*(1.-bankShade)*skyPatch;
         outgoingLight-=vec3(.087,.027,.0)*passSun;
         outgoingLight+=.233*flake*reflectedLight.indirectSpecular;
-        outgoingLight+=daylight*(.24*curb+1.48*polish);
+        outgoingLight+=daylight*(.39*curb+1.18*polish);
         vec3 excess=max(vec3(0.),outgoingLight-.24);
         outgoingLight=min(outgoingLight,vec3(.24))+excess/(1.+excess*1.42);
       `

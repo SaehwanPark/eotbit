@@ -55,6 +55,38 @@ it('두 쐐기가 발사 사이에도 열려 있고 두 번 모두 흑탄이 나
   }
 });
 
+it('첫 탄열의 양쪽 부유석이 빔 예고 동안만 중심으로 모이고 발사 뒤 다시 벌어지지 않는다', () => {
+  const { world, boss } = atGate({ ...newJourney(2026), introSeen: true });
+  const bearing = new Bearing();
+  const start = boss.patternClock.since;
+  function reach() {
+    const cue = bearing.step(world);
+    const pose = place(cue, pivots);
+    const centre = new Vector3().applyMatrix4(pose.get('Socket')!);
+    expect(centre.x).toBeCloseTo(0);
+    return ['West', 'East'].map((name) => {
+      const key = 'Upper' + name;
+      return Math.abs(pivots.get(key)!.clone().applyMatrix4(pose.get(key)!).x);
+    });
+  }
+  world.tick = start + 45;
+  const fan = reach();
+  world.tick = start + 186;
+  boss.think(world);
+  const beam = world.barrage.beams[0]!;
+  world.tick = Math.round((world.tick + beam.firesAt) / 2);
+  const aiming = reach();
+  world.tick = beam.firesAt;
+  const focused = reach();
+  for (const i of [0, 1]) {
+    expect(fan[i]!).toBeGreaterThan(aiming[i]!);
+    expect(aiming[i]!).toBeGreaterThan(focused[i]!);
+  }
+  world.tick = beam.stopsAt;
+  beam.advance(world);
+  expect(bearing.step(world).spread).toBe(0);
+});
+
 it('빔 도중 이동해도 돌격만 다른 방향을 잡고 빔의 시작점과 축은 고정된다', () => {
   const { world, boss } = atGate();
   const motion = new Bearing();
