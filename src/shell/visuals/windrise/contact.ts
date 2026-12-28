@@ -40,9 +40,9 @@ function prepare(world: World) {
   return undefined;
 }
 
-// Resistance travels back up the arms only on a real hit. The blade
-// still reaches the recorded point on the impact tick and the existing
-// hit stop remains in charge of time. Air cuts have no floor to push on.
+// Resistance starts after impact. Leave the contact tick to meet() and
+// clearGround(), including their limits on near or off-axis targets.
+// Air cuts have no floor to push on.
 export function receiveStrike(p: Pose, world: World) {
   const { action, now } = world.fighter;
   if (action.kind !== 'ATTACK' || action.firstHit === null) return;
