@@ -52,6 +52,16 @@ def room(scene):
     softbox("High edge", (1.6,3.8,4.9), (0,0,0), 426, (1.6,1.4), (0.97,0.96,1))
 
 
+def cull_backfaces(tree, surface):
+    back = tree.nodes.new("ShaderNodeNewGeometry").outputs["Backfacing"]
+    hole = tree.nodes.new("ShaderNodeBsdfTransparent")
+    mix = tree.nodes.new("ShaderNodeMixShader")
+    tree.links.new(back, mix.inputs[0])
+    tree.links.new(surface, mix.inputs[1])
+    tree.links.new(hole.outputs[0], mix.inputs[2])
+    tree.links.new(mix.outputs[0], tree.nodes.get("Material Output").inputs[0])
+
+
 def flat_copy(mat):
     name = "Unlit." + mat.name
     if name in bpy.data.materials:
@@ -61,11 +71,14 @@ def flat_copy(mat):
     tree = flat.node_tree
     emit = tree.nodes.new("ShaderNodeEmission")
     emit.inputs["Color"].default_value = mat.diffuse_color
-    tree.links.new(emit.outputs[0], tree.nodes.get("Material Output").inputs[0])
+    if mat.use_backface_culling:
+        cull_backfaces(tree, emit.outputs[0])
+    else:
+        tree.links.new(emit.outputs[0], tree.nodes.get("Material Output").inputs[0])
     return flat
 
 
-def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400, fine=False, roll=0):
+def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400, fine=False, roll=0, polarities=False):
     """Linked instances, not turntable poses saved into the source asset."""
     # At zero bearing the lens sits on -Y. Positive pitch looks upward from below.
     n = len(angles)
@@ -87,6 +100,18 @@ def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400,
                 copy.hide_render = False
                 copy.matrix_world = place @ basis @ source.matrix_world
                 scene.collection.objects.link(copy)
+                if polarities:
+                    # At the same scale, compare opposite states of one physical blade.
+                    night = copy.copy()
+                    night.hide_render = False
+                    night.matrix_world = Matrix.Translation((0,0,-span*0.22)) @ copy.matrix_world
+                    scene.collection.objects.link(night)
+                    night.material_slots[0].link = "OBJECT"
+                    alternate = night.material_slots[1].material
+                    night.material_slots[0].material = flat_copy(alternate) if row else alternate
+                    copy.location.z += span*0.22
+                    if row:
+                        night.visible_shadow = night.visible_diffuse = night.visible_glossy = False
                 if row:
                     copy.visible_shadow = copy.visible_diffuse = copy.visible_glossy = False
                     for slot in copy.material_slots:

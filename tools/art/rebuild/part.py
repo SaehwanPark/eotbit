@@ -14,6 +14,8 @@ from studio import empty_scene, inspect
 from surfaces import ROOT, materials, tile_scale
 
 STUDIES = {
+    "radiant": dict(target=(0,0,0.984),span=0.212,aspect=8,
+                    angles=(0,),roll=90,polarities=True,pixels=243,fine=True),
     "hilt": dict(target=(0,0,0.001),span=0.173,aspect=2.6,
                  angles=(0,(66,-27),(-14,21)),roll=90,pixels=316,fine=True),
     "boot": dict(target=(0.200,-0.056,0.103),span=0.295,aspect=1.29,
