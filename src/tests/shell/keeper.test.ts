@@ -1,0 +1,103 @@
+import { expect, it } from 'vitest';
+import { Vector3 } from 'three';
+import { Bearing, volleys } from '../../shell/visuals/keeper/score';
+import { place, inThree } from '../../shell/visuals/keeper/pose';
+import { World } from '../../simulation/worldRuntime';
+import { Controls } from '../../simulation/controls';
+
+function atGate() {
+  const world = new World(2026, () => {}, 'field');
+  const boss = world.field!.monolith;
+  world.x = boss.arena.x;
+  world.z = boss.arena.z + 10;
+  world.ground = boss.ground;
+  world.advance(new Controls());
+  return { world, boss };
+}
+
+const pivots = new Map<string, Vector3>();
+for (const [name, s] of [
+  ['West', -1],
+  ['East', 1],
+] as const) {
+  pivots.set('Crown' + name, new Vector3(s * 0.351, 0, 0.351));
+  pivots.set('Foot' + name, new Vector3(s * 0.351, 0, -0.351));
+  pivots.set('Upper' + name, new Vector3(s * 1.246, 0, 1.09));
+  pivots.set('Lower' + name, new Vector3(s * 1.236, 0, -1.044));
+  pivots.set('Cheek' + name, new Vector3(s * 1.504, 0, 0));
+  pivots.set('Cross' + name, new Vector3(s * 3.2, 0, -1.14));
+}
+
+it('두 쐐기가 발사 사이에도 열려 있고 두 번 모두 흑탄이 나오는 자리로 돌아간다', () => {
+  const { world, boss } = atGate();
+  boss.hp = boss.maxHp * 0.5;
+  boss.think(world);
+  const clock = boss.patternClock;
+  expect(volleys(clock, clock.since + 214).cross).toBe(1);
+  for (const age of [198, 231]) {
+    world.tick = clock.since + age;
+    const cue = new Bearing().step(world);
+    expect(cue.pair).toBe(1);
+    const pose = place(cue, pivots);
+    for (const [name, s] of [
+      ['West', -1],
+      ['East', 1],
+    ] as const) {
+      const local = pivots
+        .get('Cheek' + name)!
+        .clone()
+        .add(new Vector3(s * 0.095, -0.15, 0));
+      expect(
+        local.applyMatrix4(pose.get('Cheek' + name)!).distanceTo(pivots.get('Cross' + name)!),
+      ).toBeLessThan(1e-6);
+    }
+  }
+});
+
+it('빔 도중 이동해도 돌격만 다른 방향을 잡고 빔의 시작점과 축은 고정된다', () => {
+  const { world, boss } = atGate();
+  const motion = new Bearing();
+  world.tick = boss.patternClock.since + 186;
+  boss.think(world);
+  const ray = world.barrage.beams[0]!;
+  const first = motion.step(world);
+  world.x += 4;
+  world.tick = ray.stopsAt - 30;
+  boss.think(world);
+  world.tick = ray.stopsAt - 1;
+  const last = motion.step(world);
+  expect(boss.charge).toBe('warning');
+  expect(boss.angle).not.toBeCloseTo(first.angle);
+  expect(last.angle).toBeCloseTo(first.angle);
+  expect(last.brace).toBeGreaterThan(0.99);
+  const aperture = inThree(place(last, pivots).get('Socket')!);
+  expect(new Vector3().applyMatrix4(aperture).length()).toBeLessThan(1e-7);
+  const bore = new Vector3(0, 0, -1)
+    .transformDirection(aperture)
+    .applyAxisAngle(new Vector3(0, 1, 0), -last.angle);
+  const direction = new Vector3(
+    ray.endX - ray.x,
+    ray.endGround + 1.1 - boss.heightAt(world.tick),
+    ray.endZ - ray.z,
+  ).normalize();
+  expect(bore.distanceTo(direction)).toBeLessThan(1e-6);
+});
+
+it('쓰러진 돌이 플레이어를 따라 돌지 않고 강인도 소진 종료에 맞춰 일어난다', () => {
+  const { world, boss } = atGate();
+  const motion = new Bearing();
+  const first = motion.step(world);
+  boss.groggyUntil = world.tick + 75;
+  for (let i = 1; i <= 75; i++) {
+    world.tick++;
+    world.x += 0.04;
+    const cue = motion.step(world);
+    if (i === 30) {
+      expect(cue.angle).toBe(first.angle);
+      expect(cue.drop).toBe(1);
+      const socket = new Vector3().applyMatrix4(place(cue, pivots).get('Socket')!);
+      expect(socket.z + boss.ground + 2.24).toBeCloseTo(boss.heightAt(world.tick));
+    }
+    if (i === 75) expect(cue.drop).toBe(0);
+  }
+});

@@ -39,6 +39,11 @@ export class Monolith extends Boss {
     );
   }
 
+  // The stone follows the current phase, including a mid-beam reset at 55% HP.
+  get patternClock(): MonolithClock {
+    return this.clock;
+  }
+
   override heightAt(tick: number) {
     return this.ground + (tick < this.groggyUntil ? 1.47 : 2.24);
   }
