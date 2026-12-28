@@ -68,6 +68,25 @@ def lower(version):
     )
 
 
+def upper(version):
+    scene = empty_scene()
+    gather(
+        scene,
+        ("body", "cuirass", "cowl", "helm", "sleeve", "pauldron", "couter", "vambrace", "glove", "cloak"),
+    )
+    inspect(
+        scene,
+        list(scene.objects),
+        plate_path(f"upper-v{version}"),
+        (0, 0.05, 1.393),
+        1.131,
+        (0, 90, (135, -5)),
+        aspect=0.78,
+        pixels=722,
+        unlit=False,
+    )
+
+
 def neutral(version):
     scene = empty_scene()
     groups = gather(scene, (*GARB, "glove"))
@@ -87,4 +106,4 @@ def neutral(version):
 
 if __name__ == "__main__":
     part, revision = sys.argv[sys.argv.index("--") + 1 :]
-    {"rib": chest, "palms": palms, "neutral": neutral, "lower": lower}[part](int(revision))
+    {"rib": chest, "palms": palms, "neutral": neutral, "lower": lower, "upper": upper}[part](int(revision))
