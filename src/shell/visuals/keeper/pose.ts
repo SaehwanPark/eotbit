@@ -73,6 +73,19 @@ function plate(c: StoneCue, pivot: Vector3, s: number, h: number) {
   const local = move(s * pull, backward + recoil - 0.063 * settle, h * lift).multiply(
     turn(pivot, roll(s * h * open + 0.036 * settle)),
   );
+  const { lift: rise, recoil: impact } = c.threshold;
+  if (rise || impact) {
+    // Swing around each shoulder. The lower points clear the stone
+    // course while leaving the fixed low port between them.
+    const crown = h > 0;
+    local.premultiply(
+      move(
+        s * rise * (crown ? 0.31 : 0.19),
+        0.16 * rise + 0.112 * impact,
+        (crown ? 0.5 : 0.054) * rise + (crown ? 0.053 : 0.022) * impact,
+      ).multiply(turn(pivot, roll(s * h * rise * (crown ? 0.388 : 0.114)))),
+    );
+  }
   return c.beam ? lean(-0.16 * bow).multiply(local) : local;
 }
 
@@ -176,6 +189,13 @@ function satellite(
   const rest = wedge
     ? cheek(local, anchor, pivot, bearings.get('Cross' + (west ? 'West' : 'East'))!, side)
     : flanking(local, anchor, pivot, side, upper);
+  const { drift } = c.threshold;
+  if (drift) {
+    const reach = upper ? 0.81 : wedge ? 0.68 : 0.55;
+    const height = upper ? 0.52 : wedge ? 0.28 : 0.29;
+    rest.premultiply(move(side * reach * drift, -0.19 * drift, height * drift));
+    rest.multiply(turn(pivot, roll(side * drift * (upper ? 0.361 : wedge ? 0.128 : -0.42))));
+  }
   if (carry > 0) {
     rest.premultiply(
       move(side * carry * (upper ? 0.41 : 0.48), -0.342 * carry, carry * (upper ? 0.233 : 0.13)),
