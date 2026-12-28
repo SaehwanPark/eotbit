@@ -1,4 +1,4 @@
-import { Matrix4, Ray, Vector3, type Object3D, type SkinnedMesh } from 'three';
+import { Matrix4, Ray, Sphere, Vector3, type Line3, type Object3D, type SkinnedMesh } from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { Beam } from '../../../simulation/beamRegistry';
 import { rest } from '../windrise/fitData';
@@ -92,10 +92,11 @@ export class Receiver {
   }
 
   shield(out: Vector3, normal: Incidence) {
-    // Surface of a spherical cap held on the blade, with limited lateral
-    // travel along the cap when the player guards a glancing shot.
-    const u = 0.453 * this.right.dot(normal);
-    const v = 0.31 + 0.34 * normal.y;
+    // The guard conducts sustained loads through the blade's forte.
+    // Grazing incidence can only move the pole within the width of the
+    // contact flare. Free projectiles still land anywhere on the cap.
+    const u = 0.055 * this.right.dot(normal);
+    const v = 0.31 + 0.064 * normal.y;
     return this.at(out, u, v);
   }
 
@@ -105,6 +106,31 @@ export class Receiver {
       v = d.y;
     const scale = Math.min(1, (shieldRadius * 0.956) / Math.max(0.001, Math.hypot(u, v)));
     return this.at(out, u * scale, v * scale);
+  }
+
+  // The lens is a spherical cap, not a plane through the hilt. The
+  // first hit must be on its front, inside the rim and on finite steel.
+  slash(out: Vector3, edge: Line3) {
+    const sphere = new Sphere(
+      this.apex.clone().addScaledVector(this.outward, -shieldArc),
+      shieldArc,
+    );
+    this.ray.origin.copy(edge.start);
+    const length = edge.delta(this.ray.direction).length();
+    if (
+      length > 0 &&
+      this.ray.direction.normalize().dot(this.outward) < 0 &&
+      this.ray.intersectSphere(sphere, this.sample) &&
+      this.sample.distanceToSquared(edge.start) <= length * length &&
+      this.toward.subVectors(this.sample, sphere.center).dot(this.outward) >=
+        Math.sqrt(shieldArc * shieldArc - shieldRadius * shieldRadius)
+    ) {
+      return out.copy(this.sample);
+    }
+    // The gameplay arc also covers glancing blows just beyond the point.
+    // Place their ripple under the nearest part of the edge, on the cap.
+    edge.closestPointToPoint(this.apex, true, this.toward);
+    return this.projectile(out, this.toward);
   }
 
   private at(out: Vector3, u: number, v: number) {

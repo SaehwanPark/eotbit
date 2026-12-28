@@ -92,13 +92,15 @@ const fragmentShader = `
       float wave=falloff(distanceToMetal-age*4.84,13.)*pulse;
       float path=(fineLine(bore,.004)+.283*falloff(bore,827.)+.368*fineLine(spur,.0035));
       float current=path*(.29+curl+.196*fork)*pressure;
-      float spray=falloff(distanceToMetal,.893)*(lightning*.462+.036)*pressure;
+      float spray=falloff(distanceToMetal,.893)*(lightning*.611+.043)*pressure;
+      float compression=pressure*falloff(distanceToMetal,9.6);
+      rim+=pressure*glow*.348;
       float ripple=(fineLine(distanceToMetal-age*4.84,.007)+.224)*wave;
       rim+=glow*(wave*1.83+pressure*(.324+1.28*falloff(bore,18.)));
       float flicker=pow(grazing,2.91);
-      float alpha=.013+.119*flicker+.841*rim+.348*ripple+spray+current;
+      float alpha=.009+.119*flicker+.841*rim+.348*ripple+spray+current+.324*compression;
       float charge=pressure*.267+pulse*.362;
-      vec3 color=mix(hue,rise,clamp(.674*bright+.324*flicker+.26*lightning+charge+current+.243*wave,.0,1.));
+      vec3 color=mix(hue,rise,clamp(.674*bright+.324*flicker+.26*lightning+charge+current+.243*wave+.574*compression,.0,1.));
       if(dark) color=mix(wine,color,min(1.,rim+lightning+flicker+current));
       alpha*=.74+charge;
       if(scattered)alpha*=.18+.24*lightning;
@@ -150,6 +152,7 @@ export function guard(root: Group) {
     split: boolean,
     age: number,
     focus?: Vector3,
+    checked = false,
   ) => {
     lens.visible = raised;
     halo.visible = aura;
@@ -157,7 +160,11 @@ export function guard(root: Group) {
     uniforms.dark.value = dark;
     uniforms.clock.value = tick / HZ;
     uniforms.age.value = Math.min(1, age / HZ);
-    uniforms.pressure.value = pressure ? 1 : Math.max(0, 1 - age / 11);
+    uniforms.pressure.value = pressure
+      ? 1
+      : checked
+        ? 0.316 * Math.max(0, 1 - age / 6)
+        : Math.max(0, 1 - age / 11);
     uniforms.scattered.value = split;
     if (aura) halo.position.copy(receiver.centre).y -= 0.172;
     if (!raised) return;

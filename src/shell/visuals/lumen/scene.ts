@@ -1,9 +1,10 @@
-import { Group, type PerspectiveCamera, type Scene } from 'three';
+import { Group, type PerspectiveCamera, type Scene, type Vector3 } from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { GameEvent, World } from '../../../simulation/worldRuntime';
 import type { Beam } from '../../../simulation/beamRegistry';
 import { approachingShot } from '../../approach';
 import type { windrise } from '../windrise/actor';
+import type { Watch } from '../watch/post';
 import type { GroundCharge } from '../telegraphs';
 import { Radiance } from './radiance';
 import { Receiver, type Cast } from './entry';
@@ -11,19 +12,22 @@ import { barrage } from './flight';
 import { column } from './column';
 import { guard } from './guard';
 import { countdown } from './countdown';
+import { riposte } from './counter';
 import { scatter, type Scatter } from './scatter';
 import { impulse } from './impulse';
 import { bladeWake, incision } from './cut';
 import { raincut } from './raincut';
 import { surge } from './surge';
+import { strain } from './load';
 
 function sustained(root: Group, r: Receiver, light: Radiance, spray: Scatter) {
   const ray = column(root, light);
+  const response = strain(r, light, spray);
   let cast: Cast | undefined;
   let previous: Beam['contact'] = null;
   let born = -Infinity;
   return {
-    step(b: Beam, tick: number, height: number) {
+    step(b: Beam, tick: number, height: number, toe?: Vector3) {
       cast = ray.aim(b, tick, height, r);
       if (!cast?.touching) {
         previous = null;
@@ -35,16 +39,18 @@ function sustained(root: Group, r: Receiver, light: Radiance, spray: Scatter) {
       previous = kind;
       const just = b.contact === 'PERFECT_BEAM';
       if (first || (tick - born) % 2 === 0) {
-        const count = first ? (just ? 45 : 29) : 3 + (tick % 3);
+        const count = first ? (just ? 45 : 29) : (cast.guard ? 8 : 5) + (tick % 3);
         spray.shed(
           cast.end,
           cast.sourceSide,
           tick,
           count,
           cast.dark ? 'black' : 'ice',
-          first ? 1.151 : 0.927,
+          first ? 1.264 : 1.187,
+          cast.guard ? 2.2 : 1.29,
         );
       }
+      response.drops(cast, tick, tick - born, toe);
     },
     clear() {
       cast = undefined;
@@ -52,13 +58,14 @@ function sustained(root: Group, r: Receiver, light: Radiance, spray: Scatter) {
     },
     shine(tick: number) {
       ray.shine(r);
+      if (cast) response.shine(cast, tick);
       if (!cast?.touching) return;
       const rush = Math.exp(-(tick - born) * 0.19);
       const hue = cast.guard ? (cast.dark ? 'black' : 'ice') : 'gold';
       spray.flare(
         cast.end,
         hue,
-        0.421 + 0.166 * rush,
+        (cast.guard ? 0.722 : 0.49) + 0.191 * rush,
         (1.22 + 0.392 * rush) * (0.97 + 0.051 * Math.sin((tick - born) * 0.786)),
       );
       return cast;
@@ -66,7 +73,12 @@ function sustained(root: Group, r: Receiver, light: Radiance, spray: Scatter) {
   };
 }
 
-export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<typeof windrise>>) {
+export function illumination(
+  scene: Scene,
+  w: World,
+  actor: Awaited<ReturnType<typeof windrise>>,
+  checkSwing?: Watch['checkSwing'],
+) {
   const root = new Group();
   root.name = 'WindriseLight';
   scene.add(root);
@@ -75,14 +87,17 @@ export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<t
   const ground = scene.getObjectByName('WindrisePass');
   if (ground) light.bind(ground, true);
   if (stone) light.bind(stone);
+  const watch = scene.getObjectByName('WindriseWatch');
+  if (watch) light.bind(watch);
   light.bind(actor.root);
   const r = new Receiver(actor);
   const flight = barrage(scene, w.barrage.shots, light);
   const spray = scatter(root),
-    appear = impulse(w, r, light, spray);
+    appear = impulse(w, r, light, spray, stone, checkSwing);
   const beams = w.barrage.beams.map(() => sustained(root, r, light, spray));
   const lens = guard(root);
   const charge = countdown(root, light, spray);
+  const counter = riposte(root, w, light);
   const movement = bladeWake(root),
     lock = incision(root, light),
     rain = raincut(root, light, spray);
@@ -120,7 +135,7 @@ export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<t
       appear.step(actor.contact());
       for (const [i, b] of w.barrage.beams.entries()) {
         const y = w.field?.boss?.heightAt(w.tick) ?? b.ground + hazards.playerHeight;
-        beams[i]!.step(b, w.tick, y);
+        beams[i]!.step(b, w.tick, y, actor.contact());
       }
     },
     draw(camera: PerspectiveCamera, active: boolean, cue?: GroundCharge) {
@@ -157,6 +172,7 @@ export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<t
         broken,
         age,
         focus,
+        shield.checked,
       );
       if (actor.beam.visible && actor.beam.scale.y > 0.01) {
         const attack = f.action.kind === 'ATTACK' || f.action.kind === 'RELEASE_MELEE';
@@ -167,6 +183,7 @@ export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<t
       charge(cue);
       wave();
       appear.shine();
+      counter(camera);
       flight.update(tick, true, camera.position, approachingShot(w));
       spray.finish();
     },

@@ -47,15 +47,36 @@ export class CameraFrame {
       // 잠기는 지붕에서 떨어질 때에는 직전 고정석이 보이도록 렌즈를 수면 위에 남긴다.
       const falling = !locked && world.field?.clockwork?.zone === 'bridge' && world.ground < -0.2;
       const targetY = falling ? -0.2 : world.ground - Math.max(0, Math.min(1.6, rise * 0.65));
-      this.followY += (targetY - this.followY) * (reset ? 1 : 0.24);
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
+      // 선돌지기의 빔을 계속 받아 내는 동안에만 검과 입사점을 가까이 본다.
+      // 조준·시야 검사와 렌더가 같은 렌즈를 쓴다. 돌격 근접과 잠금은 기존 거리를 남긴다.
+      const field = world.field;
+      const held = world.barrage.pressure;
+      let draw = 0;
+      if (
+        !locked &&
+        held &&
+        field?.layout.stageId === 1 &&
+        field.layout.generatorVersion === 6 &&
+        field.monolith.active
+      ) {
+        const distance = Math.hypot(x - field.monolith.x, z - field.monolith.z);
+        const room = Math.max(0, Math.min(1, (distance - 4.45) / 2.58));
+        const settled = Math.max(0, Math.min(1, (tick - world.barrage.absorbedAt) / 19));
+        draw = held * room * settled * settled * (3 - 2 * settled);
+      }
+      this.followY += (targetY + 0.167 * draw - this.followY) * (reset ? 1 : 0.24);
       this.pitch += (pitch - this.pitch) * blend;
       this.radius +=
-        (freeView.radius - close * 1.7 + (boss ? 1.15 : 0) + 1.24 * this.lift - this.radius) *
+        (freeView.radius -
+          1.334 * draw -
+          close * 1.7 +
+          (boss ? 1.15 : 0) +
+          1.24 * this.lift -
+          this.radius) *
         blend;
       this.lead += ((locked ? Math.min(2.4, range * 0.48) : freeView.lead) - this.lead) * blend;
-      const shoulder =
-        (locked ? 0.28 + wide * 1.02 : freeView.offset) + world.barrage.pressure * 0.67;
+      const shoulder = (locked ? 0.28 + wide * 1.02 : freeView.offset) + held * 0.67 - draw * 0.384;
       this.offset += (shoulder - this.offset) * blend;
       this.sampled = tick;
     }

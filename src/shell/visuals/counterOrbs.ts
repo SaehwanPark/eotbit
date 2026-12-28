@@ -10,6 +10,13 @@ import {
 } from 'three';
 import type { World } from '../../simulation/worldRuntime';
 
+// All views contract the warning over the same last 36 ticks. A delayed
+// counter holds at its outer radius until that window starts.
+export function counterWindow(tick: number, due: number) {
+  const progress = 1 - Math.min(1, (due - tick) / 36);
+  return { progress, radius: 0.68 - 0.41 * progress, core: 0.11 + 0.15 * progress };
+}
+
 export function counterOrbs(scene: Scene, w: World, camera: Camera) {
   const white = new SphereGeometry(1, 16, 10),
     black = new OctahedronGeometry(),
@@ -27,23 +34,23 @@ export function counterOrbs(scene: Scene, w: World, camera: Camera) {
     return { core, halo };
   };
   const pool: ReturnType<typeof create>[] = [];
-  return () => {
-    const orbs = w.barrage.counters.pending;
+  return (redraw = false) => {
+    const orbs = redraw ? [] : w.barrage.counters.pending;
     while (pool.length < orbs.length) pool.push(create());
     pool.forEach(({ core, halo }, i) => {
       const o = orbs[i];
       core.visible = halo.visible = !!o;
       if (!o) return;
-      const dark = o.polarity === 'black',
-        progress = 1 - Math.min(1, (o.due - w.tick) / 36);
+      const dark = o.polarity === 'black';
+      const size = counterWindow(w.tick, o.due);
       core.geometry = dark ? black : white;
       core.material = materials[Number(dark)]!;
       halo.material = materials[Number(dark) + 2]!;
       core.position.set(o.x, o.y, o.z);
       halo.position.copy(core.position);
       halo.quaternion.copy(camera.quaternion);
-      core.scale.setScalar(0.11 + 0.15 * progress);
-      halo.scale.setScalar(0.68 - 0.41 * progress);
+      core.scale.setScalar(size.core);
+      halo.scale.setScalar(size.radius);
     });
   };
 }

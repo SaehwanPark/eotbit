@@ -36,7 +36,7 @@ export function createShatter(scene: Scene, capacity: number) {
     defeats.push(event);
   }
 
-  function update(tick: number) {
+  function update(tick: number, inPass = false) {
     while (defeats[0] && tick - defeats[0].tick >= duration) defeats.shift();
     mesh.visible = defeats.length > 0;
     if (!mesh.visible) return;
@@ -48,17 +48,27 @@ export function createShatter(scene: Scene, capacity: number) {
       for (let i = 0; i < pieces; i++) {
         const angle = i * 2.4 + hit.target;
         const spread = 0.16 + seconds * (2.8 + (i % 5));
-        const lift = seconds * (1 + (i % 6) - 9.8 * seconds);
+        const lift = inPass
+          ? seconds * (0.39 + 0.536 * (i % 6) - 4.9 * seconds)
+          : seconds * (1 + (i % 6) - 9.8 * seconds);
         shard.position.set(
           hit.x + Math.cos(angle) * spread,
           hit.y + lift,
           hit.z + Math.sin(angle) * spread,
         );
         shard.rotation.set(angle + seconds * 9, -angle, angle - seconds * 11);
-        shard.scale.set(0.058 * size, 0.2 * size, 0.065 * size);
+        // Keep the breakup clear of the waiting counter. These thin splinters
+        // are already spinning away when its much larger core takes shape.
+        if (inPass) shard.scale.set(0.023 * size, (0.059 + 0.017 * (i % 4)) * size, 0.011 * size);
+        else shard.scale.set(0.058 * size, 0.2 * size, 0.065 * size);
         shard.updateMatrix();
         const color = hit.polarity === 'black' ? 0xff3774 : 0x6eefff;
-        mesh.setColorAt(mesh.count, tint.set(i % 4 === 0 ? 0xf0ffff : color));
+        tint.set(i % 4 === 0 ? 0xf0ffff : color);
+        if (inPass) {
+          if (i % 4 !== 0) tint.set(hit.polarity === 'black' ? 0xff203d : 0x90eaff);
+          tint.multiplyScalar((i % 3 === 0 ? 0.143 : 0.982) * size);
+        }
+        mesh.setColorAt(mesh.count, tint);
         mesh.setMatrixAt(mesh.count++, shard.matrix);
       }
     }

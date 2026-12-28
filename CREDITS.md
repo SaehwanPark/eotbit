@@ -98,3 +98,5 @@
 [바람마루 골짜기](docs/graphics/r6/README.md)의 입석과 파편은 [편집 원본](art/rebuild/windgap/)에서 `public/assets/windgap/cairns.glb`로 변환했다. [제작 도구](tools/art/rebuild/windgap/)로 구름의 산란과 석재·토양의 색, 요철, 거칠기를 직접 계산해 WebP로 담았다. 석판, 풀, 아치, 마름모, 절벽과 골짜기 안개는 [게임 코드](src/shell/visuals/windgap/)로 조형했다. 원화와 도판은 제작 참고용이다. 기존의 문과 바닥은 구간을 읽을 수 없을 때에도 동선을 보여 준다.
 
 [바람마루의 광선과 검](docs/graphics/r7/README.md)은 [엇빛 전용 셰이더와 입자](src/shell/visuals/lumen/)로 제작했다. 검사와 선돌지기, 젖은 돌에 비치는 빛은 같은 장면의 형상과 재질을 사용한다.
+
+[옛 돌담의 검병·공명수·드론](docs/graphics/r8/README.md)은 [새 편집 원본과 재질](art/rebuild/watch/)에서 만든 `public/assets/watch.glb`를 사용한다. [자체 제작 도구](tools/art/rebuild/watch/)와 [게임의 관절 동작](src/shell/visuals/watch/)을 사용했다. 참고 시트 여섯 장은 프로젝트의 원화와 제작 도판을 바탕으로 OpenAI ImageGen에서 생성했다. 게임과 배포 모델에는 시트 이미지를 포함하지 않는다. [실제 플레이 영상](docs/graphics/r8/crossing-b.webm)은 엇빛 프로젝트의 [ridge.ogg와 duel.ogg](https://github.com/SaehwanPark/eotbit/tree/main/public/highland) 및 기존 효과음이 섞인 게임 출력을 스테레오 Opus로 기록했다. 음악은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)이며 위의 바람마루 음악 출처와 편집 내역을 따른다.

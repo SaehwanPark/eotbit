@@ -8,12 +8,13 @@ import {
   InstancedMesh,
   type Scene,
 } from 'three';
+import type { Watch } from './watch/post';
 import type { World } from '../../simulation/worldRuntime';
 import { emitLight } from '../engine/bloom';
 
 // 어깨, 갑주, 발은 같은 금속을 공유하고 실루엣 안의 발광부만 속성색으로 그린다.
-export function createWalkers(scene: Scene, world: World) {
-  const walkers = world.field?.enemies.filter((e) => e.walking) ?? [];
+export function createWalkers(scene: Scene, world: World, watch?: Watch | null) {
+  const walkers = world.field?.enemies.filter((e) => e.walking && !watch?.has(e)) ?? [];
   if (!walkers.length) return () => {};
   const steel = new MeshStandardMaterial({ metalness: 0.48, roughness: 0.42 });
   const plate = new InstancedMesh(new BoxGeometry(), steel, walkers.length * 24);

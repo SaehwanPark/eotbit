@@ -1,0 +1,10 @@
+{
+  "output": "art/rebuild/sheets/watch-beast-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/watch-v1.png",
+    "art/rebuild/sheets/watch-blade-v1.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity preservation, supplementary 3-D modeling sheet for the owner of Eotbit. From the first uploaded master preserve exactly the low four-legged armored ibex on the far right, with its two swept backwards segmented curved horns, cloven steel hooves, wary tapered skull, small dark nasal plates and slim icy blue eyes, deeply articulated overlapping neck and ribs, floating shoulder armor and exposed dark steel inner volumes. Coherent in the same overcast light and steel as the second sheet. Only the creature. Show four fully visible views on a continuous neutral dark slate gray studio background with subtle floor contact shadows, soft directional top side illumination and soft sky reflection, wide landscape composition. Top row two well-spaced views: top left exact orthographic front from a little above the eyes, top right exact orthographic rear. Bottom row: on left strict profile looking left and on right a 3/4 front view at a lower rushing head-down gallop with one leading front hoof planted and rear legs exerting drive. The top and profile views have four feet on the ground, natural stance and horn tips perfectly clear of the armor. Do not make it bipedal. Anatomically plausible ungulate forelimbs and hocks, real weight in the front shoulders, taut lean belly and contracting back. Elegant machined ivory metal plates lightly worn, restrained fine seams and rolled edges, articulation of the weight-bearing dark gunmetal skeleton, distinct left-right mirrored construction. Preserve fine, clean silhouettes at actual game size. Keep four empty margins and leave a clear gap between figures. No tails or ears that are missing in the original. No person, no drones, no animal fur, no props, no writing, logo, ruler, captions or symbols, no blue sparks outside the tiny eye slits."
+}

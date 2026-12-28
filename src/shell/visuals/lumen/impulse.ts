@@ -1,15 +1,25 @@
-import { Vector3 } from 'three';
+import { Vector3, type Line3, type Object3D } from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { GameEvent, World } from '../../../simulation/worldRuntime';
 import type { Scatter } from './scatter';
 import type { Receiver } from './entry';
+import { spall } from './spall';
 import type { Radiance } from './radiance';
 
 type Spark = 'ice' | 'black' | 'gold';
 type Impact = { at: Vector3; tick: number; hue: Spark; strength: number; drawn: boolean };
 
-export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) {
-  const pending: GameEvent[] = [],
+type Stroke = () => Line3;
+export function impulse(
+  w: World,
+  r: Receiver,
+  light: Radiance,
+  spray: Scatter,
+  gate?: Object3D,
+  checkSwing?: () => Stroke | undefined,
+) {
+  const stone = gate ? spall(gate, r, light, spray) : null;
+  const pending: { event: GameEvent; stroke?: Stroke | undefined }[] = [],
     live: Impact[] = [];
   const focus = new Vector3(),
     normal = new Vector3(),
@@ -18,9 +28,10 @@ export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) 
     to = new Vector3();
   let began = -Infinity;
   let fractured = -Infinity;
+  let checked = -Infinity;
   const contact = new Vector3();
 
-  function take(e: GameEvent, toe?: Vector3) {
+  function take(e: GameEvent, toe?: Vector3, stroke?: Stroke) {
     const tick = e.tick;
     if (e.type === 'FOOTFALL' || e.type === 'DODGE' || e.type === 'LAND') {
       if (toe) focus.copy(toe);
@@ -44,8 +55,21 @@ export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) 
         (strong ? 1.26 : e.type === 'HOMING_HIT' ? 0.731 : 0.928) * (e.weak ? 1.31 : 1);
       focus.set(e.x, e.y, e.z);
       normal.subVectors(r.centre, focus).normalize();
-      spray.shed(focus, normal, tick, Math.round(16 * strength), hue, strength * 0.914);
-      if (e.target === w.field?.monolith.id) spray.shed(focus, normal, tick, 9, 'rock', 0.72);
+      const clash =
+        e.target === w.field?.monolith.id &&
+        e.type !== 'HOMING_HIT' &&
+        stone?.impact(focus, normal, tick, hue === 'black', strength);
+      spray.shed(
+        focus,
+        normal,
+        tick,
+        Math.round(16 * strength),
+        hue,
+        strength * 0.914,
+        clash ? 1.483 : 1,
+      );
+      if (!clash && e.target === w.field?.monolith.id)
+        spray.shed(focus, normal, tick, 9, 'rock', 0.72);
       live.push({ at: focus.clone(), tick, hue, strength, drawn: false });
       return;
     }
@@ -81,7 +105,13 @@ export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) 
       focus.copy(r.centre).addScaledVector(normal, 1.28);
       focus.y -= 0.172;
     } else {
-      if (e.shot) {
+      if (stroke) {
+        r.slash(focus, stroke());
+        checked = tick;
+        // Hot chips leave across the face while the blade recoils.
+        to.copy(r.right).multiplyScalar(-0.88).addScaledVector(normal, 0.41).normalize();
+        spray.shed(focus, to, tick, 15, 'gold', 1.47, 1.38, true);
+      } else if (e.shot) {
         // The incoming round strikes lower on the curved field than a
         // high cast. Draw the energy toward the steel only after contact.
         from.set(w.x, w.ground + hazards.playerHeight, w.z).addScaledVector(normal, 0.56);
@@ -126,21 +156,30 @@ export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) 
     light.light(target, dark, 1.12 * pulse, 0.171);
   }
   return {
-    status: () => ({ age: w.tick - began, fractured: w.tick - fractured < 10, contact }),
+    status: () => ({
+      age: w.tick - began,
+      fractured: w.tick - fractured < 10,
+      contact,
+      checked: checked === began && Number.isFinite(checked),
+    }),
     queue(e: GameEvent) {
-      pending.push(e);
+      const stroke = e.type === 'BLOCK' && e.source === 'slash' ? checkSwing?.() : undefined;
+      pending.push({ event: e, stroke });
     },
     clear() {
+      stone?.clear();
       pending.length = live.length = 0;
-      began = fractured = -Infinity;
+      began = fractured = checked = -Infinity;
     },
     step(toe?: Vector3) {
-      for (const e of pending) take(e, toe);
+      for (const { event, stroke } of pending) take(event, toe, stroke);
+      stone?.step();
       pending.length = 0;
       while (live.length && w.tick - live[0]!.tick >= 11) live.shift();
     },
     shine() {
       for (const e of live) glow(e, w.tick - e.tick);
+      stone?.shine(w.tick);
     },
   };
 }
