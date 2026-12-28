@@ -1,0 +1,136 @@
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import { rest } from './fitData';
+import {
+  align,
+  deg,
+  ease,
+  sidePoint,
+  sides,
+  travel,
+  turn,
+  X,
+  Y,
+  Z,
+  type Pose,
+  type Side,
+} from './pose';
+import { arms, bend, place, type Frames } from './joints';
+
+const middle = new Vector3(),
+  mouth = new Vector3(0, 0, rest.mouth);
+const mount = new Quaternion().setFromAxisAngle(X, -Math.PI / 2);
+
+// The gauntlet rotates about its own palm. Wrist and hand never have separate
+// targets. Resolve their shared position against the bend of the elbow.
+function hold(p: Pose, side: Side, rib: Matrix4) {
+  const { slot, sign } = side;
+  const { a, c, upper, lower } = arms[slot]!;
+  const { forward, lift, pole } = p.arms[slot];
+  const top = a
+    .clone()
+    .add(new Vector3(-sign * 0.14 * forward, -forward, lift))
+    .applyMatrix4(rib);
+  const centre = sidePoint(rest.palm, sign);
+  const palm = travel(Z, p.sword)
+    .multiplyScalar((-sign * rest.spacing) / 2)
+    .add(p.grip);
+  const radius = c.clone().sub(centre);
+  const bias = 0.58 * Math.atan2(radius.x, radius.z);
+  const inverse = p.sword.clone().invert();
+  let solution = bend(top, palm, pole, upper, lower + radius.length());
+  const wrist = new Vector3(),
+    rotation = new Quaternion();
+  for (let i = 0; i < 7; i++) {
+    const aim = solution.joint.clone().sub(palm).applyQuaternion(inverse);
+    const roll = Math.atan2(-aim.x, aim.y) + bias;
+    rotation.copy(p.sword).multiply(new Quaternion().setFromAxisAngle(Z, roll)).multiply(mount);
+    wrist.copy(radius).applyQuaternion(rotation).add(palm);
+    solution = bend(top, wrist, pole, upper, lower);
+  }
+  return { ...solution, wrist, top, palm, rotation, centre };
+}
+
+function lames(
+  frames: Frames,
+  side: Side,
+  rib: Matrix4,
+  q: Quaternion,
+  swing: Quaternion,
+  top: Vector3,
+  joint: Vector3,
+) {
+  const { id, sign, slot } = side;
+  const pivot = arms[slot]!.a;
+  const local = joint.clone().sub(top).normalize().applyQuaternion(q.clone().invert());
+  const reach = Math.max(0, -local.y);
+  const lift = ease(-0.19, 0.78, local.z);
+  for (const [name, f] of [
+    ['Clavicle', 0.34],
+    ['Outer', 0.63],
+    ['Inner', 0.86],
+  ] as const) {
+    const centre = pivot
+      .clone()
+      .applyMatrix4(rib)
+      .lerp(top, name === 'Clavicle' ? 0.86 : 1);
+    centre.addScaledVector(
+      travel(new Vector3(sign * (0.026 + 0.031 * reach), 0.038 - 0.032 * reach, -0.017), q),
+      lift,
+    );
+    centre.addScaledVector(
+      travel(X, q),
+      sign * (0.006 + 0.006 * Math.max(0, local.z + 0.52)) * (1 - lift),
+    );
+    const hinge = q.clone().slerp(swing, Math.min(1, f * 1.095) * (1 - lift));
+    hinge.multiply(turn(sign * 38 * lift, 10 * lift, sign * (64 + 19 * f) * lift));
+    frames.set(name + '.' + id, place(pivot, centre, hinge));
+  }
+}
+
+export function connectArms(p: Pose, frames: Frames, q: Quaternion) {
+  const rib = frames.get('Rib')!;
+  let correction = 0;
+  let hands = sides.map((s) => hold(p, s, rib));
+  // On blended transitions move the entire weapon into the common reach
+  // volume rather than scaling either arm or letting a hand leave the grip.
+  for (let i = 0; i < 7; i++) {
+    const outside = hands.reduce((a, b) => (a.slack > b.slack ? a : b));
+    if (outside.slack <= -0.0004) break;
+    const pull = outside.slack + 0.0008;
+    correction += pull;
+    p.grip.addScaledVector(outside.top.clone().sub(outside.wrist).normalize(), pull);
+    hands = sides.map((s) => hold(p, s, rib));
+  }
+  const sword = place(middle, p.grip, p.sword);
+  frames.set('Sword', sword);
+  frames.set(
+    'Blade',
+    place(mouth, mouth.clone().applyMatrix4(sword), p.sword, new Vector3(1, 1, p.length)),
+  );
+  for (const side of sides) {
+    const { id, slot } = side;
+    const { a, b, base, end } = arms[slot]!;
+    const { top, joint, wrist, centre, palm, rotation } = hands[slot]!;
+    const down = travel(a.clone().sub(b).normalize(), q);
+    const upperAxis = top.clone().sub(joint).normalize();
+    const swing = new Quaternion().setFromUnitVectors(down, upperAxis).multiply(q);
+    const hinge = joint.clone().sub(top.clone().lerp(wrist, 0.5));
+    const upper = swing.clone().slerp(align(upperAxis, hinge).multiply(base), 0.61);
+    const lowerAxis = joint.clone().sub(wrist);
+    const aligned = align(lowerAxis, hinge).multiply(end);
+    const pronated = align(lowerAxis, travel(Y, rotation)).multiply(end);
+    const lower = aligned.slerp(pronated, 0.27);
+    const forearm = place(b, joint, lower);
+    frames.set('Sleeve.' + id, place(a, top, upper));
+    frames.set('Fold.' + id, place(b, joint, upper.clone().slerp(lower, 0.49)));
+    frames.set('Forearm.' + id, forearm);
+    frames.set('Couter.' + id, forearm);
+    frames.set('Hand.' + id, place(centre, palm, rotation));
+    lames(frames, side, rib, q, swing, top, joint);
+  }
+  return {
+    correction,
+    wrists: hands.map((h) => travel(Z, h.rotation).angleTo(h.joint.clone().sub(h.wrist)) / deg),
+    slack: hands.map((h) => h.slack),
+  };
+}
