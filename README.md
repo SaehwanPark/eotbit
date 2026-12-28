@@ -25,7 +25,7 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 해방을 20 이상 모으면 막기를 풀고 [`F` 옆의 안내](docs/graphics/competition.md#참격을-쓰기-직전)를 보세요. `Tab`으로 표적을 고정해 ‘고정한 적만’이 뜨면 멀리서도 그 적 하나를 노릴 수 있습니다. 가까이서는 [검이 첫 파편을 지나고](docs/graphics/impact.md#검이-첫-파편을-지날-때), 멀리서는 그 적에게만 짧은 칼금이 생깁니다. 가까운 적 여럿을 베려면 고정을 풀고 ‘근접 부채꼴’이 뜰 때 `F`를 누르세요.
 
-선돌지기의 [빔을 흡수하면 검 앞의 막에 불꽃이 맺힙니다](docs/graphics/r7/passage-b-bar.png). 피해를 받거나 막기가 무너지면 [몸에 닿은 곳](docs/graphics/r7/rib-f.png)에서 끊깁니다. [점프에서 내려올 때](docs/graphics/competition.md#점프에서-내려오며-빔-가장자리에-닿을-때)는 심 위의 옅은 빛에만 닿아도 맞습니다. 무적 회피 중이거나 경로를 벗어나면 [빔이 등 뒤까지 이어집니다](docs/graphics/r7/passage-a.webm).
+선돌지기의 [빔을 흡수하면 검 앞의 막에 불꽃이 맺힙니다](docs/graphics/r8/crossing-b-bar.png). 피해를 받거나 막기가 무너지면 [몸에 닿은 곳](docs/graphics/r7/rib-f.png)에서 끊깁니다. [점프에서 내려올 때](docs/graphics/competition.md#점프에서-내려오며-빔-가장자리에-닿을-때)는 심 위의 옅은 빛에만 닿아도 맞습니다. 무적 회피 중이거나 경로를 벗어나면 [빔이 등 뒤까지 이어집니다](docs/graphics/r7/passage-a.webm).
 
 가장 가까이 날아드는 탄은 짧은 꼬리가 보이고 바람 소리가 높아집니다. 막기를 뚫은 [한 발](docs/screenshots/contact9-shock-201.jpg)은 닿은 자리에서 깨지고 검사가 한 번 움찔합니다. [빔에 밀릴 때](docs/screenshots/contact9-pressure-311.jpg)는 피해가 멈출 때까지 몸이 눌리고 낮은 마찰음이 이어집니다.
 
@@ -110,7 +110,7 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 길목에서 [검병이 돌아서는 순간](docs/screenshots/patrol-turn.jpg)을 살펴보세요. 먼저 공격하거나 대시로 지나칠 수 있습니다. 통로 적은 기본 울림을 절반만 주지만 처치 콤보는 그대로 이어집니다. 시드 2026에서는 다층 유적 앞의 백색 사수를 처치한 뒤 유적의 백색 검병과 사수를 잡아 3콤보를 완성할 수 있습니다.
 
-질주하면 [오른쪽 어깨 밖에 든 검](docs/screenshots/saber-stride.jpg)의 공명이 보폭을 따릅니다. 멈출 때는 검을 가슴으로 당기고, 우클릭하면 즉시 막습니다. 질주하다 좌클릭하면 우상단에서 왼쪽 골반까지 벱니다. 회복이 끝나고도 18틱 동안 좌클릭으로 [오른쪽 쇄골까지 올려 베기](docs/screenshots/saber-rise.jpg)를 이어 갈 수 있습니다. 동색은 짧게 튕기고 반대 색은 절단선이 열립니다. 3격은 머리 위에서 내려쳐 적중하면 [앞쪽으로 방전](docs/screenshots/saber-burst.jpg)합니다. 빗나가면 스윙 뒤에 바닥과 가까운 검 끝만 식습니다. [선돌지기의 빔을 흡수할 때](docs/graphics/r5/ring.webm) 바닥에 금빛 고리가 보이면 돌격에 대비하세요. ‘쳐내기’가 뜨면 막기를 풀었다가 다시 누릅니다. 검의 잔상과 발광은 탄이나 돌격에 맞춰 줄어듭니다. 화면 밖 위협은 검사 둘레에 표시됩니다. 뒤쪽 표식과 전환 성공 문구를 [그늘바람전](docs/screenshots/saber-knight-rush.jpg)에서 함께 볼 수 있습니다.
+질주하면 [오른쪽 어깨 밖에 든 검](docs/screenshots/saber-stride.jpg)의 공명이 보폭을 따릅니다. 멈출 때는 검을 가슴으로 당기고, 우클릭하면 즉시 막습니다. 질주하다 좌클릭하면 우상단에서 왼쪽 골반까지 벱니다. 회복이 끝나고도 18틱 동안 좌클릭으로 [오른쪽 쇄골까지 올려 베기](docs/screenshots/saber-rise.jpg)를 이어 갈 수 있습니다. 동색은 짧게 튕기고 반대 색은 절단선이 열립니다. 3격은 머리 위에서 내려쳐 적중하면 [앞쪽으로 방전](docs/screenshots/saber-burst.jpg)합니다. 빗나가면 스윙 뒤에 바닥과 가까운 검 끝만 식습니다. [선돌지기의 빔을 흡수할 때](docs/graphics/r8/crossing-b-bar.png) 바닥에 금빛 고리가 보이면 돌격에 대비하세요. ‘쳐내기’가 뜨면 막기를 풀었다가 다시 누릅니다. 검의 잔상과 발광은 탄이나 돌격에 맞춰 줄어듭니다. 화면 밖 위협은 검사 둘레에 표시됩니다. 뒤쪽 표식과 전환 성공 문구를 [그늘바람전](docs/screenshots/saber-knight-rush.jpg)에서 함께 볼 수 있습니다.
 
 여러 효과음이 겹치면 검의 공명과 잔향이 작아져 돌격·쳐내기·완벽 흡수·전환 성공음을 구별할 수 있습니다. 돌격 예고와 쳐내기에 맞춰 음악도 잠시 작아집니다.
 
@@ -382,7 +382,7 @@ MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 s
 
 [바람마루 대표 장면 제작](docs/graphics/absolute-rebuild.md)은 [원화 여섯 장과 새 제작 도판](docs/graphics/r1/README.md)에서 시작합니다. 검사와 선돌지기의 앞뒤 형상, 장구 위치, 빛과 공간을 [원화에서 게임으로 옮기는 기준](docs/graphics/r1/landmarks.md)에 따라 대조합니다. [검사 파츠 20개의 편집 원본과 검수 사진](docs/graphics/r2/README.md)과 [무장 전신, 파지와 자세별 대조](docs/graphics/r3/README.md)를 따로 열어 볼 수 있습니다. 바람마루에서는 [새 검사의 착지와 베기, 흡수와 회피](docs/graphics/r4/gate.webm)를 볼 수 있습니다.
 
-[바람마루 대표 전투](docs/graphics/r8/README.md)에서 옛 돌담을 지키는 검병과 공명수, 날개를 여는 드론을 볼 수 있습니다. [기본 음악과 효과음을 담은 플레이 영상](docs/graphics/r8/crossing-b.webm)과 [빔을 받아 내는 순간의 화면](docs/graphics/r8/crossing-b-bar.png)을 함께 남겼습니다.
+[바람마루 대표 전투](docs/graphics/r8/README.md)의 [기본 음악과 효과음을 담은 플레이 영상](docs/graphics/r8/crossing-b.webm)은 28초부터 선돌지기전입니다. 그 뒤 다듬은 [반격탄](docs/graphics/r8/seal-lane.webm), [검병의 횡베기 막기](docs/graphics/r8/clasp-guard.webm), [선돌지기에게 반격하기](docs/graphics/r8/seal-steel.webm)는 짧은 무음 영상에서 볼 수 있습니다.
 
 [애셋 도입 가이드](.agents/skills/eotbit-assets/SKILL.md)에 따라 무료 자료와 직접 제작한 리소스를 함께 활용합니다. 외부 자료의 출처와 변경 사항은 [크레딧](CREDITS.md)에 기록합니다.
 

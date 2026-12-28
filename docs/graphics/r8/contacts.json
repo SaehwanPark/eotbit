@@ -1,0 +1,232 @@
+{
+  "seed": 2026,
+  "chromium": "159.0.8154.6",
+  "eventColumns": [
+    "tick",
+    "secondsFromRecorderStart",
+    "event",
+    "comboStepOrSourceOrToOrPolarity"
+  ],
+  "coordinateUnits": "m",
+  "clips": {
+    "crossing-b.webm": {
+      "ticks": [0, 2506],
+      "events": [
+        [81, 1.428, "JUMP"],
+        [101, 1.762, "ATTACK_START", 1],
+        [122, 2.112, "LAND"],
+        [171, 2.929, "DODGE"],
+        [365, 6.662, "ENTER_SITE"],
+        [438, 7.878, "CHARGE_WARNING"],
+        [460, 8.245, "HIT", "projectile"],
+        [474, 8.478, "CHARGE_START"],
+        [483, 8.628, "HIT", "charge"],
+        [992, 17.111, "ENTER_SITE"],
+        [1130, 19.412, "CHARGE_WARNING"],
+        [1166, 20.012, "CHARGE_START"],
+        [1175, 20.162, "CHARGE_WARNING"],
+        [1211, 20.762, "CHARGE_START"],
+        [1444, 24.645, "CHARGE_WARNING"],
+        [1480, 25.245, "CHARGE_START"],
+        [1521, 25.929, "SHOCKWAVE", "white"],
+        [1526, 26.012, "HIT", "charge"],
+        [1567, 26.695, "HIT", "projectile"],
+        [1628, 27.712, "ENTER_SITE"],
+        [1660, 28.245, "BOSS_START"],
+        [1752, 29.778, "GUARD_START"],
+        [1762, 29.945, "PERFECT_ABSORB", "projectile"],
+        [1846, 31.378, "BEAM_WARNING", "white"],
+        [1848, 31.412, "ABSORB", "projectile"],
+        [1906, 32.378, "GUARD_START"],
+        [1912, 32.478, "BEAM_START", "white"],
+        [1912, 32.478, "PERFECT_BEAM", "beam"],
+        [1913, 32.528, "ABSORB_BEAM", "beam"],
+        [2014, 34.212, "CHARGE_WARNING"],
+        [2031, 34.495, "HIT", "beam"],
+        [2044, 34.712, "CHARGE_START"],
+        [2053, 34.861, "GUARD_START"],
+        [2059, 34.962, "ENEMY_PARRIED", "charge"],
+        [2069, 35.178, "POLARITY_SWITCHED", "black"],
+        [2075, 35.278, "SLASH"],
+        [2087, 35.478, "SLASH_HIT"],
+        [2087, 35.478, "BOSS_PHASE", "black"],
+        [2115, 36.028, "ATTACK_START", 1],
+        [2121, 36.128, "MELEE_HIT", 1],
+        [2143, 36.528, "ATTACK_START", 2],
+        [2149, 36.628, "MELEE_HIT", 2],
+        [2170, 37.011, "ATTACK_START", 3],
+        [2179, 37.161, "MELEE_HIT", 3],
+        [2239, 38.245, "GUARD_START"],
+        [2247, 38.378, "SHOCKWAVE", "black"],
+        [2282, 38.962, "ABSORB", "projectile"],
+        [2285, 39.012, "CROSS_FIRE", "black"],
+        [2314, 39.495, "ABSORB", "projectile"],
+        [2314, 39.495, "ABSORB", "projectile"],
+        [2318, 39.562, "CROSS_FIRE", "black"],
+        [2347, 40.045, "ABSORB", "projectile"],
+        [2347, 40.045, "ABSORB", "projectile"],
+        [2350, 40.095, "BEAM_WARNING", "black"],
+        [2400, 40.928, "GUARD_START"],
+        [2416, 41.195, "BEAM_START", "black"],
+        [2416, 41.195, "ABSORB_BEAM", "beam"],
+        [2457, 41.877, "HIT", "beam"],
+        [2464, 41.995, "DODGE"],
+        [2464, 41.995, "EVADE", "beam"],
+        [2476, 42.195, "CHARGE_WARNING"],
+        [2506, 42.693, "CHARGE_START"]
+      ],
+      "beams": [
+        {
+          "tick": 1924,
+          "contact": "ABSORB_BEAM",
+          "actor": [-2.0179, 0, -185.04704],
+          "origin": [0, 2.24, -192],
+          "end": [-1.95136, 1.66259, -185.7051]
+        },
+        {
+          "tick": 2019,
+          "contact": "ABSORB_BEAM",
+          "actor": [-2.0179, 0, -185.04704],
+          "origin": [0, 2.24, -192],
+          "end": [-1.95299, 1.64782, -185.70272]
+        },
+        {
+          "tick": 2035,
+          "contact": "HIT",
+          "actor": [-2.0179, 0, -185.04704],
+          "origin": [0, 2.24, -192],
+          "end": [-1.87561, 1.11839, -185.17322]
+        },
+        {
+          "tick": 2471,
+          "contact": null,
+          "actor": [-4.25541, 0, -182.505],
+          "origin": [0, 2.24, -192],
+          "end": [-6.33684, 1.1, -162.6769]
+        }
+      ]
+    },
+    "turn-first.webm": {
+      "ticks": [151, 241],
+      "events": [
+        [171, 0.329, "DODGE"]
+      ]
+    },
+    "seal-lane.webm": {
+      "ticks": [1140, 1354],
+      "events": [
+        [1156, 0.262, "CHARGE_WARNING"],
+        [1167, 0.446, "ABSORB", "projectile"],
+        [1192, 0.862, "GUARD_START"],
+        [1192, 0.862, "CHARGE_START"],
+        [1201, 1.012, "ENEMY_PARRIED", "charge"],
+        [1201, 1.012, "VOLLEY", "black"],
+        [1207, 1.162, "POLARITY_SWITCHED", "black"],
+        [1211, 1.212, "SLASH"],
+        [1222, 1.444, "SLASH_HIT"],
+        [1222, 1.444, "DEFEATED", "black"],
+        [1222, 1.444, "COUNTER_WARNING", "black"],
+        [1222, 1.444, "COMBO_ADVANCED", "black"],
+        [1226, 1.562, "SLASH_HIT"],
+        [1226, 1.562, "DEFEATED", "black"],
+        [1226, 1.562, "COUNTER_WARNING", "black"],
+        [1226, 1.562, "COMBO_ADVANCED", "black"],
+        [1231, 1.647, "HIT", "projectile"],
+        [1246, 1.902, "DODGE"],
+        [1246, 1.902, "MOVE_START"],
+        [1246, 1.903, "CHARGE_WARNING"],
+        [1270, 2.299, "COUNTER_FIRE", "black"],
+        [1271, 2.312, "POLARITY_SWITCHED", "white"],
+        [1273, 2.356, "GUARD_START"],
+        [1273, 2.356, "MOVE_STOP"],
+        [1274, 2.378, "COUNTER_FIRE", "black"],
+        [1280, 2.48, "HIT", "projectile"],
+        [1282, 2.503, "CHARGE_START"],
+        [1291, 2.708, "WINDUP"],
+        [1298, 2.818, "BLOCK", "charge"],
+        [1298, 2.818, "KNOCKBACK"],
+        [1298, 2.818, "HIT", "projectile"],
+        [1299, 2.834, "MOVE_START"],
+        [1301, 2.869, "FOOTFALL"],
+        [1303, 2.91, "MOVE_STOP"],
+        [1316, 3.122, "GUARD_START"],
+        [1323, 3.235, "BLOCK", "slash"],
+        [1332, 3.398, "DODGE"],
+        [1332, 3.398, "MOVE_START"],
+        [1336, 3.466, "VOLLEY", "black"]
+      ]
+    },
+    "seal-steel.webm": {
+      "ticks": [2300, 2431],
+      "events": [
+        [2305, 0.081, "POLARITY_SWITCHED", "black"],
+        [2311, 0.18, "SLASH"],
+        [2323, 0.379, "SLASH_HIT"],
+        [2323, 0.38, "BOSS_PHASE", "black"],
+        [2351, 0.947, "ATTACK_START", 1],
+        [2357, 1.046, "MELEE_HIT", 1],
+        [2379, 1.446, "ATTACK_START", 2],
+        [2385, 1.547, "MELEE_HIT", 2],
+        [2406, 1.929, "ATTACK_START", 3],
+        [2415, 2.079, "MELEE_HIT", 3]
+      ],
+      "stone": [
+        {
+          "tick": 2323,
+          "steel": true,
+          "face": "Gate.Sill",
+          "at": [-1.38764, 1.21505, -186.05804],
+          "distance": 0.2044
+        },
+        {
+          "tick": 2357,
+          "steel": true,
+          "face": "Gate.Sill",
+          "at": [-1.03884, 1.73712, -186.5644],
+          "distance": 0.83067
+        },
+        {
+          "tick": 2385,
+          "steel": true,
+          "face": "Gate.Sill",
+          "at": [-0.84825, 1.84325, -186.35848],
+          "distance": 0.93632
+        },
+        {
+          "tick": 2415,
+          "steel": true,
+          "face": "Gate.Eye",
+          "at": [-0.9602, 1.39301, -186.44755],
+          "distance": 0.81831
+        }
+      ]
+    },
+    "clasp-guard.webm": {
+      "ticks": [1285, 1354],
+      "events": [
+        [1291, 0.096, "WINDUP"],
+        [1298, 0.213, "BLOCK", "charge"],
+        [1298, 0.213, "KNOCKBACK"],
+        [1298, 0.213, "HIT", "projectile"],
+        [1299, 0.229, "MOVE_START"],
+        [1301, 0.262, "FOOTFALL"],
+        [1303, 0.294, "MOVE_STOP"],
+        [1315, 0.511, "GUARD_START"],
+        [1323, 0.641, "BLOCK", "slash"],
+        [1336, 0.858, "VOLLEY", "black"]
+      ],
+      "guard": [
+        {
+          "tick": 1323,
+          "edge": [
+            [-0.5035, 1.07298, -116.14743],
+            [0.00791, 1.05026, -115.19419]
+          ],
+          "apex": [0.24362, 1.41663, -115.6848],
+          "at": [-0.19138, 1.05911, -115.56565],
+          "metal": [0.24362, 1.72663, -115.5438]
+        }
+      ]
+    }
+  }
+}
