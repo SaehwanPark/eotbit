@@ -41,7 +41,7 @@
 | 파일 | SHA-256 |
 | --- | --- |
 | [편집 원본](../../../art/rebuild/fighter/windrise-v1.blend) | `5a8048c38e94b3ebc8175a28de7adaaaf35a44738ebffb409ce41bcd720accd3` |
-| [게임 GLB](../../../public/assets/windrise.glb) | `a7936bafad723a5d2ba1258b182c6eae6aa0641315fa0cb63ed757898959bb06` |
+| [당시 게임 GLB](https://github.com/SaehwanPark/eotbit/blob/0b77f3e1806a3c5b9c534c303f21216e04481f9e/public/assets/windrise.glb) | `a7936bafad723a5d2ba1258b182c6eae6aa0641315fa0cb63ed757898959bb06` |
 | [들머리](entry.webm) | `4501e0a322025a44003b4c90db6347ef63ee074146ae1bf751b91dc8d883077f` |
 | [문](gate.webm) | `fd255c88eb72b95c27196753c6cf96e096817ffef1cbc5bbb805c036e82b9aeb` |
 | [빔을 막을 때](guard.png) | `ff294a179c71fce937984616209596fda607710d20cdf073c8cee3e603de00fa` |

@@ -22,8 +22,8 @@ export function panels(p: Pose, frames: Frames, q: Quaternion) {
       .multiply(turn(0, Math.min(30, aft * 0.66) * leave, -port * 0.24 * leave));
     const drift = turn(-0.21 * port, aft + 6 * (1 - f), -port).multiply(turn(twist));
     angle.slerp(drift, opening);
-    const spread = saturate((f - 0.36) * 3.7) * saturate((aft + port - 63) / 49);
-    const scale = new Vector3(1 + 0.106 * spread, 1 - 0.46 * spread, 1);
+    const spread = saturate((f - 0.3) * 3.25) * saturate((aft + port - 63) / 49);
+    const scale = new Vector3(1 + 0.062 * spread, 1 - 0.31 * spread, 1);
     parent = place(pivot, pivot.clone().applyMatrix4(parent), angle, scale);
     let panel = parent;
     if (i >= 2 && (p.cutFold > 0 || p.runFold > 0)) {
@@ -83,13 +83,31 @@ export class Mantle {
         const sail = saturate((f - 0.245) / 0.295);
         const cut = p.cutFold;
         const billow = sail * cut;
+        const crest = sail * 4 * cut * (1 - cut);
         const unfold = saturate((f - 0.19) / 0.62);
-        scale.x *= 1 + unfold * (0.116 + 0.109 * p.runFold + 0.057 * cut);
+        // Air enters under the windward edge below the clasp. The shoulder
+        // holds the seam as the fold rolls over it, then sinks at the hem.
+        const shoulder = Math.sin(Math.PI * saturate((f - 0.14) / 0.85)) * p.runFold;
+        const catchWind = Math.sin(Math.PI * saturate((f - 0.125) / 0.51)) * p.runFold;
+        const ripple = Math.sin(tick * 0.159 - i * 0.84) * p.runFold * unfold;
+        const loose = saturate((f - 0.6) * 3.8) * p.runFold;
+        scale.x *= 1 + unfold * 0.031 + 0.108 * shoulder;
+        scale.y *= 1 + 0.084 * shoulder;
+        target.x += 0.068 * shoulder;
+        target.z += 0.039 * shoulder + 0.189 * catchWind + 0.058 * ripple + 0.084 * loose;
+        target.y += 0.028 * shoulder;
+        q.premultiply(
+          turn(
+            -9 * shoulder,
+            -7 * shoulder - 11 * ripple - 25 * loose,
+            -14 * shoulder - 21 * catchWind,
+          ),
+        );
         if (billow > 0) {
-          target.z += billow * (0.228 + 0.181 * f);
-          target.y -= billow * (0.183 + 0.055 * f);
+          target.z += billow * (0.086 + 0.12 * f) + 0.217 * crest;
+          target.y -= billow * (0.071 + 0.032 * f) + 0.074 * crest;
           target.x += 0.018 * billow;
-          q.premultiply(turn(0, 26 * billow, -7 * billow));
+          q.premultiply(turn(0, 11 * billow, -3 * billow));
         }
       }
       if (fresh || i < 2) {
@@ -98,21 +116,25 @@ export class Mantle {
         joint.velocity.set(0, 0, 0);
         joint.angle.copy(q);
       } else {
-        const wind = Math.sin(tick * 0.086 - i * 0.72) + 0.48 * Math.sin(tick * 0.141 - i * 0.55);
+        // A gust runs across the wide bias fold first, then rolls the hem.
+        // Out-of-phase twist keeps the lee side under the windward edge.
+        const pulse = tick * 0.073 - 0.69 * i;
+        const wind = Math.sin(pulse) + 0.37 * Math.sin(tick * 0.128 - i * 0.47);
+        const roll = Math.sin(pulse - 1.28) + 0.42 * Math.sin(pulse * 1.61 + 0.33);
         const drive = target.clone();
         drive.x += wind * 0.041 * lag;
         drive.y += Math.sin(tick * 0.071 - i * 0.44) * 0.045 * lag;
-        drive.z += wind * 0.054 * lag;
-        q.multiply(turn(wind * 7 * lag, wind * 4 * lag, wind * 5 * lag));
-        const mass = 0.12 + 0.63 * f;
+        drive.z += wind * 0.093 * lag;
+        q.multiply(turn(roll * 10 * lag, wind * 5 * lag, -roll * 8 * lag));
+        const mass = 0.09 + 0.72 * f;
         const from = joint.at.clone().applyQuaternion(spin).sub(step);
         const offset = from.clone().sub(joint.at).multiplyScalar(mass);
         const base = joint.at.add(offset);
         const d = drive.sub(base);
         joint.velocity
           .applyQuaternion(spin)
-          .multiplyScalar(0.31 + 0.49 * f)
-          .addScaledVector(d, 0.59 - 0.43 * f);
+          .multiplyScalar(0.34 + 0.49 * f)
+          .addScaledVector(d, 0.58 - 0.46 * f);
         const next = base.clone().add(joint.velocity);
         const shift = next
           .clone()

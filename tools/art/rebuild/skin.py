@@ -1,23 +1,23 @@
 """Bind the independent Windrise parts. Keep rigid metal fully rigid."""
 
+import os
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import bpy
-import numpy as np
-
 import archive
 import armature
+import bpy
 import drape
 import handle
+import numpy as np
 import posture
 from studies import STUDIES
 from surfaces import ROOT
 
-WORK = ROOT / ".playtest/rebuild/r4"
+WORK = ROOT / os.environ.get("WINDRISE_WORK", ".playtest/rebuild/r4")
 
 
 def weights(obj):

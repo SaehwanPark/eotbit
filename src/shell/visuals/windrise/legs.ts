@@ -41,7 +41,7 @@ export function toeRoll(pitch: number) {
 }
 
 export const ankle = (step: Foot) =>
-  new Vector3(step.x, step.y, soleHeight(step.pitch) + step.clearance);
+  new Vector3(step.x, step.y, soleHeight(step.pitch) + step.clearance + (step.floor ?? 0));
 
 export function settle(p: Pose) {
   const q = rotation(p.hips);

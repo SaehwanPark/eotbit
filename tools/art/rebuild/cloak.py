@@ -415,8 +415,10 @@ def dye_cloth(cloth, boundary):
         t = (TOP - z) / DROP
         ridge = min(1, max(0, (y - 0.145 - 0.12 * t) / (0.052 + 0.24 * t)))
         nap = 0.83 + 0.81 * ridge**1.35
-        intact = Vector((0.327, 0.369, 0.416)) * nap * (
-            1 + 0.04 * cos(81 * x - 19 * z) + 0.035 * sin(64 * y + 12 * z)
+        intact = (
+            Vector((0.327, 0.369, 0.416))
+            * nap
+            * (1 + 0.04 * cos(81 * x - 19 * z) + 0.035 * sin(64 * y + 12 * z))
         )
         colors.data[v.index].color = (*intact.lerp(Vector((1, 0.948, 0.863)), wear), 1)
     shader = mesh.materials[0].node_tree

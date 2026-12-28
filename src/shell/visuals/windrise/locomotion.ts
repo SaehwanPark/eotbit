@@ -3,7 +3,7 @@ import type { World } from '../../../simulation/worldRuntime';
 import { bar } from './brace';
 import { type HeadingFrame } from './heading';
 import { blade, blend, ease, foot, mix, sides, study, turn, type Pose } from './pose';
-import { gather, Stance } from './stance';
+import { gather, Stance, supportOf } from './stance';
 import { pacePose, Rhythm, type Pace } from './stride';
 
 function idle(tick: number, locked: boolean) {
@@ -129,11 +129,17 @@ export class Locomotion {
       p.feet = target.feet;
       if (t < 14) gather(from, p, t);
       const catchWeight = ease(0, 4, t) * (1 - ease(4, 14, t)) * (bracing ? 0.32 : 1);
-      p.seat.z -= 0.088 * catchWeight;
-      p.seat.y -= 0.056 * catchWeight;
-      p.grip.z -= 0.094 * catchWeight;
-      p.grip.y += 0.064 * catchWeight;
-      p.ribs.y += 7 * catchWeight;
+      const brace = (supportOf(from) === 0 ? 1 : -1) * catchWeight;
+      const overrun = ease(0, 6, t) * (1 - ease(6, 15, t)) * (bracing ? 0.26 : 1);
+      p.seat.x += 0.052 * brace;
+      p.seat.z -= 0.105 * catchWeight;
+      p.seat.y -= 0.069 * catchWeight;
+      p.hips.z -= 3.7 * brace;
+      p.ribs.y += 8.5 * overrun;
+      p.ribs.x -= 5 * brace;
+      p.grip.z -= 0.108 * overrun;
+      p.grip.y -= 0.057 * overrun;
+      p.sword.premultiply(turn(0, 6.7 * overrun, 2.1 * brace));
     }
     return p;
   }

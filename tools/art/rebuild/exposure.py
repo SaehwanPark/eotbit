@@ -11,9 +11,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bpy
-from mathutils import Vector
-
 from assembly import plate_path
+from mathutils import Vector
 from still import place
 from studio import softbox
 
@@ -37,9 +36,7 @@ def gallery(scene, night):
     # A broad opening in the overcast, a cooler strip from the side and a diffuse bounce.
     softbox("Window", (-3.5, -1.55, 5.64), (0, 0, 1), 475 if night else 402, (3.25, 1.6), (0.80, 0.9, 1))
     softbox("High slit", (3.65, 1.92, 4.36), (0, 0, 1.2), 248, (1.16, 3), (0.91, 0.96, 1))
-    softbox(
-        "Bounce", (-1.14, 4.6, 2.08), (0, 0, 0.86), 112 if night else 183, (4.9, 2.8), (1, 0.918, 0.84)
-    )
+    softbox("Bounce", (-1.14, 4.6, 2.08), (0, 0, 0.86), 112 if night else 183, (4.9, 2.8), (1, 0.918, 0.84))
     # A grey floor catches real shoe and blade shadows. No painted contact marks.
     mat = bpy.data.materials.new("Ground")
     node = mat.node_tree.nodes.get("Principled BSDF")
