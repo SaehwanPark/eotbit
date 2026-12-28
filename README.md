@@ -13,7 +13,7 @@
 
 바람마루 첫 비석 앞에서 옆으로 걸으면 검사의 겹판을 따라 빛이 이동합니다. [질주를 멈추면](docs/graphics/return/sprint.webm) 발이 몸을 받친 뒤 망토가 내려옵니다. [세 번째 베기와 점프 공격](docs/graphics/return/fighter.md)에서 발과 칼의 움직임을 볼 수 있습니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다.
 
-[들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. [선돌지기](docs/graphics/return/diverge.md)가 아래 발사구에서 흰 탄을 쏜 뒤, 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 큰 판부터 기울어 멎습니다.
+[들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. [선돌지기](docs/graphics/return/diverge.md)가 아래 발사구에서 흰 탄을 쏜 뒤, 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
 
 [돌담에서 날아오는 탄과 검병의 칼](docs/graphics/return/rim.webm)을 함께 살피세요. 돌격을 막아도 등 뒤에서 온 탄에는 맞을 수 있습니다. [동색 빔은 막아서](docs/graphics/return/passage-ray.png) 검 앞에 붙잡거나 [옆으로 피하세요](docs/graphics/return/away.png). [새 게임부터 돌담 출구와 선돌지기까지의 플레이와 소리](docs/graphics/return/passage.webm)
 

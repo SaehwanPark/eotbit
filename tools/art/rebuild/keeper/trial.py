@@ -14,8 +14,9 @@ from layout import CENTRE, PIVOTS, STORE, WORK
 from mathutils import Matrix
 
 
-def source(tag):
-    bpy.ops.wm.open_mainfile(filepath=str(STORE / "keeper-v2.blend"), load_ui=False)
+def source(tag, revision="keystone-v2"):
+    bpy.ops.wm.open_mainfile(filepath=str(STORE / (revision + ".blend")), load_ui=False)
+    assert bpy.context.scene["keeper_revision"] == revision
     for row in json.loads((WORK / (tag + ".json")).read_text()):
         yield (
             row["label"],

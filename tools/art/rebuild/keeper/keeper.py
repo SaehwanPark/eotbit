@@ -8,11 +8,11 @@ from layout import MAPS, PIVOTS, PORTS, STORE
 PARTS = ("arch-v2", "hub-v2", "pendants-v2", "cipher-v2")
 
 
-def build():
+def build(parts=PARTS):
     scene = bpy.context.scene
     assert not scene.objects
-    scene["keeper_parts"] = ", ".join(PARTS)
-    for key in PARTS:
+    scene["keeper_parts"] = ", ".join(parts)
+    for key in parts:
         with bpy.data.libraries.load(str(STORE / (key + ".blend")), link=False) as (source, dest):
             dest.collections = [name for name in source.collections if name.startswith("Gate.")]
         for collection in dest.collections:

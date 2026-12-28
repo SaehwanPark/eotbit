@@ -1,0 +1,1533 @@
+{
+  "revision": "6bf8916cebfd29337d4853471cdddf3919a399bf",
+  "entry": "/",
+  "machine": "M3 Max",
+  "browser": "Playwright Chromium 159.0.8154.6 full",
+  "recording": "cleft.webm",
+  "video": "canvas VP9, no DOM. HUD in screenshots only",
+  "audio": "Howler masterGain, Opus stereo. Track starts at +27 ms",
+  "time": "ms relative to recorder request. Negative input times precede capture. Key logging starts with first Enter release. Screenshot brackets include readback.",
+  "start": {
+    "ms": 0,
+    "t": 1550,
+    "f": "LOCOMOTION",
+    "a": 1379,
+    "x": 0.0503867,
+    "z": -161.5037562,
+    "h": 0,
+    "locked": true,
+    "quality": "high",
+    "dpr": 1,
+    "size": [
+      1280,
+      720
+    ],
+    "seed": 2026,
+    "difficulty": "normal",
+    "p": "white",
+    "hp": 52,
+    "st": 100,
+    "boss": [
+      0,
+      0,
+      2.24,
+      -192,
+      1,
+      "idle",
+      0
+    ],
+    "brace": null,
+    "intro": false,
+    "controls": [
+      [
+        "bgm",
+        "65",
+        false
+      ],
+      [
+        "bgm-mute",
+        "on",
+        false
+      ],
+      [
+        "effects",
+        "100",
+        false
+      ],
+      [
+        "effects-mute",
+        "on",
+        false
+      ],
+      [
+        "hum-mute",
+        "on",
+        false
+      ]
+    ],
+    "clock": 25.952,
+    "mode": "running",
+    "format": "video/webm;codecs=vp9,opus"
+  },
+  "last": {
+    "ms": 9798,
+    "t": 2118,
+    "f": "LOCOMOTION",
+    "a": 43,
+    "x": -1.9118346,
+    "z": -185.0076442,
+    "h": 0,
+    "locked": true,
+    "quality": "high",
+    "dpr": 1,
+    "size": [
+      1280,
+      720
+    ],
+    "seed": 2026,
+    "difficulty": "normal",
+    "p": "black",
+    "hp": 31.7,
+    "st": 97.2,
+    "boss": [
+      480,
+      -1.5824239,
+      1.47,
+      -186.2124328,
+      2,
+      "idle",
+      2209
+    ],
+    "brace": null,
+    "intro": false
+  },
+  "fields": {
+    "keys": "ms tick event codeOrButton locked",
+    "events": "ms tick event stepOrSourceOrColor ownerIfKnown",
+    "sounds": "ms tick oneShot pan instance",
+    "rays": "ms tick contact warning guard origin end hp (on change plus last)",
+    "fan": "tick count origin color",
+    "arrest": "ms tick age drop",
+    "stop": "first age after which all 16 matrix components remain within 1e-6 of age 40. Rotating Halo excluded."
+  },
+  "keys": [
+    [
+      -25987,
+      0,
+      "keyup",
+      "Enter",
+      false
+    ],
+    [
+      -25984,
+      0,
+      "keydown",
+      "Enter",
+      false
+    ],
+    [
+      -25983,
+      0,
+      "keyup",
+      "Enter",
+      false
+    ],
+    [
+      -25943,
+      1,
+      "keydown",
+      "Enter",
+      false
+    ],
+    [
+      -25943,
+      1,
+      "keyup",
+      "Enter",
+      false
+    ],
+    [
+      -25916,
+      2,
+      "mousedown",
+      0,
+      false
+    ],
+    [
+      -25916,
+      2,
+      "mouseup",
+      0,
+      false
+    ],
+    [
+      -25905,
+      2,
+      "pointerlockchange",
+      null,
+      true
+    ],
+    [
+      -25786,
+      8,
+      "keydown",
+      "KeyW",
+      true
+    ],
+    [
+      -24585,
+      80,
+      "keydown",
+      "Space",
+      true
+    ],
+    [
+      -24585,
+      80,
+      "keyup",
+      "Space",
+      true
+    ],
+    [
+      -24236,
+      101,
+      "mousedown",
+      0,
+      true
+    ],
+    [
+      -24236,
+      101,
+      "mouseup",
+      0,
+      true
+    ],
+    [
+      -23070,
+      170,
+      "keydown",
+      "KeyV",
+      true
+    ],
+    [
+      -3659,
+      1330,
+      "keyup",
+      "KeyV",
+      true
+    ],
+    [
+      3424,
+      1751,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      3816,
+      1771,
+      "keydown",
+      "KeyA",
+      true
+    ],
+    [
+      5062,
+      1845,
+      "keyup",
+      "KeyA",
+      true
+    ],
+    [
+      5247,
+      1855,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      5994,
+      1899,
+      "keyup",
+      "KeyW",
+      true
+    ],
+    [
+      6080,
+      1905,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      8270,
+      2034,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      8563,
+      2052,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      8819,
+      2064,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      8897,
+      2069,
+      "keydown",
+      "ShiftLeft",
+      true
+    ],
+    [
+      8897,
+      2069,
+      "keyup",
+      "ShiftLeft",
+      true
+    ],
+    [
+      8980,
+      2074,
+      "keydown",
+      "KeyF",
+      true
+    ],
+    [
+      8980,
+      2074,
+      "keyup",
+      "KeyF",
+      true
+    ]
+  ],
+  "events": [
+    [
+      293,
+      1567,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      1343,
+      1628,
+      "ENTER_SITE",
+      null,
+      null
+    ],
+    [
+      1678,
+      1648,
+      "HOME",
+      null,
+      null
+    ],
+    [
+      1880,
+      1660,
+      "BOSS_START",
+      null,
+      null
+    ],
+    [
+      2660,
+      1705,
+      "VOLLEY",
+      "white",
+      null
+    ],
+    [
+      3441,
+      1752,
+      "GUARD_START",
+      null,
+      null
+    ],
+    [
+      3441,
+      1752,
+      "VOLLEY",
+      "white",
+      null
+    ],
+    [
+      3610,
+      1762,
+      "PERFECT_ABSORB",
+      "projectile",
+      null
+    ],
+    [
+      4294,
+      1799,
+      "VOLLEY",
+      "white",
+      null
+    ],
+    [
+      5082,
+      1846,
+      "BEAM_WARNING",
+      "white",
+      null
+    ],
+    [
+      5083,
+      1847,
+      "ABSORB",
+      "projectile",
+      null
+    ],
+    [
+      6010,
+      1900,
+      "MOVE_STOP",
+      null,
+      null
+    ],
+    [
+      6108,
+      1906,
+      "GUARD_START",
+      null,
+      null
+    ],
+    [
+      6201,
+      1912,
+      "BEAM_START",
+      "white",
+      null
+    ],
+    [
+      6201,
+      1912,
+      "PERFECT_BEAM",
+      "beam",
+      null
+    ],
+    [
+      6262,
+      1913,
+      "ABSORB_BEAM",
+      "beam",
+      null
+    ],
+    [
+      7928,
+      2014,
+      "CHARGE_WARNING",
+      null,
+      null
+    ],
+    [
+      8289,
+      2035,
+      "HIT",
+      "beam",
+      null
+    ],
+    [
+      8430,
+      2044,
+      "CHARGE_START",
+      null,
+      null
+    ],
+    [
+      8575,
+      2053,
+      "GUARD_START",
+      null,
+      null
+    ],
+    [
+      8676,
+      2059,
+      "ENEMY_PARRIED",
+      "charge",
+      1000
+    ],
+    [
+      8913,
+      2070,
+      "POLARITY_SWITCHED",
+      "black",
+      null
+    ],
+    [
+      9008,
+      2075,
+      "SLASH",
+      null,
+      null
+    ],
+    [
+      9204,
+      2087,
+      "SLASH_HIT",
+      null,
+      null
+    ],
+    [
+      9204,
+      2087,
+      "BOSS_PHASE",
+      "black",
+      null
+    ]
+  ],
+  "sounds": [
+    [
+      60,
+      1554,
+      "foot",
+      0.076,
+      1130
+    ],
+    [
+      293,
+      1567,
+      "hurt",
+      -0.1356354,
+      1131
+    ],
+    [
+      356,
+      1571,
+      "foot",
+      -0.076,
+      1132
+    ],
+    [
+      649,
+      1589,
+      "foot",
+      0.076,
+      1133
+    ],
+    [
+      954,
+      1607,
+      "foot",
+      -0.076,
+      1134
+    ],
+    [
+      1293,
+      1625,
+      "foot",
+      0.076,
+      1135
+    ],
+    [
+      1591,
+      1642,
+      "foot",
+      -0.076,
+      1136
+    ],
+    [
+      1880,
+      1660,
+      "foot",
+      0.076,
+      1137
+    ],
+    [
+      2204,
+      1678,
+      "foot",
+      -0.076,
+      1141
+    ],
+    [
+      2509,
+      1696,
+      "foot",
+      0.076,
+      1142
+    ],
+    [
+      2660,
+      1705,
+      "white",
+      -0.002293,
+      1143
+    ],
+    [
+      2783,
+      1713,
+      "foot",
+      -0.076,
+      1144
+    ],
+    [
+      3080,
+      1731,
+      "foot",
+      0.076,
+      1145
+    ],
+    [
+      3396,
+      1749,
+      "foot",
+      -0.076,
+      1146
+    ],
+    [
+      3441,
+      1752,
+      "white",
+      -0.0029404,
+      1147
+    ],
+    [
+      3610,
+      1762,
+      "perfect",
+      0,
+      1148
+    ],
+    [
+      3793,
+      1770,
+      "foot",
+      0.116,
+      1149
+    ],
+    [
+      4161,
+      1791,
+      "foot",
+      -0.2273457,
+      1150
+    ],
+    [
+      4294,
+      1799,
+      "white",
+      0.0451109,
+      1151
+    ],
+    [
+      4494,
+      1812,
+      "foot",
+      0.0039472,
+      1152
+    ],
+    [
+      4849,
+      1833,
+      "foot",
+      -0.2287599,
+      1153
+    ],
+    [
+      5082,
+      1846,
+      "whiteAim",
+      0.1370309,
+      1154
+    ],
+    [
+      5083,
+      1847,
+      "absorb",
+      0,
+      1155
+    ],
+    [
+      5226,
+      1854,
+      "foot",
+      0.116,
+      1156
+    ],
+    [
+      5535,
+      1872,
+      "foot",
+      -0.076,
+      1157
+    ],
+    [
+      5829,
+      1890,
+      "foot",
+      0.076,
+      1158
+    ],
+    [
+      6201,
+      1912,
+      "beam",
+      0.2109899,
+      1159
+    ],
+    [
+      6201,
+      1912,
+      "perfect",
+      0,
+      1160
+    ],
+    [
+      7928,
+      2014,
+      "charge",
+      0.2109899,
+      1161
+    ],
+    [
+      8430,
+      2044,
+      "rush",
+      0,
+      1162
+    ],
+    [
+      8676,
+      2059,
+      "parry",
+      0,
+      1163
+    ],
+    [
+      8913,
+      2070,
+      "switch",
+      0,
+      1164
+    ],
+    [
+      9008,
+      2075,
+      "slash",
+      0,
+      1165
+    ],
+    [
+      9204,
+      2087,
+      "blackShatter",
+      0.0726871,
+      1167
+    ],
+    [
+      9204,
+      2087,
+      "stone",
+      0.0726871,
+      1169
+    ],
+    [
+      9204,
+      2087,
+      "black",
+      0,
+      1171
+    ]
+  ],
+  "rays": [
+    [
+      5082,
+      1846,
+      null,
+      true,
+      false,
+      [
+        0,
+        2.24,
+        -192
+      ],
+      [
+        -5.1386592,
+        1.1,
+        -162.4433733
+      ],
+      38
+    ],
+    [
+      6202,
+      1912,
+      "PERFECT_BEAM",
+      false,
+      true,
+      [
+        0,
+        2.24,
+        -192
+      ],
+      [
+        -1.8064424,
+        1.6881622,
+        -185.7480751
+      ],
+      38
+    ],
+    [
+      6262,
+      1913,
+      "ABSORB_BEAM",
+      false,
+      true,
+      [
+        0,
+        2.24,
+        -192
+      ],
+      [
+        -1.825096,
+        1.692393,
+        -185.7172727
+      ],
+      38
+    ],
+    [
+      8290,
+      2035,
+      "HIT",
+      false,
+      false,
+      [
+        0,
+        2.24,
+        -192
+      ],
+      [
+        -1.7116876,
+        1.1405833,
+        -185.181312
+      ],
+      37.3
+    ],
+    [
+      8430,
+      2043,
+      "HIT",
+      false,
+      false,
+      [
+        0,
+        2.24,
+        -192
+      ],
+      [
+        -1.7805409,
+        1.2414362,
+        -185.0976567
+      ],
+      31.7
+    ]
+  ],
+  "fan": [
+    [
+      1705,
+      11,
+      [
+        0,
+        1.1,
+        -192
+      ],
+      "white"
+    ],
+    [
+      1752,
+      11,
+      [
+        0,
+        1.1,
+        -192
+      ],
+      "white"
+    ],
+    [
+      1799,
+      11,
+      [
+        0,
+        1.1,
+        -192
+      ],
+      "white"
+    ]
+  ],
+  "arrest": [
+    [
+      8676,
+      2059,
+      0,
+      0
+    ],
+    [
+      8743,
+      2060,
+      1,
+      0
+    ],
+    [
+      8759,
+      2061,
+      2,
+      0
+    ],
+    [
+      8777,
+      2062,
+      3,
+      0.0098397
+    ],
+    [
+      8796,
+      2063,
+      4,
+      0.0379009
+    ],
+    [
+      8815,
+      2064,
+      5,
+      0.0819971
+    ],
+    [
+      8835,
+      2065,
+      6,
+      0.1399417
+    ],
+    [
+      8855,
+      2066,
+      7,
+      0.2095481
+    ],
+    [
+      8874,
+      2067,
+      8,
+      0.2886297
+    ],
+    [
+      8893,
+      2068,
+      9,
+      0.375
+    ],
+    [
+      8894,
+      2069,
+      10,
+      0.4664723
+    ],
+    [
+      8914,
+      2070,
+      11,
+      0.5608601
+    ],
+    [
+      8932,
+      2071,
+      12,
+      0.6559767
+    ],
+    [
+      8951,
+      2072,
+      13,
+      0.7496356
+    ],
+    [
+      8971,
+      2073,
+      14,
+      0.8396501
+    ],
+    [
+      8977,
+      2074,
+      15,
+      0.9238338
+    ],
+    [
+      9008,
+      2075,
+      16,
+      1
+    ],
+    [
+      9028,
+      2076,
+      17,
+      1
+    ],
+    [
+      9029,
+      2077,
+      18,
+      1
+    ],
+    [
+      9047,
+      2078,
+      19,
+      1
+    ],
+    [
+      9060,
+      2079,
+      20,
+      1
+    ],
+    [
+      9077,
+      2080,
+      21,
+      1
+    ],
+    [
+      9100,
+      2081,
+      22,
+      1
+    ],
+    [
+      9120,
+      2082,
+      23,
+      1
+    ],
+    [
+      9140,
+      2083,
+      24,
+      1
+    ],
+    [
+      9160,
+      2084,
+      25,
+      1
+    ],
+    [
+      9160,
+      2085,
+      26,
+      1
+    ],
+    [
+      9188,
+      2086,
+      27,
+      1
+    ],
+    [
+      9204,
+      2087,
+      28,
+      1
+    ],
+    [
+      9310,
+      2088,
+      29,
+      1
+    ],
+    [
+      9311,
+      2089,
+      30,
+      1
+    ],
+    [
+      9329,
+      2090,
+      31,
+      1
+    ],
+    [
+      9348,
+      2091,
+      32,
+      1
+    ],
+    [
+      9367,
+      2092,
+      33,
+      1
+    ],
+    [
+      9386,
+      2093,
+      34,
+      1
+    ],
+    [
+      9406,
+      2094,
+      35,
+      1
+    ],
+    [
+      9424,
+      2095,
+      36,
+      1
+    ],
+    [
+      9444,
+      2096,
+      37,
+      1
+    ],
+    [
+      9444,
+      2097,
+      38,
+      1
+    ],
+    [
+      9463,
+      2098,
+      39,
+      1
+    ],
+    [
+      9487,
+      2099,
+      40,
+      1
+    ]
+  ],
+  "stop": {
+    "Socket": 16,
+    "Seal": 16,
+    "CrownWest": 23,
+    "FootWest": 16,
+    "UpperWest": 32,
+    "CheekWest": 29,
+    "LowerWest": 24,
+    "CrownEast": 23,
+    "FootEast": 16,
+    "UpperEast": 36,
+    "CheekEast": 33,
+    "LowerEast": 26
+  },
+  "hud": [
+    {
+      "file": "cleft-gate.png",
+      "before": {
+        "ms": 917,
+        "t": 1605,
+        "f": "LOCOMOTION",
+        "a": 1434,
+        "x": 0.0503867,
+        "z": -166.0870896,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "white",
+        "hp": 38,
+        "st": 100,
+        "boss": [
+          0,
+          0,
+          2.24,
+          -192,
+          1,
+          "idle",
+          0
+        ],
+        "brace": null,
+        "intro": false
+      },
+      "after": {
+        "ms": 1218,
+        "t": 1620,
+        "f": "LOCOMOTION",
+        "a": 1449,
+        "x": 0.0503867,
+        "z": -167.3370896,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "white",
+        "hp": 38,
+        "st": 100,
+        "boss": [
+          0,
+          0,
+          2.24,
+          -192,
+          1,
+          "idle",
+          0
+        ],
+        "brace": null,
+        "intro": false
+      }
+    },
+    {
+      "file": "cleft-rows.png",
+      "before": {
+        "ms": 3565,
+        "t": 1759,
+        "f": "GUARD",
+        "a": 7,
+        "x": 0.0503867,
+        "z": -178.5537562,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "white",
+        "hp": 38,
+        "st": 100,
+        "boss": [
+          1440,
+          0,
+          2.24,
+          -192,
+          1,
+          "idle",
+          0
+        ],
+        "brace": null,
+        "intro": false
+      },
+      "after": {
+        "ms": 3814,
+        "t": 1771,
+        "f": "GUARD",
+        "a": 19,
+        "x": 0.0503867,
+        "z": -179.0037562,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "white",
+        "hp": 38,
+        "st": 100,
+        "boss": [
+          1440,
+          0,
+          2.24,
+          -192,
+          1,
+          "idle",
+          0
+        ],
+        "brace": null,
+        "intro": false
+      }
+    },
+    {
+      "file": "cleft-ray.png",
+      "before": {
+        "ms": 6538,
+        "t": 1930,
+        "f": "GUARD",
+        "a": 24,
+        "x": -1.9118346,
+        "z": -185.0076442,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "white",
+        "hp": 38,
+        "st": 100,
+        "boss": [
+          1440,
+          0,
+          2.24,
+          -192,
+          1,
+          "idle",
+          0
+        ],
+        "brace": "ABSORB_BEAM",
+        "intro": false
+      },
+      "after": {
+        "ms": 6796,
+        "t": 1945,
+        "f": "GUARD",
+        "a": 39,
+        "x": -1.9118346,
+        "z": -185.0076442,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "white",
+        "hp": 38,
+        "st": 98.6666667,
+        "boss": [
+          1440,
+          0,
+          2.24,
+          -192,
+          1,
+          "idle",
+          0
+        ],
+        "brace": "ABSORB_BEAM",
+        "intro": false
+      }
+    },
+    {
+      "file": "cleft-gold.png",
+      "before": {
+        "ms": 7998,
+        "t": 2017,
+        "f": "GUARD",
+        "a": 111,
+        "x": -1.9118346,
+        "z": -185.0076442,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "white",
+        "hp": 38,
+        "st": 74.6666667,
+        "boss": [
+          1440,
+          0,
+          2.24,
+          -192,
+          1,
+          "warning",
+          0
+        ],
+        "brace": "ABSORB_BEAM",
+        "intro": false
+      },
+      "after": {
+        "ms": 8200,
+        "t": 2030,
+        "f": "GUARD",
+        "a": 124,
+        "x": -1.9118346,
+        "z": -185.0076442,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "white",
+        "hp": 38,
+        "st": 70.3333333,
+        "boss": [
+          1440,
+          0,
+          2.24,
+          -192,
+          1,
+          "warning",
+          0
+        ],
+        "brace": "ABSORB_BEAM",
+        "intro": false
+      }
+    },
+    {
+      "file": "cleft-tilt.png",
+      "before": {
+        "ms": 9033,
+        "t": 2077,
+        "f": "RELEASE_MELEE",
+        "a": 2,
+        "x": -1.9118346,
+        "z": -185.0076442,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "black",
+        "hp": 31.7,
+        "st": 88.3333333,
+        "boss": [
+          1440,
+          -1.5824239,
+          1.47,
+          -186.2124328,
+          1,
+          "idle",
+          2209
+        ],
+        "brace": null,
+        "intro": false
+      },
+      "after": {
+        "ms": 9271,
+        "t": 2087,
+        "f": "RELEASE_MELEE",
+        "a": 12,
+        "x": -1.9118346,
+        "z": -185.0076442,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "black",
+        "hp": 31.7,
+        "st": 88.3333333,
+        "boss": [
+          480,
+          -1.5824239,
+          1.47,
+          -186.2124328,
+          2,
+          "idle",
+          2209
+        ],
+        "brace": null,
+        "intro": false
+      }
+    },
+    {
+      "file": "cleft-answer.png",
+      "before": {
+        "ms": 9371,
+        "t": 2092,
+        "f": "RELEASE_MELEE",
+        "a": 17,
+        "x": -1.9118346,
+        "z": -185.0076442,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "black",
+        "hp": 31.7,
+        "st": 88.3333333,
+        "boss": [
+          480,
+          -1.5824239,
+          1.47,
+          -186.2124328,
+          2,
+          "idle",
+          2209
+        ],
+        "brace": null,
+        "intro": false
+      },
+      "after": {
+        "ms": 9618,
+        "t": 2106,
+        "f": "LOCOMOTION",
+        "a": 31,
+        "x": -1.9118346,
+        "z": -185.0076442,
+        "h": 0,
+        "locked": true,
+        "quality": "high",
+        "dpr": 1,
+        "size": [
+          1280,
+          720
+        ],
+        "seed": 2026,
+        "difficulty": "normal",
+        "p": "black",
+        "hp": 31.7,
+        "st": 89.6,
+        "boss": [
+          480,
+          -1.5824239,
+          1.47,
+          -186.2124328,
+          2,
+          "idle",
+          2209
+        ],
+        "brace": null,
+        "intro": false
+      }
+    }
+  ],
+  "errors": []
+}

@@ -77,6 +77,7 @@ def prism(
     transform=None,
     uv_angle=0.0,
     relief_map=None,
+    edge_map=None,
 ):
     rng = np.random.default_rng(seed)
     co, tri, boundary, dist, lines = plane(profile, cracks, spacing, rng)
@@ -132,9 +133,11 @@ def prism(
             wave = band(co[boundary], 0.49, rng)
             displacement = (0.11 * blend + 0.018 * wave + 0.007 * grit) * width
             p[:, (0, 2)] += normal * -displacement[:, None]
-            chunks.append(p)
             value = 0.621 + 0.041 * wave + 0.07 * grit
             value *= 0.390 if is_rock and 0.45 < t < 0.522 else 1.0
+            if edge_map:
+                p, value = edge_map(p, value, t, wave, grit)
+            chunks.append(p)
             pigment.append(value[:, None] * np.array([0.94, 0.973, 1.0]))
         faces.extend(np.column_stack((prev, this, np.roll(this, -1), np.roll(prev, -1))).tolist())
         prev = this
