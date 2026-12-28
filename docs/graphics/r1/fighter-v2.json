@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/fighter-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v1.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/saber-keys.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Edit the FIRST supplied 5-view master character sheet for 3D modeling. Images 2 and 3 are the original dark swordsman's sprint and rear poses for pouch position and material reference. Make one correction only. There must be exactly TWO small side-by-side dark leather flap pouches at his RIGHT BACK HIP. They sit behind his right arm, entirely behind the body's lateral seam, on his back. The FIRST frontal figure and FOURTH figure from left (front three quarter) must have NO visible pouches on the front at all. Replace the front-facing bags in those two figures with the same uninterrupted belt with a plain centered buckle and fitted hip plates as on the other side. Keep both pouches clearly visible in the THIRD and FIFTH rear figures like the existing ones. Leave the SECOND profile as-is, from his left side, with all pouches hidden on the far side. Preserve exactly every other detail of image 1, layout, waist height, costume identity and proportions, hidden face, three-layer shoulder armor, crimson piping, darkened leather, hood folds, full cape hem tears, boots, light gray background, Korean title \"엇빛 · 검사 전신\" and subtitle \"보완 디자인\". Wide 3:1 horizontal format. Keep every figure fully framed."
+}

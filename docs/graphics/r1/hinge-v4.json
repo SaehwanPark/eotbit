@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/hinge-v4.png",
+  "inputs": [
+    "art/rebuild/sheets/hinge-v3.png",
+    "art/rebuild/sheets/core-v1.png",
+    "art/rebuild/sheets/keeper-v1.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Retexture ALL stone surfaces on first sheet as real ancient dense blue-gray basalt directly matching macro detail from reference two and geometry from reference three. Replace the slightly decorative swirling embossed veins with a completely undecorated dull stone face, identifiable coarse grain, tiny pores and a few larger organic hairline CRAZES. Slight wear on edges. Preserve absolutely exact layout, silhouette, lighting and COUNT of all pieces in first image, including the tilted core with the same two long small pieces behind it and four loose stones on floor (two short bars, two arrowheads), and the white round projectile on lower central slit in the front view on left. Keep faint pale incised arcs. Keep small title \"엇빛 · 부채꼴 탄과 무방비\" and \"보완 디자인\". Same plain cool gray studio background and contact shadows. 2:1."
+}

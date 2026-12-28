@@ -1,0 +1,9 @@
+{
+  "output": "art/rebuild/sheets/hinge-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/hinge-v1.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Match this Eotbit reference exactly, except remove the TWO small loose dark-grey horizontal loose stone bars resting on the ground of RIGHT panel, one at (907,677) screen 51% from left and 76% down, and one at (1601,757) i.e. screen 90% from left and 85% from top. Fill in normal grey floor. Only SIX unattached small stone pieces in right panel: two just above and behind the tilted core, two little chevrons and two bars remaining on floor. Keep all the stone chips and slab geometry, four split big slabs and tilted angle on right, keep the same shadows and totally unchanged left figure. Keep Korean title \"엇빛 · 부채꼴 탄과 무방비\" and \"보완 디자인\". Same resolution and wide 2:1 ratio."
+}

@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/lower-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/cuirass-v1.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/saber-keys.jpeg",
+    "docs/concept-art/saber-discharge.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Derive a high definition modeling study from the FIRST Eotbit character sheet, showing the EXACT same swordsman's lower half up close. Inputs 2 through 5 lock the belt, the sprinting armor and soles, the folds at bent knees and final lunge. Hide cape, hands and upper body so waist and leg contours are clear. Three aligned complete views from navel to feet, all same scale: FRONT, LEFT SIDE (facing screen left), BACK. His anatomical right side is screen RIGHT in back view. A single plain dark leather belt with small plain rectangular steel buckle front center, no front pouches. Exactly two small flat dark leather flap pouches together far around the BACK just right of spine, ONLY visible in back view on viewer's right. Same layered side tassets, dark cloth fitted athletic thighs with inset slim blued steel thigh guards and bent thin crimson piping along outside lower edge, folded wrinkle field in popliteal space. Small kneecaps, raised tapering metal greaves, narrower ankles, separate ankle cuff, articulated toe plates over realistically fitted flexible black boots with low heel, dark rubber tread as in sprint source. No bulky foot. Far right stack of separate enlarged insets: bent knee from side with compression wrinkles, boot side and one very clear underside showing broken dark tread blocks. No decoration, no extra buckles or straps. Preserve scale, wear, quiet charcoal full-grain leather, brushed steel and fabric differences exactly. Simple warm light gray neutral ground, soft cloudy daylight. Very wide landscape 2.3:1, high definition, title \"엇빛 · 허리와 다리\" and \"보완 디자인\" only."
+}

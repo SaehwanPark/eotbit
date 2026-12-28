@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/air-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/air-v1.png",
+    "art/rebuild/sheets/fighter-v2.png",
+    "docs/concept-art/saber-sprint.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. On FIRST pose sheet, replace ONLY the figure on the TOP RIGHT. He currently raises his right knee. Instead show the upper-right airborne fighter looking directly AWAY from viewer, straight REAR VIEW. Lift the leg on the LEFT OF THE PICTURE high, his LEFT knee is tucked forward and his left foot is up under it. The leg on the RIGHT OF THE PICTURE, his anatomical RIGHT leg, stretches straight back and DOWN showing full sole, the foot is clearly in the air. A diagonal line goes from the raised LEFT leg to a weapon held above the RIGHT shoulder. Two tiny black pouch flaps on viewer RIGHT of belt only. Keep a delicate cyan V upper back and short cyan lines on arm nape calf thigh. Long pale blade from right shoulder up toward the upper RIGHT corner as in the original first sheet. Right glove on the crossguard, left glove near pommel. No mirroring of sword. All other poses, wardrobe, scale, clothing, ground shadows and soft overcast light stay the same as first image. Preserve title \"엇빛 · 도약과 착지\" and \"보완 디자인\". Landscape 2:1."
+}

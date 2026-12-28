@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/blade-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/arm-v1.png",
+    "art/rebuild/sheets/fighter-v2.png",
+    "docs/concept-art/saber-keys.jpeg",
+    "docs/concept-art/saber-discharge.jpeg",
+    "docs/concept-art/saber-sprint.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Edit these Eotbit references into a close horizontal 2:1 sword and grip production sheet. The original blade and hilt seen in inputs 3, 4 and 5 are primary. Match right hand armor from image 1. Warm gray ground, charcoal shadows, precise realistic details, subtle worn steel microtexture, simple restrained industrial design. Top third: two full perfectly straight identical light swords lying one above the other, both with hilt on left and point on right, no hands. Same length, identical very dark leather ribbed two-hand grip about one quarter of overall length, small faceted steel pommel, short straight narrow steel crossguard barely wider than a gloved fist and a tiny socket. In the upper sword show a thin brilliant WHITE blade core with cool cyan hairline aura and a sharply tapered point. Lower sword identical except for near-black solid blade with thin intense crimson edges and crisp point. Middle strip: single closeup of unlit handle, small crossguard and pommel showing full wrap and inset screws. Bottom half: ONE natural, anatomically convincing rear view CLOSE-UP of both black armored gloves clasping this same grip held horizontally, blade exits RIGHT. The right hand nearer the guard on the RIGHT, the left hand at pommel end on LEFT. Two clear compact clenched sets of four curved fingers wrapping around the handle and one opposed thumb per hand, relaxed elbows and straight wrists, a small gap of visible leather between the hands. Knuckle plates and the two narrow wrist cuffs are distinct. Hands follow a normal two-handed longsword grip, same orientation, thumbs towards blade. No bare skin, no extra fingers, no rings, no ornate fantasy shapes, no new weapons, no extra hands. Header upper left in Korean \"엇빛 · 빛칼과 파지\" and \"보완 디자인\". No labels, no text anywhere else."
+}

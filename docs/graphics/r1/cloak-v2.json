@@ -1,0 +1,12 @@
+{
+  "output": "art/rebuild/sheets/cloak-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/cloak-v1.png",
+    "art/rebuild/sheets/fighter-v2.png",
+    "docs/concept-art/saber-keys.jpeg",
+    "docs/concept-art/saber-sprint.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Correct the FIRST image, a cloth construction plate for the original swordsman in images 2–4. Preserve rear study (third) and both magnified material crops EXACTLY. The leftmost front view looks too mirror-symmetrical: it currently has two long equally low points, while the third rear view correctly has ONE dominant ragged tip left of center. Change front view from below the collar only to match the BACK silhouette seen from the other side. This is a SINGLE hanging piece behind the shoulders, the observer sees its dark unmarked inner face from the front, with NO front panels, sleeves, separate bands or second layer. Longest torn tip in FRONT view must be on viewer RIGHT of center, a shallower narrow point toward viewer left and irregular short torn bites between. Keep the asymmetric large cloth fold. In side view longest tip should be located back from the body. Preserve loose threads and tiny missing bits along torn edges to match original sprint image. Exact same material, sole V only on back, thick lowered cowl and folded hood. Retain background, garment scale, framing, light and Korean title \"엇빛 · 망토\" \"보완 디자인\". No added text or markings."
+}

@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/stride-v1.png",
+  "inputs": [
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/mixed-barrage.jpeg",
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/blade-v2.png",
+    "art/rebuild/sheets/palette-v1.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Convert the original Eotbit sprint and guard plates (1 and 2) into a clean landscape 3:1 key-pose study. Images 3–5 lock the same adult's exact identity and proportions, sword grip, fitted dark steel three-layer shoulder armor and white-mode cyan accents. Three separated full-body studies, all fully framed including entire blade point and boots. Each seen FROM BEHIND. LEFT: ordinary walking midstep, grounded forward heel, trailing toe leaving ground, slight hip turn against the shoulders, both hands on lightly raised white sword to the right. CENTER: precisely the low rear running angle from image 1, powerful sprint with left leg pushing back, right knee drawn forward, rear sole visible, torso inclined about 20 degrees, hands high near the RIGHT outside shoulder, white blade up toward viewer's upper RIGHT at 35 degrees from vertical, broad heavy shredded cloak blowing far towards viewer left. RIGHT: firmly planted defensive wide stance seen from behind from slightly above like image 2, front right knee bent, both hands to the right of helmet and white blade across in front at shoulder level pointing toward viewer's upper LEFT. No projectiles, barrier, light trails or scenic elements. All three show ONE consistent design, slim long natural legs, realistic joint connections, folded cowl, frayed heavy cloth, V high on the back. Two flat dark leather pouches at the wearer's RIGHT rear hip, right hand directly at guard, left hand nearer pommel. Thin blade with pure white core, tiny cyan highlights only in the arm, nape and cape seams, no red anywhere. Realistic worn materials under soft cool daylight on plain warm pale gray studio ground with contact shadows, tiny Korean title \"엇빛 · 걷기와 질주, 막기\" and \"보완 디자인\" only. No other text, no arrows, no cutoff, no overlapping figures."
+}

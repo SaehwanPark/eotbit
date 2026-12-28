@@ -1,0 +1,12 @@
+{
+  "output": "art/rebuild/sheets/stride-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/stride-v1.png",
+    "art/rebuild/sheets/fighter-v2.png",
+    "docs/concept-art/mixed-barrage.jpeg",
+    "art/rebuild/sheets/blade-v2.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Fix the right-hand grip in the RIGHTMOST guarding figure and extra pouch in CENTER runner of the FIRST reference sheet. Keep exact three-figure layout, complete blades, identical armor, white blades, cyan lines, leg angles, broken black cloth, neutral ground, lighting, title and Korean labels. On the GUARD on the right we see him from behind. Match image 3. The sword is held pointing LEFT with handle going to screen RIGHT, exactly as now. His RIGHT ARM nearest us, with the visible metal bracer, must reach diagonally UP AND LEFT to the guard. His near right glove MUST BE the LEFT of the two hands immediately TOUCHING the metal crossguard, knuckle plate visible. The other arm reaches behind and crosses underneath the right wrist, its far glove grips the rear/right end near the pommel. Increase separation between both hand centers to a fist and a half. No extra hands. In CENTER image leave only TWO little belt pouches on the right rear as in second reference (wearer's right, viewer's right) and remove any extra pouch from the left hip. Keep his cape and his heel exactly where they are. Preserve the walking pose and the original plate remainder. Very wide 3:1."
+}

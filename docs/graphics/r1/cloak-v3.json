@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/cloak-v3.png",
+  "inputs": [
+    "art/rebuild/sheets/cloak-v2.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/saber-keys.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Texture correction on the FIRST modeling plate only. Replace the all-over patterned jacquard texture with absolutely PLAIN, unpatterned, worn near-black wool twill from original sprint image 2 and rear study 3. Particularly in the upper right closeup around the tiny thin crimson V, show only fine straight diagonally woven textile fibers, no damask, no flower, no lace, no embossing, no symbols, no mottled squiggles, no printed motifs, no loops or ornament. Use softer broad shadow and the low sheen of heavy coarse matte black cloth with tiny worn fuzzy fibers along the tears. Maintain the ONE fine clean crimson seam V on back and its close-up. Maintain the first image's exact three silhouettes, asymmetrical ragged tears, one long low tip at viewer right in the front view and viewer left in the back view, nape folds, lengths and torn edge closeup. Keep \"엇빛 · 망토\" and \"보완 디자인\" and the warm plain background. Same landscape 2:1 plate, no other text."
+}

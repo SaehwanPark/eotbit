@@ -1,0 +1,10 @@
+{
+  "output": "art/rebuild/sheets/blade-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/blade-v1.png",
+    "docs/concept-art/mixed-barrage.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. In the FIRST modeling sheet change ONLY the two tiny red accent stripes on the forearms in the lower two-handed closeup to subtle cyan-blue, same position and width as before. The lower grip is holding a white light blade, so BOTH narrow forearm inlays must be CYAN matching the second reference, no red on either wrist. Keep the red borders of the second complete black sword near the top unchanged. Retain exact shape, scale, geometry, all fingers, relative hand position, glove armor, blade shafts and tips, two screws on crossguards, faceted pommel, worn texture, composition, heading \"엇빛 · 빛칼과 파지\" and \"보완 디자인\". Wide 2:1, no added elements."
+}

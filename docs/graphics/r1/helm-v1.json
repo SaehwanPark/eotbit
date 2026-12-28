@@ -1,0 +1,12 @@
+{
+  "output": "art/rebuild/sheets/helm-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v2.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/saber-keys.jpeg",
+    "docs/concept-art/mixed-barrage.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Edit the first attached Eotbit master sheet into an enlarged modeling study of ONLY the same adult dark swordsman's closed helmet. The other three original plates anchor the exact contour, rear panels and small nape slit. Preserve identity across all angles. Three equally sized head views aligned at crown, brow and jaw on one row facing directly forward, true left profile facing screen left, directly backward. A smaller separate lower row shows the rear three-quarter matching the sprint, the folded ridge seen from above, and the edge overlap where the nape meets the black ribbed collar. No full bodies. Follow precisely the first sheet's shallow menacing brow chevron above the smooth near-black enclosed tapered faceplate, narrow low pressed central keel in three interlocking curved gunmetal crown panels, near-black segmented rear band below cap, polygonal flush temple inset, shallow rectangular tiny crimson-lit inset at center back base like original rear plate. No visible eyes or flesh. Sculpted close-fitting steel with continuous curvature, fine bright metal edge rub, worn brushed and micro-pitted cool dark steel, blackened lower plates against softer blue-black knit. Keep natural dimensions and depth, low soft broad directional cool daylight, neutral warm light gray background, macro material realism. Zero ornaments, antennae, horns, neck seals or sci-fi embellishment. Horizontal high resolution 2:1 format. Small Korean heading \"엇빛 · 투구\" and subtitle \"보완 디자인\" upper left only. No other text, marks, arrows, watermark."
+}

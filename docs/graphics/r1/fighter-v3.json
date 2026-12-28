@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/fighter-v3.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/lower-v2.png",
+    "art/rebuild/sheets/brake-v3.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Edit FIRST image (Eotbit five-view dark swordsman) to match calf detail in second image and final rear angle in third. Make only one tiny correction in views THREE and FIVE, the back-facing views only. On the exposed BACK ridge of each visible calf greave insert a tiny hairline, muted crimson Y-shaped narrow inlay descending from the joining back seam down to just above the ankle. Refer exactly to image 2 red calf seams in BACK only. Do not light up the front. No new markings. Keep all five angles at identical alignment and exact same positions, feet and crown not cropped. Keep every other detail including two small dark belt pouches on right BACK only, empty belt front, exactly three shoulder plates, exact helmet silhouette and V high on the back, extremely plain heavy black twill cloth with no printed decorations, frayed hem, real human stance and anatomy, black worn fine brushed metal. Korean title \"엇빛 · 검사 전신\" \"보완 디자인\". Full resolution wide 3:1."
+}

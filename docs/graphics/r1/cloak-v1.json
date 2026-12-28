@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/cloak-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/cuirass-v1.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/saber-keys.jpeg",
+    "docs/concept-art/mixed-barrage.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Make an enlarged modeling reference of the EXACT same ink-black heavy cloak and cowl from the first Eotbit character turnaround. Images 2 to 5 supply the neck folds, sprinting weight, precise crimson V and silhouette of the torn hem. Three views, one row, horizontal 2:1 sheet, consistent physical length and scale: front (open body showing just the gathered closed collar with empty interior, the two edges behind and NO V visible), side (facing viewer's left), and broad full rear of the cloak showing its one very fine dark red V high between shoulder blades under the folded nape, with the longest natural fold sweeping slightly toward screen left. Exactly the first master. Show the cloak alone as if on an invisible mannequin. Thick lowered gathered hood hanging in three soft shawl folds at top, no hood up, attaches under shoulder plates, near-black charcoal wool, broad weighted diagonal folds, a few subtle frayed holes at hem. Upper third whole. Irregular concentrated tears and tapered split tails at lower quarter ending between knee and lower calf in original. No regular zigzags, fur, printed patterns or added clasps. At the far right one narrow column with two magnified inset paintings, top on coarse cloth weave around the embroidered V, bottom on a torn edge broken into separated fine fibers with worn lighter threads, very high resolution material realism. Soft overcast side light, plain light warm gray background, no decoration. Only small Korean title \"엇빛 · 망토\" and \"보완 디자인\" in corner. No additional text."
+}

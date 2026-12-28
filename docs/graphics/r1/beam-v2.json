@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/beam-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/beam-v1.png",
+    "art/rebuild/sheets/fighter-v5.png",
+    "docs/concept-art/monolith-beam.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Edit only these details on FIRST sheet, preserving the perfect beam endpoints, poses, left-facing silhouette, armor and three outcomes. All three warriors show their LEFT side. They must have NO pouches visible on their left hip. Remove both brown leather belt pouches on each near left hip and replace them with dark thin flat overlapping waist plates, like pure SIDE view #2 from the second reference. Never move pouch to front. On the far right dodging figure, let the closer gauntleted LEFT hand close over pommel of sword behind right hand, no loose fingers. Increase thickness of the incoming white beam from 6 to about 14 pixels, with a delicate semi-transparent cyan outer sleeve, twisting fine filaments of light and concentrated white contact flash at its tips as in third image. No stray light rays. In first panel the incoming beam and ALL its surrounding glow STOP at the shield. Second panel beam and surrounding light STOP at the near LEFT surface of torso. No beam ever BEHIND either figure in first two panels. In third panel the beam continues across entire panel OVER the head with no impact, visibly above the ducking figure. Preserve the silhouette of the transparent membrane, amber sparks in first two panels, negative space, no yellow ring, all other details, same framing and Korean title \"엇빛 · 빔의 접점\" and \"보완 디자인\". Wide 2:1."
+}

@@ -1,0 +1,9 @@
+{
+  "output": "art/rebuild/sheets/fighter-v5.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v4.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. One very local retouch to first image only. Look at the LAST (fifth, far right) view of the man with his BACK toward viewer. His leg on the LEFT side of this figure (screen x=1816 y=580 in 2172x724 image, 83.6% of the way from left and 80% of way down) is partly hidden in shadow under hanging cloth and has an EXPOSED thin black calf. Add one very narrow visible CRIMSON RED hairline vertical stroke down the middle back ridge of that LEFT calf, beginning just underneath the ragged hem, ending just above the ankle. It matches the fine crimson line that already exists on the other calf slightly to its right. BOTH shins of that rightmost person should show this same hairline. Keep everything else precisely as it is. Small Korean title \"엇빛 · 검사 전신\" \"보완 디자인\". Keep entire first 4 views of the man, the existing thin Y lines on rear calves, no lines on front shins, preserve belt, chest, plain matte black wool cloak, shoulder, silhouette, posture and scale. No other new red. Keep original 3:1 aspect ratio and large resolution."
+}

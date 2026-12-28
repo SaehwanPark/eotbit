@@ -1,0 +1,12 @@
+{
+  "output": "art/rebuild/sheets/sky-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/field-v2.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/monolith-beam.jpeg",
+    "docs/concept-art/mixed-barrage.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Create an environment design detail plate for Eotbit's ONE Windrise arena, matching first plate precisely in color and terrain. References 2 to 4 guide look. Wide 2:1. Two horizontal panoramas of rock faces and sky. Upper panel: from the east margin of the path, the entire depth of one distant ruined aqueduct of a few interrupted, crumbling stone arches receding and disappearing to the right into a blue-gray misty saddle, high above the bottom of a rugged glacial valley. No crossing to the camera, not part of the walkway. Dense layered basalt strata with broken ledges, vertical rifts, ledges of olive wind grass. Broken shafts of diffused cool light from upper right and a narrow opening in heavy low wet storm clouds. Lower panel: from playable ground looking straight across the open valley between two tall weathered sheer cliffs, concentrating on overlapping near dark strata, middle blue crags, distant pale ridges, pockets of luminous low fog below and subdued bright pool of cloud above. Do not put an arch across this central view. A tip of a damp coarse foregound outcrop along lower edge only. No figures, enemies, HUD, architecture besides right aqueduct, artificial energy, fantasy ornaments, steep playable obstacles, unnatural repeated blocks, or fog covering the entire picture. Match exact somber realistic hand-painted original mood; leave restrained daylight from upper right. Tiny Korean title '엇빛 · 협곡과 구름' and '보완 디자인' upper left only."
+}

@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/motionstone-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/motionstone-v1.png",
+    "art/rebuild/sheets/keeper-v1.png",
+    "docs/concept-art/monolith-beam.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Correct three pose panels on reference ONE, keeping exactly that 2x2 composition and the precise character of reference TWO. Top left: restore the two MISSING floating chevrons exactly as reference two, on the horizontal orbit on either side of the core, visible against grey at x=320 and 623 y=210. The chevrons must be visible, pointing away from the core. Rest has six free stone satellites, three per side. Top right: LIFT BOTH little black red-edged octahedra to directly in front of the two floating chevrons, i.e., the center of those projectiles is the same height as the center of each chevron, halfway from ground to the central hole. No low projectiles at foot level. Keep the stones visible. Bottom left: unchanged, gold ring only here. Bottom RIGHT: show unlit FRONT view of this monolith with black OPEN hole from reference two. Change its lower half into staggered open pose by HINGING THE TWO LONG LOWER STONES APART like an inverted letter V, their tips now far apart from one another resting at ground on either side. This allows the entire central core to sink toward the ground without shortening the stone blades. Keep the upper slabs closed, three smaller floating pieces on EACH side spaced outward to clear the splayed bottom. Dark studio backdrop, all 4 views have exactly SIX floating stone pieces per boss. No labels apart from original heading \"엇빛 · 선돌지기 자세\" and subtitle \"보완 디자인\". Maintain precise angles and material, weight, chipped corners. Landscape 2:1."
+}

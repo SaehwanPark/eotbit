@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/arm-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/cuirass-v1.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/mixed-barrage.jpeg",
+    "docs/concept-art/saber-discharge.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Derive from images 1 and 2 an enlarged production study of the SAME black armored adult swordsman's right arm, elbow, forearm vambrace and hand for Blender. The original plates 3 through 5 anchor his grip, bent elbow and the tapered gauntlet. Match the first master exactly in shape and wear, with the complete forearm armor installed. Landscape 2:1. At left, two large views of one complete armored right arm from shoulder to fingertips at rest seen from front and outside. One broad shoulder cap over two decreasing lames, dark cloth upper arm with fine crimson bent line on the outer facing, supple compressed cloth in elbow crook and low steel point outside, dark blued worn steel tapered vambrace has high outer elbow wing and raised central arris tapering at wrist, narrow articulated cuff. At right top a large bent elbow side study showing how the folded fabric allows deep flexion beneath the plates. At right bottom two large naturalistic glove details showing dorsal and palmar views of the same right glove fully open with thumb and four well separated fingers, subtle palm creases, small gunmetal knuckle and finger plates over very dark thin leather, broad guard on back of hand. Human anatomical proportions. No flesh, weapon, extra fingers or detached joints. Warm light gray backdrop, cool cloudy daylight, material richness with selective edge wear, virtually no glow. Small heading upper left only \"엇빛 · 팔과 장갑\" and \"보완 디자인\". No other text, numbers, labels or arrows. High resolution, no decorations, cropped details are separate from arm views."
+}

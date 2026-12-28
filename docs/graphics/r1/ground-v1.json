@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/ground-v1.png",
+  "inputs": [
+    "docs/concept-art/saber-keys.jpeg",
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/blade-v2.png",
+    "docs/concept-art/saber-discharge.jpeg",
+    "art/rebuild/sheets/cloak-v3.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Repaint the FIRST Eotbit original ground sword pose strip in the exact wardrobe and materials of the second 5-angle character master and the third grip reference, adding a fourth pose derived from the FOURTH original, the dark sword final lunge. Landscape 2:1 sheet in TWO rows of TWO separate equal-scale full figures, ample breathing room for each blade. NO cropped blades or armor. Upper left from behind: EXACTLY pose 1 from first reference, BLACK sword thin red edge pointing DOWN LEFT, braked beside left hip with the gloves above the blade. Upper right from behind: EXACTLY pose 2 finishing the rising sweep with sword up right, both hands to right of shoulder. Bottom left from behind: EXACTLY pose 3, two hands directly over helmet preparing a vertical stroke, blade rising straight up. Bottom right: deeply braced final low lunge seen from right rear, right knee over right foot and left leg extended back as in fourth source. Low black sword pointing down right, tip just above ground. The wearer's right hand is ALWAYS touching the crossguard, the left near pommel. Keep two tiny right back belt pouches, exact segmented nape, three-lame shoulder, angular thigh piping and one heavy frayed cloak swept to the LEFT, thin red V on back. Same adult slim athletic 7.7-head anatomy. Studio gray warm paper background, cool daylight, dark worn steel and black fabric from second plate. No special effects, trails, far scenery or other figures, NO cyan, no second sword. Heading \"엇빛 · 지상 세 번 베기\" and \"보완 디자인\" only."
+}

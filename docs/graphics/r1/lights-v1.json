@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/lights-v1.png",
+  "inputs": [
+    "docs/concept-art/mixed-barrage.jpeg",
+    "docs/concept-art/monolith-beam.jpeg",
+    "art/rebuild/sheets/field-v2.png",
+    "art/rebuild/sheets/slate-v1.png",
+    "docs/concept-art/saber-sprint.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Paint a 3-panel environment and lighting sheet of Eotbit energy against the SAME wet stone, matching original art in provided images 1 and 2. The same ground crops as third image and fourth closeups. A wide 2:1 horizontal triptych, equal areas side by side, soft dim highland skylight from the right. A near-ground camera looking diagonally down on an identical broken flagstone and uneven wet seam crossing each panel. ALONE on the left: a dangerous white round orb at shin height, subtle icy translucent rim, a few thin trailing threads fading away to upper left, small body of dazzling white. Cyan-white reflected light in the nearest wet area, haze dies immediately before equally legible dark stones. Alone in middle: black crystalline octahedron, two pyramids joined on a SQUARE base, opaque very dark four upper and four lower triangular planes, only a hairline red rim and a few tapering red filaments stretched toward upper left showing motion. Glancing red glints directly below on high spots. No other red. Right: a single thin elliptical gold warning ring skimming same flagstones, largely empty center, delicate short gold sparks, discrete broken gold flecks of reflected light in the wet crevices. Three highly localized lighting studies in matching neutral air. No UI, flat diagrams, grass, characters, monsters, swords, architecture, mixed effects, floating runes, text or symbols except small Korean title \"엇빛 · 극성과 반사\" and \"보완 디자인\" at top left. Preserve detailed tactile stone and negative space in all three."
+}
