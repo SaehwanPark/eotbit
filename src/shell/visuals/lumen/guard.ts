@@ -152,6 +152,7 @@ export function guard(root: Group) {
     split: boolean,
     age: number,
     focus?: Vector3,
+    checked = false,
   ) => {
     lens.visible = raised;
     halo.visible = aura;
@@ -159,7 +160,11 @@ export function guard(root: Group) {
     uniforms.dark.value = dark;
     uniforms.clock.value = tick / HZ;
     uniforms.age.value = Math.min(1, age / HZ);
-    uniforms.pressure.value = pressure ? 1 : Math.max(0, 1 - age / 11);
+    uniforms.pressure.value = pressure
+      ? 1
+      : checked
+        ? 0.316 * Math.max(0, 1 - age / 6)
+        : Math.max(0, 1 - age / 11);
     uniforms.scattered.value = split;
     if (aura) halo.position.copy(receiver.centre).y -= 0.172;
     if (!raised) return;

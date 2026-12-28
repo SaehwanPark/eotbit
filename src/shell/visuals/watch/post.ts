@@ -17,7 +17,7 @@ import { iris, type Aim } from './iris';
 import { mix, ramp, vector } from './joints';
 import { atelier, type Skin } from './skin';
 import { Steps } from './steps';
-import { warden } from './warden';
+import { cuttingEdge, warden } from './warden';
 
 // Only the two arenas on the direct approach and their near bridge
 // posts. The branch, everything past the gate and earlier saves keep
@@ -41,7 +41,7 @@ export function onApproach(field: Field, enemy: FieldEnemy) {
 function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
   const { j, root, light } = skin;
   const beast = e.spawn.role === 'beast';
-  const pose = beast ? ibex : warden;
+  let checkedAt = -Infinity;
   const g = new Steps((x, z) => {
     const h = field.terrain.getTerrainHeight(x, z);
     if (field.traversal.deck({ x, z }) > e.ground + 2) return h;
@@ -54,7 +54,7 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
   let yaw = 0;
   let charge = 0;
   let stagger = 0;
-  return function step() {
+  function step() {
     const t = w.tick;
     if (t === tick) return;
     const visible = e.hp > 0 && Math.hypot(w.x - e.x, w.z - e.z) <= 46;
@@ -76,8 +76,10 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
     const ready = e.mode === 'windup';
     const loading = e.mode === 'warning' || rushing;
     const hurt = t < e.groggyUntil;
-    if (ready) wind = e.warningAt;
-    else if (loading || hurt || e.mode === 'idle' || e.mode === 'return') wind = -Infinity;
+    if (ready) {
+      wind = e.warningAt;
+      checkedAt = -Infinity;
+    } else if (loading || hurt || e.mode === 'idle' || e.mode === 'return') wind = -Infinity;
     const age = t - wind;
     charge = mix(charge, loading ? ramp(t - e.warningAt, 0, 29) : 0, start ? 1 : 0.31);
     stagger = mix(stagger, hurt ? 1 : 0, start ? 1 : 0.214);
@@ -95,7 +97,7 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
     yaw = start ? aim : yaw + MathUtils.clamp(angle * (ready ? 0.42 : 0.23), -maxTurn, maxTurn);
     root.rotation.y = yaw;
     g.move(at, yaw, delta);
-    pose(j, g, {
+    const action = {
       time: t + e.id * 19,
       wind: age,
       charge,
@@ -103,8 +105,17 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
       hit,
       stagger,
       scan: e.mode === 'idle' ? Math.sin(e.look - yaw) + e.pulse * 0.38 : 0,
-    });
+    };
+    if (beast) ibex(j, g, action);
+    else warden(j, g, action, Number.isFinite(wind) && wind === checkedAt);
     light(hit, Math.max(charge, ramp(age, 0, 28) * (1 - ramp(age, 33, 46))));
+  }
+  return {
+    step,
+    check() {
+      checkedAt = e.warningAt;
+      return () => cuttingEdge(j, root);
+    },
   };
 }
 
@@ -113,7 +124,7 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
   group.name = 'WindriseWatch';
   const fighter = vector();
   const dress = await atelier(fighter);
-  const walkers = new Map<FieldEnemy, () => void>();
+  const walkers = new Map<FieldEnemy, ReturnType<typeof walking>>();
   const skies = new Map<FieldEnemy, Skin>();
   for (const e of field.enemies) {
     if (!onApproach(field, e)) continue;
@@ -124,12 +135,26 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
   }
   function step() {
     fighter.set(world.x, world.ground + 1.042, world.z);
-    for (const walk of walkers.values()) walk();
+    for (const walk of walkers.values()) walk.step();
   }
   step();
   scene.add(group);
   return {
     step,
+    // BLOCK is emitted synchronously, while the attacking guard is still
+    // in windup. Read the posed edge only after the two actors have stepped.
+    checkSwing() {
+      for (const [e, walk] of walkers) {
+        if (
+          e.spawn.role === 'blade' &&
+          e.mode === 'windup' &&
+          world.tick - e.warningAt === 32 &&
+          e.hp > 0
+        )
+          return walk.check();
+      }
+      return undefined;
+    },
     has: (e: FieldEnemy) => walkers.has(e) || skies.has(e),
     async prepare(renderer: WebGLRenderer, camera: Camera) {
       // The first patrol crosses the view limit during the opening dodge.

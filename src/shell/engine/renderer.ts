@@ -153,7 +153,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   pass?.reflect();
   const lumen =
     wind && pass && stones
-      ? (await import('../visuals/lumen/scene')).illumination(scene, world, wind)
+      ? (await import('../visuals/lumen/scene')).illumination(scene, world, wind, watch?.checkSwing)
       : null;
   const inPass = () => !!lumen && !!pass?.inPass(world.z);
   const mine = world.field && [3, 7].includes(world.field.layout.stageId) ? mineLight(scene) : null;

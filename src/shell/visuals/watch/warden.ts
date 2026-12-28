@@ -1,4 +1,4 @@
-import { type Quaternion, type Vector3 } from 'three';
+import { Line3, type Object3D, type Quaternion, type Vector3 } from 'three';
 import { Joints, forward, limb, mix, ramp, turn, vector, type Sign } from './joints';
 import type { Action, Steps } from './steps';
 
@@ -30,6 +30,18 @@ function measure(age: number, keys: number[]) {
 const shaftRest = turn(-0.235, 0.474);
 const shaftInverse = shaftRest.clone().invert();
 export const shaft = forward.clone().applyQuaternion(shaftRest);
+
+// The steel begins after the quillon, 98 mm from the grip pivot
+// (tools/art/rebuild/watch/edge.py). Resolve after posing this tick.
+export function cuttingEdge(j: Joints, root: Object3D) {
+  const hilt = j.point('Blade');
+  const axis = shaft.clone().applyQuaternion(j.at('Blade').direction);
+  root.updateMatrix();
+  return new Line3(
+    hilt.clone().addScaledVector(axis, 0.098),
+    hilt.addScaledVector(axis, 1.18),
+  ).applyMatrix4(root.matrix);
+}
 
 export function cut(age: number) {
   const line = (...keys: number[]) => measure(age, keys);
@@ -94,9 +106,32 @@ function leg(j: Joints, s: Sign, foot: ReturnType<typeof feet>, brace: number) {
   j.set(flap, skirt, j.span(hip, flap).applyQuaternion(skirt).add(j.point(hip)));
 }
 
-export function warden(j: Joints, g: Steps, a: Action) {
+export function warden(j: Joints, g: Steps, a: Action, checked = false) {
   const age = a.wind;
   const c = cut(age);
+  // Steel checked on the guard cannot keep sweeping through the torso.
+  // The lead knee takes the weight. The hand recoils ahead of the shoulder.
+  if (checked && age > 32 && age < 64) {
+    const dt = age - 32;
+    const touch = cut(32),
+      rest = cut(64);
+    const wrist = 1 - Math.max(0, 1 - dt / 7) ** 2;
+    const fold = ramp(dt, 0, 7);
+    const loose = ramp(dt, 8, 32);
+    const back = {
+      x: -0.436,
+      y: 0.042,
+      z: 0.195,
+      yaw: -0.974,
+      pitch: -0.118,
+      bank: -0.727,
+      shoulder: -0.212,
+    };
+    for (const key of ['x', 'y', 'z', 'yaw', 'pitch', 'bank', 'shoulder'] as const) {
+      const pull = key === 'yaw' || key === 'z' ? wrist : fold;
+      c[key] = mix(mix(touch[key], back[key], pull), rest[key], loose);
+    }
+  }
   const leaving = g.recovery(age);
   const stance = leaving ? mix(age, 64, leaving) : age;
   const brace = c.brace * (1 - leaving);

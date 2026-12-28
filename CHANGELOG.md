@@ -2,7 +2,7 @@
 
 ## 0.106.0 · 2026-12-28 · [#321](https://github.com/SaehwanPark/eotbit/pull/321)
 
-- [바람길과 옛 돌담](docs/graphics/r8/README.md)에서 드론이 날개와 렌즈를 움직여 조준합니다. 검병은 발을 디디며 베고 공명수는 앞굽으로 땅을 칩니다. 뒤따르는 적이 검사를 가릴 때 시야가 열립니다.
+- [바람길과 옛 돌담](docs/graphics/r8/README.md)에서 드론이 날개와 렌즈를 움직여 조준합니다. 검병은 발을 디디며 베고 [방어막에 칼이 걸리면](docs/graphics/r8/clasp-guard.webm) 손목부터 거둡니다. 공명수는 앞굽으로 땅을 칩니다. 뒤따르는 적이 검사를 가릴 때 시야가 열립니다.
 - [선돌지기의 빔](docs/graphics/r8/crossing-b-bar.png)을 계속 막으면 시점이 어깨로 가까워집니다. 검에 모인 빛이 막을 따라 흐르고 발밑의 물방울이 튑니다. 판정과 조작법은 그대로입니다.
 - [반격탄](docs/graphics/r8/seal-lane.webm)은 가느다란 원이 좁아지면서 그 안의 탄이 날아옵니다. [쓰러진 선돌](docs/graphics/r8/seal-steel.webm)을 베면 칼날이 닿은 돌과 코어에서 불꽃이 튑니다.
 

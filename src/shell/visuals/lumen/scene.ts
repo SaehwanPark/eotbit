@@ -4,6 +4,7 @@ import type { GameEvent, World } from '../../../simulation/worldRuntime';
 import type { Beam } from '../../../simulation/beamRegistry';
 import { approachingShot } from '../../approach';
 import type { windrise } from '../windrise/actor';
+import type { Watch } from '../watch/post';
 import type { GroundCharge } from '../telegraphs';
 import { Radiance } from './radiance';
 import { Receiver, type Cast } from './entry';
@@ -72,7 +73,12 @@ function sustained(root: Group, r: Receiver, light: Radiance, spray: Scatter) {
   };
 }
 
-export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<typeof windrise>>) {
+export function illumination(
+  scene: Scene,
+  w: World,
+  actor: Awaited<ReturnType<typeof windrise>>,
+  checkSwing?: Watch['checkSwing'],
+) {
   const root = new Group();
   root.name = 'WindriseLight';
   scene.add(root);
@@ -87,7 +93,7 @@ export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<t
   const r = new Receiver(actor);
   const flight = barrage(scene, w.barrage.shots, light);
   const spray = scatter(root),
-    appear = impulse(w, r, light, spray, stone);
+    appear = impulse(w, r, light, spray, stone, checkSwing);
   const beams = w.barrage.beams.map(() => sustained(root, r, light, spray));
   const lens = guard(root);
   const charge = countdown(root, light, spray);
@@ -166,6 +172,7 @@ export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<t
         broken,
         age,
         focus,
+        shield.checked,
       );
       if (actor.beam.visible && actor.beam.scale.y > 0.01) {
         const attack = f.action.kind === 'ATTACK' || f.action.kind === 'RELEASE_MELEE';
