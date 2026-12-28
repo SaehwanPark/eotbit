@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/beam-v1.png",
+  "inputs": [
+    "docs/concept-art/monolith-beam.jpeg",
+    "art/rebuild/sheets/fighter-v5.png",
+    "art/rebuild/sheets/stride-v2.png",
+    "art/rebuild/sheets/blade-v2.png",
+    "art/rebuild/sheets/lights-v1.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Create an interaction reference sheet for Eotbit: one portrait's worth of width for each of three side-by-side vignettes of exactly the same adult in identical black segmented plate armor and heavy plain tattered black cloak with thin cyan nape and arm/thigh tracery from images 1 through 3. Single wide 2:1 high detail triptych with vertical gutters separating panels. Each panel shows an isolated fighter facing left and a single narrow brilliant straight cyan white beam coming from beyond left edge. Keep entire warrior and floor in frame. Realistic wind-swept anatomy, subdued wet slate backdrop and stormy daylight, cool light on immediate wet seams and on armor edges only. Left panel: rigid low two-handed guard, right hand next to guard. Thin translucent cyan curved shield very close to blade; beam hits shield at chest height and STOPS just before the visible blade. A tiny sharp contact flare with five pin sparks, thin energy curling inward. Middle panel: same-width beam instead strikes the NEAR edge of the fighter's upper abdomen as their lowered sword misses blocking it. A small localized burst of impact sparks at the armor. Their shoulder and cloak thrown back a little by the force. No shield. In both of first two panels there is NO BEAM behind the warrior at all, complete darkness of the background behind the body. Right panel: safe dodge. The fighter stepping sharply to the side TOWARD THE CAMERA and bending very low, weight caught on one bent leg, the other straight and outstretched. One uninterrupted straight horizontal beam spans full panel from left edge to right edge through empty air WELL ABOVE their back. No impact sparks and no shield here. No boss or projectiles, no cut body parts. Three distinct outcomes, no HUD, circles or charge indicators, no extra symbols or ornaments. Small white Korean heading at upper left only \"엇빛 · 빔의 접점\" with subtitle \"보완 디자인\"."
+}
