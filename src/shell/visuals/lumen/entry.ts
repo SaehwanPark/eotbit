@@ -207,6 +207,16 @@ export class Receiver {
     return this.body(out, normal, at);
   }
 
+  // Bind once at contact. Recasting each frame can jump from the waist
+  // to a neighbouring lame when the torso turns away from the shot.
+  reflection(at: Vector3) {
+    const joint =
+      this.plates.find(({ joint }) => joint.userData['windJoint'] === this.onPlate)?.joint ??
+      this.actor.chest;
+    const fixed = at.clone().applyMatrix4(this.inverse.copy(joint.matrixWorld).invert());
+    return (out: Vector3) => out.copy(fixed).applyMatrix4(joint.matrixWorld);
+  }
+
   body(out: Vector3, normal: Incidence, target = this.centre): Vector3 {
     const n = this.toward.copy(normal);
     if (n.lengthSq() < 0.00001) n.copy(this.outward);

@@ -63,6 +63,57 @@ describe('바람마루 새 검사', () => {
     }
     expect(steps).toEqual(['R', 'L']);
   });
+  it('나란히 오는 백탄도 맞은 쪽 견갑만 물리고, 빗나가면 그대로 달린다', () => {
+    function approach(offset: number) {
+      const actor = new WindMotion();
+      const world = new World(
+        2026,
+        (e) => {
+          if (e.type === 'HIT' && e.shot) actor.struck(world, e.shot);
+        },
+        'field',
+      );
+      const input = new Controls();
+      input.set(control.forward, true);
+      function step() {
+        world.advance(input);
+        return actor.step(world);
+      }
+      for (let i = 0; i < 12; i++) step();
+      const { shots } = world.barrage;
+      if (offset) shots.spawn('white', offset, world.ground + 1.1, world.z - 1, 0, 0, 48, 12);
+      step();
+      const hp = world.fighter.hp;
+      const count = shots.count;
+      step();
+      const { frames } = step();
+      const shoulders = sides.map(
+        ({ id, sign }) =>
+          sidePoint(rest.shoulder, sign).applyMatrix4(frames.get('Clavicle.' + id)!).y,
+      );
+      const chest = step().pose.ribs.x;
+      const before = step().pose.ribs;
+      input.set(control.forward, false);
+      input.set(control.guard, true);
+      const guard = step();
+      expect(world.fighter.action.kind).toBe('GUARD');
+      expect(guard.pose.ribs.distanceTo(before)).toBeLessThan(5);
+      return { shoulders, chest, count, hp };
+    }
+    const miss = approach(-1.25);
+    const empty = approach(0);
+    expect(miss.count).toBe(1);
+    expect(miss.shoulders).toEqual(empty.shoulders);
+    expect(miss.chest).toBe(empty.chest);
+    const left = approach(-0.39),
+      right = approach(0.39);
+    expect([left.hp, right.hp, left.count, right.count]).toEqual([88, 88, 0, 0]);
+    expect(left.shoulders[0]!).toBeGreaterThan(miss.shoulders[0]! + 0.06);
+    expect(right.shoulders[1]!).toBeGreaterThan(miss.shoulders[1]! + 0.06);
+    expect(left.chest).toBeGreaterThan(miss.chest + 10);
+    expect(right.chest).toBeLessThan(miss.chest - 10);
+  });
+
   it('접지점의 높이만 보정하고 절벽 너머로 발을 내리지 않는다', () => {
     const world = new World(2026, () => {}, 'field');
     const pose = study('guard');

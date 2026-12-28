@@ -33,13 +33,48 @@ function blow(t: number, rise: number, end: number) {
   return ease(-0.8, rise, t) * (1 - ease(rise, end, t));
 }
 
+export type Round = { tick: number; side: number; front: number };
+
+// A sphere skimming the chest can be travelling almost straight ahead.
+// Its point of entry determines which shoulder yields. Let the clavicle
+// give first, then the ribs, the carried steel and finally the loaded knee.
+function recoil(p: Pose, { side, front }: Round, age: number) {
+  const shoulder = blow(age, 2, 11);
+  const twist = blow(age, 4, 15);
+  const weight = blow(age, 6, 16);
+  const hand = blow(age, 5, 14);
+  const edge = blow(age, 6, 13);
+  const right = Math.max(0, side);
+  const left = Math.max(0, -side);
+  p.arms[1].forward -= 0.115 * right * shoulder;
+  p.arms[0].forward -= 0.115 * left * shoulder;
+  p.arms[1].lift -= 0.066 * right * shoulder;
+  p.arms[0].lift -= 0.066 * left * shoulder;
+  p.ribs.x -= 32 * side * twist;
+  p.ribs.y -= 18 * front * twist;
+  p.ribs.z += 22 * side * twist;
+  p.look.z += 10 * side * weight;
+  p.look.y -= 7 * front * hand;
+  p.hips.x -= 8 * side * weight;
+  p.seat.x += 0.067 * side * weight;
+  p.seat.y += 0.054 * front * weight;
+  p.seat.z -= 0.094 * weight;
+  p.grip.y += 0.144 * front * hand;
+  p.grip.z -= 0.159 * hand;
+  p.grip.x -= 0.105 * side * hand;
+  // The point falls forward between the two drones. Fanning it out
+  // sideways would sweep the right-hand muzzle as the hand drops.
+  p.sword.premultiply(turn(-5 * side * edge, 17 * front * edge, -7 * side * edge));
+  p.draft.y += 25 * side * weight;
+}
+
 // Beam contact is a maintained load. Only an actual entry or change of
 // defense produces a shock. Repeated damage ticks must not pump the torso.
 export class Pressure {
   private weight = 0;
   private yieldGrip = 0;
 
-  apply(p: Pose, f: Fighter, face: number, beams: readonly Beam[]) {
+  apply(p: Pose, f: Fighter, face: number, beams: readonly Beam[], keyTick: number, round?: Round) {
     const { now, reaction, lastDefense, defenseAt } = f;
     const breach = beams.some((b) => b.active && b.contact === 'PIERCE');
     const driven = beams.some(
@@ -58,8 +93,12 @@ export class Pressure {
     const t = reaction ? now - reaction.tick : Infinity;
     const blocked = reaction?.kind === 'BLOCK';
     const pierced = reaction?.kind === 'PIERCE';
-    const shock =
-      blow(t, blocked ? 3 : 4, blocked ? 17 : 24) * (blocked ? 0.68 : pierced ? 1.22 : 1);
+    // A new key already starts from the displaced pose. Applying the same
+    // impulse again on entry to guard would kick the shoulders twice.
+    if (round && round.tick >= keyTick && t < 16) recoil(p, round, t);
+    const shock = round
+      ? 0
+      : blow(t, blocked ? 3 : 4, blocked ? 17 : 24) * (blocked ? 0.68 : pierced ? 1.22 : 1);
     const bearing = (reaction?.angle ?? face) - face;
     const side = Math.sin(bearing) * shock,
       back = Math.cos(bearing) * shock;

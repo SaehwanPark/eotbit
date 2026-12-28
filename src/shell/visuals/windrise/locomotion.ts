@@ -87,6 +87,7 @@ export class Locomotion {
     time: number,
     stamp: boolean,
     braking: boolean,
+    plant: boolean,
   ) {
     const { fighter, tick } = world;
     const bracing = fighter.action.kind === 'GUARD';
@@ -157,6 +158,37 @@ export class Locomotion {
           aim: mix(start.aim, boot.aim, k),
         };
       }
+    } else if (plant) {
+      // Receive the charge over the lower boot. Do not exchange the feet
+      // under a raised blade just to match the static right-foot lead.
+      const slot = supportOf(from);
+      const lead = sides[slot]!;
+      const rear = sides[1 - slot]!;
+      const boot = from.feet[lead.slot];
+      const back = boot.y <= 0;
+      const land = ease(0, 3, t);
+      const load = land * (1 - ease(6, 15, t));
+      const front = rock(boot, lead, boot.pitch * (1 - land));
+      front.clearance *= 1 - land;
+      p.feet[slot] = front;
+      p.feet[rear.slot] = strideTo(
+        from.feet[rear.slot],
+        foot([
+          rear.sign * 0.271,
+          back ? 0.27 : -0.27,
+          0,
+          (back ? 23 : 10) * rear.sign,
+          0,
+          24 * rear.sign,
+        ]),
+        t / 7,
+        0.04,
+      );
+      p.seat.x += lead.sign * 0.09 * load;
+      p.seat.y += Math.max(-0.094, Math.min(0.055, front.y * 0.26)) * load;
+      p.seat.z -= 0.068 * load;
+      p.hips.z -= lead.sign * 5 * load;
+      p.grip.z -= 0.06 * load;
     } else if (braking && !bracing) {
       stop(from, p, t);
     } else {

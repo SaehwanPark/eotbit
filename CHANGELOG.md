@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.117.0 · 2026-12-28 · [#349](https://github.com/SaehwanPark/eotbit/pull/349)
+
+- 바람마루에서 [첫 백탄을 맞으면](docs/graphics/return/shoulder.md) 닿은 쪽의 어깨와 검이 밀립니다. 곧바로 막을 때 앞발을 디디며 검을 세웁니다. 피해량과 막기 시점은 같습니다.
+
 ## 0.116.0 · 2026-12-28 · [#345](https://github.com/SaehwanPark/eotbit/pull/345)
 
 - 옛 돌담에서 [공명수의 옆 돌격](docs/graphics/return/antler.md)을 막으면 뿔이 방어막을 가로지르는 곳에 금빛이 일고, 검사가 밀려날 때 짧은 반사가 막을 따라갑니다. 돌격 판정과 밀림 거리는 그대로입니다.

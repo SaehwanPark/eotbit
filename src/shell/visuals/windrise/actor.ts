@@ -1,4 +1,5 @@
 import { Group } from 'three';
+import type { ShotContact } from '../../../simulation/events';
 import type { World } from '../../../simulation/worldRuntime';
 import { createBladeTrail } from '../bladeTrail';
 import { createDischarge } from '../discharge';
@@ -65,6 +66,7 @@ export async function windrise() {
     update,
     probe: skin.probe,
     footfall: (tick: number) => motion.footfall(tick),
+    struck: (world: World, shot: ShotContact) => motion.struck(world, shot),
     contact: () => mark,
   };
 }

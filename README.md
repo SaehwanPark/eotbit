@@ -11,7 +11,7 @@
 
 새 게임에서 ↑↓로 [난이도](docs/14-difficulty.md)를 고르고 Enter로 확정합니다. 표준 패드의 방향 패드와 A·B로도 고르거나 취소할 수 있습니다. 비석에서는 E로 변경하고 Q로 취소합니다. 이번 회차에서 가장 낮았던 난이도로 완주를 기록합니다. 새 회차 확인 화면에서 ↑↓로 다시 고르세요. 결투 연습의 ←→는 연습에만 적용됩니다.
 
-바람마루 첫 비석 앞에서 옆으로 걸으면 검사의 겹판을 따라 빛이 이동합니다. [질주와 세 베기](docs/graphics/return/transfer.md)에서 앞발이 몸을 받친 뒤 두 손과 검이 따라옵니다. 둘째 칼을 거둘 때 뒷발을 벌리고, 셋째 칼은 앞무릎을 굽히며 내리칩니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다.
+바람마루 첫 비석 앞에서 옆으로 걸으면 검사의 겹판을 따라 빛이 이동합니다. [질주와 세 베기](docs/graphics/return/transfer.md)에서 앞발이 몸을 받친 뒤 두 손과 검이 따라옵니다. 둘째 칼을 거둘 때 뒷발을 벌리고, 셋째 칼은 앞무릎을 굽히며 내리칩니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다. [첫 백탄이 닿은 쪽](docs/graphics/return/shoulder.md)의 어깨와 검이 잠깐 밀립니다. 바로 막으면 앞발을 디디고 검을 세워 돌격을 받습니다.
 
 [들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. [선돌지기](docs/graphics/return/diverge.md)가 아래 발사구에서 흰 탄을 쏜 뒤, 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
 
