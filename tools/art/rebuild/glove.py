@@ -108,7 +108,7 @@ class Hand:
                     part.tube("Shank."+label+str(i),
                               [at-0.0088*normal,at-0.0006*normal],0.00186,"band",sides=11)
 
-    def finger(self,n,path,r,thumb=False):
+    def finger(self,n,path,r,thumb=False,*,opposed=False):
         part,label=self.part,self.label
         prefix=("Thumb" if thumb else f"Finger{n}")+"."+label
         # Advance a transverse frame along the flexed finger, keeping all nail plates
@@ -118,6 +118,9 @@ class Hand:
             pt=sample(stations,t)
             axis=(sample(stations,t+0.0008)-sample(stations,t-0.0008)).normalized()
             lateral=Vector((0,1,0)) if not thumb else Vector((0.85,0.46,0.07))
+            if opposed:
+                # Rotate around the hilt axis as the thumb crosses the index.
+                lateral=Vector((0,0,1))
             dorsal=lateral.cross(axis).normalized()
             lateral=axis.cross(dorsal).normalized()
             return pt,dorsal,lateral
