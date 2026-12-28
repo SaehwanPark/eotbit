@@ -90,6 +90,18 @@ def twill():
     return base, pack, tangent_normal(weave + 0.34*fibre, 0.33)
 
 
+def canvas():
+    # Cotton duck over the thighs carries more broken fibres along the warp.
+    rng=np.random.default_rng(9417)
+    base,orm,n=twill()
+    wear=grain(rng,2,18)
+    nap=grain(rng,5,2)
+    pilling=grain(rng,0.5,0.5)
+    base*=np.maximum(0.35,1.16+0.073*wear+0.052*nap+0.052*pilling)[:,:,None]
+    orm[:,:,1]+=0.03*nap-0.085
+    return base,orm,n
+
+
 def hide():
     rng = np.random.default_rng(319)
     grainy = grain(rng, 1.35, 1.5)
@@ -138,7 +150,7 @@ def paint(name, rgb, metal, rough, *, emission=0, textures=None):
     shader.inputs["Base Color"].default_value = (*rgb, 1)
     shader.inputs["Metallic"].default_value = metal
     shader.inputs["Roughness"].default_value = rough
-    if name == "Twill":
+    if name in ("Twill","Canvas"):
         shader.inputs["Specular IOR Level"].default_value = 0.24
         shader.inputs["Sheen Weight"].default_value = 0.075
     if emission:
@@ -173,6 +185,7 @@ def materials():
         "mask": paint("Visor", (0.008, 0.009, 0.01), 0.33, 0.64, textures=bake("black-v1", blackening)),
         "twill": paint("Twill", (0.015,0.016,0.021), 0, 0.79, textures=bake("weave-v1", twill)),
         "welt": paint("Binding", (0.036,0.037,0.045), 0, 0.60),
+        "canvas": paint("Canvas", (0.019,0.021,0.026), 0, 0.71, textures=bake("duck-v1", canvas)),
         "glove": paint("Kidskin", (0.014,0.014,0.018), 0, 0.63, textures=bake("gloves-v1", gloving)),
         "leather": paint("Hide", (0.032,0.027,0.026), 0, 0.56, textures=bake("hide-v1", hide)),
         "cord": paint("Thread", (0.108,0.093,0.075), 0, 0.74),
