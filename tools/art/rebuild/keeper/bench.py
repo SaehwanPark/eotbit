@@ -102,6 +102,7 @@ def signal(item, hue):
         "Trace": (7.27, 2.68),
         "Line": (6.37, 2.89),
         "Stitch": (5.47, 3.4),
+        "Pair": (0, 4.5),
         "Letters": (4.3, 2.9),
         "Veil": (3.7, 1.92),
     }
