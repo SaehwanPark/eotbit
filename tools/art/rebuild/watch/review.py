@@ -134,6 +134,13 @@ def angles(label):
         size = 2.72
         floor = False
         offset = 0.0
+    elif label.startswith("scarf"):
+        views = [(-0.412, 0, 90), (-0.078, 0, 180), (0.757, 0, 136)]
+        target = (0, 0, 1.23)
+        size = 1.916
+        eye = (0, -6, 0.113)
+        floor = False
+        offset = 0.0
     elif label.startswith("steward"):
         views = [(-1.227, 0, 0), (-0.244, 0, 180), (0.683, 0, 90)]
         target = (0.0, 0.0, 0.96)

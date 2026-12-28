@@ -64,7 +64,7 @@ def poses(label, out=None):
             scene.collection.objects.link(obj)
         apply(copy, frame["bones"])
         copy.matrix_world = Matrix.Translation((x, 0.0, z)) @ Matrix.Rotation(
-            radians(yaw), 4, "Z"
+            radians(frame.get("yaw", yaw)), 4, "Z"
         )
     bpy.context.view_layer.update()
     stage(scene, out or label, 4.0, (0.0, 0.0, 2.172), (0, -9.0, 0.752), 8.02, False)

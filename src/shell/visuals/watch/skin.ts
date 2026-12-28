@@ -159,7 +159,7 @@ export async function atelier(fighter: Vector3) {
         );
     });
     for (const o of remove) o.removeFromParent();
-    if (!response.length || j.links.size !== (name === 'Ibex' ? 22 : name === 'Warden' ? 18 : 11))
+    if (!response.length || j.links.size !== (name === 'Ibex' ? 22 : name === 'Warden' ? 25 : 11))
       throw Error('돌담 관절 누락 ' + name);
     root.name = name + '-' + enemy.id;
     root.visible = false;

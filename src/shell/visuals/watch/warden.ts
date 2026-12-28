@@ -106,6 +106,30 @@ function leg(j: Joints, s: Sign, foot: ReturnType<typeof feet>, brace: number) {
   j.set(flap, skirt, j.span(hip, flap).applyQuaternion(skirt).add(j.point(hip)));
 }
 
+// The seam moves with the collar. Successive folds receive the turn
+// later, with less torque. The free end keeps travelling after a check.
+function scarf(j: Joints, g: Steps, a: Action, twist: number, checked: boolean) {
+  const pace = Math.max(g.run, a.charge);
+  for (let i = 0; i < 7; i++) {
+    const u = i / 6;
+    const loose = ramp(i, -0.4, 3.8);
+    const delay = a.wind - u * 8.3;
+    const sail = ramp(delay, 6, 24) * (1 - ramp(delay, 34, 58));
+    const gust = Math.max(pace, sail);
+    const wave = 0.116 * a.time - 5.13 * u;
+    const turnBack = checked ? ramp(delay, 32, 41) * (1 - ramp(delay, 44, 56)) : 0;
+    const lag = 0.184 * cut(delay).shoulder - 0.16 * turnBack;
+    const yaw = mix(twist, -0.913 + 0.317 * pace + lag + 0.174 * Math.sin(wave), loose);
+    const pitch = 0.082 + loose * (0.23 + 0.24 * u + 0.724 * gust + 0.205 * Math.sin(wave - 1.21));
+    // Twist around the long axis of the hanging weave, not the blade.
+    const roll = loose * (0.26 * Math.sin(wave + 1.17) - 0.843 * gust + 0.23 * turnBack);
+    const name = 'Fold' + i;
+    const previous = j.at(name).direction;
+    const next = previous.clone().slerp(turn(yaw, pitch).multiply(turn(roll)), 0.684 - u * 0.431);
+    j.set(name, next);
+  }
+}
+
 export function warden(j: Joints, g: Steps, a: Action, checked = false) {
   const age = a.wind;
   const c = cut(age);
@@ -172,6 +196,7 @@ export function warden(j: Joints, g: Steps, a: Action, checked = false) {
     -c.shift * 0.762 + 0.077 * swing + 0.18 * a.hit,
   );
   j.set('Breast', breast);
+  scarf(j, g, a, c.shoulder, checked);
   j.set(
     'Head',
     turn(

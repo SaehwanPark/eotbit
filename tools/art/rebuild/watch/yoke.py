@@ -15,6 +15,7 @@ from ibex_axes import BEAST
 from mathutils import Vector
 from measures import GUARD
 from mount import append
+from scarf import PLEATS, centre
 
 DRONE = {
     "Orb": (None, (0.0, 0.0, 0.0)),
@@ -29,10 +30,15 @@ for s in (-1, 1):
     DRONE["Horn" + suffix] = ("Vane" + suffix, (s * 0.417, 0.0, 0.448))
     DRONE["Watch" + suffix] = ("Orb", (s * 0.393, -0.024, 0.0))
 
+DRAPE = {
+    f"Fold{i}": ("Breast" if i == 0 else f"Fold{i - 1}", tuple(centre(t)))
+    for i, t in enumerate(PLEATS)
+}
+
 MODELS = {
-    "Warden": ("steward-v4", GUARD, (-1.68, 0.0, 0.0)),
-    "Ibex": ("ibex-v4", BEAST, (0.0, 0.401, 0.0)),
-    "Iris": ("iris-v4", DRONE, (1.778, 0.003, 1.184)),
+    "Warden": ("steward-v5", {**GUARD, **DRAPE}, (-1.68, 0.0, 0.0)),
+    "Ibex": ("ibex-v5", BEAST, (0.0, 0.401, 0.0)),
+    "Iris": ("iris-v6", DRONE, (1.778, 0.003, 1.184)),
 }
 
 
@@ -79,7 +85,22 @@ def bind(obj, armature, layout):
         soften = 1.124, 1.202
     elif key.startswith("Upper") and obj.name.startswith("Sleeve"):
         soften = 1.498, 1.405
-    if soften:
+    if "weft" in obj.data.attributes:
+        # Along the cut fibres, not world height. The torn ends retain
+        # their own rest lengths when the scarf turns over in a strike.
+        groups = [full] + [obj.vertex_groups.new(name=n) for n in DRAPE]
+        stops = [0, 0.049, *PLEATS[1:]]
+        for v, sample in enumerate(obj.data.attributes["weft"].data):
+            t = sample.value
+            k = next((i for i, p in enumerate(stops) if p > t), len(stops))
+            if k == len(stops):
+                groups[-1].add([v], 1.0, "REPLACE")
+                continue
+            a = (t - stops[k - 1]) / (stops[k] - stops[k - 1])
+            groups[k - 1].add([v], 1.0 - a, "REPLACE")
+            if a > 0:
+                groups[k].add([v], a, "REPLACE")
+    elif soften:
         # Fixed attachment at belt or armhole. Only loose woven fibres follow
         # the advancing limb through the full angle.
         fixed = obj.vertex_groups.new(name=parent)
@@ -105,6 +126,7 @@ def register():
         "watch-beast-v1",
         "watch-turn-v1",
         "watch-cut-v1",
+        "watch-scarf-v1",
     )
     objects = append(scene, *(key for key, _, _ in MODELS.values()))
     groups = defaultdict(list)
@@ -113,9 +135,9 @@ def register():
     for name, (label, layout, offset) in MODELS.items():
         rig = skeleton(scene, name, layout)
         assert rig.name == name
-        assert set(layout) == {obj["joint"] for obj in groups[label]}
         for obj in groups[label]:
             bind(obj, rig, layout)
+        assert set(layout) == {g.name for o in groups[label] for g in o.vertex_groups}
         rig.location = offset
         print("Rig", name, len(rig.data.bones), len(groups[label]))
     bpy.context.view_layer.update()
