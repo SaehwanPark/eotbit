@@ -14,6 +14,8 @@ from studio import empty_scene, inspect
 from surfaces import ROOT, materials, tile_scale
 
 STUDIES = {
+    "vambrace": dict(target=(0.294,-0.001,1.168),span=0.287,aspect=0.7,
+                     angles=(0,90,180,(45,8),(-57,-10)),side="L"),
     "couter": dict(target=(0.309,0.018,1.26),span=0.187,aspect=0.95,
                    angles=(0,90,180,(51,12),(139,-9)),side="L"),
     "sleeve": dict(target=(0.254,0.001,1.316),span=0.65,aspect=0.45,
