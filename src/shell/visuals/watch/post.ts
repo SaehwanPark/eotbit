@@ -18,7 +18,7 @@ import type { World } from '../../../simulation/worldRuntime';
 import type { Scatter } from '../lumen/scatter';
 import type { Radiance } from '../lumen/radiance';
 import type { wetStep } from '../lumen/wetStep';
-import { ibex } from './ibex';
+import { hornAxes, ibex } from './ibex';
 import { iris, type Aim } from './iris';
 import { mix, ramp, vector } from './joints';
 import { atelier, type Skin } from './skin';
@@ -174,6 +174,7 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
       checkedAt = e.warningAt;
       return { edge: () => cuttingEdge(j, root), white: e.polarity === 'white' };
     },
+    horns: () => (beast && root.visible ? hornAxes(j, root) : undefined),
   };
 }
 
@@ -209,6 +210,10 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
       for (const [e, walk] of walkers) {
         if (e.id === owner && e.spawn.role === 'blade') return walk.check();
       }
+      return undefined;
+    },
+    horns(owner: EntityId) {
+      for (const [e, walk] of walkers) if (e.id === owner) return walk.horns();
       return undefined;
     },
     has: (e: FieldEnemy) => walkers.has(e) || skies.has(e),

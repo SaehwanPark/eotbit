@@ -96,7 +96,7 @@ export function illumination(
   const flight = barrage(scene, w.barrage.shots, light);
   const spray = scatter(root),
     water = wetStep(root),
-    appear = impulse(w, r, light, spray, water, stone, watch?.checkSwing);
+    appear = impulse(w, r, light, spray, water, stone, watch ?? undefined);
   const beams = w.barrage.beams.map(() => sustained(root, r, light, spray));
   const lens = guard(root);
   const charge = countdown(root, light, spray);

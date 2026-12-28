@@ -4,6 +4,7 @@ import {
   Raycaster,
   Sphere,
   Vector3,
+  type CubicBezierCurve3,
   type Line3,
   type Object3D,
   type SkinnedMesh,
@@ -140,6 +141,41 @@ export class Receiver {
     // Place their ripple under the nearest part of the edge, on the cap.
     edge.closestPointToPoint(this.apex, true, this.toward);
     return this.projectile(out, this.toward);
+  }
+
+  // Probe both bends from the forehead towards the tips. A chord
+  // between the ends would cut straight through the neck. Only keep a
+  // crossing on the visible cap, never on the far side of its sphere.
+  horn(axes: readonly CubicBezierCurve3[]) {
+    const sphere = new Sphere(
+      this.apex.clone().addScaledVector(this.outward, -shieldArc),
+      shieldArc,
+    );
+    const rim = Math.sqrt(shieldArc * shieldArc - shieldRadius * shieldRadius);
+    const inside = (axis: CubicBezierCurve3, t: number) =>
+      sphere.containsPoint(axis.getPoint(t, this.sample));
+    const divisions = 16;
+    for (let i = 0; i < divisions; i++) {
+      for (const axis of axes) {
+        let low = i / divisions;
+        let high = (i + 1) / divisions;
+        const start = inside(axis, low);
+        if (inside(axis, high) === start) continue;
+        for (let k = 0; k < 10; k++) {
+          const mid = (low + high) / 2;
+          if (inside(axis, mid) === start) low = mid;
+          else high = mid;
+        }
+        axis.getPoint((low + high) / 2, this.sample);
+        if (this.sample.sub(sphere.center).dot(this.outward) < rim) continue;
+        const u = this.sample.dot(this.right);
+        const v = this.sample.y;
+        // The reflection belongs to the same patch of moving guard
+        // after knockback. Detached chips stay at the original contact.
+        return (out: Vector3) => this.at(out, u, v);
+      }
+    }
+    return undefined;
   }
 
   private at(out: Vector3, u: number, v: number) {

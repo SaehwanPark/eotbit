@@ -15,6 +15,7 @@ type Impact = {
   hue: Spark;
   strength: number;
   drawn: boolean;
+  onGuard?: (out: Vector3) => Vector3;
   struck?: { normal: Vector3; offset: Vector3 };
 };
 
@@ -26,7 +27,7 @@ export function impulse(
   spray: Scatter,
   water: ReturnType<typeof wetStep>,
   gate?: Object3D,
-  checkSwing?: Watch['checkSwing'],
+  watch?: Pick<Watch, 'checkSwing' | 'horns'>,
 ) {
   const stone = gate ? spall(gate, r, light, spray) : null;
   const pending: { event: GameEvent; stroke?: Stroke | undefined }[] = [],
@@ -38,7 +39,7 @@ export function impulse(
   let began = -Infinity;
   let fractured = -Infinity;
   let checked = -Infinity;
-  const contact = new Vector3();
+  let contact = new Vector3();
   const afterglow = new Vector3();
 
   function take(e: GameEvent, toe?: Vector3, stroke?: Stroke) {
@@ -85,6 +86,7 @@ export function impulse(
     const just = parry || e.type === 'PERFECT_ABSORB';
     const dark = (e.shot?.polarity ?? w.fighter.polarity) === 'black';
     const charge = e.source === 'charge';
+    let onGuard: Impact['onGuard'];
     const hue = charge || (broken && !e.shot) ? 'gold' : dark ? 'black' : 'ice';
     const strength = just ? 1.37 : aura ? 0.804 : stroke?.white ? 0.68 : 1;
     if (e.shot) normal.copy(e.shot);
@@ -95,11 +97,12 @@ export function impulse(
     if (normal.lengthSq() < 0.00001) normal.copy(r.outward);
     normal.normalize();
     const wave = e.source === 'projectile' && !e.shot;
+    const at = new Vector3();
     if (wave) {
       focus.set(w.x, w.ground + 0.471, w.z).addScaledVector(normal, 0.27);
       if (!broken) {
         began = tick;
-        contact.copy(focus);
+        contact = at;
       }
     } else if (broken) {
       from.set(w.x, w.ground + hazards.playerHeight, w.z);
@@ -129,9 +132,17 @@ export function impulse(
           spray.shed(focus, to, tick, 15, 'gold', 1.47, 1.38, true);
         }
       } else if (charge || e.source === 'slash') {
-        // Side-on checks strike the rim towards the actual attacker.
-        from.set(w.x, w.ground + hazards.playerHeight, w.z).addScaledVector(normal, 1.08);
-        r.projectile(focus, from);
+        // Resolve the charging animal after both rigs have stepped.
+        // Drones, parries and glancing misses keep their existing rim.
+        if (charge && e.type === 'BLOCK' && e.enemyId !== undefined) {
+          const axes = watch?.horns(e.enemyId);
+          if (axes) onGuard = r.horn(axes);
+        }
+        if (onGuard) onGuard(focus);
+        else {
+          from.set(w.x, w.ground + hazards.playerHeight, w.z).addScaledVector(normal, 1.08);
+          r.projectile(focus, from);
+        }
         checked = tick;
         spray.shed(focus, normal, tick, 13, 'gold', 1.31, 1.34, true);
       } else if (e.shot) {
@@ -140,7 +151,7 @@ export function impulse(
         from.set(w.x, w.ground + hazards.playerHeight, w.z).addScaledVector(normal, 0.56);
         r.projectile(focus, from);
       } else r.shield(focus, normal);
-      contact.copy(focus);
+      contact = at;
       began = tick;
     }
     spray.shed(
@@ -153,7 +164,8 @@ export function impulse(
     );
     if (parry) spray.shed(focus, normal, tick, 17, 'rock', 0.944);
     live.push({
-      at: focus.clone(),
+      at: at.copy(focus),
+      ...(onGuard ? { onGuard } : {}),
       tick,
       hue,
       strength: broken && e.shot ? 1.42 : strength,
@@ -221,7 +233,7 @@ export function impulse(
     queue(e: GameEvent) {
       const stroke =
         e.type === 'BLOCK' && e.source === 'slash' && e.enemyId !== undefined
-          ? checkSwing?.(e.enemyId)
+          ? watch?.checkSwing(e.enemyId)
           : undefined;
       pending.push({ event: e, stroke });
     },
@@ -237,6 +249,7 @@ export function impulse(
       water.step(w.tick);
       pending.length = 0;
       while (live.length && w.tick - live[0]!.tick >= 11) live.shift();
+      for (const hit of live) hit.onGuard?.(hit.at);
     },
     shine() {
       for (const e of live) glow(e, w.tick - e.tick);
