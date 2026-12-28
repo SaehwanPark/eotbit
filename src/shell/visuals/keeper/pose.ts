@@ -40,7 +40,11 @@ function body(c: StoneCue) {
     (c.beam ? 0 : -(0.123 + 0.276 * c.drive) * c.brace * (1 - c.drop) + 0.071 * c.impact * air);
   const angle =
     0.854 * c.drop + (0.014 * Math.sin(hover * 1.13) * c.started - 0.082 * c.shear) * loose;
-  return move(0, 0, z).multiply(lean(pitch)).multiply(roll(angle));
+  // Turn about the vertical through the bore. The shoulder now shows its
+  // depth as the low edge swings through, without lowering that edge or
+  // steering a live beam. The waiting gate squares up before the first fan.
+  const yaw = -0.49 * c.drop - 0.16 * (1 - c.started) * loose;
+  return move(0, 0, z).multiply(twist(yaw)).multiply(lean(pitch)).multiply(roll(angle));
 }
 
 function plate(c: StoneCue, pivot: Vector3, s: number, h: number) {
@@ -52,7 +56,7 @@ function plate(c: StoneCue, pivot: Vector3, s: number, h: number) {
   const draw = c.opening ? load : 0;
   const yieldAtRim = arrestPulse(c, 4, 14);
   // After the lower stone takes the weight, yield only at the upper
-  // tenons. Rotating the entire assembly would lift its seated corner.
+  // tenons. Rotating the entire assembly would lift its low corner.
   const settle = h > 0 ? arrestPulse(c, 18, 23, 15) : 0;
   const pull =
     bow * 0.073 + load * 0.033 + fan * 0.142 + c.shock * 0.028 + draw * 0.047 + yieldAtRim * 0.082;
@@ -75,11 +79,11 @@ function plate(c: StoneCue, pivot: Vector3, s: number, h: number) {
 function spill(matrix: Matrix4, pivot: Vector3, name: string, side: number, drop: number) {
   const wedge = name.startsWith('Cheek');
   const west = side < 0;
-  // Rest on the wide back faces, away from the lower point and the
-  // immediate approach to the exposed aperture.
+  // Turn the wide faces parallel to the dais without crowding the low
+  // corner or the approach to the exposed aperture.
   const x = wedge ? side * 1.81 : west ? -2.17 : 0.614;
   const y = wedge ? (west ? -1.013 : -0.47) : west ? 0.346 : -0.747;
-  const z = wedge ? -2.098 : -2.027;
+  const z = wedge ? -2.048 : -2.027;
   const yaw = wedge ? side * 0.46 : west ? 0.856 : -0.977;
   const centre = pivot.clone().applyMatrix4(matrix);
   const a = new Quaternion().setFromRotationMatrix(matrix);

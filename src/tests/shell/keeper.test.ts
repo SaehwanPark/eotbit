@@ -130,7 +130,11 @@ it('첫 돌격을 쳐내면 본체가 멎은 뒤 외곽 조각이 내려오고 �
   expect(openingCycle(world)).toBe(false);
   const swung = at(24);
   const quiet = at(36);
-  expect(checked.get('Socket')).not.toEqual(seated.get('Socket'));
+  const facing = (pose: typeof checked) =>
+    new Vector3(0, -1, 0).transformDirection(pose.get('Socket')!);
+  expect(facing(checked).x).toBeCloseTo(0);
+  expect(facing(seated).x).toBeLessThan(-0.4);
+  expect(new Vector3().applyMatrix4(seated.get('Socket')!).z).toBeCloseTo(-0.77);
   expect(seated.get('Socket')).toEqual(quiet.get('Socket'));
   expect(seated.get('FootEast')).toEqual(quiet.get('FootEast'));
   expect(seated.get('CrownEast')).not.toEqual(swung.get('CrownEast'));

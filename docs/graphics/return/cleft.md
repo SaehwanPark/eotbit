@@ -30,3 +30,17 @@ Blender 5.3.1에서 [돌 넷](../../../art/rebuild/keeper/cleft-v3.blend)과 [�
 ![정면과 사선, 옆면, 뒤 사선과 등](keystone-v2.png)
 
 [제작 도구](../../../tools/art/rebuild/keeper/)의 `catalog.py -- cleft 3 source`, `spalls 3 source`, `keystone 2 source` 순으로 만들었다. 덮어쓰기를 막으므로 원본을 열어 편집할 때에는 새 리비전에 저장한다. 상대 재질 경로와 각 축의 이름은 [R5](../r5/README.md)와 같다.
+
+## 돌격을 쳐낸 순간부터 멎을 때까지
+
+[파츠와 조합](https://github.com/SaehwanPark/eotbit/commit/79a915ede85eb73ae2238cb6138961fde42164a6) · [자세](../../../src/shell/visuals/keeper/pose.ts) · [표면 검사](../../../tools/art/rebuild/keeper/arrest.py)
+
+문 앞에서 약 9° 비껴 서 있다가 첫 백탄 전에 정면으로 돌아온다. 쓰러질 때 발사축을 지나는 수직선 둘레로 약 28° 더 돌아간다. 아래 귀퉁이가 지나가는 높이는 종전의 기울기에서 정해진다. 중심은 바닥 위 2.24m에서 1.47m로 내려온다. 빔을 쏠 때에는 광선이 정한 축을 따른다. 옆 쐐기의 최종 높이를 그대로 두니 왼쪽 끝이 제작용 평면에서 0.24mm밖에 뜨지 않았다. 지면을 둔 채 쐐기 쌍을 5cm 올렸다.
+
+![제동 9틱과 36틱의 무발광 정면](cleft-brake.png)
+
+위 두 자세는 제작용 입력이다. `pnpm exec tsx tools/art/rebuild/keeper/keyframes.ts TAG --arrest .playtest/rebuild/r5`로 배포용 관절의 행렬을 뽑고 Blender에서 `arrest.py -- TAG`, `arrest.py -- TAG PREVIEW 0 9 36`으로 조합에 적용했다. 이 입력은 406틱에 쳐낸 뒤 +20에 체력을 바꿔 다음 단계로 넘긴다. 평면 위 8°에서 본 무발광 자세다.
+
+- [이전 기록](diverge.md#큰-판의-모서리와-공중의-두-조각)과 같이 +0부터 +40까지 각 행렬의 16개 값이 마지막 값과 10⁻⁶ 안에서 계속 일치하는 첫 틱을 읽었다. 축·마개·아랫판 +16, 윗판 +23, 아래 조각 +24·26, 뺨 +29·33, 공중 위 +32·36이다. 빛이 도는 원호는 제외했다.
+- 파편끼리 또는 파편과 넉 장의 판 사이 39쌍은 위 구간과 따로 뽑은 발사·제동 자세에서 삼각형 교차가 없었다. 회복을 포함한 평면 검사에서 뺨의 최소 간격은 50.24mm, 큰 돌은 83.64mm였다. 돌단의 개별 요철과 가려진 내부 이음, 자세 사이의 모든 순간은 보장할 수 없다.
+- `ship.py`의 내보내기와 WebP·접선·압축을 거친 [배포본](../../../public/assets/keeper.glb)을 Blender로 다시 열었다. 축 13개, 발사구 4개와 지도 6장이 남았고 개별 외접 상자의 최대 오차는 0.000000071m 이하였다. `src/tests/shell/keeper.test.ts` 네 계약에서 교차탄과 빔 조준, 회복과 제동 중 방향을 확인했다.
