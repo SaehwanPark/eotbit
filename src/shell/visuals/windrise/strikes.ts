@@ -64,7 +64,7 @@ function first(from: Pose, t: number) {
   load.grip.set(-0.359, -0.309, 1.518);
   load.sword = blade([-0.62, -0.26, 0.743]);
   load.seat.set(-0.078, 0.037, 0.906);
-  load.draft.set(30, 37, -16);
+  load.draft.set(18, 9, -5);
   load.arms[0].pole.set(0.33, -0.94, -0.18);
   const drawn = blend(
     from,
@@ -75,13 +75,20 @@ function first(from: Pose, t: number) {
     ease(0.3, 4.6, t),
   );
   drawn.grip.y -= 0.121 * Math.sin(Math.PI * ease(0, 4.8, t));
+  const stop = lowGuard();
+  stop.draft.copy(load.draft);
   const p = pass(
     drawn,
-    lowGuard(),
+    stop,
     (t - 1.65) / 9.8,
     [0.037, -0.613, 1.195],
     blade([-0.15, -0.979, -0.096]),
   );
+  // The back of the turning torso sweeps right as the hands travel left.
+  // Let the ribs unwind ahead of the cloth when the guard returns.
+  p.cutFold = 0;
+  p.firstFold = ease(0, 11, t);
+  p.firstTurn = 1 - 0.18 * ease(16, 28, t);
   openStance(from, p, t);
   // Load the outside knee, then bring the pommel forward under the
   // left elbow. The point trails as the leading shoulder opens again.
@@ -90,10 +97,14 @@ function first(from: Pose, t: number) {
   p.seat.x += 0.043 * catchWeight - 0.047 * coil;
   p.seat.z -= 0.048 * catchWeight;
   p.hips.x -= 14 * coil;
-  p.ribs.x -= 10 * ease(16, 28, t);
+  p.ribs.x += 5 * catchWeight - 10 * ease(16, 28, t);
   p.ribs.y -= 6 * coil;
-  p.grip.x -= 0.061 * coil;
-  p.grip.y -= 0.14 * coil;
+  // Carry the joined hands past the lead thigh. The rear elbow folds
+  // towards the body as the sword hand reaches across the breastplate.
+  p.arms[1].forward += 0.008 * catchWeight;
+  p.arms[0].pole.lerp(new Vector3(0.4, 0.86, -0.12), catchWeight);
+  p.grip.x += 0.061 * (catchWeight - coil);
+  p.grip.y += 0.043 * catchWeight - 0.14 * coil;
   p.grip.z += 0.055 * coil;
   p.arms[0].pole.lerp(new Vector3(0.88, 0.11, -0.58), coil);
   p.sword.premultiply(turn(-13 * ease(16, 29, t)));
