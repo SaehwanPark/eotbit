@@ -4,7 +4,7 @@ from math import cos, pi, sin
 from statistics import mean
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 
 def lerp(a, b, t):
@@ -62,14 +62,21 @@ class Part:
         self.materials = materials
         self.bone = name
 
+    def origins(self, pivots):
+        """Keep the authored silhouette and give each piece a local editing pivot."""
+        for obj in self.collection.objects:
+            pivot = Vector(pivots[obj["wind_joint"]])
+            obj.data.transform(Matrix.Translation(-pivot))
+            obj.location = pivot
+
     def shell(self, name, vertices, faces, mat, uv, *, normal=None, smooth=True,
               wall=0, bevel=0, edge=None, bevel_steps=3):
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(vertices, [], faces)
         mesh.update()
         if normal is not None:
-            middle = mesh.polygons[len(faces) // 2]
-            if middle.normal.dot(Vector(normal)) < 0:
+            direction = Vector(normal)
+            if sum(p.normal.dot(direction) * p.area for p in mesh.polygons) < 0:
                 mesh.flip_normals()
         obj = bpy.data.objects.new(name, mesh)
         self.collection.objects.link(obj)

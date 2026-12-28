@@ -1,0 +1,144 @@
+"""Deterministic tile bakes for Windrise. No reference image pixels are sampled."""
+
+from pathlib import Path
+
+import bpy
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[3]
+MAPS = ROOT / "art/rebuild/surfaces"
+TILE = 0.22
+SIZE = 768
+
+
+def grain(rng, width, height):
+    # The periodic filter keeps both value and derivative continuous at the UV seam.
+    samples = rng.standard_normal((SIZE, SIZE))
+    x, y = np.fft.fftfreq(SIZE), np.fft.fftfreq(SIZE)[:, None]
+    kernel = np.exp(-18 * ((width * x) ** 2 + (height * y) ** 2))
+    field = np.fft.ifft2(np.fft.fft2(samples) * kernel).real
+    return (field - field.mean()) / field.std()
+
+
+def score_marks(rng):
+    layer = np.zeros((SIZE, SIZE))
+    for _ in range(900):
+        span = 4 + rng.exponential(7)
+        angle = rng.normal(-0.45, 0.8)
+        d = np.arange(-span, span, 0.5)
+        a, b = rng.uniform(0, SIZE, 2)
+        x = np.floor(a + d * np.cos(angle)).astype(int) % SIZE
+        y = np.floor(b + d * np.sin(angle)).astype(int) % SIZE
+        layer[y, x] = (1 - (d / span) ** 2) * rng.uniform(0.2, 1)
+    return layer
+
+
+def tangent_normal(height, strength):
+    dx, dy = [strength * (np.roll(height, 1, axis=i) - np.roll(height, -1, axis=i))
+              for i in (1, 0)]
+    vec = np.stack([dx, dy, np.ones_like(dx)], axis=2)
+    return 0.5 + 0.5 * vec / np.linalg.norm(vec, axis=2, keepdims=True)
+
+
+def steel():
+    rng = np.random.default_rng(260128)
+    clouds = grain(rng, 21, 13)
+    hammer = grain(rng, 5, 4)
+    strokes = grain(rng, 13, 0.45)
+    pits = grain(rng, 0.7, 0.7)
+    scratches = score_marks(rng)
+    patina = 0.032 * clouds + 0.031 * hammer + 0.035 * strokes + 0.069 * pits
+    level = 1 + patina + 0.79 * scratches
+    albedo = level[:, :, None] * np.array([0.269, 0.28, 0.315])
+    rough = 0.46 + 0.018 * clouds + 0.022 * hammer + 0.022 * strokes + 0.04 * pits - 0.11 * scratches
+    packing = np.stack([np.ones_like(level), rough, 0.87 - np.maximum(0, -patina) * 0.35], axis=2)
+    normal = tangent_normal(0.28 * hammer + 0.17 * pits + 0.17 * strokes - 0.77 * scratches, 0.105)
+    return albedo, packing, normal
+
+
+def oxide():
+    color, orm, norm = steel()
+    orm[:, :, 1] += 0.05
+    orm[:, :, 2] -= 0.08
+    return color * 0.74, orm, norm
+
+
+def blackening():
+    rng = np.random.default_rng(9410)
+    dust = grain(rng, 0.47, 0.53)
+    broad = grain(rng, 2.5, 3.5)
+    marks = score_marks(rng)
+    level = 1 + 0.13*dust + 0.048*broad + 0.68*marks
+    albedo = level[:, :, None] * np.array([0.089, 0.09, 0.1])
+    packing = np.stack([np.ones_like(dust), 0.68 + 0.043*dust, 0.29 + 0.03*broad], axis=2)
+    normal = tangent_normal(0.28*dust + 0.086*broad - 0.16*marks, 0.15)
+    return albedo, packing, normal
+
+
+def bake(key, recipe):
+    paths = [MAPS / f"{key}.{kind}.png" for kind in ("color", "orm", "normal")]
+    if not all(p.exists() for p in paths):
+        MAPS.mkdir(exist_ok=True, parents=True)
+        for p, data in zip(paths, recipe()):
+            if p.exists():
+                continue
+            tex = bpy.data.images.new(p.stem, SIZE, SIZE, alpha=False)
+            tex.colorspace_settings.name = "Non-Color"
+            rgba = np.ones((SIZE, SIZE, 4), np.float32)
+            rgba[:, :, :3] = np.clip(data, 0, 1)
+            tex.pixels.foreach_set(rgba.ravel())
+            tex.file_format = "PNG"
+            tex.filepath_raw = str(p)
+            tex.save()
+            bpy.data.images.remove(tex)
+    return paths
+
+
+def paint(name, rgb, metal, rough, *, emission=0, textures=None):
+    mat = bpy.data.materials.new("Wind." + name)
+    mat.use_nodes = True
+    mat.diffuse_color = (*rgb, 1)
+    tree = mat.node_tree
+    shader = tree.nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = (*rgb, 1)
+    shader.inputs["Metallic"].default_value = metal
+    shader.inputs["Roughness"].default_value = rough
+    if emission:
+        shader.inputs["Emission Color"].default_value = (*rgb, 1)
+        shader.inputs["Emission Strength"].default_value = emission
+    if textures:
+        nodes = []
+        for i, path in enumerate(textures):
+            sampler = tree.nodes.new("ShaderNodeTexImage")
+            sampler.location = (-820, 340 - i * 300)
+            sampler.image = bpy.data.images.load(str(path), check_existing=True)
+            sampler.image.colorspace_settings.name = "Non-Color" if i else "sRGB"
+            nodes.append(sampler)
+        tree.links.new(nodes[0].outputs["Color"], shader.inputs["Base Color"])
+        orm = tree.nodes.new("ShaderNodeSeparateColor")
+        orm.location = (-420, 40)
+        tree.links.new(nodes[1].outputs["Color"], orm.inputs[0])
+        tree.links.new(orm.outputs[1], shader.inputs["Roughness"])
+        tree.links.new(orm.outputs[2], shader.inputs["Metallic"])
+        bump = tree.nodes.new("ShaderNodeNormalMap")
+        bump.location = (-430, -260)
+        tree.links.new(nodes[2].outputs["Color"], bump.inputs["Color"])
+        tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
+    return mat
+
+
+def materials():
+    return {
+        "steel": paint("Blued", (0.079, 0.086, 0.108), 0.87, 0.37, textures=bake("forge-v2", steel)),
+        "edge": paint("Worn", (0.31, 0.30, 0.29), 0.9, 0.33),
+        "band": paint("Oxide", (0.031, 0.034, 0.044), 0.82, 0.46, textures=bake("oxide-v1", oxide)),
+        "mask": paint("Visor", (0.008, 0.009, 0.01), 0.33, 0.64, textures=bake("black-v1", blackening)),
+        "liner": paint("Liner", (0.009, 0.011, 0.016), 0, 0.83),
+        "light": paint("Polarity", (0.82, 0.019, 0.007), 0.1, 0.24, emission=0.92),
+    }
+
+
+def tile_scale(objects):
+    for obj in objects:
+        for loop in obj.data.uv_layers[0].uv:
+            loop.vector /= TILE
