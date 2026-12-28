@@ -473,7 +473,7 @@ export class FieldEnemy extends Enemy {
         field.traversal.clear(this, world) &&
         dx * Math.sin(this.angle) - dz * Math.cos(this.angle) > distance * 0.25
       )
-        world.defend({ kind: 'slash', damage: 16 }, -dx, -dz);
+        world.defend({ kind: 'slash', enemyId: this.id, damage: 16 }, -dx, -dz);
       this.mode = 'pursue';
       this.due = tick + this.profile.cooldown;
       return;

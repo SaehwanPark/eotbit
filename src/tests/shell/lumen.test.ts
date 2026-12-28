@@ -89,6 +89,36 @@ it('맞은 빔은 관절을 따라 움직인 첫 겹판에서 멎고 무적 회�
   expect(held.aim(b, 200, 2.24, r)).toBe(false);
 });
 
+it('등 뒤의 탄은 밀려난 겉감에서 멎고 천을 빗나가면 흉갑 쪽을 찾는다', () => {
+  const g = new PlaneGeometry(0.9, 0.73).translate(0, 1.1, 0.22);
+  g.setAttribute('skinIndex', new Float32BufferAttribute(new Float32Array(16), 4));
+  g.setAttribute(
+    'skinWeight',
+    new Float32BufferAttribute([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0], 4),
+  );
+  const cloth = new SkinnedMesh(g);
+  const fold = new Bone();
+  cloth.add(fold);
+  cloth.bind(new Skeleton([fold]));
+  const r = new Receiver({
+    chest: new Group(),
+    blade: new Group(),
+    beam: new Group(),
+    meshes: new Map([['Wind.Worsted', cloth]]),
+  });
+  r.update(0);
+  const rear = new Vector3(0, 0, 1);
+  const at = new Vector3(0, 1.1, 0);
+  const point = new Vector3();
+  fold.position.z = 0.15;
+  cloth.updateMatrixWorld();
+  expect(r.impact(point, rear, at).z).toBeCloseTo(0.37);
+  fold.position.x = 0.64;
+  cloth.updateMatrixWorld();
+  expect(r.impact(point, rear, at)).toEqual(r.body(new Vector3(), rear));
+  expect(at.toArray()).toEqual([0, 1.1, 0]);
+});
+
 function terminalPoint(c: Cast) {
   return new Vector3().copy(c.start).addScaledVector(c.axis, c.span).add(c.shift);
 }

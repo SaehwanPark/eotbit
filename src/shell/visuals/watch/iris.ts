@@ -41,5 +41,5 @@ export function iris(body: Skin, e: FieldEnemy, pose: Object3D, a: Aim, tick: nu
       turn(s * 0.217 * a.recoil, 0, s * (0.091 * breathe + 0.241 * focused)),
     );
   }
-  light(hit, focused, a.color);
+  light(tick, hit, focused, a.color);
 }

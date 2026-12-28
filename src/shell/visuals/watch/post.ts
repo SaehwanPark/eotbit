@@ -3,15 +3,20 @@ import {
   MathUtils,
   MeshStandardMaterial,
   SkinnedMesh,
+  type Line3,
   type Object3D,
   type Scene,
   type Camera,
   type Texture,
+  type Vector3,
   type WebGLRenderer,
 } from 'three';
+import type { EntityId } from '../../../domain/shared/units';
 import type { Field } from '../../../simulation/field/field';
 import type { FieldEnemy } from '../../../simulation/field/fieldEnemy';
 import type { World } from '../../../simulation/worldRuntime';
+import type { Scatter } from '../lumen/scatter';
+import type { Radiance } from '../lumen/radiance';
 import { ibex } from './ibex';
 import { iris, type Aim } from './iris';
 import { mix, ramp, vector } from './joints';
@@ -54,6 +59,8 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
   let yaw = 0;
   let charge = 0;
   let stagger = 0;
+  let edge: Line3 | undefined, previous: Line3 | undefined;
+  let glint = 0;
   function step() {
     const t = w.tick;
     if (t === tick) return;
@@ -61,6 +68,8 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
     const start = !root.visible || t !== tick + 1;
     tick = t;
     root.visible = visible;
+    previous = start ? undefined : edge;
+    edge = undefined;
     if (!visible) return;
     const hit = 1 - ramp(t - e.lastHit, 0, 9);
     root.position.set(e.x + e.forceX * hit, e.ground, e.z + e.forceZ * hit);
@@ -108,10 +117,34 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
     };
     if (beast) ibex(j, g, action);
     else warden(j, g, action, Number.isFinite(wind) && wind === checkedAt);
-    light(hit, Math.max(charge, ramp(age, 0, 28) * (1 - ramp(age, 33, 46))));
+    const slash = ramp(age, 0, 28) * (1 - ramp(age, 33, 46));
+    if (!beast && slash > 0) {
+      edge = cuttingEdge(j, root);
+      glint = slash;
+    }
+    light(t, hit, Math.max(charge, slash));
   }
   return {
     step,
+    shine(sky: Radiance, spray: Scatter, eye: Vector3) {
+      if (!edge) return;
+      const dark = e.polarity === 'black';
+      const { start: heel, end: point } = edge;
+      sky.light(heel, dark, 0.516 * glint, 0.072, point);
+      // Lift the narrow glint to the surface of the steel. Its centre
+      // line is inside the mesh and would flicker in the depth buffer.
+      const lip = (p: Vector3) => p.clone().lerp(eye, 0.031 / Math.max(0.36, p.distanceTo(eye)));
+      const leading = lip(point);
+      spray.streak(leading, lip(heel), 0.031, dark ? 2 : 4, glint * 1.22);
+      const age = w.tick - wind;
+      // A one-step glint on the moving tip. It ends before the contact
+      // and does not swing through the blocker on the checked return.
+      if (previous && age > 23 && age < 32) {
+        spray.streak(leading, previous.end, 0.021, dark ? 2 : 4, 0.76 * glint);
+        const front = edge.at(0.81, vector());
+        spray.streak(lip(front), previous.at(0.81, vector()), 0.048, dark ? 2 : 4, 0.243 * glint);
+      }
+    },
     check() {
       checkedAt = e.warningAt;
       return () => cuttingEdge(j, root);
@@ -126,6 +159,7 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
   const dress = await atelier(fighter);
   const walkers = new Map<FieldEnemy, ReturnType<typeof walking>>();
   const skies = new Map<FieldEnemy, Skin>();
+  const apertures: { at: ReturnType<typeof vector>; dark: boolean; power: number }[] = [];
   for (const e of field.enemies) {
     if (!onApproach(field, e)) continue;
     const body = dress(e);
@@ -141,17 +175,11 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
   scene.add(group);
   return {
     step,
-    // BLOCK is emitted synchronously, while the attacking guard is still
-    // in windup. Read the posed edge only after the two actors have stepped.
-    checkSwing() {
+    // A hoof and a blade can both land in this step. Resolve the named
+    // edge after both bodies have moved even when their windups coincide.
+    checkSwing(owner: EntityId) {
       for (const [e, walk] of walkers) {
-        if (
-          e.spawn.role === 'blade' &&
-          e.mode === 'windup' &&
-          world.tick - e.warningAt === 32 &&
-          e.hp > 0
-        )
-          return walk.check();
+        if (e.id === owner && e.spawn.role === 'blade') return walk.check();
       }
       return undefined;
     },
@@ -169,13 +197,23 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
       for (const t of maps) renderer.initTexture(t);
       await renderer.compileAsync(group, camera, scene);
     },
+    shine(sky: Radiance, spray: Scatter, eye: Vector3) {
+      for (const walk of walkers.values()) walk.shine(sky, spray, eye);
+      for (const { at, dark, power } of apertures) sky.light(at, dark, power, 0.103);
+    },
     hideDrones() {
+      apertures.length = 0;
       for (const body of skies.values()) body.root.visible = false;
     },
     fly(e: FieldEnemy, pose: Object3D, shot: Aim) {
       const body = skies.get(e);
       if (!body) return false;
       iris(body, e, pose, shot, world.tick);
+      if (shot.focus > 0.014 && e.mode !== 'rush' && e.mode !== 'warning') {
+        // The shutter and its reflection both move with the sighted bore.
+        const at = body.j.point('Optic').applyMatrix4(pose.matrix);
+        apertures.push({ at, dark: shot.color === 'black', power: 0.312 * shot.focus });
+      }
       return true;
     },
   };

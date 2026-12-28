@@ -1,5 +1,10 @@
 # 엇빛 변경 기록
 
+## 0.109.0 · 2026-12-28 · [#328](https://github.com/SaehwanPark/eotbit/pull/328)
+
+- 옛 돌담의 검병이 몸을 돌리면 목의 천이 뒤따라 휘날립니다. 공명수의 뿔과 드론의 날개는 날이 선 가장자리에 하늘빛이 맺힙니다. 가까운 드론이 시야를 가릴 때도 돌격을 알리는 두 원은 남습니다.
+- [옆에서 돌진하는 적을 막으며 뒤에서 탄을 맞으면](docs/graphics/return/cross.png) 막과 갑주에서 서로 다른 빛과 소리가 납니다. [검병의 칼](docs/graphics/return/check.webm)은 막에 닿은 자리에서 튕겨 나갑니다. 기존 음원과 조작, 방어 판정은 그대로입니다.
+
 ## 0.108.0 · 2026-12-28 · [#327](https://github.com/SaehwanPark/eotbit/pull/327)
 
 - [첫 저장 비석](docs/graphics/return/rest.png)부터 옛 돌담과 선돌지기의 문까지 [비에 젖은 능선](docs/graphics/return/ridge.md)이 이어집니다. 질주하면 밑창 뒤로 물이 튀고, 갈림길을 지나면 절벽 뒤에 있던 아치가 드러납니다.

@@ -1,5 +1,6 @@
 import {
   Color,
+  MathUtils,
   MeshStandardMaterial,
   SkinnedMesh,
   type Object3D,
@@ -17,26 +18,28 @@ import { opening } from '../windrise/overcast';
 import { Joints } from './joints';
 
 const night = new Map([
-  ['Ivory', 0.079],
-  ['Lip', 0.343],
-  ['Burnish', 0.068],
-  ['Blaze', 0.229],
-  ['Canvas', 0.093],
+  ['Ivory', 0.132],
+  ['Lip', 0.529],
+  ['Burnish', 0.087],
+  ['Blaze', 0.259],
+  ['Canvas', 0.201],
 ]);
 const red = new Color(0.911, 0.002, 0.032);
 const centre = new Color(0.029, 0.002, 0.005);
 const rim = new Color(1, 0.174, 0.159);
 const hitLight = new Color(0.705, 0.851, 1);
 
-// Fade the complete pursuer only when its centre is on the sight line.
-// Both depth and coverage are computed in the active camera, never with
-// a fixed screen rectangle. A limb cannot disappear on its own.
+// The wings of a passing, idle drone can cover half the view. Clear
+// that foreground as one object. Retain the active attacker's silhouette
+// around the player and the lens which identifies the outgoing shot.
 function sight(
   m: MeshStandardMaterial,
   fighter: Vector3,
   actor: Vector3,
   height: number,
   grain: number,
+  aiming: { value: number },
+  optic: boolean,
 ) {
   m.customProgramCacheKey = () => 'WatchSight';
   m.onBeforeCompile = (shader) => {
@@ -44,8 +47,10 @@ function sight(
     shader.uniforms['watchActor'] = { value: actor };
     shader.uniforms['watchHeight'] = { value: height };
     shader.uniforms['watchGrain'] = { value: grain };
+    shader.uniforms['watchAim'] = aiming;
+    shader.uniforms['watchEye'] = { value: optic };
     shader.fragmentShader =
-      'uniform vec3 watchFighter,watchActor;uniform float watchHeight,watchGrain;\n' +
+      'uniform vec3 watchFighter,watchActor;uniform float watchHeight,watchGrain,watchAim;uniform bool watchEye;\n' +
       shader.fragmentShader
         .replace(
           '#include <clipping_planes_fragment>',
@@ -57,8 +62,18 @@ function sight(
       vec2 separation=source.xy-aim.xy*source.z/min(-.01,aim.z);
       float radial=length(separation*vec2(1.,.294));
       float overlap=1.-smoothstep(.714,.995,radial);
-      float nearLens=1.-smoothstep(1.35,2.16,-source.z);
-      float cut=behind*max(overlap,nearLens);
+      float nearLens=watchHeight==0.?1.-smoothstep(3.98,4.52,-source.z):
+                                        1.-smoothstep(1.35,2.16,-source.z);
+      vec3 here=-vViewPosition;
+      vec2 gap=here.xy-aim.xy*here.z/min(-.01,aim.z);
+      float distanceFromBody=length(gap*vec2(1.,.49));
+      float inFront=watchEye?1.-smoothstep(.129,.208,distanceFromBody):
+                             1.-smoothstep(.314,.584,distanceFromBody);
+      // A charging drone enters through the camera from behind. Open
+      // the view before its back plates fill the whole screen. The
+      // clock and lane are separate geometry and are always present.
+      float passing=watchHeight==0.?1.-smoothstep(1.01,1.846,-source.z):0.;
+      float cut=behind*mix(max(overlap,nearLens),max(inFront,passing),watchAim);
       float pattern=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
       if(cut>pattern)discard;
     `,
@@ -80,6 +95,7 @@ function finish(
   fighter: Vector3,
   actor: Vector3,
   height: number,
+  aiming: { value: number },
 ) {
   const key = part.userData['watchSurface'] as string;
   if (
@@ -96,8 +112,9 @@ function finish(
   const joint = key === 'Joint';
   const plate = key === 'Ivory' && height > 0;
   const grain = joint ? 0.66 : plate ? (part.userData['watchShape'] === 'Ibex' ? 0.257 : 0.154) : 0;
-  sight(m, fighter, actor, height, grain);
   const luminous = key === 'Ice' || key === 'Frost' || key === 'Core';
+  const optic = part.userData['watchOption'] !== 'body';
+  sight(m, fighter, actor, height, grain, aiming, luminous && optic);
   if (!luminous) {
     const tint = night.get(key);
     if (body === 'black' && tint) m.color.setRGB(0.827 * tint, 0.923 * tint, 1.25 * tint);
@@ -108,7 +125,13 @@ function finish(
     }
     if (plate) m.normalScale.multiplyScalar(1.196);
     m.envMap = sky;
-    m.envMapIntensity = key === 'Ivory' || key === 'Burnish' || key === 'Lip' ? 0.938 : 0.707;
+    m.envMapIntensity = 0.707;
+    if (key === 'Ivory') m.envMapIntensity = body === 'black' ? 1.42 : 0.948;
+    if (key === 'Burnish') m.envMapIntensity = 1.094;
+    if (key === 'Lip') {
+      m.envMapIntensity = 1.849;
+      m.roughness *= 0.741;
+    }
     if (joint) m.envMapIntensity = 0.349;
     m.emissive.copy(hitLight);
     m.emissiveIntensity = 0;
@@ -120,7 +143,6 @@ function finish(
   const power = m.emissiveIntensity;
   const day = m.emissive.clone();
   const nightLight = key === 'Core' ? centre : key === 'Frost' ? rim : red;
-  const optic = part.userData['watchOption'] !== 'body';
   return (hit: number, focus: number, color: Polarity) => {
     const dark = (optic ? color : body) === 'black';
     m.color.copy(dark ? nightLight : day);
@@ -141,6 +163,7 @@ export async function atelier(fighter: Vector3) {
     const root = clone(source);
     const j = new Joints(root);
     const response: ReturnType<typeof finish>[] = [];
+    const aiming = { value: 0 };
     const remove: Object3D[] = [];
     const options = new Set(['body', enemy.polarity, role]);
     root.traverse((o) => {
@@ -155,6 +178,7 @@ export async function atelier(fighter: Vector3) {
             fighter,
             root.position,
             name === 'Warden' ? 1.051 : name === 'Ibex' ? 0.851 : 0,
+            aiming,
           ),
         );
     });
@@ -163,7 +187,16 @@ export async function atelier(fighter: Vector3) {
       throw Error('돌담 관절 누락 ' + name);
     root.name = name + '-' + enemy.id;
     root.visible = false;
-    function light(hit: number, focus: number, color = enemy.polarity) {
+    let lastRush = -Infinity;
+    function light(tick: number, hit: number, focus: number, color = enemy.polarity) {
+      const telegraph =
+        enemy.mode === 'warning' || enemy.mode === 'rush' || enemy.mode === 'windup';
+      // Let the metal fall out of sight behind the travelling sparks,
+      // without extending the warning or relighting the emitter.
+      if (enemy.mode === 'rush' && name === 'Iris') lastRush = tick;
+      if (lastRush > tick) lastRush = -Infinity;
+      const release = 1 - MathUtils.smoothstep(tick - lastRush, 1, 8);
+      aiming.value = telegraph ? 1 : Math.max(release, Math.min(1, focus * 4));
       for (const draw of response) draw(hit, focus, color);
     }
     return { root, j, light };

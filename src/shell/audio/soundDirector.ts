@@ -5,7 +5,7 @@ import { Howl, Howler } from 'howler';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { cueFor, isSaberCue, saberCues, spriteMap, type Cue, type SaberCue } from './cues';
 import { saberHum } from './saberHum';
-import { panFrom, Voices } from './voices';
+import { contactPan, Voices } from './voices';
 
 const legacyMuteKey = 'eotbit.muted';
 const bgmMuteKey = 'eotbit.bgmMuted';
@@ -215,11 +215,8 @@ export function soundDirector(manual: boolean) {
     if (effectsMuted || failed || document.hidden || bank.state() !== 'loaded') return;
     // 이전 틱의 소리를 재생 가능 시점까지 줄 세우지 않는다.
     if (Howler.usingWebAudio && Howler.ctx.state !== 'running') return;
-    if (
-      (event.type === 'HIT' || event.type === 'BLOCK' || event.type === 'PIERCE') &&
-      (world.fighter.reaction?.tick !== event.tick || world.fighter.reaction.kind !== event.type)
-    )
-      return;
+    const pan = contactPan(event, world);
+    if (pan === undefined) return;
     const { action } = world.fighter;
     const cue = cueFor(event, action.kind === 'ATTACK' && action.aerial);
     if (!cue) return;
@@ -229,7 +226,6 @@ export function soundDirector(manual: boolean) {
       return;
     }
     if (cue === 'triple') pairAt = -1;
-    const pan = panFrom(event, world);
     if (event.type === 'POLARITY_SWITCHED') {
       for (const voice of playing)
         if (voice?.cue === 'cool' || voice?.cue === 'burst') fadeTail(voice);

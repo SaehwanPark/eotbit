@@ -5,7 +5,7 @@ import type { PlayerAction } from './player';
 import type { Polarity } from './polarity';
 
 export type IncomingAttack =
-  | { readonly kind: 'slash'; readonly damage: number }
+  | { readonly kind: 'slash'; readonly enemyId?: EntityId; readonly damage: number }
   | { readonly kind: 'slam'; readonly damage: number }
   | {
       readonly kind: 'projectile';

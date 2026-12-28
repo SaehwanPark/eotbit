@@ -1,4 +1,13 @@
-import { Matrix4, Ray, Sphere, Vector3, type Line3, type Object3D, type SkinnedMesh } from 'three';
+import {
+  Matrix4,
+  Ray,
+  Raycaster,
+  Sphere,
+  Vector3,
+  type Line3,
+  type Object3D,
+  type SkinnedMesh,
+} from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { Beam } from '../../../simulation/beamRegistry';
 import { rest } from '../windrise/fitData';
@@ -142,7 +151,27 @@ export class Receiver {
       .addScaledVector(this.outward, -sag);
   }
 
-  body(out: Vector3, normal: Incidence) {
+  // A rear shot meets the moving outer weave before the breastplate.
+  // The flight has already ended in the simulation. Only the first
+  // visible fragment and its reflection belong here, never a second hit.
+  impact(out: Vector3, normal: Vector3, at: Vector3) {
+    const cloak = this.actor.meshes.get('Wind.Worsted');
+    if (cloak && normal.dot(this.outward) < 0) {
+      const ray = new Raycaster(
+        at.clone().addScaledVector(normal, 1.18),
+        normal.clone().negate(),
+        0,
+        1.18,
+      );
+      cloak.computeBoundingSphere();
+      this.onPlate = null;
+      const first = ray.intersectObject(cloak, false)[0];
+      if (first) return out.copy(first.point);
+    }
+    return this.body(out, normal, at);
+  }
+
+  body(out: Vector3, normal: Incidence, target = this.centre): Vector3 {
     const n = this.toward.copy(normal);
     if (n.lengthSq() < 0.00001) n.copy(this.outward);
     n.normalize();
@@ -151,7 +180,7 @@ export class Receiver {
     for (const { facets: p, joint } of this.plates) {
       const { origin, direction } = this.ray;
       this.inverse.copy(joint.matrixWorld).invert();
-      origin.copy(this.centre).addScaledVector(n, 0.75).applyMatrix4(this.inverse);
+      origin.copy(target).addScaledVector(n, 0.75).applyMatrix4(this.inverse);
       direction.copy(n).negate().transformDirection(this.inverse);
       for (let i = 0; i < p.length; i += 3) {
         if (!this.ray.intersectTriangle(p[i]!, p[i + 1]!, p[i + 2]!, false, this.sample)) continue;
@@ -163,6 +192,7 @@ export class Receiver {
       }
     }
     if (this.onPlate) return out;
+    if (target !== this.centre) return this.body(out, normal);
     // Through a gusset the fitted gambeson still stops the core.
     this.inverse.copy(this.actor.chest.matrixWorld).invert();
     n.transformDirection(this.inverse);

@@ -535,6 +535,8 @@ export class Fighter {
         type: event.type,
         tick: this.now,
         source: incoming.kind,
+        ...('enemyId' in incoming ? { enemyId: incoming.enemyId } : {}),
+        ...(incoming.kind !== 'beam' ? { incomingAngle: angle } : {}),
         ...(shot ? { shot } : {}),
         ...(incoming.kind === 'projectile' && incoming.counterGauge ? { counter: true } : {}),
         damage: event.damage,
