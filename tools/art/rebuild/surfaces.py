@@ -90,6 +90,19 @@ def twill():
     return base, pack, tangent_normal(weave + 0.34*fibre, 0.33)
 
 
+def hide():
+    rng = np.random.default_rng(319)
+    grainy = grain(rng, 1.35, 1.5)
+    cell = np.abs(grainy) ** 0.64
+    grain_scale = grain(rng, 9, 12)
+    flicks = grain(rng, 0.32, 0.44)
+    scars = score_marks(rng)
+    tint = 0.9 + 0.12*cell + 0.064*grain_scale + 0.076*flicks + 0.58*scars
+    base = tint[:, :, None] * np.array([0.188, 0.171, 0.169])
+    pack = np.stack([np.ones_like(cell), 0.54+0.06*grain_scale-0.045*cell, cell*0],axis=2)
+    return base, pack, tangent_normal(cell + 0.18*flicks - 0.38*scars, 0.19)
+
+
 def bake(key, recipe):
     paths = [MAPS / f"{key}.{kind}.png" for kind in ("color", "orm", "normal")]
     if not all(p.exists() for p in paths):
@@ -153,6 +166,8 @@ def materials():
         "mask": paint("Visor", (0.008, 0.009, 0.01), 0.33, 0.64, textures=bake("black-v1", blackening)),
         "twill": paint("Twill", (0.015,0.016,0.021), 0, 0.79, textures=bake("weave-v1", twill)),
         "welt": paint("Binding", (0.036,0.037,0.045), 0, 0.60),
+        "leather": paint("Hide", (0.032,0.027,0.026), 0, 0.56, textures=bake("hide-v1", hide)),
+        "cord": paint("Thread", (0.108,0.093,0.075), 0, 0.74),
         "liner": paint("Liner", (0.009, 0.011, 0.016), 0, 0.83),
         "light": paint("Polarity", (0.82, 0.019, 0.007), 0.1, 0.24, emission=0.92),
     }
