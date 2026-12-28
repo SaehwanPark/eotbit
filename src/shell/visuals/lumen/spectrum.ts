@@ -17,7 +17,7 @@ export const spectrum = `
   }
 `;
 
-export const fracture = `
+export const noise = `
   float grain(vec3 p) {
     vec3 q=fract(p*vec3(.1031,.103,.0973));
     q+=dot(q,q.yzx+31.32);
@@ -32,6 +32,10 @@ export const fracture = `
     vec4 v=mix(base,top,t.z);
     return mix(mix(v.x,v.y,t.x),mix(v.z,v.w,t.x),t.y);
   }
+`;
+
+export const fracture = `
+  ${noise}
   // Fractures stay on the surface even as it turns. Only current travels
   // along them. Blur the thin branches as they become subpixel.
   float fissure(vec3 p,float travel){

@@ -92,7 +92,7 @@ export class WindMotion {
     )
       this.steps.support(p, last, h);
     if (!fallen) {
-      this.resistance.apply(p, f, h.face);
+      this.resistance.apply(p, f, h.face, world.barrage.beams);
       reignite(p, f);
       if (f.strike && f.strike.tick >= f.started && f.now - f.strike.tick < 4) {
         fit(p);

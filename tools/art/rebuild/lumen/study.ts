@@ -10,6 +10,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { contact } from './contact';
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
 import { ground } from '../../../../src/shell/visuals/windgap/shelf';
@@ -93,7 +94,10 @@ async function study() {
   const lights = new Radiance();
   lights.bind(soil.patch, true);
   lights.begin();
-  shapes(scene, lights);
+  const params = new URLSearchParams(location.search);
+  const piece = params.get('piece') ?? 'flight';
+  if (piece === 'flight') shapes(scene, lights);
+  else await contact(scene, camera, front.light, lights, piece, params.get('where') ?? 'side');
   const composer = createBloom(renderer, scene, camera);
   composer.setSize(1280, 720);
   composer.render(0);

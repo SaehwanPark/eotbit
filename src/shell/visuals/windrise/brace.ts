@@ -1,3 +1,4 @@
+import type { Beam } from '../../../simulation/beamRegistry';
 import type { Fighter } from '../../../simulation/fighter';
 import { blade, ease, reach, turn, type Pose } from './pose';
 
@@ -36,13 +37,17 @@ function blow(t: number, rise: number, end: number) {
 // defense produces a shock. Repeated damage ticks must not pump the torso.
 export class Pressure {
   private weight = 0;
+  private yieldGrip = 0;
 
-  apply(p: Pose, f: Fighter, face: number) {
-    const { now, reaction, lastDefenseSource, lastDefense, defenseAt } = f;
-    const guard = f.action.kind === 'GUARD';
-    const lit = lastDefenseSource === 'beam' && defenseAt === now;
-    const load = lit ? (lastDefense === 'PIERCE' ? 1.21 : guard ? 1 : 0.55) : 0;
-    this.weight += (load - this.weight) * (lit ? 0.22 : 0.145);
+  apply(p: Pose, f: Fighter, face: number, beams: readonly Beam[]) {
+    const { now, reaction, lastDefense, defenseAt } = f;
+    const breach = beams.some((b) => b.active && b.contact === 'PIERCE');
+    const driven = beams.some(
+      (b) => b.active && (b.contact === 'HIT' || b.contact === 'GUARD_BREAK'),
+    );
+    const load = breach ? 1.21 : driven ? 0.637 : beams.some((b) => b.active && b.blocked) ? 1 : 0;
+    this.weight += (load - this.weight) * (load ? 0.22 : 0.145);
+    this.yieldGrip += ((driven ? 1 : 0) - this.yieldGrip) * (driven ? 0.237 : 0.203);
     const press = this.weight;
     const absorb =
       lastDefense === 'ABSORB' || lastDefense === 'PERFECT_ABSORB'
@@ -74,6 +79,20 @@ export class Pressure {
     p.sword.premultiply(
       turn(-side * 8 + press * 4, -back * 9 + beat * 11, press * 3 + absorb * 7 + back * 6),
     );
+    // An unguarded chest impact opens the line to the breastplate.
+    // The hands yield into low guard while the planted feet take the load.
+    if (!f.airborne && f.action.kind === 'LOCOMOTION' && this.yieldGrip > 0.001) {
+      const fall = this.yieldGrip;
+      p.ribs.x += fall * 11;
+      p.ribs.y -= fall * 6.4;
+      p.look.y -= fall * 5.1;
+      p.grip.y -= fall * 0.087;
+      p.grip.z -= fall * 0.124;
+      p.grip.x += fall * 0.082;
+      p.sword.slerp(blade([-0.471, -0.779, -0.438], -4), fall * 0.929);
+      p.arms[0].pole.z -= fall * 0.46;
+      p.arms[1].pole.z -= fall * 0.37;
+    }
     p.draft.x += press * 10 + shock * 6 + beat * 8;
     p.draft.y += side * 14 + press * 6;
   }

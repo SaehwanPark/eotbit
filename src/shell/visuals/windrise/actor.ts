@@ -58,6 +58,8 @@ export async function windrise() {
   return {
     root,
     blade,
+    chest: skin.chest,
+    meshes: skin.meshes,
     beam: signal.beam,
     update,
     probe: skin.probe,

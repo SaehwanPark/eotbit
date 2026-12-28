@@ -34,7 +34,7 @@ const lighting = `
     float sq=dot(ray,ray);
     if(sq>10.24)continue;
     float reach=sqrt(max(.00001,sq));
-    float width=b.w;
+    float width=abs(b.w);
     float area=width/(reach+width);
     float falloff=(1.-smoothstep(3.04,10.24,sq))/(sq+width*width+.089);
     float penumbra=1.;
@@ -45,6 +45,7 @@ const lighting = `
     source.direction=(mat3(viewMatrix)*ray)/reach;
     source.visible=true;
     vec3 lamp=a.w<0.?vec3(1.,.023,.051):vec3(.247,.796,1.);
+    if(b.w<0.)lamp=vec3(1.,.458,.117);
     source.color=lamp*abs(a.w)*falloff*penumbra;
     #ifdef RAIN_SHEEN
       // A second, thin water layer scatters the source vertically
@@ -86,6 +87,10 @@ export class Radiance {
     const i = this.shining.value++;
     this.lightBegin.value[i]!.set(p.x, p.y, p.z, night ? -intensity : intensity);
     this.lightEnd.value[i]!.set(end.x, end.y, end.z, width);
+  }
+
+  amber(p: Vector3, intensity: number, width: number, end = p) {
+    this.light(p, false, intensity, -width, end);
   }
 
   bind(root: Object3D, floor = false) {
