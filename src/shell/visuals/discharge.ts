@@ -19,7 +19,7 @@ const rays = 12,
 const halfArc = MathUtils.degToRad(lightAttack.arcDegrees / 2);
 
 // 하나의 메시를 재사용한다. 실제 접촉이나 회복 첫 틱에만 지표를 따라 경로를 잡는다.
-export function createDischarge(root: Group, blade: Group) {
+export function createDischarge(root: Group, blade: Group, followTip = false) {
   const geometry = new BufferGeometry();
   const path = new Float32BufferAttribute(new Float32Array(rays * (segments + 1) * 6), 3);
   const uv = [],
@@ -78,6 +78,7 @@ export function createDischarge(root: Group, blade: Group) {
   root.add(mesh);
   const point = new Vector3();
   let began = -Infinity;
+  let stroke: World['fighter']['action'] | undefined;
 
   function draw(world: World, cool: boolean, danger: boolean) {
     const dark = world.fighter.polarity === 'black';
@@ -145,9 +146,15 @@ export function createDischarge(root: Group, blade: Group) {
     if (world.fighter.lastSwitch > world.fighter.started) return false;
     const cool = action.firstHit === null;
     const start = action.firstHit ?? action.recoveryAt;
-    const age = now - start;
-    if (age === 0) began = draw(world, cool, danger) ? now : -Infinity;
-    if (age < 0 || age >= uniforms.life.value || began !== start) return false;
+    // The heavy cut can hit the upper body before it reaches the stone.
+    // Wait for the real toe of the blade on that path only.
+    const descending = followTip && !cool && now >= start && now <= action.recoveryAt;
+    if ((now === start || descending) && stroke !== action && draw(world, cool, danger)) {
+      began = now;
+      stroke = action;
+    }
+    const age = now - began;
+    if (age < 0 || age >= uniforms.life.value || stroke !== action) return false;
     uniforms.age.value = age;
     mesh.matrix.copy(root.matrixWorld).invert();
     mesh.matrixWorldNeedsUpdate = true;

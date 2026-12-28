@@ -90,3 +90,5 @@
 ## 바람마루 신규 조형
 
 [R2 파츠](docs/graphics/r2/README.md)의 메시, 재질 지도, 렌더는 프로젝트의 [Blender 조형 도구](tools/art/rebuild/)에서 직접 제작했다. 손으로 지정한 단면과 표면 규칙, Blender 및 내장 NumPy로 만든 마모와 요철을 쓴다. 원화와 생성 도판은 형태·색 참고용이며 파일과 픽셀을 배포 모델이나 재질에 포함하지 않는다. 다른 게임의 모델·텍스처·애니메이션과 음악을 가져오지 않았다.
+
+[바람마루 검사](docs/graphics/r4/README.md)의 골격, 자세, 웨이트와 움직임은 엇빛에서 새로 만들었다. `public/assets/windrise.glb`에는 이 골격과 동작 아홉 개, 직접 제작한 표면과 재질을 담았다. glTF Transform의 WebP 변환과 MikkTSpace 접선 생성, meshoptimizer 압축을 거쳐 Three.js의 MeshoptDecoder로 읽는다. [meshoptimizer 라이선스](public/licenses/meshoptimizer.txt)를 배포본에 포함한다.

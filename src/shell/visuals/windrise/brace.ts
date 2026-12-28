@@ -1,0 +1,92 @@
+import type { Fighter } from '../../../simulation/fighter';
+import { blade, ease, reach, turn, type Pose } from './pose';
+
+// Pommel to the right of the breastbone, edge crossing the centre line.
+// Both hands keep their positions along the grip, including under pressure.
+export function bar(p: Pose, walking: boolean) {
+  if (!walking) {
+    p.seat.set(-0.037, -0.031, 0.91);
+    p.hips.set(-8, 6, 1);
+    p.feet = [
+      { x: 0.285, y: 0.308, clearance: 0, yaw: 23, aim: 25, pitch: 0 },
+      { x: -0.265, y: -0.274, clearance: 0, yaw: -10, aim: -17, pitch: 0 },
+    ];
+    p.leaves = [-1, -0.5];
+  }
+  const yaw = walking ? p.hips.x : 0;
+  const dip = p.seat.z - 0.91;
+  p.ribs.set(-26 - 0.56 * yaw, 16 + dip * 28, 2);
+  p.look.set(-3 - 0.11 * yaw, 5, 0);
+  p.grip.set(-0.331 + yaw * 0.002, -0.498, 1.561 + dip * 0.83);
+  p.sword = blade([0.78, -0.33, 0.532], 52).premultiply(turn(-yaw * 0.28, dip * 19));
+  p.arms = [
+    reach([0.076, 0.052, [0.54, -0.3, -0.88]]),
+    reach([0.05, 0.023, [-0.84, -0.388, 0.597]]),
+  ];
+  p.draft.set(24, 26, -7);
+  p.length = 1;
+  p.power = 0.83;
+}
+
+function blow(t: number, rise: number, end: number) {
+  return ease(-0.8, rise, t) * (1 - ease(rise, end, t));
+}
+
+// Beam contact is a maintained load. Only an actual entry or change of
+// defense produces a shock. Repeated damage ticks must not pump the torso.
+export class Pressure {
+  private weight = 0;
+
+  apply(p: Pose, f: Fighter, face: number) {
+    const { now, reaction, lastDefenseSource, lastDefense, defenseAt } = f;
+    const guard = f.action.kind === 'GUARD';
+    const lit = lastDefenseSource === 'beam' && defenseAt === now;
+    const load = lit ? (lastDefense === 'PIERCE' ? 1.21 : guard ? 1 : 0.55) : 0;
+    this.weight += (load - this.weight) * (lit ? 0.22 : 0.145);
+    const press = this.weight;
+    const absorb =
+      lastDefense === 'ABSORB' || lastDefense === 'PERFECT_ABSORB'
+        ? blow(now - defenseAt, 2, 12)
+        : 0;
+    const beat = blow(now - f.parriedAt, 3, 19);
+    const ring = blow(now - f.perfectBeamAt, 3, 17);
+    const t = reaction ? now - reaction.tick : Infinity;
+    const blocked = reaction?.kind === 'BLOCK';
+    const pierced = reaction?.kind === 'PIERCE';
+    const shock =
+      blow(t, blocked ? 3 : 4, blocked ? 17 : 24) * (blocked ? 0.68 : pierced ? 1.22 : 1);
+    const bearing = (reaction?.angle ?? face) - face;
+    const side = Math.sin(bearing) * shock,
+      back = Math.cos(bearing) * shock;
+    const bend = press * 0.079 + shock * 0.042 + 0.036 * beat + 0.023 * absorb;
+    p.seat.z -= bend;
+    p.seat.y += back * 0.057 + press * 0.044;
+    p.seat.x += side * 0.053;
+    p.hips.x += 5 * side + 3 * press;
+    p.ribs.x += side * 14 - 3.8 * press + 5 * ring;
+    p.ribs.y += 5 * press - 13 * back - 7 * absorb - 7 * beat;
+    p.ribs.z += side * 12 - 2.2 * press;
+    p.look.y += -10 * back - 3 * beat + 2 * press;
+    p.look.z += side * 7;
+    p.grip.x += side * 0.078 + press * 0.026;
+    p.grip.y += back * 0.104 + absorb * 0.064 + press * 0.04 + beat * 0.056;
+    p.grip.z -= bend - shock * 0.062 - ring * 0.038;
+    p.sword.premultiply(
+      turn(-side * 8 + press * 4, -back * 9 + beat * 11, press * 3 + absorb * 7 + back * 6),
+    );
+    p.draft.x += press * 10 + shock * 6 + beat * 8;
+    p.draft.y += side * 14 + press * 6;
+  }
+}
+
+export function reignite(p: Pose, f: Fighter) {
+  const age = f.now - f.lastSwitch;
+  const rhythm = f.lastSwitch === f.lastRhythm;
+  if (f.action.kind === 'GUARD') p.length = 1;
+  else p.length *= 0.16 + 0.84 * ease(0, rhythm ? 3 : 4, age);
+  const check = blow(age, 2, 10);
+  p.power += 0.34 * check;
+  p.grip.y += 0.034 * check;
+  p.grip.z += 0.024 * check;
+  p.sword.multiply(turn((rhythm ? 24 : 13) * check));
+}

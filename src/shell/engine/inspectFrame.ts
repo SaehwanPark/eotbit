@@ -19,6 +19,7 @@ import {
 import type { World } from '../../simulation/worldRuntime';
 import { floorAt } from '../visuals/bladeFloor';
 import { bladeBase, bladeLength } from '../visuals/bladeTrail';
+import type { WindSkin } from '../visuals/windrise/skin';
 import { gripSpacing } from '../visuals/grip';
 
 // 검과 코어가 화면에서 겹쳐도 코어가 앞에 있으면 보인다. 전조·표식은 제외하고
@@ -116,7 +117,9 @@ export function inspectFrame(
   blade: Group,
   length: number,
   canvas: HTMLCanvasElement,
+  windrise?: WindSkin['probe'],
 ) {
+  const fitted = windrise?.();
   function screen(point: Vector3) {
     const p = point.project(camera);
     return {
@@ -156,6 +159,16 @@ export function inspectFrame(
   }
   // 보행 목표와 구별해 화면에 그려진 장화·무릎과 그 아래 실제 발판을 읽는다.
   function leg(side: 'Right' | 'Left') {
+    if (fitted) {
+      const shoe = side === 'Left' ? fitted.left : fitted.right;
+      return {
+        hip: sample(shoe.hip),
+        knee: sample(shoe.knee),
+        ankle: sample(shoe.ankle),
+        heel: sample(shoe.heel),
+        toe: sample(shoe.toe),
+      };
+    }
     const boot = side + 'Boot';
     return {
       hip: sample(joint(side + 'Thigh')),
@@ -166,13 +179,13 @@ export function inspectFrame(
     };
   }
   // 손잡이 목표점과 실제 손목은 서로 다른 변환 계층에서 읽는다.
-  const left = joint('LeftForearm', -0.325);
-  const right = joint('RightForearm', -0.325);
+  const left = fitted?.wrist.left ?? joint('LeftForearm', -0.325);
+  const right = fitted?.wrist.right ?? joint('RightForearm', -0.325);
   const trail = skeleton.getObjectByName('BladeTrail');
   if (!(trail instanceof Mesh)) throw Error('검 궤적 누락');
   const trailWorld = trail.matrixWorld;
   const edge = trail.geometry.getAttribute('position');
-  const hip = skeleton.worldToLocal(joint('RightThigh'));
+  const hip = skeleton.worldToLocal(fitted?.right.hip.clone() ?? joint('RightThigh'));
   function endpoint(offset: number) {
     return new Vector3().fromBufferAttribute(edge, edge.count - offset).applyMatrix4(trailWorld);
   }
@@ -511,8 +524,8 @@ export function inspectFrame(
         hipZ: hip.z,
       },
       white: world.fighter.polarity === 'white',
-      left: grip(-gripSpacing),
-      right: grip(0),
+      left: grip(fitted ? -gripSpacing / 2 : -gripSpacing),
+      right: grip(fitted ? gripSpacing / 2 : 0),
       base: grip(bladeBase),
       length,
       sample: grip(bladeBase + bladeLength * length * 0.7),

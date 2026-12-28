@@ -37,6 +37,14 @@ export function footDust(scene: Scene, world: World) {
       p.z = event.type === 'FOOTFALL' ? event.z : world.z;
       p.y = world.ground;
     },
+    contact(tick: number, toe: { x: number; y: number; z: number }) {
+      for (const p of prints) {
+        if (p.tick !== tick || p.dash) continue;
+        p.x = toe.x;
+        p.y = toe.y;
+        p.z = toe.z;
+      }
+    },
     update() {
       dust.count = 0;
       for (const p of prints) {

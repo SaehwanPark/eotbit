@@ -14,7 +14,7 @@ async function creditsText() {
     )
     .trim();
   const notices = await Promise.all(
-    ['three', 'howler', 'postprocessing', 'simplex-noise', 'zod'].map(
+    ['three', 'howler', 'postprocessing', 'simplex-noise', 'zod', 'meshoptimizer'].map(
       async (name) =>
         '## ' + name + '\n\n' + (await readFile('public/licenses/' + name + '.txt', 'utf8')),
     ),
