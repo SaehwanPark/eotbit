@@ -7,3 +7,6 @@ coverage/
 .env
 .env.*
 .playtest/
+
+# Private development reference sheets (see docs/graphics/r1/README.md)
+/art/rebuild/sheets/
