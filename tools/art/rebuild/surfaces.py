@@ -122,6 +122,18 @@ def gloving():
     return color,orm,norm
 
 
+def outsole():
+    rng=np.random.default_rng(250119)
+    porous=grain(rng,0.9,0.9)
+    grit=grain(rng,0.4,0.4)
+    wear=grain(rng,6,5)
+    pits=np.maximum(0,porous-1.05)
+    tone=1+0.19*grit-0.28*pits+0.065*wear
+    base=tone[:,:,None]*np.array([0.106,0.108,0.122])
+    orm=np.stack([np.ones_like(tone),0.72+0.07*wear+0.05*grit,0*tone],axis=2)
+    return base,orm,tangent_normal(grit*0.29-pits,0.25)
+
+
 def bake(key, recipe):
     paths = [MAPS / f"{key}.{kind}.png" for kind in ("color", "orm", "normal")]
     if not all(p.exists() for p in paths):
@@ -185,6 +197,7 @@ def materials():
         "mask": paint("Visor", (0.008, 0.009, 0.01), 0.33, 0.64, textures=bake("black-v1", blackening)),
         "twill": paint("Twill", (0.015,0.016,0.021), 0, 0.79, textures=bake("weave-v1", twill)),
         "welt": paint("Binding", (0.036,0.037,0.045), 0, 0.60),
+        "rubber": paint("Sole", (0.010,0.010,0.013), 0, 0.72, textures=bake("sole-v1", outsole)),
         "canvas": paint("Canvas", (0.019,0.021,0.026), 0, 0.71, textures=bake("duck-v1", canvas)),
         "glove": paint("Kidskin", (0.014,0.014,0.018), 0, 0.63, textures=bake("gloves-v1", gloving)),
         "leather": paint("Hide", (0.032,0.027,0.026), 0, 0.56, textures=bake("hide-v1", hide)),

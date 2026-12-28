@@ -14,6 +14,8 @@ from studio import empty_scene, inspect
 from surfaces import ROOT, materials, tile_scale
 
 STUDIES = {
+    "boot": dict(target=(0.200,-0.056,0.103),span=0.295,aspect=1.29,
+                 angles=(7.5,97.5,187.5,(44,-18),(97.5,90)),side="L",pixels=355),
     "greave": dict(target=(0.178,0.009,0.369),span=0.459,aspect=0.63,
                    angles=(0,90,180,(42,5),(142,-7)),side="L",pixels=448),
     "poleyn": dict(target=(0.151,-0.048,0.613),span=0.256,aspect=0.79,
