@@ -1,0 +1,33 @@
+{
+  "revision": "827351afcc32d108a6eaeaffec9abcc751ec8653",
+  "visuals": "4e5f170e5d22cfa604e08b0a93f07cf14d64b678",
+  "machine": "M3 Max",
+  "browser": "Playwright Chromium 159.0.8154.6 headless",
+  "source": "Same ordinary new game as threshold.json. MutationObserver on loading panel and a sample after the first render with pointer lock. Short states can coalesce before paint. No speed measurement.",
+  "fields": ["hidden", "message", "aria-valuenow", "aria-valuemax", "pointer locked"],
+  "states": [
+    [false, "게임을 불러오는 중", null, null, false],
+    [false, "지형 준비 중　·　1/5 완료", "1", "5", false],
+    [false, "검사 준비 중　·　2/5 완료", "2", "5", false],
+    [false, "적과 탄막 준비 중　·　3/5 완료", "3", "5", false],
+    [false, "조명 준비 중　·　4/5 완료", "4", "5", false],
+    [false, "첫 장면을 그리는 중", null, null, false],
+    [true, "첫 장면을 그리는 중", null, null, false],
+    [false, "난이도 선택 화면 준비 중", null, null, false],
+    [true, "난이도 선택 화면 준비 중", null, null, false],
+    [false, "시점을 잠그고 첫 장면을 여는 중", null, null, false],
+    [true, "시점을 잠그고 첫 장면을 여는 중", null, null, true]
+  ],
+  "firstLockedFrame": {
+    "tick": 4,
+    "lock": true,
+    "overlay": false,
+    "difficulty": "normal",
+    "seed": 2026,
+    "quality": "high",
+    "dpr": 1,
+    "size": [1280, 720]
+  },
+  "visibleDuringCombatSamples": [],
+  "errors": []
+}

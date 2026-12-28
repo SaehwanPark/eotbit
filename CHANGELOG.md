@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.120.0 · 2026-12-28 · [#355](https://github.com/SaehwanPark/eotbit/pull/355)
+
+- [첫 실행과 새 게임 준비](docs/graphics/return/loading.md) 중에 지금 하는 일과 막대가 보입니다. 장면을 만들 때는 완료한 묶음 수가 표시됩니다. 게임을 시작하지 못하면 같은 화면에서 다시 시도할 수 있습니다.
+
 ## 0.119.0 · 2026-12-28 · [#353](https://github.com/SaehwanPark/eotbit/pull/353)
 
 - [선돌지기의 문을 넘으면](docs/graphics/return/threshold.md) 큰 돌판이 들리며 그늘이 젖은 돌단을 스칩니다. 두 윗판이 맞물릴 때 첫 백탄이 나가고, 바깥돌은 조금 늦게 멎습니다.
