@@ -4,10 +4,15 @@ import {
   BufferGeometry,
   Float32BufferAttribute,
   Group,
+  Mesh,
+  MeshStandardMaterial,
+  PlaneGeometry,
   Skeleton,
   SkinnedMesh,
   Vector3,
 } from 'three';
+import { counterWindow } from '../../shell/visuals/counterOrbs';
+import { surfaceStrike } from '../../shell/visuals/lumen/spall';
 import { Beam } from '../../simulation/beamRegistry';
 import { ProjectilePool } from '../../simulation/projectilePool';
 import { Cast, Receiver } from '../../shell/visuals/lumen/entry';
@@ -101,4 +106,51 @@ it('탄이 사라져 마지막 슬롯을 옮겨도 비행 거리는 살아 있�
   q.spawn('white', 2, 2, 0, 1, 0, 0);
   p.update(5);
   expect([...p.length.slice(0, 2)]).toEqual([4, 0]);
+});
+
+it('선돌지기 검격은 궤도 글씨를 건너뛰고 기우는 전면 석판에서 바깥으로 튄다', () => {
+  const gate = new Group();
+  const slab = new Mesh(new PlaneGeometry(2, 2), new MeshStandardMaterial());
+  slab.material.name = 'Gate.Basalt';
+  slab.position.z = 0.722;
+  const lettering = new Mesh(slab.geometry, new MeshStandardMaterial());
+  lettering.material.name = 'Gate.Letters';
+  lettering.position.z = 1.04;
+  gate.add(slab, lettering);
+  const project = surfaceStrike(gate);
+  const point = new Vector3(0, 0, 0.56);
+  const normal = new Vector3(0, 0, 1);
+  slab.rotation.y = 0.47;
+  expect(project(point, normal)).toBe(true);
+  expect(normal.x).toBeCloseTo(Math.sin(0.47));
+  expect(slab.worldToLocal(point.clone()).z).toBeCloseTo(0.023, 5);
+  // A blow into the fallen aperture may land behind the collision plane.
+  // A short edge must not produce a second ray past its tip.
+  slab.rotation.y = 0;
+  slab.position.z = -0.147;
+  const reach = { base: new Vector3(0.217, 0, 0.794), tip: new Vector3(0.217, 0, 0.134) };
+  point.set(0, 0, 0.56);
+  normal.set(0, 0, 1);
+  expect(project(point, normal, reach)).toBe(false);
+  expect(point.z).toBeCloseTo(0.56);
+  reach.tip.z = -0.391;
+  expect(project(point, normal, reach)).toBe(true);
+  expect(point.z).toBeCloseTo(-0.147 + 0.023);
+  expect(point.x).toBeCloseTo(0.217);
+  expect(project(new Vector3(0, 0, 0.56), normal)).toBe(true);
+  gate.visible = false;
+  expect(project(point, normal)).toBe(false);
+});
+
+it('사망 반격탄은 각 발의 마지막 36틱에만 테두리가 줄고 발사구가 자란다', () => {
+  const initial = { radius: 0.68, core: 0.11, progress: 0 };
+  expect(counterWindow(52, 100)).toEqual(initial);
+  expect(counterWindow(64, 100)).toEqual(initial);
+  const first = counterWindow(82, 100);
+  const second = counterWindow(82, 104);
+  expect(first.radius).toBeCloseTo(0.475);
+  expect(first.core).toBeCloseTo(0.185);
+  expect(second.radius).toBeGreaterThan(first.radius);
+  expect(second.core).toBeLessThan(first.core);
+  expect(counterWindow(99, 100).radius).toBeGreaterThan(counterWindow(99, 100).core);
 });

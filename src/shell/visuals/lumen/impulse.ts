@@ -1,14 +1,16 @@
-import { Vector3 } from 'three';
+import { Vector3, type Object3D } from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { GameEvent, World } from '../../../simulation/worldRuntime';
 import type { Scatter } from './scatter';
 import type { Receiver } from './entry';
+import { spall } from './spall';
 import type { Radiance } from './radiance';
 
 type Spark = 'ice' | 'black' | 'gold';
 type Impact = { at: Vector3; tick: number; hue: Spark; strength: number; drawn: boolean };
 
-export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) {
+export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter, gate?: Object3D) {
+  const stone = gate ? spall(gate, r, light, spray) : null;
   const pending: GameEvent[] = [],
     live: Impact[] = [];
   const focus = new Vector3(),
@@ -44,8 +46,21 @@ export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) 
         (strong ? 1.26 : e.type === 'HOMING_HIT' ? 0.731 : 0.928) * (e.weak ? 1.31 : 1);
       focus.set(e.x, e.y, e.z);
       normal.subVectors(r.centre, focus).normalize();
-      spray.shed(focus, normal, tick, Math.round(16 * strength), hue, strength * 0.914);
-      if (e.target === w.field?.monolith.id) spray.shed(focus, normal, tick, 9, 'rock', 0.72);
+      const clash =
+        e.target === w.field?.monolith.id &&
+        e.type !== 'HOMING_HIT' &&
+        stone?.impact(focus, normal, tick, hue === 'black', strength);
+      spray.shed(
+        focus,
+        normal,
+        tick,
+        Math.round(16 * strength),
+        hue,
+        strength * 0.914,
+        clash ? 1.483 : 1,
+      );
+      if (!clash && e.target === w.field?.monolith.id)
+        spray.shed(focus, normal, tick, 9, 'rock', 0.72);
       live.push({ at: focus.clone(), tick, hue, strength, drawn: false });
       return;
     }
@@ -131,16 +146,19 @@ export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) 
       pending.push(e);
     },
     clear() {
+      stone?.clear();
       pending.length = live.length = 0;
       began = fractured = -Infinity;
     },
     step(toe?: Vector3) {
       for (const e of pending) take(e, toe);
+      stone?.step();
       pending.length = 0;
       while (live.length && w.tick - live[0]!.tick >= 11) live.shift();
     },
     shine() {
       for (const e of live) glow(e, w.tick - e.tick);
+      stone?.shine(w.tick);
     },
   };
 }

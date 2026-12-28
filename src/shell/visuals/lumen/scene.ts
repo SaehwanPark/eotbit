@@ -11,6 +11,7 @@ import { barrage } from './flight';
 import { column } from './column';
 import { guard } from './guard';
 import { countdown } from './countdown';
+import { riposte } from './counter';
 import { scatter, type Scatter } from './scatter';
 import { impulse } from './impulse';
 import { bladeWake, incision } from './cut';
@@ -86,10 +87,11 @@ export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<t
   const r = new Receiver(actor);
   const flight = barrage(scene, w.barrage.shots, light);
   const spray = scatter(root),
-    appear = impulse(w, r, light, spray);
+    appear = impulse(w, r, light, spray, stone);
   const beams = w.barrage.beams.map(() => sustained(root, r, light, spray));
   const lens = guard(root);
   const charge = countdown(root, light, spray);
+  const counter = riposte(root, w, light);
   const movement = bladeWake(root),
     lock = incision(root, light),
     rain = raincut(root, light, spray);
@@ -174,6 +176,7 @@ export function illumination(scene: Scene, w: World, actor: Awaited<ReturnType<t
       charge(cue);
       wave();
       appear.shine();
+      counter(camera);
       flight.update(tick, true, camera.position, approachingShot(w));
       spray.finish();
     },

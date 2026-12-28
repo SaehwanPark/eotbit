@@ -47,6 +47,7 @@ export type Body = {
   load: number;
   time: number;
   focus: boolean;
+  counter?: boolean;
 };
 
 export function flight(scene: Scene, capacity: number, light: Radiance) {
@@ -65,13 +66,14 @@ export function flight(scene: Scene, capacity: number, light: Radiance) {
       black.reset();
       hair.reset();
     },
-    add({ p, velocity, dark, r, travel, load, time, focus }: Body) {
+    add({ p, velocity, dark, r, travel, load, time, focus, counter }: Body) {
       const speed = velocity.length();
       const phase = time * 2.67 + velocity.x * 0.512 + velocity.z * 0.384;
       const start = Math.min(1, travel / 1.98);
       // Several rounds can share one aperture. Open the glass and
       // crystal progressively, preserving the leading point of each.
-      const part = 0.34 + 0.66 * (start * start * (3 - 2 * start));
+      // A counter has already grown inside its countdown, in open air.
+      const part = counter ? 1 : 0.34 + 0.66 * (start * start * (3 - 2 * start));
       const size = r * part;
       axis.copy(velocity).normalize();
       centre.copy(p).addScaledVector(axis, r - size);
@@ -120,6 +122,7 @@ export function barrage(scene: Scene, pool: ProjectilePool, light: Radiance) {
           dark: !!pool.black[i],
           r: pool.radius[i]!,
           travel: traces.length[i]!,
+          counter: !!pool.counter[i],
           load,
           time: tick / HZ,
           focus: p.distanceToSquared(eye) < 17 * 17,

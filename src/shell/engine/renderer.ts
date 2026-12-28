@@ -217,9 +217,9 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     shots(lit);
     trails(lit);
     evade.update();
-    counters();
+    counters(lit);
     const cue = telegraphs(lit);
-    shatter.update(world.tick);
+    shatter.update(world.tick, lit);
     walkers();
     drones.update();
     const sunsetAt = world.campaign?.sunsetAt;
