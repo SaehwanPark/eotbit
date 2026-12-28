@@ -58,7 +58,8 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
     float trough=tide-.326*lip+seep(5.2*xz)*.064;
     float puddle=smoothstep(.511,.646,trough);
     float damp=smoothstep(.164,.677,trough);
-    float up=dot(normalize(vNormal),mat3(viewMatrix)*vec3(0.,1.,0.));
+    vec3 vertical=mat3(viewMatrix)*vec3(0.,1.,0.);
+    float up=dot(normalize(vNormal),vertical);
     puddle*=smoothstep(.812,.995,up);
     ${
       earth
@@ -105,6 +106,16 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
        float polish=curb*fleck*east*smoothstep(.776,.958,up);
        roughnessFactor=mix(roughnessFactor,.151+.084*lip,polish);
        diffuseColor.rgb*=1.+.193*curb+.294*polish;
+       // Shallow runoff crosses the worn flags, stopping short of the
+       // ruts on the approach. Follow the grain across the joints, not
+       // the circular rim. A steeper view looks through the water.
+       float flowZ=seat.y-.14*seat.x+1.67*(tide-.5)+.52*(split-.5);
+       float bankWidth=abs(seat.x+.17*seat.y+.76*(split-.5));
+       float skim=1.-smoothstep(.104,.174,abs(dot(normalize(vViewPosition),vertical)));
+       float wetCourt=skim*smoothstep(-5.6,-2.7,flowZ)*(1.-smoothstep(3.1,5.3,flowZ))
+                     *(1.-smoothstep(2.8,5.1,bankWidth))*smoothstep(.8,.98,up)
+                     *(.68+.32*fleck)*(1.-.78*moss);
+       roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.172+.109*lip),wetCourt);
        damp*=1.-moss*.75;
        puddle*=1.-moss*.954;
     `
@@ -131,7 +142,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
     #include <normal_fragment_maps>
     vec2 caress=texture2D(normalMap,xz*vec2(.076,.355)).rg-.5;
     vec3 level=mat3(viewMatrix)*normalize(vec3(caress.x*.061,1.,caress.y*.173));
-    normal=normalize(mix(normal,level,puddle*.69));
+    normal=normalize(mix(normal,level,${earth ? 'puddle*.69' : 'max(puddle*.69,wetCourt*.81)'}));
     ${earth ? 'normal=normalize(mix(normal,nonPerturbedNormal,intoBank));' : ''}
     `,
         )
@@ -160,6 +171,9 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
         outgoingLight-=vec3(.087,.027,.0)*passSun;
         outgoingLight+=.233*flake*reflectedLight.indirectSpecular;
         outgoingLight+=daylight*(.39*curb+1.18*polish);
+        // Only the sky remaining after the moving slabs occlude it.
+        vec3 wetSky=reflectedLight.indirectSpecular*wetCourt*(1.86-1.31*curb);
+        outgoingLight+=wetSky/(1.+5.5*wetSky);
         vec3 excess=max(vec3(0.),outgoingLight-.24);
         outgoingLight=min(outgoingLight,vec3(.24))+excess/(1.+excess*1.42);
       `
