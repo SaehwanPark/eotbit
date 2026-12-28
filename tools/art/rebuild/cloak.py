@@ -4,11 +4,10 @@ import itertools
 from math import cos, sin
 from random import Random
 
+from forge import Part, lerp, sample
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
-
-from forge import Part, lerp, sample
 from surfaces import bake, paint, wool
 from tailor import bell, pleat
 
@@ -311,6 +310,21 @@ def drape(q, t):
     depth += below * (31 * bell(small + 0.032, 0.026) - 14 * bell(small - 0.015, 0.031))
     depth += below * 11 * sin(83 * q - 24 * t) * bell(small - 0.102, 0.076)
     x -= 41 * bell(t - 0.816, 0.137) * bell(q - 0.80, 0.19)
+    # Release the gathering below the clasp. Cut extra width into the
+    # middle of the panel, where the old bias fold closed over itself.
+    # Keep the V on its original bed. The left return carries more cloth.
+    seam = max(0, min(1, (t - 0.129) / 0.35))
+    open_out = seam * seam * (3 - 2 * seam)
+    width = open_out * (0.24 + 0.15 * bell(t - 0.50, 0.215))
+    x += width * (x - 39 * t)
+    depth += open_out * (0.18 * (depth - 194) + 17)
+    # Two broad rolls travel down opposite faces of the diagonal. Their
+    # different lengths leave pockets of air between the shorn ends.
+    depth += open_out * (
+        32 * sin(8.8 * t - 2.1) * bell(q + 0.64, 0.305)
+        - 42 * sin(8.4 * t + 0.27) * bell(q - 0.33, 0.41)
+        + 17 * sin(14 * t - 3.6 * q)
+    )
     height = TOP - t * DROP
     return Vector((x * 0.001, depth * 0.001, height))
 
@@ -392,11 +406,16 @@ def dye_cloth(cloth, boundary):
     for v in mesh.vertices:
         x, y, z = v.co
         if z < 0.90:
-            width = 0.022 + 0.009 * sin(77 * x - 23 * z) + 0.008 * cos(54 * z + 7 * x)
+            width = 0.034 + 0.012 * sin(77 * x - 23 * z) + 0.008 * cos(54 * z + 7 * x)
             wear = bell(tree.find(v.co)[2], width) * (0.76 + 0.17 * sin(553 * x + 947 * z))
         else:
             wear = 0
-        intact = Vector((0.335, 0.36, 0.39)) * (
+        # On the high ridges the dark outer dye is burnished away. Recesses
+        # keep the original dye, even when the light or the wearer turns.
+        t = (TOP - z) / DROP
+        ridge = min(1, max(0, (y - 0.145 - 0.12 * t) / (0.052 + 0.24 * t)))
+        nap = 0.83 + 0.81 * ridge**1.35
+        intact = Vector((0.327, 0.369, 0.416)) * nap * (
             1 + 0.04 * cos(81 * x - 19 * z) + 0.035 * sin(64 * y + 12 * z)
         )
         colors.data[v.index].color = (*intact.lerp(Vector((1, 0.948, 0.863)), wear), 1)
@@ -561,10 +580,10 @@ def panel(part):
             if max(vertices[a].z, vertices[b].z) < 0.81:
                 exposed.symmetric_difference_update({tuple(sorted((a, b)))})
     boundary = {i for ab in exposed for i in ab}
-    cloth = part.shell("FallingWool", vertices, faces, "brushed", uv, normal=(0, 1, 0), wall=0.00106)
+    cloth = part.shell("FallingWool", vertices, faces, "brushed", uv, normal=(0, 1, 0), wall=0.00268)
     cloth.modifiers[0].use_even_offset = False
     thin = cloth.vertex_groups.new(name="Thinned edge")
-    thin.add(list(boundary), 0.69, "REPLACE")
+    thin.add(list(boundary), 0.72, "REPLACE")
     cloth.modifiers[0].vertex_group = thin.name
     cloth.modifiers[0].invert_vertex_group = True
     dye_cloth(cloth, boundary)
@@ -577,7 +596,7 @@ def build(materials):
     cloth = paint("Worsted", (0.0174, 0.0177, 0.0217), 0, 0.84, textures=bake("brushed-v1", brushed))
     bsdf = cloth.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Specular IOR Level"].default_value = 0.24
-    bsdf.inputs["Sheen Weight"].default_value = 0.124
+    bsdf.inputs["Sheen Weight"].default_value = 0.173
     materials["brushed"] = cloth
     materials["nap"] = paint("Nap", (0.098, 0.089, 0.077), 0, 0.87)
     part = Part("Mantle", materials)
