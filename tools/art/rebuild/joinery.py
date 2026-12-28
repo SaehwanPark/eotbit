@@ -6,7 +6,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from assembly import gather, plate_path
+from assembly import GARB, gather, plate_path
 from studio import empty_scene, inspect
 
 
@@ -52,6 +52,23 @@ def palms(version):
     )
 
 
+def neutral(version):
+    scene = empty_scene()
+    groups = gather(scene, (*GARB, "glove"))
+    print("Fitting", [group["wind_source"] for group in groups.values()])
+    inspect(
+        scene,
+        list(scene.objects),
+        plate_path(f"neutral-v{version}"),
+        (0, 0.074, 0.952),
+        2.038,
+        (0, 90, 180, 38, 216),
+        aspect=0.51,
+        pixels=742,
+        unlit=False,
+    )
+
+
 if __name__ == "__main__":
     part, revision = sys.argv[sys.argv.index("--") + 1 :]
-    {"rib": chest, "palms": palms}[part](int(revision))
+    {"rib": chest, "palms": palms, "neutral": neutral}[part](int(revision))

@@ -2,9 +2,10 @@
 
 from math import atan2, cos, pi, sin
 
+from mathutils import Vector
+
 from forge import Part, spline, tensor
 from hardware import rivet
-from mathutils import Vector
 from tailor import seam, self_binding
 
 HEIGHT = 1.221
@@ -147,9 +148,35 @@ def pouch(part, index, a):
     north = Vector((sin(a) / 0.16, -cos(a) / 0.119, 0)).normalized()
     east = Vector((-north.y, north.x, 0))
 
+    # The outer pouch lies over two sliding hip plates. Its flap tilts up,
+    # and its leather back falls away from the belt on two turned hangers.
+    tilt, stand, fall = ((0.263, 0.009, 0.021), (0.385, 0.0222, 0.0245))[index]
+
     def local(x, y, z):
-        off = 0.003 - z * 0.12
-        return center + x * east + (off + y) * north + Vector((0, 0, z + 0.085 * x))
+        off = stand + y * cos(tilt) - z * sin(tilt)
+        h = z * cos(tilt) + y * sin(tilt) - fall
+        return center + x * east + off * north + Vector((0, 0, h + 0.056 * x))
+
+    for sign in (-1, 1):
+        rails = []
+        for i in range(6):
+            x = sign * 0.017 + (i - 2.5) * 0.0026
+            rail = [
+                center + x * east + north * d + Vector((0, 0, h))
+                for d, h in (
+                    (-0.005, 0.009),
+                    (-0.008, 0.020),
+                    (-0.005, 0.023),
+                    (0.001, 0.024),
+                    (0.004, 0.020),
+                    (0.005, 0.011),
+                )
+            ]
+            rail += [local(x, -0.003, 0.019), local(x, -0.002, 0.008), local(x, 0.003, -0.017)]
+            rails.append(spline(rail, 26))
+        part.grid(
+            f"{prefix}.Loop{sign}", list(zip(*rails)), "leather", normal=north, wall=0.0025, bevel=0.00061
+        )
 
     rows = []
     for z, w, d in (
@@ -192,10 +219,16 @@ def pouch(part, index, a):
             [local(w * u, y - 0.002 * u * u, z - (1 - abs(u)) * drop) for u in (-1, -0.6, 0, 0.6, 1)]
         )
     flap = tensor(control, 16, 32)
-    part.grid(prefix + ".Cover", flap, "leather", normal=north, wall=0.0034, bevel=0.00085)
+    part.grid(prefix + ".Cover", flap, "leather", normal=(0, 0, 1), wall=0.0034, bevel=0.00085)
     edge = [row[1] for row in flap] + list(flap[-1][2:-2]) + [row[-2] for row in reversed(flap)]
     seam(part, prefix + ".Stitch", edge, 0.00076, "cord")
-    rivet(part, prefix + ".Button", local(0, 0.040, -0.024), north, 0.0059)
+    rivet(
+        part,
+        prefix + ".Button",
+        local(0, 0.041, -0.022),
+        north * cos(tilt) + Vector((0, 0, sin(tilt))),
+        0.0063,
+    )
     for n in (-1, 1):
         # The narrow side folds close the opening under the rounded flap.
         top = [row[1 if n < 0 else -2] - Vector((0, 0, 0.0018)) for row in flap[4:22]]
@@ -208,7 +241,7 @@ def build(materials):
     part = Part("Waist", materials)
     leather(part)
     clasp(part)
-    for index, a in enumerate((-pi + 0.44, -pi + 0.93)):
+    for index, a in enumerate((-pi + 0.676, -pi + 1.121)):
         pouch(part, index, a)
     part.origins({"Waist": (0, 0.007, 1.178)})
     return part
