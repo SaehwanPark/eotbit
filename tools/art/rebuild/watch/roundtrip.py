@@ -89,7 +89,7 @@ def sheets(path):
 def compare(src, dst):
     a = sheets(src)
     b = sheets(dst)
-    assert len(a) == 47 and set(a) == set(b)
+    assert len(a) == 61 and set(a) == set(b)
     worst = (0.0, "", 0)
     for name in a:
         x, left = a[name]

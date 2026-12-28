@@ -17,6 +17,7 @@ import type { FieldEnemy } from '../../../simulation/field/fieldEnemy';
 import type { World } from '../../../simulation/worldRuntime';
 import type { Scatter } from '../lumen/scatter';
 import type { Radiance } from '../lumen/radiance';
+import type { wetStep } from '../lumen/wetStep';
 import { ibex } from './ibex';
 import { iris, type Aim } from './iris';
 import { mix, ramp, vector } from './joints';
@@ -42,6 +43,8 @@ export function onApproach(field: Field, enemy: FieldEnemy) {
     approach.some((a) => Math.hypot(enemy.spawn.x - a.x, enemy.spawn.z - a.z) < a.flatRadius + 14)
   );
 }
+
+type Splash = ReturnType<typeof wetStep>['stamp'];
 
 function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
   const { j, root, light } = skin;
@@ -116,7 +119,7 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
       scan: e.mode === 'idle' ? Math.sin(e.look - yaw) + e.pulse * 0.38 : 0,
     };
     if (beast) ibex(j, g, action);
-    else warden(j, g, action, Number.isFinite(wind) && wind === checkedAt);
+    else warden(j, g, action, Number.isFinite(wind) && wind === checkedAt, e.polarity);
     const slash = ramp(age, 0, 28) * (1 - ramp(age, 33, 46));
     if (!beast && slash > 0) {
       edge = cuttingEdge(j, root);
@@ -145,9 +148,19 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
         spray.streak(lip(front), previous.at(0.81, vector()), 0.048, dark ? 2 : 4, 0.243 * glint);
       }
     },
+    plant(stamp: Splash) {
+      if (!edge || e.polarity !== 'white' || tick - wind !== 25) return;
+      // The lead boot hits before the blade. Keep the mark on the
+      // paving as the knee drives forward, as for the player's steps.
+      const sole = vector(0.016, -0.139, 0.144)
+        .applyQuaternion(j.at('FootL').direction)
+        .add(j.point('FootL'))
+        .applyMatrix4(root.matrix);
+      stamp(sole, Math.PI - yaw, tick, 1.22);
+    },
     check() {
       checkedAt = e.warningAt;
-      return () => cuttingEdge(j, root);
+      return { edge: () => cuttingEdge(j, root), white: e.polarity === 'white' };
     },
   };
 }
@@ -175,6 +188,9 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
   scene.add(group);
   return {
     step,
+    plant(stamp: Splash) {
+      for (const walk of walkers.values()) walk.plant(stamp);
+    },
     // A hoof and a blade can both land in this step. Resolve the named
     // edge after both bodies have moved even when their windups coincide.
     checkSwing(owner: EntityId) {

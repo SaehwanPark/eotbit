@@ -113,7 +113,7 @@ function finish(
   const plate = key === 'Ivory' && height > 0;
   const grain = joint ? 0.66 : plate ? (part.userData['watchShape'] === 'Ibex' ? 0.257 : 0.154) : 0;
   const luminous = key === 'Ice' || key === 'Frost' || key === 'Core';
-  const optic = part.userData['watchOption'] !== 'body';
+  const optic = part.userData['watchShape'] === 'Iris' && part.userData['watchOption'] !== 'body';
   sight(m, fighter, actor, height, grain, aiming, luminous && optic);
   if (!luminous) {
     const tint = night.get(key);
@@ -183,7 +183,7 @@ export async function atelier(fighter: Vector3) {
         );
     });
     for (const o of remove) o.removeFromParent();
-    if (!response.length || j.links.size !== (name === 'Ibex' ? 22 : name === 'Warden' ? 25 : 11))
+    if (!response.length || j.links.size !== (name === 'Ibex' ? 22 : name === 'Warden' ? 33 : 11))
       throw Error('돌담 관절 누락 ' + name);
     root.name = name + '-' + enemy.id;
     root.visible = false;

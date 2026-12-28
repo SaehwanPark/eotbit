@@ -44,6 +44,8 @@ def poses(label, out=None):
         (0.179, 0.055, -47),
         (2.756, 0.055, -51),
     ]
+    if len(frames) == 2:
+        turns = [(-0.835, 0, 0), (0.945, 0, 0)]
     source = list(scene.objects)
     for ob in source:
         ob.hide_render = True
@@ -54,6 +56,11 @@ def poses(label, out=None):
         scene.collection.objects.link(copy)
         for piece in source:
             if piece.parent != rig:
+                continue
+            if piece.get("watchOption", "body") not in {
+                "body",
+                frame.get("suit", "black"),
+            }:
                 continue
             obj = piece.copy()
             obj.parent = copy
@@ -67,7 +74,12 @@ def poses(label, out=None):
             radians(frame.get("yaw", yaw)), 4, "Z"
         )
     bpy.context.view_layer.update()
-    stage(scene, out or label, 4.0, (0.0, 0.0, 2.172), (0, -9.0, 0.752), 8.02, False)
+    if len(frames) == 2:
+        stage(scene, out or label, 4.0, (0.0, 0.0, 1.022), (0, -9.0, 0.92), 4.15)
+    else:
+        stage(
+            scene, out or label, 4.0, (0.0, 0.0, 2.172), (0, -9.0, 0.752), 8.02, False
+        )
 
 
 if __name__ == "__main__":

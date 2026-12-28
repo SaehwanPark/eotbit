@@ -36,7 +36,7 @@ export function skeleton(name: string) {
   return new Joints(root);
 }
 
-export function watchMotion(body: 'Warden' | 'Ibex', age: number, speed = 0) {
+export function watchMotion(body: 'Warden' | 'Ibex', age: number, speed = 0, footing = false) {
   const j = skeleton(body);
   const beast = body === 'Ibex';
   const g = new Steps(() => 0, beast);
@@ -45,15 +45,21 @@ export function watchMotion(body: 'Warden' | 'Ibex', age: number, speed = 0) {
   let toeError = 0;
   for (let t = 0; t <= age; t++) {
     g.move(step.clone().multiplyScalar(t), 0, step);
-    pose(j, g, {
-      wind: speed ? Infinity : t,
-      time: t,
-      charge: 0,
-      hit: 0,
-      rushing: false,
-      stagger: 0,
-      scan: 0,
-    });
+    pose(
+      j,
+      g,
+      {
+        wind: speed ? Infinity : t,
+        time: t,
+        charge: 0,
+        hit: 0,
+        rushing: false,
+        stagger: 0,
+        scan: 0,
+      },
+      footing && t >= 32,
+      footing ? 'white' : 'black',
+    );
     if (!speed) {
       for (const name of beast
         ? ['HindhoofL', 'HindhoofR', 'ForehoofL', 'ForehoofR']
@@ -78,7 +84,7 @@ export function watchMotion(body: 'Warden' | 'Ibex', age: number, speed = 0) {
       { pos: bone.position.toArray(), q: bone.quaternion.toArray() },
     ]),
   );
-  return { body, age, bones, toeError, tip };
+  return { body, age, bones, toeError, tip, suit: footing ? 'white' : 'black' };
 }
 if (argv[1] && fileURLToPath(import.meta.url) === resolve(argv[1]) && argv[2]) {
   const set = [
@@ -97,12 +103,29 @@ if (argv[1] && fileURLToPath(import.meta.url) === resolve(argv[1]) && argv[2]) {
     [32, 140],
     [43, 140],
   ] as const;
+  const footing = [
+    [19, 0],
+    [32, 0],
+    [40, 0],
+    [25, 71],
+    [32, 71],
+    [44, 71],
+  ] as const;
+  const brace = [
+    [32, 29],
+    [40, -27],
+  ] as const;
   const poses =
-    argv[3] === '--scarf'
-      ? views.map(([age, yaw]) => ({
-          ...watchMotion('Warden', age),
+    argv[3] === '--footing' || argv[3] === '--brace'
+      ? (argv[3] === '--brace' ? brace : footing).map(([age, yaw]) => ({
+          ...watchMotion('Warden', age, 0, true),
           yaw,
         }))
-      : set;
+      : argv[3] === '--scarf'
+        ? views.map(([age, yaw]) => ({
+            ...watchMotion('Warden', age),
+            yaw,
+          }))
+        : set;
   writeFileSync(argv[2], JSON.stringify(poses), { flag: 'wx' });
 }

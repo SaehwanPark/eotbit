@@ -61,7 +61,10 @@ const shapes = (doc) =>
   );
 const a = shapes(raw),
   b = shapes(delivered);
-assert.equal(a.size, 47);
+assert.equal(a.size, 61);
+for (const option of ['black', 'white']) {
+  assert.equal(a.get('Warden_' + option + '_Ivory')?.getExtras().watchOption, option);
+}
 assert.equal(b.size, a.size);
 for (const [key, left] of a) {
   const right = b.get(key);

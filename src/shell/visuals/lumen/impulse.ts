@@ -1,4 +1,4 @@
-import { Vector3, type Line3, type Object3D } from 'three';
+import { Vector3, type Object3D } from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { GameEvent, World } from '../../../simulation/worldRuntime';
 import type { Watch } from '../watch/post';
@@ -18,7 +18,7 @@ type Impact = {
   struck?: { normal: Vector3; offset: Vector3 };
 };
 
-type Stroke = () => Line3;
+type Stroke = NonNullable<ReturnType<Watch['checkSwing']>>;
 export function impulse(
   w: World,
   r: Receiver,
@@ -86,7 +86,7 @@ export function impulse(
     const dark = (e.shot?.polarity ?? w.fighter.polarity) === 'black';
     const charge = e.source === 'charge';
     const hue = charge || (broken && !e.shot) ? 'gold' : dark ? 'black' : 'ice';
-    const strength = just ? 1.37 : aura ? 0.804 : 1;
+    const strength = just ? 1.37 : aura ? 0.804 : stroke?.white ? 0.68 : 1;
     if (e.shot) normal.copy(e.shot);
     else {
       const angle = e.incomingAngle ?? w.facing;
@@ -115,11 +115,19 @@ export function impulse(
       focus.y -= 0.172;
     } else {
       if (stroke) {
-        r.slash(focus, stroke());
+        const steel = stroke.edge();
+        r.slash(focus, steel);
         checked = tick;
-        // Hot chips leave across the face while the blade recoils.
-        to.copy(r.right).multiplyScalar(-0.88).addScaledVector(normal, 0.41).normalize();
-        spray.shed(focus, to, tick, 15, 'gold', 1.47, 1.38, true);
+        if (stroke.white) {
+          // Shed the chips below the descending edge and away from
+          // the hand. The narrow cold reflection stays on the blade.
+          to.subVectors(focus, steel.start).normalize();
+          to.y -= 1.15;
+          spray.shed(focus, to.normalize(), tick, 9, 'gold', 1.073, 0.912, true);
+        } else {
+          to.copy(r.right).multiplyScalar(-0.88).addScaledVector(normal, 0.41).normalize();
+          spray.shed(focus, to, tick, 15, 'gold', 1.47, 1.38, true);
+        }
       } else if (charge || e.source === 'slash') {
         // Side-on checks strike the rim towards the actual attacker.
         from.set(w.x, w.ground + hazards.playerHeight, w.z).addScaledVector(normal, 1.08);
@@ -135,7 +143,14 @@ export function impulse(
       contact.copy(focus);
       began = tick;
     }
-    spray.shed(focus, normal, tick, just ? 39 : broken ? 23 : 18, hue, strength);
+    spray.shed(
+      focus,
+      normal,
+      tick,
+      just ? 39 : broken ? 23 : stroke?.white ? 5 : 18,
+      hue,
+      strength,
+    );
     if (parry) spray.shed(focus, normal, tick, 17, 'rock', 0.944);
     live.push({
       at: focus.clone(),
