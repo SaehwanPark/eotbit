@@ -152,9 +152,9 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
       if (!edge || e.polarity !== 'white' || tick - wind !== 25) return;
       // The lead boot hits before the blade. Keep the mark on the
       // paving as the knee drives forward, as for the player's steps.
-      const sole = vector(0.016, -0.139, 0.144)
-        .applyQuaternion(j.at('FootL').direction)
-        .add(j.point('FootL'))
+      const sole = vector(-0.016, -0.139, 0.144)
+        .applyQuaternion(j.at('FootR').direction)
+        .add(j.point('FootR'))
         .applyMatrix4(root.matrix);
       stamp(sole, Math.PI - yaw, tick, 1.22);
     },

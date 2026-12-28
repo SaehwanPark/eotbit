@@ -64,7 +64,7 @@ export function cut(age: number) {
 }
 
 // From the white patrol drawing. The point is above the shoulder on
-// the gather. The left boot arrives at 25, the sternum at 32. The hips
+// the gather. The sword-side boot lands at 25, the sternum at 32. The hips
 // keep descending after the guard catches the sword.
 function overhand(age: number): ReturnType<typeof cut> {
   const line = (...keys: number[]) => measure(age, keys);
@@ -72,7 +72,7 @@ function overhand(age: number): ReturnType<typeof cut> {
     brace: line(0, 0.774, 1, 1, 1, 1, 1, 1, 0.653, 0),
     shoulder: line(0, -0.527, -1.018, -0.824, -0.196, 0.493, 0.953, 1.006, 0.392, 0),
     twist: line(0, -0.213, -0.371, -0.183, 0.172, 0.356, 0.474, 0.402, 0.094, 0),
-    shift: line(0, -0.096, -0.143, -0.086, 0.046, 0.142, 0.173, 0.149, 0.037, 0),
+    shift: line(0, 0.065, 0.046, -0.048, -0.142, -0.187, -0.221, -0.177, -0.048, 0),
     down: line(0, 0.062, 0.108, 0.143, 0.19, 0.236, 0.265, 0.231, 0.066, 0),
     drive: line(0, -0.067, -0.101, -0.046, 0.081, 0.168, 0.197, 0.142, 0.046, 0),
     x: line(-0.355, -0.479, -0.541, -0.576, -0.547, -0.298, 0.309, 0.507, 0.012, -0.355),
@@ -96,25 +96,28 @@ function feet(
   const right = s < 0;
   const name = limb('Foot', s);
   const ankle = j.rest(name);
-  const time = right ? ramp(age, 1, 14) : ramp(age, 10, white ? 25 : 29);
-  const transfer = time * (1 - ramp(age, right ? 46 : 49, 64));
-  const spread = white ? (right ? 0.216 : 0.199) : right ? 0.256 : 0.254;
-  const stride = white ? (right ? -0.192 : 0.364) : right ? -0.181 : 0.257;
+  // A rightward step brings the sword knee out from behind the
+  // opposing cloak. Keep the other stance on the black patrol.
+  const rear = white ? !right : right;
+  const time = rear ? ramp(age, 1, 14) : ramp(age, 10, white ? 25 : 29);
+  const transfer = time * (1 - ramp(age, rear ? 46 : 49, 64));
+  const spread = white ? (right ? 0.433 : 0.201) : right ? 0.256 : 0.254;
+  const stride = white ? (right ? 0.223 : -0.24) : right ? -0.181 : 0.257;
   ankle.x += s * transfer * spread;
   ankle.z += (right ? -0.034 : 0.041) + transfer * stride;
   const plant = g.step(name, ankle, right ? 0.5 : 0, 1 - brace);
   const step = walking ? 0 : Math.sin(transfer * Math.PI);
-  plant.target.y += step * (right ? 0.047 : 0.081);
+  plant.target.y += step * (rear ? 0.047 : 0.081);
   const sole = turn(
-    s * (0.075 + transfer * (right ? 0.416 : 0.037)),
-    plant.roll * 0.835 + step * (right ? 0.106 : -0.067),
+    s * (0.075 + transfer * (white ? (right ? 0.55 : 0.294) : right ? 0.416 : 0.037)),
+    plant.roll * 0.835 + step * (rear ? 0.106 : -0.067),
     0,
   );
-  if (white && right) {
+  if (white && rear) {
     // Rock about the toe of the actual sole, not the ankle. The far
     // edge starts to rise 205 mm ahead of the rest pivot (leg.py).
     const push = ramp(age, 21, 33) * (1 - ramp(age, 37, 46));
-    const toe = vector(-0.023, -0.139, 0.207);
+    const toe = vector(0.023, -0.139, 0.207);
     plant.target.add(toe.clone().applyQuaternion(sole));
     sole.multiply(turn(0, push * 0.279));
     plant.target.sub(toe.applyQuaternion(sole));
@@ -221,7 +224,7 @@ export function warden(j: Joints, g: Steps, a: Action, checked = false, suit: Po
       c[key] = mix(mix(touch[key], back[key], pull), rest[key], loose);
     }
   }
-  const leaving = g.recovery(age);
+  const leaving = g.recovery(age, white ? 0.5 : 0);
   const stance = leaving ? mix(age, 64, leaving) : age;
   const brace = c.brace * (1 - leaving);
   const beat = Math.sin(a.time * 0.043);
@@ -280,6 +283,9 @@ export function warden(j: Joints, g: Steps, a: Action, checked = false, suit: Po
   );
   wish.y += 0.148 * a.stagger;
   wish.z += 0.184 * a.stagger;
+  // The hips can still be driving forward as the wrist yields. Keep
+  // space in front of the shoulder so the elbow never folds through it.
+  if (white && checked && age > 32) wish.z = Math.max(wish.z, hand.z + 0.201 * c.brace);
   // The blade and grip share this hand frame through the entire recovery.
   const swingArm = wish.clone().sub(hand);
   if (swingArm.length() > 0.48) wish.copy(hand).add(swingArm.setLength(0.48));
@@ -304,9 +310,9 @@ export function warden(j: Joints, g: Steps, a: Action, checked = false, suit: Po
   if (white) {
     // Pull the free hand back past the hip plate, never through its hinge.
     const pull = ramp(age, 23, 31) * c.brace;
-    counter.x += 0.096 * pull;
-    counter.y += 0.062 * pull;
-    counter.z -= 0.084 * pull;
+    counter.x += 0.244 * pull;
+    counter.y -= 0.008 * pull;
+    counter.z -= 0.095 * pull;
   }
   j.hinge('UpperL', 'ForeL', 'HandL', counter, vector(0.764, -0.17, -0.787));
   const relax = j
