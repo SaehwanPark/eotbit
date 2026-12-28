@@ -1,0 +1,157 @@
+import { Vector3 } from 'three';
+import type { World } from '../../../simulation/worldRuntime';
+import { bar } from './brace';
+import { type HeadingFrame } from './heading';
+import { blade, blend, ease, foot, mix, sides, study, turn, type Pose } from './pose';
+import { gather, Stance } from './stance';
+import { pacePose, Rhythm, type Pace } from './stride';
+
+function idle(tick: number, locked: boolean) {
+  const p = study('guard');
+  const t = tick * 0.029;
+  const air = Math.sin(t) + 0.19 * Math.sin(2 * t - 0.8);
+  const drift = Math.sin(t * 0.53);
+  p.seat.z += 0.004 * air;
+  p.seat.x += 0.014 * drift;
+  p.hips.z += 0.98 * drift;
+  p.ribs.x += 1.75 * drift;
+  p.ribs.y -= 0.93 * air;
+  p.grip.z += 0.008 * air;
+  p.grip.x += 0.008 * drift;
+  p.look.x += 1.26 * Math.sin(t * 0.43 + 0.42);
+  p.sword.premultiply(turn(0.44 * drift, -1.2 * Math.sin(t - 0.45), 0.97 * air));
+  if (locked) {
+    p.seat.z -= 0.042;
+    p.ribs.x += 8;
+    p.grip.y -= 0.088;
+    p.grip.x += 0.094;
+    p.grip.z += 0.029;
+    p.sword = blade([-0.419, -0.895, 0.144]);
+  }
+  return p;
+}
+
+export function gait(world: World, h: HeadingFrame): Pace | undefined {
+  if (h.distance <= 0.0005 || world.fighter.airborne) return;
+  if (world.fighter.action.kind === 'GUARD') return 'guard';
+  if (world.fighter.action.kind === 'LOCOMOTION')
+    return world.fighter.sprinting ? 'sprint' : 'walk';
+  return undefined;
+}
+
+export class Locomotion {
+  private readonly rhythm = new Rhythm();
+  private readonly contact = new Stance();
+
+  reset() {
+    this.rhythm.advance(undefined, 0);
+    this.contact.reset();
+  }
+
+  pose(world: World, h: HeadingFrame, pace: Pace | undefined, from: Pose, time: number) {
+    const { fighter, tick } = world;
+    const bracing = fighter.action.kind === 'GUARD';
+    this.rhythm.advance(pace, h.distance);
+    const travel = h.bias !== 0 && !world.locked && !bracing ? new Vector3(0, -1, 0) : h.direction;
+    const target = pace ? pacePose(pace, this.rhythm.phase, travel) : idle(tick, !!world.locked);
+    if (bracing) bar(target, !!pace);
+    const pivot = Math.abs(h.bias);
+    if (pivot > 0) {
+      target.seat.z -= 0.105 * pivot;
+      target.hips.x -= 21 * h.bias;
+      target.ribs.x += 11 * h.bias;
+      target.look.x -= 26 * h.bias;
+      target.grip.z -= 0.093 * pivot;
+      target.sword.premultiply(turn(16 * h.bias));
+      target.draft.y += 15 * h.bias;
+    }
+    const t = time + 1;
+    const duration = bracing ? 8 : pace ? 9 : 16;
+    const body = ease(-0.3, duration * 0.78, t);
+    const torso = ease(0, duration * 0.91, t),
+      arms = ease(0.2, duration, t);
+    const p = blend(
+      from,
+      target,
+      body,
+      torso,
+      arms,
+      ease(0.55, duration, t),
+      body,
+      ease(1, duration + 3, t),
+    );
+    if (pace) {
+      // The legs enter the first support phase faster than the carried load.
+      for (const { slot } of sides) {
+        const boot = target.feet[slot];
+        const start = from.feet[slot];
+        const k = ease(0, 6, t);
+        p.feet[slot] = {
+          ...boot,
+          x: mix(start.x, boot.x, k),
+          y: mix(start.y, boot.y, k),
+          clearance: mix(start.clearance, boot.clearance, k),
+          pitch: mix(start.pitch, boot.pitch, k),
+          yaw: mix(start.yaw, boot.yaw, k),
+          aim: mix(start.aim, boot.aim, k),
+        };
+      }
+    } else {
+      p.feet = target.feet;
+      if (t < 14) gather(from, p, t);
+      const catchWeight = ease(0, 4, t) * (1 - ease(4, 14, t)) * (bracing ? 0.32 : 1);
+      p.seat.z -= 0.088 * catchWeight;
+      p.seat.y -= 0.056 * catchWeight;
+      p.grip.z -= 0.094 * catchWeight;
+      p.grip.y += 0.064 * catchWeight;
+      p.ribs.y += 7 * catchWeight;
+    }
+    return p;
+  }
+  support(p: Pose, last: Pose, h: HeadingFrame) {
+    this.contact.carry(p, last, h);
+  }
+}
+
+// Evasion is a long low bound or a shorter lateral step with target lock.
+// The leading foot catches the weight as the actual displacement winds down.
+export function bound(from: Pose, world: World, h: HeadingFrame) {
+  const { action, age } = world.fighter;
+  if (action.kind !== 'DODGE') return from;
+  const f = (age + 1) / action.duration;
+  const run = study('sprint');
+  const { x, y } = h.direction;
+  const drive = ease(0, 0.22, f),
+    catching = ease(0.52, 0.87, f);
+  const low = drive * (1 - 0.83 * ease(0.77, 1, f));
+  const side = Math.abs(x) > 0.34 ? Math.sign(x) : -1;
+  run.seat.set(0.066 * x * low, 0.043 * y * low, 0.989 - 0.197 * low);
+  run.hips.set(side * 11, 11, 4 * x);
+  run.ribs.set(-14 + 8 * side, 20 - y * 13, -14 * x);
+  run.look.set(0, 12, -6 * x);
+  run.grip.set(-0.299 + 0.083 * x, -0.494, 1.346 - low * 0.24);
+  run.sword.premultiply(turn(-14 * side, 7, -12 * side));
+  for (const s of sides) {
+    const ahead = s.sign === side;
+    const reach = ahead ? mix(0.21, 0.38, catching) : mix(-0.635, -0.299, catching);
+    run.feet[s.slot] = foot([
+      s.sign * 0.13 + x * reach,
+      y * reach + x * s.sign * 0.129,
+      ahead ? 0.129 * (1 - catching) : 0.126 * ease(0.05, 0.29, f) * (1 - ease(0.64, 1, f)),
+      s.sign * 7 + x * 13,
+      ahead ? mix(17, -6, catching) : mix(58, 28, catching) * Math.max(0, -y),
+      s.sign * 12 + x * 11,
+    ]);
+  }
+  const b = blend(
+    from,
+    run,
+    drive,
+    ease(0, 0.26, f),
+    ease(0.02, 0.3, f),
+    ease(0.04, 0.35, f),
+    ease(-0.04, 0.19, f),
+  );
+  b.length = mix(from.length, 0.94, drive);
+  return b;
+}

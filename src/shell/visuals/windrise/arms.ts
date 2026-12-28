@@ -87,7 +87,26 @@ function lames(
   }
 }
 
-export function connectArms(p: Pose, frames: Frames, q: Quaternion) {
+// The two useful roll references (elbow plane and gauntlet) can cross
+// the antipode. Carry the last frame along the changing limb axis first,
+// then admit the twist the leather can follow. Endpoints stay exact.
+export class Swivel {
+  private last = new Map<string, Quaternion>();
+  carry(name: string, axis: Vector3, goal: Quaternion, limit: number) {
+    const previous = this.last.get(name);
+    let next = goal;
+    if (previous) {
+      const from = travel(axis, previous),
+        to = travel(axis, goal);
+      const moved = new Quaternion().setFromUnitVectors(from, to).multiply(previous);
+      next = moved.rotateTowards(goal, limit * deg);
+    }
+    this.last.set(name, next);
+    return next;
+  }
+}
+
+export function connectArms(p: Pose, frames: Frames, q: Quaternion, twist?: Swivel) {
   const rib = frames.get('Rib')!;
   let correction = 0;
   let hands = sides.map((s) => hold(p, s, rib));
@@ -109,17 +128,21 @@ export function connectArms(p: Pose, frames: Frames, q: Quaternion) {
   );
   for (const side of sides) {
     const { id, slot } = side;
-    const { a, b, base, end } = arms[slot]!;
+    const { a, b, c, base, end } = arms[slot]!;
     const { top, joint, wrist, centre, palm, rotation } = hands[slot]!;
     const down = travel(a.clone().sub(b).normalize(), q);
     const upperAxis = top.clone().sub(joint).normalize();
     const swing = new Quaternion().setFromUnitVectors(down, upperAxis).multiply(q);
     const hinge = joint.clone().sub(top.clone().lerp(wrist, 0.5));
-    const upper = swing.clone().slerp(align(upperAxis, hinge).multiply(base), 0.61);
+    const arm = swing.clone().slerp(align(upperAxis, hinge).multiply(base), 0.61);
+    const upper = twist ? twist.carry('Sleeve.' + id, a.clone().sub(b).normalize(), arm, 14) : arm;
     const lowerAxis = joint.clone().sub(wrist);
     const aligned = align(lowerAxis, hinge).multiply(end);
     const pronated = align(lowerAxis, travel(Y, rotation)).multiply(end);
-    const lower = aligned.slerp(pronated, 0.27);
+    const sleeve = aligned.slerp(pronated, 0.27);
+    const lower = twist
+      ? twist.carry('Forearm.' + id, b.clone().sub(c).normalize(), sleeve, 18)
+      : sleeve;
     const forearm = place(b, joint, lower);
     frames.set('Sleeve.' + id, place(a, top, upper));
     frames.set('Fold.' + id, place(b, joint, upper.clone().slerp(lower, 0.49)));

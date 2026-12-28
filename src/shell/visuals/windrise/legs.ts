@@ -3,6 +3,8 @@ import { rest } from './fitData';
 import {
   align,
   deg,
+  ease,
+  X,
   rotation,
   saturate,
   sidePoint,
@@ -69,7 +71,16 @@ export function connectLegs(p: Pose, frames: Frames) {
     const back = travel(Y, turn(step.aim));
     const { joint } = bend(start, foot, back.clone().negate(), upper, lower);
     const thigh = align(start.clone().sub(joint), back).multiply(base);
-    const shin = align(joint.clone().sub(foot), back).multiply(end);
+    // With a recovered heel the shin can pass through horizontal. Projecting
+    // world-back onto it there reverses the shin by half a turn. Transport
+    // the knee's transverse axis until the shin is upright again.
+    const shank = joint.clone().sub(foot).normalize();
+    const transverse = travel(X, turn(step.aim));
+    const facing = shank
+      .clone()
+      .cross(transverse)
+      .lerp(back, ease(0.1, 0.365, shank.z));
+    const shin = align(shank, facing).multiply(end);
     const angle = thigh.clone().slerp(shin, 0.56);
     frames.set('Thigh.' + id, place(a, start, thigh));
     frames.set('Knee.' + id, place(b, joint, angle));
