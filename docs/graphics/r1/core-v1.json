@@ -1,0 +1,10 @@
+{
+  "output": "art/rebuild/sheets/core-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/keeper-v1.png",
+    "docs/concept-art/monolith-beam.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Design a highly realistic production detail plate derived from the SAME single Eotbit hovering basalt boss in the FIRST reference, matching original image 2 closely. Wide 2:1. Match precise stone geometry, direction of splits, center and scale from the front of the first plate. Top left large closeup of the unlit firing aperture at front view, dark concentric recessed lens, concentric carved broken circular stone ring divided by four radial openings at 12, 3, 6 and 9 o'clock, short fine radial score marks. Top center the SAME aperture, viewed 3/4 in white mode, a white hot center and four thin cool cyan lit arcs, the origin of a single straight bright beam projecting FROM CENTER outward toward the camera at a slight angle, no stray energy. Top right same exact geometry in black mode, recessed black core with very thin crimson edges at same points. Lower left: three separated smaller floating pieces of one side, top long diagonally cut splinter with a pale slit, middle outward-pointing chevron (its point faces away from center) with a small inner channel, bottom oblique sliver, exactly as the master. Lower middle: 3/4 stone seam detail with machined dark inset ring bearing and clearance gap between two adjacent massive plates showing how one rotates about the central core. Lower right: two macro material crops with little palette swatches beneath each: fractured dark blue-grey porous cleaved basalt with chipped bevel and hairline crack, polished very dark channel with a narrow incised pale accent. Restrained, ancient, monumental and massive. Soft light, pale gray neutral background, no labels or diagram arrows, no additional symbols, gold or environmental details. Korean heading only \"엇빛 · 코어와 부유석\" and \"보완 디자인\"."
+}

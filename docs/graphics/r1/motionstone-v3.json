@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/motionstone-v3.png",
+  "inputs": [
+    "art/rebuild/sheets/motionstone-v2.png",
+    "art/rebuild/sheets/motionstone-v1.png",
+    "art/rebuild/sheets/keeper-v1.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Keep both LEFT views of FIRST Eotbit hovering stone study as they are. Alter ONLY RIGHT two views, same 2:1 sheet. Upper right: float the left and right CHEVRON WITH BLACK DIAMOND PAIRS away from boss and downwards diagonally. Those two chevron + red-black-diamond pairs float at height of LOWER small diagonal satellites far outside, at x=1030 and x=1630 and y=315 on this sheet 1774x887. Keep those exact same bands of lower satellite height from reference TWO. The diamonds center at CHEVRON height, NOT floor. Keep chevron quantity. Bottom right: UNDO the two very broad outspread spikes and the stubby central pair of spikes. Use body silhouette from THIRD reference's front view instead with exactly two lower tapered stone slabs same length as top two. The whole central body tilted away and foreshortened slightly to fit. Thin vertical slit, single unlit dark aperture visible, bottom very slightly open; no extra legs, no flush-to-ground extensions. All six small satellites remain. One pair only below the central ring, they cannot grow additional legs. Keep first image's two LEFT poses exactly unchanged with all six floating segments each, title \"엇빛 · 선돌지기 자세\" and \"보완 디자인\". Large, wide 2:1, same stone detail from first two references."
+}

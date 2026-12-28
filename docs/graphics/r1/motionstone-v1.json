@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/motionstone-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/keeper-v1.png",
+    "docs/concept-art/monolith-beam.jpeg",
+    "art/rebuild/sheets/core-v1.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Use first sheet as the exact geometry of one and the same Eotbit hovering monolith, second source as reference for white light and one narrow HORIZONTAL elliptical orbit crossing core height, third for close detail. Create a wide 2:1 sheet of four isolated views of its attack posture changes, 2 by 2 on a muted matte cold gray studio floor with only a tiny contact shadow under each. Keep the same four long tapered, cleft, chipped stone slabs, radial grooves, ring and 3 floating smaller stones on each side in all four panels, no extra shards. Always full body in frame. The top-left view shows a 3/4 front view of the beam windup: two upper slabs open by a few degrees, light drawing toward a white point in the circular aperture. Thin cyan elliptical orbit around waist as in provided original. Top-right is the front view of a different attack. Black-red mode. The two small middle chevron stones have slid away to the sides and down to halfway between ground and core, now each about THREE main body half-widths from center. A tiny black octahedron with razor-thin red edge forms at each of these TWO low side points, no beam. The other four diagonal floating stones remain close. Lower left: original stone pitching its top forward in side three-quarter view, poised for a rush. The six stones fold closer to the main body. One thin low soft GOLD ring radiates on the floor only here, WITHOUT projectile, no gold in its dark stone. Lower right: the same boss has sunk down, unlit, exposed after stagger, side pieces and lower slabs angled outward to avoid penetrating ground. No beam, no circles. A wide gap remains visible between each piece. Thick weathered stone, directional skylight on edges, quiet heavy proportions. Do not add props, people, lettering except small heading \"엇빛 · 선돌지기 자세\" with subtitle \"보완 디자인\"."
+}

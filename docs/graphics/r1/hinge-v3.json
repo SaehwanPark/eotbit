@@ -1,0 +1,9 @@
+{
+  "output": "art/rebuild/sheets/hinge-v3.png",
+  "inputs": [
+    "art/rebuild/sheets/hinge-v2.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Keep the entire Eotbit sheet identical except one tiny correction: add ONE and only ONE small short horizontal rectangular stone resting on the floor BELOW the TIPPED main body, in the clear space at screen x=1310 y=755 (centered at 74 percent of width, 85 percent down). Match the small loose horizontal basalt bar on ground at x=900 y=670 of the second panel. New stone should be about 140 px long and 41 pixels thick, horizontal, matte chipped stone, tiny contact shadow. Restore no other shapes, preserve existing six-piece left figure and five separate pieces on the right, the tilted core, Korean title \"엇빛 · 부채꼴 탄과 무방비\" and \"보완 디자인\" and aspect 2:1, textures and lighting. Do not remove anything."
+}

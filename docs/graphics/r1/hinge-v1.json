@@ -1,0 +1,12 @@
+{
+  "output": "art/rebuild/sheets/hinge-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/keeper-v1.png",
+    "art/rebuild/sheets/core-v1.png",
+    "art/rebuild/sheets/motionstone-v3.png",
+    "docs/concept-art/monolith-beam.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Make a TWO panel studio design reference for ONE AND THE SAME Eotbit stone mechanism from these references. Wide 2:1. Resting shape and textures from first reference. On left, full FRONT view of its white fan shot just BEFORE launch. Four chipped great slabs, six little satellite stones. The circular aperture remains dark with four narrow pale arcs, a SINGLE small white-cyan glowing ball is forming in FRONT of the LOWER slit halfway down from the center to the ground, illuminating the inside edges of the lower cleft only. No horizontal glowing orbit, no laser. On right: same design LOWERED after being stunned, in a steep side 3/4 view, front points toward camera LEFT. The entire tall rigid monolith has now fallen over to lean dramatically like a domino tipped 45 degrees toward the RIGHT, its top to the right and its bottom nearly touching floor left. Whole slab shape diagonal, seen from nearly SIDE ON. It must look incapacitated and aimless, with UNLIT open central aperture lowered and pointing up toward upper left, six small stone satellites scattered beside it. Identical shapes, four main stone plates, their grooves and center matching the master. No extra rocks, no debris or smoke. This is a clear posture study with soft shadow below, same studio slate grey backdrop as third sheet, highest detail, natural blue-gray porous faceted basalt. Avoid other effects and colors. No text except small white heading \"엇빛 · 부채꼴 탄과 무방비\" and \"보완 디자인\" above in Korean, upper left."
+}
