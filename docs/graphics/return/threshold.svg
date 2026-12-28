@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1536 694" width="1536" height="694" font-family="Apple SD Gothic Neo, Nanum Gothic, sans-serif">
+  <title>선돌지기 · 문에서 첫 백탄까지</title>
+  <desc>후방 구도 세 컷과 같은 축척의 무발광 자세. 문 밖에서는 검이 중앙을 가른다. 두 윗판이 양쪽으로 들리고 하늘이 보인다. 윗판이 맞물릴 때 아래 열린 틈에서 백탄이 나온다.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#31495d"/><stop offset=".7" stop-color="#a0b4c2"/><stop offset="1" stop-color="#c3d3d8"/>
+    </linearGradient>
+    <linearGradient id="road" x2=".32" y2="1">
+      <stop stop-color="#657681"/><stop offset="1" stop-color="#253440"/>
+    </linearGradient>
+    <linearGradient id="shoulder" x2="1" y2=".2">
+      <stop stop-color="#17252e"/><stop offset="1" stop-color="#435663"/>
+    </linearGradient>
+    <radialGradient id="penumbra">
+      <stop stop-color="#091722" stop-opacity=".95"/><stop offset="1" stop-color="#0d1926" stop-opacity="0"/>
+    </radialGradient>
+    <g id="court">
+      <rect width="480" height="112" fill="url(#sky)"/>
+      <path fill="#c3ced2" opacity=".3" d="M251 51l90-23 58 2 77-19-52 31-67 8-52 13z"/>
+      <path fill="#8396a2" d="M0 81L87 56l49 18 67 4 67 6 48-12 27-2 68-25 67 7v64H0"/>
+      <path fill="#485d69" d="M0 32l52 9 10 5 40 10 19 27 39 13 64 4 53-3 68-9 53-14 82-14v65H0"/>
+      <path fill="#b1c1c5" opacity=".37" d="M64 106l64-17 83 5 122-7 147-27v52z"/>
+      <path fill="#34444b" d="M0 103l45-10 44 4 11-6 27 5 14-1 1-20 6-4 7 3 3 24 22-3 26 6 55-4 34 2 11-3 3-15 10 2 1 14 9 3 70-5 38 8 3-26 7-4 6 7 1 22 26 4v164H0"/>
+      <path fill="url(#road)" d="M195 102l90-1 125 17-67 26 62 12-59 18 98 42-46 26 42 28H24l84-27-36-44 50-17-10-21 27-26-57-13z"/>
+      <path fill="none" stroke="#1e3039" stroke-opacity=".75" stroke-width="2" d="M138 137l100-4 107 5m-224 42 144 2 98-9M83 218l95-2 85 5 134-19m-100 68-34-49 2-39-38-48m-65 138 16-56-19-35 40-45"/>
+      <path fill="#a5bbc4" opacity=".42" d="M200 144l25-5 55 4-43 3 14 3-59 2zm-10 46 84-4 10 8-35-2-57 8zm11 42 53-4-10 6-30 3z"/>
+      <ellipse cx="232" cy="116" rx="36" ry="4.6" fill="#80939c"/>
+      <path d="M203 118l18-3 6 2 22-2 17 2-19 2-16-1-11 2z" fill="#a5b8c3"/>
+    </g>
+    <g id="runner">
+      <path fill="#121f2b" d="M-7-4l6-5 7 3 2 13-6 4 12 3 10 7 11 1-1 6-12 1-8-4-6 15 8 15-2 21 5 6H8L6 60-2 47l-5 20-2 24-9 3 5-35-6-24-3-16 15-9z"/>
+      <path fill="#1c2c3b" d="M5 12l-21 2-22 32-38 23 19-2-11 7 21-4 8 1 23-15L-6 42z"/>
+      <path fill="#405262" d="M-5-3l4-4 5 2 2 4-6-2-5 4zm-9 22 12-6-9 14-37 35 24-29z"/>
+      <path fill="none" stroke="#cdffff" stroke-width="1.85" d="M33 23l34-65"/>
+      <path fill="none" stroke="#679eb0" d="M-7 20l6 4 6-5"/>
+    </g>
+    <g id="plate">
+      <path fill="url(#shoulder)" d="M4-73l4-2 13 10 8 30 4 3 2 11 9 9 1 10H20A20 20 0 0 0 3-20L2-39l2-6-2-12z"/>
+      <path fill="#657b85" d="M8-75l13 10 8 30-5-3-6-24zM35-21l9 9 1 10-7-2z"/>
+      <path fill="none" stroke="#162731" stroke-width="1.4" d="M6-50l6 5-2 5 12 12 7-4M16-14l10-10 8 3"/>
+    </g>
+    <path id="outer" fill="#263a47" d="M-7 12l4-18 6-9 6 3-3 16-8 11z"/>
+    <path id="cheek" fill="#21303c" d="M-3-8l8 7-6 9-5-3 3-6-3-5z"/>
+    <g id="rest">
+      <use xlink:href="#plate"/>
+      <use xlink:href="#plate" transform="scale(1 -.92)"/>
+      <use xlink:href="#outer" transform="translate(59 -40) rotate(-44)"/>
+      <use xlink:href="#cheek" transform="translate(61 0)"/>
+      <use xlink:href="#outer" transform="translate(54 37)"/>
+    </g>
+    <g id="lift">
+      <use xlink:href="#plate" transform="translate(10 -17) rotate(23 12 -12)"/>
+      <use xlink:href="#plate" transform="translate(10 0) rotate(-15 12 12) scale(1 -.92)"/>
+      <use xlink:href="#outer" transform="translate(83 -54) rotate(-30)"/>
+      <use xlink:href="#cheek" transform="translate(87 -8)"/>
+      <use xlink:href="#outer" transform="translate(78 27) rotate(-22)"/>
+    </g>
+    <g id="strike">
+      <use xlink:href="#plate"/>
+      <use xlink:href="#plate" transform="translate(5 0) rotate(-9 12 12) scale(1 -.92)"/>
+      <use xlink:href="#outer" transform="translate(74 -42) rotate(-37)"/>
+      <use xlink:href="#cheek" transform="translate(74 1)"/>
+      <use xlink:href="#outer" transform="translate(72 40)"/>
+    </g>
+    <g id="core">
+      <circle r="21" fill="#182b38"/><circle r="14" fill="none" stroke="#495e69" stroke-width="3"/><circle r="7" fill="#091821"/>
+    </g>
+    <g id="closed"><use xlink:href="#core"/><use xlink:href="#rest"/><use xlink:href="#rest" transform="scale(-1 1)"/></g>
+    <g id="open"><use xlink:href="#core"/><use xlink:href="#lift"/><use xlink:href="#lift" transform="scale(-1 1)"/></g>
+    <g id="release"><use xlink:href="#core"/><use xlink:href="#strike"/><use xlink:href="#strike" transform="scale(-1 1)"/></g>
+    <g id="shot" fill="#edfaff" stroke="#81c8df" stroke-width=".85"><circle r="2.7"/></g>
+  </defs>
+  <rect width="1536" height="694" fill="#101e29"/>
+  <g fill="#e0edf1" font-weight="bold">
+    <text x="30" y="47" font-size="26">선돌지기　/　문에서 첫 백탄까지</text>
+    <text x="1506" y="45" text-anchor="end" font-size="16" fill="#9cb5be">바람마루　　R5 → R6　　·　　구도 연구  01</text>
+  </g>
+  <g transform="translate(30 76)">
+    <use xlink:href="#court"/>
+    <ellipse cx="224" cy="116" rx="43" ry="7" fill="url(#penumbra)"/>
+    <use xlink:href="#closed" transform="translate(231 90) scale(.34)"/>
+    <path d="M25 143Q250 127 454 148" stroke="#80bed3" stroke-width="9" opacity=".65" fill="none"/>
+    <path d="M25 139Q250 123 454 144" stroke="#d5faff" stroke-width="2" fill="none"/>
+    <use xlink:href="#runner" transform="translate(183 110) scale(1.14)"/>
+  </g>
+  <g transform="translate(528 76)">
+    <use xlink:href="#court"/>
+    <path fill="#b3c8ce" d="M209 118l14-4 11 2 3-3 15 4-10 1-7-1-17 3z"/>
+    <ellipse cx="196" cy="118" rx="49" ry="8" fill="url(#penumbra)"/>
+    <ellipse cx="249" cy="116" rx="34" ry="6" fill="url(#penumbra)"/>
+    <use xlink:href="#open" transform="translate(231 86) scale(.42)"/>
+    <use xlink:href="#runner" transform="translate(181 114) scale(1.14)"/>
+  </g>
+  <g transform="translate(1026 76)">
+    <use xlink:href="#court"/>
+    <ellipse cx="221" cy="116" rx="45" ry="7.5" fill="url(#penumbra)"/>
+    <use xlink:href="#release" transform="translate(231 84) scale(.43)"/>
+    <g transform="translate(231 108)">
+      <use xlink:href="#shot" x="-49" y="-4"/><use xlink:href="#shot" x="-42" y="-2"/><use xlink:href="#shot" x="-33"/><use xlink:href="#shot" x="-23" y="2"/><use xlink:href="#shot" x="-12" y="3"/><use xlink:href="#shot" y="3.5"/><use xlink:href="#shot" x="12" y="3"/><use xlink:href="#shot" x="23" y="2"/><use xlink:href="#shot" x="33"/><use xlink:href="#shot" x="42" y="-2"/><use xlink:href="#shot" x="49" y="-4"/>
+    </g>
+    <use xlink:href="#runner" transform="translate(183 114) scale(1.12)"/>
+  </g>
+  <g fill="#e4eff2" font-size="20" font-weight="bold">
+    <text x="31" y="384">01　문 밖</text><text x="529" y="384">02　경계 통과</text><text x="1027" y="384">03　첫 발사</text>
+  </g>
+  <g fill="#afc5cf" font-size="16">
+    <text x="31" y="415">두 판이 선 채 낮게 뜬다. 검이 가운데를 지난다.</text>
+    <text x="529" y="415">양쪽 어깨가 들리고 그늘 사이로 젖은 돌이 보인다.</text>
+    <text x="1027" y="415">위가 닫히며 열린 아래쪽에서 흰 탄이 퍼진다.</text>
+  </g>
+  <rect x="30" y="443" width="1476" height="187" fill="#afc0c8"/>
+  <path stroke="#869ca7" d="M519 454v165m498-165v165"/>
+  <g transform="translate(270 542)"><use xlink:href="#closed"/></g>
+  <g transform="translate(768 542)"><use xlink:href="#open"/></g>
+  <g transform="translate(1266 542)"><use xlink:href="#release"/></g>
+  <g fill="#afc5cf" font-size="15">
+    <text x="31" y="666">무발광 정면　·　같은 축척에서 본 윗판의 간격과 아랫판의 각도</text>
+    <text x="1506" y="666" text-anchor="end">보완 디자인　/　원화의 빔 발사 전 동작</text>
+  </g>
+</svg>
