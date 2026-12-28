@@ -5,7 +5,7 @@ from pathlib import Path
 import bpy
 from layout import MAPS, PIVOTS, PORTS, STORE
 
-PARTS = ("arch-v2", "hub-v2", "pendants-v2", "cipher-v1")
+PARTS = ("arch-v2", "hub-v2", "pendants-v2", "cipher-v2")
 
 
 def build():

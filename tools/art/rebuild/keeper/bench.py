@@ -142,6 +142,7 @@ def examine(
     hues=None,
     slate=False,
     poses=None,
+    plane=None,
 ):
     scene = bpy.context.scene
     bpy.context.view_layer.update()
@@ -149,12 +150,27 @@ def examine(
     for original, _ in study:
         original.hide_render = True
     count = len(angles)
+    widths = cell if isinstance(cell, list) else [cell] * count
+    total = sum(widths)
+    if plane:
+        height_offset, angle = plane
+        level = Matrix.Rotation(radians(angle), 4, "X")
+        bpy.ops.mesh.primitive_plane_add(
+            size=total * 2, location=level @ Vector((0, 0, height_offset)), rotation=(radians(angle), 0, 0)
+        )
+        stone = bpy.data.materials.new("Neutral plane")
+        stone.diffuse_color = (0.037, 0.051, 0.069, 1)
+        stone.use_nodes = True
+        node = stone.node_tree.nodes.get("Principled BSDF")
+        node.inputs["Base Color"].default_value = (0.037, 0.051, 0.069, 1)
+        node.inputs["Roughness"].default_value = 0.873
+        bpy.context.object.data.materials.append(stone)
     for i, angle in enumerate(angles):
         if isinstance(angle, tuple):
             yaw, pitch = angle
         else:
             yaw, pitch = angle, 0
-        loc = Matrix.Translation(((i - 0.5 * (count - 1)) * cell, 0, 0))
+        loc = Matrix.Translation((sum(widths[:i]) + widths[i] * 0.5 - total * 0.5, 0, 0))
         facing = Matrix.Rotation(radians(pitch), 4, "X") @ Matrix.Rotation(radians(-yaw), 4, "Z")
         axis = loc @ facing @ Matrix.Translation(-Vector(target))
         offsets = poses[i] if poses else {}
@@ -178,10 +194,10 @@ def examine(
             item.matrix_world = axis @ offsets.get(handle, Matrix.Identity(4)) @ pose
             if hues:
                 signal(item, hues[i])
-    sky(scene, cell * count, slate)
+    sky(scene, total, slate)
     eye = camera(scene)
     eye.data.type = "ORTHO"
-    eye.data.ortho_scale = max(span, count * cell)
+    eye.data.ortho_scale = max(span, total)
     eye.location = 0, -24, 0
     eye.rotation_euler = pi / 2, 0, 0
-    expose(scene, tag, round(height * count * cell / span), height)
+    expose(scene, tag, round(height * total / span), height)

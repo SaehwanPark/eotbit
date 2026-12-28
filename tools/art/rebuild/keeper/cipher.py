@@ -1,4 +1,4 @@
-"""Broken lines of light cut from the motifs of Eotbit's own seal."""
+"""Two continuous filaments and a band of characters from Eotbit’s own seal."""
 
 from math import pi
 
@@ -26,7 +26,7 @@ class Chisel:
             bisector[-1] = d[-2]
         a = unit(np.cross(bisector, axis))
         b = np.cross(bisector, a)
-        v = 6
+        v = 12
         t = 2 * pi * np.arange(v)[:, None] / v
         profile = a[:, None, :] * np.cos(t) + b[:, None, :] * np.sin(t)
         verts = (q[:, None, :] + width * profile).reshape(-1, 3)
@@ -91,8 +91,8 @@ def build():
     pivot = group("Halo")
     lines = Chisel()
     signs = script()
-    index = [1, 2, 6, 4, 11, 0, 9, 8, 3, 7, 0, 10, 5, 6, 9, 8]
-    n = 4 * len(index)
+    index = [1, 2, 6, 4, 11, 0, 9, 8, 3, 7, 0, 10, 5, 6, 9, 8, 0, 2, 10, 5]
+    n = 2 * len(index)
     for i in range(n):
         t = i * 2 * pi / n
         normal = np.array([np.cos(t), np.sin(t), 0.0])
@@ -105,20 +105,11 @@ def build():
             closed = np.allclose(coords[0], coords[-1])
             if closed:
                 coords = coords[:-1]
-            curve = centre + 0.061 * coords[:, 0:1] * tangent + 0.062 * coords[:, 1:2] * up
-            lines.draw(curve, normal, 0.0065, closed)
+            curve = centre + 0.094 * coords[:, 0:1] * tangent + 0.091 * coords[:, 1:2] * up
+            lines.draw(curve, normal, 0.0125, closed)
     lines.finish(pivot, "Incisions", "Letters")
     rays = Chisel()
-    for radius, start, end, height, width in [
-        (1.614, 0.11, 1.08, 0.023, 0.006),
-        (1.614, 1.113, 2.06, 0.023, 0.006),
-        (1.657, 0.709, 0.967, -0.034, 0.0037),
-        (1.691, 1.23, 1.786, -0.034, 0.004),
-        (1.733, 0.211, 1.456, 0.009, 0.0045),
-        (1.733, 1.527, 2.14, 0.009, 0.0045),
-        (2.407, 0.16, 1.72, 0.101, 0.0032),
-        (2.407, 1.739, 2.1, 0.101, 0.0032),
-    ]:
-        path = arc(radius, start, end, round((end - start) * 94))
-        rays.draw(np.column_stack([path, np.full(len(path), height)]), [0.0, 0.0, 1.0], width)
+    for radius in (1.776, 1.921):
+        path = arc(radius, n=257)[:-1]
+        rays.draw(np.column_stack([path, np.zeros(len(path))]), [0.0, 0.0, 1.0], 0.0105, closed=True)
     rays.finish(pivot, "Orders", "Veil")

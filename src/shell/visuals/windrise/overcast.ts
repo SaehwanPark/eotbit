@@ -13,7 +13,7 @@ import type { WindSkin } from './skin';
 // are two breaks in the clouds: a broad cold one above the path and a
 // narrow strip of sky on the other side of the ravine. Store radiance,
 // not a painted specular highlight. PMREM broadens it for rough surfaces.
-function opening() {
+export function opening() {
   const width = 384,
     height = 192;
   const pixels = new Uint16Array(width * height * 4);

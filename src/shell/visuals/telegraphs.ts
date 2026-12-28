@@ -29,7 +29,7 @@ function translucent(tint: number, opacity: number) {
   });
 }
 
-function chargeSignal(scene: Scene, world: World) {
+function chargeSignal(scene: Scene, world: World, atGate: boolean) {
   const charge = new Group();
   const signal = new Mesh(
     new TorusGeometry(1, 0.036, 5, 56),
@@ -40,13 +40,19 @@ function chargeSignal(scene: Scene, world: World) {
     new TorusGeometry(0.84, 0.014, 5, 56),
     new MeshBasicMaterial({ color: 0xffedb0 }),
   );
+  const original = { outer: signal.geometry, field: halo.geometry };
+  const floorBand = atGate
+    ? { outer: new TorusGeometry(1, 0.016, 8, 128), field: new RingGeometry(0.952, 1.05, 128) }
+    : original;
   const streak = new Mesh(new BoxGeometry(0.045, 0.045, 1), translucent(0xffb428, 0.86));
   const other = streak.clone();
   if (import.meta.env?.DEV) {
     signal.name = 'ChargeSignal';
     second.name = 'ChargeCountdown';
   }
-  charge.add(signal, halo, second, streak, other);
+  const rings = new Group();
+  rings.add(signal, halo, second);
+  charge.add(rings, streak, other);
   emitLight(signal);
 
   scene.add(charge);
@@ -61,6 +67,7 @@ function chargeSignal(scene: Scene, world: World) {
       duration: number,
       size = 1,
       fieldEnemy = false,
+      floor?: number,
     ) {
       charge.visible = true;
       charge.position.set(x, y, z);
@@ -70,6 +77,13 @@ function chargeSignal(scene: Scene, world: World) {
       const flash = left <= parryTicks;
       const r = 1.55 - Math.min(1, elapsed / duration) * 0.48;
       charge.scale.setScalar(size);
+      // During the last beam ticks the crown leans in the air. Both charge
+      // circles remain on the ground, with the original time-to-contact.
+      const shape = floor === undefined ? original : floorBand;
+      signal.geometry = shape.outer;
+      halo.geometry = shape.field;
+      rings.rotation.x = floor === undefined ? 0 : -Math.PI / 2;
+      rings.position.y = floor === undefined ? 0 : (floor + 0.069 - y) / size;
       signal.visible = halo.visible = second.visible = Number.isFinite(left);
       signal.scale.setScalar(r);
       halo.scale.setScalar(r);
@@ -77,8 +91,9 @@ function chargeSignal(scene: Scene, world: World) {
       signal.material.color.setHex(flash ? 0xfffbd2 : 0xffbd32);
       halo.material.opacity = flash ? 0.84 : 0.21 + 0.1 * Math.sin(elapsed * 0.58);
       const length = Math.min(4, (elapsed - duration + 1) * 0.4) / size;
-      streak.visible = other.visible = rush;
-      if (rush)
+      // The gate's streaks are drawn from the two travelling wedges.
+      streak.visible = other.visible = rush && floor === undefined;
+      if (streak.visible)
         for (const trail of [streak, other]) {
           trail.position.set(trail === streak ? -1 : 1, 0, length / 2);
           trail.scale.z = length;
@@ -87,10 +102,12 @@ function chargeSignal(scene: Scene, world: World) {
   };
 }
 
-export function createTelegraphs(scene: Scene, world: World) {
+export function createTelegraphs(scene: Scene, world: World, atGate = false) {
   const waves = createWaves(scene, world);
   const beams = world.barrage.beams.map((beam) => beamFx(scene, beam));
-  const warnings = Array.from({ length: world.field ? 8 : 1 }, () => chargeSignal(scene, world));
+  const warnings = Array.from({ length: world.field ? 8 : 1 }, (_, i) =>
+    chargeSignal(scene, world, atGate && i === 0),
+  );
   const guard = new Group();
   const shield = new Mesh(
     new SphereGeometry(guardRadius, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.29),
@@ -129,6 +146,8 @@ export function createTelegraphs(scene: Scene, world: World) {
           tick - boss.warningAt,
           boss.warningLength,
           boss.kind === 'monolith' ? 2.3 : boss.kind === 'eclipse' ? 1.47 : 1.7,
+          false,
+          atGate && boss.kind === 'monolith' ? boss.ground : undefined,
         );
       for (const enemy of world.field.enemies) {
         if (enemy.hp > 0 && (enemy.mode === 'warning' || enemy.mode === 'rush')) {

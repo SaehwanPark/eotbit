@@ -60,10 +60,19 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
           return null;
         })
     : null;
+  const gate = first
+    ? import('../visuals/keeper/stone')
+        .then((m) => m.keeper(scene, world))
+        .catch((error: unknown) => {
+          console.warn('[model] keeper.glb를 읽지 못해 기본 선돌지기를 사용합니다.', error);
+          return null;
+        })
+    : null;
   const kit = first ? null : loadArmorKit();
   const landscape = world.field ? await createLandscape(scene, world.field, foreground) : null;
   const shrines = world.field ? createShrines(scene, world, foreground) : null;
-  const monolith = world.field ? createMonolith(scene, world) : null;
+  const stones = await gate;
+  const monolith = stones ?? (world.field ? createMonolith(scene, world) : null);
   const eclipse = world.field ? createEclipse(scene, world) : null;
   if (!world.field) {
     const { ground, ruins } = createCourt(world.seed);
@@ -103,7 +112,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       ? createWetReflection(scene, world, actor.beam, camera)
       : null;
   const counters = counterOrbs(scene, world, camera);
-  const telegraphs = createTelegraphs(scene, world);
+  const telegraphs = createTelegraphs(scene, world, !!stones);
   const shatter = createShatter(scene, world.enemies.length);
   const dust = footDust(scene, world);
   const contact = createContact(scene, world);
@@ -208,6 +217,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   return {
     // 고정 틱마다 자세를 한 번만 계산한다. 프레임을 건너뛰어도 검 끝의 경로가 이어진다.
     updateActor: () => {
+      stones?.();
       const cooling = actor.update(world);
       const toe = wind?.contact();
       if (toe) dust.contact(world.tick, toe);
