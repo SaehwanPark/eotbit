@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/cuirass-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/helm-v1.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/saber-keys.jpeg",
+    "docs/concept-art/mixed-barrage.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Edit the first original Eotbit turnaround into a production modeling sheet of the SAME armored adult's chest, neck cowl and triple-layer shoulder armor, from neck to belt. Image 1 locks all landmarks, image 2 locks collar fabric, images 3–5 anchor the black swordsman's real plate contour, wear and restrained colors. No swords, no heads. Top row three large views in same scale: straight front, strict left profile facing screen left, rear 3/4 from character's right with the cape temporarily lifted off so we see the fitted back and attachment points under the lowered cloth hood. No front pouches, pair of small dark leather flaps ONLY at the right rear hip. Preserve the center arris and faceted overlapping breastplate, exactly two shallow downward V shaped articulated lames below, dark fabric side panels, a low near-black leather belt with plain rectangular gunmetal buckle. A soft thick folded black cowl sits inside the shoulders. Each shoulder has ONE swept fitted cap and TWO progressively narrower floating steel lames beneath it following the arm; no spherical forms. Bottom strip isolated studies of a layered shoulder in side view at rest and in flexion, how the three plates nest, a close-up of the ribbed fabric under the arm where the fine bent red piping starts. Exactly match the master and rear sprint. Naturalistic cool dark rubbed steel with localized bright edges, small fasteners, dark matte wool and black leather. Keep rivets subtle, realistic human articulation, no fantasy ornament, no new logos. Warm light gray flat backdrop, cool daylight as in first sheet, landscape 2:1 high resolution, Korean heading \"엇빛 · 흉갑과 견갑\" and \"보완 디자인\" only. No other text, no arrows."
+}
