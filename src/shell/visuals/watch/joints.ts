@@ -20,6 +20,13 @@ type Link = {
   direction: Quaternion;
 };
 
+// GLTFLoader makes names unique across the whole file. The Ibex and
+// Warden each have KneeL and KneeR. Bind by the authored name per rig.
+function jointName(bone: Bone) {
+  const name = bone.userData['name'];
+  return typeof name === 'string' ? name : bone.name;
+}
+
 // The glTF bones all have the same rest axes (+Y up, +Z forward).
 // Targets and poles are expressed in the actor's frame. Only bone-local
 // rotations are written back, so model yaw and the terrain never leak in.
@@ -28,12 +35,14 @@ export class Joints {
   constructor(root: Object3D) {
     root.traverse((bone) => {
       if (!(bone instanceof Bone)) return;
-      const parent = bone.parent instanceof Bone ? this.links.get(bone.parent.name) : undefined;
+      const name = jointName(bone);
+      const parent =
+        bone.parent instanceof Bone ? this.links.get(jointName(bone.parent)) : undefined;
       const local = bone.position.clone();
       const bind = parent ? local.clone().add(parent.bind) : local.clone();
-      if (this.links.has(bone.name) || bone.quaternion.angleTo(new Quaternion()) > 1e-5)
-        throw Error('관절 기준축 ' + bone.name);
-      this.links.set(bone.name, { bone, parent, local, bind, direction: new Quaternion() });
+      if (this.links.has(name) || bone.quaternion.angleTo(new Quaternion()) > 1e-5)
+        throw Error('관절 기준축 ' + name);
+      this.links.set(name, { bone, parent, local, bind, direction: new Quaternion() });
     });
   }
   at(name: string) {
