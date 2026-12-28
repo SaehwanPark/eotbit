@@ -82,6 +82,9 @@ function first(from: Pose, t: number) {
     [0.037, -0.613, 1.195],
     blade([-0.15, -0.979, -0.096]),
   );
+  // The low study is also used by the melee release. Carry this load
+  // only from the first swing into the cloth blend on the way out.
+  p.firstFold = p.cutFold;
   openStance(from, p, t);
   // Load the outside knee, then bring the pommel forward under the
   // left elbow. The point trails as the leading shoulder opens again.

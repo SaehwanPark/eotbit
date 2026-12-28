@@ -104,7 +104,14 @@ export class Mantle {
           ),
         );
         if (billow > 0) {
-          target.z += billow * (0.086 + 0.12 * f) + 0.217 * crest;
+          // Gather the middle below the bent arm. The outer edge keeps
+          // its lateral reach, but the returning fold must not lift again.
+          const load = sail * p.firstFold;
+          const belly = Math.sin(Math.PI * saturate((f - 0.29) / 0.71));
+          const lift = billow - load;
+          target.z += lift * (0.086 + 0.12 * f) + 0.868 * lift * (1 - cut);
+          target.z -= load * (0.19 + 0.33 * belly);
+          target.x -= load * 0.26 * belly;
           target.y -= billow * (0.071 + 0.032 * f) + 0.074 * crest;
           target.x += 0.018 * billow;
           q.premultiply(turn(0, 11 * billow, -3 * billow));
@@ -133,7 +140,7 @@ export class Mantle {
         const d = drive.sub(base);
         joint.velocity
           .applyQuaternion(spin)
-          .multiplyScalar(0.34 + 0.49 * f)
+          .multiplyScalar(0.34 + 0.49 * f - 0.19 * lag * p.firstFold)
           .addScaledVector(d, 0.58 - 0.46 * f);
         const next = base.clone().add(joint.velocity);
         const shift = next
