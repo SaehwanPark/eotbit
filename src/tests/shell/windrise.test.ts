@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
+import { newJourney } from '../../domain/progression/journey';
 import { World } from '../../simulation/worldRuntime';
 import { Controls, control } from '../../simulation/controls';
 import { groundFeet } from '../../shell/visuals/windrise/footing';
@@ -75,7 +76,8 @@ describe('바람마루 새 검사', () => {
   });
 
   it('제자리 세 번째 베기에서 높이 넘긴 검끝도 자유 시점 안에 남는다', () => {
-    const world = new World(2026, () => {}, 'field');
+    const world = new World(2026, () => {}, 'field', { ...newJourney(2026), introSeen: true });
+    expect(world.pitch).toBeCloseTo(0.168);
     const input = new Controls();
     const actor = new WindMotion();
     let overhead = false;

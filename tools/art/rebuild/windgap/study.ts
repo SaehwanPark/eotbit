@@ -4,6 +4,7 @@ import {
   Color,
   DirectionalLight,
   FogExp2,
+  Group,
   HemisphereLight,
   PCFShadowMap,
   Plane,
@@ -11,6 +12,9 @@ import {
   Scene,
   WebGLRenderer,
 } from 'three';
+import { Radiance } from '../../../../src/shell/visuals/lumen/radiance';
+import { countdown } from '../../../../src/shell/visuals/lumen/countdown';
+import { scatter } from '../../../../src/shell/visuals/lumen/scatter';
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
 import { outcrops } from '../../../../src/shell/visuals/windgap/outcrops';
@@ -55,13 +59,28 @@ async function inspect() {
   });
   sun.shadow.normalBias = 0.023;
   sun.shadow.mapSize.set(1536, 1536);
-  const z = where === 'road' ? -154 : where === 'entry' ? -121 : -185.68;
-  sun.position.set(10, 15, z - 17);
-  sun.target.position.set(0, 0, z);
+  const views: Record<string, readonly [number, number, number]> = {
+    start: [5, 6.73, 1.04],
+    neck: [-20, 6.04, 0.87],
+    volley: [-45, 8.6, 0.62],
+    branch: [-66, 8.6, 0.62],
+    between: [-88, 6.04, 0.87],
+    entry: [-121, 8.6, 0.62],
+    road: [-154, 6.04, 0.87],
+    gate: [-170, 8.6, 0.62],
+    axis: [-185.68, 8.6, 0.62],
+  };
+  function compose(location: string) {
+    const [z, radius, offset] = views[location] ?? [-185.68, freeView.radius, freeView.offset];
+    const { lead, height } = freeView;
+    const tilt = views[location] ? 0.168 : freeView.tilt;
+    sun.position.set(10, 15, z - 17);
+    sun.target.position.set(0, 0, z);
+    cam.position.set(offset, height + radius * Math.sin(tilt), z - lead + radius * Math.cos(tilt));
+    cam.lookAt(offset, height, z - lead);
+  }
+  compose(where);
   scene.add(sky, sun, sun.target);
-  const { radius, lead, height, tilt, offset } = freeView;
-  cam.position.set(offset, height + radius * Math.sin(tilt), z - lead + radius * Math.cos(tilt));
-  cam.lookAt(offset, height, z - lead);
   if (where === 'sky') cam.lookAt(0.62, 4, -196);
   if (where === 'ledge') cam.lookAt(13.21, 0.15, -195);
   if (where === 'gallery') cam.lookAt(-13.21, 0.15, -193);
@@ -78,11 +97,11 @@ async function inspect() {
   scene.fog = new FogExp2(0x8295a3, 0.0132);
   if (piece !== 'sky') {
     const stone = await minerals();
-    const ridge = escarpment(stone);
+    const field = new Field(2026, 6);
+    const ridge = escarpment(stone, field.terrain);
     ridge.update(0);
     scene.add(ridge.bank);
     if (piece !== 'ridge') {
-      const field = new Field(2026, 6);
       const pieces = piece === 'slate' ? [] : debris(field);
       const soil = ground(field.terrain, await pavingMaps(), front.light, pieces);
       scene.add(soil.patch);
@@ -90,8 +109,27 @@ async function inspect() {
         const above = new Plane(undefined, 800);
         const crest = lintel(stone, front.light, above);
         crest.position.z = -170;
-        scene.add(outcrops([...pieces, ...soil.chips], stone, front.light, above), crest);
-        if (piece === 'flora') scene.add(meadow(field.terrain, pieces, front.light, soil).plants);
+        scene.add(
+          outcrops([...pieces, ...soil.chips], stone, front.light, above, ridge.air),
+          crest,
+        );
+        if (piece === 'flora' || piece === 'charge')
+          scene.add(meadow(field.terrain, pieces, front.light, soil).plants);
+        if (piece === 'charge') {
+          const ring = new Group();
+          scene.add(ring);
+          const light = new Radiance(),
+            spray = scatter(ring);
+          light.bind(soil.patch, true);
+          light.begin();
+          spray.begin(14);
+          countdown(
+            ring,
+            light,
+            spray,
+          )({ x: 0, y: 0.069, z: -192, outer: 3.05, inner: 1.986, flash: false, elapsed: 14 });
+          spray.finish();
+        }
       }
     }
   }

@@ -71,30 +71,35 @@ export function ranges() {
       const distance = r * (0.73 + 0.51 * f + 0.053 * noise(x * 4, z * 4));
       const u = (distance * x) / r,
         v = (distance * z) / r;
-      const a = drift + u * 4.74 + 0.276 * noise(9 * u, 8 * v),
-        b = 4.74 * v + drift + 0.143 * noise(12 * v, 12 * u);
+      const a = drift + u * 4.74 + 0.093 * noise(6 * u, 6 * v),
+        b = 4.74 * v + drift + 0.049 * noise(8 * v, 8 * u);
       const trough = ramp(0.02, 0.65, Math.abs(x + 0.096 * Math.sin(drift))) * ramp(-0.3, -0.92, z);
       const gap = Math.exp(-(0.5 * ((x - 0.143) / 0.217) ** 2)) * ramp(-0.79, -1, z);
       const light = ramp(0.05, 0.3, x) * ramp(-0.73, -0.97, z);
       const sides =
         level +
         gap * (r === 702 ? 11 : r === 1160 ? 13 : 4) +
-        crest * (0.61 * trough + 0.43 * ramp(-0.87, -0.29, z) - 0.19 * light);
+        crest * (0.577 * trough + 0.43 * ramp(-0.87, -0.29, z) - 0.21 * light);
       let detail = 0;
       for (let frequency = 1; frequency <= 32; frequency *= 2) {
         const h = ridged(a * frequency, b * frequency);
         detail += (h * h - 0.433) / frequency ** 1.079;
       }
+      // A continuous crest with broad drainage fans falling away from it.
+      // The small vertical faults lose relief along with the slope.
+      const shoulderLine = noise(2.74 * x + drift, 2.74 * z);
+      const erosion = noise(8.13 * x + 2 * drift, 7.21 * z) * 0.132;
+      const foot = ramp(0.04, 0.63 + 0.053 * shoulderLine, f);
       const y =
-        sides * (0.859 + 0.34 * detail + 0.39 * noise(2.74 * x + drift, 2.74 * z)) +
-        (4.2 + crest * 0.053) * detail -
-        r * (0.16 * (1 - ramp(0.06, 0.54, f)) + 0.042 * ramp(0.65, 1, f));
+        sides * (0.938 + 0.103 * detail + 0.297 * shoulderLine + erosion) +
+        (1.36 + crest * 0.013) * detail -
+        r * (0.16 * (1 - foot) + 0.065 * ramp(0.614, 1, f));
       return bed.vertex(x * distance, y, z * distance + centreZ, 0.14, 0.81 + 0.14 * detail);
     });
   }
-  shoulder(1160, 39, 19, 2.73);
-  shoulder(702, 48, 2, 15.82);
-  shoulder(412, 31, -5, 7.15);
+  shoulder(1160, 190, 33, 2.73);
+  shoulder(702, 155, 12, 15.82);
+  shoulder(412, 91, -2, 7.15);
   // Close the valley below the mist so a downward sightline between
   // spurs can never reveal the part of the sky below the horizon.
   bed.grid(256, 45, (i, j) => {

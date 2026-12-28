@@ -30,11 +30,11 @@ export async function createPass(
   foreground: Plane,
 ) {
   const [front, stones, maps] = await Promise.all([weather(renderer), minerals(), pavingMaps()]);
-  const gorge = escarpment(stones);
+  const gorge = escarpment(stones, field.terrain);
   const pieces = debris(field);
   const soil = ground(field.terrain, maps, front.light, pieces);
   const turf = meadow(field.terrain, pieces, front.light, soil);
-  const pillars = outcrops([...pieces, ...soil.chips], stones, front.light, foreground);
+  const pillars = outcrops([...pieces, ...soil.chips], stones, front.light, foreground, gorge.air);
   const crest = lintel(stones, front.light, foreground);
   const land = new Group();
   land.name = 'WindrisePass';

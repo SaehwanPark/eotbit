@@ -85,14 +85,15 @@ async function study() {
   camera.lookAt(0, 0.493, -188.21);
   const front = await weather(renderer);
   front.update(0, 1);
-  const ridge = escarpment(await minerals());
+  const field = new Field(2026, 6);
+  const ridge = escarpment(await minerals(), field.terrain);
   ridge.update(0);
   scene.add(front.shell, ridge.bank);
   scene.environment = front.light;
   scene.environmentIntensity = 0.53;
   scene.background = new Color(0x506271);
   scene.fog = new FogExp2(0x8295a3, 0.0132);
-  const field = new Field(2026, 6);
+
   const soil = ground(field.terrain, await pavingMaps(), front.light, []);
   scene.add(soil.patch);
   const lights = new Radiance();

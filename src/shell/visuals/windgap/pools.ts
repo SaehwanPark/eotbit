@@ -9,7 +9,7 @@ export function pools(environment: Texture) {
     color: 0x202b30,
     roughness: 0.084,
     envMap: environment,
-    envMapIntensity: 2.38,
+    envMapIntensity: 2.07,
     transparent: true,
     depthWrite: false,
   });
@@ -33,12 +33,14 @@ export function pools(environment: Texture) {
       vec2 p=poolPoint;
       float road=1.-smoothstep(1.57,3.16,abs(p.x));
       float court=1.-smoothstep(6.01,10.41,length(p-vec2(0.,-192.)));
-      float margin=max(road,court*.845);
+      float patrol=1.-smoothstep(4.13,8.67,length(p-vec2(0.,-54.)));
+      float fork=1.-smoothstep(5.63,9.67,length(p-vec2(0.,-126.)));
+      float margin=max(road,max(court*.845,max(patrol,fork)*.912));
       float narrow=.153*(seep(10.051*p)-.5);
       float depth=runnel(p)+narrow+.076*margin;
-      float cover=smoothstep(.694,.786,depth)*margin;
+      float cover=smoothstep(.694,.786,depth)*margin*(1.-smoothstep(6.,11.,p.y));
       if(cover<.006) discard;
-      diffuseColor.a*=.831*cover;
+      diffuseColor.a*=.783*cover;
       `,
         )
         .replace(
@@ -61,7 +63,7 @@ export function pools(environment: Texture) {
         );
   };
   const water = new Mesh(
-    new PlaneGeometry(24, 122).rotateX(-Math.PI / 2).translate(0, -0.0044, -188),
+    new PlaneGeometry(24, 264).rotateX(-Math.PI / 2).translate(0, -0.0044, -117),
     mat,
   );
   water.receiveShadow = true;

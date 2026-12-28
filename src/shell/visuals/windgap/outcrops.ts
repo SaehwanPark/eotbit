@@ -3,8 +3,15 @@ import { mulberry32 } from '../../../domain/shared/prng';
 import type { Minerals } from './mineral';
 import type { Fragment } from './remains';
 import { wash } from './rain';
+import { valleyAir, type AirColumn } from './mist';
 
-export function outcrops(pieces: Fragment[], stone: Minerals, sky: Texture, foreground: Plane) {
+export function outcrops(
+  pieces: Fragment[],
+  stone: Minerals,
+  sky: Texture,
+  foreground: Plane,
+  air: AirColumn,
+) {
   const next = mulberry32(81931);
   const cliffs = new Group();
   const m = stone.material;
@@ -13,6 +20,7 @@ export function outcrops(pieces: Fragment[], stone: Minerals, sky: Texture, fore
   m.clippingPlanes = [foreground];
   m.customProgramCacheKey = () => 'WindgapStones';
   m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, air);
     const pos = 'varying vec3 quarryPoint;\n';
     shader.vertexShader =
       pos +
@@ -26,9 +34,11 @@ export function outcrops(pieces: Fragment[], stone: Minerals, sky: Texture, fore
     shader.fragmentShader =
       pos +
       wash +
-      shader.fragmentShader.replace(
-        '#include <roughnessmap_fragment>',
-        `
+      valleyAir +
+      shader.fragmentShader
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `
       #include <roughnessmap_fragment>
       vec3 p=quarryPoint;
       float cloud=seep(p.xz*.58+p.y*.278);
@@ -40,8 +50,21 @@ export function outcrops(pieces: Fragment[], stone: Minerals, sky: Texture, fore
       diffuseColor.rgb*=.72+.424*texelRoughness.r;
       roughnessFactor=clamp(roughnessFactor+.137*lichen-.21*cloud,.254,.94);
     `,
-      );
+        )
+        .replace(
+          '#include <fog_fragment>',
+          `
+      // At the distant lip the base is in the same wet air as the face
+      // below. The standard field fog still hides the far clip plane.
+      float reach=length(cameraPosition-quarryPoint);
+      float rise=smoothstep(21.,81.,reach)*(1.-smoothstep(121.,206.,reach));
+      vec3 materialFog=gl_FragColor.rgb;
+      #include <fog_fragment>
+      if(rise>.001) gl_FragColor.rgb=mix(gl_FragColor.rgb,air(materialFog,quarryPoint),.741*rise);
+      `,
+        );
   };
+
   const pose = new Object3D();
   const tint = new Color();
   for (const [key, block] of stone.blocks) {
