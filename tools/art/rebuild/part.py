@@ -14,6 +14,8 @@ from studio import empty_scene, inspect
 from surfaces import ROOT, materials, tile_scale
 
 STUDIES = {
+    "cloak": dict(target=(0.079,0.272,0.923),span=1.603,aspect=0.666,
+                  angles=(0,90,180,(218,-7)),fine=True,pixels=715),
     "cowl": dict(target=(0,0.01,1.609),span=0.304,aspect=1.38,
                  angles=(0,90,180,(-151,-34)),fine=True,pixels=368),
     "radiant": dict(target=(0,0,0.984),span=0.212,aspect=8,
@@ -59,7 +61,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("part", choices=STUDIES)
     parser.add_argument("version", type=int)
-    parser.add_argument("--source", action="store_true")
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument("--source", action="store_true")
+    mode.add_argument("--hem", action="store_true")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     scene = empty_scene()
     part = importlib.import_module(args.part).build(materials())
@@ -70,6 +74,13 @@ def main():
     if not args.source:
         directory = ROOT / ".playtest/rebuild/r2"
         directory.mkdir(exist_ok=True, parents=True)
+        if args.hem:
+            if args.part!="cloak":
+                raise ValueError("Only the mantle has a torn edge")
+            from detail import closeup
+            closeup(scene,directory/(tag+"-hem.png"),(0.002,0.385,0.487),
+                    168,-5,0.266,(1040,702))
+            return
         path = directory / (tag + ".png")
         if path.exists():
             raise FileExistsError(path)
