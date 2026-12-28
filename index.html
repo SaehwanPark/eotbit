@@ -9,6 +9,11 @@
     <title>엇빛 · 바람마루</title>
     <style>
       /* The panel must be legible before the game stylesheet arrives. */
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #182933;
+      }
       #game[inert] {
         visibility: hidden;
       }
@@ -60,9 +65,9 @@
       }
       #load-track:not([aria-valuenow]) i {
         width: 34%;
-        animation: travel 1.25s ease-in-out infinite alternate;
+        animation: loading-travel 1.25s ease-in-out infinite alternate;
       }
-      @keyframes travel {
+      @keyframes loading-travel {
         from {
           transform: translateX(0);
         }
@@ -331,12 +336,16 @@
         window.addEventListener(
           'error',
           (event) => {
-            if (event.target instanceof HTMLScriptElement && event.target.type === 'module') {
-              document.getElementById('load-track').hidden = true;
-              document.getElementById('load-message').textContent =
-                '게임 파일을 불러오지 못했습니다.';
-              retry.hidden = false;
-            }
+            if (document.getElementById('loading').hidden) return;
+            const entry =
+              event.target instanceof HTMLScriptElement && event.target.type === 'module';
+            if (!entry && !(event instanceof ErrorEvent)) return;
+            document.getElementById('load-track').hidden = true;
+            document.getElementById('load-message').textContent = entry
+              ? '게임 파일을 불러오지 못했습니다.'
+              : '첫 화면을 그리지 못했습니다. 그래픽 설정을 확인해 주세요.';
+            if (document.pointerLockElement) document.exitPointerLock();
+            retry.hidden = false;
           },
           true,
         );

@@ -74,6 +74,7 @@ export function createTitleMenu(options: TitleMenuOptions) {
   }
 
   function trigger(action: Action) {
+    if (!open) return;
     switch (action) {
       case 'continue':
         close();

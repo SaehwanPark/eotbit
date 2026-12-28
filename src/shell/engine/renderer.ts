@@ -20,6 +20,7 @@ import {
 } from 'three';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { createHud } from '../ui/hud';
+import type { ScenePart } from '../ui/loading';
 import { createWalkers } from '../visuals/walkers';
 import { createDrones } from '../visuals/drone';
 import { createShatter } from '../visuals/shatter';
@@ -37,7 +38,12 @@ import { createSwordsman } from '../visuals/swordsman';
 import { positionCamera } from './cameraRig';
 import { sunsetShot } from './sunsetShot';
 
-export async function createView(canvas: HTMLCanvasElement, world: World, quality: 'high' | 'low') {
+export async function createView(
+  canvas: HTMLCanvasElement,
+  world: World,
+  quality: 'high' | 'low',
+  completed: (part: ScenePart) => void,
+) {
   canvas.dataset['quality'] = quality;
   const renderer = new WebGLRenderer({
     canvas,
@@ -47,6 +53,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.localClippingEnabled = true;
+  completed('그래픽');
   const foreground = new Plane();
   const scene = new Scene();
   scene.background = new Color(0xb7cfd9);
@@ -96,6 +103,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       console.warn('[model] slab.glb 훈련장 기본 바닥을 사용합니다.', error);
     }
   }
+  completed('지형');
   const camera = new PerspectiveCamera(
     VERTICAL_FOV,
     1,
@@ -105,6 +113,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   const wind = await debut;
   const actor = wind ?? createSwordsman(await (kit ?? loadArmorKit()));
   if (import.meta.env?.DEV && world.field?.rift) actor.root.name = 'RiftActor';
+  completed('검사');
   const watch =
     pass && field
       ? await import('../visuals/watch/post')
@@ -135,6 +144,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   const shatter = createShatter(scene, world.enemies.length);
   const dust = footDust(scene, world);
   const contact = createContact(scene, world);
+  completed('적과 탄막');
   const sun = new DirectionalLight(0xfff0d8, 2.25);
   sun.position.set(-11, 19, -10);
   sun.castShadow = true;
@@ -249,6 +259,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   }
 
   window.addEventListener('resize', resize);
+  completed('조명');
   const initial = actor.update(world, inPass());
   lumen?.step(inPass(), initial);
   resize();

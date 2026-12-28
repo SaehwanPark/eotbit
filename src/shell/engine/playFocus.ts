@@ -1,13 +1,20 @@
+import type { createLoading } from '../ui/loading';
 import type { Controls } from '../../simulation/controls';
 
 // 전투로 돌아가는 경로는 캔버스에서 새로 시작한 잠금 요청 하나뿐이다.
-export function playFocus(canvas: HTMLCanvasElement, input: Controls, stopSound: () => void) {
+export function playFocus(
+  canvas: HTMLCanvasElement,
+  input: Controls,
+  stopSound: () => void,
+  loading: Pick<ReturnType<typeof createLoading>, 'entering' | 'ready'>,
+) {
   const prompt = document.getElementById('resume')!;
   let state: 'paused' | 'requesting' | 'playing' | 'menu' | 'pausedMenu' = 'paused';
   let fresh = true;
   let discardMotion = false;
   const locked = () => document.pointerLockElement === canvas;
   function pause() {
+    if (state === 'requesting' || state === 'playing') loading.ready();
     state = state === 'menu' || state === 'pausedMenu' ? 'pausedMenu' : 'paused';
     input.clear();
     stopSound();
@@ -58,6 +65,7 @@ export function playFocus(canvas: HTMLCanvasElement, input: Controls, stopSound:
     }
     if (state !== 'paused') return;
     state = 'requesting';
+    loading.entering();
     try {
       void canvas.requestPointerLock()?.catch(denied);
     } catch {
