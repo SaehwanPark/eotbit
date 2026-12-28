@@ -15,6 +15,7 @@ import {
 } from 'three';
 import { hazards } from '../../domain/combat/constants';
 import { beamFx, contactPoint, guardRadius } from './beam';
+import type { Watch } from './watch/post';
 import type { World } from '../../simulation/worldRuntime';
 
 // 단색 전조는 뒷면과 앞면을 나눠 그려도 같은 색이 겹친다.
@@ -39,7 +40,7 @@ export type GroundCharge = {
   elapsed: number;
 };
 
-function chargeSignal(scene: Scene, world: World, atGate: boolean) {
+function chargeSignal(scene: Scene, world: World, atGate: boolean, approach: boolean) {
   const charge = new Group();
   const signal = new Mesh(
     new TorusGeometry(1, 0.036, 5, 56),
@@ -50,9 +51,22 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean) {
     new TorusGeometry(0.84, 0.014, 5, 56),
     new MeshBasicMaterial({ color: 0xffedb0 }),
   );
-  const original = { outer: signal.geometry, field: halo.geometry };
+  const original = { outer: signal.geometry, field: halo.geometry, inner: second.geometry };
+  // Keep the two timing circles when a pursuer comes between the
+  // player and the camera. Its projected size can fill the view.
+  const fine = approach
+    ? {
+        outer: new TorusGeometry(1, 0.013, 8, 96),
+        field: new RingGeometry(0.966, 1.036, 96),
+        inner: new TorusGeometry(0.84, 0.008, 6, 96),
+      }
+    : original;
   const floorBand = atGate
-    ? { outer: new TorusGeometry(1, 0.016, 8, 128), field: new RingGeometry(0.952, 1.05, 128) }
+    ? {
+        outer: new TorusGeometry(1, 0.016, 8, 128),
+        field: new RingGeometry(0.952, 1.05, 128),
+        inner: second.geometry,
+      }
     : original;
   const streak = new Mesh(new BoxGeometry(0.045, 0.045, 1), translucent(0xffb428, 0.86));
   const other = streak.clone();
@@ -79,6 +93,7 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean) {
       fieldEnemy = false,
       floor?: number,
       redraw = false,
+      patrol = false,
     ) {
       charge.visible = true;
       charge.position.set(x, y, z);
@@ -97,7 +112,8 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean) {
       charge.scale.setScalar(size);
       // During the last beam ticks the crown leans in the air. Both charge
       // circles remain on the ground, with the original time-to-contact.
-      const shape = floor === undefined ? original : floorBand;
+      const shape = patrol ? fine : floor === undefined ? original : floorBand;
+      second.geometry = shape.inner;
       signal.geometry = shape.outer;
       halo.geometry = shape.field;
       rings.rotation.x = floor === undefined ? 0 : -Math.PI / 2;
@@ -107,25 +123,27 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean) {
       halo.scale.setScalar(r);
       second.scale.setScalar(inner / 0.84);
       signal.material.color.setHex(flash ? 0xfffbd2 : 0xffbd32);
-      halo.material.opacity = flash ? 0.84 : 0.21 + 0.1 * Math.sin(elapsed * 0.58);
+      halo.material.opacity =
+        (patrol ? 0.574 : 1) * (flash ? 0.84 : 0.21 + 0.1 * Math.sin(elapsed * 0.58));
       const length = Math.min(4, (elapsed - duration + 1) * 0.4) / size;
       // The gate's streaks are drawn from the two travelling wedges.
       streak.visible = other.visible = rush && floor === undefined;
       if (streak.visible)
         for (const trail of [streak, other]) {
           trail.position.set(trail === streak ? -1 : 1, 0, length / 2);
-          trail.scale.z = length;
+          const width = patrol ? 0.426 : 1;
+          trail.scale.set(width, width, length);
         }
       return;
     },
   };
 }
 
-export function createTelegraphs(scene: Scene, world: World, atGate = false) {
+export function createTelegraphs(scene: Scene, world: World, atGate = false, watch?: Watch | null) {
   const waves = createWaves(scene, world);
   const beams = world.barrage.beams.map((beam) => beamFx(scene, beam));
   const warnings = Array.from({ length: world.field ? 8 : 1 }, (_, i) =>
-    chargeSignal(scene, world, atGate && i === 0),
+    chargeSignal(scene, world, atGate && i === 0, !!watch),
   );
   const guard = new Group();
   const shield = new Mesh(
@@ -181,6 +199,9 @@ export function createTelegraphs(scene: Scene, world: World, atGate = false) {
             36,
             1,
             true,
+            undefined,
+            false,
+            watch?.has(enemy),
           );
         }
       }

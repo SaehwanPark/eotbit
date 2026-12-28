@@ -105,8 +105,17 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   const wind = await debut;
   const actor = wind ?? createSwordsman(await (kit ?? loadArmorKit()));
   if (import.meta.env?.DEV && world.field?.rift) actor.root.name = 'RiftActor';
-  const walkers = createWalkers(scene, world);
-  const drones = await createDrones(scene, world);
+  const watch =
+    pass && field
+      ? await import('../visuals/watch/post')
+          .then((m) => m.createWatch(scene, world, field))
+          .catch((error: unknown) => {
+            console.warn('[model] watch.glb를 읽지 못해 기본 수비자를 사용합니다.', error);
+            return null;
+          })
+      : null;
+  const walkers = createWalkers(scene, world, watch);
+  const drones = await createDrones(scene, world, watch);
   const hud = createHud(world, drones.centers);
   const shots = createProjectiles(
     scene,
@@ -122,7 +131,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       ? createWetReflection(scene, world, actor.beam, camera)
       : null;
   const counters = counterOrbs(scene, world, camera);
-  const telegraphs = createTelegraphs(scene, world, !!stones);
+  const telegraphs = createTelegraphs(scene, world, !!stones, watch);
   const shatter = createShatter(scene, world.enemies.length);
   const dust = footDust(scene, world);
   const contact = createContact(scene, world);
@@ -150,6 +159,15 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   const mine = world.field && [3, 7].includes(world.field.layout.stageId) ? mineLight(scene) : null;
   // 낮은 품질에서도 같은 해상도와 그림자를 쓴다. 판정 단서가 있는 메시까지 빼지 않는다.
   const composer = quality === 'low' ? null : createBloom(renderer, scene, camera);
+  if (watch) {
+    const target = renderer.getRenderTarget();
+    try {
+      renderer.setRenderTarget(composer?.inputBuffer ?? null);
+      await watch.prepare(renderer, camera);
+    } finally {
+      renderer.setRenderTarget(target);
+    }
+  }
   renderer.info.autoReset = false;
 
   let sunset: ReturnType<typeof sunsetShot> | undefined;
@@ -238,6 +256,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     // 고정 틱마다 자세를 한 번만 계산한다. 프레임을 건너뛰어도 검 끝의 경로가 이어진다.
     updateActor: () => {
       stones?.();
+      watch?.step();
       const lit = inPass();
       const cooling = actor.update(world, lit);
       lumen?.step(lit, cooling);

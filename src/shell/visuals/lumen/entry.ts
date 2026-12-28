@@ -92,10 +92,11 @@ export class Receiver {
   }
 
   shield(out: Vector3, normal: Incidence) {
-    // Surface of a spherical cap held on the blade, with limited lateral
-    // travel along the cap when the player guards a glancing shot.
-    const u = 0.453 * this.right.dot(normal);
-    const v = 0.31 + 0.34 * normal.y;
+    // The guard conducts sustained loads through the blade's forte.
+    // Grazing incidence can only move the pole within the width of the
+    // contact flare. Free projectiles still land anywhere on the cap.
+    const u = 0.055 * this.right.dot(normal);
+    const v = 0.31 + 0.064 * normal.y;
     return this.at(out, u, v);
   }
 

@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import { Field } from '../../simulation/field/field';
+import { onApproach } from '../../shell/visuals/watch/post';
 import { skeleton } from '../../../tools/art/rebuild/watch/motion';
 import { Steps } from '../../shell/visuals/watch/steps';
 import { vector } from '../../shell/visuals/watch/joints';
@@ -55,4 +57,21 @@ it('공명수가 뒷굽을 축으로 일어났다가 충격파가 나는 틱에�
       if (t === 32) expect(Math.abs(gap)).toBeLessThan(1e-5);
     }
   }
+});
+
+it('바람마루 들머리부터 선돌지기 앞과 두 길목만 새 수비자로 그린다', () => {
+  const field = new Field(2026, 6);
+  const line = field.enemies.filter((e) => onApproach(field, e));
+  expect(line.filter((e) => e.spawn.site.kind !== 'passage').map((e) => e.spawn.site.id)).toEqual([
+    1,
+    1,
+    1,
+    ...Array(12).fill(3),
+  ]);
+  expect(line.filter((e) => e.spawn.site.kind === 'passage').map((e) => e.spawn.role)).toEqual([
+    'beast',
+    'sentry',
+  ]);
+  const old = new Field(2026, 5);
+  expect(old.enemies.some((e) => onApproach(old, e))).toBe(false);
 });

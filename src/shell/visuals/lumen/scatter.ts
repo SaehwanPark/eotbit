@@ -155,6 +155,7 @@ export function scatter(root: Group) {
       count: number,
       hue: 'ice' | 'black' | 'rock' | 'water' | 'gold',
       speed = 1,
+      gauge = 1,
     ) {
       let seed = (Math.imul(1819, tick) + Math.round(27 * at.z - 73 * at.x) + count) >>> 0;
       const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -181,7 +182,7 @@ export function scatter(root: Group) {
           .addScaledVector(normal, 0.109 + random() * (kind === 4 ? 0.92 : 0.57))
           .multiplyScalar((1.862 + 5.334 * random()) * speed);
         const size = 0.49 + random() * 0.881;
-        const width = (kind === 3 ? 0.021 : kind === 4 ? 0.0067 : 0.0056) * size;
+        const width = (kind === 3 ? 0.021 : kind === 4 ? 0.0067 : 0.0056) * size * gauge;
         live.push({
           at: at.clone(),
           v,
@@ -189,7 +190,7 @@ export function scatter(root: Group) {
           born: tick,
           life: 7 + random() * (kind === 4 ? 5 : 15),
           kind,
-          shutter: 0.012 + random() * 0.024,
+          shutter: (0.012 + random() * 0.024) * Math.sqrt(gauge),
           drag: 2.3 + random() * 1.85,
         });
       }

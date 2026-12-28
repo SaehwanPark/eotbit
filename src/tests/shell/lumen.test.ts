@@ -63,6 +63,11 @@ it('맞은 빔은 관절을 따라 움직인 첫 겹판에서 멎고 무적 회�
     expect(held.end.z).toBeLessThan(r.metal.z);
     expect(held.end.x).toBeCloseTo(0.17);
   }
+  b.entryNormal.x = 0.84;
+  held.aim(b, 70, 2.24, r);
+  expect(held.end.distanceTo(r.metal)).toBeLessThan(0.145);
+  expect(held.end.z).toBeLessThan(r.metal.z);
+  b.entryNormal.x = 0;
   for (const state of ['HIT', 'PIERCE', 'GUARD_BREAK'] as const) {
     b.contact = state;
     piercing.aim(b, 67, 2.24, r);

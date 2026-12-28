@@ -71,7 +71,8 @@ const vertexShader =
       delta=side*x*radius*taper;
     }else if(id<1.5){
       float phi=x*3.141593;
-      float r=warning?.154:(dark?.063:.049);
+      float squeeze=contact?1.-smoothstep(.0,2.73,span-s):0.;
+      float r=warning?.154:(dark?.075:.066)*(1.+.422*squeeze);
       float h=warning?1.:(1.+.079*flutter+surge*.268);
       delta=(side*cos(phi)+lift*sin(phi))*r*radius*h;
       delta*=sqrt(focus)*(.73+.27*seed);
@@ -86,7 +87,7 @@ const vertexShader =
       float phase=3.23*parent+clock*1.719;
       float sweep=phase-s*1.734+.467*sin(s*3.79-t*.72+parent);
       float fold=.432*sin(phase+s*3.686-t)+.13*sin(parent+s*9.32-t);
-      float amp=radius*(.067+.029*parent+.076*fold);
+      float amp=radius*(.084+.034*parent+.081*fold);
       vec2 f=vec2(cos(sweep),sin(sweep))*amp;
       vec3 q=vec3(phase,s*3.017-clock*2.31,clock*1.74+parent);
       vec2 crack=vec2(field(q),field(q+13.45))-.5;
@@ -133,11 +134,12 @@ const fragmentShader =
         float f=field(q)+.419*field(q*2.8);
         float curl=clamp(.641*f+.463,0.,1.4);
         float w=d*curl;
-        float a=falloff(w,14.4), b=falloff(w,59.2);
+        float a=falloff(w,11.8), b=falloff(w,45.2);
         float shell=falloff(d-.829,448.)*smoothstep(.69,1.12,f);
-        alpha=(.214*a+.378*b+.051*shell+.047*falloff(d,2.18))*(.622+f*.562);
+        float impact=contact?1.-smoothstep(0.,3.4,span-s):0.;
+        alpha=(.263*a+.429*b+.049*shell+.051*falloff(d,2.18))*(.637+f*.558+.32*impact);
         color=mix(hue,dark?wine:ice,b*.54);
-        float strand=fineLine(d-.093-.084*f,.005);
+        float strand=fineLine(d-.107-.094*f,.0075);
         alpha+=strand*smoothstep(.542,.95,f)*.231;
       }
       alpha*=1.-smoothstep(.84,1.,d);
@@ -154,7 +156,7 @@ const fragmentShader =
       float root=id<5.5?.987:.642;
       float brightness=.5+.5*sin(s*3.41-clock*6.237+id*2.724);
       float flow=.5+.5*sin(s*1.18-clock*3.56+id*3.74);
-      float wire=falloff(x,31.);
+      float wire=falloff(x,20.);
       float charge=.277+.723*brightness;
       if(id>5.5)charge*=smoothstep(.53,.81,flow);
       float wisp=(.237*falloff(d,3.9)+.894*wire);
@@ -224,13 +226,13 @@ export function column(root: Group, light: Radiance) {
         light.light(
           cast.start,
           cast.dark,
-          (cast.dark ? 3.94 : 2.73) * (1 + 0.32 * surge),
+          (cast.dark ? 4.38 : 3.32) * (1 + 0.32 * surge),
           0.225,
           cast.end,
         );
         if (cast.touching) {
-          light.light(cast.end, cast.dark, cast.guard ? 2.176 : 1.328, 0.22);
-          if (cast.guard) light.light(receiver.metal, cast.dark, 0.473, 0.127);
+          light.light(cast.end, cast.dark, cast.guard ? 3.328 : 1.656, 0.224);
+          if (cast.guard) light.light(receiver.metal, cast.dark, 1.046, 0.169, cast.end);
           else light.amber(glint.copy(cast.end).addScaledVector(cast.normal, 0.061), 0.421, 0.139);
         }
       }

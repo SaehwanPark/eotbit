@@ -28,6 +28,7 @@ import { FieldEnemy } from '../../simulation/field/fieldEnemy';
 import { Boss } from '../../simulation/bosses/boss';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 
+import type { Watch } from './watch/post';
 import { droneAim } from './droneAim';
 import { loadModel, part } from './model';
 import { movePlate } from './dronePlates';
@@ -145,7 +146,7 @@ function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>
   };
 }
 
-export async function createDrones(scene: Scene, world: World) {
+export async function createDrones(scene: Scene, world: World, watch?: Watch | null) {
   const align = !world.field || world.field.layout.stageId === 1;
   const shells = align ? await loadArmor() : null;
   const circle = new Mesh(
@@ -225,6 +226,7 @@ export async function createDrones(scene: Scene, world: World) {
     plate = new Matrix4();
   function update() {
     for (const mesh of batches) mesh.count = 0;
+    watch?.hideDrones();
     circle.visible = false;
     for (const enemy of world.enemies) {
       if (
@@ -267,32 +269,35 @@ export async function createDrones(scene: Scene, world: World) {
       }
       pose.scale.setScalar(size);
       pose.updateMatrix();
-      if (role) {
-        const detail = roles[role];
-        if (detail) detail.setMatrixAt(detail.count++, pose.matrix);
-      }
-      if (lens && shot) {
-        const muzzle = shot.fan && fan ? fan.preview(pose.matrix, shot) : pose.matrix;
-        lens.setMatrixAt(lens.count, muzzle);
-        // 조준 중 몸체 색과 탄의 색을 섞으면 백탄 직전 흰 점으로 탈색된다.
-        const light = shot.color === 'black' ? 0xff1950 : 0x21dfff;
-        tint.set(focus > 0.1 ? light : accent).multiplyScalar(0.78 + 1.38 * focus);
-        lens.setColorAt(lens.count++, tint);
-      }
-      const pack = packs[enemy.polarity];
-      if (shells && shot) {
-        movePlate(plate, focus, shot.recoil, world.tick + enemy.id);
-        moving.multiplyMatrices(pose.matrix, plate);
-      }
-      for (const { mesh, followsWing } of pack) {
-        // 날개와 그 위의 걸쇠만 조준·반동을 함께 따른다.
-        mesh.setMatrixAt(mesh.count, followsWing && shot ? moving : pose.matrix);
-        if (mesh.material instanceof MeshBasicMaterial) {
-          // 기체의 고정 극성은 남기되 장전 중인 탄의 모서리보다 한 단계 낮춘다.
-          const rim = shot && hit <= 0.7 ? 1 - 0.65 * shot.charge : 1;
-          tint.set(hit > 0.7 ? 0xffffff : accent).multiplyScalar(rim + 0.18 * breathe);
-        } else tint.set(0xffffff).multiplyScalar(1 + hit * 3.2);
-        mesh.setColorAt(mesh.count++, tint);
+      const dressed = shot && enemy instanceof FieldEnemy && watch?.fly(enemy, pose, shot);
+      if (!dressed) {
+        if (role) {
+          const detail = roles[role];
+          if (detail) detail.setMatrixAt(detail.count++, pose.matrix);
+        }
+        if (lens && shot) {
+          const muzzle = shot.fan && fan ? fan.preview(pose.matrix, shot) : pose.matrix;
+          lens.setMatrixAt(lens.count, muzzle);
+          // 조준 중 몸체 색과 탄의 색을 섞으면 백탄 직전 흰 점으로 탈색된다.
+          const light = shot.color === 'black' ? 0xff1950 : 0x21dfff;
+          tint.set(focus > 0.1 ? light : accent).multiplyScalar(0.78 + 1.38 * focus);
+          lens.setColorAt(lens.count++, tint);
+        }
+        const pack = packs[enemy.polarity];
+        if (shells && shot) {
+          movePlate(plate, focus, shot.recoil, world.tick + enemy.id);
+          moving.multiplyMatrices(pose.matrix, plate);
+        }
+        for (const { mesh, followsWing } of pack) {
+          // 날개와 그 위의 걸쇠만 조준·반동을 함께 따른다.
+          mesh.setMatrixAt(mesh.count, followsWing && shot ? moving : pose.matrix);
+          if (mesh.material instanceof MeshBasicMaterial) {
+            // 기체의 고정 극성은 남기되 장전 중인 탄의 모서리보다 한 단계 낮춘다.
+            const rim = shot && hit <= 0.7 ? 1 - 0.65 * shot.charge : 1;
+            tint.set(hit > 0.7 ? 0xffffff : accent).multiplyScalar(rim + 0.18 * breathe);
+          } else tint.set(0xffffff).multiplyScalar(1 + hit * 3.2);
+          mesh.setColorAt(mesh.count++, tint);
+        }
       }
       pose.position.set(enemy.x, enemy.ground + 0.024, enemy.z);
       pose.rotation.set(-Math.PI / 2, 0, 0);
