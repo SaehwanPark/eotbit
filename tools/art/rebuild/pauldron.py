@@ -2,10 +2,9 @@
 
 from math import cos, pi, sin
 
-from mathutils import Vector
-
 from forge import Part, lerp, tensor
 from hardware import interleaf, rivet
+from mathutils import Vector
 
 # An open saddle between the clavicle rail and the free edge under the deltoid.
 # The medial corner and the front of the saddle sit lower than the far end.
@@ -68,13 +67,35 @@ SADDLE = (
 )
 
 
+def rolled_lip(part, name, rows, radius):
+    # The turned edge has a dark groove just inside a polished, uneven lip.
+    # The metal is stretched thin in the middle and upset at each corner.
+    edge = rows[-1]
+    inset = [p.lerp(q, 0.69) for p, q in zip(edge, rows[-2], strict=True)]
+    widths = [
+        radius * (1 + 0.29 * (2 * i / (len(edge) - 1) - 1) ** 2 + 0.07 * sin(i * 1.59))
+        for i in range(len(edge))
+    ]
+    part.tube(name + "Groove", inset, 0.00098, "band")
+    part.tube(name, edge, widths, "edge")
+
+
 def cover(part, side, label):
     control = [[0.001 * Vector((side * x, y, z)) for x, y, z in line] for line in SADDLE]
     rows = tensor(control, 40, 24)
+    # A shallow worked ridge interrupts the round cap. Fade it into the
+    # hinge rail and kick the bottom edge out over the next moving leaf.
+    for j, strip in enumerate(rows):
+        v = j / (len(rows) - 1)
+        for i, p in enumerate(strip):
+            u = 2 * i / (len(strip) - 1) - 1
+            rise = (0.0054 * (1 - abs(u) ** 0.85) + 0.0025 * sin(5 * u)) * sin(pi * v)
+            p.z += rise + 0.0027 * v**6 * (1 - u**2)
+            p.x += side * (rise + 0.0062 * v**5) * (1 - u**2)
     part.grid(
         "Spaulder." + label, rows, "steel", normal=(side, 0, 1), wall=0.0047, bevel=0.00124, edge="edge"
     )
-    part.tube("FreeRoll." + label, rows[-1], 0.00138, "edge")
+    rolled_lip(part, "FreeRoll." + label, rows, 0.00238)
     # A narrow second leaf follows the inner arc. The pin is the end of the rail.
     band = []
     for j in range(4):
@@ -91,7 +112,7 @@ def cover(part, side, label):
     for i, face in ((1, "Front"), (-2, "Back")):
         q = rows[10][2 if i == 1 else -3]
         normal = Vector((side * 0.16, -1 if i == 1 else 1, 0.12))
-        rivet(part, face + "Hinge." + label, q, normal, 0.0057)
+        rivet(part, face + "Hinge." + label, q, normal, 0.0069)
 
 
 def falling_lame(part, side, label, lower):
@@ -113,14 +134,14 @@ def falling_lame(part, side, label, lower):
                 x = 0.207 + 0.026 * t + (0.069 + 0.003 * t) * c + 0.001 * sin(pi * t)
                 y = 0.005 + (0.081 + 0.014 * t) * s
                 z = lerp(1.55 + 0.012 * arch, 1.495 - 0.006 * c + 0.0016 * sin(pi * c), t)
-            x += 0.0012 * sin(pi * t) + 0.0028 * t**9 * c
-            z += 0.0024 * s - 0.006 * t * abs(s) ** 5 + 0.003 * t * max(0, -c)
+            x += 0.0024 * sin(pi * t) + 0.0059 * t**6 * c
+            z += 0.0024 * s - 0.008 * t * abs(s) ** 5 + 0.003 * t * max(0, -c)
             row.append(Vector((side * x, y, z)))
         rows.append(row)
     part.grid(
         name + "Lame." + label, rows, "steel", normal=(side, 0, 0), wall=0.0036, bevel=0.0011, edge="edge"
     )
-    part.tube(name + "Roll." + label, rows[-1], 0.00112, "edge")
+    rolled_lip(part, name + "Roll." + label, rows, 0.00194)
     for i in (0, -1):
         part.tube(name + "Fold." + label + str(i), [row[i] for row in rows], 0.00109, "edge")
 
