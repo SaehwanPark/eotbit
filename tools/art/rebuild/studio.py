@@ -65,7 +65,7 @@ def flat_copy(mat):
     return flat
 
 
-def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400):
+def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400, fine=False):
     """Linked instances, not turntable poses saved into the source asset."""
     n = len(angles)
     for obj in objects:
@@ -101,8 +101,8 @@ def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400)
     eye.rotation_euler = (pi/2,0,0)
     scene.camera = eye
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 12
-    scene.cycles.use_denoising = True
+    scene.cycles.samples = 30 if fine else 12
+    scene.cycles.use_denoising = not fine
     scene.cycles.max_bounces = 3
     scene.cycles.transparent_max_bounces = 4
     scene.render.resolution_x = round(n * pixels * aspect)

@@ -113,6 +113,13 @@ class Part:
         n = len(rows[0])
         if not all(len(row) == n for row in rows):
             raise ValueError(name + " has unequal section sizes")
+        if closed:
+            # A ring swept downward and one swept upward need opposite winding.
+            centre = sum(rows[0], Vector((0,0,0))) / n
+            base = rows[0][0]
+            normal = (rows[0][1] - base).cross(rows[1][0] - base)
+            if normal.dot(base - centre) < 0:
+                rows = [row[:1] + row[:0:-1] for row in rows]
         verts = [p for row in rows for p in row]
         faces = []
         for j in range(len(rows) - 1):

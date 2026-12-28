@@ -75,6 +75,21 @@ def blackening():
     return albedo, packing, normal
 
 
+def twill():
+    rng = np.random.default_rng(2710)
+    y, x = np.mgrid[:SIZE, :SIZE] * (2 * np.pi / SIZE)
+    fibre = grain(rng, 0.31, 0.39)
+    nap = grain(rng, 7, 16)
+    spin = 0.27 * np.sin(120*y) + 0.13 * nap
+    warp = np.cos(144*x + 12*y + spin)
+    weft = np.cos(128*y - 36*x)
+    weave = 0.57 * warp + 0.32 * weft + 0.23 * warp * weft
+    value = 1 + 0.12 * fibre + 0.1 * nap + 0.23 * weave
+    base = value[:, :, None] * np.array([0.127,0.134,0.151])
+    pack = np.stack([np.ones_like(x), 0.79 - 0.052*weave - 0.021*fibre, x*0], axis=2)
+    return base, pack, tangent_normal(weave + 0.34*fibre, 0.33)
+
+
 def bake(key, recipe):
     paths = [MAPS / f"{key}.{kind}.png" for kind in ("color", "orm", "normal")]
     if not all(p.exists() for p in paths):
@@ -103,6 +118,9 @@ def paint(name, rgb, metal, rough, *, emission=0, textures=None):
     shader.inputs["Base Color"].default_value = (*rgb, 1)
     shader.inputs["Metallic"].default_value = metal
     shader.inputs["Roughness"].default_value = rough
+    if name == "Twill":
+        shader.inputs["Specular IOR Level"].default_value = 0.24
+        shader.inputs["Sheen Weight"].default_value = 0.075
     if emission:
         shader.inputs["Emission Color"].default_value = (*rgb, 1)
         shader.inputs["Emission Strength"].default_value = emission
@@ -133,6 +151,8 @@ def materials():
         "edge": paint("Worn", (0.31, 0.30, 0.29), 0.9, 0.33),
         "band": paint("Oxide", (0.031, 0.034, 0.044), 0.82, 0.46, textures=bake("oxide-v1", oxide)),
         "mask": paint("Visor", (0.008, 0.009, 0.01), 0.33, 0.64, textures=bake("black-v1", blackening)),
+        "twill": paint("Twill", (0.015,0.016,0.021), 0, 0.79, textures=bake("weave-v1", twill)),
+        "welt": paint("Binding", (0.036,0.037,0.045), 0, 0.60),
         "liner": paint("Liner", (0.009, 0.011, 0.016), 0, 0.83),
         "light": paint("Polarity", (0.82, 0.019, 0.007), 0.1, 0.24, emission=0.92),
     }
