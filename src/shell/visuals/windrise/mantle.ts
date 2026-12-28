@@ -109,7 +109,8 @@ export class Mantle {
           const load = sail * p.firstFold;
           const belly = Math.sin(Math.PI * saturate((f - 0.29) / 0.71));
           const lift = billow - load;
-          target.z += lift * (0.086 + 0.12 * f) + 0.868 * lift * (1 - cut);
+          const rise = crest * (1 - p.firstFold / cut);
+          target.z += lift * (0.086 + 0.12 * f) + 0.217 * rise;
           target.z -= load * (0.19 + 0.33 * belly);
           target.x -= load * 0.26 * belly;
           target.y -= billow * (0.071 + 0.032 * f) + 0.074 * crest;

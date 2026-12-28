@@ -9,7 +9,7 @@ import { WindMotion } from '../../shell/visuals/windrise/motion';
 import { point } from '../../shell/visuals/windrise/heading';
 import { roll } from '../../shell/visuals/windrise/stride';
 import { fit } from '../../shell/visuals/windrise/fit';
-import { sidePoint, sides, study, type Pose } from '../../shell/visuals/windrise/pose';
+import { blend, sidePoint, sides, study, type Pose } from '../../shell/visuals/windrise/pose';
 import { rest } from '../../shell/visuals/windrise/fitData';
 
 describe('바람마루 새 검사', () => {
@@ -124,6 +124,24 @@ describe('바람마루 새 검사', () => {
     expect(ankle(left).z - before[0]!.z).toBeCloseTo(0.085);
     expect(ankle(right).z).toEqual(before[1]!.z);
     expect(left.clearance).toEqual(0);
+  });
+
+  it('첫 칼의 하중은 회수 때 천과 함께 풀리고 같은 낮은 원형에는 남지 않는다', () => {
+    const world = new World(2026, () => {}, 'field');
+    const input = new Controls();
+    const actor = new WindMotion();
+    actor.step(world);
+    for (let i = 0; i < 12; i++) {
+      input.set(control.attack, i === 0);
+      world.advance(input);
+      actor.step(world);
+    }
+    const { pose } = actor.step(world);
+    expect(pose.firstFold).toBeGreaterThan(0.9);
+    const restPose = study('guard');
+    expect(blend(pose, restPose, 1, 1, 1, 1, 1, 0.5).firstFold).toBeCloseTo(pose.firstFold / 2);
+    expect(blend(pose, restPose, 1).firstFold).toBe(0);
+    expect(study('low').firstFold).toBe(0);
   });
 
   it('둘째 칼을 거두며 뒷발을 디디고 양발로 셋째 칼을 받으며 검끝을 시야 안에 둔다', () => {
