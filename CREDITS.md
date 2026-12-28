@@ -93,7 +93,7 @@
 
 [바람마루 검사](docs/graphics/r4/README.md)의 골격, 자세, 웨이트와 움직임은 엇빛에서 새로 만들었다. [망토와 견갑, 체중 이동](docs/graphics/return/fighter.md)은 같은 원화에서 다시 재단하고 리깅했다. `public/assets/windrise.glb`에는 이 골격과 동작 아홉 개, 직접 제작한 표면과 재질을 담았다. glTF Transform의 WebP 변환과 MikkTSpace 접선 생성, meshoptimizer 압축을 거쳐 Three.js의 MeshoptDecoder로 읽는다. [meshoptimizer 라이선스](public/licenses/meshoptimizer.txt)를 배포본에 포함한다.
 
-[선돌지기](docs/graphics/r5/README.md)의 석판, 코어, 마개, 부유석과 글자 모양은 엇빛에서 새로 만들었다. [편집 원본](art/rebuild/keeper/)과 배포용 `public/assets/keeper.glb`에 쓰인 돌의 균열과 색·거칠기·법선 지도는 [Blender 제작 도구](tools/art/rebuild/keeper/)에서 직접 생성했다. 게임에는 시트나 원화의 픽셀을 포함하지 않는다. 검사와 같은 glTF 도구와 디코더를 사용한다.
+[선돌지기](docs/graphics/r5/README.md)의 석판, 코어, 마개, 부유석과 글자 모양은 엇빛에서 새로 만들었다. [편집 원본](art/rebuild/keeper/)과 배포용 `public/assets/keeper.glb`에 쓰인 돌의 균열과 색·거칠기·법선 지도는 [Blender 제작 도구](tools/art/rebuild/keeper/)에서 직접 생성했다. [첫 백탄열과 쓰러지는 돌](docs/graphics/return/diverge.md)의 도판은 원화 두 장과 엇빛의 보스 터를 OpenAI ImageGen에 입력해 참고용으로 만들었다. 게임에는 시트나 원화의 픽셀을 포함하지 않는다. 검사와 같은 glTF 도구와 디코더를 사용한다.
 
 [들머리의 첫 저장 비석](docs/graphics/return/ridge.md)은 [별도 Blender 원본](art/rebuild/windgap/marker-v1.blend)에서 [두 재질의 모델](public/assets/windgap/marker.glb)로 만들었다. 편암, 표면 요철, 거칠기는 아래 입석의 직접 제작한 지도를 공유한다. 물보라와 안개, 갈림길 아래 층리는 코드로 만들었다. OpenAI ImageGen으로 제작한 [들머리](docs/graphics/r1/entrance-v1.json)와 [첫 비석](docs/graphics/r1/marker-v1.json)의 보완 도판은 개발 참고용이다.
 
