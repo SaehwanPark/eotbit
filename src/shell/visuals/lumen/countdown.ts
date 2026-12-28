@@ -3,6 +3,7 @@ import {
   DoubleSide,
   Float32BufferAttribute,
   Mesh,
+  MathUtils,
   ShaderMaterial,
   Vector3,
   type Group,
@@ -98,13 +99,23 @@ function thread(root: Group, second: boolean) {
   };
 }
 
+// The two lines show time-to-contact, not an area of damage. Let the
+// first stroke reach past the floating stones, then settle to the original
+// radius as the two strokes coincide on the parry tick.
+export function spread(cue: GroundCharge) {
+  const gap = (cue.outer - cue.inner) / cue.outer;
+  const scale = 1 + 0.533 * MathUtils.smoothstep(gap, 0, 0.314);
+  return { ...cue, outer: cue.outer * scale, inner: cue.inner * scale };
+}
+
 export function countdown(root: Group, light: Radiance, spray: Scatter) {
   const outer = thread(root, false),
     inner = thread(root, true);
   const centre = new Vector3(),
     from = new Vector3(),
     to = new Vector3();
-  return (cue?: GroundCharge) => {
+  return (signal?: GroundCharge) => {
+    const cue = signal && spread(signal);
     outer(cue);
     inner(cue);
     if (!cue) return;

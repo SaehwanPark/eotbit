@@ -1,5 +1,10 @@
 # 엇빛 변경 기록
 
+## 0.108.0 · 2026-12-28 · [#327](https://github.com/SaehwanPark/eotbit/pull/327)
+
+- [첫 저장 비석](docs/graphics/return/rest.png)부터 옛 돌담과 선돌지기의 문까지 [비에 젖은 능선](docs/graphics/return/ridge.md)이 이어집니다. 질주하면 밑창 뒤로 물이 튀고, 갈림길을 지나면 절벽 뒤에 있던 아치가 드러납니다.
+- [선돌지기의 금빛 두 원](docs/graphics/return/keeper.png)이 더 넓게 벌어졌다가 쳐낼 때 포개집니다. 판정과 입력 시점은 그대로입니다.
+
 ## 0.107.0 · 2026-12-28 · [#326](https://github.com/SaehwanPark/eotbit/pull/326)
 
 - 검사의 [망토와 견갑](docs/graphics/return/fighter.md)을 새로 만들었습니다. 바람마루에서 [질주](docs/graphics/return/sprint.webm)할 때 어깨 아래부터 천이 벌어지고, 걸음을 멈춘 뒤 옷자락이 따라 내려옵니다.

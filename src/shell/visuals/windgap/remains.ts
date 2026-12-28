@@ -62,6 +62,18 @@ export function monuments(terrain: Terrain) {
     ['Stump', -14.76, -245.12, 1.07, 1.958, -1.08],
     ['Notch', 14.76, -243.64, 1.17, 3.641, 2.716],
     ['Leaning', -13.74, -141.36, 0.83, 2.13, 0.31],
+    // The caps of the buried course lean into the same prevailing wind.
+    // Keep the opening to the right of the patrol and its return leg clear.
+    ['Leaning', -7.85, -11.59, 0.948, 3.31, -0.327],
+    ['Stump', 8.41, -14.03, 0.862, 1.43, 2.193],
+    ['Standing', -6.72, -32.27, 0.804, 2.51, -0.506],
+    ['Notch', 6.95, -34.81, 0.626, 1.42, 2.297],
+    ['Leaning', -16.93, -60.47, 1.14, 3.61, -0.692],
+    ['Jamb', -7.41, -74.18, 0.881, 3.75, -0.511],
+    ['Stump', -8.63, -73.27, 0.706, 1.84, -0.346],
+    ['Notch', 7.21, -82.17, 0.759, 2.17, 1.708],
+    ['Standing', 6.87, -98.94, 0.719, 2.86, 0.161],
+    ['Leaning', -7.35, -102.68, 0.82, 2.53, -0.243],
   ];
   const out: Fragment[] = [];
   for (const [shape, x, z, radius, crest, yaw] of clusters) {
@@ -139,7 +151,7 @@ export function debris(field: Field) {
   }
   // Broad flakes lie almost flush in the turf. Their mass is
   // underground rather than compressed into a paper-thin silhouette.
-  for (let i = 0; i < 2051; i++) {
+  for (let i = 0; i < 14 * (south - north); i++) {
     const x = (next() - 0.5) * 48,
       z = north + 3 + next() * (south - north - 6);
     if (terrain.edgeDistance(x, z) > 2.1 || paving(x, z) < 0.261) continue;
@@ -160,7 +172,7 @@ export function debris(field: Field) {
       );
     }
   }
-  for (let i = 0; i < 13400; i++) {
+  for (let i = 0; i < 92 * (south - north); i++) {
     const z = north + next() * (south - north),
       x = (next() - 0.5) * 54;
     const gap = paving(x, z);

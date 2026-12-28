@@ -10,7 +10,7 @@ type Flag = (loop: Corner[], dressed: boolean) => void;
 // surrounded by a broken apron. At the old wall more of the bed shows.
 export const exposed = (x: number, z: number) =>
   ramp(-225, -212, z) *
-  ramp(-111, -119, z) *
+  ramp(south - 1, south - 14, z) *
   ramp(dial + 0.05, dial + 0.98, Math.hypot(x, z - centreZ));
 const origin = (x: number, z: number) => ({ x, z });
 
@@ -95,7 +95,11 @@ export function lay(stamp: Flag) {
     row.map(({ x, z }, i) => {
       // Remove centres in transverse runs to uncover longer slabs while
       // keeping at least one centre in each two by two group.
-      const gap = exposed(x, z) * (0.37 + 0.363 * joint(x * 0.194, z * 0.528));
+      const reach = ramp(-142, -63, z);
+      const grain = joint(x * 0.194, z * 0.528);
+      const gap =
+        exposed(x, z) *
+        (0.37 + 0.363 * grain + reach * (0.086 + 0.172 * joint(x * 0.073, z * 0.173)));
       return (j % 2 === 1 || i % 2 === 1) && skip() < gap;
     }),
   );
@@ -131,8 +135,13 @@ export function lay(stamp: Flag) {
           // smaller infill. Both sides of every joint use the same line.
           const strength = wear[j]![i]! - wear[b]![a]!;
           const fault = exposed((x + other.x) / 2, (z + other.z) / 2);
-          const across = (0.724 - 0.273 * fault) * u + (0.061 + 0.059 * fault) * v,
-            along = v + (0.061 + 0.059 * fault) * u;
+          const drift =
+            0.19 *
+            ramp(-146, -95, (z + other.z) * 0.5) *
+            joint((x + other.x) * 0.028, (z + other.z) * 0.052);
+          const skew = 0.061 + 0.059 * fault + drift;
+          const across = (0.724 - 0.273 * fault) * u + skew * v,
+            along = v + skew * u;
           p = keep(
             p,
             across,

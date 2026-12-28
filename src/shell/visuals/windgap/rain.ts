@@ -25,7 +25,7 @@ export const wash = `
 // sunlight on the water uses the same probe as the bevel of the steel.
 export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
   const m = new MeshStandardMaterial({ ...maps, vertexColors: true, envMap: sky });
-  m.envMapIntensity = earth ? 0.354 : 0.674;
+  m.envMapIntensity = earth ? 0.354 : 0.614;
   m.normalScale.setScalar(earth ? 0.67 : 0.78);
   m.customProgramCacheKey = () => (earth ? 'PassSoil' : 'PassFlag');
   m.onBeforeCompile = (shader) => {
@@ -70,7 +70,11 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
     `
         : `
        roughnessFactor=clamp(roughnessFactor+.084-.465*damp,.173,.834);
-       diffuseColor.rgb*=vec3(.559,.602,.631)*(.59+.472*texelRoughness.r);
+       float schist=seep(vec2(xz.x+.733*xz.y,xz.y-.127*xz.x)*vec2(1.071,13.716)+.437*lip+.187*seep(4.81*xz));
+       float split=seep(xz*.796+schist*.391);
+       float flake=smoothstep(.612,.921,schist+.117*texelRoughness.r);
+       diffuseColor.rgb*=vec3(.48,.539,.621)*(.489+.518*texelRoughness.r+.134*split+.164*flake);
+       roughnessFactor=clamp(roughnessFactor+(.41-schist)*.245,.141,.868);
        // Moss catches on the rim in the shelter of a flake. A broad
        // damp stain breaks up the reflected sky across adjoining slabs.
        float shelter=.34*seep(xz*vec2(1.13,2.643))+.26*seep(xz*6.26)+.4*seep(xz*37.1);
@@ -95,6 +99,11 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
         `,
         )
         .replace(
+          '#include <lights_fragment_end>',
+          // Capture the directional lobe before combat lights are added.
+          'vec3 passSun=reflectedLight.directSpecular;\n#include <lights_fragment_end>',
+        )
+        .replace(
           '#include <normal_fragment_maps>',
           `
     #include <normal_fragment_maps>
@@ -113,7 +122,14 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
         earth
           ? 'outgoingLight-=.67*totalSpecular;\n' + bankLight
           : `
-        outgoingLight+=totalSpecular*(.39*damp+.929*puddle);
+        float exposure=.32*seep(xz*.217)+.44*tide+.24*seep(xz*1.84);
+        float shelterLight=smoothstep(.34,.721,exposure);
+        vec3 daylight=passSun+reflectedLight.indirectSpecular;
+        float skyPatch=.47+.45*shelterLight+.21*damp+.971*puddle;
+        float bankShade=.427+.573*smoothstep(.39,.76,split+(.4-lip)*.274);
+        outgoingLight+=daylight*(skyPatch-1.)-passSun*(1.-bankShade)*skyPatch;
+        outgoingLight-=vec3(.087,.027,.0)*passSun;
+        outgoingLight+=.233*flake*reflectedLight.indirectSpecular;
         vec3 excess=max(vec3(0.),outgoingLight-.24);
         outgoingLight=min(outgoingLight,vec3(.24))+excess/(1.+excess*1.42);
       `

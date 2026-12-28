@@ -9,7 +9,7 @@ import {
 } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { Terrain } from '../../../domain/world/terrain';
-import { grade, north, onset, paving, south, sward } from './banks';
+import { brokenCourses, grade, north, onset, paving, south, sward } from './banks';
 import { centreZ, noiseField, ramp, turn } from './range';
 import type { Fragment } from './remains';
 import type { FlagBed, shelter } from './roots';
@@ -99,14 +99,18 @@ function seed(terrain: Terrain, rocks: Fragment[], bed: FlagBed) {
     );
     const boundary = ramp(0.054, 0.397, Math.abs(Math.hypot(x, z - centreZ) - 21.4));
     const size =
-      scale * (0.869 + next() * 0.246) * (1 - yard * (0.83 - 0.756 * windCut)) * boundary;
+      scale *
+      (0.829 + next() * 0.31) *
+      (0.67 + 0.427 * windCut) *
+      (1 - yard * (0.83 - 0.756 * windCut)) *
+      boundary;
     if (size < 0.28 || !bed.free(x, z, size * 0.156)) return;
     const y = grade(terrain, x, z) - 0.011;
     roots[next() < 0.47 ? 1 : 0]!.push({ x, y, z, hue, size });
     if (next() < 0.058 + 0.103 * hue)
       roots[2]!.push({ x, y, z, hue, size: size * (0.683 + 0.374 * next()) });
   }
-  for (let i = 0; i < 57167; i++) {
+  for (let i = 0; i < 389 * (south - north); i++) {
     const x = (next() - 0.5) * 52,
       z = north + next() * (south - north);
     const edge = terrain.edgeDistance(x, z);
@@ -138,15 +142,16 @@ function seed(terrain: Terrain, rocks: Fragment[], bed: FlagBed) {
       clump(p.x + r * Math.cos(angle), p.z + r * Math.sin(angle), 0.615 + 0.526 * next());
     }
   }
-  for (let i = 0; i < 1626; i++) {
-    const x = (next() - 0.5) * 22;
-    const z = south - 1 - next() * 15.1;
-    const patch = variation(x * 0.543 + z * 0.38, z * 0.871) + 0.27 * cloud(x * 2.1, z * 1.73);
-    if (patch < 0.073 || Math.abs(x) < 0.67) continue;
-    const size = (0.278 + 0.443 * patch) * ramp(0.687, 3.3, Math.abs(x));
-    clump(x, z, size, true);
-    clump(x + 0.153, z - 0.107, size * 0.785, true);
-  }
+  for (const start of brokenCourses)
+    for (let i = 0; i < 1626; i++) {
+      const x = (next() - 0.5) * 22;
+      const z = start - 1 - next() * 15.1;
+      const patch = variation(x * 0.543 + z * 0.38, z * 0.871) + 0.27 * cloud(x * 2.1, z * 1.73);
+      if (patch < 0.073 || Math.abs(x) < 0.67) continue;
+      const size = (0.278 + 0.443 * patch) * ramp(0.687, 3.3, Math.abs(x));
+      clump(x, z, size, true);
+      clump(x + 0.153, z - 0.107, size * 0.785, true);
+    }
   return roots;
 }
 

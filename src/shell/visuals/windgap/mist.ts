@@ -5,7 +5,7 @@ import { shafts } from './shafts';
 
 // The same three-dimensional field drives pooling in the clefts and
 // grazing clouds of vapour above the rim. Do not put sheets in the path.
-export function vapour() {
+export function airColumn() {
   const next = mulberry32(71205);
   const n = 64;
   const data = new Uint8Array(n ** 3);
@@ -15,8 +15,9 @@ export function vapour() {
   texture.minFilter = texture.magFilter = LinearFilter;
   texture.wrapS = texture.wrapT = texture.wrapR = RepeatWrapping;
   texture.needsUpdate = true;
-  return texture;
+  return { wetAir: { value: texture }, clock: { value: 0 } };
 }
+export type AirColumn = ReturnType<typeof airColumn>;
 
 export const valleyAir = `
 ${shafts}
@@ -33,10 +34,12 @@ vec3 air(vec3 c, vec3 where) {
   vec3 eye=ray/max(r,.001);
   float sunlight=pow(max(dot(eye,normalize(vec3(.45,.12,-1.))),0.),12.);
   float high=smoothstep(-23.,29.,where.y);
-  vec3 sky=mix(vec3(.124,.188,.256),vec3(.192,.261,.343),smoothstep(176.,1100.,r));
+  vec3 sky=mix(vec3(.119,.183,.268),vec3(.172,.251,.352),smoothstep(176.,1100.,r));
   sky+=vec3(.071,.072,.067)*sunlight;
-  float aerial=exp(-.00136*r*(1.15-.255*high));
-  c=mix(sky,c,aerial);
+  float aerial=exp(-.00117*r*(1.23-.588*high));
+  float highMist=smoothstep(230.,711.,r)*smoothstep(.025,.109,eye.y);
+  float veil=highMist*smoothstep(.354,.717,turbulence(where*vec3(.016,.061,.02)));
+  c=mix(sky,c,aerial*(1.-veil*.427));
 
   // Sample the column from the dry lip to the visible face. Only a low
   // sightline can cross the denser, wind-driven layer on the valley floor.
@@ -57,7 +60,7 @@ vec3 air(vec3 c, vec3 where) {
   }
   float bank=turbulence((where+wind)*vec3(.188,.39,.155));
   float eddy=smoothstep(.335,.81,bank-.029*where.y);
-  vapour=.023*stepSize*vapour + eddy*.929*smoothstep(31.,117.,r)*(1.-smoothstep(180.,423.,r));
+  vapour=.021*stepSize*vapour + eddy*1.11*smoothstep(31.,117.,r)*(1.-smoothstep(180.,423.,r));
   vec3 white=vec3(.247,.323,.407)+vec3(.141,.142,.133)*sunlight;
   return mix(c,white,(1.-exp(-vapour))*.83)+openings(eye)*smoothstep(35.,482.,r);
 }

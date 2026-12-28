@@ -13,6 +13,8 @@
 
 바람마루 첫 비석 앞에서 옆으로 걸으면 검사의 겹판을 따라 빛이 이동합니다. [질주를 멈추면](docs/graphics/return/sprint.webm) 발이 몸을 받친 뒤 망토가 내려옵니다. [세 번째 베기와 점프 공격](docs/graphics/return/fighter.md)에서 발과 칼의 움직임을 볼 수 있습니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다.
 
+[들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/wall.png)까지 이어집니다. [선돌지기 앞](docs/graphics/return/keeper.png)에서는 젖은 길 위의 금빛 두 원이 포개질 때 돌격을 쳐낼 수 있습니다.
+
 이동 중 V를 길게 눌러 회피에 이어 질주하세요. 표적을 고정하지 않고 W로 달리다가 V를 누른 채 W에서 S로 바꾸면 [디딘 발 위로 몸을 낮추며 돌아섭니다](docs/graphics/r4/entry.webm). 돌아서는 중에도 바로 막거나 벨 수 있습니다.
 
 달리다 멈춰 좌클릭하면 [망토 아래 발과 허리띠](docs/graphics/r4/README.md#무엇이-가려졌는가)가 돌아서며 첫 베기를 받칩니다. 검이 왼쪽에서 멈춘 뒤 좌클릭하면 올려베기로 이어집니다.

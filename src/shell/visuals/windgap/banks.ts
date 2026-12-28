@@ -3,11 +3,13 @@ import { centreZ, noiseField, ramp } from './range';
 
 // Border rows are shared with the neighbouring metre tiles. The usable
 // plane, all props and both margins of the road remain simulation-owned.
-export const south = -112,
+export const south = 26,
   north = -259;
 export const inPass = (z: number) => z > north && z < south;
 export const onset = (z: number) => ramp(north, north + 17, z) * ramp(south, south - 18, z);
-export const viewOfPass = (z: number) => ramp(-288, -239, z) * ramp(-73, -134, z);
+export const viewOfPass = (z: number) => ramp(-288, -239, z) * ramp(53, 14, z);
+// Courses lost first at the entrance, the patrol and the old wall.
+export const brokenCourses = [9, -41, -112] as const;
 export const dial = 2.127;
 const hill = noiseField(716);
 const stems = noiseField(7731);
@@ -20,10 +22,16 @@ export function paving(x: number, z: number) {
     8.21 -
     2.093 * hill(x * 0.122, z * 0.163) -
     1.253 * marl(x * 0.244, z * 0.241);
-  const lane = Math.abs(x) - width;
+  // The first stones fan out at the shrine, then narrow into a worn
+  // channel. At the first patrol the east edge opens onto the existing fork.
+  const start = Math.hypot(x * 0.92, z - 1.4) - 5.18 + 1.51 * hill(x * 0.29, z * 0.31);
+  const court = Math.hypot(x * 0.91, z + 54) - 8.23 + 1.87 * marl(x * 0.177, z * 0.23);
+  const branch = Math.max(Math.abs(36 - Math.abs(z + 90) - x * 0.759) - 1.62, x - 12.5, -x);
+  const neck = ramp(-123, -81, z) * (0.322 * marl(x * 0.47, z * 0.079) - 0.08);
+  const lane = Math.abs(x + neck) - width;
   const fork = Math.hypot(x, z + 126) - 10.5 + 1.436 * hill(x * 0.22, z * 0.236);
   const ford = Math.hypot(x, z + 246) - 6.97 + 1.105 * marl(x * 0.4, z * 0.138);
-  return Math.min(circle, lane, fork, ford);
+  return Math.min(start, court, branch, circle, lane, fork, ford);
 }
 
 export function sward(x: number, z: number) {

@@ -102,5 +102,10 @@ export function ruins() {
   arcade(65, 91, -2.03, -0.45, 1.88, ['whole', 'bite'], 2);
   arcade(-85.4, 147, 4.33, 0.46, 1.59, ['whole', 'whole', 'empty', 'bite'], 2);
   arcade(-94, -153, 3.9, 0.208, 2.34, ['spring', 'whole', 'whole', 'bite', 'whole'], 2);
+  // At the first marker the near gallery overlaps the high east opening.
+  // The intervening cliff hides the near arches on the approach to the wall.
+  arcade(68, -48, 13.1, -0.43, 2.31, ['spring', 'whole', 'whole', 'whole', 'bite'], 1);
+  arcade(127, -11, 34.9, -0.47, 2.68, ['whole', 'spring'], 2);
+  arcade(-79, -53, 14.3, 0.41, 1.85, ['bite', 'whole', 'spring'], 2);
   return bed.geometry();
 }

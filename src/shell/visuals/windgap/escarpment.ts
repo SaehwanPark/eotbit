@@ -1,22 +1,21 @@
 import { Group, Mesh, ShaderMaterial } from 'three';
+import type { Terrain } from '../../../domain/world/terrain';
 import { ruins } from './arcade';
 import { shelves } from './scar';
 import { ranges, rockProjection } from './range';
-import { valleyAir, vapour } from './mist';
+import { valleyAir, airColumn } from './mist';
 
 import type { Minerals } from './mineral';
 
-export function escarpment(stone: Minerals) {
+export function escarpment(stone: Minerals, terrain: Terrain) {
   const bank = new Group();
-  const air = vapour();
-  const clock = { value: 0 };
+  const air = airColumn();
   const fade = { value: 1 };
   const shader = new ShaderMaterial({
     transparent: true,
     uniforms: {
       fade,
-      wetAir: { value: air },
-      clock,
+      ...air,
       grain: { value: stone.color },
       cleavage: { value: stone.normal },
     },
@@ -88,7 +87,7 @@ export function escarpment(stone: Minerals) {
   });
   const mountains = new Mesh(ranges(), shader);
   mountains.frustumCulled = false;
-  const walls = new Mesh(shelves(), shader);
+  const walls = new Mesh(shelves(terrain), shader);
   walls.frustumCulled = false;
   const viaduct = new Mesh(ruins(), shader);
   viaduct.frustumCulled = false;
@@ -98,10 +97,11 @@ export function escarpment(stone: Minerals) {
   bank.add(mountains, walls, viaduct);
   return {
     bank,
+    air,
     update(tick: number, amount = 1) {
       fade.value = amount;
       bank.visible = amount > 0;
-      clock.value = tick / 60;
+      air.clock.value = tick / 60;
     },
   };
 }

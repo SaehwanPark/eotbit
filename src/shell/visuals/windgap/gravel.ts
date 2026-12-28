@@ -1,6 +1,6 @@
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { Terrain } from '../../../domain/world/terrain';
-import { grade, south } from './banks';
+import { brokenCourses, grade } from './banks';
 import type { FlagBed } from './roots';
 import type { Fragment } from './remains';
 import { noiseField, ramp, turn } from './range';
@@ -40,30 +40,31 @@ export function gravel(terrain: Terrain, chips: Fragment[]) {
   };
 }
 
-// The old wall loses its paving gradually. In the wide gaps a second,
+// In the worn stretches, among the widest gaps, a second,
 // buried course breaks through the bare ground in isolated plates.
 export function apron(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
   const next = mulberry32(201381);
   const stain = noiseField(2613);
-  for (let i = 0; i < 1791; i++) {
-    const x = (next() - 0.5) * 22;
-    const z = south - 1.81 - next() * 17;
-    const k = stain(x * 0.65 + z * 0.56, z * 0.777);
-    const patch = ramp(-0.495, 0.62, k) * ramp(south - 1.81, south - 5, z);
-    if (next() > patch * 0.81 || !bed.free(x, z, 0.013) || terrain.edgeDistance(x, z) > 0.761)
-      continue;
-    const scale = next() ** 3.1;
-    const r = 0.051 + 0.38 * scale;
-    const h = r * (0.33 + 0.255 * next());
-    const y = grade(terrain, x, z) - h + Math.min(0.034, h * (0.21 + 0.223 * next()));
-    chips.push({
-      shape: r > 0.279 ? 'Shelf' : r > 0.175 ? 'Slate' : next() < 0.768 ? 'Chip' : 'Talus',
-      x,
-      z,
-      radius: r,
-      height: h,
-      yaw: turn * next(),
-      y,
-    });
-  }
+  for (const start of brokenCourses)
+    for (let i = 0; i < 1791; i++) {
+      const x = (next() - 0.5) * 22;
+      const z = start - 1.81 - next() * 17;
+      const k = stain(x * 0.65 + z * 0.56, z * 0.777);
+      const patch = ramp(-0.495, 0.62, k) * ramp(start - 1.81, start - 5, z);
+      if (next() > patch * 0.81 || !bed.free(x, z, 0.013) || terrain.edgeDistance(x, z) > 0.761)
+        continue;
+      const scale = next() ** 3.1;
+      const r = 0.051 + 0.38 * scale;
+      const h = r * (0.33 + 0.255 * next());
+      const y = grade(terrain, x, z) - h + Math.min(0.034, h * (0.21 + 0.223 * next()));
+      chips.push({
+        shape: r > 0.279 ? 'Shelf' : r > 0.175 ? 'Slate' : next() < 0.768 ? 'Chip' : 'Talus',
+        x,
+        z,
+        radius: r,
+        height: h,
+        yaw: turn * next(),
+        y,
+      });
+    }
 }
