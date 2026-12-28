@@ -422,7 +422,7 @@ def cleats():
                             for u, v in shape
                         ]
                     )
-                join_rows("Cloven sole", bone, "Smalt", rows[:2], 0.002, False)
+                join_rows("Cloven sole", bone, "Seal", rows[:2], 0.002, False)
                 join_rows("Toe", bone, "Burnish", rows[1:], 0.0027, False)
                 plate(
                     "Toe crease",

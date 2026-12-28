@@ -48,7 +48,7 @@ for s, side in ((-1, "R"), (1, "L")):
 
 MODELS = {
     "Warden": ("steward-v8", {**GUARD, **DRAPE, **PLATES}, (-1.68, 0.0, 0.0)),
-    "Ibex": ("ibex-v5", BEAST, (0.0, 0.401, 0.0)),
+    "Ibex": ("ibex-v7", BEAST, (0.0, 0.401, 0.0)),
     "Iris": ("iris-v6", DRONE, (1.778, 0.003, 1.184)),
 }
 

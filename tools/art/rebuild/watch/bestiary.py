@@ -69,7 +69,7 @@ COMPONENTS = (
     "scapula-v3",
     "forearm-v2",
     "stifle-v3",
-    "cleats-v2",
+    "cleats-v3",
 )
 
 
@@ -102,13 +102,13 @@ def pair(label):
             dark[mat.name] = reverse(mat)
         other.material_slots[0].link = "OBJECT"
         other.material_slots[0].material = dark[mat.name]
-        for part, x, angle in [(obj, -0.956, -90), (other, 1.161, -37)]:
+        for part, x, angle in [(obj, -0.861, -90), (other, 1.161, -37)]:
             part.matrix_world = (
                 Matrix.Translation((x, 0, 0))
                 @ Matrix.Rotation(radians(angle), 4, "Z")
                 @ base
             )
-    stage(scene, label + "-pair", 4.6, (0, 0, 0.91), (0, -8, 0.371), 4.46)
+    stage(scene, label + "-pair", 4.6, (0, 0, 0.91), (0, -8, 0.371), 4.55)
 
 
 if __name__ == "__main__":

@@ -61,6 +61,8 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
   let wind = -Infinity;
   let yaw = 0;
   let charge = 0;
+  let loaded = false;
+  let stopped = -Infinity;
   let stagger = 0;
   let edge: Line3 | undefined, previous: Line3 | undefined;
   let glint = 0;
@@ -83,10 +85,19 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
       g.reset();
       if (start) wind = -Infinity;
       charge = stagger = 0;
+      loaded = false;
+      stopped = -Infinity;
     }
     const rushing = e.mode === 'rush';
     const ready = e.mode === 'windup';
     const loading = e.mode === 'warning' || rushing;
+    // A close charge can finish on the warning's last step without a
+    // visible rush tick. Recover only after this animal leaves the lane.
+    if (beast) {
+      if (e.mode !== 'pursue') stopped = -Infinity;
+      else if (loaded) stopped = t;
+      loaded = loading;
+    }
     const hurt = t < e.groggyUntil;
     if (ready) {
       wind = e.warningAt;
@@ -97,7 +108,7 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
     stagger = mix(stagger, hurt ? 1 : 0, start ? 1 : 0.214);
     const advance = (e.mode === 'idle' || e.mode === 'return') && delta.lengthSq() > 1e-7;
     const aim =
-      ready || loading || age <= 34
+      ready || loading || age <= 34 || t - stopped < 5
         ? Math.PI - e.angle
         : advance
           ? Math.atan2(delta.x, delta.z)
@@ -108,12 +119,13 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
     const maxTurn = ready ? 0.212 : 0.142;
     yaw = start ? aim : yaw + MathUtils.clamp(angle * (ready ? 0.42 : 0.23), -maxTurn, maxTurn);
     root.rotation.y = yaw;
-    g.move(at, yaw, delta);
+    g.move(at, yaw, delta, beast && rushing);
     const action = {
       time: t + e.id * 19,
       wind: age,
       charge,
       rushing,
+      brake: t - stopped,
       hit,
       stagger,
       scan: e.mode === 'idle' ? Math.sin(e.look - yaw) + e.pulse * 0.38 : 0,

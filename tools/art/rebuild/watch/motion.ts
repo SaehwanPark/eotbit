@@ -4,7 +4,7 @@ import { argv } from 'node:process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Bone, Group } from 'three';
-import { Joints, vector } from '../../../../src/shell/visuals/watch/joints';
+import { Joints, mix, ramp, vector } from '../../../../src/shell/visuals/watch/joints';
 import { Steps } from '../../../../src/shell/visuals/watch/steps';
 import { ibex } from '../../../../src/shell/visuals/watch/ibex';
 import { warden, shaft } from '../../../../src/shell/visuals/watch/warden';
@@ -78,15 +78,49 @@ export function watchMotion(body: 'Warden' | 'Ibex', age: number, speed = 0, foo
       .addScaledVector(shaft.clone().applyQuaternion(j.at('Blade').direction), 1.18)
       .toArray();
   }
-  const bones = Object.fromEntries(
+  return { body, age, bones: snapshot(j), toeError, tip, suit: footing ? 'white' : 'black' };
+}
+
+function snapshot(j: Joints) {
+  return Object.fromEntries(
     Array.from(j.links, ([name, { bone }]) => [
       name,
       { pos: bone.position.toArray(), q: bone.quaternion.toArray() },
     ]),
   );
-  return { body, age, bones, toeError, tip, suit: footing ? 'white' : 'black' };
 }
-if (argv[1] && fileURLToPath(import.meta.url) === resolve(argv[1]) && argv[2]) {
+
+// Studio only. Run the shipped joints through the 36-step warning, a
+// 4.2-metre approach and a stop on level ground. Field evidence is separate.
+function running() {
+  const j = skeleton('Ibex');
+  const g = new Steps(() => 0, true);
+  const at = vector();
+  let charge = 0;
+  const frames = [];
+  for (let age = 0; age <= 75; age++) {
+    const rushing = age >= 36 && age < 50;
+    const delta = vector(0, 0, rushing ? 0.3 : 0);
+    g.move(at.add(delta), 0, delta, rushing);
+    charge = mix(charge, age < 50 ? ramp(age, 0, 29) : 0, 0.31);
+    ibex(j, g, {
+      time: age,
+      wind: Infinity,
+      charge,
+      rushing,
+      brake: age < 50 ? Infinity : age - 50,
+      hit: 0,
+      stagger: 0,
+      scan: 0,
+    });
+    if ([35, 43, 49, 54, 61, 75].includes(age))
+      frames.push({ body: 'Ibex', age, bones: snapshot(j), yaw: age === 43 ? -54 : -90 });
+  }
+  return frames;
+}
+
+function studies() {
+  if (argv[3] === '--rush') return running();
   const set = [
     watchMotion('Warden', 21),
     watchMotion('Warden', 32),
@@ -127,5 +161,9 @@ if (argv[1] && fileURLToPath(import.meta.url) === resolve(argv[1]) && argv[2]) {
             yaw,
           }))
         : set;
-  writeFileSync(argv[2], JSON.stringify(poses), { flag: 'wx' });
+  return poses;
+}
+
+if (argv[1] && fileURLToPath(import.meta.url) === resolve(argv[1]) && argv[2]) {
+  writeFileSync(argv[2], JSON.stringify(studies()), { flag: 'wx' });
 }
