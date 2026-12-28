@@ -1,0 +1,468 @@
+{
+  "revision": "f1aa6876ab2c8b5aa1366a7bbc05ee6fa046d43e",
+  "baseline": "38c999236d08697a58364d4eae4c992f6563dc37",
+  "machine": "M3 Max",
+  "browser": "Playwright Chromium 159.0.8154.6 headless",
+  "source": "Fresh / → new game → normal → skip opening → click for pointer lock. Timed DOM keyboard/mouse events from cleft.json enter through normal handlers before world.advance. Live game clock, unchanged rules. Temporary Vite observers only for measurements.",
+  "clip": "summit.webm",
+  "tracks": "1280×720 canvas (no DOM), VP9. Unchanged Howler masterGain stereo Opus, +26 ms. Times relative to recorder request, not sample-accurate. Sound entries are requests.",
+  "start": {
+    "t": 1549,
+    "ms": 0,
+    "f": "LOCOMOTION",
+    "a": 1378,
+    "x": 0.050387,
+    "z": -161.420423,
+    "h": 0,
+    "air": false,
+    "locked": true,
+    "quality": "high",
+    "dpr": 1,
+    "size": [1280, 720],
+    "seed": 2026,
+    "p": "white",
+    "hp": 52,
+    "st": 100,
+    "intro": false,
+    "difficulty": "normal",
+    "enemy": {
+      "mode": "idle",
+      "hp": 32,
+      "x": 0,
+      "z": -60.12,
+      "d": 101.300435,
+      "groggy": 0
+    },
+    "controls": [
+      ["bgm", "65", false],
+      ["bgm-mute", "on", false],
+      ["effects", "100", false],
+      ["effects-mute", "on", false],
+      ["hum-mute", "on", false]
+    ],
+    "format": "video/webm;codecs=vp9,opus",
+    "context": "running",
+    "clock": 26.202667
+  },
+  "last": {
+    "t": 2033,
+    "ms": 8258,
+    "f": "GUARD",
+    "a": 127,
+    "x": -1.911835,
+    "z": -185.007644,
+    "h": 0,
+    "air": false,
+    "locked": true,
+    "quality": "high",
+    "dpr": 1,
+    "size": [1280, 720],
+    "seed": 2026,
+    "p": "white",
+    "hp": 38,
+    "st": 69.333333,
+    "intro": false,
+    "difficulty": "normal",
+    "enemy": {
+      "mode": "idle",
+      "hp": 32,
+      "x": 0,
+      "z": -60.12,
+      "d": 124.902277,
+      "groggy": 0
+    }
+  },
+  "hud": [
+    [1608, 1608, 1621],
+    [1759, 1759, 1771],
+    [1870, 1870, 1885],
+    [1940, 1940, 1955],
+    [2020, 2020, 2032]
+  ],
+  "errors": [],
+  "playback": {
+    "label": "summit",
+    "rate": 1,
+    "start": 0,
+    "until": 8.303,
+    "ended": true,
+    "audio": "enabled",
+    "files": [
+      [
+        0.031, 0.567, 1.197, 1.688, 2.268, 2.826, 3.4, 3.941, 4.51, 5.117, 5.641, 6.187, 6.764,
+        7.332, 7.884
+      ],
+      [0.635, 1.197, 1.626, 2.159, 2.654, 3.143, 3.652, 4.159, 4.672, 5.18, 5.693, 6.206]
+    ]
+  },
+  "keyFields": ["ms", "tick", "event", "code or button", "pointer lock"],
+  "keys": [
+    [-26237, 0, "keyup", "Enter", false],
+    [-26234, 0, "keydown", "Enter", false],
+    [-26233, 0, "keyup", "Enter", false],
+    [-26192, 1, "keydown", "Enter", false],
+    [-26192, 1, "keyup", "Enter", false],
+    [-26167, 2, "mousedown", 0, false],
+    [-26167, 2, "mouseup", 0, false],
+    [-26141, 2, "pointerlockchange", null, true],
+    [-26021, 8, "keydown", "KeyW", true],
+    [-24804, 80, "keydown", "Space", true],
+    [-24804, 80, "keyup", "Space", true],
+    [-24455, 101, "mousedown", 0, true],
+    [-24455, 101, "mouseup", 0, true],
+    [-23305, 170, "keydown", "KeyV", true],
+    [-3635, 1330, "keyup", "KeyV", true],
+    [3435, 1751, "mousedown", 2, true],
+    [3825, 1771, "keydown", "KeyA", true],
+    [5058, 1845, "keyup", "KeyA", true],
+    [5243, 1855, "mouseup", 2, true],
+    [5987, 1899, "keyup", "KeyW", true],
+    [6085, 1905, "mousedown", 2, true]
+  ],
+  "events": [
+    [
+      312,
+      {
+        "type": "HIT",
+        "tick": 1567,
+        "source": "projectile",
+        "incomingAngle": -2.963113,
+        "damage": 14,
+        "stamina": 100,
+        "gauge": 0
+      }
+    ],
+    [
+      1345,
+      {
+        "type": "ENTER_SITE",
+        "site": 4,
+        "tick": 1628
+      }
+    ],
+    [
+      1680,
+      {
+        "tick": 1648,
+        "type": "HOME",
+        "target": 21
+      }
+    ],
+    [
+      1877,
+      {
+        "type": "BOSS_START",
+        "boss": "monolith",
+        "tick": 1660
+      }
+    ],
+    [
+      2644,
+      {
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "tick": 1705,
+        "polarity": "white"
+      }
+    ],
+    [
+      3435,
+      {
+        "type": "GUARD_START",
+        "tick": 1752
+      }
+    ],
+    [
+      3435,
+      {
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "tick": 1752,
+        "polarity": "white"
+      }
+    ],
+    [
+      3612,
+      {
+        "type": "PERFECT_ABSORB",
+        "tick": 1762,
+        "source": "projectile",
+        "incomingAngle": -0.002866,
+        "shot": {
+          "x": -0.017866,
+          "y": 0,
+          "z": -0.99984,
+          "polarity": "white"
+        },
+        "damage": 0,
+        "stamina": 100,
+        "gauge": 32
+      }
+    ],
+    [
+      4276,
+      {
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "tick": 1799,
+        "polarity": "white"
+      }
+    ],
+    [
+      5058,
+      {
+        "type": "BEAM_WARNING",
+        "x": 0,
+        "z": -192,
+        "polarity": "white",
+        "tick": 1846
+      }
+    ],
+    [
+      5135,
+      {
+        "type": "ABSORB",
+        "tick": 1847,
+        "source": "projectile",
+        "incomingAngle": 0.226419,
+        "shot": {
+          "x": -0.569408,
+          "y": 0,
+          "z": -0.822055,
+          "polarity": "white"
+        },
+        "damage": 0,
+        "stamina": 94,
+        "gauge": 48
+      }
+    ],
+    [
+      5987,
+      {
+        "type": "MOVE_STOP",
+        "tick": 1900
+      }
+    ],
+    [
+      6085,
+      {
+        "type": "GUARD_START",
+        "tick": 1906
+      }
+    ],
+    [
+      6182,
+      {
+        "type": "BEAM_START",
+        "x": 0,
+        "z": -192,
+        "polarity": "white",
+        "tick": 1912
+      }
+    ],
+    [
+      6182,
+      {
+        "type": "PERFECT_BEAM",
+        "tick": 1912,
+        "source": "beam",
+        "damage": 0,
+        "stamina": 100,
+        "gauge": 80.8
+      }
+    ],
+    [
+      6241,
+      {
+        "type": "ABSORB_BEAM",
+        "tick": 1913,
+        "source": "beam",
+        "damage": 0,
+        "stamina": 100,
+        "gauge": 81.6
+      }
+    ],
+    [
+      7917,
+      {
+        "tick": 2014,
+        "type": "CHARGE_WARNING",
+        "x": 0,
+        "z": -192
+      }
+    ]
+  ],
+  "soundFields": ["ms", "tick", "cue", "pan"],
+  "sound": [
+    [78, 1554, "foot", 0.076],
+    [312, 1567, "hurt", -0.135635],
+    [374, 1571, "foot", -0.076],
+    [668, 1589, "foot", 0.076],
+    [979, 1607, "foot", -0.076],
+    [1295, 1625, "foot", 0.076],
+    [1595, 1642, "foot", -0.076],
+    [1877, 1660, "foot", 0.076],
+    [2195, 1678, "foot", -0.076],
+    [2495, 1696, "foot", 0.076],
+    [2644, 1705, "white", -0.002293],
+    [2795, 1713, "foot", -0.076],
+    [3094, 1731, "foot", 0.076],
+    [3392, 1749, "foot", -0.076],
+    [3435, 1752, "white", -0.00294],
+    [3612, 1762, "perfect", 0],
+    [3789, 1770, "foot", 0.116],
+    [4131, 1791, "foot", -0.227346],
+    [4276, 1799, "white", 0.045111],
+    [4499, 1812, "foot", 0.003947],
+    [4838, 1833, "foot", -0.22876],
+    [5058, 1846, "whiteAim", 0.137031],
+    [5135, 1847, "absorb", 0],
+    [5210, 1854, "foot", 0.116],
+    [5520, 1872, "foot", -0.076],
+    [5811, 1890, "foot", 0.076],
+    [6182, 1912, "beam", 0.21099],
+    [6182, 1912, "perfect", 0],
+    [7917, 2014, "charge", 0.21099]
+  ],
+  "fields": [
+    "tick",
+    "ms",
+    "action",
+    "hp",
+    "player XZ",
+    "charge",
+    "shot count",
+    "active beams (XZ, fires, stops, contact, end XZ)"
+  ],
+  "samples": [
+    [1549, -6, "LOCOMOTION", 52, [0.050387, -161.420423], null, 0, []],
+    [1560, 186, "LOCOMOTION", 52, [0.050387, -162.33709], null, 0, []],
+    [1567, 312, "LOCOMOTION", 38, [0.050387, -162.920423], null, 0, []],
+    [1590, 691, "LOCOMOTION", 38, [0.050387, -164.83709], null, 0, []],
+    [1620, 1215, "LOCOMOTION", 38, [0.050387, -167.33709], null, 0, []],
+    [1650, 1723, "LOCOMOTION", 38, [0.050387, -169.83709], null, 0, []],
+    [1660, 1878, "LOCOMOTION", 38, [0.050387, -170.670423], "idle", 0, []],
+    [1680, 2236, "LOCOMOTION", 38, [0.050387, -172.33709], "idle", 0, []],
+    [1705, 2644, "LOCOMOTION", 38, [0.050387, -174.420423], "idle", 11, []],
+    [1710, 2732, "LOCOMOTION", 38, [0.050387, -174.83709], "idle", 11, []],
+    [1740, 3241, "LOCOMOTION", 38, [0.050387, -177.33709], "idle", 11, []],
+    [1752, 3436, "GUARD", 38, [0.050387, -178.291256], "idle", 22, []],
+    [1770, 3790, "GUARD", 38, [0.050387, -178.966256], "idle", 21, []],
+    [1799, 4276, "GUARD", 38, [-0.692075, -179.746218], "idle", 32, []],
+    [1800, 4299, "GUARD", 38, [-0.718592, -179.772735], "idle", 32, []],
+    [1830, 4796, "GUARD", 38, [-1.514087, -180.56823], "idle", 32, []],
+    [
+      1846,
+      5059,
+      "GUARD",
+      38,
+      [-1.911835, -181.003478],
+      "idle",
+      32,
+      [[0, -192, 1912, 2044, null, -5.138659, -162.443373]]
+    ],
+    [
+      1860,
+      5324,
+      "LOCOMOTION",
+      38,
+      [-1.911835, -181.757644],
+      "idle",
+      31,
+      [[0, -192, 1912, 2044, null, -5.138659, -162.443373]]
+    ],
+    [
+      1890,
+      5811,
+      "LOCOMOTION",
+      38,
+      [-1.911835, -184.257644],
+      "idle",
+      31,
+      [[0, -192, 1912, 2044, null, -5.138659, -162.443373]]
+    ],
+    [
+      1912,
+      6183,
+      "GUARD",
+      38,
+      [-1.911835, -185.007644],
+      "idle",
+      21,
+      [[0, -192, 1912, 2044, "PERFECT_BEAM", -5.138659, -162.443373]]
+    ],
+    [
+      1913,
+      6242,
+      "GUARD",
+      38,
+      [-1.911835, -185.007644],
+      "idle",
+      21,
+      [[0, -192, 1912, 2044, "ABSORB_BEAM", -5.138659, -162.443373]]
+    ],
+    [
+      1920,
+      6350,
+      "GUARD",
+      38,
+      [-1.911835, -185.007644],
+      "idle",
+      21,
+      [[0, -192, 1912, 2044, "ABSORB_BEAM", -5.138659, -162.443373]]
+    ],
+    [
+      1950,
+      6855,
+      "GUARD",
+      38,
+      [-1.911835, -185.007644],
+      "idle",
+      21,
+      [[0, -192, 1912, 2044, "ABSORB_BEAM", -5.138659, -162.443373]]
+    ],
+    [
+      1980,
+      7346,
+      "GUARD",
+      38,
+      [-1.911835, -185.007644],
+      "idle",
+      10,
+      [[0, -192, 1912, 2044, "ABSORB_BEAM", -5.138659, -162.443373]]
+    ],
+    [
+      2010,
+      7859,
+      "GUARD",
+      38,
+      [-1.911835, -185.007644],
+      "idle",
+      0,
+      [[0, -192, 1912, 2044, "ABSORB_BEAM", -5.138659, -162.443373]]
+    ],
+    [
+      2014,
+      7917,
+      "GUARD",
+      38,
+      [-1.911835, -185.007644],
+      "warning",
+      0,
+      [[0, -192, 1912, 2044, "ABSORB_BEAM", -5.138659, -162.443373]]
+    ],
+    [
+      2033,
+      8255,
+      "GUARD",
+      38,
+      [-1.911835, -185.007644],
+      "warning",
+      0,
+      [[0, -192, 1912, 2044, "ABSORB_BEAM", -5.138659, -162.443373]]
+    ]
+  ]
+}
