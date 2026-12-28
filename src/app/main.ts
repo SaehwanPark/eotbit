@@ -12,16 +12,24 @@ import { createFixedLoop, HitStop } from '../simulation/fixedLoop';
 import { World, type GameEvent } from '../simulation/worldRuntime';
 import { GameSave } from '../shell/storage/gameSave';
 import { soundDirector } from '../shell/audio/soundDirector';
+import { createLoading } from '../shell/ui/loading';
 import { connectGuide } from '../shell/ui/guide';
 import { consumeSkipTitle, createTitleMenu, setSkipTitle } from '../shell/ui/title';
 
+const loading = createLoading();
+loading.wait('게임 기록 확인 중');
 const canvas = document.querySelector('canvas');
 if (!canvas) throw new Error('게임 화면을 찾지 못했습니다.');
 
 const params = new URLSearchParams(location.search);
 const quality = params.get('quality') === 'low' ? 'low' : 'high';
-const changeMode = (mode: 'training' | 'field') =>
+let reloading = false;
+function changeMode(mode: 'training' | 'field') {
+  if (reloading) return;
+  reloading = true;
+  loading.wait(mode === 'training' ? '훈련장을 불러오는 중' : '바람마루를 불러오는 중');
   location.assign('?' + mode + (quality === 'low' ? '&quality=low' : ''));
+}
 const manual = import.meta.env.DEV && params.has('playtest');
 const profiling = import.meta.env.DEV && !manual && params.has('stress');
 const training = manual
@@ -96,12 +104,28 @@ function showSaveWarning() {
         : '저장 실패 · V로 다시 저장';
 }
 showSaveWarning();
-const { render, onEvent, memory, updateActor, inspect } = await createView(canvas, world, quality);
+loading.wait('그래픽 준비 중');
+const { render, onEvent, memory, updateActor, inspect } = await createView(
+  canvas,
+  world,
+  quality,
+  loading.completed,
+);
 const stress = profiling
   ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
   : undefined;
-const focus = manual || profiling ? undefined : playFocus(canvas, input, stop);
-let reloading = false;
+function finishEntry(playing = false) {
+  if (!reloading) loading.ready(playing);
+}
+const focus =
+  manual || profiling
+    ? undefined
+    : playFocus(canvas, input, stop, { entering: loading.entering, ready: finishEntry });
+function reload(label = '다음 장면을 불러오는 중') {
+  reloading = true;
+  loading.wait(label);
+  location.reload();
+}
 const needsMenu = () => {
   const c = world.campaign;
   return !!c && !!(c.choice || c.opening || c.menu || c.showingExit || c.finaleAt !== null);
@@ -120,7 +144,7 @@ const step = () => {
     input.clear();
     if (save.retry(world.campaign.snapshot())) {
       document.getElementById('save-status')!.hidden = true;
-      if (world.campaign.transit && !manual) location.reload();
+      if (world.campaign.transit && !manual) reload();
     } else showSaveWarning();
     return;
   }
@@ -132,9 +156,8 @@ const step = () => {
   focus?.menu(needsMenu());
   if (world.practice) {
     if (world.practice.returning && !manual) {
-      reloading = true;
       setSkipTitle('1');
-      location.reload();
+      reload();
     }
     return;
   }
@@ -151,10 +174,10 @@ const step = () => {
       '',
       '#duel-' + index + '-' + world.campaign.practiceDifficulty,
     );
-    reloading = true;
-    if (!manual) {
+    if (manual) reloading = true;
+    else {
       setSkipTitle('1');
-      location.reload();
+      reload();
     }
     return;
   }
@@ -168,7 +191,7 @@ const step = () => {
           world.field?.layout.generatorVersion !== world.campaign.data.generatorVersion)
       ) {
         setSkipTitle('1');
-        location.reload();
+        reload();
       }
     }
   }
@@ -220,15 +243,18 @@ if (manual) {
         saved: activePrevious ?? undefined,
         guideOpen: () => guide.open,
         onContinue: () => {
-          if (needsMenu()) focus?.enterMenu();
+          if (needsMenu()) {
+            loading.wait('메뉴 준비 중');
+            focus?.enterMenu();
+          }
         },
         onNewGame: (replaceExisting) => {
           if (replaceExisting) {
-            reloading = true;
             setSkipTitle('new');
-            location.reload();
+            reload('새 게임을 불러오는 중');
             return;
           }
+          loading.wait('난이도 선택 화면 준비 중');
           if (world.campaign) {
             world.campaign.choice = 'start';
             world.campaign.opening = false;
@@ -236,7 +262,6 @@ if (manual) {
           focus?.enterMenu();
         },
         onTraining: () => {
-          reloading = true;
           setSkipTitle('1');
           changeMode('training');
         },
@@ -266,9 +291,13 @@ if (manual) {
     if (!title?.open && !guide.open && (!focus || focus.active)) {
       advance((focus?.elapsed(delta) ?? delta) / 1000);
       const draws = render();
+      finishEntry(focus?.mouse);
       stress?.rendered(draws);
     }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
+
+// createView has drawn the actor, and the title (if any) is mounted.
+loading.ready();

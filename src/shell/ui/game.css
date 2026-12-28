@@ -6,10 +6,6 @@
   background: #182933;
   user-select: none;
 }
-body {
-  margin: 0;
-  overflow: hidden;
-}
 canvas,
 #game,
 #hud {

@@ -7,9 +7,109 @@
     <meta name="description" content="흑백의 빛칼을 든 검사의 3D 탄막 액션 게임 엇빛" />
     <link rel="icon" href="/crest.svg" />
     <title>엇빛 · 바람마루</title>
+    <style>
+      /* The panel must be legible before the game stylesheet arrives. */
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #182933;
+      }
+      #game[inert] {
+        visibility: hidden;
+      }
+      #loading:not([hidden]) {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        color: #edf6f8;
+        font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+        background:
+          radial-gradient(ellipse at 50% 41%, #395b6c80, transparent 54%),
+          linear-gradient(165deg, #102331, #162d3a 53%, #08141e);
+      }
+      #loading img {
+        width: clamp(2.8rem, 7vh, 4.4rem);
+        filter: drop-shadow(0 0 18px #9eefff55);
+      }
+      #loading small {
+        margin-top: 1.4vh;
+        font-size: clamp(0.7rem, 1.5vh, 0.95rem);
+        letter-spacing: 0.34em;
+        color: #95e6ef;
+      }
+      #loading b {
+        margin: 0.14em 0 0.65em 0.2em;
+        font:
+          400 clamp(2.8rem, 8.2vh, 5.2rem) 'Nanum Myeongjo',
+          'AppleMyungjo',
+          Batang,
+          serif;
+        letter-spacing: 0.2em;
+      }
+      #load-track {
+        width: min(74vw, 22rem);
+        height: 5px;
+        transform: skewX(-26deg);
+        background: #9feeff38;
+        overflow: hidden;
+      }
+      #load-track i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #70cddd, #e2ffff);
+        transform-origin: left;
+        transform: scaleX(var(--fraction));
+      }
+      #load-track:not([aria-valuenow]) i {
+        width: 34%;
+        animation: loading-travel 1.25s ease-in-out infinite alternate;
+      }
+      @keyframes loading-travel {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(194%);
+        }
+      }
+      #load-message {
+        margin: 1.2rem 0 0;
+        font-size: 0.95rem;
+        color: #c7e3ec;
+        letter-spacing: 0.07em;
+      }
+      #load-retry {
+        margin-top: 1.2rem;
+        padding: 0.7rem 2rem;
+        border: solid #a4f6ff;
+        border-width: 0 3px;
+        background: #234c5e;
+        color: white;
+        font: inherit;
+        cursor: pointer;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #load-track:not([aria-valuenow]) i {
+          animation: none;
+          width: 100%;
+          background: repeating-linear-gradient(115deg, #a1d6e1 0 6px, transparent 6px 11px);
+        }
+      }
+    </style>
   </head>
   <body>
-    <main id="game" aria-label="엇빛">
+    <section id="loading" aria-label="엇빛 준비">
+      <img src="/crest.svg" alt="" />
+      <small>EPISODE I · 저물지 않는 해</small>
+      <b>엇빛</b>
+      <div id="load-track" role="progressbar" aria-labelledby="load-message"><i></i></div>
+      <p id="load-message" role="status">게임을 불러오는 중</p>
+      <button id="load-retry" type="button" hidden>다시 시도</button>
+    </section>
+    <main id="game" aria-label="엇빛" inert>
       <canvas aria-label="바람마루" tabindex="0"></canvas>
       <div id="hud" data-color="white">
         <div class="resources">
@@ -225,6 +325,40 @@
         </article>
       </dialog>
     </main>
-    <script type="module" src="/src/app/main.ts"></script>
+    <script>
+      // Keep retry available even if the entry module itself never loads.
+      {
+        const retry = document.getElementById('load-retry');
+        retry.addEventListener('click', () => {
+          retry.disabled = true;
+          location.reload();
+        });
+        window.addEventListener(
+          'error',
+          (event) => {
+            if (document.getElementById('loading').hidden) return;
+            const entry =
+              event.target instanceof HTMLScriptElement && event.target.type === 'module';
+            if (!entry && !(event instanceof ErrorEvent)) return;
+            document.getElementById('load-track').hidden = true;
+            document.getElementById('load-message').textContent = entry
+              ? '게임 파일을 불러오지 못했습니다.'
+              : '첫 화면을 그리지 못했습니다. 그래픽 설정을 확인해 주세요.';
+            if (document.pointerLockElement) document.exitPointerLock();
+            retry.hidden = false;
+          },
+          true,
+        );
+      }
+    </script>
+    <script type="module">
+      import('/src/app/main.ts').catch((error) => {
+        console.error(error);
+        document.getElementById('load-track').hidden = true;
+        document.getElementById('load-message').textContent =
+          '게임을 시작할 수 없습니다. 연결과 그래픽 설정을 확인해 주세요.';
+        document.getElementById('load-retry').hidden = false;
+      });
+    </script>
   </body>
 </html>
