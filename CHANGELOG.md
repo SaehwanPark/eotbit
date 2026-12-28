@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.121.0 · 2026-12-28 · [#358](https://github.com/SaehwanPark/eotbit/pull/358)
+
+- [선돌지기가 첫 백탄을 준비할 때](docs/graphics/return/court.md) 옅은 안개 앞에 아랫돌 두 끝이 드러납니다. 판이 벌어지면 젖은 단 위의 그늘도 양옆으로 움직입니다.
+
 ## 0.120.0 · 2026-12-28 · [#355](https://github.com/SaehwanPark/eotbit/pull/355)
 
 - [첫 실행과 새 게임 준비](docs/graphics/return/loading.md) 중에 지금 하는 일과 막대가 보입니다. 장면을 만들 때는 완료한 묶음 수가 표시됩니다. 게임을 시작하지 못하면 같은 화면에서 다시 시도할 수 있습니다.

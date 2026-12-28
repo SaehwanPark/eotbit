@@ -3,7 +3,7 @@ import { mulberry32 } from '../../../domain/shared/prng';
 import type { Minerals } from './mineral';
 import type { Fragment } from './remains';
 import { wash } from './rain';
-import { valleyAir, type AirColumn } from './mist';
+import { northBank, valleyAir, type AirColumn } from './mist';
 
 export function outcrops(
   pieces: Fragment[],
@@ -59,7 +59,7 @@ export function outcrops(
       float reach=length(cameraPosition-quarryPoint);
       float rise=smoothstep(21.,81.,reach)*(1.-smoothstep(121.,206.,reach));
       vec3 materialFog=gl_FragColor.rgb;
-      #include <fog_fragment>
+      ${northBank}
       if(rise>.001) gl_FragColor.rgb=mix(gl_FragColor.rgb,air(materialFog,quarryPoint),.741*rise);
       `,
         );

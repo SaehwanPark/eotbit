@@ -14,6 +14,7 @@ import { centreZ, noiseField, ramp, turn } from './range';
 import type { Fragment } from './remains';
 import type { FlagBed, shelter } from './roots';
 import { tuft } from './tuft';
+import { northBank } from './mist';
 
 function leaves(sky: Texture) {
   const time = { value: 0 };
@@ -46,6 +47,7 @@ function leaves(sky: Texture) {
     shader.fragmentShader =
       data +
       shader.fragmentShader
+        .replace('#include <fog_fragment>', northBank)
         .replace(
           '#include <normal_fragment_begin>',
           `
