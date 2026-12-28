@@ -1,7 +1,21 @@
 import { monolithAction, type MonolithClock } from '../../../domain/bosses/monolith';
+import { plainVersion } from '../../../domain/progression/journey';
 import { hazards } from '../../../domain/combat/constants';
 import type { World } from '../../../simulation/worldRuntime';
 import { HZ } from '../../../simulation/fixedLoop';
+
+export function openingCycle(world: World) {
+  const field = world.field;
+  if (
+    !field ||
+    field.layout.stageId !== 1 ||
+    field.layout.generatorVersion !== plainVersion ||
+    !field.monolith.active
+  )
+    return false;
+  const clock = field.monolith.patternClock;
+  return clock.phase === 1 && world.tick - clock.since < 600 && field.monolith.extensionAt == null;
+}
 
 export function ease(x: number, start: number, end: number) {
   const f = Math.max(0, Math.min(1, (x - start) / (end - start)));
@@ -60,9 +74,11 @@ export class Bearing {
   private braced = false;
   private dash = false;
   private fallLean = 0;
+  private caught = false;
 
   step(world: World) {
     const { tick, barrage } = world;
+    const opening = openingCycle(world);
     const boss = world.field!.monolith;
     const ray = barrage.beams[0]!;
     const active = boss.active;
@@ -75,19 +91,30 @@ export class Bearing {
     const rushing = charging && boss.charge === 'rush';
     const target = beam ? line : charging ? boss.angle : aim;
     const clock = boss.patternClock;
-    const fresh = tick < this.tick || tick - this.tick > 4 || !active;
+    // A skipped observation must not restart a fall already in progress.
+    const landing = broken && this.impaired && this.caught;
+    const fresh = tick < this.tick || (tick - this.tick > 4 && !landing) || !active;
     if (fresh) {
       this.angle = target;
       this.impaired = this.braced = this.dash = false;
       this.letGo = -Infinity;
+      this.caught = false;
     }
     if (!charging && this.braced && !broken) this.letGo = tick;
     if (broken && !this.impaired) {
       this.falter = tick;
       this.fallLean = this.braced ? 1 : 0;
+      // A counter may trip phase two before the outlying pieces land.
+      // Remember which rush was caught only for this stagger.
+      this.caught = opening && this.dash;
     }
     const age = tick - this.falter;
-    const drop = broken ? ease(age, 0, 21) * ease(recovering, 0, 23) : 0;
+    const arrest = broken && this.caught && age <= 40 ? age : null;
+    // The large gate hesitates, then accelerates into its low corner.
+    // A finite arrival speed lets the edge take the weight abruptly.
+    const f = Math.max(0, Math.min(1, (age - 2) / 14));
+    const fall = arrest === null ? ease(age, 0, 21) : f * f * (2 - f);
+    const drop = broken ? fall * ease(recovering, 0, 23) : 0;
     const release = broken
       ? this.fallLean * (1 - ease(age, 0, 19))
       : 1 - ease(tick - this.letGo, 0, 23);
@@ -119,6 +146,8 @@ export class Bearing {
     const start = !active ? 0 : clock.phase === 2 ? 1 : ease(tick - clock.since, 0, 33);
     return {
       ...shots,
+      opening,
+      arrest,
       tick,
       angle: this.angle,
       active,

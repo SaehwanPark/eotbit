@@ -2,6 +2,7 @@ import { Group, Vector3, type Scene } from 'three';
 import { HZ } from '../../../simulation/fixedLoop';
 import type { ProjectilePool } from '../../../simulation/projectilePool';
 import { heads } from './heads';
+import { fanSight, spreadGlass } from './overlap';
 import { filaments } from './filaments';
 import type { Radiance } from './radiance';
 
@@ -48,6 +49,7 @@ export type Body = {
   time: number;
   focus: boolean;
   counter?: boolean;
+  overlap?: number;
 };
 
 export function flight(scene: Scene, capacity: number, light: Radiance) {
@@ -66,25 +68,21 @@ export function flight(scene: Scene, capacity: number, light: Radiance) {
       black.reset();
       hair.reset();
     },
-    add({ p, velocity, dark, r, travel, load, time, focus, counter }: Body) {
+    add({ p, velocity, dark, r, travel, load, time, focus, counter, overlap = 0 }: Body) {
       const speed = velocity.length();
       const phase = time * 2.67 + velocity.x * 0.512 + velocity.z * 0.384;
-      const start = Math.min(1, travel / 1.98);
-      // Several rounds can share one aperture. Open the glass and
-      // crystal progressively, preserving the leading point of each.
-      // A counter has already grown inside its countdown, in open air.
-      const part = counter ? 1 : 0.34 + 0.66 * (start * start * (3 - 2 * start));
+      const part = counter ? 1 : spreadGlass(travel);
       const size = r * part;
       axis.copy(velocity).normalize();
       centre.copy(p).addScaledVector(axis, r - size);
-      (dark ? black : white).place(centre, size, phase, load);
+      (dark ? black : white).place(centre, size, phase, load, axis, overlap);
       const distance = Math.max(0.0, Math.min(speed * (0.174 + 0.044 * load), travel - r * 0.56));
-      hair.place(centre, axis, dark, size, distance, phase, load);
+      hair.place(centre, axis, dark, size, distance, phase, load, overlap);
       if (focus)
         light.light(
           centre,
           dark,
-          (dark ? 2.91 : 2.32) * part * (0.831 + 0.577 * load),
+          (dark ? 2.91 : 2.32) * part * (0.831 + 0.577 * load) * (1 - 0.655 * overlap),
           size * 0.821,
         );
     },
@@ -108,11 +106,14 @@ export function barrage(scene: Scene, pool: ProjectilePool, light: Radiance) {
       active: boolean,
       eye: Vector3,
       incoming: { index: number; near: number } | undefined,
+      opening = false,
     ) {
       draw.root.visible = active && pool.count > 0;
       if (!draw.root.visible) return;
       draw.reset();
-      for (let i = 0; i < pool.count; i++) {
+      const fan = opening && pool.count > 1 ? fanSight(pool, traces.length, eye) : undefined;
+      for (let slot = 0; slot < pool.count; slot++) {
+        const i = fan?.[slot]?.index ?? slot;
         p.set(pool.x[i]!, pool.y[i]!, pool.z[i]!);
         velocity.set(pool.vx[i]!, pool.vy[i]!, pool.vz[i]!);
         const load = i === incoming?.index ? incoming.near : 0;
@@ -123,6 +124,7 @@ export function barrage(scene: Scene, pool: ProjectilePool, light: Radiance) {
           r: pool.radius[i]!,
           travel: traces.length[i]!,
           counter: !!pool.counter[i],
+          overlap: fan?.[slot]?.overlap ?? 0,
           load,
           time: tick / HZ,
           focus: p.distanceToSquared(eye) < 17 * 17,
