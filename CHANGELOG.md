@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.101.2 · 2026-12-27 · [#316](https://github.com/SaehwanPark/eotbit/pull/316)
+
+- 새 검사에게 갑옷을 입히고 검을 쥐여 [전신 원본과 자세별 검수 사진](docs/graphics/r3/README.md)을 추가했습니다. 흉갑의 옆판과 장갑, 허리 장비와 망토가 몸에 맞도록 고쳤습니다. 게임에는 아직 적용하지 않았습니다.
+
 ## 0.101.1 · 2026-12-27 · [#315](https://github.com/SaehwanPark/eotbit/pull/315)
 
 - 바람마루의 새 검사에 쓸 투구부터 검과 망토까지 [부위별 Blender 원본과 검수 사진](docs/graphics/r2/README.md)을 추가했습니다. 게임 화면은 그대로입니다.

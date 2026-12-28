@@ -2,9 +2,10 @@
 
 from math import cos, pi, sin
 
+from mathutils import Vector
+
 from forge import Part, lerp, sample
 from hardware import rivet
-from mathutils import Vector
 from sleeve import ELBOW
 from tailor import bell, self_binding
 

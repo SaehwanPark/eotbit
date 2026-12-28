@@ -3,11 +3,12 @@
 from math import cos, exp, pi, sin
 
 import bpy
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
 from body import cut
 from forge import Part, lerp, sample
 from hardware import interleaf, lathe, rivet
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
 from tailor import sweep
 
 

@@ -125,6 +125,8 @@ def state(groups, study, dark):
     for obj in groups["radiant"].objects:
         obj.scale.z *= study.length
         if dark:
+            # Keep the white pair on the mesh when saving a black-blade study.
+            obj.material_slots[0].link = "OBJECT"
             obj.material_slots[0].material = obj.material_slots[1].material
         else:
             shader = obj.material_slots[0].material.node_tree.nodes.get("Emission")

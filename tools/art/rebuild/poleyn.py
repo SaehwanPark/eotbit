@@ -2,8 +2,9 @@
 
 from math import cos, pi, sin
 
-from forge import Part, lerp, sample
 from mathutils import Vector
+
+from forge import Part, lerp, sample
 from trousers import KNEE
 
 

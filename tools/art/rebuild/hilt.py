@@ -5,9 +5,10 @@ The middle of the two palms is the sword origin. The light projects along +Z.
 
 from math import cos, pi, sin, tanh
 
+from mathutils import Vector
+
 from forge import Part
 from hardware import lathe, rivet
-from mathutils import Vector
 
 GUARD = 0.171
 PALM = 0.0825

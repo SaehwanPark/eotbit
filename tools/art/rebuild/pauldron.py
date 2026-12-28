@@ -2,9 +2,10 @@
 
 from math import cos, pi, sin
 
+from mathutils import Vector
+
 from forge import Part, lerp, tensor
 from hardware import interleaf, rivet
-from mathutils import Vector
 
 # An open saddle between the clavicle rail and the free edge under the deltoid.
 # The medial corner and the front of the saddle sit lower than the far end.
