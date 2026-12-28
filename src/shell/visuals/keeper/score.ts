@@ -1,7 +1,21 @@
 import { monolithAction, type MonolithClock } from '../../../domain/bosses/monolith';
+import { plainVersion } from '../../../domain/progression/journey';
 import { hazards } from '../../../domain/combat/constants';
 import type { World } from '../../../simulation/worldRuntime';
 import { HZ } from '../../../simulation/fixedLoop';
+
+export function openingCycle(world: World) {
+  const field = world.field;
+  if (
+    !field ||
+    field.layout.stageId !== 1 ||
+    field.layout.generatorVersion !== plainVersion ||
+    !field.monolith.active
+  )
+    return false;
+  const clock = field.monolith.patternClock;
+  return clock.phase === 1 && world.tick - clock.since < 600 && field.monolith.extensionAt == null;
+}
 
 export function ease(x: number, start: number, end: number) {
   const f = Math.max(0, Math.min(1, (x - start) / (end - start)));
@@ -63,6 +77,7 @@ export class Bearing {
 
   step(world: World) {
     const { tick, barrage } = world;
+    const opening = openingCycle(world);
     const boss = world.field!.monolith;
     const ray = barrage.beams[0]!;
     const active = boss.active;
@@ -119,6 +134,7 @@ export class Bearing {
     const start = !active ? 0 : clock.phase === 2 ? 1 : ease(tick - clock.since, 0, 33);
     return {
       ...shots,
+      opening,
       tick,
       angle: this.angle,
       active,

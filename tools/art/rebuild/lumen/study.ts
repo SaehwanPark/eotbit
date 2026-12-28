@@ -12,6 +12,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { edge } from './edge';
+import { rows } from './rows';
 import { contact } from './contact';
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
@@ -102,6 +103,7 @@ async function study() {
   const params = new URLSearchParams(location.search);
   const piece = params.get('piece') ?? 'flight';
   if (piece === 'flight') shapes(scene, lights);
+  else if (piece === 'rows') await rows(scene, camera, lights, Number(params.get('where')));
   else if (piece === 'charge') {
     camera.position.set(0.71, 2.367, -185.252);
     camera.lookAt(0, 0.513, -192);

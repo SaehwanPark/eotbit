@@ -8,6 +8,7 @@ import type { Watch } from '../watch/post';
 import type { GroundCharge } from '../telegraphs';
 import { Radiance } from './radiance';
 import { Receiver, type Cast } from './entry';
+import { openingCycle } from '../keeper/score';
 import { barrage } from './flight';
 import { column } from './column';
 import { guard } from './guard';
@@ -188,7 +189,7 @@ export function illumination(
       appear.shine();
       watch?.shine(light, spray, camera.position);
       counter(camera);
-      flight.update(tick, true, camera.position, approachingShot(w));
+      flight.update(tick, true, camera.position, approachingShot(w), openingCycle(w));
       spray.finish();
     },
   };

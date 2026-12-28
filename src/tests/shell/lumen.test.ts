@@ -17,6 +17,34 @@ import { Beam } from '../../simulation/beamRegistry';
 import { ProjectilePool } from '../../simulation/projectilePool';
 import { Cast, Receiver } from '../../shell/visuals/lumen/entry';
 import { Passage } from '../../shell/visuals/lumen/flight';
+import { fanSight } from '../../shell/visuals/lumen/overlap';
+
+it('카메라에서 겹친 백탄만 외피를 덜고, 단독 탄과 흑탄과 반격탄은 유지한다', () => {
+  const pool = new ProjectilePool(6);
+  const travel = new Float32Array(6).fill(4);
+  const eye = new Vector3();
+  for (const x of [0, 0.29, 2.3]) pool.spawn('white', x, 0, -10, 0, 0, 13, 13, 0.36);
+  pool.spawn('black', 2.31, 0, -10, 0, 0, 13);
+  pool.spawn('white', 2.308, 0, -10, 0, 0, 13);
+  pool.counter[4] = 1;
+  const read = (camera: Vector3) =>
+    fanSight(pool, travel, camera)
+      .sort((a, b) => a.index - b.index)
+      .map((s) => s.overlap);
+  expect(read(eye)).toEqual([1, 1, 0, 0, 0]);
+  // At a different depth the same two seeds line up from the old eye,
+  // but separate in a lateral view. The ordering is for drawing only.
+  pool.z[1] = -20;
+  expect(read(eye)).toEqual([1, 1, 0, 0, 0]);
+  expect(fanSight(pool, travel, eye)[0]!.index).toBe(1);
+  expect(read(new Vector3(-3, 0, 0))).toEqual([0, 0, 0, 0, 0]);
+  expect(Array.from(pool.z.slice(0, pool.count))).toEqual([-10, -20, -10, -10, -10]);
+  pool.z[1] = -10;
+  pool.x[1] = 0.73;
+  expect(read(eye)).toEqual([0, 0, 0, 0, 0]);
+  pool.remove(1);
+  expect(read(eye)).toEqual([0, 0, 0, 0]);
+});
 
 it('맞은 빔은 관절을 따라 움직인 첫 겹판에서 멎고 무적 회피 시 그 빔만 원래 경로를 되찾는다', () => {
   const chest = new Group(),

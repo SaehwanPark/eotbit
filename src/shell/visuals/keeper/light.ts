@@ -120,7 +120,9 @@ export function aperture(root: Group, scene: Scene) {
     const shade = night ? garnet : azure;
     const active = broken || !c.active ? 0 : 1;
     const calm = active * (1 - brace);
-    const core = calm * (1 - 0.76 * c.fan);
+    // Keep a small steady pupil above the lower, flashing launch port.
+    // Neither the beam axis nor the fan origin follows an opening plate.
+    const core = calm * (1 - (c.opening ? 0.231 : 0.76) * c.fan);
     const light = night ? 0 : Math.max(core * 0.36, force, Number(armed));
     const ring = night ? active * (0.86 + 0.6 * force) : light;
     const fired = Number(armed);
@@ -133,7 +135,8 @@ export function aperture(root: Group, scene: Scene) {
     contact.position.y = -0.77 * c.drop;
     root.localToWorld(contact.position);
     contact.intensity = 2.87 * hit * hit;
-    illuminate('Eye', snow, light * (1.32 + force + 1.19 * fired));
+    const pearl = c.opening && !c.beam ? c.fan * 0.414 : 0;
+    illuminate('Eye', snow, light * (1.32 + force + 1.19 * fired) + pearl);
     illuminate('Lip', azure, light * (0.87 + force));
     illuminate('Reticle', azure, vent * 0.61);
     illuminate('Trace', shade, ring * (night ? 3.47 : 1.21));
@@ -148,9 +151,9 @@ export function aperture(root: Group, scene: Scene) {
 
     apertureLight.color.copy(shade);
     apertureLight.intensity = night ? 0.144 * ring : (light + 0.26 * c.kick) * 2.31;
-    fanLight.intensity = c.fan * 0.19 + c.strike * 1.18;
+    fanLight.intensity = c.fan * (c.opening ? 0.478 : 0.19) + c.strike * 1.18;
     bud.visible = c.fan > 0.18;
-    bud.scale.setScalar(0.042 * c.fan + 0.072 * c.strike);
+    bud.scale.setScalar((c.opening ? 0.065 : 0.042) * c.fan + 0.072 * c.strike);
     bud.material.color.copy(snow).multiplyScalar(c.fan * 0.826 + c.strike * 1.63);
   };
 }

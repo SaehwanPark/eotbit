@@ -13,9 +13,9 @@ import { spectrum } from './spectrum';
 
 const vertexShader = `
   attribute vec4 origin,trail;
-  attribute vec2 phase;
+  attribute vec3 phase;
   varying vec3 ink;
-  varying vec2 pulse;
+  varying vec3 pulse;
   varying float dark;
   void main(){
     ink=position;
@@ -39,7 +39,7 @@ const vertexShader = `
       float s=id*2.4+phase.x*.216-3.71*t;
       float reach=trail.w*mix(1.,.68,step(4.5,id));
       float bend=sin(s+.31*sin(t*14.1+id));
-      float width=r*(1.-t*.777);
+      float width=r*(1.-t*.777)*(1.-.676*phase.z);
       if(dark>.5){
         float side=mod(id,2.)*2.-1.;
         float bow=.098*sin(s*.713)+.092*t;
@@ -53,7 +53,7 @@ const vertexShader = `
       // it is foreshortened instead of fanning toward an arbitrary side.
       path-=axis*(r*.56+t*reach);
       float broad=id<1.5?1.:.0;
-      float f=mix(.071,1.02,broad)*(1.-.61*t);
+      float f=mix(.071,1.02,broad)*(1.-.61*t)*(1.-.701*phase.z);
       path+=wing*position.x*(r*f+min(.016,max(.0,-centre.z*.0012))*(1.-t));
     }
     gl_Position=projectionMatrix*vec4(path,1.);
@@ -63,7 +63,7 @@ const vertexShader = `
 const fragmentShader = `
   ${spectrum}
   varying vec3 ink;
-  varying vec2 pulse;
+  varying vec3 pulse;
   varying float dark;
   void main(){
     float x=ink.x, y=ink.y;
@@ -93,7 +93,9 @@ const fragmentShader = `
       }
       alpha*=flow*close*(.74+load*.31);
     }
-    gl_FragColor=vec4(color,alpha);
+    // In a closing group, keep one hairline along the launch axis.
+    float quiet=ink.z<.5?.911:ink.z<1.5?.22:.731;
+    gl_FragColor=vec4(color,alpha*(1.-quiet*pulse.z));
     #include <colorspace_fragment>
   }
 `;
@@ -127,7 +129,7 @@ export function filaments(root: Group, capacity: number) {
   };
   const at = field('origin', 4),
     trail = field('trail', 4),
-    phase = field('phase', 2);
+    phase = field('phase', 3);
   const wake = new Mesh(
     shape,
     new ShaderMaterial({
@@ -154,11 +156,12 @@ export function filaments(root: Group, capacity: number) {
       distance: number,
       time: number,
       load: number,
+      overlap: number,
     ) {
       const i = shape.instanceCount++;
       at.setXYZW(i, p.x, p.y, p.z, dark ? -size : size);
       trail.setXYZW(i, axis.x, axis.y, axis.z, distance);
-      phase.setXY(i, time, load);
+      phase.setXYZ(i, time, load, overlap);
     },
     finish() {
       wake.visible = shape.instanceCount > 0;
