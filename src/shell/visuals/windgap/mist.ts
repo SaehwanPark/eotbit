@@ -1,7 +1,24 @@
 import { Data3DTexture, LinearFilter, RedFormat, RepeatWrapping } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
 
+import { centreZ } from './range';
 import { shafts } from './shafts';
+
+// The low saddle continues behind the court. Only the ground materials
+// share this layer of field fog. Keep the two tall jambs and the keeper clear.
+export const northBank = `
+  #include <fog_fragment>
+  #ifdef USE_FOG
+    vec3 bankPointWorld = cameraPosition - vViewPosition * mat3(viewMatrix);
+    float behind = ${centreZ.toFixed(1)} - bankPointWorld.z;
+    float acrossBank = abs(bankPointWorld.x + .11 * behind - 1.3);
+    float hollow = smoothstep(1.4, 8.5, behind) * (1. - smoothstep(24., 49., behind))
+                 * (1. - smoothstep(2.6, 11.5, acrossBank))
+                 * (1. - smoothstep(.4, 2.3, bankPointWorld.y));
+    float throughBank = smoothstep(14., 32., cameraPosition.z - bankPointWorld.z);
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, .64 * hollow * throughBank);
+  #endif
+`;
 
 // The same three-dimensional field drives pooling in the clefts and
 // grazing clouds of vapour above the rim. Do not put sheets in the path.

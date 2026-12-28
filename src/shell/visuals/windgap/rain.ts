@@ -1,6 +1,7 @@
 import { MeshStandardMaterial, type Texture } from 'three';
 import type { PavingMaps } from './mineral';
 import { soilJoin, bankLight } from './join';
+import { northBank } from './mist';
 import { dial } from './banks';
 import { centreZ } from './range';
 
@@ -43,6 +44,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
       pos +
       wash +
       shader.fragmentShader
+        .replace('#include <fog_fragment>', northBank)
         .replace(
           '#include <roughnessmap_fragment>',
           `

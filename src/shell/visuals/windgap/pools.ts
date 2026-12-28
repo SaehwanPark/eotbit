@@ -2,6 +2,7 @@ import { Mesh, MeshStandardMaterial, PlaneGeometry, type Texture } from 'three';
 import { wash } from './rain';
 import { dial } from './banks';
 import { centreZ } from './range';
+import { northBank } from './mist';
 
 // Wind ripples only appear where the rain can sit below a flag. The
 // surface is cut by the actual depth buffer of the dressed stone rims.
@@ -29,6 +30,7 @@ export function pools(environment: Texture) {
       'uniform float windAt;\n' +
       wash +
       shader.fragmentShader
+        .replace('#include <fog_fragment>', northBank)
         .replace(
           '#include <map_fragment>',
           `
