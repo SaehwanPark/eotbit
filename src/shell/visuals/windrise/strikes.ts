@@ -40,6 +40,19 @@ function midpoint(a: Vector3, b: Vector3, mid: Triple) {
   return new Vector3(...mid).sub(a.clone().lerp(b, 0.5));
 }
 
+// The arrest settles a hand lower than the static study. Complete the
+// turn of the loaded shoulder before asking the elbows for more reach.
+function arrest() {
+  const p = study('low');
+  p.seat.x += 0.026;
+  p.hips.x += 4;
+  p.ribs.set(48, 28, 5);
+  p.grip.set(0.44, -0.239, 0.885);
+  p.arms[1].forward += 0.026;
+  p.arms[1].lift -= 0.041;
+  return p;
+}
+
 function first(from: Pose, t: number) {
   const load = study('high');
   load.hips.x = -22;
@@ -49,7 +62,7 @@ function first(from: Pose, t: number) {
   load.seat.set(-0.055, -0.019, 0.927);
   load.draft.set(30, 37, -16);
   load.arms[0].pole.set(0.33, -0.94, -0.18);
-  const stop = study('low');
+  const stop = arrest();
   const drawn = blend(
     from,
     load,
@@ -58,6 +71,7 @@ function first(from: Pose, t: number) {
     ease(0.1, 4, t),
     ease(0.25, 4.4, t),
   );
+  drawn.grip.y -= 0.134 * Math.sin(Math.PI * ease(0, 4.81, t));
   const p = pass(
     drawn,
     stop,
@@ -72,7 +86,7 @@ function first(from: Pose, t: number) {
 }
 
 function second(from: Pose, t: number) {
-  const load = study('low');
+  const load = arrest();
   load.seat.z -= 0.045;
   load.hips.x += 4;
   load.grip.z -= 0.03;
@@ -106,6 +120,14 @@ function second(from: Pose, t: number) {
 function third(from: Pose, t: number) {
   const top = study('crown'),
     stop = study('ground');
+  // Cut in a vertical plane over the right knee. The centre stays
+  // clear for the chest and the trailing arm during the follow-through.
+  stop.seat.x = -0.064;
+  stop.hips.x = -16;
+  stop.ribs.x = -14;
+  stop.look.x = -19;
+  stop.feet[1].x = -0.251;
+  stop.grip.set(-0.238, -0.509, 0.787);
   const draw = ease(0, 5.9, t);
   const drawn = blend(from, top, ease(0, 5, t), ease(0.3, 6.5, t), draw, ease(1.5, 7.4, t));
   drawn.grip.y -= 0.142 * Math.sin(draw * Math.PI);
@@ -119,7 +141,7 @@ function third(from: Pose, t: number) {
     drawn,
     stop,
     (t - 6.95) / 8.05,
-    [-0.04, -0.64, 1.416],
+    [-0.135, -0.635, 1.416],
     blade([-0.057, -0.526, 0.849], 43),
   );
   if (t >= 5.75) {
@@ -128,8 +150,11 @@ function third(from: Pose, t: number) {
     p.grip.z -= 0.123 * down;
     p.arms[1].lift += 0.024 * down;
     p.arms[1].forward += 0.016 * down;
-    const drift = -0.028 * ease(7.5, 13, t);
-    p.sword = blade([drift, -Math.sin(arc * deg), Math.cos(arc * deg)], 99 * ease(6, 14, t));
+    const plane = -18 * ease(6, 11.8, t);
+    p.sword = blade(
+      [0, -Math.sin(arc * deg), Math.cos(arc * deg)],
+      99 * ease(6, 14, t),
+    ).premultiply(turn(plane));
   }
   // Step behind first. Keep the rear toe pinned through the final drive.
   p.feet[0] = strideTo(from.feet[0], stop.feet[0], t / 8, 0.117);
@@ -199,9 +224,9 @@ export function release(from: Pose, f: Fighter) {
   if (action.kind !== 'RELEASE_MELEE') return from;
   const left = study('low'),
     right = study('high');
-  left.grip.z = 1.117;
+  left.grip.set(0.341, -0.391, 1.117);
   left.sword = blade([0.92, -0.386, 0.05]);
-  right.grip.z = 1.32;
+  right.grip.set(-0.32, -0.432, 1.32);
   right.sword = blade([-0.922, -0.376, 0.096]);
   const loaded = blend(
     from,
@@ -211,6 +236,7 @@ export function release(from: Pose, f: Fighter) {
     ease(0, 8, age),
     ease(0, 9, age),
   );
+  loaded.grip.y -= 0.252 * Math.sin(Math.PI * ease(0, 8, age));
   const sweep = (age - action.activeAt + started) / (action.recoveryAt - action.activeAt - 1);
   const p = pass(loaded, right, sweep, [0, -0.625, 1.213], blade([0, -1, 0.008]));
   gather(from, left, age, 4, 5);

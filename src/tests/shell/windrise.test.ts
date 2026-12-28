@@ -60,4 +60,34 @@ describe('바람마루 새 검사', () => {
     }
     expect(steps).toEqual(['R', 'L']);
   });
+  it('내려치기 전에 착지하면 앞발로 충격을 받고 검끝 방전은 생기지 않는다', () => {
+    const world = new World(0, () => {}, 'field');
+    const actor = new WindMotion();
+    const input = new Controls();
+    actor.step(world);
+    let plant: Vector3 | undefined;
+    const heights: number[] = [];
+    for (let i = 1; i <= 50; i++) {
+      input.set(control.jump, i === 3);
+      input.set(control.attack, i === 38);
+      world.advance(input);
+      const { pose, face, cooling } = actor.step(world);
+      expect(cooling).toBe(false);
+      if (
+        world.fighter.interruptedPlungeAt > world.tick ||
+        world.tick - world.fighter.interruptedPlungeAt > 6
+      )
+        continue;
+      const shoe = pose.feet[1];
+      expect(shoe.clearance).toBe(0);
+      const at = point(world, face, new Vector3(shoe.x, shoe.y, 0).sub(roll(shoe, sides[1])));
+      const next = new Vector3(at.x, at.y, at.z);
+      plant ??= next;
+      expect(next.distanceTo(plant)).toBeLessThan(0.00001);
+      heights.push(pose.seat.z);
+    }
+    expect(heights).toHaveLength(7);
+    expect(Math.min(...heights)).toBeLessThan(heights[0]!);
+    expect(Math.min(...heights)).toBeLessThan(heights.at(-1)!);
+  });
 });

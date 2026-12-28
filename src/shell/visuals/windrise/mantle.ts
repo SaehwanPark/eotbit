@@ -62,7 +62,7 @@ export class Mantle {
   private tick = -Infinity;
   private lastYaw = 0;
 
-  advance(frames: Frames, tick: number, yaw: number, step: Vector3) {
+  advance(frames: Frames, tick: number, yaw: number, step: Vector3, p: Pose) {
     const fresh = tick !== this.tick + 1 || step.length() > 0.68;
     const spin = new Quaternion().setFromAxisAngle(Z, yaw - this.lastYaw);
     let previous: Vector3 | undefined, goal: Vector3 | undefined;
@@ -76,8 +76,25 @@ export class Mantle {
       const q = new Quaternion(),
         scale = new Vector3();
       desired.decompose(new Vector3(), q, scale);
+      if (i >= 2) {
+        // A leftward cut opens the hanging bias fold in the tailwind. Lift
+        // the free end about the crease below the V, retaining its arc and
+        // the heavy descent from the fastenings. Never move the collar.
+        const sail = saturate((f - 0.245) / 0.295);
+        const cut = p.cutFold;
+        const billow = sail * cut;
+        const unfold = saturate((f - 0.19) / 0.62);
+        scale.x *= 1 + unfold * (0.116 + 0.109 * p.runFold + 0.057 * cut);
+        if (billow > 0) {
+          target.z += billow * (0.228 + 0.181 * f);
+          target.y -= billow * (0.183 + 0.055 * f);
+          target.x += 0.018 * billow;
+          q.premultiply(turn(0, 26 * billow, -7 * billow));
+        }
+      }
       if (fresh || i < 2) {
         joint.at.copy(target);
+        if (i >= 2) frames.set('Fall' + i, place(centre, target, q, scale));
         joint.velocity.set(0, 0, 0);
         joint.angle.copy(q);
       } else {

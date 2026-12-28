@@ -15,11 +15,14 @@ export function bar(p: Pose, walking: boolean) {
   }
   const yaw = walking ? p.hips.x : 0;
   const dip = p.seat.z - 0.91;
-  p.ribs.set(-12 - 0.56 * yaw, 16 + dip * 28, 2);
+  p.ribs.set(-26 - 0.56 * yaw, 16 + dip * 28, 2);
   p.look.set(-3 - 0.11 * yaw, 5, 0);
-  p.grip.set(-0.202 + yaw * 0.002, -0.486, 1.422 + dip * 0.83);
-  p.sword = blade([0.925, -0.321, 0.206], 72).premultiply(turn(-yaw * 0.28, dip * 19));
-  p.arms = [reach([0.076, 0.052, [0.54, -0.3, -0.88]]), reach([0.05, 0.023, [-0.6, -0.64, -0.91]])];
+  p.grip.set(-0.331 + yaw * 0.002, -0.498, 1.561 + dip * 0.83);
+  p.sword = blade([0.78, -0.33, 0.532], 52).premultiply(turn(-yaw * 0.28, dip * 19));
+  p.arms = [
+    reach([0.076, 0.052, [0.54, -0.3, -0.88]]),
+    reach([0.05, 0.023, [-0.84, -0.388, 0.597]]),
+  ];
   p.draft.set(24, 26, -7);
   p.length = 1;
   p.power = 0.83;
@@ -80,7 +83,7 @@ export function reignite(p: Pose, f: Fighter) {
   const age = f.now - f.lastSwitch;
   const rhythm = f.lastSwitch === f.lastRhythm;
   if (f.action.kind === 'GUARD') p.length = 1;
-  else p.length *= 0.02 + 0.98 * ease(0, rhythm ? 3 : 4, age);
+  else p.length *= 0.16 + 0.84 * ease(0, rhythm ? 3 : 4, age);
   const check = blow(age, 2, 10);
   p.power += 0.34 * check;
   p.grip.y += 0.034 * check;

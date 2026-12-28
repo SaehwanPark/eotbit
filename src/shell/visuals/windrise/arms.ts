@@ -121,8 +121,45 @@ export class Swivel {
   }
 }
 
+// The winding, quillons and pommel pass the waist at different times.
+// Sweep their centres past the measured section of the coat in rib space.
+// Restrict the correction to the horizontal plane so the edge keeps its
+// clearance above the floor. The IK below still binds the two palms together.
+const spans = [
+  [-0.196, 0.018],
+  [-0.16, 0.026],
+  [-0.083, 0.075],
+  [0, 0.036],
+  [0.083, 0.075],
+  [0.17, 0.056],
+] as const;
+function passPlate(p: Pose, rib: Matrix4, q: Quaternion) {
+  const inv = rib.clone().invert();
+  const centre = p.grip.clone().applyMatrix4(inv);
+  const axis = travel(Z, p.sword).transformDirection(inv);
+  const ahead = travel(Y, q);
+  ahead.z = 0;
+  ahead.normalize();
+  let amount = 0;
+  for (const [d, r] of spans) {
+    const at = centre.clone().addScaledVector(axis, d);
+    const across = Math.abs(at.x);
+    const h = at.z;
+    if (at.y < -0.27 || across > 0.35 + r || h > 1.745 + r || h < 0.85 - r) continue;
+    const chest = 0.13 + 0.05 * ease(1.27, 1.454, h);
+    const collar =
+      0.139 * ease(1.349, 1.468, h) * ease(1.756, 1.59, h) * ease(0.33 + r, 0.222, across);
+    const arch =
+      chest * Math.sqrt(Math.max(0, 1 - (across / (0.201 + r)) ** 2)) * ease(1.693 + r, 1.568, h);
+    const shell = Math.max(arch, collar);
+    if (shell > 0) amount = Math.max(amount, (at.y + shell + r + 0.009) * ease(0.92, 1.07, h));
+  }
+  if (amount > 0) p.grip.addScaledVector(ahead, -amount / Math.max(0.65, travel(Y, q).dot(ahead)));
+}
+
 export function connectArms(p: Pose, frames: Frames, q: Quaternion, twist?: Swivel) {
   const rib = frames.get('Rib')!;
+  if (twist) passPlate(p, rib, q);
   let correction = 0;
   let hands = sides.map((s) => hold(p, s, rib, twist));
   // On blended transitions move the entire weapon into the common reach

@@ -98,6 +98,17 @@ export class Locomotion {
       body,
       ease(1, duration + 3, t),
     );
+    // Let the point climb before crossing the chest. A direct horizontal
+    // transfer from low guard would fold the sword hand back on itself.
+    const cross = new Vector3(0, 0, 1).applyQuaternion(from.sword).x;
+    const entering = bracing && cross < 0;
+    const leaving = !bracing && cross > 0.57 && from.grip.x < 0;
+    if (entering || leaving) {
+      const arc = Math.sin(Math.PI * arms);
+      p.grip.y -= (entering ? 0.103 : 0.093) * arc;
+      p.sword.premultiply(turn(0, -39 * arc));
+      p.arms[1].pole.lerp(new Vector3(-0.92, -0.42, 0.35), arc * 0.93);
+    }
     if (pace) {
       // The legs enter the first support phase faster than the carried load.
       for (const { slot } of sides) {

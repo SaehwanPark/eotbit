@@ -102,7 +102,7 @@ export class WindMotion {
     }
     const result = fit(p, this.twist);
     if (fallen) drop(result.frames, p, tick - f.fallenAt);
-    this.cloth.advance(result.frames, tick, h.face, h.step);
+    this.cloth.advance(result.frames, tick, h.face, h.step, p);
     this.owner = f;
     this.tick = tick;
     this.last = { ...result, pose: p, face: h.face, cooling: cooling(p, world, h.face) };

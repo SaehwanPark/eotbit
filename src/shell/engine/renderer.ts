@@ -51,7 +51,16 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   const scene = new Scene();
   scene.background = new Color(0xb7cfd9);
   scene.fog = new FogExp2(0xadc6d5, 0.025);
-  const kit = loadArmorKit();
+  const first = world.field?.layout.stageId === 1;
+  const debut = first
+    ? import('../visuals/windrise/actor')
+        .then((m) => m.windrise())
+        .catch((error: unknown) => {
+          console.warn('[model] windrise.glb를 읽지 못해 기본 검사를 사용합니다.', error);
+          return null;
+        })
+    : null;
+  const kit = first ? null : loadArmorKit();
   const landscape = world.field ? await createLandscape(scene, world.field, foreground) : null;
   const shrines = world.field ? createShrines(scene, world, foreground) : null;
   const monolith = world.field ? createMonolith(scene, world) : null;
@@ -74,7 +83,8 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
     0.1,
     world.field?.layout.generatorVersion === 6 ? 240 : 180,
   );
-  const actor = createSwordsman(await kit);
+  const wind = await debut;
+  const actor = wind ?? createSwordsman(await (kit ?? loadArmorKit()));
   if (import.meta.env?.DEV && world.field?.rift) actor.root.name = 'RiftActor';
   const walkers = createWalkers(scene, world);
   const drones = await createDrones(scene, world);
@@ -197,10 +207,16 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   resize();
   return {
     // 고정 틱마다 자세를 한 번만 계산한다. 프레임을 건너뛰어도 검 끝의 경로가 이어진다.
-    updateActor: () => actor.update(world),
+    updateActor: () => {
+      const cooling = actor.update(world);
+      const toe = wind?.contact();
+      if (toe) dust.contact(world.tick, toe);
+      return cooling;
+    },
     render,
     inspect: import.meta.env.DEV
-      ? () => inspectFrame(world, scene, camera, actor.blade, actor.beam.scale.y, canvas)
+      ? () =>
+          inspectFrame(world, scene, camera, actor.blade, actor.beam.scale.y, canvas, wind?.probe)
       : undefined,
     memory: renderer.info.memory,
     onEvent(event: GameEvent) {
@@ -211,6 +227,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       shatter.onEvent(event);
       contact.onEvent(event);
       evade.onEvent(event);
+      if (event.type === 'FOOTFALL') wind?.footfall(event.tick);
       dust.onEvent(event);
     },
   };
