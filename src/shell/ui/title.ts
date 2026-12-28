@@ -52,9 +52,9 @@ export function createTitleMenu(options: TitleMenuOptions) {
   panel.setAttribute('aria-labelledby', 'title-heading');
   root.append(panel);
 
-  const build = document.createElement('div');
-  build.className = 'build-label';
-  build.textContent = __EOTBIT_BUILD__ ?? document.getElementById('load-build')!.textContent;
+  // Move the initial label into the menu so later transitions leave it hidden.
+  const build = document.getElementById('build-label')!;
+  if (__EOTBIT_BUILD__) build.textContent = __EOTBIT_BUILD__;
 
   let open = true;
   let confirming = false;

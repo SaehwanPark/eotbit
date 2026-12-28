@@ -17,7 +17,7 @@
       #game[inert] {
         visibility: hidden;
       }
-      .build-label {
+      #build-label {
         position: absolute;
         top: max(2.5rem, 5vh);
         right: 4vw;
@@ -125,7 +125,7 @@
       <div id="load-track" role="progressbar" aria-labelledby="load-message"><i></i></div>
       <p id="load-message" role="status">게임을 불러오는 중</p>
       <button id="load-retry" type="button" hidden>다시 시도</button>
-      <div class="build-label" id="load-build"><!--build--></div>
+      <div id="build-label"><!--build--></div>
     </section>
     <main id="game" aria-label="엇빛" inert>
       <canvas aria-label="바람마루" tabindex="0"></canvas>
