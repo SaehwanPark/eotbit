@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/brake-v1.png",
+  "inputs": [
+    "docs/concept-art/saber-keys.jpeg",
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/arm-v1.png",
+    "art/rebuild/sheets/blade-v2.png",
+    "docs/concept-art/saber-discharge.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Supply a corrected study of ONLY the first (left) low finish in the first original Eotbit source, using the exact outfit of second and third images and the blade of image 4. ONE full figure seen FROM REAR and slightly on his LEFT, plus a matching enlarged detail of the two forearms at left hip to the right of the full figure. Both must show a clear, anatomically plausible crossed two-handed grip. LOW diagonal follow-through after a cut from high right to low left. Wide low grounded feet, knees softly bent, hips and shoulders turned to his left. A straight long black sword with razor-thin crimson borders runs DOWN towards screen LEFT, its point 10 cm above ground, blade length 60 percent of standing height. Both hands on hilt outside the left thigh. The forearm coming from the fighter's far anatomical RIGHT crosses in front of his abdomen and its glove grasps immediately next to the crossguard, the LOWEST hand on screen LEFT. The nearer LEFT forearm must bend, its glove grasps by the pommel, HIGHER and slightly screen RIGHT. Show BOTH distinct gloves squeezing the one handle in both views, wrapped leather visible between them and a short angular pommel outside. Do not let cloak hide this grip: the heavy slashed black cloth streams behind to screen LEFT staying ABOVE the hands. Keep two small pouches at right rear, fitted adult legs, three shoulder plates, V-line high on back, subtle thin red inlay at nape upper arm and thigh. No blade trail or energy, full unobstructed tip, no extra blades. Warm light gray ground and soft contact shadow, cinematic microtextured dark steel and frayed black cloth as in Eotbit source. Small Korean heading \"엇빛 · 첫 베기 제동\" and \"보완 디자인\" only. Wide 2:1."
+}

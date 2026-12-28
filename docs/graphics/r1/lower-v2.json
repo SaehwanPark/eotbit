@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/lower-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/lower-v1.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "art/rebuild/sheets/stride-v2.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Edit the FIRST Eotbit lower armor detail reference. Make exactly one small correction limited to the REAR view of both calf greaves, in the third full figure only. The original supplied sprint artwork (image 2) and white pose plate (image 3) have a subtle colored inlay down the dark steel calf back. Add ONE narrow hairline muted red inlay down the back of each calf below the upper cap, turning slightly outward towards top, stopping before the ankle cuff. It is a quiet sliver like in the sprint plate, the same low crimson used on the thigh guards. Keep the front plates plain, no additional lines anywhere else, no blooming, no ornaments. Preserve every other element and silhouette, original front and side studies, folded trousers, fitted articulated boots and tread blocks, material swatches, belt with exactly two pouches on viewer right in rear view and none in front. Retain original Korean title and \"보완 디자인\". Same high definition horizontal layout."
+}

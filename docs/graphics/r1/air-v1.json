@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/air-v1.png",
+  "inputs": [
+    "art/rebuild/sheets/stride-v2.png",
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/blade-v2.png",
+    "docs/concept-art/saber-sprint.jpeg",
+    "docs/concept-art/saber-discharge.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Generate an additional pose plate by editing the supplied Eotbit black-cloaked fighter. Input 1 is the aligned white-mode sprint and guard pose sheet. Input 2 is the master body. Input 3 controls exact glove positions, input 4 original sprint and input 5 original downward stroke and stance. Show four SEPARATE dynamic full-body poses in two rows of two on a warm gray studio ground, from rear right 3/4 at the same scale facing towards screen RIGHT. Every sword and foot must be fully included, no overlap. Top left: normal jump at apex, BOTH feet clearly above a soft shadow, knees slightly flexed, white sword lowered to right side, cloak lifting behind. Top right: preparing a jumping attack in air, LEFT knee raised and right foot trailing bent, RIGHT shoulder open with the two hands beside and just above the helmet, straight white blade angled up right. Lower left: descending airborne attack, BOTH soles clear of ground, knees folded, pelvis shifted left, both hands carry a long straight white blade diagonally down FORWARD on the viewer's right clear of the right knee. Lower right: controlled landing, one foot forward grounded, other foot on toe, deeply flexed legs under the pelvis, elbows drawn in close with two hands and blade recovered UP next to RIGHT shoulder, cloth still lifted behind. Two small pouches on right rear belt only. Preserve exactly the same adult athletic proportions, closed helmet with tiny cyan nape, three-lame steel shoulder, SINGLE ragged flowing black cloak with thin cyan V, gentle cyan line accents, correct two hand grip with right hand by guard and left at pommel. Sleek white blade with very thin cyan edge. No blade trails, no sparks or hit, no ground burst, zero text except tiny Korean title \"엇빛 · 도약과 착지\" and subtitle \"보완 디자인\". Wardrobe and material realism exactly like the first plate, soft overcast daylight and legible finger anatomy. Wide 2:1."
+}

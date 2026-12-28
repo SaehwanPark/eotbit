@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/brake-v3.png",
+  "inputs": [
+    "art/rebuild/sheets/brake-v2.png",
+    "art/rebuild/sheets/arm-v1.png",
+    "art/rebuild/sheets/cloak-v3.png",
+    "art/rebuild/sheets/lower-v2.png",
+    "docs/concept-art/saber-keys.jpeg"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Isolate and retain ONLY the complete standing low-cut figure on the LEFT of the first image. Remove the entire right inset. Give this one pose the full square canvas with warm light gray backdrop. Retain the primary figure's exact two-handed pose, body orientation, hand order, plain short crossguard, long straight black blade with red edges, and wide base, intact sharp tip and boots, with whitespace all around. The nearest bent left arm terminates on the pommel, the far right gloved hand stays next to the crossguard pointing low left, exactly as in left figure, no change. Correct the surfaces to the other studies: unpatterned heavy black twill cloak, no decorative patterns on metal or fabric, normal scratched steel like photo 2, low slim elbow point, no engraved motifs on armor; add subtle thin straight dark red sliver down the center BACK of each calf greave above ankle as in input 4. One small red V high on cape, black leather pair of pouches on his rear right. Natural overcast material contrast. No insets, no closeups, no duplicated arms, no other elements beyond the small Korean title \"엇빛 · 첫 베기 제동\" and subtitle \"보완 디자인\"."
+}

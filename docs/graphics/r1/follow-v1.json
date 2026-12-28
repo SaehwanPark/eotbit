@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/follow-v1.png",
+  "inputs": [
+    "docs/concept-art/saber-keys.jpeg",
+    "docs/concept-art/saber-discharge.jpeg",
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/blade-v2.png",
+    "art/rebuild/sheets/lower-v2.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: identity-preserve. Turn the Eotbit original ground strike pictures into a very wide single-row three-pose sheet. Reproduce only the SECOND and THIRD figures of image 1 and the black sword lunge from right half of image 2. Input 3 is body turnaround and input 4 locks blade proportions. Input 5 locks the two rear calf inlays. All three are equal scale and exactly the same adult, dressed in dark blued worn three-lame shoulder plates and fitted leg armor, two pouches at right rear hip, black heavy shredded cloak blown left with thin red V high up. Leave enough headroom above ALL figures for the middle sword to reach its full length. No cropping. FIRST (left): finish second swing, from rear, legs wide braced, hips turning, grip OUTSIDE RIGHT SHOULDER, black blade points diagonally high up to RIGHT of screen. SECOND (middle): exact rear view, arms raised, elbows high and bent, blade pointing vertically up perfectly centered over helmet; both gloved hands one on top of other above crown, right hand highest against small plain crossguard. A LONG blade extending above both hands at least half as tall as the man, not dagger length. THIRD (right): grounded low deep lunge from image 2, front right knee bent 90 degrees, straight left leg behind, leaning forward, both hands in front of low right thigh, sword points down right to 8 cm above ground with visible gap. Straight long black blades with fine crimson borders exactly equal real lengths, black wrapped long two hand grip, right hand at guard, left by pommel in each. Boots and entire blades fully framed with margins. Actual physiologically plausible stance, adult, no exaggerated bulk. Warm plain pale gray ground, very soft shadows, realistic metal, leather, cloth. No blade trails or contact, no enemies, no scenery. Tiny Korean title \"엇빛 · 올려 베기와 내려 베기\" and \"보완 디자인\" only. Wide 2.4:1."
+}

@@ -1,0 +1,13 @@
+{
+  "output": "art/rebuild/sheets/brake-v2.png",
+  "inputs": [
+    "art/rebuild/sheets/brake-v1.png",
+    "art/rebuild/sheets/fighter-v2.png",
+    "art/rebuild/sheets/blade-v2.png",
+    "docs/concept-art/saber-keys.jpeg",
+    "art/rebuild/sheets/lower-v2.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Fix the FIRST original Eotbit key pose drawing. The two arms currently descend side by side. They must visibly CROSS to form a clear X between elbows and hands. In BOTH the full rear figure AND the big close-up, bend the visible near left elbow to point back at us. Make the near armored forearm go diagonally DOWN RIGHT from the left elbow to grasp the POMMEL on the RIGHT side of the handle. Route the far armored forearm diagonally DOWN LEFT from behind the body, crossing under the first forearm, so the far glove grips at the guard on the LEFT near the blade. One X, two fully separate arms, hands clasp in opposite directions with one large back-of-hand plate and one set of fingers facing camera. If needed twist his chest farther to his left and bring the left elbow leftward so we can see the X clearly. Keep blade running diagonally low towards the LEFT. Preserve the original rear view, full clean sword tip, closed helmet, three shoulder layers, dark worn steel, broad heavily torn cloak, exactly two small belt pouches at right back. Plain cloth without decoration. Keep original Korean title \"엇빛 · 첫 베기 제동\" and \"보완 디자인\", soft shadows and studio backdrop. 2:1 horizontal modeling study."
+}
