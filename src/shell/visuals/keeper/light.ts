@@ -53,7 +53,28 @@ function lettering(m: MeshStandardMaterial, width: number) {
   };
 }
 
-function surfaces(root: Group) {
+// The broken cloud lights the high east-facing facets. Modulate only the
+// daylight already reaching the stone. The idle aperture remains unlit.
+function relief(m: MeshStandardMaterial, approach: { value: number }) {
+  m.customProgramCacheKey = () => 'KeeperRelief';
+  m.onBeforeCompile = (shader) => {
+    shader.uniforms['approach'] = approach;
+    shader.fragmentShader =
+      'uniform float approach;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      vec3 slope = normal * mat3(viewMatrix);
+      float exposed = smoothstep(.18,.83,dot(slope,normalize(vec3(.79,.59,.17))));
+      outgoingLight += approach * (exposed * 1.25 - .37) *
+        (reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular);
+      #include <opaque_fragment>
+      `,
+      );
+  };
+}
+
+function surfaces(root: Group, approach: { value: number }) {
   const sets = new Map<string, Set<MeshStandardMaterial>>();
   const sky = opening();
   root.traverse((o) => {
@@ -67,6 +88,7 @@ function surfaces(root: Group) {
     if (key === 'Basalt' || key === 'Sill') {
       o.castShadow = o.receiveShadow = true;
       m.envMap = sky;
+      relief(m, approach);
       m.envMapIntensity = key === 'Basalt' ? 0.37 : 0.48;
       for (const texture of [m.map, m.normalMap, m.roughnessMap])
         if (texture) texture.anisotropy = 4;
@@ -94,7 +116,8 @@ function surfaces(root: Group) {
 }
 
 export function aperture(root: Group, scene: Scene) {
-  const illuminate = surfaces(root);
+  const approach = { value: 0 };
+  const illuminate = surfaces(root, approach);
   const halo = root.getObjectByName('Halo')!;
   const apertureLight = new PointLight(0xffffff, 0, 2.62, 2);
   const mouth = root.getObjectByName('BeamOrigin')!;
@@ -114,7 +137,12 @@ export function aperture(root: Group, scene: Scene) {
       fanLight.intensity = contact.intensity = apertureLight.intensity = 0;
       return;
     }
-    mouth.localToWorld(apertureLight.position.set(0, 0, -0.558));
+    approach.value = c.spread;
+    // As the ring closes the bore catches the inner bevels first. Keep
+    // the core, beam and moving fan anchored to their original ports.
+    const focus = c.opening && c.beam && !c.night ? c.force * (1 - c.brace) : 0;
+    apertureLight.distance = 2.62 - 0.89 * focus;
+    mouth.localToWorld(apertureLight.position.set(0, 0, -0.558 + 0.151 * focus));
     fan.getWorldPosition(fanLight.position);
     const { night, force, armed, hit, brace, broken } = c;
     const shade = night ? garnet : azure;
