@@ -4,7 +4,12 @@ import { mix, ramp, up, vector } from './joints';
 // A stance is a fixed point in the field. A swinging foot starts at
 // that point, rolls forward, then latches on touchdown. Time without
 // motion cannot advance the gait.
-type Sole = { at: Vector3; phase: number; off: number };
+type Sole = {
+  at: Vector3;
+  phase: number;
+  off: number;
+  plant?: { at: Vector3; delay: number; release: number };
+};
 export type Floor = (x: number, z: number) => number;
 export class Steps {
   private soles = new Map<string, Sole>();
@@ -15,6 +20,7 @@ export class Steps {
   private standing = 0.54;
   private length = 0;
   private moved = 0;
+  private launch = false;
   private exit = 0;
   weight = 0;
   phase = 0;
@@ -28,20 +34,23 @@ export class Steps {
     this.soles.clear();
     this.phase = this.weight = this.pace = this.run = this.exit = this.moved = 0;
   }
-  move(position: Vector3, yaw: number, delta: Vector3) {
+  move(position: Vector3, yaw: number, delta: Vector3, gallop = false) {
     this.at.copy(position);
     this.bearing = yaw;
     const speed = delta.length();
     this.moved = speed;
     if (speed && this.pace < 0.04) this.phase = this.beast ? 0.174 : 0.109;
     if (speed > 0.0001) this.travel.copy(delta).normalize();
-    this.pace = mix(this.pace, speed * 60, 0.32);
+    this.launch = gallop && this.pace < 0.04;
+    this.pace = gallop ? speed * 60 : mix(this.pace, speed * 60, 0.32);
     this.run = ramp(this.pace, 1.32, 4.46);
     this.weight = mix(this.weight, ramp(this.pace, 0.038, 0.84), 0.42);
     const length =
       mix(this.beast ? 1.07 : 1.16, this.beast ? 2.14 : 2.18, this.run) +
       ramp(this.pace, 6, 18) * (this.beast ? 1.4 : 0.94);
-    this.standing = mix(0.579, this.beast ? 0.326 : 0.358, this.run);
+    // During a gallop each hoof bears weight for a shorter part of the
+    // longer stride. A trotting stance at full tilt exceeds the hind reach.
+    this.standing = gallop ? 0.17 : mix(0.579, this.beast ? 0.326 : 0.358, this.run);
     this.phase = (this.phase + speed / length) % 1;
     this.length = length;
   }
@@ -62,6 +71,25 @@ export class Steps {
     const p = local.clone().applyAxisAngle(up, this.bearing).add(this.at);
     return MathUtils.clamp(this.ground(p.x, p.z) - this.at.y, -0.117, 0.117);
   }
+  // Keep a contact separate from the normal stride. The next stride
+  // continues underneath it and can take over when pursuit resumes.
+  plant(name: string, point: Vector3, home: Vector3, age: number, delay: number) {
+    const sole = this.soles.get(name)!;
+    if (!age || !sole.plant) {
+      point.y += this.height(point);
+      const at = point.applyAxisAngle(up, this.bearing).add(this.at);
+      sole.plant = { at, delay, release: 0 };
+    }
+    // A turn cannot swap lead feet or latch a released hoof a second time.
+    const pin = sole.plant;
+    const at = pin.at.clone().sub(this.at).applyAxisAngle(up, -this.bearing);
+    pin.release = Math.max(
+      pin.release,
+      ramp(age, pin.delay, pin.delay + 8),
+      ramp(at.distanceTo(home), 0.56, 0.73),
+    );
+    return { at, release: pin.release };
+  }
   step(name: string, home: Vector3, shift: number, gait = 1) {
     const u = (this.phase + shift) % 1;
     const stride = gait * this.weight;
@@ -76,10 +104,11 @@ export class Steps {
       return { target: home, lift: 0, roll: 0 };
     }
     const lead = this.length * this.standing * 0.5;
-    if (u < sole.phase - 0.5) {
+    if (this.launch || u < sole.phase - 0.5) {
       // The body has already travelled a fraction of the new stance.
+      // A running start may find the trailing hoof in mid-flight.
       sole.at.copy(flat).addScaledVector(this.travel, lead - u * this.length);
-      sole.off = -1;
+      sole.off = this.launch && u >= this.standing ? this.standing : -1;
     } else if (u >= this.standing && sole.off < 0) {
       sole.off = Math.min(u, Math.max(this.standing, sole.phase, u - this.moved / this.length));
     }
@@ -108,6 +137,7 @@ export type Action = {
   wind: number;
   charge: number;
   rushing: boolean;
+  brake?: number;
   hit: number;
   stagger: number;
   scan: number;

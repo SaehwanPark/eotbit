@@ -188,6 +188,54 @@ it('공명수가 뒷굽을 축으로 일어났다가 충격파가 나는 틱에�
   }
 });
 
+it('공명수는 돌입 중 허리가 꺼지지 않고 멈추면 앞굽 위로 어깨와 골반을 차례로 싣는다', () => {
+  const j = skeleton('Ibex');
+  const g = new Steps(() => 0, true);
+  const origin = vector();
+  const planted = vector();
+  let previous = 0;
+  let shoulder = 0;
+  let hip = 0;
+  for (let t = -15; t <= 25; t++) {
+    const rushing = t >= -14 && t < 0;
+    const delta = vector(0, 0, rushing ? 0.3 : 0);
+    g.move(origin.add(delta), 0, delta, rushing);
+    ibex(j, g, {
+      time: t,
+      wind: Infinity,
+      charge: t < 0 ? 1 : 0.69 ** (t + 1),
+      brake: t < 0 ? Infinity : t,
+      rushing,
+      hit: 0,
+      stagger: 0,
+      scan: 0,
+    });
+    const fore = j.point('ForehoofL');
+    const chest = j.point('ScapulaL').y;
+    const rump = j.point('HaunchL').y;
+    if (rushing) expect(Math.abs(rump - previous)).toBeLessThan(0.1);
+    previous = rump;
+    if (t === -1) {
+      planted.copy(fore);
+      expect(fore.z).toBeGreaterThan(j.rest('ForehoofL').z + 0.2);
+      expect(fore.y).toBeCloseTo(j.rest('ForehoofL').y, 5);
+    }
+    if (t >= 0 && t <= 17) expect(fore.distanceTo(planted)).toBeLessThan(1e-5);
+    if (t === 4) {
+      shoulder = chest;
+      hip = rump;
+      expect(chest).toBeLessThan(rump - 0.12);
+      expect(j.point('ForehoofR').y).toBeCloseTo(j.rest('ForehoofR').y, 5);
+    }
+    if (t === 10) {
+      expect(chest).toBeGreaterThan(shoulder + 0.1);
+      expect(rump).toBeLessThan(hip);
+    }
+    if (t === 21) expect(fore.y).toBeGreaterThan(planted.y + 0.05);
+    if (t === 25) expect(fore.distanceTo(j.rest('ForehoofL'))).toBeLessThan(1e-5);
+  }
+});
+
 it('바람마루 들머리부터 선돌지기 앞과 두 길목만 새 수비자로 그린다', () => {
   const field = new Field(2026, 6);
   const line = field.enemies.filter((e) => onApproach(field, e));

@@ -19,10 +19,41 @@ function stance(j: Joints, g: Steps, a: Action, s: Sign, front: boolean, leaving
   const { raise } = beat(a.wind);
   const rest = j.rest(end);
   const diagonal = (front ? 0 : 0.5) + (s > 0 ? 0.5 : 0);
-  const shift = diagonal + (front ? 0.053 : 0) + g.run * (s < 0 ? 0.024 : 0);
+  const age = a.brake ?? Infinity;
+  const bounding = a.rushing || age < 9;
+  const trot = diagonal + (front ? 0.053 : 0) + g.run * (s < 0 ? 0.024 : 0);
+  const shift = bounding ? (front ? 0.646 : 0.091) + (s < 0 ? 0.219 : 0) : trot;
+  if (bounding && !front) rest.z += 0.133 * (a.rushing ? 1 : 1 - ramp(age, 0, 9));
   const brace = ramp(a.wind, 0, 6) * (1 - ramp(a.wind, 33, 46));
   const motion = g.step(end, rest, shift, 1 - brace * (1 - leaving));
   const target = motion.target;
+  if (age < 26) {
+    const home = j.rest(end);
+    const touchdown = front ? 4 : 6;
+    if (age < touchdown) target.copy(j.point(end));
+    const reach = target.z - home.z;
+    const landing = home.clone();
+    if (motion.lift < 0.09 && (!front || reach > -0.17) && Math.abs(reach) < 0.55) {
+      // Keep the last stance point, including an off-centre approach.
+      landing.x = target.x;
+      landing.z = target.z;
+    } else {
+      landing.x += s * (front ? 0.035 : 0.017);
+      landing.z += front ? MathUtils.clamp(reach, 0.143, 0.35) : 0.094;
+    }
+    const lead = front && landing.z - home.z > 0.214;
+    const delay = front ? (lead ? 17 : 10) : s < 0 ? 7 : 11;
+    const { at, release } = g.plant(end, landing, home, age, delay);
+    const take = ramp(age, 0, touchdown);
+    const grip = take * (1 - release);
+    const lift = Math.sin(Math.PI * release) * take;
+    const sweeping = front && age < touchdown && at.z - target.z > 0.084;
+    target.lerp(at, grip);
+    if (sweeping) target.y += 0.047 * Math.sin(Math.PI * take);
+    target.y += lift * (front ? 0.087 : 0.058);
+    motion.lift = motion.lift * (1 - grip) + lift * 0.54;
+    motion.roll *= 1 - grip;
+  }
   if (front) {
     target.y += raise * (0.866 + 0.063 * s);
     target.z += raise * (0.092 - 0.061 * s);
@@ -82,20 +113,44 @@ export function ibex(j: Joints, g: Steps, a: Action) {
     stance(j, g, a, s, false, leaving),
   ]);
   const { raise, sink, strike } = beat(a.wind);
-  const sway = Math.sin(g.phase * 2 * Math.PI) * g.weight;
-  const bounce = -Math.cos(4 * Math.PI * (g.phase - 0.138)) * g.weight;
-  const lunge = a.charge;
+  // The chest dives about the hips. The hindquarters catch up later,
+  // unloading the leading forefoot last. All ages come from the live mode.
+  const age = a.brake ?? Infinity;
+  const driving = a.rushing || age < 9;
+  const carry = 1 - ramp(age, 0, 9);
+  const press = ramp(age, -1, 4) * (1 - ramp(age, 5, 15));
+  const haunch = ramp(age, 3, 10) * (1 - ramp(age, 11, 20));
+  const rise = ramp(age, 10, 16) * (1 - ramp(age, 16, 25));
+  const gait = g.weight * ramp(age, 7, 16);
+  const sway = Math.sin(g.phase * 2 * Math.PI) * gait;
+  const bounce = -Math.cos(4 * Math.PI * (g.phase - 0.138)) * gait;
+  const lunge = Math.max(a.charge, carry);
   const fold =
-    0.122 * sink + 0.102 * strike + 0.156 * a.stagger + (a.rushing ? 0.031 : 0.071) * lunge;
-  const trunk = turn(sway * 0.048, -0.554 * raise + 0.057 * lunge + 0.044 * strike, 0.032 * sway);
+    0.122 * sink +
+    0.102 * strike +
+    0.156 * a.stagger +
+    (driving ? 0.031 : 0.071) * lunge +
+    0.042 * press +
+    0.067 * haunch -
+    0.017 * rise;
+  const trunk = turn(
+    sway * 0.048,
+    -0.554 * raise + 0.057 * lunge + 0.044 * strike + 0.173 * press - 0.079 * haunch,
+    0.032 * sway,
+  );
   const fulcrum = vector(0, 1, -0.384);
   const base = j.rest('Spine').sub(fulcrum).applyQuaternion(trunk).add(fulcrum);
   base.y += -0.037 + 0.028 * bounce - fold - 0.086 * raise;
-  base.z += -0.135 * raise + 0.019 * strike;
+  base.z += -0.135 * raise + 0.019 * strike + 0.089 * press - 0.031 * haunch;
   base.x += sway * 0.029 + 0.02 * a.hit;
   const shoulders = turn(
     -0.102 * sway,
-    -0.643 * raise + 0.153 * strike + 0.117 * lunge + 0.117 * a.stagger,
+    -0.643 * raise +
+      0.153 * strike +
+      0.117 * lunge +
+      0.117 * a.stagger +
+      0.224 * press -
+      0.066 * rise,
     -0.041 * sway,
   );
   j.set('Spine', trunk, base);
@@ -114,7 +169,12 @@ export function ibex(j: Joints, g: Steps, a: Action) {
     'Poll',
     turn(
       0.023 * sway + 0.052 * a.scan,
-      -0.471 * raise + 0.269 * strike + (a.rushing ? 0.121 : 0.27) * lunge + 0.018 * bounce,
+      -0.471 * raise +
+        0.269 * strike +
+        (driving ? 0.121 : 0.27) * lunge +
+        0.197 * press -
+        0.078 * rise +
+        0.018 * bounce,
       -0.03 * sway,
     ),
   );
@@ -125,6 +185,8 @@ export function ibex(j: Joints, g: Steps, a: Action) {
       -0.173 * raise +
         0.227 * strike +
         0.133 * lunge +
+        0.153 * press -
+        0.079 * rise +
         0.364 * a.stagger -
         0.156 * a.hit +
         0.021 * bounce,

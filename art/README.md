@@ -15,3 +15,5 @@
 [선돌지기 조합](rebuild/keeper/keystone-v2.blend)은 [큰 돌과 부유석 v3](../docs/graphics/return/cleft.md), 코어와 마개, 궤도 v2를 붙인 파일이다. [이전 조합](rebuild/keeper/keeper-v2.blend)도 남겨 두었다. `rebuild/keeper/surfaces`의 상대 경로를 유지한다. [맞물림과 가동축](../docs/graphics/r5/README.md)을 확인한 뒤 개별 원본을 편집한다. 정지 자세는 [제작용 자세 도구](../tools/art/rebuild/keeper/keyframes.ts)에서 전투 동작의 변환을 가져와 확인한다.
 
 [바람마루 입석과 파편](rebuild/windgap/cairns-v3.blend)은 편집하려는 돌을 골라 열 수 있도록 12개로 나눴다. 같은 폴더의 `minerals/`에 있는 세 질감 지도를 유지한다. [편집과 게임용 변환](../docs/graphics/r6/README.md#편집과-게임용-변환)에 원본 확인 순서와 하늘·석판·지면 제작 명령이 있다.
+
+[공명수 조합 v7](rebuild/watch/ibex-v7.blend)에는 기존 머리와 뿔, [새 일곱 부품](../docs/graphics/return/ibex.md)이 있다. [공용 리그 v7](rebuild/watch/watch-v7.blend)에서 검병과 드론은 그대로 두고 공명수의 22개 축에 묶었다. `rebuild/watch/maps/`의 상대 경로를 유지한다. 동작은 [관절 계산](../src/shell/visuals/watch/ibex.ts)을 사용한다.
