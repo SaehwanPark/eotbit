@@ -20,6 +20,10 @@ export function inThree(offset: Matrix4) {
   return change.clone().multiply(offset).multiply(change);
 }
 
+function arrestPulse(c: StoneCue, peak: number, release: number, begin = 0) {
+  return c.arrest === null ? 0 : ease(c.arrest, begin, peak) * (1 - ease(c.arrest, peak, release));
+}
+
 function body(c: StoneCue) {
   const hover = c.tick / 60;
   const air = (1 - c.drop) * (1 - c.brace);
@@ -45,11 +49,26 @@ function plate(c: StoneCue, pivot: Vector3, s: number, h: number) {
   // only the four outer stones lean, leaving the aperture on the shot line.
   const bow = c.brace * (1 - c.drop);
   const load = c.force * (1 - bow);
-  const pull = bow * 0.073 + load * 0.033 + fan * 0.142 + c.shock * 0.028;
-  const lift = bow * 0.056 + load * 0.022 + c.kick * 0.013;
-  const open = bow * 0.019 + load * 0.019 + fan * 0.148 + (h > 0 ? c.fan * 0.012 : 0);
+  const draw = c.opening ? load : 0;
+  const yieldAtRim = arrestPulse(c, 4, 14);
+  // After the lower stone takes the weight, yield only at the upper
+  // tenons. Rotating the entire assembly would lift its seated corner.
+  const settle = h > 0 ? arrestPulse(c, 18, 23, 15) : 0;
+  const pull =
+    bow * 0.073 + load * 0.033 + fan * 0.142 + c.shock * 0.028 + draw * 0.047 + yieldAtRim * 0.082;
+  const lift = bow * 0.056 + load * 0.022 + c.kick * 0.013 + draw * 0.029 + yieldAtRim * 0.034;
+  const open =
+    bow * 0.019 +
+    load * 0.019 +
+    fan * 0.148 +
+    (h > 0 ? c.fan * 0.012 : 0) +
+    draw * 0.021 +
+    yieldAtRim * 0.051;
   const backward = c.kick * 0.047 + c.strike * 0.021 - c.impact * 0.055 * (1 - c.drop);
-  const local = move(s * pull, backward, h * lift).multiply(turn(pivot, roll(s * h * open)));
+  const recoil = (c.opening ? 0.042 * c.kick : 0) + yieldAtRim * (h === 1 ? 0.097 : 0.054);
+  const local = move(s * pull, backward + recoil - 0.063 * settle, h * lift).multiply(
+    turn(pivot, roll(s * h * open + 0.036 * settle)),
+  );
   return c.beam ? lean(-0.16 * bow).multiply(local) : local;
 }
 
@@ -115,6 +134,58 @@ function cheek(c: StoneCue, frame: Matrix4, pivot: Vector3, port: Vector3, side:
     .multiply(move(-pivot.x, -pivot.y, -pivot.z));
 }
 
+// Delay, west stop and east stop in ticks after the checked rush.
+const stops = {
+  Lower: [3, 24, 27],
+  Cheek: [6, 30, 34],
+  Upper: [1, 32, 36],
+} as const;
+
+// The suspended stones have momentum of their own. Their stops cannot
+// inherit the body's curve.
+function satellite(
+  c: StoneCue,
+  frame: Matrix4,
+  pivot: Vector3,
+  bearings: Bearings,
+  part: keyof typeof stops,
+  side: number,
+) {
+  const upper = part === 'Upper';
+  const wedge = part === 'Cheek';
+  const west = side < 0;
+  const age = c.arrest;
+  const [delay, westStop, eastStop] = stops[part];
+  const lag = west ? westStop : eastStop;
+  const fall = age === null ? c.drop : ease(age, delay, lag);
+  const carry = arrestPulse(c, 7, lag);
+  // Keep the fragments clear of the corner as it swings across. The
+  // upper pair briefly hangs high before returning to the tilted crown.
+  const local = age === null ? c : { ...c, drop: fall };
+  const anchor = age === null ? frame : body(local);
+  const rest = wedge
+    ? cheek(local, anchor, pivot, bearings.get('Cross' + (west ? 'West' : 'East'))!, side)
+    : flanking(local, anchor, pivot, side, upper);
+  if (carry > 0) {
+    rest.premultiply(
+      move(side * carry * (upper ? 0.41 : 0.48), -0.342 * carry, carry * (upper ? 0.233 : 0.13)),
+    );
+    rest.multiply(
+      turn(pivot, roll(side * carry * (upper ? 0.34 : 0.21)).multiply(lean(-carry * 0.17))),
+    );
+  }
+  if (upper && !west && age !== null) {
+    // Clear the upper point before the crown passes underneath.
+    const pass = ease(age, 5, 12) * (1 - ease(age, 20, lag));
+    rest.premultiply(move(0.512 * pass, 0, 0));
+  }
+  if (upper || !fall) return rest;
+  const stone = spill(rest, pivot, part, side, fall);
+  if (west && !wedge && carry > 0)
+    stone.premultiply(move(-0.296 * arrestPulse(c, 16, 24, 9), 0, 0));
+  return stone;
+}
+
 export function place(c: StoneCue, bearings: Bearings) {
   const frame = body(c);
   const result: Transforms = new Map();
@@ -137,14 +208,10 @@ export function place(c: StoneCue, bearings: Bearings) {
       const key = part + side;
       result.set(key, frame.clone().multiply(plate(c, bearings.get(key)!, s, h)));
     }
-    for (const part of ['Upper', 'Cheek', 'Lower']) {
+    for (const part of ['Upper', 'Cheek', 'Lower'] as const) {
       const key = part + side;
       const pivot = bearings.get(key)!;
-      const rest =
-        part === 'Cheek'
-          ? cheek(c, frame, pivot, bearings.get('Cross' + side)!, s)
-          : flanking(c, frame, pivot, s, part === 'Upper');
-      result.set(key, c.drop > 0 && part !== 'Upper' ? spill(rest, pivot, key, s, c.drop) : rest);
+      result.set(key, satellite(c, frame, pivot, bearings, part, s));
     }
   }
   return result;

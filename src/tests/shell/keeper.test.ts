@@ -1,12 +1,13 @@
 import { expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { Bearing, volleys } from '../../shell/visuals/keeper/score';
+import { newJourney } from '../../domain/progression/journey';
+import { Bearing, openingCycle, volleys } from '../../shell/visuals/keeper/score';
 import { place, inThree } from '../../shell/visuals/keeper/pose';
 import { World } from '../../simulation/worldRuntime';
 import { Controls } from '../../simulation/controls';
 
-function atGate() {
-  const world = new World(2026, () => {}, 'field');
+function atGate(journey?: ReturnType<typeof newJourney>) {
+  const world = new World(2026, () => {}, 'field', journey);
   const boss = world.field!.monolith;
   world.x = boss.arena.x;
   world.z = boss.arena.z + 10;
@@ -99,5 +100,43 @@ it('쓰러진 돌이 플레이어를 따라 돌지 않고 강인도 소진 종�
       expect(socket.z + boss.ground + 2.24).toBeCloseTo(boss.heightAt(world.tick));
     }
     if (i === 75) expect(cue.drop).toBe(0);
+  }
+});
+
+it('첫 돌격을 쳐내면 본체가 멎은 뒤 외곽 조각이 내려오고 중간에 2단계가 열려도 이어진다', () => {
+  const { world, boss } = atGate({ ...newJourney(2026), introSeen: true });
+  const bearing = new Bearing();
+  const start = boss.patternClock.since;
+  world.tick = start + 600;
+  expect(openingCycle(world)).toBe(false);
+  world.tick = start + 393;
+  boss.charge = 'rush';
+  boss.warningAt = start + 354;
+  expect(bearing.step(world).opening).toBe(true);
+  const hit = world.tick + 1;
+  boss.charge = 'idle';
+  boss.groggyUntil = hit + 150;
+  function at(offset: number) {
+    world.tick = hit + offset;
+    const cue = bearing.step(world);
+    expect(cue.arrest).toBe(offset);
+    return place(cue, pivots);
+  }
+  const checked = at(0);
+  const seated = at(16);
+  world.tick = hit + 20;
+  boss.hp = boss.maxHp * 0.5;
+  boss.think(world);
+  expect(openingCycle(world)).toBe(false);
+  const swung = at(24);
+  const quiet = at(36);
+  expect(checked.get('Socket')).not.toEqual(seated.get('Socket'));
+  expect(seated.get('Socket')).toEqual(quiet.get('Socket'));
+  expect(seated.get('FootEast')).toEqual(quiet.get('FootEast'));
+  expect(seated.get('CrownEast')).not.toEqual(swung.get('CrownEast'));
+  expect(swung.get('CrownEast')).toEqual(quiet.get('CrownEast'));
+  expect(swung.get('LowerWest')).toEqual(quiet.get('LowerWest'));
+  for (const part of ['CheekEast', 'UpperEast', 'UpperWest']) {
+    expect(swung.get(part)).not.toEqual(quiet.get(part));
   }
 });

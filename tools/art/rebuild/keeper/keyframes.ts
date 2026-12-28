@@ -2,6 +2,7 @@
 // surfaces. The HP threshold below is a fixture. It is not a game recording.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';
+import { newJourney } from '../../../../src/domain/progression/journey';
 import { World } from '../../../../src/simulation/worldRuntime';
 import { Controls, control } from '../../../../src/simulation/controls';
 import { Bearing } from '../../../../src/shell/visuals/keeper/score';
@@ -15,7 +16,8 @@ for (const node of model.nodes) {
   points.set(node.name, new Vector3(-x, z, y));
 }
 
-const path = '.playtest/rebuild/r5';
+const arrest = process.argv[3] === '--arrest';
+const path = process.argv[4] ?? '.playtest/rebuild/r5';
 mkdirSync(path, { recursive: true });
 let entered = 0;
 let parried = Infinity;
@@ -26,6 +28,7 @@ const world = new World(
     if (event.type === 'ENEMY_PARRIED') parried = event.tick;
   },
   'field',
+  arrest ? { ...newJourney(2026), introSeen: true } : undefined,
 );
 const boss = world.field!.monolith;
 world.x = boss.arena.x;
@@ -44,9 +47,12 @@ for (let at = 0; at < 715; at++) {
   const fall = world.tick - parried;
   const peak =
     (boss.phase === 1 && [45, 272, 382, 393].includes(age)) ||
+    (arrest && boss.phase === 1 && [186, 249, 252, 354, 382, 384].includes(age)) ||
     (boss.phase === 2 && [160, 198].includes(age)) ||
     fall === 46;
-  if (!peak && (fall < 0 || fall > 28) && (fall < 125 || fall > 151)) continue;
+  if (!peak && (fall < 0 || fall > (arrest ? 41 : 28)) && (fall < 125 || fall > 151)) continue;
+  if (arrest && fall >= 0 && fall <= 40 && cue.arrest !== fall)
+    throw Error('첫 돌격 체중 이탈 ' + fall);
   const label = peak ? (fall === 46 ? 'fallen' : 'beat' + age) : 'drop' + fall;
   const offsets = Object.fromEntries(
     [...place(cue, points)].map(([name, mat]) => [name, mat.elements]),
