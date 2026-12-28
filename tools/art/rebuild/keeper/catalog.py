@@ -77,5 +77,8 @@ def archive(scene, key, store):
 if __name__ == "__main__":
     part, revision, mode = sys.argv[sys.argv.index("--") + 1 :]
     scene = start()
-    importlib.import_module(part).build()
+    module = importlib.import_module(part)
+    if hasattr(module, "STUDIES"):
+        scene["keeper_studies"] += ", " + ", ".join(module.STUDIES)
+    module.build()
     archive(scene, part + "-v" + revision, mode == "source")

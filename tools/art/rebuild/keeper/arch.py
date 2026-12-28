@@ -53,8 +53,7 @@ def build():
             inset(pivot, east, upper, seed)
 
 
-def masonry(pivot, east, upper, seed):
-    signs = np.array([1 if east else -1, 1 if upper else -1])
+def rebate(pivot, signs, seed):
     arc = [(0.544 * np.cos(t), 0.544 * np.sin(t)) for t in np.linspace(1.498, 0.072, 20)]
     brow = arc + [
         (0.874, 0.037),
@@ -83,6 +82,11 @@ def masonry(pivot, east, upper, seed):
         width=0.017,
         spacing=0.015,
     )
+
+
+def masonry(pivot, east, upper, seed):
+    signs = np.array([1 if east else -1, 1 if upper else -1])
+    rebate(pivot, signs, seed)
     arch = [
         (0.701, 0.635),
         (0.797, 0.618),

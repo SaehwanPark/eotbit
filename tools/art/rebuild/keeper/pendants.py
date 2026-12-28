@@ -146,6 +146,10 @@ def wedge(east, seed):
         transform=move,
         cracks=[(0.005, np.array([(-0.047, -0.041), (0.069, -0.02), (0.203, 0.01)]) * [s, 1])],
     )
+    throat(pivot, s, seed, move)
+
+
+def throat(pivot, s, seed, move):
     # The black crossing emitter is beyond this tip at full extension.
     eye = np.array(
         [
