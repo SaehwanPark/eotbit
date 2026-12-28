@@ -28,7 +28,17 @@ def mantle(study, frames):
         hint = rib.to_3x3() @ rotation(0, min(30, aft * 0.66) * leave, -port * 0.24 * leave)
         drift = rotation(-0.21 * port, aft + 6 * (1 - f), -port) @ rotation(twist)
         angle = blend(hint, drift, lift)
-        frame = about(pivot, frame @ pivot, angle)
+        # The wind opens the deep pleat: more width, less thickness through
+        # the middle. The cloth keeps the same bias-cut border and torn edge.
+        spread = max(0, min(1, (f - 0.36) * 3.7)) * min(1, max(0, (aft + port - 63) / 49))
+        section = Matrix.Diagonal(Vector((1 + 0.106 * spread, 1 - 0.46 * spread, 1)))
+        frame = about(pivot, frame @ pivot, angle @ section)
+        if study.stream and i >= 2:
+            x, y, z, yaw, pitch, bank, curl, depth = study.stream[i - 2]
+            centre = Vector((0.016 * i, 0.128 + 0.032 * i, 1.574 - 0.17 * i))
+            open_fold = Matrix.Diagonal(Vector((1, depth, 1)))
+            angle = rotation(yaw, pitch, bank) @ rotation(curl)
+            frame = about(centre, Vector((x, y, z)), angle @ open_fold)
         frames["Fall" + str(i)] = frame
 
 
@@ -72,7 +82,15 @@ def distribution(part, key, xyz):
         return {"Waist": hip, "Spine": 1 - hip - chest, "Rib": chest - neck, "Head": neck}
     if part == "cloak":
         f = np.clip((1.574 - z) / 0.17, 0, 8)
-        return {"Fall" + str(i): np.maximum(0, 1 - abs(f - i)) for i in range(9)}
+        # Cubic section weights keep a continuous tangent between adjacent
+        # falls. Clamp the two end knots to the attachments and the last hem.
+        weights = {}
+        for i in range(-1, 10):
+            d = np.abs(f - i)
+            w = np.where(d < 1, (4 - 6 * d * d + 3 * d * d * d) / 6, np.maximum(0, 2 - d) ** 3 / 6)
+            key = "Fall" + str(max(0, min(i, 8)))
+            weights[key] = weights.get(key, 0) + w
+        return weights
     return None
 
 

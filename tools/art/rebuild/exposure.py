@@ -91,8 +91,12 @@ def project(scene, eye, focus, *, size, fov=None, width=None):
 
 def angle(scene, name):
     if name == "sprint":
-        target = Vector((-0.58, -0.18, 0.999))
-        project(scene, target + Vector((-1.34, 3.47, -0.26)), target, size=(1440, 810), fov=39)
+        target = Vector((-0.812, -0.184, 1.093))
+        project(scene, target + Vector((-0.642, 3.217, -0.318)), target, size=(1440, 810), fov=46.35)
+    elif name == "low":
+        # The painter sees the heels low on the horizon and a foreshortened
+        # hilt. A low lens keeps the lower pleat distinct from the blade.
+        project(scene, (0.194, 4.24, 0.415), (0.31, 0, 1.337), size=(880, 814), fov=37.6)
     elif name == "ground":
         target = Vector((-0.106, -0.64, 1.17))
         project(scene, target + Vector((-3.70, 2.19, 0.836)), target, size=(1072, 944), fov=41)

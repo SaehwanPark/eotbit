@@ -93,6 +93,10 @@ class Study:
     draft: tuple
     length: float = 1
     power: float = 1
+    stream: tuple = ()
+    leaves: tuple = (0, 0)
+    # Independent turn about the line of the blade, in degrees.
+    guard_roll: float = 0
 
 
 def trunk(study):
@@ -157,7 +161,8 @@ def legs(study, frames, soles, gaps):
         pivot = at_side((0.137, 0.008, 1.208), sign)
         ease = min(1, abs(relative.y + 0.07) + abs(relative.x - sign * 0.14))
         hinge = waist @ pivot
-        flare = rotation(0, 0, -sign * (ease * 8 + flex * 7))
+        clearance = study.leaves[0 if sign == 1 else 1]
+        flare = rotation(0, 0, -sign * (ease * 2.1 + flex * 5.4 + clearance))
         frames["HipFlap." + label] = about(pivot, hinge, blend(waist, thigh, 0.17) @ flare)
 
 
@@ -166,7 +171,8 @@ def blade_frame(study):
     across = project(X, direction)
     if across.length < 0.12:
         across = project(Z, direction)
-    return about((0, 0, 0), Vector(study.grip), basis(direction, direction.cross(across)))
+    guard = basis(direction, direction.cross(across)) @ rotation(study.guard_roll)
+    return about((0, 0, 0), Vector(study.grip), guard)
 
 
 def choose_hand(sword, anchor, shoulder, elbow_pole, wrist, upper, lower):
@@ -220,12 +226,16 @@ def arms(study, frames, contacts, gaps):
         # Floating lames step up towards the collar as the arm rises.
         # When the upper arm goes above the head, the cap stays outside
         # the deltoid. It cannot turn upside down into the ribs.
-        rise = (q.inverted() @ (joint - top).normalized()).z
+        local = q.inverted() @ (joint - top).normalized()
+        reach = min(1, max(0, -local.y))
+        rise = local.z
         lift_out = max(0, min(1, (rise + 0.19) / 0.97))
         lift_out = lift_out * lift_out * (3 - 2 * lift_out)
         for family, f in (("Clavicle", 0.34), ("Outer", 0.63), ("Inner", 0.86)):
             centre = (rib @ shoulder).lerp(top, 0.86 if family == "Clavicle" else 1.0)
-            centre += q @ Vector((side * 0.026, 0.038, -0.017)) * lift_out
+            centre += (
+                q @ Vector((side * (0.026 + 0.031 * reach), 0.038 - 0.032 * reach, -0.017)) * lift_out
+            )
             centre += q @ X * (side * (0.006 + 0.006 * max(0, rise + 0.52)) * (1 - lift_out))
             hinge = q.slerp(swing, min(1, f * 1.095) * (1 - lift_out)).to_matrix()
             # The raised lames nest towards the back of the shoulder.
