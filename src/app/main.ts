@@ -272,3 +272,6 @@ if (manual) {
   }
   requestAnimationFrame(frame);
 }
+
+document.getElementById('loading')!.hidden = true;
+document.getElementById('game')!.inert = false;
