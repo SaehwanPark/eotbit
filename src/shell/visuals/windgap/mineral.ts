@@ -16,4 +16,19 @@ export async function minerals() {
   ]);
   return { color, normal, rind };
 }
+export async function pavingMaps() {
+  const [flags, scales, pores, grit, scree, ochre] = await Promise.all([
+    layer('flags', true),
+    layer('scale'),
+    layer('pores'),
+    layer('grit', true),
+    layer('scree'),
+    layer('ochre'),
+  ]);
+  return {
+    slate: { map: flags, normalMap: scales, roughnessMap: pores },
+    soil: { map: grit, normalMap: scree, roughnessMap: ochre },
+  };
+}
+export type PavingMaps = Awaited<ReturnType<typeof pavingMaps>>;
 export type Minerals = Awaited<ReturnType<typeof minerals>>;

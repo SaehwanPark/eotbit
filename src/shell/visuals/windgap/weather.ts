@@ -30,7 +30,13 @@ vec3 overcast(vec3 dir) {
   vec3 radiance=.87*s/max(vec3(.002),1.-s);
   float fog=1.-smoothstep(.007,.095,dir.y+.024*(s.g-.39));
   vec3 horizon=vec3(.311,.402,.486)+vec3(.061,.059,.054)*dir.x;
-  return mix(radiance,horizon,fog*.679)+openings(dir);
+  // A second, higher rent is mostly above the normal field of view.
+  // It shows in shallow water at the player's feet.
+  vec3 zenith=normalize(vec3(.121,.528,-1.));
+  vec3 gap=dir-zenith;
+  gap.y+=.14*gap.x+.319*(s.g-.246);
+  float rent=exp(-dot(gap*vec3(35.,116.,12.),gap));
+  return mix(radiance,horizon,fog*.679)+openings(dir)+vec3(.622,.807,1.)*rent;
 }
 
 void main(){
@@ -44,7 +50,8 @@ void main(){
     // both remain in the radiance convolved for rough materials.
     vec3 east = normalize(vec3(.45,.12,-1.));
     float sun = exp(-72.*(1.-dot(east,d)));
-    vec3 reflected = c*(2.9+6.3*sun);
+    float slit=exp(-94.*(1.-dot(d,normalize(vec3(.121,.528,-1.)))));
+    vec3 reflected = c*(2.9+6.3*sun+8.41*slit);
     c = mix(ground,reflected,sky);
   } else {
     // Compress just the top of the exposure. White remains an attack cue.

@@ -11,7 +11,9 @@ import {
   WebGLRenderer,
 } from 'three';
 import { createBloom } from '../../../../src/shell/engine/bloom';
-import { minerals } from '../../../../src/shell/visuals/windgap/mineral';
+import { Field } from '../../../../src/simulation/field/field';
+import { ground } from '../../../../src/shell/visuals/windgap/shelf';
+import { minerals, pavingMaps } from '../../../../src/shell/visuals/windgap/mineral';
 import { escarpment } from '../../../../src/shell/visuals/windgap/escarpment';
 import { weather } from '../../../../src/shell/visuals/windgap/weather';
 import { VERTICAL_FOV, freeView } from '../../../../src/simulation/cameraFrame';
@@ -58,6 +60,10 @@ async function inspect() {
   if (where === 'sky') cam.lookAt(0.62, 4, -196);
   if (where === 'ledge') cam.lookAt(13.21, 0.15, -195);
   if (where === 'gallery') cam.lookAt(-13.21, 0.15, -193);
+  if (where === 'dial') {
+    cam.position.set(-1.21, 2.341, -188.48);
+    cam.lookAt(-0.186, 0.052, -191.56);
+  }
   const front = await weather(renderer);
   front.update(0, 1);
   scene.add(front.shell);
@@ -69,6 +75,10 @@ async function inspect() {
     const ridge = escarpment(await minerals());
     ridge.update(0);
     scene.add(ridge.bank);
+  }
+  if (piece === 'slate') {
+    const field = new Field(2026, 6);
+    scene.add(ground(field.terrain, await pavingMaps(), front.light).patch);
   }
   const composer = createBloom(renderer, scene, cam);
   composer.setSize(1280, 720);
