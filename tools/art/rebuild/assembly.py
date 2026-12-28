@@ -4,11 +4,10 @@ One material per named surface. Each piece keeps its part identity, editing orig
 and intended parent. There is no armature or animation in a static assembly.
 """
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 import bpy
-
 from surfaces import ROOT
 
 PARTS = ROOT / "art/rebuild/parts"
