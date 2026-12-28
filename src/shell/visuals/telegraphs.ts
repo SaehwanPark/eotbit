@@ -29,6 +29,16 @@ function translucent(tint: number, opacity: number) {
   });
 }
 
+export type GroundCharge = {
+  x: number;
+  y: number;
+  z: number;
+  outer: number;
+  inner: number;
+  flash: boolean;
+  elapsed: number;
+};
+
 function chargeSignal(scene: Scene, world: World, atGate: boolean) {
   const charge = new Group();
   const signal = new Mesh(
@@ -68,6 +78,7 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean) {
       size = 1,
       fieldEnemy = false,
       floor?: number,
+      redraw = false,
     ) {
       charge.visible = true;
       charge.position.set(x, y, z);
@@ -76,6 +87,13 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean) {
       const rush = elapsed >= duration;
       const flash = left <= parryTicks;
       const r = 1.55 - Math.min(1, elapsed / duration) * 0.48;
+      const inner = r - Math.min(0.49, Math.max(0, left - parryTicks) * 0.025);
+      if (floor !== undefined && redraw) {
+        charge.visible = false;
+        if (Number.isFinite(left))
+          return { x, y: floor + 0.069, z, outer: r * size, inner: inner * size, flash, elapsed };
+        return;
+      }
       charge.scale.setScalar(size);
       // During the last beam ticks the crown leans in the air. Both charge
       // circles remain on the ground, with the original time-to-contact.
@@ -87,7 +105,7 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean) {
       signal.visible = halo.visible = second.visible = Number.isFinite(left);
       signal.scale.setScalar(r);
       halo.scale.setScalar(r);
-      second.scale.setScalar((r - Math.min(0.49, Math.max(0, left - parryTicks) * 0.025)) / 0.84);
+      second.scale.setScalar(inner / 0.84);
       signal.material.color.setHex(flash ? 0xfffbd2 : 0xffbd32);
       halo.material.opacity = flash ? 0.84 : 0.21 + 0.1 * Math.sin(elapsed * 0.58);
       const length = Math.min(4, (elapsed - duration + 1) * 0.4) / size;
@@ -98,6 +116,7 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean) {
           trail.position.set(trail === streak ? -1 : 1, 0, length / 2);
           trail.scale.z = length;
         }
+      return;
     },
   };
 }
@@ -125,9 +144,10 @@ export function createTelegraphs(scene: Scene, world: World, atGate = false) {
   guard.add(lens, aura);
   scene.add(guard);
 
-  return () => {
-    waves();
-    for (const show of beams) show(world);
+  return (lumen = false): GroundCharge | undefined => {
+    let floor: GroundCharge | undefined;
+    waves(lumen);
+    for (const show of beams) show(world, lumen);
     const { pattern, tick, fighter } = world;
     for (const warning of warnings) warning.charge.visible = false;
     if (fighter.hp <= 0) {
@@ -138,7 +158,7 @@ export function createTelegraphs(scene: Scene, world: World, atGate = false) {
       let i = 0;
       const boss = world.field.boss;
       if (boss && boss.charge !== 'idle')
-        warnings[i++]!.show(
+        floor = warnings[i++]!.show(
           boss.x,
           boss.heightAt(tick),
           boss.z,
@@ -148,6 +168,7 @@ export function createTelegraphs(scene: Scene, world: World, atGate = false) {
           boss.kind === 'monolith' ? 2.3 : boss.kind === 'eclipse' ? 1.47 : 1.7,
           false,
           atGate && boss.kind === 'monolith' ? boss.ground : undefined,
+          lumen,
         );
       for (const enemy of world.field.enemies) {
         if (enemy.hp > 0 && (enemy.mode === 'warning' || enemy.mode === 'rush')) {
@@ -172,6 +193,10 @@ export function createTelegraphs(scene: Scene, world: World, atGate = false) {
         tick - pattern.warningAt,
         30,
       );
+    }
+    if (lumen) {
+      guard.visible = false;
+      return floor;
     }
     const guarding = fighter.action.kind === 'GUARD';
     const active = tick < fighter.auraUntil;
@@ -210,5 +235,6 @@ export function createTelegraphs(scene: Scene, world: World, atGate = false) {
     flash.scale.setScalar(perfect ? 0.61 + age * 0.059 : 0.23 + elapsed * 0.088);
     flash.material.color.set(color);
     flash.material.opacity = perfect ? 1 - age / 18 : Math.max(0, 0.96 - elapsed * 0.09);
+    return;
   };
 }

@@ -138,9 +138,10 @@ export function createDischarge(root: Group, blade: Group, followTip = false) {
     return true;
   }
 
-  return (world: World, danger: boolean) => {
+  return (world: World, danger: boolean, replaced = false) => {
     const { action, now, airborne } = world.fighter;
     mesh.visible = false;
+    if (replaced) return false;
     if (action.kind !== 'ATTACK' || action.aerial || action.comboStep !== 3 || airborne)
       return false;
     if (world.fighter.lastSwitch > world.fighter.started) return false;

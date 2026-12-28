@@ -83,9 +83,9 @@ export function createWetReflection(scene: Scene, world: World, beam: Object3D, 
   const ground = new Vector3();
   const toCamera = new Vector3();
   const flatView = new Vector3();
-  return () => {
+  return (replaced = false) => {
     reflection.visible = false;
-    if (!beam.visible) return;
+    if (replaced || !beam.visible) return;
     beam.getWorldPosition(center);
     direction.set(0, 1, 0).transformDirection(beam.matrixWorld);
     const fullLength = bladeLength * beam.scale.y;

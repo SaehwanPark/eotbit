@@ -45,8 +45,12 @@ export function footDust(scene: Scene, world: World) {
         p.z = toe.z;
       }
     },
-    update() {
+    update(replaced = false) {
       dust.count = 0;
+      if (replaced) {
+        dust.visible = false;
+        return;
+      }
       for (const p of prints) {
         const t = (world.tick - p.tick) / 16;
         if (t >= 1) continue;

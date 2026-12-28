@@ -96,3 +96,5 @@
 [선돌지기](docs/graphics/r5/README.md)의 석판, 코어, 마개, 부유석과 글자 모양은 엇빛에서 새로 만들었다. [편집 원본](art/rebuild/keeper/)과 배포용 `public/assets/keeper.glb`에 쓰인 돌의 균열과 색·거칠기·법선 지도는 [Blender 제작 도구](tools/art/rebuild/keeper/)에서 직접 생성했다. 게임에는 시트나 원화의 픽셀을 포함하지 않는다. 검사와 같은 glTF 도구와 디코더를 사용한다.
 
 [바람마루 골짜기](docs/graphics/r6/README.md)의 입석과 파편은 [편집 원본](art/rebuild/windgap/)에서 `public/assets/windgap/cairns.glb`로 변환했다. [제작 도구](tools/art/rebuild/windgap/)로 구름의 산란과 석재·토양의 색, 요철, 거칠기를 직접 계산해 WebP로 담았다. 석판, 풀, 아치, 마름모, 절벽과 골짜기 안개는 [게임 코드](src/shell/visuals/windgap/)로 조형했다. 원화와 도판은 제작 참고용이다. 기존의 문과 바닥은 구간을 읽을 수 없을 때에도 동선을 보여 준다.
+
+[바람마루의 광선과 검](docs/graphics/r7/README.md)은 [엇빛 전용 셰이더와 입자](src/shell/visuals/lumen/)로 제작했다. 검사와 선돌지기, 젖은 돌에 비치는 빛은 같은 장면의 형상과 재질을 사용한다.
