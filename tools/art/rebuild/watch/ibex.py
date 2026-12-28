@@ -10,7 +10,7 @@ from atelier import save, start
 from ibex_axes import BEAST
 from mount import append
 
-COMPONENTS = ("crown-v3", "antler-v2", "frame-v3", "foreleg-v8", "hindleg-v8")
+COMPONENTS = ("crown-v3", "antler-v2", "frame-v3", "foreleg-v10", "hindleg-v12")
 
 
 def original():

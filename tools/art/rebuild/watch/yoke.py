@@ -30,8 +30,8 @@ for s in (-1, 1):
     DRONE["Watch" + suffix] = ("Orb", (s * 0.393, -0.024, 0.0))
 
 MODELS = {
-    "Warden": ("steward-v3", GUARD, (-1.68, 0.0, 0.0)),
-    "Ibex": ("ibex-v2", BEAST, (0.0, 0.401, 0.0)),
+    "Warden": ("steward-v4", GUARD, (-1.68, 0.0, 0.0)),
+    "Ibex": ("ibex-v4", BEAST, (0.0, 0.401, 0.0)),
     "Iris": ("iris-v4", DRONE, (1.778, 0.003, 1.184)),
 }
 

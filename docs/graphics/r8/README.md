@@ -38,30 +38,40 @@
 | 승인 원본 | 관찰과 수정 · 정적 판정 |
 | --- | --- |
 | [투구](../../../art/rebuild/watch/mask-v2.blend) | [네 방향](mask-v2.png)에서 귀축 위로 뻗은 얕은 마루, V자 틈과 두 턱판이 분리된다. v1의 넓은 관자와 뒤쪽 덩어리를 줄였다. 통과. |
-| [흉갑](../../../art/rebuild/watch/chest-v5.blend) | [정면부터 사선까지](chest-v5.png). 첫 갈비판 위로 가죽이 나오고 조립 때 높은 목천이 턱을 가렸다. 천을 낮추고, 마지막에는 등 위와 아래의 안감이 판을 뚫던 곳을 고쳤다. 목천의 앞쪽이 시트보다 접혀 있다. 통과. |
+| [흉갑](../../../art/rebuild/watch/chest-v6.blend) | [정면부터 사선까지](chest-v6.png). 첫 갈비판 위로 가죽이 나오고 조립 때 높은 목천이 턱을 가렸다. 천을 낮추고, 마지막에는 등 위와 아래의 안감이 판을 뚫던 곳을 고쳤다. 목천의 앞쪽이 시트보다 접혀 있다. 통과. |
 | [팔과 손](../../../art/rebuild/watch/hand-v11.blend) · [한손검](../../../art/rebuild/watch/edge-v1.blend) | [가운데 견갑](fittings-v3.png)의 소매 관통을 고치고 세 장의 폭을 맞췄다. [검](edge-v1.png)의 좁은 양날과 감은 자루를 [실제 손](grasp-v4.png)에 끼웠다. 손 v6은 엄지와 세 손가락이 떠 있었다. v7의 손부터 손바닥, 엄지와 네 손가락이 모두 가죽 또는 끈과 닿는다. [실제 면의 접촉 검사](../../../tools/art/rebuild/watch/touch.py)도 최종 v11에서 확인했다. 근접 그림은 같은 손의 v7을 양쪽에서 보도록 팔뚝을 제외했다. 통과. |
-| [허리와 겉옷](../../../art/rebuild/watch/belt-v3.blend) | [오른쪽](fittings-v3.png)의 트인 두 폭에 [아마포 결](../../../tools/art/rebuild/watch/linen.py)을 따로 주고 앞트임 안쪽 수평 단면을 천으로 이었다. 왼쪽은 등판 수정 직전의 흉갑 v4라 최종 등판은 위의 v5로 본다. 통과. |
+| [허리와 겉옷](../../../art/rebuild/watch/belt-v3.blend) | [오른쪽](fittings-v3.png)의 트인 두 폭에 [아마포 결](../../../tools/art/rebuild/watch/linen.py)을 따로 주고 앞트임 안쪽 수평 단면을 천으로 이었다. 왼쪽은 등판 수정 직전의 흉갑 v4라 최종 등판은 위의 v6으로 본다. 통과. |
 | [다리와 장화](../../../art/rebuild/watch/leg-v4.blend) | [측면과 앞뒤](leg-v4.png)에서 무릎판 아래로 길게 뜨던 틈을 좁혔다. 뒤쪽 띠와 장딴지를 따라 휘는 정강이판, 둥근 앞코와 별개의 굽이 보인다. 통과. |
-| [정적 전신](../../../art/rebuild/watch/steward-v3.blend) | [정면·후면·측면](steward-v3.png). v1의 높고 두꺼운 목천과 넓은 어깨, v2의 안감에 묻힌 등판은 각각 위의 원본으로 돌아가 수정했다. 높이 1.862 m, 378개 편집 부품. 턱과 목천, 가슴과 허리의 V, 검을 내린 손과 열린 왼손, 장화 접지를 대조했다. 시트보다 접힌 어깨 안쪽이 깊고 검은 한손 파지로 기울어져 있다. 정적 통과. 움직일 때의 천과 다리, 칼길은 별도 확인한다. |
+| [정적 전신](../../../art/rebuild/watch/steward-v4.blend) | [정면·후면·측면](steward-v4.png). v1의 높고 두꺼운 목천과 넓은 어깨, v2의 안감에 묻힌 등판은 각각 위의 원본으로 돌아가 수정했다. 높이 1.862 m, 378개 편집 부품. 턱과 목천, 가슴과 허리의 V, 검을 내린 손과 열린 왼손, 장화 접지를 대조했다. 시트보다 접힌 어깨 안쪽이 깊고 검은 한손 파지로 기울어져 있다. 정적 통과. 움직일 때의 천과 다리, 칼길은 별도 확인한다. |
 
 ## 공명수
 
-[공명수 시트](watch-beast-v1.json)의 정면·후면·정측면과 [길목](watch-v1.json)의 낮은 사선을 기준으로 삼았다. 달리는 사선과 [두 발로 버티는 순간](watch-turn-v1.json)은 모션에서 따로 본다. [분리한 원본](sections-v2.png)과 [뒷다리 네 방향](hindleg-v8.png), [전신 네 방향](ibex-v2.png)을 구분한다.
+[공명수 시트](watch-beast-v1.json)의 정면·후면·정측면과 [길목](watch-v1.json)의 낮은 사선을 기준으로 삼았다. 달리는 사선과 [두 발로 버티는 순간](watch-turn-v1.json)은 모션에서 따로 본다. [초기 분리 원본](sections-v2.png), [앞다리 네 방향](foreleg-v10.png), [뒷다리 네 방향](hindleg-v12.png), [전신 네 방향](ibex-v4.png)을 구분한다.
 
 | 승인 원본 | 대조와 수정 · 정적 판정 |
 | --- | --- |
 | [머리](../../../art/rebuild/watch/crown-v3.blend) · [뿔](../../../art/rebuild/watch/antler-v2.blend) | v1의 눈빛이 긴 띠로 보이고 눈썹이 위로 솟았다. 조립 뒤에는 긴 주둥이를 줄이고 눈 위를 덮던 뿔 뿌리를 뒤로 옮겼다. 정면에서 벌어지고 옆에서 겹치는 두 뿔과 이마의 능선이 분리된다. 통과. |
 | [흉곽과 꼬리](../../../art/rebuild/watch/frame-v3.blend) | 고리처럼 보이던 첫 단면에 옆 능선을 잡았다. 등판이 서로 떨어진 틈을 좁히고 갈비판의 여밈을 등 방향으로 감았다. 통과. |
-| [앞다리](../../../art/rebuild/watch/foreleg-v8.blend) · [뒷다리](../../../art/rebuild/watch/hindleg-v8.blend) | 어깨 아치와 그 안쪽의 어두운 회전부, 솟은 뒷발목과 앞쪽으로 기운 두 갈래 굽을 본다. 앞무릎 축과 뒷다리 덮개가 서로 뚫고 나온 곳을 줄이고 뒷발목의 열린 끝을 덮었다. 통과. |
-| [조립](../../../art/rebuild/watch/ibex-v2.blend) | 285개 편집 부품. 양쪽 뿔이 목 위의 판과 떨어지고 가슴 아래부터 허리까지 가늘어지는 옆 윤곽이 보인다. 정면에서 어깨판 아랫선이 도판보다 곧고 정측면에서 맞은편 다리가 겹친다. 정적 통과. |
+| [앞다리](../../../art/rebuild/watch/foreleg-v10.blend) · [뒷다리](../../../art/rebuild/watch/hindleg-v12.blend) | 어깨 아치와 그 안쪽의 어두운 회전부, 솟은 뒷발목과 앞쪽으로 기운 두 갈래 굽을 본다. 앞무릎 축과 뒷다리 덮개가 서로 뚫고 나온 곳을 줄이고 뒷발목의 열린 끝을 덮었다. 통과. |
+| [조립](../../../art/rebuild/watch/ibex-v4.blend) | 287개 편집 부품. 양쪽 뿔이 목 위의 판과 떨어지고 가슴 아래부터 허리까지 가늘어지는 옆 윤곽이 보인다. 정면에서 어깨판 아랫선이 도판보다 곧고 정측면에서 맞은편 다리가 겹친다. 정적 통과. |
+
+### 전장에 세운 뒤 돌아간 부위
+
+`1393880` 기준 [보조 적 원본](https://github.com/SaehwanPark/eotbit/tree/1393880e6238f9ca1c48c82ce02725a60fc3c892/art/rebuild/watch)과 [처음 전장에 선 모습](crossing-b-bank.png)을 보았다. [이전 검병](steward-v3.png)의 목천과 [이전 공명수](ibex-v2.png)의 매끈한 어깨, [발을 드는 자세](sweep-d.png)에서 공처럼 드러나는 검은 이음부는 **미달**로 돌렸다.
+
+- [검병 흉갑 v5](chest-v5.png)는 목천의 금속성만 끄고 판금의 색과 요철, 거칠기 지도를 쓰고 있었다. v6은 짧은 겉옷과 같은 아마포 3종을 더 촘촘하게 감았다. 정면·사선에서 턱 아래로 천의 색이 눌리고 흉갑과 양 어깨에만 차가운 폭이 좁은 빛이 남는다. 전신 v4에서 턱과 첫 주름이 분리된다.
+- 앞다리 v9의 아치 아래에 덮개 뒷면이 나왔다. v10은 어깨판 안쪽 테두리를 따라 안감을 접었고 팔꿈치까지 능선이 있는 작은 판이 보인다. [뒷다리 v8](hindleg-v8.png)의 위쪽에 덮개를 붙였더니 휘어진 귀퉁이가 안으로 접혔다. v11에서 면의 교차를 고쳤지만 전신 v3 뒷면에서 등판을 뚫었다. v12는 그 아래에 끝이 닿는다. 전신 v4의 뒷면에서는 꼬리 양옆에 밝은 판의 아랫단이 드러난다.
+- 검병·공명수의 **수정 부품과 정적 조립 통과**. [게임에 넘긴 자세](sweep-f.png)에서 굽을 들면 어깨 안쪽 판이 팔꿈치까지 이어지고, 앞발을 내리면 겹친 테두리가 보인다. 시트에 비해 뒷발을 들었을 때 드러나는 관절이 조금 더 크다. 실제 전투 중의 재질과 가림은 아래에서 따로 판단한다.
 
 ## 관절과 전달
 
-[검병·공명수·드론의 새 관절 원본](../../../art/rebuild/watch/watch-v1.blend)과 [배포 파일](../../../public/assets/watch.glb)은 [해시](watch.sha256)로 구분한다. 각각 18, 22, 11개 관절을 미터 단위로 뒀다. 게임 속 매 틱의 실제 이동량과 발사·충격 시각을 따라야 하므로 이 파일에는 별도의 베이크 클립을 넣지 않았다. [관절 계산](../../../src/shell/visuals/watch/joints.ts)은 쇠판의 길이를 보존하고 [고정한 발](../../../src/shell/visuals/watch/steps.ts)을 기준으로 골반과 관절을 푼다. 천의 윗단에는 허리 웨이트를, 아래에는 넓적다리 중심으로 열리는 웨이트를 줬다.
+[검병·공명수·드론의 새 관절 원본](../../../art/rebuild/watch/watch-v3.blend)과 [배포 파일](../../../public/assets/watch.glb)은 [해시](watch.sha256)로 구분한다. 각각 18, 22, 11개 관절을 미터 단위로 뒀다. 게임 속 매 틱의 실제 이동량과 발사·충격 시각을 따라야 하므로 이 파일에는 별도의 베이크 클립을 넣지 않았다. [관절 계산](../../../src/shell/visuals/watch/joints.ts)은 쇠판의 길이를 보존하고 [고정한 발](../../../src/shell/visuals/watch/steps.ts)을 기준으로 골반과 관절을 푼다. 천의 윗단에는 허리 웨이트를, 아래에는 넓적다리 중심으로 열리는 웨이트를 줬다.
 
-[배포본을 다시 열어 본 자세](sweep-d.png)에서 위는 [검병](../../../src/shell/visuals/watch/warden.ts)의 정면 21·32·39틱, 아래는 [공명수](../../../src/shell/visuals/watch/ibex.ts)의 사선 23·32틱과 초속 4.8 m 추격이다. [베기](watch-cut-v1.json)와 [발돋움](watch-turn-v1.json), [달리기](watch-beast-v1.json)의 각도를 따랐다. 첫 검병은 허벅지가 옷을 뚫었고 두 발이 좁았다. 옷의 회전축을 내리고 골반과 지지발을 벌렸다. 검이 정면으로 오는 32틱에는 원근에 따라 길이가 짧아 보인다. 공명수는 뿔과 앞굽을 벌려 들었다가 충격파가 나는 순간에 두 앞굽을 내린다. 달릴 때 시트보다 뒷발을 깊이 접는다. **자세·접지 통과.** 실제 전투의 연속성은 아래 통합 검수 대상으로 남긴다.
+[배포본을 다시 열어 본 자세](sweep-f.png)에서 위는 [검병](../../../src/shell/visuals/watch/warden.ts)의 정면 21·32·39틱, 아래는 [공명수](../../../src/shell/visuals/watch/ibex.ts)의 사선 23·32틱과 초속 4.8 m 추격이다. [베기](watch-cut-v1.json)와 [발돋움](watch-turn-v1.json), [달리기](watch-beast-v1.json)의 각도를 따랐다. 첫 검병은 허벅지가 옷을 뚫었고 두 발이 좁았다. 옷의 회전축을 내리고 골반과 지지발을 벌렸다. 검이 정면으로 오는 32틱에는 원근에 따라 길이가 짧아 보인다. 공명수는 뿔과 앞굽을 벌려 들었다가 충격파가 나는 순간에 두 앞굽을 내린다. 달릴 때 시트보다 뒷발을 깊이 접는다. **자세·접지 통과.** 실제 전투의 연속성은 아래 통합 검수 대상으로 남긴다.
 
 [두 접지 계약](../../../src/tests/shell/watch.test.ts)은 반동 후 첫 추격 스텝에서 검병의 두 발이 함께 밀리던 결함과 공명수 앞굽이 땅을 치고도 끌리던 결함을 수정하고 확인했다. [배포 스트림](../../../tools/art/rebuild/watch/streams.mjs)에서 45개 표면의 방향 있는 삼각형, 위치·법선·UV·색·웨이트와 관절 순서를 비교했다. 전후 값이 같고 새 접선은 직교한다. [Blender 왕복](../../../tools/art/rebuild/watch/roundtrip.py)에서는 같은 뼈의 부모·축점과 재구성된 모서리 법선 차이도 확인했다. 가장 큰 차이는 단위 벡터 사이 길이 0.003812, 약 0.219°다. 전송 중 UV나 법선 스트림 변화는 없다.
+
+[이전 배포본과 해시](https://github.com/SaehwanPark/eotbit/blob/1393880e6238f9ca1c48c82ce02725a60fc3c892/docs/graphics/r8/watch.sha256)에서 두 다리와 흉갑을 교체했다. 새 배포본에서 목천과 겉옷이 같은 아마포 색·법선·거칠기 지도를 가리키는지 확인했다. Blender가 한 텍스처의 여러 이미지 노드에서 첫 샘플러를 택한다는 경고를 냈고, 배포본의 샘플러는 양축 반복·선형 보간 한 종류다.
 
 저장소 루트에서 Blender 5.3.1과 설치된 프로젝트 도구로 재현한다. 작업 파일은 새 이름으로 기록한다. 편집 원본과 승인한 배포본은 덮어쓰지 않는다.
 
@@ -70,7 +80,7 @@ b=/Applications/Blender.app/Contents/MacOS/Blender
 d=tools/art/rebuild/watch
 r=.playtest/rebuild/r8
 mkdir -p "$r"
-"$b" -b --factory-startup --python-exit-code 1 -P "$d/ship.py" -- watch-v1 review-raw
+"$b" -b --factory-startup --python-exit-code 1 -P "$d/ship.py" -- watch-v3 review-raw
 pnpm exec gltf-transform webp "$r/review-raw.glb" "$r/review-web.glb" --quality 94
 pnpm exec gltf-transform tangents "$r/review-web.glb" "$r/review-tangent.glb"
 node tools/art/rebuild/bundle.mjs "$r/review-tangent.glb" "$r/review.glb"

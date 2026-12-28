@@ -16,7 +16,7 @@ TINT = {
     "Smalt": ("pearl", (0.073, 0.096, 0.137), 0.91, 0.88),
     "Joint": ("pearl", (0.029, 0.039, 0.058), 0.73, 0.74),
     "Burnish": ("pearl", (0.378, 0.411, 0.458), 0.86, 0.86),
-    "Blaze": ("pearl", (0.91, 0.871, 0.831), 0.276, 0.24),
+    "Blaze": ("flax", (0.658, 0.641, 0.609), 0.276, 0.87),
     "Canvas": ("flax", (1.0, 1.0, 1.0), 0.386, 0.85),
     "Twill": ("padded", (1.0, 1.0, 1.0), 0.456, 0.71),
     "Wax": ("wax", (1.0, 1.0, 1.0), 0.412, 0.783),
@@ -94,11 +94,7 @@ def paint(key):
     mask.location = -646, -4
     wire(image(tree, tag, "orm", 0), mask.inputs[0])
     wire(mask.outputs["Green"], p.inputs["Roughness"])
-    if key != "Blaze":
-        wire(mask.outputs["Blue"], p.inputs["Metallic"])
-    else:
-        p.inputs["Metallic"].default_value = 0.0
-        p.inputs["Roughness"].default_value = 0.868
+    wire(mask.outputs["Blue"], p.inputs["Metallic"])
     normals = tree.nodes.new("ShaderNodeNormalMap")
     normals.inputs["Strength"].default_value = strength
     normals.location = -627, -277

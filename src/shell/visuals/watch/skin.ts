@@ -94,19 +94,19 @@ function finish(
   if (m.map) m.map.anisotropy = 4;
   if (m.normalMap) m.normalMap.anisotropy = 4;
   const joint = key === 'Joint';
-  const grain = joint ? 0.66 : key === 'Blaze' ? 0.48 : key === 'Ivory' && height > 0 ? 0.119 : 0;
+  const plate = key === 'Ivory' && height > 0;
+  const grain = joint ? 0.66 : plate ? (part.userData['watchShape'] === 'Ibex' ? 0.257 : 0.154) : 0;
   sight(m, fighter, actor, height, grain);
   const luminous = key === 'Ice' || key === 'Frost' || key === 'Core';
   if (!luminous) {
     const tint = night.get(key);
     if (body === 'black' && tint) m.color.setRGB(0.827 * tint, 0.923 * tint, 1.25 * tint);
-    else if (key === 'Blaze') m.color.setRGB(0.537, 0.504, 0.471);
-    else if (key === 'Ivory' && height > 0) m.color.multiplyScalar(0.878);
+    else if (plate) m.color.multiplyScalar(0.847);
     if (joint) {
       m.metalness = 0.61;
       m.normalScale.multiplyScalar(1.36);
     }
-    if (key === 'Blaze') m.normalScale.multiplyScalar(2.08);
+    if (plate) m.normalScale.multiplyScalar(1.196);
     m.envMap = sky;
     m.envMapIntensity = key === 'Ivory' || key === 'Burnish' || key === 'Lip' ? 0.938 : 0.707;
     if (joint) m.envMapIntensity = 0.349;

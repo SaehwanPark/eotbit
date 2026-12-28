@@ -281,18 +281,29 @@ def shoulder(s):
         ],
     )
 
-    # Horseshoe-shaped hollow over the rotating lower arm.
+    # A high central break on the scapular arch splits the sky into
+    # two narrow reflections. The front corner hangs lower than the
+    # trailing one and leads into the overlapping triceps plate.
     def opening(u, v):
         t = u * (2.193 + 0.196 * v)
         radius = mix(0.135, 0.241, v)
         y = p.y + radius * sin(t) + 0.081 * cos(t) - 0.009 * (1.0 - cos(t))
-        z = 0.989 + radius * cos(t) - 0.026 * sin(t) - 0.074 * (1.0 - v) + 0.024 * v
+        z = (
+            0.989
+            + radius * cos(t)
+            - 0.026 * sin(t)
+            - 0.062 * (1.0 - v)
+            + 0.024 * v
+            - 0.061 * max(0, -u) ** 4 * (1.0 - 0.76 * v)
+        )
+        crown = 0.429 + 0.071 * u
+        field = ((v - crown) ** 2 + 0.0023) ** 0.5
         x = (
-            0.363
-            - 0.104 * v**2
-            + 0.041 * sin(pi * v)
-            - 0.026 * u * u
-            - 0.047 * abs(u) ** 3
+            0.367
+            - 0.091 * v**2
+            + 0.083 * (crown - field)
+            - 0.021 * u * u
+            - 0.042 * abs(u) ** 3
         )
         return Vector((s * x, y, z))
 
@@ -301,8 +312,8 @@ def shoulder(s):
         part,
         "Ivory",
         opening,
-        26,
-        7,
+        32,
+        14,
         lambda u, v: (-s * (0.047 - 0.026 * u * u), 0.0, 0.0),
         0.0036,
     )
@@ -310,37 +321,38 @@ def shoulder(s):
         "Shoulder rim",
         part,
         "Lip",
-        lambda u: opening(u, 0.042),
+        lambda u: opening(u, 0.052),
         -0.987,
         0.989,
-        0.00284,
-        28,
+        0.0032,
+        36,
     )
 
     def inner(u, v):
-        t = u * 1.884
-        radius = 0.066 + 0.11 * v
-        return Vector(
-            (
-                s * (0.365 - 0.049 * u * u - 0.042 * v),
-                p.y + radius * sin(t) + 0.038 * cos(t),
-                0.93 + radius * cos(t) - 0.06 * sin(t),
-            )
-        )
+        # Follow the inner rolled edge. The guard is tucked under it
+        # at the top, and narrows into both corners without jutting out.
+        lip = opening(0.935 * u, 0.0)
+        centre = Vector((s * 0.336, p.y + 0.068, 0.913))
+        extent = mix(0.605 + 0.311 * u**4, 1.109, v)
+        point = centre.lerp(lip, extent)
+        point.x = lip.x - s * (0.013 + 0.018 * u * u + 0.006 * (1 - v))
+        return point
 
-    sculpt("Under arch", part, "Burnish", inner, 22, 6, (-s * 0.05, 0.0, 0.0), 0.0023)
+    sculpt("Under arch", part, "Burnish", inner, 26, 7, (-s * 0.036, 0.0, 0.0), 0.002)
 
     def leaf(u, v):
         centre = p.lerp(q, v)
         return centre + Vector(
             (
-                s * (0.11 - 0.047 * v * v - 0.026 * u * u),
-                0.058 * u * (1.0 - v**3 * 0.79),
-                0.062 * abs(u) * (1 - v),
+                s * (0.106 + 0.038 * sin(pi * v) - 0.042 * v**3 - 0.032 * abs(u)),
+                0.064 * u * (1.0 - v**3 * 0.73) - 0.026 * sin(pi * v),
+                0.027 * u * u * (1 - v) + 0.021,
             )
         )
 
-    sculpt("Triceps cover", part, "Smalt", leaf, 10, 7, (-s * 0.032, 0.0, 0.0), 0.0014)
+    sculpt(
+        "Triceps cover", part, "Burnish", leaf, 12, 10, (-s * 0.048, 0.0, 0.0), 0.0021
+    )
     hinge(arm, q, 0.067, s)
     sleeve(
         arm,
@@ -412,27 +424,47 @@ def haunch(s):
         trailing = 0.404 - 0.054 * sin(2.0 * pi * v) + 0.108 * v
         y = mix(lead, trailing, w)
         x = (
-            0.249
-            + 0.052 * w
-            + 0.063 * sin(pi * w) ** 0.862
-            + 0.011 * sin(pi * v)
-            - 0.024 * abs(v * 2 - 1) ** 4
+            0.254
+            + 0.049 * w
+            + 0.042 * sin(pi * w)
+            + 0.054 * (0.51 - ((w - 0.51) ** 2 + 0.0013) ** 0.5)
+            + 0.013 * sin(pi * v)
+            - 0.021 * abs(v * 2 - 1) ** 4
         )
         z = (
             0.692
             + 0.436 * v
             + 0.008 * (1.0 - abs(u)) * (2 * v - 1)
-            + 0.026 * u * sin(pi * v)
+            + 0.033 * u * sin(pi * v)
+            - 0.026 * v**4 * (u + 0.109) ** 2
         )
         return (s * x, y, z)
 
     def press(u, v):
         return (-s * 0.029, 0.0, 0.0)
 
-    sculpt("Thigh shield", part, "Ivory", plate, 14, 20, press, 0.0014)
-    strip(
-        "Thigh seam", part, "Lip", lambda v: plate(-0.036, v), 0.052, 0.945, 0.0024, 16
-    )
+    # Turn the leading face over a second, duller shell. The hollow at
+    # the back of the stifle stays open as the two bones fold together.
+    sculpt("Thigh shield", part, "Ivory", plate, 20, 24, press, 0.0021)
+    strip("Thigh seam", part, "Lip", lambda v: plate(0.0, v), 0.052, 0.945, 0.0021, 24)
+
+    def return_plate(u, v):
+        t = 0.063 + 0.551 * v
+        root = Vector(plate(0.883, t))
+        length = 0.039 + 0.078 * sin(pi * v) + 0.063 * v
+        a = (1 + u) * 0.5
+        tail = root.y + 0.075 + 0.026 * sin(pi * v)
+        return (
+            s * (s * root.x - 0.018 - length * a**1.6),
+            mix(root.y, tail, sin(a * 1.436)) - 0.018,
+            root.z + (0.027 * a + 0.011 * sin(pi * a)) * (1.0 - v),
+        )
+
+    def rolled(u, v):
+        t = 0.46 + 0.93 * (u + 1) * 0.5
+        return (-s * 0.039 * cos(t), -0.032 * sin(t), 0.0)
+
+    sculpt("Rear return", part, "Burnish", return_plate, 16, 22, rolled, 0.0016)
     strip(
         "Thigh rim",
         part,

@@ -10,7 +10,7 @@ from atelier import save, start
 from measures import GUARD
 from mount import append
 
-WARDEN = ("mask-v2", "chest-v5", "hand-v11", "edge-v1", "belt-v3", "leg-v4")
+WARDEN = ("mask-v2", "chest-v6", "hand-v11", "edge-v1", "belt-v3", "leg-v4")
 
 
 def original():
