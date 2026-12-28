@@ -33,6 +33,21 @@ def cup(socket):
         (0.342, 0.172, 0.286),
     ]
     profile(socket, "Sleeve", wall, step=1.6)
+    # A tongue enters the groove in each outer quadrant. It is continuous
+    # even where the inner louvres break, leaving deep shadow behind the cuts.
+    profile(
+        socket,
+        "Bearing",
+        [
+            (0.413, -0.038, 0.281),
+            (0.512, -0.038, 0.381),
+            (0.522, -0.026, 0.512),
+            (0.522, 0.026, 0.502),
+            (0.512, 0.038, 0.361),
+            (0.413, 0.038, 0.241),
+        ],
+        step=1.5,
+    )
     # A narrow fixed register encircles the bore. Its angle does not depend
     # on the descending plates or on the plane of the luminous orbit.
     frame = [

@@ -20,7 +20,7 @@ def light(name, loc, focus, size, power, color):
     return pose
 
 
-def sky(scene, span):
+def sky(scene, span, slate=False):
     world = bpy.data.worlds.new("Broken sky")
     world.use_nodes = True
     nodes = world.node_tree.nodes
@@ -31,6 +31,9 @@ def sky(scene, span):
     backdrop = nodes.new("ShaderNodeBackground")
     backdrop.inputs[0].default_value = (0.686, 0.739, 0.819, 1)
     backdrop.inputs[1].default_value = 1.816
+    if slate:
+        backdrop.inputs[0].default_value = (0.044, 0.068, 0.092, 1.0)
+        backdrop.inputs[1].default_value = 1.0
     ray = nodes.new("ShaderNodeLightPath")
     mix = nodes.new("ShaderNodeMixShader")
     links.new(ray.outputs["Is Camera Ray"], mix.inputs[0])
@@ -97,14 +100,14 @@ def signal(item, hue):
     lit = {
         "Eye": (34.0, 0.0),
         "Lip": (8.0, 0.0),
-        "Reticle": (4.2, 0.0),
+        "Reticle": (0.92, 0.0),
         "Arc": (6.5, 0.043),
         "Trace": (7.27, 2.68),
-        "Line": (6.37, 2.89),
-        "Stitch": (5.47, 3.4),
-        "Pair": (0, 4.5),
-        "Letters": (4.3, 2.9),
-        "Veil": (3.7, 1.92),
+        "Line": (0.938, 0.0),
+        "Stitch": (3.67, 0.0),
+        "Pair": (0, 4.5 if hue == "cross" else 0.0),
+        "Letters": (1.15, 0.31),
+        "Veil": (0.697, 0.23),
     }
     mat = item.active_material
     if hue == "off" or not mat:
@@ -118,7 +121,7 @@ def signal(item, hue):
         alt = mat.copy()
         alt.name = title
         shader = alt.node_tree.nodes.get("Principled BSDF")
-        night = hue == "black"
+        night = hue in ("black", "cross")
         rgb = (1.0, 0.007, 0.023) if night else (0.118, 0.812, 1.0)
         if name == "Eye" and not night:
             rgb = (0.62, 0.978, 1.0)
@@ -128,7 +131,18 @@ def signal(item, hue):
     item.material_slots[0].material = alt
 
 
-def examine(tag, angles, *, height=738, span=4.61, cell=3.642, target=(0, 0, 0.07), hues=None):
+def examine(
+    tag,
+    angles,
+    *,
+    height=738,
+    span=4.61,
+    cell=3.642,
+    target=(0, 0, 0.07),
+    hues=None,
+    slate=False,
+    poses=None,
+):
     scene = bpy.context.scene
     bpy.context.view_layer.update()
     study = [(o, o.matrix_world.copy()) for o in scene.objects if o.type == "MESH"]
@@ -143,15 +157,28 @@ def examine(tag, angles, *, height=738, span=4.61, cell=3.642, target=(0, 0, 0.0
         loc = Matrix.Translation(((i - 0.5 * (count - 1)) * cell, 0, 0))
         facing = Matrix.Rotation(radians(pitch), 4, "X") @ Matrix.Rotation(radians(-yaw), 4, "Z")
         axis = loc @ facing @ Matrix.Translation(-Vector(target))
+        offsets = poses[i] if poses else {}
+        if hues and hues[i] == "white" and any(o.name == "Window" for o, _ in study):
+            lamp = bpy.data.lights.new("Light escaping the aperture", "POINT")
+            lamp.energy, lamp.color = 13.9, (0.226, 0.816, 1)
+            lamp.shadow_soft_size = 0.217
+            light_obj = bpy.data.objects.new("Oculus", lamp)
+            scene.collection.objects.link(light_obj)
+            light_obj.location = axis @ Vector((0, -0.526, 0))
         for original, pose in study:
+            handle = original.parent.name
+            if handle == "Halo" and (
+                not hues or hues[i] not in ("white", "black") or offsets.get("Halo") is False
+            ):
+                continue
             item = original.copy()
             item.parent = None
             item.hide_render = False
             scene.collection.objects.link(item)
-            item.matrix_world = axis @ pose
+            item.matrix_world = axis @ offsets.get(handle, Matrix.Identity(4)) @ pose
             if hues:
                 signal(item, hues[i])
-    sky(scene, cell * count)
+    sky(scene, cell * count, slate)
     eye = camera(scene)
     eye.data.type = "ORTHO"
     eye.data.ortho_scale = max(span, count * cell)

@@ -55,7 +55,7 @@ def build():
 
 def masonry(pivot, east, upper, seed):
     signs = np.array([1 if east else -1, 1 if upper else -1])
-    arc = [(0.515 * np.cos(t), 0.515 * np.sin(t)) for t in np.linspace(1.498, 0.072, 20)]
+    arc = [(0.544 * np.cos(t), 0.544 * np.sin(t)) for t in np.linspace(1.498, 0.072, 20)]
     brow = arc + [
         (0.874, 0.037),
         (0.916, 0.041),
@@ -129,10 +129,10 @@ def masonry(pivot, east, upper, seed):
 def inset(control, east, upper, seed):
     quadrant = (0 if east else 1) if upper else (3 if east else 2)
     low = 90 * quadrant
-    # A bright cut edge borders the recessed race. A .012 m gap remains
-    # between this rider and the stationary inner sleeve.
+    # Front and rear edges ride outside a stepped bearing. Its buried tongue
+    # blocks the sky through the 17 mm radial gap at the ends of the race.
     rider = [
-        (0.474, -0.063, 0.41),
+        (0.474, -0.115, 0.41),
         (0.474, -0.292, 0.58),
         (0.484, -0.315, 0.94),
         (0.512, -0.316, 0.729),
@@ -144,6 +144,13 @@ def inset(control, east, upper, seed):
         (0.539, 0.321, 0.856),
         (0.491, 0.319, 0.81),
         (0.476, 0.301, 0.55),
+        (0.474, 0.115, 0.391),
+        (0.483, 0.104, 0.402),
+        (0.531, 0.104, 0.375),
+        (0.536, 0.093, 0.393),
+        (0.536, -0.093, 0.391),
+        (0.531, -0.104, 0.407),
+        (0.483, -0.104, 0.397),
     ]
     for half in range(2):
         start, end = (3.6, 44.26) if not half else (45.74, 86.4)
@@ -155,6 +162,16 @@ def inset(control, east, upper, seed):
             end=low + end,
             step=1.18,
         )
+    # A narrow joint between the two dressed faces is blind. Leave the
+    # channel free through its centre so the fixed lip can still slide out.
+    profile(
+        control,
+        "Dowel." + control.name,
+        [(0.491, 0.126, 0.383), (0.568, 0.126, 0.418), (0.568, 0.193, 0.411), (0.491, 0.193, 0.384)],
+        start=low + 43.21,
+        end=low + 46.79,
+        step=0.77,
+    )
     # A narrow inner race is visible inside the shoulder joints.
     signs = np.array([1 if east else -1, 1 if upper else -1])
     notch = [

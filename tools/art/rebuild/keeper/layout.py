@@ -20,7 +20,7 @@ CENTRE = 2.24
 DISARMED = 1.47
 STRIKE = 1.1
 FLANK = 3.2
-SATELLITES = ((1.171, 1.09), (1.411, 0.0), (1.165, -1.044))
+SATELLITES = ((1.246, 1.09), (1.504, 0.0), (1.236, -1.044))
 
 # Each point is a separate local control. Articulation of the plates must
 # never drag centre, side or low emission off the gameplay line.
