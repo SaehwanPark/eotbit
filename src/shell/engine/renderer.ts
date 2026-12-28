@@ -280,6 +280,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       lumen?.onEvent(event, inPass());
       evade.onEvent(event);
       if (event.type === 'FOOTFALL') wind?.footfall(event.tick);
+      if (event.type === 'HIT' && event.shot) wind?.struck(world, event.shot);
       dust.onEvent(event);
     },
   };

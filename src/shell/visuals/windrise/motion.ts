@@ -1,11 +1,12 @@
+import type { ShotContact } from '../../../simulation/events';
 import type { World } from '../../../simulation/worldRuntime';
 import { stagger, kneel, drop } from './collapse';
-import { Heading, rebase } from './heading';
+import { Heading, local, rebase } from './heading';
 import { blend, study, type Pose } from './pose';
 import { Locomotion, bound, gait } from './locomotion';
 import { flight, plunge, land } from './air';
 import { cut, release } from './strikes';
-import { Pressure, reignite } from './brace';
+import { Pressure, reignite, type Round } from './brace';
 import { Mantle } from './mantle';
 import { Swivel } from './arms';
 import { meet, receiveStrike, clearGround, cooling } from './contact';
@@ -14,7 +15,7 @@ import { groundFeet } from './footing';
 import { settle } from './legs';
 
 type Transition = { tick: number; from: Pose };
-type Key = Transition & { state: string; braking: boolean };
+type Key = Transition & { state: string; braking: boolean; plant: boolean };
 type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boolean };
 
 export class WindMotion {
@@ -30,6 +31,24 @@ export class WindMotion {
   private landing: Transition | undefined;
   private tick = -Infinity;
   private stepTick = -Infinity;
+  private round: Round | undefined;
+
+  struck({ fighter, tick, facing }: World, shot: ShotContact) {
+    const { reaction, airborne, action } = fighter;
+    if (
+      this.round?.tick === tick ||
+      reaction?.tick !== tick ||
+      reaction.kind !== 'HIT' ||
+      reaction.source !== 'projectile' ||
+      airborne ||
+      action.kind !== 'LOCOMOTION'
+    )
+      return;
+    // Keep the struck side in the body's frame, even if the player turns.
+    const n = local(this.last?.face ?? facing, shot.x, shot.z);
+    this.round = { tick, side: -n.x, front: -n.y };
+  }
+
   footfall(tick: number) {
     this.stepTick = tick;
   }
@@ -49,7 +68,8 @@ export class WindMotion {
       this.twist = new Swivel();
       this.resistance = new Pressure();
     }
-    const { action } = f;
+    const { action, reaction } = f;
+    if (this.round?.tick !== reaction?.tick) this.round = undefined;
     if (last && this.takeoff && !f.airborne) this.landing = { tick, from: last };
     if (
       f.airborne ||
@@ -75,7 +95,8 @@ export class WindMotion {
       const previous = this.key?.state;
       const braking =
         !this.landing && (previous === 'walk' || previous === 'sprint' || previous === 'guard');
-      this.key = { state, tick: last ? tick : tick - 40, from, braking };
+      const plant = state === 'brace' && braking && !!this.round && tick - this.round.tick < 16;
+      this.key = { state, tick: last ? tick : tick - 40, from, braking, plant };
       if (!stance) this.steps.reset();
     }
     // A click in midair changes the upper-body key, never the jump clock.
@@ -105,6 +126,7 @@ export class WindMotion {
                     time,
                     tick === this.stepTick,
                     this.key.braking,
+                    this.key.plant,
                   );
     // Releasing the movement key at touchdown starts a new gait but
     // must not discard the landing boot or restart the compression.
@@ -116,7 +138,7 @@ export class WindMotion {
       this.steps.support(p, last, h);
     if (!fallen) {
       groundFeet(world, p, h.face);
-      this.resistance.apply(p, f, h.face, world.barrage.beams);
+      this.resistance.apply(p, f, h.face, world.barrage.beams, this.key.tick, this.round);
       reignite(p, f);
       receiveStrike(p, world);
       settle(p);

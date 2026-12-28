@@ -109,6 +109,17 @@ it('맞은 빔은 관절을 따라 움직인 첫 겹판에서 멎고 무적 회�
     const end = terminalPoint(piercing);
     expect(end.distanceTo(piercing.end)).toBeLessThan(1e-6);
   }
+  // The fading mark follows the struck plate through a turn. A later
+  // intersection with another joint must not move it to that joint.
+  const mark = r.impact(new Vector3(), new Vector3(0, 0, -1), new Vector3(0, 1.4, 0));
+  const follow = r.reflection(mark);
+  bones[1]!.rotation.y = Math.PI / 2;
+  chest.updateMatrixWorld();
+  r.body(new Vector3(), new Vector3(0, 0, -1));
+  expect(r.onPlate).toBe('Rib');
+  const moved = follow(new Vector3());
+  expect(moved.x).toBeCloseTo(-0.136);
+  expect(moved.z).toBeCloseTo(-0.062);
   b.contact = null;
   piercing.aim(b, 68, 2.24, r);
   expect(piercing.end.z).toBe(23);

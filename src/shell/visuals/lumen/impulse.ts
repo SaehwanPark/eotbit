@@ -16,7 +16,7 @@ type Impact = {
   strength: number;
   drawn: boolean;
   onGuard?: (out: Vector3) => Vector3;
-  struck?: { normal: Vector3; offset: Vector3 };
+  struck?: { normal: Vector3; follow: ReturnType<Receiver['reflection']> };
 };
 
 type Stroke = NonNullable<ReturnType<Watch['checkSwing']>>;
@@ -171,7 +171,7 @@ export function impulse(
       strength: broken && e.shot ? 1.42 : strength,
       drawn: held && !wave,
       ...(broken && e.shot
-        ? { struck: { normal: normal.clone(), offset: focus.clone().sub(r.centre) } }
+        ? { struck: { normal: normal.clone(), follow: r.reflection(focus) } }
         : {}),
     });
   }
@@ -180,9 +180,7 @@ export function impulse(
     const { struck, hue, strength } = hit;
     // The sparks stay in world space, but a ram can move the cuirass
     // away from them while the brief reflection is still on the metal.
-    const at = struck
-      ? afterglow.copy(r.centre).add(struck.offset).addScaledVector(struck.normal, 0.057)
-      : hit.at;
+    const at = struck ? struck.follow(afterglow).addScaledVector(struck.normal, 0.057) : hit.at;
     const fade = 1 - age / 11;
     if (fade <= 0 || age < 0) return;
     const intensity = fade * (hit.drawn ? 0.81 + 0.19 * fade : fade) * strength;
@@ -193,12 +191,19 @@ export function impulse(
     if (struck) {
       // A short, coloured reflection travels back along the incident
       // side. Only an absorption conducts through the field to the hilt.
-      from.copy(at).addScaledVector(struck.normal, 0.18 + age * 0.074);
-      light.light(from, dark, intensity * 1.84, 0.185);
+      const side = struck.normal.dot(r.right);
+      const t = age / 11;
+      // Split the shell outwards on the struck side. Its short reflection
+      // rakes across the edge of the plate while the hot chips fly free.
+      from
+        .copy(at)
+        .addScaledVector(struck.normal, 0.14 + 0.24 * t)
+        .addScaledVector(r.right, side * (0.21 + 0.33 * t));
+      from.y += 0.09 + t * 0.18;
+      light.light(from, dark, intensity * 1.84, 0.155, at);
       for (const sign of [-1, 1]) {
-        const t = age / 11;
-        to.copy(from).addScaledVector(r.right, sign * (0.106 + 0.251 * t));
-        to.y += (0.11 + sign * 0.26) * (0.25 + t);
+        to.copy(from).addScaledVector(r.right, sign * (0.112 + 0.157 * t));
+        to.y += sign * (0.114 + 0.24 * t);
         spray.streak(to, at, 0.026 * fade, dark ? 2 : 1, intensity * 0.85);
       }
     }
