@@ -1,5 +1,6 @@
 import type { Terrain } from '../../../domain/world/terrain';
 import { abutments } from './abutments';
+import { causeway } from './causeway';
 import { cornice, type Shelf } from './crown';
 import { outliers } from './spurs';
 import { Bed, centreZ, noiseField, ramp } from './range';
@@ -62,8 +63,11 @@ const terraceRight: Survey = [
   [-91, 73, -2.6],
   [-71, 60, 1.9],
   [-52, 42, -1.1],
-  [-8, 32, -4.7],
-  [25, 34, -1.8],
+  [-32, 29, -2.8],
+  [-17, 30, 1.61],
+  [0, 39, 7.6],
+  [11, 36, 10.4],
+  [34, 50, 5.62],
   [43, 40, -1.66],
   [64, 58, -4.1],
   [97, 74, -1.5],
@@ -82,9 +86,10 @@ const terraceLeft: Survey = [
   [-64, 41, -4.3],
   [-40, 32, 1.6],
   [2, 38, 1.3],
-  [28, 35, -3],
-  [58, 47, -0.82],
-  [70, 64, 1.1],
+  [23, 30, 8.6],
+  [40, 32, 9.81],
+  [64, 45, 6.3],
+  [92, 50, 2.3],
   [105, 70, -0.81],
   [134, 66, -2.75],
   [166, 76, -4.4],
@@ -262,5 +267,6 @@ export function shelves(terrain: Terrain) {
   outliers(bed);
   abutments(bed, terrain);
   cornice(bed, mantle);
+  causeway(bed, terrain);
   return bed.geometry();
 }

@@ -1,5 +1,7 @@
 import { Mesh, MeshStandardMaterial, PlaneGeometry, type Texture } from 'three';
 import { wash } from './rain';
+import { dial } from './banks';
+import { centreZ } from './range';
 
 // Wind ripples only appear where the rain can sit below a flag. The
 // surface is cut by the actual depth buffer of the dressed stone rims.
@@ -32,12 +34,14 @@ export function pools(environment: Texture) {
           `
       vec2 p=poolPoint;
       float road=1.-smoothstep(1.57,3.16,abs(p.x));
-      float court=1.-smoothstep(6.01,10.41,length(p-vec2(0.,-192.)));
+      float radial=length(p-vec2(0.,${centreZ.toFixed(1)}));
+      float court=1.-smoothstep(6.01,10.41,radial);
       float patrol=1.-smoothstep(4.13,8.67,length(p-vec2(0.,-54.)));
       float fork=1.-smoothstep(5.63,9.67,length(p-vec2(0.,-126.)));
       float margin=max(road,max(court*.845,max(patrol,fork)*.912));
       float narrow=.153*(seep(10.051*p)-.5);
-      float depth=runnel(p)+narrow+.076*margin;
+      float gutter=1.-smoothstep(.054,.146,abs(radial-${dial}-.078));
+      float depth=runnel(p)+narrow+.076*margin+.234*gutter;
       float cover=smoothstep(.694,.786,depth)*margin*(1.-smoothstep(6.,11.,p.y));
       if(cover<.006) discard;
       diffuseColor.a*=.783*cover;

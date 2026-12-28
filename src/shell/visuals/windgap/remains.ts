@@ -54,9 +54,9 @@ export function monuments(terrain: Terrain) {
     ['Stump', 6.51, -153.96, 0.73, 1.683, 1.158],
     ['Standing', -16.13, -172.83, 0.958, 2.32, 0.134],
     ['Leaning', 24.41, -196.34, 0.914, 3.84, 0.341],
-    ['Jamb', 11.84, -213.96, 1.084, 3.93, -0.291],
+    ['Jamb', 11.84, -213.96, 1.084, 2.963, -0.291],
     ['Leaning', 13.68, -212.63, 0.71, 1.627, -0.51],
-    ['Leaning', -18.84, -208.14, 1.09, 3.41, -2.71],
+    ['Leaning', -18.84, -208.14, 1.09, 4.139, -2.71],
     ['Standing', -6.92, -225.33, 0.902, 2.16, -0.916],
     ['Leaning', 8.43, -234.12, 0.964, 2.79, 2.79],
     ['Stump', -14.76, -245.12, 1.07, 1.958, -1.08],
@@ -181,6 +181,18 @@ export function debris(field: Field) {
     const r = 0.051 + 0.282 * next() ** 2.13;
     flake(x, z, r);
     flake(x + next() * 0.25, z + next() * 0.248, r * 0.51);
+  }
+  // Offset the tall stone on the western rim from the nearer jamb.
+  // Add its short return last to preserve the seeded fall of debris.
+  for (const [shape, x, z, radius, crest, yaw] of [
+    ['Standing', -10.94, -214.65, 1.247, 5.763, -0.662],
+    ['Stump', -12.79, -214.12, 0.976, 1.683, 0.612],
+    ['Split', -14.13, -213.42, 1.34, 1.074, 0.324],
+    ['Fallen', -9.52, -215.34, 0.893, 0.943, -0.492],
+  ] as const) {
+    if (!beyond(terrain, x, z, radius)) continue;
+    const y = grade(terrain, x, z) - 0.094;
+    pieces.push({ shape, x, z, radius, height: crest - y, yaw, y });
   }
   return pieces;
 }

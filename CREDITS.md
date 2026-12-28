@@ -97,7 +97,7 @@
 
 [들머리의 첫 저장 비석](docs/graphics/return/ridge.md)은 [별도 Blender 원본](art/rebuild/windgap/marker-v1.blend)에서 [두 재질의 모델](public/assets/windgap/marker.glb)로 만들었다. 편암, 표면 요철, 거칠기는 아래 입석의 직접 제작한 지도를 공유한다. 물보라와 안개, 갈림길 아래 층리는 코드로 만들었다. OpenAI ImageGen으로 제작한 [들머리](docs/graphics/r1/entrance-v1.json)와 [첫 비석](docs/graphics/r1/marker-v1.json)의 보완 도판은 개발 참고용이다.
 
-[바람마루 골짜기](docs/graphics/r6/README.md)의 입석과 파편은 [편집 원본](art/rebuild/windgap/)에서 `public/assets/windgap/cairns.glb`로 변환했다. [제작 도구](tools/art/rebuild/windgap/)로 구름의 산란과 석재·토양의 색, 요철, 거칠기를 직접 계산해 WebP로 담았다. 석판, 풀, 아치, 마름모, 절벽과 골짜기 안개는 [게임 코드](src/shell/visuals/windgap/)로 조형했다. 원화와 도판은 제작 참고용이다. 기존의 문과 바닥은 구간을 읽을 수 없을 때에도 동선을 보여 준다.
+[바람마루 골짜기](docs/graphics/r6/README.md)의 입석과 파편은 [편집 원본](art/rebuild/windgap/)에서 `public/assets/windgap/cairns.glb`로 변환했다. [제작 도구](tools/art/rebuild/windgap/)로 구름의 산란과 석재·토양의 색, 요철, 거칠기를 직접 계산해 WebP로 담았다. 석판, 풀, 아치, 마름모, 절벽과 골짜기 안개는 [게임 코드](src/shell/visuals/windgap/)로 조형했다. [돌담 출구와 원형 단의 구도](docs/graphics/return/dais.md)는 원화 세 장을 OpenAI ImageGen에 입력해 참고 도판을 만든 뒤 코드로 조형했다. 원화와 도판은 제작 참고용이다. 기존의 문과 바닥은 구간을 읽을 수 없을 때에도 동선을 보여 준다.
 
 [바람마루의 광선과 검](docs/graphics/r7/README.md)은 [엇빛 전용 셰이더와 입자](src/shell/visuals/lumen/)로 제작했다. 검사와 선돌지기, 젖은 돌에 비치는 빛은 같은 장면의 형상과 재질을 사용한다.
 

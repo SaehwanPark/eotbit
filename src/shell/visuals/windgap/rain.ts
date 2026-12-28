@@ -1,6 +1,8 @@
 import { MeshStandardMaterial, type Texture } from 'three';
 import type { PavingMaps } from './mineral';
 import { soilJoin, bankLight } from './join';
+import { dial } from './banks';
+import { centreZ } from './range';
 
 export const wash = `
    float dropAt(vec2 xz) {
@@ -47,6 +49,9 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
     #include <roughnessmap_fragment>
     vec2 xz=pavingPoint.xz;
     float tide=runnel(xz);
+    vec2 seat=xz-vec2(0.,${centreZ.toFixed(1)});
+    float course=length(seat)-${dial};
+    float curb=smoothstep(-.601,-.51,course)*(1.-smoothstep(-.019,.016,course));
     float lip=texelRoughness.b;
     float trough=tide-.326*lip+seep(5.2*xz)*.064;
     float puddle=smoothstep(.511,.646,trough);
@@ -83,6 +88,13 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
        vec3 plant=vec3(.069,.083,.037)*(.38+.87*seep(128.*xz)+.41*texelRoughness.r);
        diffuseColor.rgb=mix(diffuseColor.rgb*(1.-stain*.391),plant,moss);
        roughnessFactor=mix(roughnessFactor,.854,moss);
+       // The raised outer course sheds rain towards the apron. The
+       // east-facing edge catches the break in cloud over the valley.
+       float east=smoothstep(-1.4,1.39,seat.x+.37*seat.y);
+       float fleck=smoothstep(.143,.699,tide+.19*split-.296*lip);
+       float polish=curb*fleck*east*smoothstep(.776,.958,up);
+       roughnessFactor=mix(roughnessFactor,.151+.084*lip,polish);
+       diffuseColor.rgb*=1.+.193*curb+.294*polish;
        damp*=1.-moss*.75;
        puddle*=1.-moss*.954;
     `
@@ -126,14 +138,23 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
         float shelterLight=smoothstep(.34,.721,exposure);
         vec3 daylight=passSun+reflectedLight.indirectSpecular;
         float skyPatch=.47+.45*shelterLight+.21*damp+.971*puddle;
+        // The same slit in the cloud crosses the wet court and breaks
+        // into glints in the old ruts beyond the shadow of the jambs.
+        float slit=abs(seat.x+.168*seat.y-3.66+1.72*(tide-.5));
+        float opening=(1.-smoothstep(.5,4.5,slit))*(1.-smoothstep(6.,33.,abs(seat.y-6.)));
+        skyPatch+=opening*(.26+1.31*puddle+.73*shelterLight);
         float bankShade=.427+.573*smoothstep(.39,.76,split+(.4-lip)*.274);
         outgoingLight+=daylight*(skyPatch-1.)-passSun*(1.-bankShade)*skyPatch;
         outgoingLight-=vec3(.087,.027,.0)*passSun;
         outgoingLight+=.233*flake*reflectedLight.indirectSpecular;
+        outgoingLight+=daylight*(.24*curb+1.48*polish);
         vec3 excess=max(vec3(0.),outgoingLight-.24);
         outgoingLight=min(outgoingLight,vec3(.24))+excess/(1.+excess*1.42);
       `
       }
+      // Recess the wet gap and quiet the broken paving beyond its edge.
+      float trench=smoothstep(-.024,.014,course)*(1.-smoothstep(.085,.483,course+.32*(tide-.5)+.21*(lip-.5)));
+      outgoingLight*=1.-.532*trench;
       #include <opaque_fragment>
     `,
         );
