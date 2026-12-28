@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.119.0 · 2026-12-28 · [#353](https://github.com/SaehwanPark/eotbit/pull/353)
+
+- [선돌지기의 문을 넘으면](docs/graphics/return/threshold.md) 큰 돌판이 들리며 그늘이 젖은 돌단을 스칩니다. 두 윗판이 맞물릴 때 첫 백탄이 나가고, 바깥돌은 조금 늦게 멎습니다.
+
 ## 0.118.0 · 2026-12-28 · [#350](https://github.com/SaehwanPark/eotbit/pull/350)
 
 - [선돌지기의 문에 다가가면](docs/graphics/return/summit.md) 옅은 산허리 앞에 여섯 돌이 떠 있습니다. 길의 반사는 돌단 앞에서 잦아들고, 흰 탄 세 줄이 지나면 양옆 돌이 핵 쪽으로 모입니다.
