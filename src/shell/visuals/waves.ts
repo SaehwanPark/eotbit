@@ -23,11 +23,12 @@ function band(scene: Scene, edge: boolean) {
 
 export function createWaves(scene: Scene, world: World) {
   const rings: ReturnType<typeof band>[][] = [];
-  return () => {
+  return (replaceCircular = false) => {
     while (rings.length < world.barrage.waves.length)
       rings.push([band(scene, false), band(scene, true)]);
     rings.forEach((bands, i) => {
-      const wave = world.barrage.waves[i];
+      const current = world.barrage.waves[i];
+      const wave = replaceCircular && current?.direction === undefined ? undefined : current;
       bands.forEach((mesh, edge) => {
         mesh.visible = !!wave;
         if (!wave) return;

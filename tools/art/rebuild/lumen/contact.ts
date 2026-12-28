@@ -46,7 +46,8 @@ export async function contact(
   beam.endZ += move;
   r.update(w.facing);
   light.begin(r.centre);
-  const cast = ray(beam, w.tick, 2.24, r);
+  const cast = ray.aim(beam, w.tick, 2.24, r);
+  ray.shine(r);
   if (!cast?.touching || blocking !== (cast.guard || beam.contact === 'PIERCE'))
     throw Error('정적 접촉 누락 ' + beam.contact);
   if (!cast.guard && !r.onPlate) throw Error('흉갑 접점 누락');

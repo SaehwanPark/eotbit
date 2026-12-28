@@ -111,9 +111,9 @@ export function beamFx(scene: Scene, beam: Beam) {
   emitLight(cylinder);
   const direction = new Vector3(),
     contact = new Vector3();
-  return (world: World) => {
-    cylinder.visible = beam.active;
-    if (!beam.active) return;
+  return (world: World, replaced = false) => {
+    cylinder.visible = beam.active && !replaced;
+    if (!cylinder.visible) return;
     const tick = world.tick;
     const source = world.field?.boss;
     const startY = source?.heightAt(tick) ?? beam.ground + hazards.playerHeight;

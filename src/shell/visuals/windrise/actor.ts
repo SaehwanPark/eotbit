@@ -41,19 +41,20 @@ export async function windrise() {
   const contact = footing(root);
   let danger = false;
   let mark: ReturnType<typeof contact>;
-  function update(world: World) {
-    const { frames, pose, face } = motion.step(world);
+  function update(world: World, lumen = false) {
+    const { frames, pose, face, cooling } = motion.step(world);
     root.position.set(world.x, world.ground, world.z);
     root.rotation.y = -face;
     skin.apply(frames);
     danger = threatened(world, danger);
-    signal.update(world, pose, danger);
+    signal.update(world, pose, danger, lumen);
     mark = contact(world, pose, face);
     root.updateMatrixWorld(true);
-    trail(world.fighter, pose.length, danger);
-    locked(world.fighter, pose.length);
+    trail(world.fighter, pose.length, danger, lumen);
+    locked(world.fighter, pose.length, lumen);
     dash(world);
-    return ground(world, danger);
+    const original = ground(world, danger, lumen);
+    return lumen ? cooling : original;
   }
   return {
     root,

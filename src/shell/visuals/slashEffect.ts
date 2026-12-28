@@ -29,8 +29,9 @@ export function createLockedCut(actor: Group, blade: Group) {
     end = new Vector3(),
     axis = new Vector3(),
     up = new Vector3(0, 1, 0);
-  return ({ action, strike, now }: Fighter, length: number) => {
+  return ({ action, strike, now }: Fighter, length: number, replaced = false) => {
     cut.visible = false;
+    if (replaced) return;
     if (action.kind !== 'RELEASE_MELEE' || !action.target || !action.hit || !strike?.center) return;
     const age = now - strike.tick;
     if (strike.tick < action.activeAt || age < 0 || age >= 3) return;
@@ -121,7 +122,7 @@ export function createSlashEffect(actor: Group) {
   trail.position.y = 1.1;
   actor.add(trail);
 
-  return ({ action, now, started }: Fighter, glow: MeshBasicMaterial) => {
+  return ({ action, now, started }: Fighter, glow: MeshBasicMaterial, replaced = false) => {
     trail.visible = false;
     if (action.kind !== 'RELEASE_MELEE') return;
     const wind = Math.min(1, (now - started) / (action.activeAt - started));
@@ -132,7 +133,8 @@ export function createSlashEffect(actor: Group) {
     const recovery = Math.max(0, (now - action.recoveryAt) / (action.end - action.recoveryAt));
     const tension = wind * (1 - recovery);
     glow.opacity += 0.38 * tension;
-    trail.visible = !action.target && now >= action.activeAt && now < action.recoveryAt + 7;
+    trail.visible =
+      !replaced && !action.target && now >= action.activeAt && now < action.recoveryAt + 7;
     if (!trail.visible) return;
     const dark = action.castPolarity === 'black';
     uniforms.accent.value.set(dark ? 0x0d0418 : 0x3cdeff);

@@ -276,7 +276,7 @@ export function createContact(scene: Scene, world: World) {
     }
   }
 
-  function update(camera: PerspectiveCamera) {
+  function update(camera: PerspectiveCamera, replaced = false) {
     const { tick, barrage } = world;
     const age = tick - shake;
     if (age < 9 && !reducedMotion.matches) {
@@ -285,6 +285,10 @@ export function createContact(scene: Scene, world: World) {
       camera.translateY(Math.sin(age * 3.4) * amount);
     }
     fragments.count = 0;
+    if (replaced) {
+      fragments.visible = false;
+      return;
+    }
     for (const spot of spots) {
       const elapsed = tick - spot.start;
       if (elapsed >= life) continue;

@@ -71,8 +71,8 @@ const vertexShader =
       delta=side*x*radius*taper;
     }else if(id<1.5){
       float phi=x*3.141593;
-      float r=warning?.29:(dark?.056:.023);
-      float h=1.+.079*flutter+surge*.268;
+      float r=warning?.154:(dark?.063:.049);
+      float h=warning?1.:(1.+.079*flutter+surge*.268);
       delta=(side*cos(phi)+lift*sin(phi))*r*radius*h;
       delta*=sqrt(focus)*(.73+.27*seed);
       path.x=dot(normalize(side*cos(phi)+lift*sin(phi)),eye);
@@ -126,7 +126,7 @@ const fragmentShader =
     if(id<.5){
       if(warning){
         color=hue;
-        alpha=.46*falloff(x,4.)+.14*falloff(x,1.);
+        alpha=.359*falloff(x,4.)+.078*falloff(x,1.);
       }else{
         float t=clock*4.;
         vec3 q=vec3(x*3.65,s*.774-t*.39,t*.517);
@@ -135,7 +135,7 @@ const fragmentShader =
         float w=d*curl;
         float a=falloff(w,14.4), b=falloff(w,59.2);
         float shell=falloff(d-.829,448.)*smoothstep(.69,1.12,f);
-        alpha=(.19*a+.343*b+.051*shell+.058*falloff(d,2.18))*(.622+f*.562);
+        alpha=(.214*a+.378*b+.051*shell+.047*falloff(d,2.18))*(.622+f*.562);
         color=mix(hue,dark?wine:ice,b*.54);
         float strand=fineLine(d-.093-.084*f,.005);
         alpha+=strand*smoothstep(.542,.95,f)*.231;
@@ -148,8 +148,8 @@ const fragmentShader =
       color=dark?mix(obsidian,carmine,.035+edge*.958):mix(snow,hoar,edge*.92);
       float flow=field(vec3(3.16*s-clock*11.8,x*4.34,clock*2.6));
       if(!dark)color=mix(color,ice,flow*.61);
-      if(warning)color=dark?wine:ice;
-      alpha=warning?.93:1.;
+      if(warning)color=mix(hue,dark?ember:ice,.31);
+      alpha=warning?.827:1.;
     }else{
       float root=id<5.5?.987:.642;
       float brightness=.5+.5*sin(s*3.41-clock*6.237+id*2.724);
@@ -204,31 +204,36 @@ export function column(root: Group, light: Radiance) {
     beam.userData['cast'] = cast;
   }
   root.add(beam);
-  return (ray: Beam, tick: number, height: number, receiver: Receiver) => {
-    beam.visible = cast.aim(ray, tick, height, receiver);
-    if (!beam.visible) return;
-    const surge = Math.exp(-Math.max(tick - ray.firesAt, 0) * 0.185);
-    uniforms.clock.value = tick / HZ;
-    uniforms.radius.value = cast.warning ? 0.05 : hazards.beamRadius;
-    uniforms.dark.value = cast.dark;
-    uniforms.span.value = cast.span;
-    uniforms.contact.value = cast.touching;
-    uniforms.warning.value = cast.warning;
-    uniforms.surge.value = surge;
-    if (!cast.warning) {
-      light.light(
-        cast.start,
-        cast.dark,
-        (cast.dark ? 3.94 : 2.73) * (1 + 0.32 * surge),
-        0.225,
-        cast.end,
-      );
-      if (cast.touching) {
-        light.light(cast.end, cast.dark, cast.guard ? 1.947 : 1.328, 0.22);
-        if (cast.guard) light.light(receiver.metal, cast.dark, 0.473, 0.127);
-        else light.amber(glint.copy(cast.end).addScaledVector(cast.normal, 0.061), 0.421, 0.139);
+  return {
+    aim(ray: Beam, tick: number, height: number, receiver: Receiver) {
+      beam.visible = cast.aim(ray, tick, height, receiver);
+      if (!beam.visible) return;
+      const surge = Math.exp(-Math.max(tick - ray.firesAt, 0) * 0.185);
+      uniforms.clock.value = tick / HZ;
+      uniforms.radius.value = cast.warning ? 0.05 : hazards.beamRadius;
+      uniforms.dark.value = cast.dark;
+      uniforms.span.value = cast.span;
+      uniforms.contact.value = cast.touching;
+      uniforms.warning.value = cast.warning;
+      uniforms.surge.value = surge;
+      return cast;
+    },
+    shine(receiver: Receiver) {
+      if (beam.visible && !cast.warning) {
+        const surge = uniforms.surge.value;
+        light.light(
+          cast.start,
+          cast.dark,
+          (cast.dark ? 3.94 : 2.73) * (1 + 0.32 * surge),
+          0.225,
+          cast.end,
+        );
+        if (cast.touching) {
+          light.light(cast.end, cast.dark, cast.guard ? 2.176 : 1.328, 0.22);
+          if (cast.guard) light.light(receiver.metal, cast.dark, 0.473, 0.127);
+          else light.amber(glint.copy(cast.end).addScaledVector(cast.normal, 0.061), 0.421, 0.139);
+        }
       }
-    }
-    return cast;
+    },
   };
 }

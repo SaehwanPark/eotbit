@@ -145,10 +145,10 @@ export function createShotTrails(scene: Scene, world: World) {
   warning.frustumCulled = false;
   scene.add(warning);
   let last = -1;
-  return () => {
+  return (replaced = false) => {
     if (world.tick === last) return;
     last = world.tick;
-    mesh.visible = shots.count > 0;
+    mesh.visible = !replaced && shots.count > 0;
     warning.visible = false;
     let n = 0;
     if (!mesh.visible) return;

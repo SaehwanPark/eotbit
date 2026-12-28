@@ -116,10 +116,11 @@ export function createProjectiles(
   scene.add(white, black, streaks);
   const matrix = new Matrix4();
 
-  return () => {
+  return (replaceHostile = false) => {
     white.count = black.count = 0;
     // 활성 구간은 투사체 풀이 보장한다. 같은 두 행렬 버퍼를 프레임마다 다시 채운다.
-    for (const shots of pools)
+    for (const shots of pools) {
+      if (replaceHostile && shots === hostile) continue;
       for (let i = 0; i < shots.count; i++) {
         const mesh = shots.black[i] ? black : white;
         const radius = shots.radius[i]!;
@@ -146,6 +147,7 @@ export function createProjectiles(
         }
         mesh.setMatrixAt(mesh.count++, matrix);
       }
+    }
     streaks.visible = homing.count > 0;
     if (streaks.visible) {
       streaks.count = homing.count;

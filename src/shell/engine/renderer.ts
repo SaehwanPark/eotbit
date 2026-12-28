@@ -142,6 +142,11 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   const skyLight = new HemisphereLight(0xc8ecff, 0x8793ac, 1.67);
   scene.add(skyLight, sun, sun.target, actor.root);
   pass?.reflect();
+  const lumen =
+    wind && pass && stones
+      ? (await import('../visuals/lumen/scene')).illumination(scene, world, wind)
+      : null;
+  const inPass = () => !!lumen && !!pass?.inPass(world.z);
   const mine = world.field && [3, 7].includes(world.field.layout.stageId) ? mineLight(scene) : null;
   // 낮은 품질에서도 같은 해상도와 그림자를 쓴다. 판정 단서가 있는 메시까지 빼지 않는다.
   const composer = quality === 'low' ? null : createBloom(renderer, scene, camera);
@@ -189,20 +194,22 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       monolith?.();
       eclipse?.();
     }
-    dust.update();
-    shots();
-    trails();
+    const lit = inPass();
+    dust.update(lit);
+    shots(lit);
+    trails(lit);
     evade.update();
     counters();
-    telegraphs();
+    const cue = telegraphs(lit);
     shatter.update(world.tick);
     walkers();
     drones.update();
     const sunsetAt = world.campaign?.sunsetAt;
     if (sunset && sunsetAt != null) sunset(camera, actor.root, world.tick - sunsetAt);
     else positionCamera(camera, world);
-    wetReflection?.();
-    contact.update(camera);
+    wetReflection?.(lit);
+    contact.update(camera, lit);
+    lumen?.draw(camera, lit, cue);
     // 검사와 카메라 사이의 석주만 걷어낸다.
     foreground.normal.set(Math.sin(world.yaw), 0, -Math.cos(world.yaw));
     foreground.constant = 0.46 - foreground.normal.x * world.x - foreground.normal.z * world.z;
@@ -224,13 +231,16 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   }
 
   window.addEventListener('resize', resize);
-  actor.update(world);
+  const initial = actor.update(world, inPass());
+  lumen?.step(inPass(), initial);
   resize();
   return {
     // 고정 틱마다 자세를 한 번만 계산한다. 프레임을 건너뛰어도 검 끝의 경로가 이어진다.
     updateActor: () => {
       stones?.();
-      const cooling = actor.update(world);
+      const lit = inPass();
+      const cooling = actor.update(world, lit);
+      lumen?.step(lit, cooling);
       const toe = wind?.contact();
       if (toe) dust.contact(world.tick, toe);
       return cooling;
@@ -248,6 +258,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       drones.onEvent(event);
       shatter.onEvent(event);
       contact.onEvent(event);
+      lumen?.onEvent(event, inPass());
       evade.onEvent(event);
       if (event.type === 'FOOTFALL') wind?.footfall(event.tick);
       dust.onEvent(event);

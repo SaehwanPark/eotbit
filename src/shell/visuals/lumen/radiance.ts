@@ -4,6 +4,7 @@ const capacity = 32;
 
 const declarations = `
   uniform int shining;
+  uniform float lightRadius[${capacity}];
   uniform vec4 lightBegin[${capacity}], lightEnd[${capacity}];
   uniform vec4 silhouette;
   // Approximate a penumbra cast by the trunk on the surface under the
@@ -28,6 +29,11 @@ const lighting = `
     vec4 a=lightBegin[k],b=lightEnd[k];
     vec3 segment=b.xyz-a.xyz;
     vec3 fromPoint=a.xyz-receiver;
+    if(lightRadius[k]>0.){
+      // A glowing ring illuminates the ground from its nearest point.
+      fromPoint.xz-=fromPoint.xz*(lightRadius[k]/max(.001,length(fromPoint.xz)));
+      segment=vec3(0.);
+    }
     vec3 across=segment-mirror*dot(segment,mirror);
     float along=clamp(-dot(fromPoint,across)/max(dot(across,across),.00001),0.,1.);
     vec3 ray=fromPoint+along*segment;
@@ -72,12 +78,14 @@ function slots() {
 export class Radiance {
   private readonly lightBegin = slots();
   private readonly lightEnd = slots();
+  private readonly radius = { value: new Float32Array(capacity) };
   private readonly shining = { value: 0 };
   private readonly silhouette = { value: new Vector4(0, 0, 0, 0) };
   private readonly seen = new Set<MeshStandardMaterial>();
 
   begin(torso?: Vector3) {
     this.shining.value = 0;
+    this.radius.value.fill(0);
     if (torso) this.silhouette.value.set(torso.x, torso.y, torso.z, 0.393);
     else this.silhouette.value.w = 0;
   }
@@ -87,6 +95,13 @@ export class Radiance {
     const i = this.shining.value++;
     this.lightBegin.value[i]!.set(p.x, p.y, p.z, night ? -intensity : intensity);
     this.lightEnd.value[i]!.set(end.x, end.y, end.z, width);
+  }
+
+  circle(centre: Vector3, radius: number, intensity: number, dark?: boolean) {
+    if (this.shining.value >= capacity || intensity <= 0) return;
+    this.radius.value[this.shining.value] = radius;
+    if (dark === undefined) this.amber(centre, intensity, 0.072);
+    else this.light(centre, dark, intensity, 0.149);
   }
 
   amber(p: Vector3, intensity: number, width: number, end = p) {
@@ -104,6 +119,7 @@ export class Radiance {
       m.customProgramCacheKey = () => key + (floor ? 'LumenGround' : 'Lumen');
       m.onBeforeCompile = (shader, renderer) => {
         before(shader, renderer);
+        shader.uniforms['lightRadius'] = this.radius;
         shader.uniforms['shining'] = this.shining;
         shader.uniforms['lightBegin'] = this.lightBegin;
         shader.uniforms['lightEnd'] = this.lightEnd;

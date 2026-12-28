@@ -75,9 +75,10 @@ export function createBladeTrail(root: Group, blade: Group) {
   trail.matrixAutoUpdate = false;
   root.add(trail);
 
-  return (fighter: Fighter, length: number, danger = false) => {
+  return (fighter: Fighter, length: number, danger = false, replaced = false) => {
     const { action, now, started, polarity } = fighter;
     trail.visible = false;
+    if (replaced) return;
     if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
     if (fighter.lastSwitch > started) return;
     const heavy = action.kind === 'RELEASE_MELEE';

@@ -218,6 +218,7 @@ export function scatter(root: Group) {
     flare(at: Vector3, hue: 'ice' | 'black' | 'gold', size: number, power: number) {
       draw.streak(at, at, size, hue === 'ice' ? 5 : hue === 'black' ? 6 : 7, power);
     },
+    streak: draw.streak,
     finish: draw.finish,
   };
 }

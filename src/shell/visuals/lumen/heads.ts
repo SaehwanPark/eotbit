@@ -78,19 +78,19 @@ const fragmentShader = `
       float trace=fissure(p*2.45+.273,phase);
       float back=fissure(farSide*2.38-.176,phase+2.3);
       float chord=sqrt(max(0.,1.-facing*facing));
-      float knot=falloff(chord,23.86);
+      float knot=falloff(chord,16.86);
       float shell=exp(-facing*5.56);
       float inner=exp(-facing*1.716);
-      float body=falloff(chord,3.71);
+      float body=falloff(chord,2.51);
       float star=max(0.,dot(n,normalize(sun+view)));
-      vec3 pearl=mix(vec3(.061,.168,.246),vec3(.407,.671,.748),body);
-      pearl+=hoar*(.302*inner+.484*shell+.103*load*body);
+      vec3 pearl=mix(vec3(.081,.242,.329),vec3(.469,.841,.914),body);
+      pearl+=hoar*(.261*inner+.484*shell+.125*load*body);
       pearl+=ice*(.436*back+.709*trace+.52*pow(star,59.));
       float light=fineLine(chord-.944,.012);
       pearl+=vec3(.73,.94,1.)*(.98*shell+light*.334);
       pearl+=snow*knot*(1.07+.291*load+.095*sin(phase));
       float outer=smoothstep(.773,.966,chord);
-      float a=clamp(.625+.345*(knot+trace+outer)+.221*body,0.,1.);
+      float a=clamp(.338+.464*(knot+trace+outer)+.629*body,0.,1.);
       gl_FragColor=vec4(pearl,a);
     #endif
     #include <colorspace_fragment>

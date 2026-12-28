@@ -1,0 +1,146 @@
+import { Vector3 } from 'three';
+import { hazards } from '../../../domain/combat/constants';
+import type { GameEvent, World } from '../../../simulation/worldRuntime';
+import type { Scatter } from './scatter';
+import type { Receiver } from './entry';
+import type { Radiance } from './radiance';
+
+type Spark = 'ice' | 'black' | 'gold';
+type Impact = { at: Vector3; tick: number; hue: Spark; strength: number; drawn: boolean };
+
+export function impulse(w: World, r: Receiver, light: Radiance, spray: Scatter) {
+  const pending: GameEvent[] = [],
+    live: Impact[] = [];
+  const focus = new Vector3(),
+    normal = new Vector3(),
+    up = new Vector3(0, 1, 0);
+  const from = new Vector3(),
+    to = new Vector3();
+  let began = -Infinity;
+  let fractured = -Infinity;
+  const contact = new Vector3();
+
+  function take(e: GameEvent, toe?: Vector3) {
+    const tick = e.tick;
+    if (e.type === 'FOOTFALL' || e.type === 'DODGE' || e.type === 'LAND') {
+      if (toe) focus.copy(toe);
+      else if (e.type === 'FOOTFALL') return;
+      else focus.set(w.x, w.ground, w.z);
+      spray.shed(
+        focus,
+        up,
+        tick,
+        e.type === 'FOOTFALL' ? 6 : 14,
+        'water',
+        e.type === 'FOOTFALL' ? 0.284 : 0.54,
+      );
+      return;
+    }
+    if (e.type === 'MELEE_HIT' || e.type === 'SLASH_HIT' || e.type === 'HOMING_HIT') {
+      const hue = e.castPolarity === 'black' ? 'black' : 'ice';
+      const strong =
+        e.type === 'SLASH_HIT' || (e.type === 'MELEE_HIT' && (e.comboStep === 3 || e.drop > 0));
+      const strength =
+        (strong ? 1.26 : e.type === 'HOMING_HIT' ? 0.731 : 0.928) * (e.weak ? 1.31 : 1);
+      focus.set(e.x, e.y, e.z);
+      normal.subVectors(r.centre, focus).normalize();
+      spray.shed(focus, normal, tick, Math.round(16 * strength), hue, strength * 0.914);
+      if (e.target === w.field?.monolith.id) spray.shed(focus, normal, tick, 9, 'rock', 0.72);
+      live.push({ at: focus.clone(), tick, hue, strength, drawn: false });
+      return;
+    }
+    if (!('source' in e) || e.source === 'beam' || e.type === 'EVADE') return;
+    const aura = e.type === 'AURA_ABSORB';
+    const broken = e.type === 'PIERCE' || e.type === 'HIT';
+    const parry = e.type === 'ENEMY_PARRIED';
+    const held = e.type === 'PERFECT_ABSORB' || e.type === 'ABSORB';
+    const just = parry || e.type === 'PERFECT_ABSORB';
+    const dark = (e.shot?.polarity ?? w.fighter.polarity) === 'black';
+    const hue = broken || parry ? 'gold' : dark ? 'black' : 'ice';
+    const strength = just ? 1.37 : aura ? 0.804 : 1;
+    if (e.shot) normal.copy(e.shot);
+    else {
+      const angle = w.fighter.reaction?.tick === tick ? w.fighter.reaction.angle : w.facing;
+      normal.set(Math.sin(angle), 0, -Math.cos(angle));
+    }
+    if (normal.lengthSq() < 0.00001) normal.copy(r.outward);
+    normal.normalize();
+    const wave = e.source === 'projectile' && !e.shot;
+    if (wave) {
+      const attack = w.barrage.waves.find((q) => q.crossed);
+      if (attack) normal.set(attack.x - w.x, 0, attack.z - w.z).normalize();
+      focus.set(w.x, w.ground + 0.471, w.z).addScaledVector(normal, 0.27);
+      if (!broken) {
+        began = tick;
+        contact.copy(focus);
+      }
+    } else if (broken) {
+      r.body(focus, normal);
+      if (e.type === 'PIERCE') fractured = tick;
+    } else if (aura) {
+      focus.copy(r.centre).addScaledVector(normal, 1.28);
+      focus.y -= 0.172;
+    } else {
+      if (e.shot) {
+        // The incoming round strikes lower on the curved field than a
+        // high cast. Draw the energy toward the steel only after contact.
+        from.set(w.x, w.ground + hazards.playerHeight, w.z).addScaledVector(normal, 0.56);
+        r.projectile(focus, from);
+      } else r.shield(focus, normal);
+      contact.copy(focus);
+      began = tick;
+    }
+    spray.shed(focus, normal, tick, just ? 39 : broken ? 23 : 18, dark ? 'black' : 'ice', strength);
+    if (parry) spray.shed(focus, normal, tick, 17, 'rock', 0.944);
+    live.push({ at: focus.clone(), tick, hue, strength, drawn: held && !wave });
+  }
+
+  function glow(hit: Impact, age: number) {
+    const { at, hue, strength } = hit;
+    const fade = 1 - age / 11;
+    if (fade <= 0 || age < 0) return;
+    const intensity = fade * (hit.drawn ? 0.81 + 0.19 * fade : fade) * strength;
+    const dark = hue === 'black';
+    spray.flare(at, hue, (hit.drawn ? 0.45 : 0.34) * strength, 0.98 * intensity);
+    if (hue === 'gold') light.amber(at, intensity * 1.321, 0.18);
+    else light.light(at, dark, intensity * 1.471, 0.19);
+    if (!hit.drawn || w.fighter.action.kind !== 'GUARD' || age > 8) return;
+    const dt = age / 9;
+    const target = r.metal;
+    for (let j = 0; j < 4; j++) {
+      const side = (j - 1.5) * 0.081;
+      const phase = 0.216 * j;
+      from.copy(at);
+      for (let i = 1; i <= 14; i++) {
+        const u = Math.min(1, ((dt + 0.372) * i) / 14);
+        const bend = Math.sin(u * Math.PI);
+        to.lerpVectors(at, target, u)
+          .addScaledVector(r.right, bend * side)
+          .addScaledVector(r.outward, bend * (0.041 + 0.017 * Math.sin(u * 21 + phase * 10)));
+        spray.streak(to, from, 0.013, dark ? 2 : 1, (1 - dt * dt) * 0.934);
+        from.copy(to);
+      }
+    }
+    const pulse = Math.sin(dt * Math.PI);
+    spray.flare(target, hue, 0.35, pulse * strength);
+    light.light(target, dark, 1.12 * pulse, 0.171);
+  }
+  return {
+    status: () => ({ age: w.tick - began, fractured: w.tick - fractured < 10, contact }),
+    queue(e: GameEvent) {
+      pending.push(e);
+    },
+    clear() {
+      pending.length = live.length = 0;
+      began = fractured = -Infinity;
+    },
+    step(toe?: Vector3) {
+      for (const e of pending) take(e, toe);
+      pending.length = 0;
+      while (live.length && w.tick - live[0]!.tick >= 11) live.shift();
+    },
+    shine() {
+      for (const e of live) glow(e, w.tick - e.tick);
+    },
+  };
+}

@@ -3,6 +3,7 @@ import {
   Color,
   DirectionalLight,
   FogExp2,
+  Group,
   HemisphereLight,
   PCFShadowMap,
   PerspectiveCamera,
@@ -10,6 +11,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { edge } from './edge';
 import { contact } from './contact';
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
@@ -18,6 +20,8 @@ import { minerals, pavingMaps } from '../../../../src/shell/visuals/windgap/mine
 import { escarpment } from '../../../../src/shell/visuals/windgap/escarpment';
 import { weather } from '../../../../src/shell/visuals/windgap/weather';
 import { Radiance } from '../../../../src/shell/visuals/lumen/radiance';
+import { countdown } from '../../../../src/shell/visuals/lumen/countdown';
+import { scatter } from '../../../../src/shell/visuals/lumen/scatter';
 import { flight } from '../../../../src/shell/visuals/lumen/flight';
 import { VERTICAL_FOV } from '../../../../src/simulation/cameraFrame';
 
@@ -97,6 +101,21 @@ async function study() {
   const params = new URLSearchParams(location.search);
   const piece = params.get('piece') ?? 'flight';
   if (piece === 'flight') shapes(scene, lights);
+  else if (piece === 'charge') {
+    camera.position.set(0.71, 2.367, -185.252);
+    camera.lookAt(0, 0.513, -192);
+    const root = new Group();
+    scene.add(root);
+    const flecks = scatter(root);
+    flecks.begin(14);
+    countdown(
+      root,
+      lights,
+      flecks,
+    )({ x: 0, y: 0.069, z: -192, outer: 3.05, inner: 1.986, flash: false, elapsed: 14 });
+    flecks.finish();
+  } else if (piece === 'edge' || piece === 'fan')
+    await edge(scene, camera, front.light, lights, piece, params.get('where') ?? 'white');
   else await contact(scene, camera, front.light, lights, piece, params.get('where') ?? 'side');
   const composer = createBloom(renderer, scene, camera);
   composer.setSize(1280, 720);

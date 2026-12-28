@@ -1,3 +1,5 @@
+import type { Cast } from '../visuals/lumen/entry';
+import { hazards } from '../../domain/combat/constants';
 import { inspectSky } from './inspectSky';
 import {
   BoxGeometry,
@@ -357,6 +359,14 @@ export function inspectFrame(
         base: sample(new Vector3(0, 0.33, 0).applyMatrix4(matrix)),
         tip: sample(new Vector3(0, 2.43, 0).applyMatrix4(matrix)),
       };
+    }
+    if (object.name === 'WindriseBeam') {
+      const cast = object.userData['cast'] as Cast;
+      rays.push({
+        start: sample(cast.start.clone()),
+        end: sample(cast.end.clone()),
+        radius: cast.warning ? 0.05 : hazards.beamRadius,
+      });
     }
     if (object.name === 'BeamTube') {
       rays.push({

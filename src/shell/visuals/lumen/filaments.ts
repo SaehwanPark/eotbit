@@ -46,7 +46,7 @@ const vertexShader = `
         float corner=id<3.5?.244:.063;
         path+=width*step(1.5,id)*(wing*(side*corner+bow)+v*(.18*sin(s)));
       }else{
-        path+=(wing*bend+v*cos(s))*width*.637;
+        path+=(wing*bend+v*cos(s))*width*mix(.527,.309,1.-step(1.5,id));
         path+=wing*(.097*sin(t*19.+id*2.)+.027*sin(t*43.+phase.x))*width;
       }
       // The vanishing axis is a true 3D path. In the head-on case
@@ -86,10 +86,10 @@ const fragmentShader = `
       if(night){
         color=mix(wine,ember,filament*.64+.279);
         if(heel>.5) color=mix(wine,obsidian,smoothstep(.05,.24,abs(x)));
-        alpha=mix(.212+.733*filament,.918*falloff(x,4.73),heel);
+        alpha=mix(.212+.733*filament,.943*falloff(x,3.97),heel);
       }else{
         color=mix(hoar,ice,filament);
-        alpha=mix(.142+.816*filament,.264*falloff(x,4.37),heel);
+        alpha=mix(.183+.974*filament,.468*falloff(x,4.86),heel);
       }
       alpha*=flow*close*(.74+load*.31);
     }

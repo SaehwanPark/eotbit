@@ -55,9 +55,15 @@ const fragmentShader = `
     float f=clock*3.71;
     vec3 p=here/extent;
     #ifdef AURA
-      float edge=pow(1.-abs(dot(normalize(here),normalize(eye))),3.67);
-      float light=field(vec3(here.xz*2.481,here.y*2.-clock));
-      float alpha=.043+.357*edge*(.12+1.35*light);
+      // The brief all-around parry stays distinguishable from the
+      // frontal lens. Only the grazing, moving wind catches the light.
+      vec3 normal=normalize(here);
+      float edge=pow(max(0.,1.-abs(dot(normal,normalize(eye)))),4.12);
+      float wind=field(vec3(normal.xz*3.173,normal.y*2.-clock*3.));
+      float line=fineLine(normal.y+.264-.131*wind,.003);
+      float cirrus=fissure(normal*vec3(2.,4.,2.),clock*3.6);
+      float arc=smoothstep(.32,.693,wind);
+      float alpha=(.012+.307*edge+cirrus*.316*sqrt(edge))*arc+.14*line*wind;
       vec3 color=mix(hue,rise,edge*.748);
     #else
       vec3 normal=normalize(here-vec3(0.,0.,${shieldArc}));
@@ -73,14 +79,27 @@ const fragmentShader = `
       float ribbon=smoothstep(.174,.963,abs(dot(radial,vec2(.778,-.628))));
       float glow=exp(-gap*13.)*(.319+shiver*.32);
       float rim=(bright*.826+knot*.591+glow)*(.229+ribbon*.45+shiver*.471);
+      // A wave leaves the actual contact on the concave surface,
+      // forks tangentially and decays along the rim. A sustained
+      // ray feeds the branches without retriggering the wave.
+      vec2 q=(here.xy-pole.xy)/extent;
       float lightning=fissure(p*2.31,clock*9.73)*(.24+.76*falloff(distanceToMetal,2.79));
-      float spray=falloff(distanceToMetal,.997)*(lightning*.389+.036)*pressure;
-      float ripple=fineLine(distanceToMetal-age*3.624,.007)*pulse;
+      float t=abs(q.x);
+      float curl=field(vec3(q*vec2(5.7,2.351),f*1.412));
+      float fork=field(vec3(q*vec2(21.5,7.412),f*2.34));
+      float bore=q.y+t*(.412+.227*sin(f*1.24+q.x))+(curl-.5)*.232+(fork-.5)*.092;
+      float spur=bore+t*(.384+.094*sin(f*2.1))+(fork-.452)*.18;
+      float wave=falloff(distanceToMetal-age*4.84,13.)*pulse;
+      float path=(fineLine(bore,.004)+.283*falloff(bore,827.)+.368*fineLine(spur,.0035));
+      float current=path*(.29+curl+.196*fork)*pressure;
+      float spray=falloff(distanceToMetal,.893)*(lightning*.462+.036)*pressure;
+      float ripple=(fineLine(distanceToMetal-age*4.84,.007)+.224)*wave;
+      rim+=glow*(wave*1.83+pressure*(.324+1.28*falloff(bore,18.)));
       float flicker=pow(grazing,2.91);
-      float alpha=.019+.139*flicker+.861*rim+.179*ripple+spray;
+      float alpha=.013+.119*flicker+.841*rim+.348*ripple+spray+current;
       float charge=pressure*.267+pulse*.362;
-      vec3 color=mix(hue,rise,clamp(.674*bright+.324*flicker+.26*lightning+charge,.0,1.));
-      if(dark) color=mix(wine,color,min(1.,rim+lightning+flicker));
+      vec3 color=mix(hue,rise,clamp(.674*bright+.324*flicker+.26*lightning+charge+current+.243*wave,.0,1.));
+      if(dark) color=mix(wine,color,min(1.,rim+lightning+flicker+current));
       alpha*=.74+charge;
       if(scattered)alpha*=.18+.24*lightning;
     #endif

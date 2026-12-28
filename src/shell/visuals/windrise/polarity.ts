@@ -59,11 +59,36 @@ export function luminous(skin: WindSkin, root: Group) {
       forceSinglePass: true,
     }),
   );
+  const silk = { value: false };
+  call.material.customProgramCacheKey = () => 'Rhythm';
+  call.material.onBeforeCompile = (s) => {
+    s.uniforms['silk'] = silk;
+    s.vertexShader =
+      'varying vec2 band;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nband=position.xy;',
+      );
+    s.fragmentShader =
+      'varying vec2 band; uniform bool silk;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      if(silk){
+        float v=(length(band)-.8942)/.025;
+        float g=exp(-v*v*28.);
+        float ripple=.73+.243*sin(band.y*21.+sin(band.x*16.));
+        diffuseColor.a*=.81*g+.233*ripple*exp(-v*v*2.3);
+      }
+      #include <opaque_fragment>
+    `,
+      );
+  };
   call.position.y = 0.035;
   call.rotation.x = -Math.PI / 2;
   root.add(call);
   const release = createSlashEffect(root);
-  function update(world: World, p: Pose, danger: boolean) {
+  function update(world: World, p: Pose, danger: boolean, lumen = false) {
     const f = world.fighter;
     const dark = f.polarity === 'black';
     const alive = f.hp > 0;
@@ -86,7 +111,7 @@ export function luminous(skin: WindSkin, root: Group) {
     heart.shader.color.set(dark ? 0x130c18 : 0xe5fcff).multiplyScalar(dark ? 1 : 1.15 + lit * heat);
     rim.shader.color.copy(accent).multiplyScalar((dark ? 1.01 : 0.68) + lit * heat);
     rim.shader.opacity = 1;
-    release(f, rim.shader);
+    release(f, rim.shader, lumen);
     rim.shader.color.multiplyScalar(rim.shader.opacity);
     rim.shader.opacity = 1;
     beam.position.y = rest.mouth + 0.5 * rest.length * p.length;
@@ -106,6 +131,8 @@ export function luminous(skin: WindSkin, root: Group) {
     }
     const flash = rhythm && elapsed < 8;
     const cue = f.rhythmCueReady;
+    silk.value = lumen;
+    call.position.y = lumen ? 0.056 : 0.035;
     const cast = f.action.kind === 'RELEASE_RANGED' ? f.age / (f.action.end - f.started) : null;
     call.visible = alive && (cue || flash || cast !== null);
     if (call.visible) {

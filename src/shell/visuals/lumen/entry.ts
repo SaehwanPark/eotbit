@@ -96,6 +96,18 @@ export class Receiver {
     // travel along the cap when the player guards a glancing shot.
     const u = 0.453 * this.right.dot(normal);
     const v = 0.31 + 0.34 * normal.y;
+    return this.at(out, u, v);
+  }
+
+  projectile(out: Vector3, at: Vector3) {
+    const d = this.sample.subVectors(at, this.apex);
+    const u = d.dot(this.right),
+      v = d.y;
+    const scale = Math.min(1, (shieldRadius * 0.956) / Math.max(0.001, Math.hypot(u, v)));
+    return this.at(out, u * scale, v * scale);
+  }
+
+  private at(out: Vector3, u: number, v: number) {
     const sag = shieldArc - Math.sqrt(shieldArc * shieldArc - u * u - v * v);
     return out
       .copy(this.apex)
