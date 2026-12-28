@@ -80,7 +80,7 @@ it('배포한 검병의 손과 자루는 한 덩어리로 회전하고 베기가
     if (t === 38) expect(tip.x).toBeGreaterThan(1);
   }
 });
-it('백검병은 왼발로 받고 오른발 앞코를 누른 채 손목 다음에 골반을 되돌린다', () => {
+it('백검병은 오른발로 받고 왼발 앞코를 누른 채 손목 다음에 골반을 되돌린다', () => {
   const { j, tick, at } = strike('Warden', true, true, false);
   const root = new Group();
   const lead = vector(),
@@ -89,28 +89,31 @@ it('백검병은 왼발로 받고 오른발 앞코를 누른 채 손목 다음�
   for (let t = 0; t <= 43; t++) {
     tick(t);
     const edge = cuttingEdge(j, root);
-    const ground = vector(-0.023, -0.139, 0.207)
-      .applyQuaternion(j.at('FootR').direction)
-      .add(at('FootR'));
+    const ground = vector(0.023, -0.139, 0.207)
+      .applyQuaternion(j.at('FootL').direction)
+      .add(at('FootL'));
     if (t === 19) {
-      expect(at('FootL').y).toBeGreaterThan(j.rest('FootL').y + 0.055);
+      expect(at('FootR').y).toBeGreaterThan(j.rest('FootR').y + 0.055);
       expect(edge.end.y).toBeGreaterThan(at('Head').y);
       expect(edge.end.x).toBeLessThan(-1);
     }
     if (t === 25) {
-      lead.copy(at('FootL'));
+      lead.copy(at('FootR'));
+      expect(lead.x).toBeLessThan(-0.55);
       toe.copy(ground);
-      expect(lead.y).toBeCloseTo(j.rest('FootL').y, 5);
+      expect(lead.y).toBeCloseTo(j.rest('FootR').y, 5);
       expect(toe.y).toBeCloseTo(0, 5);
     }
     if (t > 25) {
-      expect(lead.distanceTo(at('FootL'))).toBeLessThan(1e-5);
+      expect(lead.distanceTo(at('FootR'))).toBeLessThan(1e-5);
       expect(toe.distanceTo(ground)).toBeLessThan(1e-5);
     }
     if (t === 32) {
       expect(Math.abs(edge.end.x)).toBeLessThan(0.1);
       expect(edge.end.z).toBeGreaterThan(1.7);
-      expect(at('FootR').y).toBeGreaterThan(j.rest('FootR').y + 0.04);
+      expect(at('FootL').y).toBeGreaterThan(j.rest('FootL').y + 0.04);
+      expect(at('Pelvis').x).toBeLessThan(-0.15);
+      expect(at('ThighR').distanceTo(lead)).toBeLessThan(at('ThighL').distanceTo(at('FootL')));
       height = at('Pelvis').y;
       const upper = j.at('UpperR').direction;
       expect(upper.angleTo(j.at('CapR').direction)).toBeGreaterThan(
@@ -149,16 +152,23 @@ it.each([false, true])(
     expect(edge.closestPointToPoint(at, true, new Vector3()).distanceTo(at)).toBeLessThan(1e-5);
     expect(at.y).toBeLessThan(guard.apex.y - 0.24);
     expect(at.x).toBeLessThan(guard.apex.x - 0.31);
-    const anchored = place('FootL');
+    const lead = white ? 'FootR' : 'FootL';
+    const anchored = place(lead);
     for (let t = 33; t <= 37; t++) {
       tick(t);
+      if (white) {
+        const hand = place('HandR');
+        const shoulder = place('UpperR');
+        expect(hand.z - shoulder.z).toBeGreaterThan(0.19);
+        expect(place('ForeR').y).toBeLessThan(shoulder.y + 0.05);
+      }
       const previous = edge.end.clone();
       edge.copy(cuttingEdge(j, root));
       expect(edge.end.x).toBeLessThan(previous.x);
       expect(edge.end.distanceTo(previous)).toBeLessThan(0.54);
       expect(edge.distance()).toBeCloseTo(1.082, 5);
     }
-    expect(place('FootL').distanceTo(anchored)).toBeLessThan(1e-5);
+    expect(place(lead).distanceTo(anchored)).toBeLessThan(1e-5);
   },
 );
 

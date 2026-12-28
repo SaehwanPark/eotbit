@@ -1,0 +1,1093 @@
+{
+  "revision": "92e0b3f0f8ee9d03ee8c696fb285dd1e2a81199c",
+  "terrain": "cfb710f38e26e9cb8e6ce0ab9161bb41234fe883",
+  "entry": "/",
+  "machine": "M3 Max",
+  "browser": "Playwright full Chromium 159.0.8154.6",
+  "seed": 2026,
+  "quality": "high",
+  "dpr": 1,
+  "size": [
+    1280,
+    720
+  ],
+  "controls": [
+    [
+      "bgm",
+      "65",
+      false
+    ],
+    [
+      "bgm-mute",
+      "on",
+      false
+    ],
+    [
+      "effects",
+      "100",
+      false
+    ],
+    [
+      "effects-mute",
+      "on",
+      false
+    ],
+    [
+      "hum-mute",
+      "on",
+      false
+    ]
+  ],
+  "video": "video/webm;codecs=vp9,opus",
+  "videoStart": 0,
+  "audioStart": 0.257,
+  "timing": "ms relative to start request. The first Enter keyup is the first logged event. Before confirming normal the underlying journey still reports easy. Camera samples are within screenshot intervals.",
+  "mix": "running",
+  "keys": [
+    [
+      2,
+      0,
+      "keyup",
+      "Enter",
+      false
+    ],
+    [
+      193,
+      10,
+      "keydown",
+      "Enter",
+      false
+    ],
+    [
+      193,
+      10,
+      "keyup",
+      "Enter",
+      false
+    ],
+    [
+      210,
+      11,
+      "keydown",
+      "Enter",
+      false
+    ],
+    [
+      210,
+      11,
+      "keyup",
+      "Enter",
+      false
+    ],
+    [
+      236,
+      12,
+      "mousedown",
+      0,
+      false
+    ],
+    [
+      236,
+      12,
+      "mouseup",
+      0,
+      false
+    ],
+    [
+      243,
+      12,
+      "keydown",
+      "KeyQ",
+      true
+    ],
+    [
+      243,
+      12,
+      "keyup",
+      "KeyQ",
+      true
+    ],
+    [
+      274,
+      12,
+      "pointerlockchange",
+      null,
+      true
+    ],
+    [
+      1465,
+      82,
+      "keydown",
+      "KeyW",
+      true
+    ],
+    [
+      2693,
+      154,
+      "keydown",
+      "Space",
+      true
+    ],
+    [
+      2693,
+      154,
+      "keyup",
+      "Space",
+      true
+    ],
+    [
+      3024,
+      173,
+      "mousedown",
+      0,
+      true
+    ],
+    [
+      3024,
+      173,
+      "mouseup",
+      0,
+      true
+    ],
+    [
+      4193,
+      243,
+      "keydown",
+      "KeyV",
+      true
+    ],
+    [
+      17256,
+      1018,
+      "keyup",
+      "KeyV",
+      true
+    ],
+    [
+      20032,
+      1180,
+      "keyup",
+      "KeyW",
+      true
+    ],
+    [
+      20054,
+      1181,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      21328,
+      1255,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      21556,
+      1269,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      21771,
+      1280,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      21864,
+      1286,
+      "keydown",
+      "ShiftLeft",
+      true
+    ],
+    [
+      21887,
+      1287,
+      "keyup",
+      "ShiftLeft",
+      true
+    ],
+    [
+      21977,
+      1292,
+      "keydown",
+      "KeyF",
+      true
+    ],
+    [
+      21999,
+      1294,
+      "keyup",
+      "KeyF",
+      true
+    ],
+    [
+      22473,
+      1318,
+      "keydown",
+      "KeyW",
+      true
+    ],
+    [
+      22475,
+      1318,
+      "keydown",
+      "KeyV",
+      true
+    ],
+    [
+      22817,
+      1339,
+      "keyup",
+      "KeyV",
+      true
+    ],
+    [
+      22819,
+      1339,
+      "keyup",
+      "KeyW",
+      true
+    ],
+    [
+      22882,
+      1343,
+      "keydown",
+      "ShiftLeft",
+      true
+    ],
+    [
+      22882,
+      1343,
+      "keyup",
+      "ShiftLeft",
+      true
+    ],
+    [
+      22928,
+      1346,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      23382,
+      1373,
+      "keydown",
+      "ArrowRight",
+      true
+    ],
+    [
+      23499,
+      1380,
+      "keyup",
+      "ArrowRight",
+      true
+    ],
+    [
+      23594,
+      1386,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      23615,
+      1387,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      24266,
+      1426,
+      "keydown",
+      "ArrowLeft",
+      true
+    ],
+    [
+      24382,
+      1433,
+      "keyup",
+      "ArrowLeft",
+      true
+    ],
+    [
+      24405,
+      1434,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      24406,
+      1434,
+      "keydown",
+      "KeyW",
+      true
+    ],
+    [
+      24406,
+      1434,
+      "keydown",
+      "KeyV",
+      true
+    ],
+    [
+      27546,
+      1623,
+      "keyup",
+      "KeyV",
+      true
+    ],
+    [
+      34650,
+      2046,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      34977,
+      2062,
+      "keydown",
+      "KeyA",
+      true
+    ],
+    [
+      35169,
+      2073,
+      "keyup",
+      "KeyA",
+      true
+    ],
+    [
+      36458,
+      2150,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      37076,
+      2187,
+      "keyup",
+      "KeyW",
+      true
+    ],
+    [
+      37297,
+      2200,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      39579,
+      2335,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      39791,
+      2347,
+      "mousedown",
+      2,
+      true
+    ],
+    [
+      40045,
+      2359,
+      "mouseup",
+      2,
+      true
+    ],
+    [
+      40117,
+      2363,
+      "keydown",
+      "ShiftLeft",
+      true
+    ],
+    [
+      40118,
+      2363,
+      "keyup",
+      "ShiftLeft",
+      true
+    ],
+    [
+      40211,
+      2369,
+      "keydown",
+      "KeyF",
+      true
+    ],
+    [
+      40211,
+      2369,
+      "keyup",
+      "KeyF",
+      true
+    ]
+  ],
+  "firstWalk": {
+    "t": 82,
+    "ms": 1465,
+    "difficulty": "normal",
+    "locked": true,
+    "x": 0,
+    "z": 5,
+    "h": 0,
+    "hp": 100,
+    "st": 100,
+    "p": "white",
+    "f": "LOCOMOTION",
+    "heals": 0,
+    "resting": false
+  },
+  "fields": [
+    {
+      "file": "passage-title.png",
+      "before": {
+        "t": 0,
+        "ms": -159,
+        "difficulty": "easy",
+        "locked": false,
+        "x": 0,
+        "z": 5,
+        "h": 0,
+        "hp": 100,
+        "st": 100,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      },
+      "after": {
+        "t": 0,
+        "ms": -3,
+        "difficulty": "easy",
+        "locked": false,
+        "x": 0,
+        "z": 5,
+        "h": 0,
+        "hp": 100,
+        "st": 100,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      }
+    },
+    {
+      "file": "passage-normal.png",
+      "before": {
+        "t": 0,
+        "ms": 5,
+        "difficulty": "easy",
+        "locked": false,
+        "x": 0,
+        "z": 5,
+        "h": 0,
+        "hp": 100,
+        "st": 100,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      },
+      "after": {
+        "t": 10,
+        "ms": 192,
+        "difficulty": "easy",
+        "locked": false,
+        "x": 0,
+        "z": 5,
+        "h": 0,
+        "hp": 100,
+        "st": 100,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      }
+    },
+    {
+      "file": "passage-arch.png",
+      "before": {
+        "t": 1564,
+        "ms": 26563,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.650476,
+        "z": -135.1288228,
+        "h": 0,
+        "hp": 22.8,
+        "st": 45.2333333,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      },
+      "after": {
+        "t": 1579,
+        "ms": 26828,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.650476,
+        "z": -137.1288228,
+        "h": 0,
+        "hp": 22.8,
+        "st": 42.2333333,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      },
+      "cameraSample": {
+        "ms": 26702,
+        "t": 1572,
+        "eye": [
+          -0.0195622,
+          2.3193262,
+          -130.0267514
+        ],
+        "q": [
+          -0.0839013,
+          0,
+          0,
+          0.9964741
+        ],
+        "fov": 49,
+        "x": -0.650476,
+        "z": -136.1954895,
+        "yaw": 0,
+        "pitch": 0.168,
+        "heading": 0
+      }
+    },
+    {
+      "file": "passage-gap.png",
+      "before": {
+        "t": 1809,
+        "ms": 30647,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.650476,
+        "z": -158.4954895,
+        "h": 0,
+        "hp": 10.8,
+        "st": 100,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      },
+      "after": {
+        "t": 1823,
+        "ms": 30892,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.650476,
+        "z": -159.6621561,
+        "h": 0,
+        "hp": 10.8,
+        "st": 100,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      },
+      "cameraSample": {
+        "ms": 30702,
+        "t": 1812,
+        "eye": [
+          0.2500722,
+          2.1291489,
+          -153.698089
+        ],
+        "q": [
+          -0.0839013,
+          0,
+          0,
+          0.9964741
+        ],
+        "fov": 49,
+        "x": -0.650476,
+        "z": -158.7454895,
+        "yaw": 0,
+        "pitch": 0.168,
+        "heading": 0
+      }
+    },
+    {
+      "file": "passage-gate.png",
+      "before": {
+        "t": 1960,
+        "ms": 33210,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.650476,
+        "z": -171.0788228,
+        "h": 0,
+        "hp": 10.8,
+        "st": 100,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      },
+      "after": {
+        "t": 1972,
+        "ms": 33425,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.650476,
+        "z": -172.0788228,
+        "h": 0,
+        "hp": 10.8,
+        "st": 100,
+        "p": "white",
+        "f": "LOCOMOTION",
+        "heals": 0,
+        "resting": false
+      },
+      "cameraSample": {
+        "ms": 33350,
+        "t": 1968,
+        "eye": [
+          0.0004514,
+          2.3149883,
+          -165.6023291
+        ],
+        "q": [
+          -0.0839013,
+          0,
+          0,
+          0.9964741
+        ],
+        "fov": 49,
+        "x": -0.650476,
+        "z": -171.7454895,
+        "yaw": 0,
+        "pitch": 0.168,
+        "heading": 0
+      }
+    },
+    {
+      "file": "passage-ray.png",
+      "before": {
+        "t": 2223,
+        "ms": 37712,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.9421575,
+        "z": -185.1080043,
+        "h": 0,
+        "hp": 10.8,
+        "st": 100,
+        "p": "white",
+        "f": "GUARD",
+        "heals": 0,
+        "resting": false
+      },
+      "after": {
+        "t": 2237,
+        "ms": 37960,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.9421575,
+        "z": -185.1080043,
+        "h": 0,
+        "hp": 10.8,
+        "st": 99.6666667,
+        "p": "white",
+        "f": "GUARD",
+        "heals": 0,
+        "resting": false
+      },
+      "cameraSample": {
+        "ms": 37833,
+        "t": 2230,
+        "eye": [
+          0.004334,
+          2.2986213,
+          -179.9793966
+        ],
+        "q": [
+          -0.0839013,
+          0,
+          0,
+          0.9964741
+        ],
+        "fov": 49,
+        "x": -0.9421575,
+        "z": -185.1080043,
+        "yaw": 0,
+        "pitch": 0.168,
+        "heading": 0
+      }
+    },
+    {
+      "file": "passage-circle.png",
+      "before": {
+        "t": 2314,
+        "ms": 39225,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.9421575,
+        "z": -185.1080043,
+        "h": 0,
+        "hp": 10.8,
+        "st": 74,
+        "p": "white",
+        "f": "GUARD",
+        "heals": 0,
+        "resting": false
+      },
+      "after": {
+        "t": 2326,
+        "ms": 39444,
+        "difficulty": "normal",
+        "locked": true,
+        "x": -0.9421575,
+        "z": -185.1080043,
+        "h": 0,
+        "hp": 10.8,
+        "st": 70,
+        "p": "white",
+        "f": "GUARD",
+        "heals": 0,
+        "resting": false
+      },
+      "cameraSample": {
+        "ms": 39239,
+        "t": 2315,
+        "eye": [
+          -0.0251578,
+          2.2835598,
+          -180.1066265
+        ],
+        "q": [
+          -0.0839013,
+          0,
+          0,
+          0.9964741
+        ],
+        "fov": 49,
+        "x": -0.9421575,
+        "z": -185.1080043,
+        "yaw": 0,
+        "pitch": 0.168,
+        "heading": 0
+      }
+    }
+  ],
+  "event": [
+    [
+      8717,
+      511,
+      "CHARGE_WARNING",
+      null,
+      11
+    ],
+    [
+      9136,
+      534,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      9362,
+      547,
+      "CHARGE_START",
+      null,
+      null
+    ],
+    [
+      9510,
+      556,
+      "HIT",
+      "charge",
+      11
+    ],
+    [
+      20845,
+      1228,
+      "CHARGE_WARNING",
+      null,
+      26
+    ],
+    [
+      21441,
+      1264,
+      "CHARGE_START",
+      null,
+      null
+    ],
+    [
+      21601,
+      1273,
+      "ENEMY_PARRIED",
+      "charge",
+      26
+    ],
+    [
+      21864,
+      1287,
+      "POLARITY_SWITCHED",
+      "black",
+      null
+    ],
+    [
+      21977,
+      1293,
+      "SLASH",
+      null,
+      null
+    ],
+    [
+      22156,
+      1304,
+      "SLASH_HIT",
+      null,
+      null
+    ],
+    [
+      22156,
+      1304,
+      "DEFEATED",
+      "black",
+      23
+    ],
+    [
+      22257,
+      1306,
+      "SLASH_HIT",
+      null,
+      null
+    ],
+    [
+      22257,
+      1306,
+      "DEFEATED",
+      "white",
+      17
+    ],
+    [
+      22290,
+      1308,
+      "SLASH_HIT",
+      null,
+      null
+    ],
+    [
+      22290,
+      1308,
+      "SLASH_HIT",
+      null,
+      null
+    ],
+    [
+      22290,
+      1308,
+      "DEFEATED",
+      "white",
+      18
+    ],
+    [
+      22290,
+      1308,
+      "DEFEATED",
+      "black",
+      26
+    ],
+    [
+      22307,
+      1309,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      22467,
+      1318,
+      "CHARGE_WARNING",
+      null,
+      20
+    ],
+    [
+      22899,
+      1344,
+      "POLARITY_SWITCHED",
+      "white",
+      null
+    ],
+    [
+      23059,
+      1354,
+      "CHARGE_START",
+      null,
+      null
+    ],
+    [
+      23256,
+      1366,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      23301,
+      1368,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      23543,
+      1383,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      23660,
+      1390,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      23710,
+      1393,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      24888,
+      1463,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      30203,
+      1782,
+      "HIT",
+      "projectile",
+      null
+    ],
+    [
+      33117,
+      1955,
+      "BOSS_START",
+      null,
+      null
+    ],
+    [
+      37410,
+      2207,
+      "BEAM_START",
+      "white",
+      null
+    ],
+    [
+      37410,
+      2207,
+      "PERFECT_BEAM",
+      "beam",
+      null
+    ],
+    [
+      39157,
+      2309,
+      "CHARGE_WARNING",
+      null,
+      null
+    ],
+    [
+      39594,
+      2336,
+      "HIT",
+      "beam",
+      null
+    ],
+    [
+      39650,
+      2339,
+      "CHARGE_START",
+      null,
+      null
+    ],
+    [
+      39895,
+      2353,
+      "ENEMY_PARRIED",
+      "charge",
+      1000
+    ],
+    [
+      40133,
+      2364,
+      "POLARITY_SWITCHED",
+      "black",
+      null
+    ],
+    [
+      40226,
+      2370,
+      "SLASH",
+      null,
+      null
+    ],
+    [
+      40428,
+      2382,
+      "SLASH_HIT",
+      null,
+      null
+    ],
+    [
+      40428,
+      2382,
+      "BOSS_PHASE",
+      "black",
+      null
+    ]
+  ],
+  "last": {
+    "t": 2421,
+    "ms": 41161,
+    "difficulty": "normal",
+    "locked": true,
+    "x": -0.9421575,
+    "z": -185.1080043,
+    "h": 0,
+    "hp": 8.7,
+    "st": 96.4666667,
+    "p": "black",
+    "f": "LOCOMOTION",
+    "heals": 0,
+    "resting": false
+  },
+  "boss": [
+    480,
+    -0.7584833,
+    1.47,
+    -186.4516036,
+    2,
+    "idle",
+    2503
+  ],
+  "errors": []
+}

@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/watch-footing-v4.png",
+  "inputs": [
+    "docs/concept-art/knight-and-drones.jpeg",
+    "art/rebuild/sheets/watch-footing-v3.png",
+    "docs/graphics/return/guard-hidden.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "An animation key art sheet of the WHITE enemy swordsman beneath the drones in image 1. Revisit his grounded stance from that first original. The long white scarf sweeps to screen RIGHT. Use exactly the armour and charcoal sheet style in the second image BUT REVERSE THE FOOTWORK of the second image. In the third in-game view the black character's cloak completely hides the white knight's left boot at screen RIGHT. Our fix is to LOAD THE LEG AT SCREEN LEFT. Show ONLY that single white design from the second sheet replicated in three successive full-height action poses, seen from directly in front, the knight's RIGHT boot, RIGHT knee and RIGHT sword hand all on the LEFT of the viewer and in the foreground. A new side step to his own right leads into a stopped sword cut. In panel 1 he coils, silver sword high in right hand, his right boot on the LEFT of the panel is just leaving the ground and moving out to the side. Panel 2 is key. His right foot lands firmly FAR OUT TO THE LEFT OF THE PANEL, equally far out as the sword hilt. The RIGHT knee on the LEFT of the image is deeply bent and well separated from the other leg. His RIGHT hip drops towards it and right shoulder presses forward, sword extends across to the right. His anatomically LEFT leg on the RIGHT SIDE OF THIS PICTURE is still pushing with its toes behind him, knee almost straight and heel up. The pose of his leg on the LEFT of the drawing must be the mirror of the bent leg previously on the RIGHT. Don't mirror the sword hand! In panel 3 his right boot and knee keep the weight, the blade has rebounded diagonally up in his right hand. His free left hand is empty and lifted to the side, separated from hips. Adult proportions, one slim sword throughout, long silver limbs, dark angular hips, split white scarf. Charcoal background, no other subjects or background elements, no words, no arrows or FX, painted studio floor, no black caped man. Three distinct full body silhouettes, enough room under both feet."
+}

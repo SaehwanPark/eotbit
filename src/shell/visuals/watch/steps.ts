@@ -47,9 +47,14 @@ export class Steps {
   }
   // A target can move out of range on the very tick after contact.
   // Release the stance by distance, keeping the lead foot planted.
-  recovery(age: number) {
+  recovery(age: number, plantedPhase = 0) {
     if (!(age > 32 && age < 64)) this.exit = 0;
-    else this.exit += this.moved;
+    else {
+      // move() restarts the gait on the first travelling tick. Match
+      // its stance to the planted foot before either sole swings.
+      if (!this.exit && this.moved) this.phase = (this.phase + plantedPhase) % 1;
+      this.exit += this.moved;
+    }
     if (age === 32) this.phase = 0;
     return ramp(this.exit, 0, 0.73);
   }
