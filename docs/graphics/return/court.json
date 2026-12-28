@@ -1,0 +1,395 @@
+{
+  "revision": "797e0b6522453c9d5c8621f62219e30e08777a1b",
+  "baseline": "docs/graphics/return/threshold.json",
+  "machine": "M3 Max",
+  "browser": "Playwright Chromium 159.0.8154.6 headless",
+  "source": "Fresh /, new game, normal, skip prologue, click to lock pointer. Replayed key and mouse events via DOM handlers immediately before world.advance, on the ordinary game clock. No playtest, skip ahead, state edits or camera commands.",
+  "start": {
+    "tick": 3,
+    "lock": true,
+    "seed": 2026,
+    "difficulty": "normal",
+    "quality": "high",
+    "size": [1280, 720],
+    "dpr": 1,
+    "shift": 0
+  },
+  "clip": "court.webm",
+  "tracks": "HUD included, silent. Chromium compositor images encoded as VP9 at original time intervals. Times in ms relative to first captured image of clip. Tick events and compositor presentations are separate clocks.",
+  "keyFields": ["tick before advance", "kind", "code or button", "locked"],
+  "keys": [
+    [8, "keydown", "KeyW", true],
+    [80, "keydown", "Space", true],
+    [80, "keyup", "Space", true],
+    [101, "mousedown", 0, true],
+    [101, "mouseup", 0, true],
+    [170, "keydown", "KeyV", true],
+    [1330, "keyup", "KeyV", true],
+    [1751, "mousedown", 2, true],
+    [1771, "keydown", "KeyA", true],
+    [1845, "keyup", "KeyA", true],
+    [1855, "mouseup", 2, true],
+    [1899, "keyup", "KeyW", true],
+    [1905, "mousedown", 2, true]
+  ],
+  "eventFields": ["ms", "selected event"],
+  "events": [
+    [
+      -16,
+      {
+        "tick": 1526,
+        "type": "HIT",
+        "source": "charge",
+        "damage": 18
+      }
+    ],
+    [
+      673,
+      {
+        "tick": 1567,
+        "type": "HIT",
+        "source": "projectile",
+        "damage": 14
+      }
+    ],
+    [
+      1718,
+      {
+        "tick": 1628,
+        "type": "ENTER_SITE"
+      }
+    ],
+    [
+      2259,
+      {
+        "tick": 1660,
+        "type": "BOSS_START",
+        "boss": "monolith"
+      }
+    ],
+    [
+      3035,
+      {
+        "tick": 1705,
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "polarity": "white"
+      }
+    ],
+    [
+      3818,
+      {
+        "tick": 1752,
+        "type": "GUARD_START"
+      }
+    ],
+    [
+      3818,
+      {
+        "tick": 1752,
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "polarity": "white"
+      }
+    ],
+    [
+      3984,
+      {
+        "tick": 1762,
+        "type": "PERFECT_ABSORB",
+        "source": "projectile",
+        "damage": 0
+      }
+    ],
+    [
+      4651,
+      {
+        "tick": 1799,
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "polarity": "white"
+      }
+    ],
+    [
+      5419,
+      {
+        "tick": 1846,
+        "type": "BEAM_WARNING",
+        "x": 0,
+        "z": -192,
+        "polarity": "white"
+      }
+    ],
+    [
+      6435,
+      {
+        "tick": 1906,
+        "type": "GUARD_START"
+      }
+    ],
+    [
+      6545,
+      {
+        "tick": 1912,
+        "type": "BEAM_START",
+        "x": 0,
+        "z": -192,
+        "polarity": "white"
+      }
+    ],
+    [
+      6545,
+      {
+        "tick": 1912,
+        "type": "PERFECT_BEAM",
+        "source": "beam",
+        "damage": 0
+      }
+    ],
+    [
+      8283,
+      {
+        "tick": 2014,
+        "type": "CHARGE_WARNING",
+        "x": 0,
+        "z": -192
+      }
+    ]
+  ],
+  "sampleFields": {
+    "ms": "after render() submission",
+    "hero": ["x", "z", "hp"],
+    "boss": ["x", "z", "active", "charge"],
+    "camera": ["x", "y", "z", "focusX", "focusY", "focusZ", "fov"],
+    "shade": "skyCover, then world x, z pairs for west foot and crown, east foot and crown, and the two upper outlying stones. Positions omitted when coverage is off."
+  },
+  "samples": [
+    {
+      "ms": 1759,
+      "tick": 1630,
+      "hero": [0.05039, -168.17042, 38],
+      "boss": [0, -192, false, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [1.07425, 2.03735, -163.66432, 1.07425, 0.9, -170.37042, 49],
+      "shade": [
+        1, -0.37194, -191.49125, -0.47911, -189.10289, 0.32133, -191.38087, 0.21416, -188.99251,
+        -1.66072, -189.67909, 1.43035, -189.18695
+      ]
+    },
+    {
+      "ms": 2243,
+      "tick": 1659,
+      "hero": [0.05039, -170.58709, 38],
+      "boss": [0, -192, false, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [1.08987, 2.02571, -166.14958, 1.08987, 0.9, -172.78709, 49],
+      "shade": [
+        1, -0.37195, -191.49117, -0.47912, -189.10281, 0.32134, -191.38095, 0.21417, -188.99259,
+        -1.66078, -189.67872, 1.43041, -189.18732
+      ]
+    },
+    {
+      "ms": 2320,
+      "tick": 1660,
+      "hero": [0.05039, -170.67042, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [1.01856, 2.0788, -165.91987, 1.01856, 0.9, -172.87042, 49],
+      "shade": [
+        1, -0.37195, -191.49116, -0.47912, -189.1028, 0.32134, -191.38096, 0.21417, -188.9926,
+        -1.66078, -189.6787, 1.43041, -189.18734
+      ]
+    },
+    {
+      "ms": 2504,
+      "tick": 1674,
+      "hero": [0.05039, -171.83709, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [0.69602, 2.31893, -165.67071, 0.69602, 0.9, -174.03709, 49],
+      "shade": [
+        1, -0.53004, -191.50372, -0.92092, -188.98171, 0.48813, -191.40662, 0.65421, -188.8315,
+        -1.90193, -189.40978, 1.66258, -189.10251
+      ]
+    },
+    {
+      "ms": 2672,
+      "tick": 1684,
+      "hero": [0.05039, -172.67042, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [0.67436, 2.33505, -166.40896, 0.67436, 0.9, -174.87042, 49],
+      "shade": [
+        1, -0.74129, -191.45994, -1.29299, -188.82883, 0.67727, -191.43445, 1.00983, -188.78744,
+        -2.38944, -188.93796, 2.11773, -188.85346
+      ]
+    },
+    {
+      "ms": 2792,
+      "tick": 1691,
+      "hero": [0.05039, -173.25376, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [0.67147, 2.33721, -166.97957, 0.67147, 0.9, -175.45376, 49],
+      "shade": [
+        1, -0.86808, -191.40647, -1.33222, -188.77482, 0.79444, -191.41275, 1.03757, -188.78377,
+        -2.60703, -188.74054, 2.31156, -188.71216
+      ]
+    },
+    {
+      "ms": 2853,
+      "tick": 1694,
+      "hero": [0.05039, -173.50376, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [0.671, 2.33755, -167.22754, 0.671, 0.9, -175.70376, 49],
+      "shade": [
+        1, -0.91332, -191.39548, -1.33646, -188.77072, 0.84042, -191.40228, 1.03807, -188.77993,
+        -2.62591, -188.72485, 2.32393, -188.69289
+      ]
+    },
+    {
+      "ms": 2955,
+      "tick": 1701,
+      "hero": [0.05039, -174.08709, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [0.67055, 2.33789, -167.8089, 0.67055, 0.9, -176.28709, 49],
+      "shade": [
+        1, -0.8524, -191.36845, -1.01002, -188.82955, 0.78491, -191.3731, 0.71491, -188.83445,
+        -2.61808, -188.72848, 2.30558, -188.68566
+      ]
+    },
+    {
+      "ms": 3019,
+      "tick": 1704,
+      "hero": [0.05039, -174.33709, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 0,
+      "pose": "LOCOMOTION",
+      "camera": [0.67048, 2.33794, -168.05859, 0.67048, 0.9, -176.53709, 49],
+      "shade": [
+        1, -0.72512, -191.33292, -0.6539, -188.90118, 0.66077, -191.33687, 0.37128, -188.9041,
+        -2.49027, -188.81885, 2.18046, -188.77265
+      ]
+    },
+    {
+      "ms": 3040,
+      "tick": 1706,
+      "hero": [0.05039, -174.50376, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 11,
+      "pose": "LOCOMOTION",
+      "camera": [0.67045, 2.33796, -168.22512, 0.67045, 0.9, -176.70376, 49],
+      "shade": [
+        1, -0.6723, -191.34108, -0.50622, -188.95584, 0.60862, -191.34477, 0.22841, -188.95795,
+        -2.36775, -188.90577, 2.06149, -188.85732
+      ]
+    },
+    {
+      "ms": 3144,
+      "tick": 1712,
+      "hero": [0.05039, -175.00376, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 11,
+      "pose": "LOCOMOTION",
+      "camera": [0.67041, 2.338, -168.72493, 0.67041, 0.9, -177.20376, 49],
+      "shade": [
+        0.85996, -0.64993, -191.36234, -0.50416, -188.96647, 0.58345, -191.36681, 0.22781,
+        -188.96912, -1.96429, -189.18984, 1.67286, -189.13735
+      ]
+    },
+    {
+      "ms": 3371,
+      "tick": 1726,
+      "hero": [0.05039, -176.17042, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 11,
+      "pose": "LOCOMOTION",
+      "camera": [0.67039, 2.33801, -169.89151, 0.67039, 0.9, -178.37042, 49],
+      "shade": [0]
+    },
+    {
+      "ms": 3886,
+      "tick": 1753,
+      "hero": [0.05039, -178.32876, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 22,
+      "pose": "GUARD",
+      "camera": [0.67039, 2.33801, -172.04983, 0.67039, 0.9, -180.52876, 49],
+      "shade": [0]
+    },
+    {
+      "ms": 4028,
+      "tick": 1762,
+      "hero": [0.05039, -178.66626, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 21,
+      "pose": "GUARD",
+      "camera": [0.67039, 2.33801, -172.38733, 0.67039, 0.9, -180.86626, 49],
+      "shade": [0]
+    },
+    {
+      "ms": 4654,
+      "tick": 1800,
+      "hero": [-0.71859, -179.77273, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 32,
+      "pose": "GUARD",
+      "camera": [-0.09859, 2.33801, -173.49381, -0.09859, 0.9, -181.97273, 49],
+      "shade": [0]
+    },
+    {
+      "ms": 5488,
+      "tick": 1846,
+      "hero": [-1.91183, -181.00348, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 32,
+      "pose": "GUARD",
+      "camera": [-1.29183, 2.33801, -174.72456, -1.29183, 0.9, -183.20348, 49],
+      "shade": [0]
+    },
+    {
+      "ms": 6548,
+      "tick": 1912,
+      "hero": [-1.91183, -185.00764, 38],
+      "boss": [0, -192, true, "idle"],
+      "shots": 21,
+      "pose": "GUARD",
+      "camera": [-1.17793, 2.33801, -178.72872, -1.17793, 0.9, -187.20764, 49],
+      "shade": [0]
+    },
+    {
+      "ms": 8336,
+      "tick": 2014,
+      "hero": [-1.91183, -185.00764, 38],
+      "boss": [0, -192, true, "warning"],
+      "shots": 0,
+      "pose": "GUARD",
+      "camera": [-1.00583, 2.28195, -180.04394, -1.00583, 1.067, -187.20764, 49],
+      "shade": [0]
+    },
+    {
+      "ms": 8569,
+      "tick": 2031,
+      "hero": [-1.91183, -185.00764, 38],
+      "boss": [0, -192, true, "warning"],
+      "shots": 0,
+      "pose": "GUARD",
+      "camera": [-1.00583, 2.28195, -180.04394, -1.00583, 1.067, -187.20764, 49],
+      "shade": [0]
+    }
+  ],
+  "errors": []
+}
