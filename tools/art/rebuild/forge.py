@@ -1,5 +1,6 @@
 """Patch tools for the new Windrise parts. Distances are in metres."""
 
+import itertools
 from math import cos, pi, sin
 from statistics import mean
 
@@ -17,13 +18,10 @@ def sample(points, t):
     f = min(1, max(0, t)) * segments
     i = min(int(f), segments - 1)
     t = f - i
-    b, c = points[i:i + 2]
+    b, c = points[i : i + 2]
     a = points[i - 1] if i else 2 * b - c
     d = points[i + 2] if i + 2 <= segments else 2 * c - b
-    return b + 0.5 * t * (
-        (c - a)
-        + t * ((2 * a - 5 * b + 4 * c - d) + t * (3 * b - 3 * c + d - a))
-    )
+    return b + 0.5 * t * ((c - a) + t * ((2 * a - 5 * b + 4 * c - d) + t * (3 * b - 3 * c + d - a)))
 
 
 def spline(points, steps, *, start=0, end=1):
@@ -39,7 +37,7 @@ def tensor(control, u_steps, v_steps, *, u=(0, 1), v=(0, 1)):
 
 def lengths(points):
     total = [0.0]
-    for a, b in zip(points, points[1:]):
+    for a, b in itertools.pairwise(points):
         total.append(total[-1] + (a - b).length)
     return total
 
@@ -69,8 +67,21 @@ class Part:
             obj.data.transform(Matrix.Translation(-pivot))
             obj.location = pivot
 
-    def shell(self, name, vertices, faces, mat, uv, *, normal=None, smooth=True,
-              wall=0, bevel=0, edge=None, bevel_steps=3):
+    def shell(
+        self,
+        name,
+        vertices,
+        faces,
+        mat,
+        uv,
+        *,
+        normal=None,
+        smooth=True,
+        wall=0,
+        bevel=0,
+        edge=None,
+        bevel_steps=3,
+    ):
         mesh = bpy.data.meshes.new(name)
         mesh.from_pydata(vertices, [], faces)
         mesh.update()
@@ -115,7 +126,7 @@ class Part:
             raise ValueError(name + " has unequal section sizes")
         if closed:
             # A ring swept downward and one swept upward need opposite winding.
-            centre = sum(rows[0], Vector((0,0,0))) / n
+            centre = sum(rows[0], Vector((0, 0, 0))) / n
             base = rows[0][0]
             normal = (rows[0][1] - base).cross(rows[1][0] - base)
             if normal.dot(base - centre) < 0:
@@ -146,13 +157,17 @@ class Part:
         ring = []
         cross = Vector(guide)
         for i, point in enumerate(points):
-            direction = (points[min(i+1, len(points)-1)] - points[max(i-1, 0)]).normalized()
+            direction = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
             axis = direction.cross(cross)
             if axis.length < 0.001:
                 axis = direction.orthogonal()
             axis.normalize()
             cross = axis.cross(direction).normalized()
             r = radius if isinstance(radius, (float, int)) else radius[i]
-            ring.append([point + r * (cos(j * 2*pi / sides)*cross + sin(j * 2*pi / sides)*axis)
-                         for j in range(sides)])
+            ring.append(
+                [
+                    point + r * (cos(j * 2 * pi / sides) * cross + sin(j * 2 * pi / sides) * axis)
+                    for j in range(sides)
+                ]
+            )
         return self.grid(name, ring, mat, closed=True)

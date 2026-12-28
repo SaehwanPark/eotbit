@@ -35,7 +35,7 @@ def room(scene):
     world.use_nodes = True
     tree = world.node_tree
     sky = tree.nodes.get("Background")
-    sky.inputs["Color"].default_value = (0.38,0.38,0.39,1)
+    sky.inputs["Color"].default_value = (0.38, 0.38, 0.39, 1)
     sky.inputs["Strength"].default_value = 0.62
     camera_bg = tree.nodes.new("ShaderNodeBackground")
     camera_bg.inputs["Color"].default_value = (1.06, 0.99, 0.93, 1)
@@ -47,9 +47,9 @@ def room(scene):
     tree.links.new(camera_bg.outputs[0], switch.inputs[2])
     tree.links.new(switch.outputs[0], tree.nodes.get("World Output").inputs[0])
     scene.world = world
-    softbox("North", (0.55,-6.8,4.95), (0,0,0), 624, (2.3,3.4), (1,0.95,0.9))
-    softbox("Bounce", (-4.4,-2.5,0.55), (0,0,0), 210, (2,4), (1,0.90,0.83))
-    softbox("High edge", (1.6,3.8,4.9), (0,0,0), 426, (1.6,1.4), (0.97,0.96,1))
+    softbox("North", (0.55, -6.8, 4.95), (0, 0, 0), 624, (2.3, 3.4), (1, 0.95, 0.9))
+    softbox("Bounce", (-4.4, -2.5, 0.55), (0, 0, 0), 210, (2, 4), (1, 0.90, 0.83))
+    softbox("High edge", (1.6, 3.8, 4.9), (0, 0, 0), 426, (1.6, 1.4), (0.97, 0.96, 1))
 
 
 def cull_backfaces(tree, surface):
@@ -78,7 +78,20 @@ def flat_copy(mat):
     return flat
 
 
-def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400, fine=False, roll=0, polarities=False):
+def inspect(
+    scene,
+    objects,
+    path,
+    target,
+    span,
+    angles,
+    *,
+    aspect=1,
+    pixels=400,
+    fine=False,
+    roll=0,
+    polarities=False,
+):
     """Linked instances, not turntable poses saved into the source asset."""
     # At zero bearing the lens sits on -Y. Positive pitch looks upward from below.
     n = len(angles)
@@ -89,12 +102,14 @@ def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400,
             bearing, pitch = bearing
         else:
             pitch = 0
-        basis = (Matrix.Rotation(radians(roll), 4, "Y")
-                 @ Matrix.Rotation(radians(-pitch), 4, "X")
-                 @ Matrix.Rotation(radians(-bearing), 4, "Z")
-                 @ Matrix.Translation(-Vector(target)))
-        for row in (0,1):
-            place = Matrix.Translation(((i-(n-1)*0.5)*span*aspect, 0, (0.5-row)*span))
+        basis = (
+            Matrix.Rotation(radians(roll), 4, "Y")
+            @ Matrix.Rotation(radians(-pitch), 4, "X")
+            @ Matrix.Rotation(radians(-bearing), 4, "Z")
+            @ Matrix.Translation(-Vector(target))
+        )
+        for row in (0, 1):
+            place = Matrix.Translation(((i - (n - 1) * 0.5) * span * aspect, 0, (0.5 - row) * span))
             for source in objects:
                 copy = source.copy()
                 copy.hide_render = False
@@ -104,12 +119,12 @@ def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400,
                     # At the same scale, compare opposite states of one physical blade.
                     night = copy.copy()
                     night.hide_render = False
-                    night.matrix_world = Matrix.Translation((0,0,-span*0.22)) @ copy.matrix_world
+                    night.matrix_world = Matrix.Translation((0, 0, -span * 0.22)) @ copy.matrix_world
                     scene.collection.objects.link(night)
                     night.material_slots[0].link = "OBJECT"
                     alternate = night.material_slots[1].material
                     night.material_slots[0].material = flat_copy(alternate) if row else alternate
-                    copy.location.z += span*0.22
+                    copy.location.z += span * 0.22
                     if row:
                         night.visible_shadow = night.visible_diffuse = night.visible_glossy = False
                 if row:
@@ -121,11 +136,11 @@ def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400,
     room(scene)
     lens = bpy.data.cameras.new("Plate")
     lens.type = "ORTHO"
-    lens.ortho_scale = max(span*aspect*n,span*2)
+    lens.ortho_scale = max(span * aspect * n, span * 2)
     eye = bpy.data.objects.new("Plate", lens)
     scene.collection.objects.link(eye)
-    eye.location = (0,-12,0)
-    eye.rotation_euler = (pi/2,0,0)
+    eye.location = (0, -12, 0)
+    eye.rotation_euler = (pi / 2, 0, 0)
     scene.camera = eye
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 30 if fine else 12

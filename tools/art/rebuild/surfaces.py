@@ -34,8 +34,7 @@ def score_marks(rng):
 
 
 def tangent_normal(height, strength):
-    dx, dy = [strength * (np.roll(height, 1, axis=i) - np.roll(height, -1, axis=i))
-              for i in (1, 0)]
+    dx, dy = [strength * (np.roll(height, 1, axis=i) - np.roll(height, -1, axis=i)) for i in (1, 0)]
     vec = np.stack([dx, dy, np.ones_like(dx)], axis=2)
     return 0.5 + 0.5 * vec / np.linalg.norm(vec, axis=2, keepdims=True)
 
@@ -68,10 +67,10 @@ def blackening():
     dust = grain(rng, 0.47, 0.53)
     broad = grain(rng, 2.5, 3.5)
     marks = score_marks(rng)
-    level = 1 + 0.13*dust + 0.048*broad + 0.68*marks
+    level = 1 + 0.13 * dust + 0.048 * broad + 0.68 * marks
     albedo = level[:, :, None] * np.array([0.089, 0.09, 0.1])
-    packing = np.stack([np.ones_like(dust), 0.68 + 0.043*dust, 0.29 + 0.03*broad], axis=2)
-    normal = tangent_normal(0.28*dust + 0.086*broad - 0.16*marks, 0.15)
+    packing = np.stack([np.ones_like(dust), 0.68 + 0.043 * dust, 0.29 + 0.03 * broad], axis=2)
+    normal = tangent_normal(0.28 * dust + 0.086 * broad - 0.16 * marks, 0.15)
     return albedo, packing, normal
 
 
@@ -80,26 +79,26 @@ def twill():
     y, x = np.mgrid[:SIZE, :SIZE] * (2 * np.pi / SIZE)
     fibre = grain(rng, 0.31, 0.39)
     nap = grain(rng, 7, 16)
-    spin = 0.27 * np.sin(120*y) + 0.13 * nap
-    warp = np.cos(144*x + 12*y + spin)
-    weft = np.cos(128*y - 36*x)
+    spin = 0.27 * np.sin(120 * y) + 0.13 * nap
+    warp = np.cos(144 * x + 12 * y + spin)
+    weft = np.cos(128 * y - 36 * x)
     weave = 0.57 * warp + 0.32 * weft + 0.23 * warp * weft
     value = 1 + 0.12 * fibre + 0.1 * nap + 0.23 * weave
-    base = value[:, :, None] * np.array([0.127,0.134,0.151])
-    pack = np.stack([np.ones_like(x), 0.79 - 0.052*weave - 0.021*fibre, x*0], axis=2)
-    return base, pack, tangent_normal(weave + 0.34*fibre, 0.33)
+    base = value[:, :, None] * np.array([0.127, 0.134, 0.151])
+    pack = np.stack([np.ones_like(x), 0.79 - 0.052 * weave - 0.021 * fibre, x * 0], axis=2)
+    return base, pack, tangent_normal(weave + 0.34 * fibre, 0.33)
 
 
 def canvas():
     # Cotton duck over the thighs carries more broken fibres along the warp.
-    rng=np.random.default_rng(9417)
-    base,orm,n=twill()
-    wear=grain(rng,2,18)
-    nap=grain(rng,5,2)
-    pilling=grain(rng,0.5,0.5)
-    base*=np.maximum(0.35,1.16+0.073*wear+0.052*nap+0.052*pilling)[:,:,None]
-    orm[:,:,1]+=0.03*nap-0.085
-    return base,orm,n
+    rng = np.random.default_rng(9417)
+    base, orm, n = twill()
+    wear = grain(rng, 2, 18)
+    nap = grain(rng, 5, 2)
+    pilling = grain(rng, 0.5, 0.5)
+    base *= np.maximum(0.35, 1.16 + 0.073 * wear + 0.052 * nap + 0.052 * pilling)[:, :, None]
+    orm[:, :, 1] += 0.03 * nap - 0.085
+    return base, orm, n
 
 
 def hide():
@@ -109,51 +108,51 @@ def hide():
     grain_scale = grain(rng, 9, 12)
     flicks = grain(rng, 0.32, 0.44)
     scars = score_marks(rng)
-    tint = 0.9 + 0.12*cell + 0.064*grain_scale + 0.076*flicks + 0.58*scars
+    tint = 0.9 + 0.12 * cell + 0.064 * grain_scale + 0.076 * flicks + 0.58 * scars
     base = tint[:, :, None] * np.array([0.188, 0.171, 0.169])
-    pack = np.stack([np.ones_like(cell), 0.54+0.06*grain_scale-0.045*cell, cell*0],axis=2)
-    return base, pack, tangent_normal(cell + 0.18*flicks - 0.38*scars, 0.19)
+    pack = np.stack([np.ones_like(cell), 0.54 + 0.06 * grain_scale - 0.045 * cell, cell * 0], axis=2)
+    return base, pack, tangent_normal(cell + 0.18 * flicks - 0.38 * scars, 0.19)
 
 
 def gloving():
-    color,orm,norm=hide()
-    color *= np.array([0.66,0.71,0.81])
-    orm[:,:,1] += 0.088
-    return color,orm,norm
+    color, orm, norm = hide()
+    color *= np.array([0.66, 0.71, 0.81])
+    orm[:, :, 1] += 0.088
+    return color, orm, norm
 
 
 def wool():
     """Broken diagonal ridges and loose nap over a two-over-two weave."""
-    rng=np.random.default_rng(931472)
-    y,x=np.mgrid[:SIZE,:SIZE]*(2*np.pi/SIZE)
-    warp=grain(rng,0.68,5)
-    weft=grain(rng,5.5,0.7)
-    nap=grain(rng,0.38,0.49)
-    mottle=grain(rng,26,14)
-    u=x*176+0.17*weft+0.23*mottle
-    v=y*172+0.19*warp
-    bias=(u-v)*0.25+0.14*weft
-    crossing=0.5+0.5*np.sin(bias)
-    knot=crossing*np.cos(u)+(1-crossing)*np.cos(v)
-    ridge=0.61*np.cos(2*bias)+0.5*knot
-    thread=0.28*warp+0.11*weft+0.43*nap
-    dye=1.0+0.079*mottle+0.31*ridge+0.26*thread
-    loose=np.maximum(0,nap+0.3*warp-1.84)
-    base=(dye+0.27*loose)[:,:,None]*np.array([0.146,0.15,0.164])
-    pack=np.stack([np.ones_like(dye),0.84-0.075*ridge+0.051*thread,dye*0],axis=2)
-    return base,pack,tangent_normal(ridge+0.56*thread+0.12*loose,0.235)
+    rng = np.random.default_rng(931472)
+    y, x = np.mgrid[:SIZE, :SIZE] * (2 * np.pi / SIZE)
+    warp = grain(rng, 0.68, 5)
+    weft = grain(rng, 5.5, 0.7)
+    nap = grain(rng, 0.38, 0.49)
+    mottle = grain(rng, 26, 14)
+    u = x * 176 + 0.17 * weft + 0.23 * mottle
+    v = y * 172 + 0.19 * warp
+    bias = (u - v) * 0.25 + 0.14 * weft
+    crossing = 0.5 + 0.5 * np.sin(bias)
+    knot = crossing * np.cos(u) + (1 - crossing) * np.cos(v)
+    ridge = 0.61 * np.cos(2 * bias) + 0.5 * knot
+    thread = 0.28 * warp + 0.11 * weft + 0.43 * nap
+    dye = 1.0 + 0.079 * mottle + 0.31 * ridge + 0.26 * thread
+    loose = np.maximum(0, nap + 0.3 * warp - 1.84)
+    base = (dye + 0.27 * loose)[:, :, None] * np.array([0.146, 0.15, 0.164])
+    pack = np.stack([np.ones_like(dye), 0.84 - 0.075 * ridge + 0.051 * thread, dye * 0], axis=2)
+    return base, pack, tangent_normal(ridge + 0.56 * thread + 0.12 * loose, 0.235)
 
 
 def outsole():
-    rng=np.random.default_rng(250119)
-    porous=grain(rng,0.9,0.9)
-    grit=grain(rng,0.4,0.4)
-    wear=grain(rng,6,5)
-    pits=np.maximum(0,porous-1.05)
-    tone=1+0.19*grit-0.28*pits+0.065*wear
-    base=tone[:,:,None]*np.array([0.106,0.108,0.122])
-    orm=np.stack([np.ones_like(tone),0.72+0.07*wear+0.05*grit,0*tone],axis=2)
-    return base,orm,tangent_normal(grit*0.29-pits,0.25)
+    rng = np.random.default_rng(250119)
+    porous = grain(rng, 0.9, 0.9)
+    grit = grain(rng, 0.4, 0.4)
+    wear = grain(rng, 6, 5)
+    pits = np.maximum(0, porous - 1.05)
+    tone = 1 + 0.19 * grit - 0.28 * pits + 0.065 * wear
+    base = tone[:, :, None] * np.array([0.106, 0.108, 0.122])
+    orm = np.stack([np.ones_like(tone), 0.72 + 0.07 * wear + 0.05 * grit, 0 * tone], axis=2)
+    return base, orm, tangent_normal(grit * 0.29 - pits, 0.25)
 
 
 def bake(key, recipe):
@@ -184,9 +183,9 @@ def paint(name, rgb, metal, rough, *, emission=0, textures=None):
     shader.inputs["Base Color"].default_value = (*rgb, 1)
     shader.inputs["Metallic"].default_value = metal
     shader.inputs["Roughness"].default_value = rough
-    if name in ("Twill","Canvas","Wool"):
+    if name in ("Twill", "Canvas", "Wool"):
         shader.inputs["Specular IOR Level"].default_value = 0.24
-        shader.inputs["Sheen Weight"].default_value = 0.094 if name=="Wool" else 0.075
+        shader.inputs["Sheen Weight"].default_value = 0.094 if name == "Wool" else 0.075
     if emission:
         shader.inputs["Emission Color"].default_value = (*rgb, 1)
         shader.inputs["Emission Strength"].default_value = emission
@@ -217,16 +216,16 @@ def materials():
         "edge": paint("Worn", (0.31, 0.30, 0.29), 0.9, 0.33),
         "band": paint("Oxide", (0.031, 0.034, 0.044), 0.82, 0.46, textures=bake("oxide-v1", oxide)),
         "mask": paint("Visor", (0.008, 0.009, 0.01), 0.33, 0.64, textures=bake("black-v1", blackening)),
-        "wool": paint("Wool", (0.0174,0.0177,0.0217), 0, 0.84, textures=bake("wool-v2", wool)),
-        "twill": paint("Twill", (0.015,0.016,0.021), 0, 0.79, textures=bake("weave-v1", twill)),
-        "welt": paint("Binding", (0.036,0.037,0.045), 0, 0.60),
-        "rubber": paint("Sole", (0.010,0.010,0.013), 0, 0.72, textures=bake("sole-v1", outsole)),
-        "canvas": paint("Canvas", (0.019,0.021,0.026), 0, 0.71, textures=bake("duck-v1", canvas)),
-        "glove": paint("Kidskin", (0.014,0.014,0.018), 0, 0.63, textures=bake("gloves-v1", gloving)),
-        "leather": paint("Hide", (0.032,0.027,0.026), 0, 0.56, textures=bake("hide-v1", hide)),
-        "cord": paint("Thread", (0.108,0.093,0.075), 0, 0.74),
+        "wool": paint("Wool", (0.0174, 0.0177, 0.0217), 0, 0.84, textures=bake("wool-v2", wool)),
+        "twill": paint("Twill", (0.015, 0.016, 0.021), 0, 0.79, textures=bake("weave-v1", twill)),
+        "welt": paint("Binding", (0.036, 0.037, 0.045), 0, 0.60),
+        "rubber": paint("Sole", (0.010, 0.010, 0.013), 0, 0.72, textures=bake("sole-v1", outsole)),
+        "canvas": paint("Canvas", (0.019, 0.021, 0.026), 0, 0.71, textures=bake("duck-v1", canvas)),
+        "glove": paint("Kidskin", (0.014, 0.014, 0.018), 0, 0.63, textures=bake("gloves-v1", gloving)),
+        "leather": paint("Hide", (0.032, 0.027, 0.026), 0, 0.56, textures=bake("hide-v1", hide)),
+        "cord": paint("Thread", (0.108, 0.093, 0.075), 0, 0.74),
         "liner": paint("Liner", (0.009, 0.011, 0.016), 0, 0.83),
-        "signal": paint("Inlay", (0.44,0.011,0.005), 0.36, 0.39, emission=0.38),
+        "signal": paint("Inlay", (0.44, 0.011, 0.005), 0.36, 0.39, emission=0.38),
         "light": paint("Polarity", (0.82, 0.019, 0.007), 0.1, 0.24, emission=0.92),
     }
 
