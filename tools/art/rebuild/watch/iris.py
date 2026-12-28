@@ -482,6 +482,18 @@ def wings(s):
                 0.0007,
                 False,
             )
+            # The visible side of the wing has two thin, worn arrises
+            # and a recessed web. Keep the span and the firing axis fixed.
+            for face in (-1, 1):
+                edge = [(0.982, 0.431), (1.014, 0.394), (1.014, 0.322), (0.974, 0.301)]
+                blade(
+                    "Outer arris",
+                    "Lip",
+                    ts,
+                    [(u, face * d) for u, d in edge],
+                    0.00048,
+                    False,
+                )
         blade(
             "Shoulder collar",
             "Smalt",
@@ -507,14 +519,38 @@ def wings(s):
                 (0.799, 0.731),
                 (0.838, 0.898),
                 (1.053, 0.705),
-                (1.072, 0.346),
-                (1.046, -0.289),
-                (1.003, -0.48),
+                (1.083, 0.372),
+                (1.079, 0.249),
+                (1.054, 0.174),
+                (1.037, -0.051),
+                (1.048, -0.131),
+                (1.026, -0.249),
+                (1.003, -0.381),
                 (0.924, -0.408),
                 (0.866, 0.283),
             ],
             0.002,
         )
+        # The inspection aperture continues around the outside of the
+        # hinge. A narrow rubbed lip catches the sky in the profile view.
+        for face, key in ((1, "Lip"), (-1, "Burnish")):
+            rail = []
+            for t in (0.418, 0.462, 0.518, 0.571, 0.629, 0.664, 0.701):
+                width = max(0.01, 1.0 - abs((t - 0.56) / 0.148))
+                h = 0.061 + face * (0.061 + 0.149 * width)
+                u = 1.083 if face > 0 else 1.057
+                rail.append(
+                    [
+                        bend(t, u + du, h + dh)
+                        for du, dh in (
+                            (-0.058, -0.023),
+                            (0.009, -0.026),
+                            (0.009, 0.026),
+                            (-0.058, 0.021),
+                        )
+                    ]
+                )
+            join_rows("Hinge lip", part, key, rail, 0.00071)
         rows = []
         for t in (0.423, 0.471, 0.533, 0.564, 0.616, 0.679):
             w = 0.085 * max(0.04, 1 - abs((t - 0.551) / 0.128))
@@ -556,7 +592,23 @@ def options(s):
 
     part = "Horn" + ("L" if s > 0 else "R")
     ram = [(99, 123), (107, 82), (76, 34), (46, -24), (108, 49), (124, 76), (121, 134)]
-    role(facet("Ram", part, "Ivory", ram, s, 0.064, 0.126, 0.004, 0.089), "ram")
+    # The lance is seen edge-on just before the charge. Leave a dark
+    # reveal down its spine between two separately milled faces.
+    role(facet("Ram bed", part, "Smalt", ram, s, 0.025, 0.051, 0.0029, 0.083), "ram")
+    role(facet("Ram", part, "Ivory", ram, s, 0.064, 0.042, 0.003, 0.093), "ram")
+    role(facet("Ram heel", part, "Burnish", ram, s, -0.02, 0.042, 0.003, 0.083), "ram")
+    for depth in (0.04, -0.041):
+        role(
+            cord(
+                "Ram ridge",
+                part,
+                "Lip",
+                [point(s, p, depth) for p in ram[3:]],
+                0.0056,
+                8,
+            ),
+            "ram",
+        )
     role(
         facet(
             "Socket",

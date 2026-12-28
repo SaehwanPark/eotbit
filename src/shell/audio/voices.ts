@@ -1,5 +1,6 @@
 import { HZ } from '../../simulation/fixedLoop';
 import type { GameEvent } from '../../simulation/events';
+import type { World } from '../../simulation/worldRuntime';
 import { cues, saberCues, type Cue } from './cues';
 
 export const maxVoices = 8;
@@ -27,6 +28,32 @@ export function panFrom(
     dz = event.z - listener.z;
   const right = dx * Math.cos(listener.yaw) + dz * Math.sin(listener.yaw);
   return (0.8 * right) / Math.max(2, Math.hypot(dx, dz));
+}
+
+// The body takes one recoil. A checked melee strike and a round in
+// the back have separate sounds even if the round arrives first.
+export function contactPan(e: GameEvent, world: World) {
+  if (e.type !== 'HIT' && e.type !== 'BLOCK' && e.type !== 'PIERCE') return panFrom(e, world);
+  const reaction = world.fighter.reaction;
+  if (!reaction) return;
+  const layout = world.field?.layout;
+  const ridge = layout?.stageId === 1 && layout.generatorVersion === 6;
+  const age = e.tick - reaction.tick;
+  const second =
+    ridge &&
+    age >= 0 &&
+    age < 8 &&
+    ((reaction.kind === 'BLOCK' &&
+      (reaction.source === 'charge' || reaction.source === 'slash') &&
+      e.shot &&
+      e.type !== 'BLOCK') ||
+      (reaction.source === 'projectile' &&
+        (reaction.kind === 'HIT' || reaction.kind === 'PIERCE') &&
+        e.type === 'BLOCK' &&
+        (e.source === 'charge' || e.source === 'slash')));
+  if (!second && (reaction.kind !== e.type || reaction.tick !== e.tick)) return;
+  if (!ridge || e.incomingAngle === undefined) return 0;
+  return 0.764 * Math.sin(e.incomingAngle - world.yaw);
 }
 
 export class Voices {

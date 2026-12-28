@@ -1,5 +1,7 @@
 # R8 · 선돌지기로 가는 길
 
+> 이 문서의 검수와 `watch.sha256`은 [감사 당시 배포본](https://github.com/SaehwanPark/eotbit/tree/0b77f3e1806a3c5b9c534c303f21216e04481f9e)에 대한 기록이다. 이후 [독립 감사](audit.md)에서 남은 문제를 [대표 구간](../return/contact.md)에서 다시 다뤘다. 새 수비대 원본과 배포본은 [현재 해시](../return/contact.sha256)를 따른다.
+
 [총괄 #303](https://github.com/SaehwanPark/eotbit/issues/303) · [통합 #311](https://github.com/SaehwanPark/eotbit/issues/311) · [절대 인수 기준](../absolute-rebuild.md) · [원화](../../05_visual-guide.md) · 시작 리비전 `fc60d79` · [PR #321](https://github.com/SaehwanPark/eotbit/pull/321).
 
 **내부 시청각 검수 통과** · 보통 새 게임으로 옛 돌담을 지나 선돌지기의 백색 빔과 돌격, 흑색 반격까지 본 범위다. [일곱 축과 남은 차이](#일곱-축의-판정) · [화면과 게임 혼합음](crossing-b.webm) · [수정한 구간](#녹화에서-발견한-결함과-수정) · [입력에 따른 사건과 접점](contacts.json) · [검수 파일 해시](evidence.sha256).

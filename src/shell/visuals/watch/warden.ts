@@ -54,10 +54,10 @@ export function cut(age: number) {
     drive: line(0, -0.042, -0.067, -0.032, 0.065, 0.111, 0.135, 0.1, 0.028, 0),
     // World of the warden. His right is screen left in the front view.
     x: line(-0.355, -0.454, -0.557, -0.597, -0.485, -0.223, 0.301, 0.491, 0.055, -0.355),
-    y: line(-0.424, -0.276, -0.092, -0.059, -0.046, -0.095, -0.119, -0.168, -0.356, -0.424),
+    y: line(-0.424, -0.276, -0.092, -0.059, -0.035, -0.048, -0.084, -0.168, -0.356, -0.424),
     z: line(0.119, -0.021, -0.166, -0.016, 0.349, 0.633, 0.648, 0.47, 0.434, 0.119),
     yaw: line(-0.42, -0.993, -2.132, -1.932, -1.159, 0.166, 1.321, 1.972, 0.562, -0.42),
-    pitch: line(0.44, 0.239, 0.006, -0.084, -0.037, 0.021, 0.145, 0.247, 0.541, 0.44),
+    pitch: line(0.44, 0.239, 0.006, -0.084, -0.071, -0.048, 0.135, 0.247, 0.541, 0.44),
     bank: line(-0.126, -0.784, -1.179, -1.297, -1.397, -1.453, -1.731, -1.96, -0.88, -0.126),
   };
 }
@@ -104,6 +104,30 @@ function leg(j: Joints, s: Sign, foot: ReturnType<typeof feet>, brace: number) {
   const reach = j.point(knee).z - j.point(hip).z;
   skirt.premultiply(turn(-0.026 * s, -0.016 - ramp(reach, 0.03, 0.37) * 0.047, s * 0.009));
   j.set(flap, skirt, j.span(hip, flap).applyQuaternion(skirt).add(j.point(hip)));
+}
+
+// The seam moves with the collar. Successive folds receive the turn
+// later, with less torque. The free end keeps travelling after a check.
+function scarf(j: Joints, g: Steps, a: Action, twist: number, checked: boolean) {
+  const pace = Math.max(g.run, a.charge);
+  for (let i = 0; i < 7; i++) {
+    const u = i / 6;
+    const loose = ramp(i, -0.4, 3.8);
+    const delay = a.wind - u * 8.3;
+    const sail = ramp(delay, 6, 24) * (1 - ramp(delay, 34, 58));
+    const gust = Math.max(pace, sail);
+    const wave = 0.116 * a.time - 5.13 * u;
+    const turnBack = checked ? ramp(delay, 32, 41) * (1 - ramp(delay, 44, 56)) : 0;
+    const lag = 0.184 * cut(delay).shoulder - 0.16 * turnBack;
+    const yaw = mix(twist, -0.913 + 0.317 * pace + lag + 0.174 * Math.sin(wave), loose);
+    const pitch = 0.082 + loose * (0.23 + 0.24 * u + 0.724 * gust + 0.205 * Math.sin(wave - 1.21));
+    // Twist around the long axis of the hanging weave, not the blade.
+    const roll = loose * (0.26 * Math.sin(wave + 1.17) - 0.843 * gust + 0.23 * turnBack);
+    const name = 'Fold' + i;
+    const previous = j.at(name).direction;
+    const next = previous.clone().slerp(turn(yaw, pitch).multiply(turn(roll)), 0.684 - u * 0.431);
+    j.set(name, next);
+  }
 }
 
 export function warden(j: Joints, g: Steps, a: Action, checked = false) {
@@ -172,6 +196,7 @@ export function warden(j: Joints, g: Steps, a: Action, checked = false) {
     -c.shift * 0.762 + 0.077 * swing + 0.18 * a.hit,
   );
   j.set('Breast', breast);
+  scarf(j, g, a, c.shoulder, checked);
   j.set(
     'Head',
     turn(

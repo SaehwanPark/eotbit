@@ -89,5 +89,20 @@ if (argv[1] && fileURLToPath(import.meta.url) === resolve(argv[1]) && argv[2]) {
     watchMotion('Ibex', 32),
     watchMotion('Ibex', 38, 4.8),
   ];
-  writeFileSync(argv[2], JSON.stringify(set), { flag: 'wx' });
+  const views = [
+    [18, -47],
+    [29, -47],
+    [35, -47],
+    [24, 140],
+    [32, 140],
+    [43, 140],
+  ] as const;
+  const poses =
+    argv[3] === '--scarf'
+      ? views.map(([age, yaw]) => ({
+          ...watchMotion('Warden', age),
+          yaw,
+        }))
+      : set;
+  writeFileSync(argv[2], JSON.stringify(poses), { flag: 'wx' });
 }

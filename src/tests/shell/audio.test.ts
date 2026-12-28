@@ -1,9 +1,54 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { cueFor, cues, spriteMap, type Cue } from '../../shell/audio/cues';
-import { maxVoices, panFrom, Voices } from '../../shell/audio/voices';
+import { newJourney } from '../../domain/progression/journey';
+import { entityId } from '../../domain/shared/units';
+import { Controls, control } from '../../simulation/controls';
+import { contactPan, maxVoices, panFrom, Voices } from '../../shell/audio/voices';
 import { Score } from '../../shell/audio/score';
-import { World } from '../../simulation/worldRuntime';
+import { World, type GameEvent } from '../../simulation/worldRuntime';
+
+it.each([
+  [0, false],
+  [1, false],
+  [1, true],
+] as const)(
+  '돌담에서 %i틱 차이로 겹친 돌격과 흑탄은 각 방향으로 한 번씩 소리 난다 (흑탄 먼저 %s)',
+  (delay, shotFirst) => {
+    const heard: GameEvent[] = [];
+    const world = new World(2026, (e) => heard.push(e), 'field', {
+      ...newJourney(2026),
+      introSeen: true,
+    });
+    const input = new Controls();
+    input.set(control.guard, true);
+    for (let t = 0; t < 23; t++) world.advance(input);
+    heard.length = 0;
+    const block = () =>
+      world.defend({ kind: 'charge', enemyId: entityId(20), damage: 18 }, -1, -0.27);
+    const shot = () =>
+      world.defend({ kind: 'projectile', polarity: 'black', damage: 4 }, 0.54, 1, {
+        x: 0.6,
+        y: 0,
+        z: 0.8,
+        polarity: 'black',
+      });
+    (shotFirst ? shot : block)();
+    if (delay) world.advance(input);
+    (shotFirst ? block : shot)();
+    expect(world.fighter.reaction?.kind).toBe(shotFirst ? 'HIT' : 'BLOCK');
+    expect(heard.map((e) => cueFor(e))).toEqual(shotFirst ? ['hurt', 'block'] : ['block', 'hurt']);
+    const charge = heard[shotFirst ? 1 : 0]!;
+    expect(charge).toMatchObject({ enemyId: 20, source: 'charge' });
+    expect(contactPan(charge, world)).toBeLessThan(-0.6);
+    expect(contactPan(heard[shotFirst ? 0 : 1]!, world)).toBeGreaterThan(0.25);
+    if (shotFirst) return;
+    world.advance(input);
+    world.defend({ kind: 'slash', enemyId: entityId(17), damage: 16 }, -0.48, -1.98);
+    expect(heard.at(-1)).toMatchObject({ source: 'slash', enemyId: 17 });
+    expect(contactPan(heard.at(-1)!, world)).toBeUndefined();
+  },
+);
 
 it('네 갈래 빔에서 조준과 발사 소리를 한 번씩 내고 한쪽 패링이 겹쳐도 돌격을 재생한다', () => {
   const voices = new Voices();

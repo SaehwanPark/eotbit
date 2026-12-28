@@ -170,7 +170,7 @@ export function scatter(root: Group) {
             ? 4
             : hue === 'rock' && k % 3 === 0
               ? 3
-              : hue === 'gold' || hue === 'rock' || k % 3 !== 0
+              : hue === 'gold' || hue === 'rock' || (!jet && k % 3 !== 0)
                 ? 0
                 : hue === 'ice'
                   ? 1

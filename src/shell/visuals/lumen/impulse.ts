@@ -1,6 +1,7 @@
 import { Vector3, type Line3, type Object3D } from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { GameEvent, World } from '../../../simulation/worldRuntime';
+import type { Watch } from '../watch/post';
 import type { Scatter } from './scatter';
 import type { wetStep } from './wetStep';
 import type { Receiver } from './entry';
@@ -8,7 +9,14 @@ import { spall } from './spall';
 import type { Radiance } from './radiance';
 
 type Spark = 'ice' | 'black' | 'gold';
-type Impact = { at: Vector3; tick: number; hue: Spark; strength: number; drawn: boolean };
+type Impact = {
+  at: Vector3;
+  tick: number;
+  hue: Spark;
+  strength: number;
+  drawn: boolean;
+  struck?: { normal: Vector3; offset: Vector3 };
+};
 
 type Stroke = () => Line3;
 export function impulse(
@@ -18,7 +26,7 @@ export function impulse(
   spray: Scatter,
   water: ReturnType<typeof wetStep>,
   gate?: Object3D,
-  checkSwing?: () => Stroke | undefined,
+  checkSwing?: Watch['checkSwing'],
 ) {
   const stone = gate ? spall(gate, r, light, spray) : null;
   const pending: { event: GameEvent; stroke?: Stroke | undefined }[] = [],
@@ -31,6 +39,7 @@ export function impulse(
   let fractured = -Infinity;
   let checked = -Infinity;
   const contact = new Vector3();
+  const afterglow = new Vector3();
 
   function take(e: GameEvent, toe?: Vector3, stroke?: Stroke) {
     const tick = e.tick;
@@ -75,26 +84,31 @@ export function impulse(
     const held = e.type === 'PERFECT_ABSORB' || e.type === 'ABSORB';
     const just = parry || e.type === 'PERFECT_ABSORB';
     const dark = (e.shot?.polarity ?? w.fighter.polarity) === 'black';
-    const hue = broken || parry ? 'gold' : dark ? 'black' : 'ice';
+    const charge = e.source === 'charge';
+    const hue = charge || (broken && !e.shot) ? 'gold' : dark ? 'black' : 'ice';
     const strength = just ? 1.37 : aura ? 0.804 : 1;
     if (e.shot) normal.copy(e.shot);
     else {
-      const angle = w.fighter.reaction?.tick === tick ? w.fighter.reaction.angle : w.facing;
+      const angle = e.incomingAngle ?? w.facing;
       normal.set(Math.sin(angle), 0, -Math.cos(angle));
     }
     if (normal.lengthSq() < 0.00001) normal.copy(r.outward);
     normal.normalize();
     const wave = e.source === 'projectile' && !e.shot;
     if (wave) {
-      const attack = w.barrage.waves.find((q) => q.crossed);
-      if (attack) normal.set(attack.x - w.x, 0, attack.z - w.z).normalize();
       focus.set(w.x, w.ground + 0.471, w.z).addScaledVector(normal, 0.27);
       if (!broken) {
         began = tick;
         contact.copy(focus);
       }
     } else if (broken) {
-      r.body(focus, normal);
+      from.set(w.x, w.ground + hazards.playerHeight, w.z);
+      r.impact(focus, normal, from);
+      if (e.shot) {
+        // Fragments return toward the incoming round. No inward trail
+        // to the blade on damage, even with a blocked ram in this step.
+        spray.shed(focus, normal, tick, 12, hue, 1.29, 1.42, true);
+      }
       if (e.type === 'PIERCE') fractured = tick;
     } else if (aura) {
       focus.copy(r.centre).addScaledVector(normal, 1.28);
@@ -106,6 +120,12 @@ export function impulse(
         // Hot chips leave across the face while the blade recoils.
         to.copy(r.right).multiplyScalar(-0.88).addScaledVector(normal, 0.41).normalize();
         spray.shed(focus, to, tick, 15, 'gold', 1.47, 1.38, true);
+      } else if (charge || e.source === 'slash') {
+        // Side-on checks strike the rim towards the actual attacker.
+        from.set(w.x, w.ground + hazards.playerHeight, w.z).addScaledVector(normal, 1.08);
+        r.projectile(focus, from);
+        checked = tick;
+        spray.shed(focus, normal, tick, 13, 'gold', 1.31, 1.34, true);
       } else if (e.shot) {
         // The incoming round strikes lower on the curved field than a
         // high cast. Draw the energy toward the steel only after contact.
@@ -115,13 +135,27 @@ export function impulse(
       contact.copy(focus);
       began = tick;
     }
-    spray.shed(focus, normal, tick, just ? 39 : broken ? 23 : 18, dark ? 'black' : 'ice', strength);
+    spray.shed(focus, normal, tick, just ? 39 : broken ? 23 : 18, hue, strength);
     if (parry) spray.shed(focus, normal, tick, 17, 'rock', 0.944);
-    live.push({ at: focus.clone(), tick, hue, strength, drawn: held && !wave });
+    live.push({
+      at: focus.clone(),
+      tick,
+      hue,
+      strength: broken && e.shot ? 1.42 : strength,
+      drawn: held && !wave,
+      ...(broken && e.shot
+        ? { struck: { normal: normal.clone(), offset: focus.clone().sub(r.centre) } }
+        : {}),
+    });
   }
 
   function glow(hit: Impact, age: number) {
-    const { at, hue, strength } = hit;
+    const { struck, hue, strength } = hit;
+    // The sparks stay in world space, but a ram can move the cuirass
+    // away from them while the brief reflection is still on the metal.
+    const at = struck
+      ? afterglow.copy(r.centre).add(struck.offset).addScaledVector(struck.normal, 0.057)
+      : hit.at;
     const fade = 1 - age / 11;
     if (fade <= 0 || age < 0) return;
     const intensity = fade * (hit.drawn ? 0.81 + 0.19 * fade : fade) * strength;
@@ -129,6 +163,18 @@ export function impulse(
     spray.flare(at, hue, (hit.drawn ? 0.45 : 0.34) * strength, 0.98 * intensity);
     if (hue === 'gold') light.amber(at, intensity * 1.321, 0.18);
     else light.light(at, dark, intensity * 1.471, 0.19);
+    if (struck) {
+      // A short, coloured reflection travels back along the incident
+      // side. Only an absorption conducts through the field to the hilt.
+      from.copy(at).addScaledVector(struck.normal, 0.18 + age * 0.074);
+      light.light(from, dark, intensity * 1.84, 0.185);
+      for (const sign of [-1, 1]) {
+        const t = age / 11;
+        to.copy(from).addScaledVector(r.right, sign * (0.106 + 0.251 * t));
+        to.y += (0.11 + sign * 0.26) * (0.25 + t);
+        spray.streak(to, at, 0.026 * fade, dark ? 2 : 1, intensity * 0.85);
+      }
+    }
     if (!hit.drawn || w.fighter.action.kind !== 'GUARD' || age > 8) return;
     const dt = age / 9;
     const target = r.metal;
@@ -158,7 +204,10 @@ export function impulse(
       checked: checked === began && Number.isFinite(checked),
     }),
     queue(e: GameEvent) {
-      const stroke = e.type === 'BLOCK' && e.source === 'slash' ? checkSwing?.() : undefined;
+      const stroke =
+        e.type === 'BLOCK' && e.source === 'slash' && e.enemyId !== undefined
+          ? checkSwing?.(e.enemyId)
+          : undefined;
       pending.push({ event: e, stroke });
     },
     clear() {

@@ -78,7 +78,7 @@ export function illumination(
   scene: Scene,
   w: World,
   actor: Awaited<ReturnType<typeof windrise>>,
-  checkSwing?: Watch['checkSwing'],
+  watch?: Watch | null,
 ) {
   const root = new Group();
   root.name = 'WindriseLight';
@@ -88,13 +88,13 @@ export function illumination(
   const ground = scene.getObjectByName('WindrisePass');
   if (ground) light.bind(ground, true);
   if (stone) light.bind(stone);
-  const watch = scene.getObjectByName('WindriseWatch');
-  if (watch) light.bind(watch);
+  const patrol = scene.getObjectByName('WindriseWatch');
+  if (patrol) light.bind(patrol);
   light.bind(actor.root);
   const r = new Receiver(actor);
   const flight = barrage(scene, w.barrage.shots, light);
   const spray = scatter(root),
-    appear = impulse(w, r, light, spray, wetStep(root), stone, checkSwing);
+    appear = impulse(w, r, light, spray, wetStep(root), stone, watch?.checkSwing);
   const beams = w.barrage.beams.map(() => sustained(root, r, light, spray));
   const lens = guard(root);
   const charge = countdown(root, light, spray);
@@ -184,6 +184,7 @@ export function illumination(
       charge(cue);
       wave();
       appear.shine();
+      watch?.shine(light, spray, camera.position);
       counter(camera);
       flight.update(tick, true, camera.position, approachingShot(w));
       spray.finish();

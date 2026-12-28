@@ -28,7 +28,7 @@ def reverse(mat):
         mix = shade.node_tree.nodes.get("Mix (Legacy)")
         if not mix:
             mix = next(n for n in shade.node_tree.nodes if n.type == "MIX_RGB")
-        tint = {"Lip": 0.343, "Ivory": 0.067, "Blaze": 0.229, "Burnish": 0.052}[key]
+        tint = {"Lip": 0.529, "Ivory": 0.132, "Blaze": 0.259, "Burnish": 0.087}[key]
         mix.inputs[2].default_value = (tint * 0.827, tint * 0.923, tint * 1.25, 1.0)
     return shade
 
@@ -40,7 +40,7 @@ def show(label, output):
         (
             (-1.54, 2.648, "ram", False, 12),
             (1.188, 2.608, "sentry", False, -11),
-            (-1.31, 0.792, "base", True, 5),
+            (-1.31, 0.792, "ram", True, 78),
             (1.203, 0.828, "elite", True, -15),
         )
     ):

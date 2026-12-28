@@ -102,6 +102,9 @@ export type GameEvent = { tick: number } & (
   | {
       type: DefenseEvent['type'];
       source: IncomingAttack['kind'];
+      // 발신자와 입사 방향은 첫 반동이 끝나기 전에 닿은 공격도 각각 보관한다.
+      enemyId?: EntityId;
+      incomingAngle?: number;
       shot?: ShotContact;
       counter?: boolean;
       damage: number;
