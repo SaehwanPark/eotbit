@@ -94,7 +94,8 @@ export function illumination(
   const r = new Receiver(actor);
   const flight = barrage(scene, w.barrage.shots, light);
   const spray = scatter(root),
-    appear = impulse(w, r, light, spray, wetStep(root), stone, watch?.checkSwing);
+    water = wetStep(root),
+    appear = impulse(w, r, light, spray, water, stone, watch?.checkSwing);
   const beams = w.barrage.beams.map(() => sustained(root, r, light, spray));
   const lens = guard(root);
   const charge = countdown(root, light, spray);
@@ -133,6 +134,7 @@ export function illumination(
       movement(w, r);
       lock.step(w, r);
       rain.step(w, r, cooling);
+      watch?.plant(water.stamp);
       appear.step(actor.contact());
       for (const [i, b] of w.barrage.beams.entries()) {
         const y = w.field?.boss?.heightAt(w.tick) ?? b.ground + hazards.playerHeight;

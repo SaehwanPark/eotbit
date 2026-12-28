@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/watch-laps-v1.png",
+  "inputs": [
+    "docs/concept-art/knight-and-drones.jpeg",
+    "art/rebuild/sheets/watch-footing-v1.png",
+    "art/rebuild/sheets/watch-footing-v2.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Produce a high fidelity detailed construction sheet of the Eotbit white patrol soldier, exact same subject as the three poses in reference 2; the matte steel material, swept white scarf and dark negative spaces beneath the armor match the distant silver figure under three drones in the original painting, first reference. Use reference 3 for the knee bent low and overlap directions. Close studies only, no full figure. Wide rectangular slate grey studio, soft grazing light across brushed silver and anthracite quilted cloth. Single small heading in Korean '겹판과 파지' with '보완 디자인'. \nIn a top row from left to right: (1) the tapered angular fluted breastplate to the waist in front three-quarter view with dark recessed side planes, short scarf around neck, and complete silver right shoulder. (2) raised right arm with three overlapping swept shoulder plates sliding into each other, view looking into the opening over the black sleeve. One silver upper folded ridge, two narrower bright lower lips and a deep charcoal trough under each lip, not parallel bands. (3) a close view of his same RIGHT gloved hand clenched around a black grip just behind the perpendicular short silver crossguard on the long straight single-handed sword, showing knuckles and thumb.\nIn a lower row: (4) front angled view of belt with one short triangular overlapping hinged plate on each outer hip and two narrow flowing flax tails hanging from the very middle. A diamond shaped half plate on the outer front of each thigh, tipped along the diagonal of the leg above a dark space at the knee. No engravings or icons. (5) same bent front leg in closeup flexed with folded thigh almost horizontal, dark armpit of knee is visible, small peaked shield at the joint distinct from greave below. (6) rear three quarter of that hip, thigh and knee showing return flange, strap and dark gaps. Show consistency in attachments, subtle wear, narrow worn bright edges. No new gear, no additional colors, no ornamental lines, no other character, no background scenery or HUD."
+}

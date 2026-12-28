@@ -35,8 +35,19 @@ DRAPE = {
     for i, t in enumerate(PLEATS)
 }
 
+# Only the white guard wears the articulated plates. Shared landmarks
+# remain unchanged for the other suit and for the hand/guard contact.
+PLATES = {}
+for s, side in ((-1, "R"), (1, "L")):
+    upper = "Upper" + side
+    calf = "Calf" + side
+    for plate in ("Cap", "Slide"):
+        PLATES[plate + side] = (upper, GUARD[upper][1])
+    PLATES["Hip" + side] = ("Pelvis", (s * 0.127, 0.003, 1.116))
+    PLATES["Knee" + side] = (calf, GUARD[calf][1])
+
 MODELS = {
-    "Warden": ("steward-v5", {**GUARD, **DRAPE}, (-1.68, 0.0, 0.0)),
+    "Warden": ("steward-v8", {**GUARD, **DRAPE, **PLATES}, (-1.68, 0.0, 0.0)),
     "Ibex": ("ibex-v5", BEAST, (0.0, 0.401, 0.0)),
     "Iris": ("iris-v6", DRONE, (1.778, 0.003, 1.184)),
 }

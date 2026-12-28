@@ -1,0 +1,12 @@
+{
+  "output": "art/rebuild/sheets/watch-quarters-v1.png",
+  "inputs": [
+    "docs/concept-art/knight-and-drones.jpeg",
+    "art/rebuild/sheets/watch-footing-v3.png",
+    "art/rebuild/sheets/watch-laps-v1.png",
+    "art/rebuild/sheets/watch-blade-v1.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Create the definitive unarmed orthographic model sheet of the single slim adult SILVER PATROL SWORDSMAN from the SECOND and THIRD images. White knight under the drones from first image is the original source of material and weight. The second and third are the approved corrections to outfit and the fourth is for specific head and body proportions only. Replace the fourth sheet's wide skirt, always use the latest outfit from second and third: two NARROW frayed strips like ties falling from the front buckle only, two short silver hip tassets overlapping below belt, an isolated tapered diamond of folded plate over the dark quilted outer front of each thigh and compact peaked kneecaps. Short white weathered neck scarf gathered at centre back trailing down to hip. Three overlapping thin bright shoulder plates with inset dark lines, ivory steel chest with dark metal far sides and deep V at the waist. The wrist vambraces, gloves, narrow greaves and boots remain. Same casque and cyan slit in all views. No weapon or scabbard. Plain soft slate gray, flat even neutral body light with silver rim glints. Ultra-wide clean landscape, five equally large standing views separated with air. TOP to BOTTOM, each an entire identical man from helmet to lower soles included. Arms slightly away from ribs, palms relaxed. Same height and scale and level. Five angles in order: FRONT, FRONT THREE-QUARTER, true SIDE profile facing left, BACK THREE-QUARTER and BACK. Refined painterly realism with restrained colors. NO extra detail studies, no logos, no gold, no cape, no added details, no face. Only small Korean heading '백검병의 다섯 방향' and subheading '보완 디자인'."
+}
