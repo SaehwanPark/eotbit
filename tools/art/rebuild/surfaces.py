@@ -103,6 +103,13 @@ def hide():
     return base, pack, tangent_normal(cell + 0.18*flicks - 0.38*scars, 0.19)
 
 
+def gloving():
+    color,orm,norm=hide()
+    color *= np.array([0.66,0.71,0.81])
+    orm[:,:,1] += 0.088
+    return color,orm,norm
+
+
 def bake(key, recipe):
     paths = [MAPS / f"{key}.{kind}.png" for kind in ("color", "orm", "normal")]
     if not all(p.exists() for p in paths):
@@ -166,6 +173,7 @@ def materials():
         "mask": paint("Visor", (0.008, 0.009, 0.01), 0.33, 0.64, textures=bake("black-v1", blackening)),
         "twill": paint("Twill", (0.015,0.016,0.021), 0, 0.79, textures=bake("weave-v1", twill)),
         "welt": paint("Binding", (0.036,0.037,0.045), 0, 0.60),
+        "glove": paint("Kidskin", (0.014,0.014,0.018), 0, 0.63, textures=bake("gloves-v1", gloving)),
         "leather": paint("Hide", (0.032,0.027,0.026), 0, 0.56, textures=bake("hide-v1", hide)),
         "cord": paint("Thread", (0.108,0.093,0.075), 0, 0.74),
         "liner": paint("Liner", (0.009, 0.011, 0.016), 0, 0.83),
