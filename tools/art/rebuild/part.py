@@ -14,6 +14,8 @@ from studio import empty_scene, inspect
 from surfaces import ROOT, materials, tile_scale
 
 STUDIES = {
+    "cuisse": dict(target=(0.166,0,0.946),span=0.389,aspect=0.76,
+                  angles=(0,90,180,(38,6),(136,-11)),side="L"),
     "tasset": dict(target=(0.150,-0.002,1.116),span=0.263,aspect=1.06,
                   angles=(0,90,180,(43,12),(141,-8)),side="L"),
     "trousers": dict(target=(0,0.015,0.677),span=1.24,aspect=0.49,
