@@ -1,3 +1,4 @@
+import { cornice, type Shelf } from './crown';
 import { outliers } from './spurs';
 import { Bed, centreZ, noiseField, ramp } from './range';
 
@@ -134,6 +135,7 @@ function sample(line: Survey, t: number) {
 export function shelves() {
   const bed = new Bed();
   const noise = noiseField(81221);
+  const mantle: Shelf[] = [];
   function cliff(line: Survey, sign: number, scale: number, spacing: number) {
     const begin = line[0]![0],
       end = line.at(-1)![0];
@@ -203,7 +205,22 @@ export function shelves() {
           (face * 0.17 * crack + (1 - face) * sloping) -
           divide * (1.23 * face + 0.553);
         const north = t + 0.135 * crack + noise(t * 0.074, 0.46 * out) * 0.236;
-        const roots = h > -0.18 ? 0.97 : h > -0.7 ? 0.25 : 0.041;
+        const cover = ramp(
+          -0.62,
+          0.33,
+          noise(0.077 * s, 0.186 * out) + 0.321 * noise(s * 0.491, out),
+        );
+        const roots = h > -0.18 ? 0.15 + 0.84 * cover : h > -0.7 ? 0.25 : 0.041;
+        if (
+          scale <= 1.1 &&
+          j >= 18 &&
+          j <= 23 &&
+          Math.abs(t) < 232 &&
+          cover < 0.67 &&
+          noise(2.74 * s, 1.72 * j) > 0.357
+        ) {
+          mantle.push([sign * (span + widening), depth, centreZ - north]);
+        }
         const shade =
           (0.96 - 0.33 * seam * face + 0.081 * crack - 0.28 * divide) *
           (0.58 + 0.42 * ramp(-21, -6, h));
@@ -224,5 +241,6 @@ export function shelves() {
   cliff(terraceLeft, -1, 0.71, 0.35);
   cliff(terraceRight, 1, 0.8, 0.37);
   outliers(bed);
+  cornice(bed, mantle);
   return bed.geometry();
 }

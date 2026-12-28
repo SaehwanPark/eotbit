@@ -11,6 +11,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { createBloom } from '../../../../src/shell/engine/bloom';
+import { minerals } from '../../../../src/shell/visuals/windgap/mineral';
 import { escarpment } from '../../../../src/shell/visuals/windgap/escarpment';
 import { weather } from '../../../../src/shell/visuals/windgap/weather';
 import { VERTICAL_FOV, freeView } from '../../../../src/simulation/cameraFrame';
@@ -65,7 +66,7 @@ async function inspect() {
   scene.background = new Color(0x506271);
   scene.fog = new FogExp2(0x8295a3, 0.0132);
   if (piece !== 'sky') {
-    const ridge = escarpment();
+    const ridge = escarpment(await minerals());
     ridge.update(0);
     scene.add(ridge.bank);
   }
