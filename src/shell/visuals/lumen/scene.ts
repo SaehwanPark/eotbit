@@ -15,6 +15,7 @@ import { countdown } from './countdown';
 import { riposte } from './counter';
 import { scatter, type Scatter } from './scatter';
 import { impulse } from './impulse';
+import { wetStep } from './wetStep';
 import { bladeWake, incision } from './cut';
 import { raincut } from './raincut';
 import { surge } from './surge';
@@ -93,7 +94,7 @@ export function illumination(
   const r = new Receiver(actor);
   const flight = barrage(scene, w.barrage.shots, light);
   const spray = scatter(root),
-    appear = impulse(w, r, light, spray, stone, checkSwing);
+    appear = impulse(w, r, light, spray, wetStep(root), stone, checkSwing);
   const beams = w.barrage.beams.map(() => sustained(root, r, light, spray));
   const lens = guard(root);
   const charge = countdown(root, light, spray);

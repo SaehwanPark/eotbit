@@ -2,6 +2,7 @@ import { Vector3, type Line3, type Object3D } from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { GameEvent, World } from '../../../simulation/worldRuntime';
 import type { Scatter } from './scatter';
+import type { wetStep } from './wetStep';
 import type { Receiver } from './entry';
 import { spall } from './spall';
 import type { Radiance } from './radiance';
@@ -15,6 +16,7 @@ export function impulse(
   r: Receiver,
   light: Radiance,
   spray: Scatter,
+  water: ReturnType<typeof wetStep>,
   gate?: Object3D,
   checkSwing?: () => Stroke | undefined,
 ) {
@@ -22,8 +24,7 @@ export function impulse(
   const pending: { event: GameEvent; stroke?: Stroke | undefined }[] = [],
     live: Impact[] = [];
   const focus = new Vector3(),
-    normal = new Vector3(),
-    up = new Vector3(0, 1, 0);
+    normal = new Vector3();
   const from = new Vector3(),
     to = new Vector3();
   let began = -Infinity;
@@ -37,14 +38,8 @@ export function impulse(
       if (toe) focus.copy(toe);
       else if (e.type === 'FOOTFALL') return;
       else focus.set(w.x, w.ground, w.z);
-      spray.shed(
-        focus,
-        up,
-        tick,
-        e.type === 'FOOTFALL' ? 6 : 14,
-        'water',
-        e.type === 'FOOTFALL' ? 0.284 : 0.54,
-      );
+      const force = e.type === 'FOOTFALL' ? (w.fighter.sprinting ? 1.14 : 0.724) : 1.26;
+      water.stamp(focus, w.gait.heading, tick, force);
       return;
     }
     if (e.type === 'MELEE_HIT' || e.type === 'SLASH_HIT' || e.type === 'HOMING_HIT') {
@@ -168,12 +163,14 @@ export function impulse(
     },
     clear() {
       stone?.clear();
+      water.clear();
       pending.length = live.length = 0;
       began = fractured = checked = -Infinity;
     },
     step(toe?: Vector3) {
       for (const { event, stroke } of pending) take(event, toe, stroke);
       stone?.step();
+      water.step(w.tick);
       pending.length = 0;
       while (live.length && w.tick - live[0]!.tick >= 11) live.shift();
     },
