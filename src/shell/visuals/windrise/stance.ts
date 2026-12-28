@@ -7,14 +7,10 @@ import { roll } from './stride';
 // pitch. That mark has no velocity while it carries the body.
 function pin(step: Foot, side: Side, pitch: number, h: HeadingFrame) {
   const prev = rotated(step, h.spin);
-  const before = roll(prev, side);
-  const after = roll({ ...prev, pitch }, side);
-  return {
-    ...prev,
-    pitch,
-    x: prev.x + after.x - before.x - h.step.x,
-    y: prev.y + after.y - before.y - h.step.y,
-  };
+  const fixed = rock(prev, side, pitch);
+  fixed.x -= h.step.x;
+  fixed.y -= h.step.y;
+  return fixed;
 }
 
 export function strideTo(a: Foot, b: Foot, t: number, lift: number): Foot {
@@ -56,6 +52,13 @@ export function gather(a: Pose, b: Pose, t: number, swing = 6, close = 8) {
     }
     b.feet[slot] = strideTo(origin, target, f, lift);
   }
+}
+
+// Rotate the boot about the contact patch while the knee drives forward.
+// As in carry(), the pitch-zero mark stays on the very same stone.
+export function rock(boot: Foot, side: Side, pitch: number): Foot {
+  const delta = roll({ ...boot, pitch }, side).sub(roll(boot, side));
+  return { ...boot, x: boot.x + delta.x, y: boot.y + delta.y, pitch };
 }
 
 type Transfer = { start: Foot; t: number };

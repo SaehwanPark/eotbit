@@ -40,6 +40,29 @@ function prepare(world: World) {
   return undefined;
 }
 
+// Resistance starts after impact. Leave the contact tick to meet() and
+// clearGround(), including their limits on near or off-axis targets.
+// Air cuts have no floor to push on.
+export function receiveStrike(p: Pose, world: World) {
+  const { action, now } = world.fighter;
+  if (action.kind !== 'ATTACK' || action.firstHit === null) return;
+  const t = now - action.firstHit;
+  const yieldAt = (peak: number) => ease(0, peak, t) * (1 - ease(peak, 10, t));
+  const elbow = yieldAt(2);
+  const chest = yieldAt(4);
+  p.grip.y += 0.075 * elbow;
+  p.grip.z += (action.comboStep === 2 ? -0.036 : 0.054) * elbow;
+  p.arms[1].pole.x -= 0.21 * elbow;
+  p.arms[0].pole.x += 0.16 * elbow;
+  p.ribs.y -= 6 * chest;
+  p.ribs.x += (action.comboStep === 2 ? 8 : -6) * chest;
+  if (!action.aerial) {
+    const leg = yieldAt(5);
+    p.seat.y += 0.041 * leg;
+    p.seat.z -= 0.034 * leg;
+  }
+}
+
 // First contact is a point on the victim's surface recorded before knockback.
 // Correct the blade about its grip. An off-axis target in the wide discharge
 // cone must not drag the entire fighter sideways.

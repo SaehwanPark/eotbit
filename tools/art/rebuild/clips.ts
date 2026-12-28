@@ -77,10 +77,11 @@ const takes: Take[] = [
   },
   {
     name: '06 Plunge',
-    end: 68,
+    end: 86,
     keys: [
-      [5, 'jump', 7],
-      [19, 'attack', 21],
+      [3, 'forward', 62],
+      [20, 'jump', 22],
+      [36, 'attack', 38],
     ],
   },
   {
