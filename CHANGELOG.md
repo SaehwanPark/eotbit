@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.101.1 · 2026-12-27 · [#315](https://github.com/SaehwanPark/eotbit/pull/315)
+
+- 바람마루의 새 검사에 쓸 투구부터 검과 망토까지 [부위별 Blender 원본과 검수 사진](docs/graphics/r2/README.md)을 추가했습니다. 게임 화면은 그대로입니다.
+
 ## 0.101.0 · 2026-12-27 · [#302](https://github.com/SaehwanPark/eotbit/pull/302)
 
 - 하늘의 묘지에서 점프한 뒤 검을 내리치면 왼쪽 아래에 ‘내려치기 중에는 공중 대시 불가’가 뜹니다. 이때 V를 눌러도 남은 한 번은 그대로입니다.
