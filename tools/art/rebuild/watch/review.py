@@ -123,6 +123,42 @@ def angles(label):
         eye = (0, -7.62, -0.04)
         floor = False
         offset = 2.07
+    elif label.startswith("edge"):
+        from measures import BACK, HILT, INNER, UP
+
+        turn = Matrix((UP, INNER, BACK)).to_4x4() @ Matrix.Translation(-HILT)
+        source = [(orig, turn @ m) for orig, m in source]
+        views = [((i - 1.5) * 0.641, 0, a) for i, a in enumerate((0, 90, 180, -37))]
+        target = (0.0, 0.0, -0.515)
+        eye = (0, -7, 0.03)
+        size = 2.72
+        floor = False
+        offset = 0.0
+    elif label.startswith("steward"):
+        views = [(-1.227, 0, 0), (-0.244, 0, 180), (0.683, 0, 90)]
+        target = (0.0, 0.0, 0.96)
+        eye = (0, -8, 0.079)
+        size = 3.913
+        floor = True
+        offset = 0.0
+    elif label.startswith(
+        ("mask", "chest", "hand", "leg", "crown", "stride", "belt", "frame")
+    ):
+        size, centre, spacing = {
+            "mask": (1.464, 1.733, 0.33),
+            "chest": (2.63, 1.33, 0.597),
+            "hand": (3.399, 1.18, 0.803),
+            "leg": (3.408, 0.543, 0.78),
+            "belt": (2.779, 0.967, 0.632),
+            "frame": (4.36, 1.1, 0.943),
+            "crown": (2.95, 1.2, 0.694),
+            "stride": (3.902, 0.611, 0.86),
+        }[label.split("-")[0]]
+        views = [((i - 1.5) * spacing, 0, a) for i, a in enumerate((0, 90, 180, -38))]
+        target = (0, 0, centre)
+        eye = (0, -8, 0.253)
+        floor = label.startswith(("leg", "stride"))
+        offset = 0.0
     elif label.startswith("ibex"):
         views = [
             (-1.12, 1.03, 0),
@@ -155,7 +191,18 @@ def angles(label):
             else:
                 obj = orig.copy()
                 scene.collection.objects.link(obj)
-            obj.matrix_world = transform @ base
+            if label.startswith(("hand", "leg")):
+                s = -1 if orig["joint"].endswith("R") else 1
+                mid = 0.289 if label.startswith("hand") else 0.15
+                spacing = 0.186 if label.startswith("hand") else 0.19
+                obj.matrix_world = (
+                    Matrix.Translation((s * spacing, 0.0, 0.0))
+                    @ transform
+                    @ Matrix.Translation((-s * mid, 0.0, 0.0))
+                    @ base
+                )
+            else:
+                obj.matrix_world = transform @ base
     stage(scene, label, size, target, eye, size, floor)
 
 
