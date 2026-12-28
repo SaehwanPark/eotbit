@@ -2,8 +2,9 @@
 
 from math import cos, pi, sin
 
-from forge import Part, lerp, sample
 from mathutils import Vector
+
+from forge import Part, lerp, sample
 from tailor import bell, pleat, seam
 
 HIP = (0.094, 0.008, 1.035)
@@ -82,7 +83,29 @@ def leg(t, a, side):
     # Visible muscle masses shift from front to back below the patella.
     width += 2.8 * bell(z - 745, 56) * bell(s + 0.72, 0.26)
     radius = front if c >= 0 else rear
+    # Shear from the inside of the knee to the crease at the hip. Bunch
+    # the front into short, crossing folds while the outside stays in its plate.
+    for i, (h, pitch, r, size, centre, length) in enumerate(
+        (
+            (713, 12, 7.6, 5.6, -0.31, 0.47),
+            (737, 53, 9.2, 6.4, -0.14, 0.41),
+            (775, -33, 7.2, 6.0, -0.28, 0.40),
+            (829, 59, 9.1, 8.4, -0.45, 0.55),
+            (868, -85, 10, 7.7, -0.51, 0.49),
+            (957, 57, 12.7, 9.1, -0.33, 0.39),
+            (965, -72, 12.3, 5.9, -0.66, 0.39),
+        )
+    ):
+        path = h + pitch * (s - centre) + 10.5 * sin(3.1 * s + 0.84 * i) + side * 3.1 * sin(1.7 * i + a)
+        fold += size * bell(s - centre, length) * pleat(z - path, r) * max(0, c)
     fold *= min(1, t * 22)
+    # Pinch the fabric behind the hinges and below the leading rim of the shin.
+    clamp = bell(z - 584, 61) * ((0.51 + 0.46 * max(0, c)) * bell(s, 0.86) + 0.38 * max(0, c))
+    fold -= 6.1 * bell(z - 693, 26) * max(0, c) ** 2 + 3.7 * bell(z - 617, 49) * bell(
+        abs(s) - 0.83, 0.24
+    ) * max(0, c)
+    fold -= 8.1 * clamp + 2.3 * bell(z - 472, 83) * max(0, -c) + 1.7 * bell(z - 180, 39)
+    fold -= 2.3 * bell(z - 912, 86) * bell(s - 0.25, 0.47) * max(0, c)
     x += (width + fold) * s
     y -= (radius + fold) * c
     y -= 4.2 * bell(s - 0.44, 0.44) * bell(z - 812, 72) * max(0, c)
@@ -112,7 +135,7 @@ def seat(t, u, side):
     ):
         pull = h + slope * (s - 0.4) + 5 * sin(7 * a + side * i)
         fold += strength * pleat(z - pull, 10.5) * bell(s - 0.51, 0.38) * max(0, c)
-    fold *= min(1, s * 5)
+    fold *= min(1, s * 5) * 1.39
     x = (width + fold) * s
     y -= (fold + (front if c > 0 else back)) * c
     y -= 15 * bell(s, 0.18) * bell(z - 1064, 76) * max(0, -c)
@@ -123,6 +146,19 @@ def seat(t, u, side):
     result = lerp(p, q + Vector((0, 0, (z - 998) * 0.001)), influence)
     # The central fly anchors the short diagonals sweeping out from the saddle.
     amount = min(1, 5 * s) * bell(s - 0.44, 0.48) * max(0, c) * min(1, (1 - t) * 7)
+    amount *= 1.26
+    result.y -= amount * (
+        0.0081 * pleat(z - 1154 - 81 * (s - 0.39) - 4 * side, 9.5)
+        + 0.0064 * pleat(z - 1168 + 35 * (s - 0.27) + 6 * side, 8.3)
+        + 0.0066 * pleat(z - 1043 + 45 * (s - 0.16) + 2 * side, 9.8)
+        + 0.0056 * pleat(z - 1100 - 67 * (s - 0.36) - 2 * side, 10.5)
+    )
+    result.y += 0.0039 * max(0, c) * bell(z - 1218, 18)
+    result.y += 0.0043 * bell(z - 1187, 17) * bell(s, 0.23) * max(0, c)
+    # The seat draws in along the rear binding beneath each sliding hip plate.
+    ease = bell(z - 1103, 43) * bell(a - 2.021, 0.34)
+    result.x -= 0.0043 * ease * side
+    result.y -= 0.004 * ease
     result.y -= amount * (
         0.01 * pleat(z - 1025 - 60 * s - 6 * side, 10)
         + 0.0072 * pleat(z - 1090 + 35 * s + 4 * side, 11)
@@ -133,25 +169,28 @@ def seat(t, u, side):
 
 
 def build(materials):
+    weft = materials["canvas"].node_tree.nodes.get("Principled BSDF")
+    weft.inputs["Specular IOR Level"].default_value = 0.35
+    weft.inputs["Sheen Weight"].default_value = 0.14
     part = Part("Trousers", materials)
     pivots = {}
     for side, label in ((1, "L"), (-1, "R")):
         part.bone = "LegCloth." + label
         pivots[part.bone] = (side * HIP[0], *HIP[1:])
-        upper = [[seat(j / 36, i / 52, side) for i in range(53)] for j in range(36)]
+        upper = [[seat(j / 64, i / 66, side) for i in range(67)] for j in range(64)]
         outer = [
-            [leg(j / 140, lerp(-SPLIT, pi + SPLIT, i / 52), side) for i in range(53)] for j in range(141)
+            [leg(j / 224, lerp(-SPLIT, pi + SPLIT, i / 66), side) for i in range(67)] for j in range(225)
         ]
         inner = [
-            [leg(j / 140, lerp(pi + SPLIT, 2 * pi - SPLIT, i / 14), side) for i in range(15)]
-            for j in range(141)
+            [leg(j / 224, lerp(pi + SPLIT, 2 * pi - SPLIT, i / 14), side) for i in range(15)]
+            for j in range(225)
         ]
         panel = upper + outer
         part.grid("LegOuter." + label, panel, "canvas", normal=(side, 0, 0), wall=0.0017)
         part.grid("LegInner." + label, inner, "canvas", normal=(-side, 0, 0), wall=0.0017)
         for i in (0, -1):
             seam(part, "InsideSeam." + label + str(i), [row[i] for row in outer], 0.00155)
-        for i in (12, 40):
+        for i in (15, 51):
             seam(part, "Dart." + label + str(i), [row[i] for row in panel], 0.0014)
         seam(part, "Hem." + label, outer[-1] + inner[-1][1:], 0.0018)
     part.bone = "Pelvis"

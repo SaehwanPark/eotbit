@@ -2,8 +2,9 @@
 
 from math import cos, pi, sin
 
-from forge import Part, lerp
 from mathutils import Vector
+
+from forge import Part, lerp
 from tailor import bell, section, sweep
 
 # Half breadth, front and back depth, height at front, nape, and ridge of shoulder.
@@ -25,8 +26,8 @@ DRAPE = (
     (155, 168, 187, 1558, 1582, 1638),
     (161, 170, 194, 1546, 1564, 1629),
     (164, 166, 193, 1536, 1549, 1613),
-    (162, 160, 183, 1531, 1535, 1601),
-    (148, 148, 158, 1536, 1542, 1589),
+    (162, 156, 183, 1531, 1535, 1601),
+    (148, 140, 158, 1536, 1542, 1589),
 )
 
 
@@ -47,6 +48,10 @@ def point(t, a):
     gather = 1.9 * sin(9 * a - 2.5 * t + 0.12) + 1.1 * sin(13 * a + 13 * t + 0.81)
     gather += shoulder * (2.6 * sin(4 * a + t * 11) + 1.5 * sin(11 * a - t * 6))
     gather -= 2.05 * bell(s, 0.034)
+    if frontward:
+        # The turned edge bears against the top ridge of the breastplate.
+        depth -= 6.3 * c * bell(t - 0.84, 0.24)
+        height -= 4.3 * c * bell(t - 0.92, 0.205)
     return Vector(((rx + gather) * s, -(depth + gather) * c, height)) * 0.001
 
 

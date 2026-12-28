@@ -3,8 +3,9 @@
 import itertools
 from math import cos, pi, sin
 
-from forge import Part, lerp, sample, spline
 from mathutils import Vector
+
+from forge import Part, lerp, sample, spline
 from tailor import bell
 from trousers import KNEE
 
@@ -43,10 +44,25 @@ def surface(z, a, side, offset=0):
 
 def shin(q, t, side):
     v = abs(q)
-    z = lerp(0.54 + 0.024 * v, 0.178 + 0.006 * v, t)
+    z = lerp(0.516 + 0.032 * v + 0.013 * v**4, 0.188 + 0.001 * v, t)
     a = width(z) * q + 0.09 * (1 - v)
     ridge = 0.005 * (1 - v) ** 4 + 0.0017 * (1 - v)
+    # The upper lip slips beneath the lowest knee plate. Fade its central
+    # ridge out at the ankle so that the turn of the boot can pass over it.
+    ridge *= 1 - bell(z - 0.193, 0.029)
+    ridge -= (0.0048 + 0.0021 * bell(v - 0.46, 0.26)) * bell(t, 0.088) * min(1, max(0, (0.89 - v) / 0.19))
+    ridge -= 0.0018 * bell(z - 0.190, 0.018) * bell(v - 1, 0.24)
+    ridge += 0.0021 * bell(z - 0.374, 0.104) * bell(v, 0.122)
+    # Drawn in along a shallow flute beside the tibia, with the crest
+    # continuing into the outer turn below the bulge of the calf.
+    flute = v - (0.42 + 0.066 * sin(6 * t))
+    ridge += (0.0017 * bell(flute, 0.066) - 0.00087 * bell(flute - 0.088, 0.091)) * sin(pi * t) ** 0.56
+    ridge += 0.0017 * bell(v - 0.943, 0.167) * (1 - bell(z - 0.193, 0.024))
     return surface(z, a, side, ridge)
+
+
+def lap(z, v):
+    return -0.0035 * v**2 - (0.0012 + 0.0027 * bell(z - 0.192, 0.027)) * bell(v - 0.96, 0.139)
 
 
 def rear(q, t, side, cap):
@@ -54,11 +70,11 @@ def rear(q, t, side, cap):
     if cap:
         z = lerp(0.550 + 0.012 * v**2, 0.441 - 0.013 * v**1.3, t)
         a = pi - (1.02 + 0.24 * t) * q
-        bulge = 0.0058 + 0.0018 * sin(pi * t) - 0.0049 * v**3
+        bulge = 0.00635 + 0.0018 * sin(pi * t) - 0.0030 * v**3 + 0.00145 * t
     else:
         z = lerp(0.556 + 0.004 * v, 0.176 + 0.006 * v, t)
         a = pi - (pi - width(z) + 0.135) * q
-        bulge = -0.0035 * v * v
+        bulge = lap(z, v)
     return surface(z, a, side, bulge)
 
 
@@ -75,15 +91,58 @@ def inlay(part, side, label):
                 (0.36, 0),
             )
         else:
-            control = ((0.36, 0), (0.295, 0), (0.249, 0), (0.199, 0))
+            control = ((0.36, 0), (0.295, 0), (0.249, 0), (0.2048, 0))
         for z, angle in spline([Vector(pair) for pair in control], 44):
             a = pi + arm * angle
             local = angle / (pi - width(z) + 0.135)
-            d = -0.0035 * local**2
+            d = lap(z, local)
             bed.append(surface(z, a, side, d + 0.00015))
             trace.append(surface(z, a, side, d + 0.00199))
         part.tube(f"CalfBed.{label}{arm}", bed, 0.00276, "mask")
         part.tube(f"CalfTrace.{label}{arm}", trace, 0.00164, "signal")
+
+
+def clasps(part, side, label):
+    # Concealed leather bridges connect the turned lips on each side.
+    # They retain the overlap without passing through the exposed steel.
+    def bridge(name, rows):
+        part.grid(name, rows, "liner", closed=True)
+        for end, d in ((0, -1), (-1, 1)):
+            section = rows[end]
+            part.shell(
+                f"{name}.{end}",
+                section,
+                [(0, 1, 2, 3)],
+                "liner",
+                [(p.x, p.y) for p in section],
+                normal=(0, 0, d),
+            )
+
+    for mirror in (-1, 1):
+        for i, height in enumerate((0.242, 0.489)):
+            rows = []
+            for j in range(7):
+                z = height + 0.010 * (j / 3 - 1)
+                a = mirror * (width(z) - 0.065)
+                rows.append(
+                    [
+                        surface(z, a + mirror * u, side, -0.009 + 0.0084 * t)
+                        for u, t in ((-0.039, 0), (0.039, 0), (0.039, 1), (-0.039, 1))
+                    ]
+                )
+            bridge(f"ShinBridge.{label}{mirror}.{i}", rows)
+        for i, height in enumerate((0.465, 0.525)):
+            a = pi + mirror * 0.574
+            rows = []
+            for j in range(7):
+                z = height + 0.011 * (j / 3 - 1)
+                rows.append(
+                    [
+                        surface(z, a + u, side, -0.0037 + 0.009 * t)
+                        for u, t in ((-0.046, 0), (0.046, 0), (0.046, 1), (-0.046, 1))
+                    ]
+                )
+            bridge(f"RearBridge.{label}{mirror}.{i}", rows)
 
 
 def build(materials):
@@ -115,12 +174,13 @@ def build(materials):
             )
             shell.modifiers["Rolled edge"].angle_limit = 0.96
             if name == "Greave":
-                part.tube("ShinCrest." + label, [r[18] for r in rows], 0.00081, "edge")
+                part.tube("ShinCrest." + label, [r[18] for r in rows[:-1]], 0.00081, "edge")
             if name != "Calf":
                 path = [r[0] for r in rows[::-1]] + rows[0][1:] + [r[-1] for r in rows[1:]]
                 part.tube(name + "Rim." + label, path, 0.00093, "edge")
             if name == "UpperCalf":
                 part.tube("Turnback." + label, rows[-1], 0.0012, "edge")
         inlay(part, side, label)
+        clasps(part, side, label)
     part.origins(pivots)
     return part

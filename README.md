@@ -380,7 +380,7 @@ MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 s
 
 ## 그래픽과 사운드
 
-[바람마루 대표 장면 제작](docs/graphics/absolute-rebuild.md)은 [원화 여섯 장과 새 제작 도판](docs/graphics/r1/README.md)에서 시작합니다. 검사와 선돌지기의 앞뒤 형상, 장구 위치, 빛과 공간을 [원화에서 게임으로 옮기는 기준](docs/graphics/r1/landmarks.md)에 따라 대조합니다. [검사 파츠 20개의 편집 원본과 검수 사진](docs/graphics/r2/README.md)을 따로 열어 볼 수 있습니다. 게임에 반영된 범위는 단계별 기록에서 확인할 수 있습니다.
+[바람마루 대표 장면 제작](docs/graphics/absolute-rebuild.md)은 [원화 여섯 장과 새 제작 도판](docs/graphics/r1/README.md)에서 시작합니다. 검사와 선돌지기의 앞뒤 형상, 장구 위치, 빛과 공간을 [원화에서 게임으로 옮기는 기준](docs/graphics/r1/landmarks.md)에 따라 대조합니다. [검사 파츠 20개의 편집 원본과 검수 사진](docs/graphics/r2/README.md)과 [무장 전신, 파지와 자세별 대조](docs/graphics/r3/README.md)를 따로 열어 볼 수 있습니다. 게임에 반영된 범위는 단계별 기록에서 확인할 수 있습니다.
 
 [애셋 도입 가이드](.agents/skills/eotbit-assets/SKILL.md)에 따라 무료 자료와 직접 제작한 리소스를 함께 활용합니다. 외부 자료의 출처와 변경 사항은 [크레딧](CREDITS.md)에 기록합니다.
 

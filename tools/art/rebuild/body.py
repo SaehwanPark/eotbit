@@ -2,8 +2,9 @@
 
 from math import cos, pi, sin
 
-from forge import Part
 from mathutils import Vector
+
+from forge import Part
 from tailor import bell, pleat, seam, section, self_binding, sweep
 
 PROFILE = (
@@ -63,22 +64,68 @@ def cut(t, a):
     return Vector((x, y, z))
 
 
+def quilt(t, a):
+    """Compressed lining below the rib cage, with short folds pulling into the belt."""
+    p = cut(t, a)
+    z = p.z
+    s, c = sin(a), cos(a)
+    x = abs(p.x)
+    # The compressed margin here lies behind the scapular plate. Keep
+    # the leather strap seat above it at the measured height.
+    if c < 0:
+        p.y -= 0.0026 * bell(x - 0.109, 0.021) * bell(z - 1.566, 0.025)
+        p.y -= 0.0029 * bell(x - 0.123, 0.017) * bell(z - 1.518, 0.027)
+    if z > 1.53 or z < 1.228:
+        return p
+    shoulder = min(1, (1.53 - z) / 0.049)
+    waist = min(1, (z - 1.228) / 0.031)
+    strength = shoulder**2 * (3 - 2 * shoulder) * waist**2 * (3 - 2 * waist)
+    if c > 0:
+        loft = 0.0205 * bell(z - 1.344, 0.086) * bell(x, 0.046)
+        pressure = 0.020 * bell(z - 1.439, 0.047) * bell(x - 0.095, 0.026)
+        pressure += 0.012 * bell(z - 1.479, 0.022) * bell(x - 0.074, 0.028)
+        pressure += 0.0045 * bell(z - 1.392, 0.034) * bell(x - 0.078, 0.021)
+        p.y -= strength * (loft - pressure) * c
+    else:
+        p.y -= strength * 0.0062 * bell(z - 1.417, 0.056) * bell(x - 0.071, 0.025) * (-c)
+    rise = abs(s)
+    side = 1 if s > 0 else -1
+    tension = 0
+    for i, (h, slope, amp, r, start, breadth) in enumerate(
+        (
+            (1.247, 0.049, 0.0074, 0.0077, 0.27, 0.37),
+            (1.274, 0.074, 0.0097, 0.0091, 0.73, 0.32),
+            (1.294, -0.056, 0.0068, 0.0087, 0.865, 0.19),
+            (1.329, 0.049, 0.0091, 0.0093, 0.61, 0.31),
+            (1.345, -0.095, 0.0049, 0.0102, 0.896, 0.16),
+        )
+    ):
+        pull = h + slope * (rise - 0.51) + 0.0051 * sin(3 * a + i * 1.42) + side * 0.0012 * i
+        tension += amp * pleat(z - pull, r) * bell(rise - start, breadth)
+    tension *= strength * (0.66 + 0.34 * abs(c)) * (0.82 + 0.18 * cos(a * 6 + 1))
+    # Cloth draws in under the curved flank and under the rear plate.
+    press = 0.0052 * bell(z - 1.410, 0.042) * bell(rise - 0.89, 0.175)
+    press += 0.0047 * bell(z - 1.428, 0.033) * bell(rise - 0.77, 0.11)
+    press += 0.0035 * bell(z - 1.485, 0.042) * bell(rise - 0.515, 0.168) * max(0, -c)
+    return p + Vector((s, -c, 0)) * (tension - press * strength)
+
+
 def build(materials):
     part = Part("Spine", materials)
-    rows = sweep(cut, 121, 68)
+    rows = sweep(quilt, 201, 106)
     part.grid("Gambeson", rows, "twill", closed=True, wall=0.0015)
     self_binding(part, "NeckBinding", rows[0])
-    self_binding(part, "YokeBinding", [cut(0.285, 2 * pi * i / 90) for i in range(90)], 0.0019)
+    self_binding(part, "YokeBinding", [quilt(0.285, 2 * pi * i / 90) for i in range(90)], 0.0019)
     for side, label in ((-1, "R"), (1, "L")):
         # One bound seam circles the arm opening and runs across the shoulder yoke.
         edges = []
         for i in range(81):
             a = 2 * pi * i / 80
             t = 0.488 + 0.147 * cos(a)
-            p = cut(t, side * (pi / 2 + 0.72 * sin(a)))
+            p = quilt(t, side * (pi / 2 + 0.72 * sin(a)))
             edges.append(p + Vector((side * 0.0007, 0, 0)))
         seam(part, "SleeveSeat." + label, edges, 0.0021)
-        path = [cut(j * 0.341 / 46, side * (pi / 2 - 0.16 * sin(pi * j / 46))) for j in range(47)]
+        path = [quilt(j * 0.341 / 46, side * (pi / 2 - 0.16 * sin(pi * j / 46))) for j in range(47)]
         seam(part, "Yoke." + label, path, 0.00145)
     for j, a in enumerate((0, 0.55, -0.55, pi / 2, -pi / 2, pi - 0.64, pi, pi + 0.64)):
         line = []
@@ -86,7 +133,7 @@ def build(materials):
             start = 0.635 if j in (3, 4) else 0.285
             t = start + i * (1 - start) / 80
             lift = 0.00087 * Vector((sin(a), -cos(a), 0))
-            line.append(cut(t, a + sin(2 * a) * 0.085 * cos(t * 6.5)) + lift)
+            line.append(quilt(t, a + sin(2 * a) * 0.085 * cos(t * 6.5)) + lift)
         seam(part, f"Tailoring.{j}", line, 0.00157)
     self_binding(part, "LowerBinding", rows[-1])
     part.origins({"Spine": (0, 0.007, 1.178)})

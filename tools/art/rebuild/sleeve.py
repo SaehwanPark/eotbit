@@ -2,8 +2,9 @@
 
 from math import cos, pi, sin
 
-from forge import Part, sample, spline
 from mathutils import Vector
+
+from forge import Part, sample, spline
 from tailor import bell, pleat, seam, self_binding, surface, sweep
 
 # Vertical station, humerus/radius offsets, radial width, biceps and triceps, in mm.

@@ -6,8 +6,9 @@ One half is drawn at a time. The leading ridge is a crease, not a separate crest
 
 from math import cos, pi, sin
 
-from forge import Part, lerp, spline, tensor
 from mathutils import Vector
+
+from forge import Part, lerp, spline, tensor
 
 SCALE = 0.24 / 414
 CROWN = 1.90

@@ -50,7 +50,7 @@ def build(materials):
     pivots = {}
     for side, label in ((1, "L"), (-1, "R")):
         hand = Hand(part, side, label)
-        hand.leather()
+        hand.leather(pressed=True)
         hand.plates()
         grasp(hand)
         pivots[part.bone] = hand.wrist

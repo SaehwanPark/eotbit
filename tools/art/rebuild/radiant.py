@@ -3,9 +3,10 @@
 import itertools
 from math import cos, pi, sin
 
+from mathutils import Vector
+
 from forge import Part, sample
 from hilt import MOUTH
-from mathutils import Vector
 from studio import cull_backfaces
 from surfaces import paint
 

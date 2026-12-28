@@ -3,8 +3,9 @@
 import itertools
 from math import cos, pi, sin
 
-from forge import Part, lerp, sample
 from mathutils import Vector
+
+from forge import Part, lerp, sample
 from tailor import bell, self_binding
 from trousers import ANKLE
 
@@ -128,8 +129,9 @@ class Boot:
         limits = ((-0.95, -0.43), (-0.34, 0.34), (0.43, 0.95))
         left, right = limits[strip + 1]
         rows = []
-        for j in range(6):
-            u = lerp(a, b, j / 5)
+        for j in range(9):
+            t0 = j / 8
+            u = lerp(a, b, t0)
             row = []
             for e, t in (
                 (0.05, 0),
@@ -141,12 +143,18 @@ class Boot:
                 (0, 0.97),
                 (0, 0.15),
             ):
-                q = lerp(left, right, e)
-                shift = (2.6 - 4.5 * abs(q)) * (1 if u > 5 else -1)
+                corner = (2 * t0 - 1) ** 6
+                fillet = 0.092 * corner + 0.026 * abs(2 * t0 - 1) ** 2
+                q = lerp(left, right, lerp(fillet, 1 - fillet, e))
+                # The central groove widens under the ball of the foot. A
+                # rounded chevron pushes grit out towards the two side channels.
+                q += 0.048 * sin((u + 18) * 0.089) * (1 - abs(q))
+                shift = (2.15 - 8.65 * q * q) * (1 if u > 5 else -1)
+                shift *= 0.98 - 0.58 * bell(u - 221, 18) - 0.64 * bell(u + 76, 18)
                 uu = u + shift
                 x = width(uu, q)
                 ground = rise(uu) + max(0, 9 * bell(uu - 29, 27) - 0.6) + 1.8 * max(0, abs(q) - 0.3) ** 2
-                h = lerp(ground, self.base(uu, x) + 1.2, t)
+                h = lerp(ground + 0.89 * corner, self.base(uu, x) + 1.2, t)
                 row.append(self.point(x, uu, h))
             rows.append(row)
         name = f"Tread{index}.{self.label}{strip}"
@@ -168,9 +176,14 @@ class Boot:
         _, _, top = last(u)
         floor = self.base(u, x) + 11.8
         c = max(0, cos(a))
-        h = lerp(floor, top, c**0.67)
+        low = bell(u - 184, 41)
+        h = lerp(floor, top - 4.1 * low, c ** (0.69 - 0.16 * low))
+        # A flattened toe box, with a narrow roll beside each metatarsal.
+        h += c * low * (1.04 * bell(q, 0.163) - 1.4 * bell(abs(q) - 0.48, 0.119))
         x += 1.5 * sin(3 * pi * q) * bell(u - 22, 75)
         incline = 1.4 * sin(0.23 * u + 0.78 * q) * bell(u - 50, 41)
+        if not offset:
+            incline += bell(u - 26, 28) * (1.4 * sin(0.40 * u - 2.3 * q) + 0.97 * sin(0.235 * u + 7 * q))
         return self.point(x + (offset + incline) * sin(a), u, h + (offset + incline) * c)
 
     def close_end(self, name, loop, heading, mat):
@@ -236,6 +249,10 @@ class Boot:
                     pad = offset
                     if name == "Instep":
                         pad -= 1.3 * (1 - t) ** 2
+                    if name != "Toe":
+                        # Lift the sloping edge clear of the neighbouring lame.
+                        pad += 4.6 * t**2 if name == "Bridge" else 6.7 * t**1.24
+                        pad += 0.94 * bell(q, 0.11)
                     row.append(self.upper(u, q * arc, pad))
                 rows.append(row)
             if name == "Toe":
@@ -309,8 +326,9 @@ class Boot:
                 a = 2 * pi * i / 52
                 s, c = sin(a), cos(a)
                 h = 204 - 33 * t - (9 + 9 * t) * abs(s) ** 3 + 4 * c
-                x = (54 + 4 * t) * s
-                u = (61 + 3 * t) * c + 2
+                h += 3.7 * bell(c - 1, 0.14) - 4.1 * bell(c + 1, 0.15) * t
+                x = (54 + 4 * t + 1.7 * bell(c, 0.4)) * s
+                u = (61.5 + 3 * t + 1.9 * abs(c) ** 14) * c + 2
                 row.append(self.point(x, u, h))
             rings.append(row)
         part.grid(

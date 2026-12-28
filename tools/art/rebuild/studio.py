@@ -91,10 +91,12 @@ def inspect(
     fine=False,
     roll=0,
     polarities=False,
+    unlit=True,
 ):
     """Linked instances, not turntable poses saved into the source asset."""
     # At zero bearing the lens sits on -Y. Positive pitch looks upward from below.
     n = len(angles)
+    rows = 2 if unlit else 1
     for obj in objects:
         obj.hide_render = True
     for i, bearing in enumerate(angles):
@@ -108,8 +110,10 @@ def inspect(
             @ Matrix.Rotation(radians(-bearing), 4, "Z")
             @ Matrix.Translation(-Vector(target))
         )
-        for row in (0, 1):
-            place = Matrix.Translation(((i - (n - 1) * 0.5) * span * aspect, 0, (0.5 - row) * span))
+        for row in range(rows):
+            place = Matrix.Translation(
+                ((i - (n - 1) * 0.5) * span * aspect, 0, (0.5 * (rows - 1) - row) * span)
+            )
             for source in objects:
                 copy = source.copy()
                 copy.hide_render = False
@@ -136,7 +140,7 @@ def inspect(
     room(scene)
     lens = bpy.data.cameras.new("Plate")
     lens.type = "ORTHO"
-    lens.ortho_scale = max(span * aspect * n, span * 2)
+    lens.ortho_scale = max(span * aspect * n, span * rows)
     eye = bpy.data.objects.new("Plate", lens)
     scene.collection.objects.link(eye)
     eye.location = (0, -12, 0)
@@ -148,7 +152,7 @@ def inspect(
     scene.cycles.max_bounces = 3
     scene.cycles.transparent_max_bounces = 4
     scene.render.resolution_x = round(n * pixels * aspect)
-    scene.render.resolution_y = 2 * pixels
+    scene.render.resolution_y = rows * pixels
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"

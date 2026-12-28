@@ -2,9 +2,11 @@
 
 from math import cos, pi, sin
 
+from mathutils import Vector
+
 from forge import Part, lerp, sample
 from hardware import rivet
-from mathutils import Vector
+from tailor import bell
 
 
 def leaf(side, u, t, lower):
@@ -25,6 +27,15 @@ def leaf(side, u, t, lower):
     z = lerp(top, rim, t) + corner
     x = (width + (0.001 if lower else 0.010) * u * sin(pi * t)) * sin(a)
     y = 0.006 - (depth + 0.007 * u) * cos(a)
+    if lower:
+        # Draw in the unsupported front corner. Lift the rear only where the
+        # thigh plate's sloping crown enters from below.
+        relief = 0.0151 * bell(u - 0.986, 0.186) * bell(t - 0.694, 0.34)
+        relief += 0.0047 * bell(u - 0.995, 0.217) * t
+        relief -= (0.0059 * t + 0.0196 * t**2) * bell(u - 0.064, 0.488)
+        relief += 0.005 * bell(u - 0.98, 0.212) * bell(t, 0.125)
+        x += sin(a) * relief
+        y -= cos(a) * relief
     return Vector((side * x, y, z))
 
 

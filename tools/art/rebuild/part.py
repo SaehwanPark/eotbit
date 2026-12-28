@@ -137,8 +137,8 @@ STUDIES = {
     },
     "belt": {
         "target": (0, 0.009, 1.186),
-        "span": 0.243,
-        "aspect": 1.65,
+        "span": 0.256,
+        "aspect": 1.90,
         "angles": (0, -90, 180, (229, 15)),
         "fine": True,
         "pixels": 338,
