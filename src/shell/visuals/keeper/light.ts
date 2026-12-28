@@ -7,6 +7,7 @@ import {
   SphereGeometry,
   Vector2,
   type Group,
+  type Scene,
 } from 'three';
 import { contactDepth } from '../../../simulation/enemyRuntime';
 import { emitLight } from '../../engine/bloom';
@@ -92,21 +93,29 @@ function surfaces(root: Group) {
   };
 }
 
-export function aperture(root: Group) {
+export function aperture(root: Group, scene: Scene) {
   const illuminate = surfaces(root);
   const halo = root.getObjectByName('Halo')!;
   const apertureLight = new PointLight(0xffffff, 0, 2.62, 2);
-  apertureLight.position.z = -0.558;
-  root.getObjectByName('BeamOrigin')!.add(apertureLight);
+  const mouth = root.getObjectByName('BeamOrigin')!;
   const contact = new PointLight(0xd4e7f3, 0, 1.25, 2);
-  root.add(contact);
   const fanLight = new PointLight(0x73ddff, 0, 1.74, 2);
   const bud = new Mesh(new SphereGeometry(1, 32, 20), new MeshBasicMaterial());
   const fan = root.getObjectByName('FanOrigin')!;
-  fan.add(fanLight, bud);
+  // The first sight of the keeper must not change the lighting shader
+  // on every stone of the road. Keep the lights registered and use the
+  // original ports for their world transforms, even after a rush.
+  scene.add(fanLight, contact, apertureLight);
+  fan.add(bud);
   emitLight(bud);
 
-  return (c: StoneCue) => {
+  return (c: StoneCue | null) => {
+    if (!c) {
+      fanLight.intensity = contact.intensity = apertureLight.intensity = 0;
+      return;
+    }
+    mouth.localToWorld(apertureLight.position.set(0, 0, -0.558));
+    fan.getWorldPosition(fanLight.position);
     const { night, force, armed, hit, brace, broken } = c;
     const shade = night ? garnet : azure;
     const active = broken || !c.active ? 0 : 1;
@@ -122,6 +131,7 @@ export function aperture(root: Group) {
     if (contact.position.lengthSq() < 1e-8) contact.position.z = -1;
     contact.position.setLength(contactDepth + 0.059);
     contact.position.y = -0.77 * c.drop;
+    root.localToWorld(contact.position);
     contact.intensity = 2.87 * hit * hit;
     illuminate('Eye', snow, light * (1.32 + force + 1.19 * fired));
     illuminate('Lip', azure, light * (0.87 + force));

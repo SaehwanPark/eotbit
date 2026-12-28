@@ -1,3 +1,4 @@
+import type { Pass } from '../windgap/pass';
 import { capital } from './capital';
 import { snow } from './snow';
 import { coordinates } from '../../../domain/world/crossings';
@@ -32,12 +33,13 @@ import type { Field } from '../../../simulation/field/field';
 import type { World } from '../../../simulation/worldRuntime';
 import { placeRocks, placeGrass } from './vegetation';
 
-function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
+function makeTile(terrain: Terrain, left: number, top: number, field: Field, pass: Pass | null) {
   const geometry = new BufferGeometry();
   const positions = [],
     normals = [],
     uv = [],
     blend = [],
+    fall = [],
     indices = [];
   const width = tileSize + 1;
   for (let row = 0; row < width; row++)
@@ -54,14 +56,14 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
       const cut = cliff ? 12 + Math.sin(x * 4 + z * 7) * 1.9 + Math.cos(z * 1.8 - x * 2.9) : 0;
       const y = gap ? -19 : terrain.getTerrainHeight(x, z) - cut;
       const edge = terrain.edgeDistance(x, z);
-      positions.push(
-        x,
+      const height =
         meadow && edge > 1.5
           ? Math.sin(x * 0.18 + z * 0.06) * Math.min((edge - 1.5) * 0.36, 1.7) -
-              Math.min((edge - 1.5) * 0.12, 1)
-          : y,
-        z,
-      );
+            Math.min((edge - 1.5) * 0.12, 1)
+          : y;
+      const rim = pass?.edge(x, z, height);
+      positions.push(x, rim?.y ?? height, z);
+      if (rim) fall.push(rim.shift);
       // 경계를 공유하는 정점은 이웃 타일에서도 같은 차분으로 법선을 얻는다.
       const dx = terrain.getTerrainHeight(x - 1, z) - terrain.getTerrainHeight(x + 1, z);
       const dz = terrain.getTerrainHeight(x, z - 1) - terrain.getTerrainHeight(x, z + 1);
@@ -69,7 +71,7 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
       normals.push(dx * inv, 2 * inv, dz * inv);
       uv.push(x / 6.6, (-z + (cliff ? y : 0)) / 6.6);
       blend.push(cliff ? -4 : terrain.stoneRatio(x, z) * (meadow ? 0.54 : 1));
-      if (row === tileSize || col === tileSize) continue;
+      if (row === tileSize || col === tileSize || pass?.covers(z)) continue;
       const i = row * width + col;
       indices.push(i, i + width, i + 1, i + 1, i + width, i + width + 1);
     }
@@ -78,6 +80,7 @@ function makeTile(terrain: Terrain, left: number, top: number, field: Field) {
   geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3));
   geometry.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   geometry.setAttribute('paving', new Float32BufferAttribute(blend, 1));
+  if (pass) geometry.setAttribute('fall', new Float32BufferAttribute(fall, 1));
   geometry.computeBoundingSphere();
   return geometry;
 }
@@ -140,7 +143,12 @@ function terrainMaterial(stone: Texture, grass: Texture, normal: Texture, stageO
   return material;
 }
 
-export async function createLandscape(scene: Scene, field: Field, foreground: Plane) {
+export async function createLandscape(
+  scene: Scene,
+  field: Field,
+  foreground: Plane,
+  pass: Pass | null = null,
+) {
   const loader = new TextureLoader().setPath('/highland/');
   const [sky, stone, normal, grass, rift] = await Promise.all([
     new HDRLoader().loadAsync('/highland/overcast_soil_puresky_1k.hdr'),
@@ -159,6 +167,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
     stageOne ? 0.0088 : field.layout.generatorVersion === 6 ? 0.005 : 0.0064,
   );
   const material = terrainMaterial(stone, grass, normal, stageOne);
+  pass?.rim(material);
   if (stageOne) {
     // 푸른 안개와 맞물리는 슬레이트 색을 잡되 인물 조명은 별도로 보존한다.
     material.color.setHex(0x9ab9c9);
@@ -219,16 +228,18 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
   const centers: Vector3[] = [];
   for (let x = terrain.minX; x < terrain.maxX; x += tileSize)
     for (let z = terrain.minZ; z < terrain.maxZ; z += tileSize) {
-      const tile = makeTile(terrain, x, z, field);
+      if (pass?.covers(z, tileSize)) continue;
+      const tile = makeTile(terrain, x, z, field, pass);
       const id = floor.addInstance(floor.addGeometry(tile));
       centers[id] = tile.boundingSphere!.center;
     }
   scene.add(floor);
-  if (!clouds) scene.add(ridges(field, grass));
-  placeRocks(scene, field, foreground, grass);
+  const hills = clouds ? null : ridges(field, grass);
+  if (hills) scene.add(hills);
+  placeRocks(scene, field, foreground, grass, pass);
   const platforms = createCrossings(scene, field, stone);
-  const wind = clouds || mine || ice || city ? null : placeGrass(scene, field);
-  const court = await createBossCourt(scene, field, field.monolith, foreground);
+  const wind = clouds || mine || ice || city ? null : placeGrass(scene, field, pass);
+  const court = await createBossCourt(scene, field, field.monolith, foreground, pass?.crest);
   const end = await createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
     if (uncut && material.clippingPlanes) {
@@ -244,6 +255,7 @@ export async function createLandscape(scene: Scene, field: Field, foreground: Pl
       const center = centers[i]!;
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
+    if (hills && pass) hills.position.y = -47 * pass.fade.value;
     fragments?.(world);
     clouds?.(world);
     city?.(world);

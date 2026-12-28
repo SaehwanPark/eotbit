@@ -1,0 +1,246 @@
+import { cornice, type Shelf } from './crown';
+import { outliers } from './spurs';
+import { Bed, centreZ, noiseField, ramp } from './range';
+
+// Northing from the keeper, distance to the road axis, elevation of the
+// gritstone lip, all in metres. The shelf breaks twice on either bank.
+type Survey = readonly [number, number, number][];
+const right: Survey = [
+  [-278, 75, -3],
+  [-163, 78, 7],
+  [-116, 110, 9],
+  [-91, 105, 2],
+  [-65, 87, 1.5],
+  [-32, 65, 6.1],
+  [2, 60, 5.9],
+  [36, 74, 8],
+  [73, 91, 10],
+  [100, 102, 1.3],
+  [131, 96, 4],
+  [151, 91, 4.3],
+  [177, 89, 2.3],
+  [203, 83, 3.2],
+  [217, 70, 3.04],
+  [232, 66, 3.1],
+  [258, 65, -1.4],
+  [281, 51, -3.74],
+  [338, 69, -6],
+];
+const left: Survey = [
+  [-302, 69, -2],
+  [-201, 99, 7.8],
+  [-160, 91, 7.2],
+  [-110, 81, -1],
+  [-72, 74, 1.4],
+  [-38, 63, 6.7],
+  [6, 69, 5.3],
+  [46, 79, 9.4],
+  [74, 75, 10.6],
+  [105, 97, 6.4],
+  [125, 101, 5],
+  [154, 103, 7],
+  [180, 97, 7.3],
+  [197, 91, 6],
+  [221, 96, 10.8],
+  [232, 88, 12.94],
+  [245, 79, 8],
+  [275, 76, 7],
+  [293, 68, -2],
+  [350, 49, -8],
+];
+const terraceRight: Survey = [
+  [-189, 59, -7],
+  [-127, 91, -4],
+  [-52, 42, -3.8],
+  [-8, 32, -5.7],
+  [25, 34, -1.8],
+  [43, 40, -1.66],
+  [64, 58, -4.1],
+  [97, 74, -1.5],
+  [127, 68, -2.25],
+  [149, 63, -1.83],
+  [177, 54, -3.31],
+  [192, 47, -5.4],
+  [217, 53, -3.3],
+  [263, 63, -13],
+];
+const terraceLeft: Survey = [
+  [-212, 46, -9],
+  [-146, 47, -1],
+  [-103, 56, -0.4],
+  [-64, 41, -4.3],
+  [-40, 32, -2],
+  [2, 38, 1.3],
+  [28, 35, -3],
+  [58, 47, -0.82],
+  [70, 64, 1.1],
+  [105, 70, -0.81],
+  [134, 66, -2.75],
+  [166, 76, -4.4],
+  [193, 65, -5.31],
+  [211, 42, -6.1],
+  [240, 41, -3.2],
+  [259, 52, -7],
+];
+const distantEast: Survey = [
+  [-303, 154, 14],
+  [-185, 166, 22],
+  [-123, 123, 17],
+  [-96, 149, 23],
+  [-35, 132, 17],
+  [6, 164, 22],
+  [87, 153, 12],
+  [169, 155, 10],
+  [208, 158, 12],
+  [238, 151, 14.1],
+  [258, 147, 13.5],
+  [267, 144, 5],
+  [289, 146, 4.97],
+  [316, 123, 1],
+  [356, 121, -5.4],
+  [418, 118, -8],
+];
+const distantWest: Survey = [
+  [-320, 139, -3],
+  [-270, 162, 11],
+  [-171, 135, 15],
+  [-114, 116, 9],
+  [-30, 152, 16],
+  [37, 147, 19],
+  [89, 138, 13],
+  [133, 141, 13],
+  [208, 152, 16],
+  [224, 151, 23],
+  [247, 148, 25.34],
+  [259, 145, 25],
+  [305, 141, 17],
+  [341, 135, 17.6],
+  [375, 130, 21.07],
+  [391, 125, 23.9],
+  [404, 116, 12.4],
+  [423, 93, 2],
+];
+
+function sample(line: Survey, t: number) {
+  const at = line.findIndex(([z]) => z > t);
+  if (at === 0) return line[0]!;
+  if (at < 0) return line[line.length - 1]!;
+  const a = line[at - 1]!,
+    b = line[at]!;
+  const mix = (t - a[0]) / (b[0] - a[0]);
+  const weight = mix * 0.71 + 0.29 * ramp(0, 1, mix);
+  return [t, a[1] + weight * (b[1] - a[1]), a[2] + weight * (b[2] - a[2])] as const;
+}
+
+export function shelves() {
+  const bed = new Bed();
+  const noise = noiseField(81221);
+  const mantle: Shelf[] = [];
+  function cliff(line: Survey, sign: number, scale: number, spacing: number) {
+    const begin = line[0]![0],
+      end = line.at(-1)![0];
+    const count = Math.ceil((end - begin) / spacing);
+    const profiles = [
+      [-61, -10],
+      [-36, -8],
+      [-26, -5],
+      [-23, -3.7],
+      [-20, -3.1],
+      [-17, -2.65],
+      [-14, -2.6],
+      [-12, -2.48],
+      [-11, -2.01],
+      [-10.5, -1.23],
+      [-8.9, -1.18],
+      [-7.1, -1.04],
+      [-5.61, -0.76],
+      [-4.03, -0.72],
+      [-2.88, -0.53],
+      [-1.61, -0.4],
+      [-0.86, -0.34],
+      [-0.26, -0.13],
+      [0, 0.29],
+      [0.06, 1.2],
+      [0.09, 2.46],
+      [0.26, 4.88],
+      [0.57, 8],
+      [0.73, 11],
+      [0.87, 15],
+      [1.06, 21],
+      [1.08, 29],
+      [0.22, 39],
+      [-4, 47],
+      [-19, 56],
+      [-62, 60],
+    ] as const;
+    const last = new Int32Array(profiles.length);
+    for (let i = 0; i <= count; i++) {
+      const t = begin + ((end - begin) * i) / count;
+      const [, span, crest] = sample(line, t);
+      const s = t + 137 * sign + span * 0.207;
+      const uplift =
+        (noise(s * 0.049, span * 0.061) * 0.976 + noise(s * 0.16, span * 0.15) * 0.411) * scale;
+      const saw = noise(s * 0.459, 4.658) * 0.226 + noise(s * 1.27, 9.43) * 0.116;
+      const divide = ramp(0.42, 0.87, noise(0.146 * s, 2.31));
+      let lower = 0;
+      for (let j = 0; j < profiles.length; j++) {
+        const [h, out] = profiles[j]!;
+        const face = h < 0 ? 1 : ramp(10, 0, out);
+        const a = s - 0.13 * h + noise(h * 0.23, s * 0.222) * 0.52;
+        const w = h + noise(a * 0.18, h * 0.1) * 0.51 + uplift;
+        const seam = (1 - ramp(0.039, 0.196, Math.abs(noise(a * 0.299, w * 0.03)))) * 0.85;
+        const crack =
+          noise(a * 0.427, w * 0.076) + noise(a * 1.02, w * 0.328) * 0.398 - 0.876 * seam;
+        const rib = noise(0.13 * a, w * 0.031) * 1.46 + noise(0.068 * a, w * 0.041) * 1.81;
+        const veil = noise(0.561 * a, w * 1.07) * 0.269 + noise(1.31 * a, w * 1.11) * 0.139;
+        const widening = out * scale + face * (0.765 * crack + rib + veil + divide * 1.84);
+        const sloping =
+          noise((s + out) * 0.046, out * 0.06) * 1.31 + noise(s * 0.33, out * 0.36) * 0.197;
+        const depth =
+          crest +
+          uplift +
+          0.89 * saw +
+          Math.min(h, 0) * scale +
+          Math.max(0, h) +
+          (face * 0.17 * crack + (1 - face) * sloping) -
+          divide * (1.23 * face + 0.553);
+        const north = t + 0.135 * crack + noise(t * 0.074, 0.46 * out) * 0.236;
+        const cover = ramp(
+          -0.62,
+          0.33,
+          noise(0.077 * s, 0.186 * out) + 0.321 * noise(s * 0.491, out),
+        );
+        const roots = h > -0.18 ? 0.15 + 0.84 * cover : h > -0.7 ? 0.25 : 0.041;
+        if (
+          scale <= 1.1 &&
+          j >= 18 &&
+          j <= 23 &&
+          Math.abs(t) < 232 &&
+          cover < 0.67 &&
+          noise(2.74 * s, 1.72 * j) > 0.357
+        ) {
+          mantle.push([sign * (span + widening), depth, centreZ - north]);
+        }
+        const shade =
+          (0.96 - 0.33 * seam * face + 0.081 * crack - 0.28 * divide) *
+          (0.58 + 0.42 * ramp(-21, -6, h));
+        const index = bed.vertex(sign * (span + widening), depth, centreZ - north, roots, shade);
+        if (i && j) {
+          if (sign < 0) bed.join(lower, index - 1, last[j]!, index);
+          else bed.join(index - 1, lower, index, last[j]!);
+        }
+        lower = last[j]!;
+        last[j] = index;
+      }
+    }
+  }
+  cliff(distantEast, 1, 1.56, 1.16);
+  cliff(distantWest, -1, 1.78, 1.2);
+  cliff(left, -1, 1, 0.68);
+  cliff(right, 1, 1.1, 0.67);
+  cliff(terraceLeft, -1, 0.71, 0.35);
+  cliff(terraceRight, 1, 0.8, 0.37);
+  outliers(bed);
+  cornice(bed, mantle);
+  return bed.geometry();
+}

@@ -35,7 +35,7 @@ export async function keeper(scene: Scene, world: World) {
   const root = gltf.scene;
   root.name = 'WindriseKeeper';
   const { points, links } = bind(root);
-  const light = aperture(root);
+  const light = aperture(root, scene);
   const bearing = new Bearing();
   const streaks = wake(scene, root);
   const boss = world.field!.monolith;
@@ -44,6 +44,7 @@ export async function keeper(scene: Scene, world: World) {
   function update() {
     root.visible = !world.campaign!.data.bosses.monolith && Math.abs(world.z - boss.z) < 88;
     if (!root.visible) {
+      light(null);
       streaks(false);
       return;
     }

@@ -1,3 +1,4 @@
+import type { Pass } from '../windgap/pass';
 import { boulder } from './boulder';
 import { weather } from '../grain';
 import {
@@ -34,7 +35,13 @@ function brokenPillar() {
   return shape;
 }
 
-export function placeRocks(scene: Scene, field: Field, foreground: Plane, texture: Texture) {
+export function placeRocks(
+  scene: Scene,
+  field: Field,
+  foreground: Plane,
+  texture: Texture,
+  pass: Pass | null = null,
+) {
   const { layout, terrain } = field;
   const next = mulberry32(worldSeeds(layout.masterSeed).props);
   const pose = new Object3D();
@@ -62,6 +69,8 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane, textur
   split.flatShading = false;
   split.vertexColors = true;
   weather(split, 'broken');
+  pass?.recede(stone);
+  pass?.recede(split);
   const outcrops = [
     new InstancedMesh(boulder(2026, 'slab'), split, layout.props.length),
     new InstancedMesh(boulder(127, 'crag'), split, layout.props.length),
@@ -81,8 +90,13 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane, textur
     pose.scale.set(radius, height, radius * 0.88);
     pose.rotation.set(next() * 0.18 - 0.09, yaw, (next() - 0.5) * (pillar ? 0.27 : 1.2));
     pose.updateMatrix();
-    mesh.setColorAt(mesh.count, tint.set(0x9aa9b2).multiplyScalar(0.66 + next() * 0.45));
-    mesh.setMatrixAt(mesh.count++, pose.matrix);
+    // Keep advancing the seeded stream even on the replaced strip.
+    const local = pass?.inPass(z);
+    tint.set(0x9aa9b2).multiplyScalar(0.66 + next() * 0.45);
+    if (!local) {
+      mesh.setColorAt(mesh.count, tint);
+      mesh.setMatrixAt(mesh.count++, pose.matrix);
+    }
     for (let i = 0; i < 3; i++) {
       const theta = next() * 2 * Math.PI,
         r = radius * next();
@@ -91,7 +105,9 @@ export function placeRocks(scene: Scene, field: Field, foreground: Plane, textur
       pose.scale.set(size, size * (0.5 + next()), size);
       pose.rotation.set(next(), theta, next());
       pose.updateMatrix();
-      rubble.setColorAt(rubble.count, tint.set(0x9ba9b2).multiplyScalar(0.55 + next() * 0.43));
+      tint.set(0x9ba9b2).multiplyScalar(0.55 + next() * 0.43);
+      if (local) continue;
+      rubble.setColorAt(rubble.count, tint);
       rubble.setMatrixAt(rubble.count++, pose.matrix);
     }
   }
@@ -152,7 +168,7 @@ function vergeGap(x: number, z: number) {
   return Math.abs(depth - 14) < halfGap || Math.abs(depth / 1.75 - 14) < halfGap;
 }
 
-export function placeGrass(scene: Scene, field: Field) {
+export function placeGrass(scene: Scene, field: Field, pass: Pass | null = null) {
   const { terrain, layout } = field;
   const next = mulberry32(worldSeeds(layout.masterSeed).props ^ 0x1bea523);
   const blades = tuft(next);
@@ -192,7 +208,7 @@ export function placeGrass(scene: Scene, field: Field) {
       pose.scale.setScalar(0.47 + next() * 0.82);
       color.set(next() < 0.6 ? 0x778161 : 0x7f9077).multiplyScalar(0.7 + next() * 0.47);
       // 색까지 뽑고 솎아 다음 군락의 위치와 색을 보존한다.
-      if (opening && vergeGap(x, z)) continue;
+      if (pass?.inPass(z) || (opening && vergeGap(x, z))) continue;
       pose.updateMatrix();
       mesh.setMatrixAt(mesh.count, pose.matrix);
       mesh.setColorAt(mesh.count++, color);

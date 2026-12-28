@@ -1,0 +1,75 @@
+import { Mesh, MeshStandardMaterial, PlaneGeometry, type Texture } from 'three';
+import { wash } from './rain';
+
+// Wind ripples only appear where the rain can sit below a flag. The
+// surface is cut by the actual depth buffer of the dressed stone rims.
+export function pools(environment: Texture) {
+  const time = { value: 0 };
+  const mat = new MeshStandardMaterial({
+    color: 0x202b30,
+    roughness: 0.084,
+    envMap: environment,
+    envMapIntensity: 2.38,
+    transparent: true,
+    depthWrite: false,
+  });
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms['windAt'] = time;
+    const pos = 'varying vec2 poolPoint;\n';
+    shader.vertexShader =
+      pos +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n poolPoint=position.xz;',
+      );
+    shader.fragmentShader =
+      pos +
+      'uniform float windAt;\n' +
+      wash +
+      shader.fragmentShader
+        .replace(
+          '#include <map_fragment>',
+          `
+      vec2 p=poolPoint;
+      float road=1.-smoothstep(1.57,3.16,abs(p.x));
+      float court=1.-smoothstep(6.01,10.41,length(p-vec2(0.,-192.)));
+      float margin=max(road,court*.845);
+      float narrow=.153*(seep(10.051*p)-.5);
+      float depth=runnel(p)+narrow+.076*margin;
+      float cover=smoothstep(.694,.786,depth)*margin;
+      if(cover<.006) discard;
+      diffuseColor.a*=.831*cover;
+      `,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `
+      vec2 a=p*vec2(11.36,37.67)+vec2(.813,1.118)*windAt;
+      float ripple=seep(a)+.62*seep(1.62*a-2.046*windAt)-.81;
+      ripple+=.281*(seep(a*2.423)-.5);
+      float transverse=seep(a.yx*.79+4.33)-.5;
+      vec3 bend=vec3(.091*transverse+.026*ripple,1.,.138*ripple);
+      normal=normalize(mat3(viewMatrix)*bend);
+      `,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `
+      outgoingLight=outgoingLight/(1.+outgoingLight*.698);
+      #include <opaque_fragment>
+      `,
+        );
+  };
+  const water = new Mesh(
+    new PlaneGeometry(24, 122).rotateX(-Math.PI / 2).translate(0, -0.0044, -188),
+    mat,
+  );
+  water.receiveShadow = true;
+  water.renderOrder = -23;
+  return {
+    water,
+    update(tick: number) {
+      time.value = tick / 60;
+    },
+  };
+}

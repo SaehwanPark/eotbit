@@ -1,0 +1,45 @@
+import type { Terrain } from '../../../domain/world/terrain';
+import { centreZ, noiseField, ramp } from './range';
+
+// Border rows are shared with the neighbouring metre tiles. The usable
+// plane, all props and both margins of the road remain simulation-owned.
+export const south = -112,
+  north = -259;
+export const inPass = (z: number) => z > north && z < south;
+export const onset = (z: number) => ramp(north, north + 17, z) * ramp(south, south - 18, z);
+export const viewOfPass = (z: number) => ramp(-288, -239, z) * ramp(-73, -134, z);
+export const dial = 2.127;
+const hill = noiseField(716);
+const stems = noiseField(7731);
+const marl = noiseField(75451);
+
+export function paving(x: number, z: number) {
+  const width = 2.296 + 0.783 * hill(x * 0.14, z * 0.24) + 0.269 * marl(x * 0.69, z * 0.611);
+  const circle =
+    Math.hypot(x, z - centreZ) -
+    8.21 -
+    2.093 * hill(x * 0.122, z * 0.163) -
+    1.253 * marl(x * 0.244, z * 0.241);
+  const lane = Math.abs(x) - width;
+  const fork = Math.hypot(x, z + 126) - 10.5 + 1.436 * hill(x * 0.22, z * 0.236);
+  const ford = Math.hypot(x, z + 246) - 6.97 + 1.105 * marl(x * 0.4, z * 0.138);
+  return Math.min(circle, lane, fork, ford);
+}
+
+export function sward(x: number, z: number) {
+  const gap = paving(x, z);
+  const turf =
+    0.46 * stems(0.778 * x, 0.732 * z) +
+    0.64 * hill(x * 0.399, z * 0.493) +
+    0.23 * marl(1.737 * x, 1.696 * z);
+  return ramp(-1.26, 0.9, gap + 0.73 * turf) * ramp(-0.581, 0.512, turf);
+}
+
+export function grade(terrain: Terrain, x: number, z: number) {
+  const y = terrain.getTerrainHeight(x, z);
+  const edge = terrain.edgeDistance(x, z);
+  const fall = ramp(1.42, 5.64, edge);
+  const lip = hill(x * 0.485, z * 0.477) * 0.184 + marl(x * 1.828, z * 1.317) * 0.127;
+  const worn = ramp(1.16, 2.88, edge);
+  return y + lip * worn - fall * (2.43 + 0.992 * hill(x * 0.216, z * 0.296));
+}

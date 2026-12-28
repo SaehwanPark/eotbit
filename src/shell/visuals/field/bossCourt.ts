@@ -111,12 +111,12 @@ export function gate(eaves = false) {
   return parts.mesh();
 }
 
-function revealBoots(material: MeshBasicMaterial) {
+function revealBoots(material: MeshBasicMaterial, gorge: boolean) {
   const shins = new Vector3();
   material.onBeforeCompile = (shader) => {
     shader.uniforms['shins'] = { value: shins };
     // 시선과의 거리를 면 안에서 구해야 원통의 성긴 꼭짓점 사이에서도 양발이 드러난다.
-    const varying = 'varying vec3 vSightOffset;\n';
+    const varying = 'varying vec3 vSightOffset; varying vec2 frontier;\n';
     shader.vertexShader =
       varying +
       'uniform vec3 shins;\n' +
@@ -124,6 +124,7 @@ function revealBoots(material: MeshBasicMaterial) {
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vec3 offset = (modelMatrix * vec4(position, 1.)).xyz - shins;
+        frontier=vec2(length(offset.xz),position.y+.445);
         vSightOffset = cross(normalize(cameraPosition - shins), offset);`,
       );
     // 원통 바깥에서 보는 앞면만 걷는다. 안쪽에서 보는 경계와 별도 바닥 선은 그대로 둔다.
@@ -132,26 +133,43 @@ function revealBoots(material: MeshBasicMaterial) {
       shader.fragmentShader.replace(
         '#include <color_fragment>',
         `#include <color_fragment>
-        if (gl_FrontFacing) diffuseColor.a *= smoothstep(.52, 1.35, length(vSightOffset));`,
+        if (gl_FrontFacing) diffuseColor.a *= smoothstep(.52, 1.35, length(vSightOffset));
+        ${
+          gorge
+            ? `
+        // Leave the playable radius on the ground. Only the part of the
+        // boundary within reach should rise above it like a curtain.
+        float nearEdge = 1.-smoothstep(2.7,12.7,frontier.x);
+        float air = smoothstep(.05,.89,frontier.y);
+        float wake=exp(-frontier.y*9.1);
+        diffuseColor.a *= mix(.434*wake,1.-.49*air,nearEdge);`
+            : ''
+        }`,
       );
   };
   return shins;
 }
 
-export async function createBossCourt(scene: Scene, field: Field, boss: Boss, foreground: Plane) {
+export async function createBossCourt(
+  scene: Scene,
+  field: Field,
+  boss: Boss,
+  foreground: Plane,
+  crest?: Group,
+) {
   const { arena } = boss;
   const entry = bossDoor(field.layout.graph, arena);
   const firstGate =
     field.layout.generatorVersion === plainVersion &&
     field.layout.stageId === 1 &&
     boss.kind === 'monolith';
-  const pillars = gate(firstGate);
+  const pillars = crest ?? gate(firstGate);
   const angle = Math.atan2(entry.x - arena.x, entry.z - arena.z);
   pillars.position.set(entry.x, arena.elevation, entry.z);
   pillars.rotation.y = angle;
-  pillars.material.clippingPlanes = [foreground];
+  if (pillars instanceof Mesh) pillars.material.clippingPlanes = [foreground];
   // 기존 문과 같은 원점·회전·전경 절단면을 적용한다. 부조가 없어도 문의 위치와 통로는 남는다.
-  if (firstGate) {
+  if (firstGate && !crest) {
     try {
       const relief = part(await loadModel('gateway.glb'), 'Gateway');
       relief.material.clippingPlanes = [foreground];
@@ -161,8 +179,16 @@ export async function createBossCourt(scene: Scene, field: Field, boss: Boss, fo
       console.warn('[model] gateway.glb fallback', error);
     }
   }
-  const marks = paving(arena.flatRadius);
-  marks.position.set(arena.x, arena.elevation + 0.014, arena.z);
+  // The actual edge is the only luminous ground band here. The
+  // fitted stone dial replaces the old decorative concentric rings.
+  const edge = arena.flatRadius - 0.6;
+  const marks = crest
+    ? new Mesh(
+        new RingGeometry(edge - 0.054, edge + 0.027, 256).rotateX(-Math.PI / 2),
+        new MeshBasicMaterial({ color: 0xafcfda }),
+      )
+    : paving(arena.flatRadius);
+  marks.position.set(arena.x, arena.elevation + (crest ? 0.031 : 0.014), arena.z);
   if (field.layout.stageId === 2) {
     if (boss.kind === 'eclipse') marks.rotation.z = Math.atan(0.028);
     else marks.position.y = -1;
@@ -171,7 +197,6 @@ export async function createBossCourt(scene: Scene, field: Field, boss: Boss, fo
   marks.material.forceSinglePass = true;
   marks.material.opacity = 0.52;
   marks.material.depthWrite = false;
-  const edge = arena.flatRadius - 0.6;
   const boundary = new Mesh(
     new CylinderGeometry(edge, edge, 0.89, 96, 1, true),
     new MeshBasicMaterial({
@@ -184,7 +209,7 @@ export async function createBossCourt(scene: Scene, field: Field, boss: Boss, fo
     }),
   );
   boundary.position.set(arena.x, arena.elevation + 0.43, arena.z);
-  const shins = firstGate ? revealBoots(boundary.material) : null;
+  const shins = firstGate ? revealBoots(boundary.material, !!crest) : null;
   scene.add(pillars, marks, boundary);
   // 들머리에서 봤던 일식이 정상의 문 바로 위에 남는다.
   if (boss.kind === 'eclipse' && field.layout.stageId === 1) {
@@ -206,6 +231,7 @@ export async function createBossCourt(scene: Scene, field: Field, boss: Boss, fo
       (boss.active && boss.arena === arena) || (boss.kind === 'eclipse' && !!field.night?.active);
     if (boundary.visible) shins?.set(x, ground + 0.32, z);
     marks.visible = Math.abs(z - arena.z) < 105;
+    if (crest) marks.material.opacity = boundary.visible ? 0.55 : 0.194;
     pillars.visible =
       marks.visible || (field.layout.generatorVersion === 6 && Math.abs(z - arena.z) < 225);
   };
