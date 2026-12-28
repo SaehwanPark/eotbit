@@ -2,10 +2,16 @@
 // Coordinates here are X and Z, increasing clockwise from +X.
 import { mulberry32 } from '../../../domain/shared/prng';
 import { dial, north, paving, south } from './banks';
-import { centreZ, turn } from './range';
+import { centreZ, noiseField, ramp, turn } from './range';
 
 export type Corner = { x: number; z: number };
 type Flag = (loop: Corner[], dressed: boolean) => void;
+// Direction of the exposed bedding. The surviving dressed centre is
+// surrounded by a broken apron. At the old wall more of the bed shows.
+export const exposed = (x: number, z: number) =>
+  ramp(-225, -212, z) *
+  ramp(-111, -119, z) *
+  ramp(dial + 0.05, dial + 0.98, Math.hypot(x, z - centreZ));
 const origin = (x: number, z: number) => ({ x, z });
 
 function keep(poly: Corner[], u: number, v: number, w: number) {
@@ -83,28 +89,50 @@ export function lay(stamp: Flag) {
       ),
     );
   });
+  const joint = noiseField(619);
+  const skip = mulberry32(8523);
+  const buried = seeds.map((row, j) =>
+    row.map(({ x, z }, i) => {
+      // Remove centres in transverse runs to uncover longer slabs while
+      // keeping at least one centre in each two by two group.
+      const gap = exposed(x, z) * (0.37 + 0.363 * joint(x * 0.194, z * 0.528));
+      return (j % 2 === 1 || i % 2 === 1) && skip() < gap;
+    }),
+  );
   for (let j = 2; j < rows - 2; j++)
     for (let i = 2; i < width - 2; i++) {
       const { x, z } = seeds[j]![i]!;
       const radius = Math.hypot(x, z - centreZ);
-      if (z < north + 2 || z > south - 2 || radius < dial || paving(x, z) > 2.3) continue;
+      if (buried[j]![i] || z < north + 2 || z > south - 2 || radius < dial || paving(x, z) > 2.3)
+        continue;
       let p = [
-        origin(x - 2, z - 2),
-        origin(x + 2, z - 2),
-        origin(x + 2, z + 2),
-        origin(x - 2, z + 2),
+        origin(x - 3, z - 3),
+        origin(x + 3, z - 3),
+        origin(x + 3, z + 3),
+        origin(x - 3, z + 3),
       ];
-      for (let b = j - 2; b <= j + 2; b++)
-        for (let a = i - 2; a <= i + 2; a++) {
+      const radiusCells = exposed(x, z) > 0 ? 4 : 2;
+      for (let b = Math.max(j - radiusCells, 0); b <= Math.min(rows - 1, j + radiusCells); b++)
+        for (
+          let a = Math.max(i - radiusCells, 0);
+          a <= Math.min(seeds[j]!.length - 1, i + radiusCells);
+          a++
+        ) {
           const other = seeds[b]![a]!;
           const u = other.x - x,
             v = other.z - z;
-          if ((i === a && j === b) || Math.hypot(other.x, other.z - centreZ) < dial) continue;
+          if (
+            buried[b]![a] ||
+            (i === a && j === b) ||
+            Math.hypot(other.x, other.z - centreZ) < dial
+          )
+            continue;
           // A weighted cut along the grain gives long flagstones and
           // smaller infill. Both sides of every joint use the same line.
           const strength = wear[j]![i]! - wear[b]![a]!;
-          const across = 0.724 * u + 0.061 * v,
-            along = v + 0.061 * u;
+          const fault = exposed((x + other.x) / 2, (z + other.z) / 2);
+          const across = (0.724 - 0.273 * fault) * u + (0.061 + 0.059 * fault) * v,
+            along = v + (0.061 + 0.059 * fault) * u;
           p = keep(
             p,
             across,
@@ -115,7 +143,11 @@ export function lay(stamp: Flag) {
       if (radius < dial + 1.8)
         p = keep(p, -x, centreZ - z, -radius * dial + (centreZ - z) * centreZ);
       if (p.length < 3) continue;
-      if (next() < 0.284 && radius > dial + 1.24) {
+      const wearAt = exposed(x, z);
+      if (
+        next() < 0.284 + wearAt * (0.103 + 0.318 * joint(x * 0.588, z * 0.237)) &&
+        radius > dial + 1.24
+      ) {
         const angle = next() * turn,
           u = Math.cos(angle),
           v = Math.sin(angle);

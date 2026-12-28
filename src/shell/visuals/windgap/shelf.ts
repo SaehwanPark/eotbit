@@ -3,22 +3,14 @@ import type { Terrain } from '../../../domain/world/terrain';
 import { grade, north, onset, paving, south, sward } from './banks';
 import { pools } from './pools';
 import { flags } from './flags';
+import { apron } from './gravel';
 import { rain } from './rain';
 import { FlagBed, shelter } from './roots';
 import type { Fragment } from './remains';
 import { ramp } from './range';
 import type { PavingMaps } from './mineral';
 
-// Keep the two seams on exactly the previous one-metre triangular grid.
-// Outside the playable edge the new ground falls away into the gorge.
-export function border(terrain: Terrain, x: number, z: number) {
-  const edge = terrain.edgeDistance(x, z);
-  return edge > 1.5
-    ? Math.sin(x * 0.18 + z * 0.06) * Math.min((edge - 1.5) * 0.36, 1.7) -
-        Math.min((edge - 1.5) * 0.12, 1)
-    : terrain.getTerrainHeight(x, z);
-}
-
+// Interpolate the coarser, one-metre edge exactly on both seams.
 function earth(terrain: Terrain, shade: ReturnType<typeof shelter>) {
   const p: number[] = [],
     color: number[] = [],
@@ -77,9 +69,11 @@ export function ground(
     shade = shelter(pieces);
   const patch = new Group();
   const soil = new Mesh(earth(terrain, shade), rain(maps.soil, environment, true));
-  const slabs = new Mesh(flags(terrain, bed), rain(maps.slate, environment, false));
+  const chips: Fragment[] = [];
+  const slabs = new Mesh(flags(terrain, bed, chips), rain(maps.slate, environment, false));
   soil.receiveShadow = slabs.receiveShadow = true;
+  apron(terrain, bed, chips);
   const film = pools(environment);
   patch.add(soil, slabs, film.water);
-  return { patch, bed, shade, update: film.update };
+  return { patch, bed, shade, chips, update: film.update };
 }

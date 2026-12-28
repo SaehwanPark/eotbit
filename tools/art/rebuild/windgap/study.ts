@@ -14,6 +14,7 @@ import {
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
 import { outcrops } from '../../../../src/shell/visuals/windgap/outcrops';
+import { lintel } from '../../../../src/shell/visuals/windgap/lintel';
 import { meadow } from '../../../../src/shell/visuals/windgap/meadow';
 import { debris } from '../../../../src/shell/visuals/windgap/remains';
 import { ground } from '../../../../src/shell/visuals/windgap/shelf';
@@ -54,7 +55,7 @@ async function inspect() {
   });
   sun.shadow.normalBias = 0.023;
   sun.shadow.mapSize.set(1536, 1536);
-  const z = where === 'road' ? -154 : -185.68;
+  const z = where === 'road' ? -154 : where === 'entry' ? -121 : -185.68;
   sun.position.set(10, 15, z - 17);
   sun.target.position.set(0, 0, z);
   scene.add(sky, sun, sun.target);
@@ -86,7 +87,10 @@ async function inspect() {
       const soil = ground(field.terrain, await pavingMaps(), front.light, pieces);
       scene.add(soil.patch);
       if (piece !== 'slate') {
-        scene.add(outcrops(pieces, stone, front.light, new Plane(undefined, 800)));
+        const above = new Plane(undefined, 800);
+        const crest = lintel(stone, front.light, above);
+        crest.position.z = -170;
+        scene.add(outcrops([...pieces, ...soil.chips], stone, front.light, above), crest);
         if (piece === 'flora') scene.add(meadow(field.terrain, pieces, front.light, soil).plants);
       }
     }

@@ -10,8 +10,11 @@ export function escarpment(stone: Minerals) {
   const bank = new Group();
   const air = vapour();
   const clock = { value: 0 };
+  const fade = { value: 1 };
   const shader = new ShaderMaterial({
+    transparent: true,
     uniforms: {
+      fade,
       wetAir: { value: air },
       clock,
       grain: { value: stone.color },
@@ -29,6 +32,7 @@ export function escarpment(stone: Minerals) {
     fragmentShader: `
     varying vec3 samplePoint,facet,weathering;
     ${valleyAir}
+    uniform float fade;
     uniform sampler2D grain,cleavage;
     void section(vec3 p, inout vec3 n, inout vec3 c) {
       vec3 w=pow(abs(n),vec3(5.));
@@ -78,7 +82,7 @@ export function escarpment(stone: Minerals) {
       color*=weathering.y*(fill+day*max(0.,dot(n,sun)));
       float ridge=max(.0,dot(n,normalize(vec3(.64,.751,.215))));
       color+=pow(ridge,8.)*.053*vec3(.868,.91,.97)*local*(1.-turf)*weathering.y;
-      gl_FragColor=vec4(air(color,p),1.);
+      gl_FragColor=vec4(air(color,p),fade);
       #include <colorspace_fragment>
     }`,
   });
@@ -88,10 +92,15 @@ export function escarpment(stone: Minerals) {
   walls.frustumCulled = false;
   const viaduct = new Mesh(ruins(), shader);
   viaduct.frustumCulled = false;
+  mountains.renderOrder = -94;
+  walls.renderOrder = -93;
+  viaduct.renderOrder = -92;
   bank.add(mountains, walls, viaduct);
   return {
     bank,
-    update(tick: number) {
+    update(tick: number, amount = 1) {
+      fade.value = amount;
+      bank.visible = amount > 0;
       clock.value = tick / 60;
     },
   };

@@ -20,7 +20,7 @@
 
 훈련장 중앙의 1m 석판(`public/assets/slab.glb`)과 내장 색 맵은 [Blender 스크립트](tools/art/slab.py)로 직접 제작했다. 나머지 훈련장 바닥·석주·절벽, 검사의 몸체·망토와 검은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
-바람마루의 선돌지기 문 부조(`public/assets/gateway.glb`)는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. [문의 기둥과 두 겹 처마, 가운데 마름모와 바닥](src/shell/visuals/field/bossCourt.ts)은 Three.js 도형으로 만들었다.
+바람마루의 이전 선돌지기 문 부조(`public/assets/gateway.glb`)는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. [문의 기둥과 두 겹 처마, 가운데 마름모와 바닥](src/shell/visuals/field/bossCourt.ts)은 Three.js 도형으로 만들었다.
 
 훈련장과 바람마루 공명 드론의 두 외장 부품(`public/assets/drone.glb`)은 [Blender 스크립트](tools/art/drone.py)로 직접 만들었다. 드론의 코어와 발사구, 역할 표식, 다른 장의 드론과 로드 실패 시 대체 도형은 Three.js로 구성했다.
 
@@ -94,3 +94,5 @@
 [바람마루 검사](docs/graphics/r4/README.md)의 골격, 자세, 웨이트와 움직임은 엇빛에서 새로 만들었다. `public/assets/windrise.glb`에는 이 골격과 동작 아홉 개, 직접 제작한 표면과 재질을 담았다. glTF Transform의 WebP 변환과 MikkTSpace 접선 생성, meshoptimizer 압축을 거쳐 Three.js의 MeshoptDecoder로 읽는다. [meshoptimizer 라이선스](public/licenses/meshoptimizer.txt)를 배포본에 포함한다.
 
 [선돌지기](docs/graphics/r5/README.md)의 석판, 코어, 마개, 부유석과 글자 모양은 엇빛에서 새로 만들었다. [편집 원본](art/rebuild/keeper/)과 배포용 `public/assets/keeper.glb`에 쓰인 돌의 균열과 색·거칠기·법선 지도는 [Blender 제작 도구](tools/art/rebuild/keeper/)에서 직접 생성했다. 게임에는 시트나 원화의 픽셀을 포함하지 않는다. 검사와 같은 glTF 도구와 디코더를 사용한다.
+
+[바람마루 골짜기](docs/graphics/r6/README.md)의 입석과 파편은 [편집 원본](art/rebuild/windgap/)에서 `public/assets/windgap/cairns.glb`로 변환했다. [제작 도구](tools/art/rebuild/windgap/)로 구름의 산란과 석재·토양의 색, 요철, 거칠기를 직접 계산해 WebP로 담았다. 석판, 풀, 아치, 마름모, 절벽과 골짜기 안개는 [게임 코드](src/shell/visuals/windgap/)로 조형했다. 원화와 도판은 제작 참고용이다. 기존의 문과 바닥은 구간을 읽을 수 없을 때에도 동선을 보여 준다.

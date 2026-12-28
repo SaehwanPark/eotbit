@@ -69,7 +69,17 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
         })
     : null;
   const kit = first ? null : loadArmorKit();
-  const landscape = world.field ? await createLandscape(scene, world.field, foreground) : null;
+  const field = world.field;
+  const pass =
+    field && first && field.layout.generatorVersion === 6
+      ? await import('../visuals/windgap/pass')
+          .then((m) => m.createPass(scene, field, renderer, foreground))
+          .catch((error: unknown) => {
+            console.warn('[model] 바람마루 골짜기를 읽지 못해 기본 필드를 사용합니다.', error);
+            return null;
+          })
+      : null;
+  const landscape = field ? await createLandscape(scene, field, foreground, pass) : null;
   const shrines = world.field ? createShrines(scene, world, foreground) : null;
   const stones = await gate;
   const monolith = stones ?? (world.field ? createMonolith(scene, world) : null);
@@ -131,6 +141,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
   sun.shadow.mapSize.set(1536, 1536);
   const skyLight = new HemisphereLight(0xc8ecff, 0x8793ac, 1.67);
   scene.add(skyLight, sun, sun.target, actor.root);
+  pass?.reflect();
   const mine = world.field && [3, 7].includes(world.field.layout.stageId) ? mineLight(scene) : null;
   // 낮은 품질에서도 같은 해상도와 그림자를 쓴다. 판정 단서가 있는 메시까지 빼지 않는다.
   const composer = quality === 'low' ? null : createBloom(renderer, scene, camera);
@@ -172,6 +183,7 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
         skyLight.intensity *= factor;
         scene.backgroundIntensity *= factor;
       }
+      pass?.update(world, sun, skyLight, clear);
       landscape(world);
       shrines?.();
       monolith?.();

@@ -87,9 +87,9 @@ function seed(terrain: Terrain, rocks: Fragment[], bed: FlagBed) {
   const next = mulberry32(80172);
   const cloud = noiseField(187),
     variation = noiseField(331);
-  function clump(x: number, z: number, scale: number) {
+  function clump(x: number, z: number, scale: number, broken = false) {
     const edge = terrain.edgeDistance(x, z);
-    if (edge > 2.47 || onset(z) < 0.057 || paving(x, z) < -1.337) return;
+    if (edge > 2.47 || (!broken && (onset(z) < 0.057 || paving(x, z) < -1.337))) return;
     const hue = cloud(x * 0.276, z * 0.419);
     const yard = ramp(26, 18, Math.hypot(x, z - centreZ));
     const windCut = ramp(
@@ -97,7 +97,9 @@ function seed(terrain: Terrain, rocks: Fragment[], bed: FlagBed) {
       0.49,
       cloud(x * 0.526, z * 0.32) + 0.324 * hue + 0.231 * variation(x * 1.773, z * 1.175),
     );
-    const size = scale * (0.869 + next() * 0.246) * (1 - yard * (0.83 - 0.756 * windCut));
+    const boundary = ramp(0.054, 0.397, Math.abs(Math.hypot(x, z - centreZ) - 21.4));
+    const size =
+      scale * (0.869 + next() * 0.246) * (1 - yard * (0.83 - 0.756 * windCut)) * boundary;
     if (size < 0.28 || !bed.free(x, z, size * 0.156)) return;
     const y = grade(terrain, x, z) - 0.011;
     roots[next() < 0.47 ? 1 : 0]!.push({ x, y, z, hue, size });
@@ -135,6 +137,15 @@ function seed(terrain: Terrain, rocks: Fragment[], bed: FlagBed) {
         r = p.radius * (0.77 + next() * 0.723);
       clump(p.x + r * Math.cos(angle), p.z + r * Math.sin(angle), 0.615 + 0.526 * next());
     }
+  }
+  for (let i = 0; i < 1626; i++) {
+    const x = (next() - 0.5) * 22;
+    const z = south - 1 - next() * 15.1;
+    const patch = variation(x * 0.543 + z * 0.38, z * 0.871) + 0.27 * cloud(x * 2.1, z * 1.73);
+    if (patch < 0.073 || Math.abs(x) < 0.67) continue;
+    const size = (0.278 + 0.443 * patch) * ramp(0.687, 3.3, Math.abs(x));
+    clump(x, z, size, true);
+    clump(x + 0.153, z - 0.107, size * 0.785, true);
   }
   return roots;
 }

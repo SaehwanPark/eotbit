@@ -47,16 +47,17 @@ vec3 air(vec3 c, vec3 where) {
   for (int i=0;i<10;i++){
     float d=(float(i)+.5)*stepSize;
     vec3 p=cameraPosition+eye*d;
-    float hollow=6.4*(gust((p+wind)*.031)-.5);
-    float damp=smoothstep(16.,63.,d)*smoothstep(-5.3,11.,-p.y+hollow);
+    float hollow=9.26*(gust((p+wind)*.031)-.5);
+    float reach=smoothstep(12.,56.,d);
+    float damp=reach*smoothstep(-6.4,11.8,-p.y+hollow+.018*d);
     if(damp>0.){
       float folds=turbulence((p+wind)*vec3(.123,.31,.138));
-      vapour+=damp*smoothstep(.328,.687,folds);
+      vapour+=damp*smoothstep(.337,.707,folds);
     }
   }
   float bank=turbulence((where+wind)*vec3(.188,.39,.155));
   float eddy=smoothstep(.335,.81,bank-.029*where.y);
-  vapour=.027*stepSize*vapour + eddy*.801*smoothstep(52.,133.,r)*(1.-smoothstep(180.,423.,r));
+  vapour=.023*stepSize*vapour + eddy*.929*smoothstep(31.,117.,r)*(1.-smoothstep(180.,423.,r));
   vec3 white=vec3(.247,.323,.407)+vec3(.141,.142,.133)*sunlight;
   return mix(c,white,(1.-exp(-vapour))*.83)+openings(eye)*smoothstep(35.,482.,r);
 }

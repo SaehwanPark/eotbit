@@ -51,7 +51,10 @@ void main(){
     vec3 east = normalize(vec3(.45,.12,-1.));
     float sun = exp(-72.*(1.-dot(east,d)));
     float slit=exp(-94.*(1.-dot(d,normalize(vec3(.121,.528,-1.)))));
-    vec3 reflected = c*(2.9+6.3*sun+8.41*slit);
+    // The western bank receives side light and returns a long cool
+    // strip to the edges of the basalt wedges and the rolled armour.
+    float west=exp(-18.*(1.-dot(d,normalize(vec3(-1.,.53,.584)))));
+    vec3 reflected = c*(2.9+6.3*sun+8.41*slit) + vec3(2.82,3.64,4.07)*west;
     c = mix(ground,reflected,sky);
   } else {
     // Compress just the top of the exposure. White remains an attack cue.
