@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.115.0 · 2026-12-28 · [#344](https://github.com/SaehwanPark/eotbit/pull/344)
+
+- 바람마루 검사가 [질주를 멈추고 베거나 뛰어오를 때](docs/graphics/return/transfer.md) 디딘 다리로 몸을 받습니다. 셋째 칼을 내리기 전에 앞발이 닿고, 공중에서 검을 들어도 도약 때 접은 무릎이 이어집니다. 공격 판정과 입력 시간은 같습니다.
+
 ## 0.114.0 · 2026-12-28 · [#340](https://github.com/SaehwanPark/eotbit/pull/340)
 
 - 옛 돌담의 [공명수](docs/graphics/return/ibex.md)가 뿔 아래로 긴 견갑을 세우고 달립니다. 돌격을 막으면 앞굽 위로 가슴이 숙여지고 뒷다리가 따라붙은 뒤 몸을 일으킵니다. 공격 시각과 충돌 범위는 그대로입니다.

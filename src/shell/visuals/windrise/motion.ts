@@ -8,12 +8,13 @@ import { cut, release } from './strikes';
 import { Pressure, reignite } from './brace';
 import { Mantle } from './mantle';
 import { Swivel } from './arms';
-import { meet, clearGround, cooling } from './contact';
+import { meet, receiveStrike, clearGround, cooling } from './contact';
 import { fit } from './fit';
 import { groundFeet } from './footing';
 import { settle } from './legs';
 
-type Key = { state: string; tick: number; from: Pose };
+type Transition = { tick: number; from: Pose };
+type Key = Transition & { state: string; braking: boolean };
 type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boolean };
 
 export class WindMotion {
@@ -25,8 +26,8 @@ export class WindMotion {
   private owner: World['fighter'] | undefined;
   private last: Drawing | undefined;
   private key: Key | undefined;
-  private flying = false;
-  private landing: { tick: number; from: Pose } | undefined;
+  private takeoff: Transition | undefined;
+  private landing: Transition | undefined;
   private tick = -Infinity;
   private stepTick = -Infinity;
   footfall(tick: number) {
@@ -41,7 +42,7 @@ export class WindMotion {
     const last = h.fresh ? undefined : was;
     if (!last) {
       this.key = undefined;
-      this.flying = false;
+      this.takeoff = undefined;
       this.landing = undefined;
       this.steps.reset();
       this.cloth = new Mantle();
@@ -49,47 +50,65 @@ export class WindMotion {
       this.resistance = new Pressure();
     }
     const { action } = f;
-    if (last && this.flying && !f.airborne) this.landing = { tick, from: last };
-    if (f.airborne || action.kind !== 'LOCOMOTION') this.landing = undefined;
-    this.flying = f.airborne;
+    if (last && this.takeoff && !f.airborne) this.landing = { tick, from: last };
+    if (
+      f.airborne ||
+      action.kind !== 'LOCOMOTION' ||
+      (this.landing && tick - this.landing.tick >= 16)
+    )
+      this.landing = undefined;
+    if (!f.airborne) this.takeoff = undefined;
     const pace = gait(world, h);
     const fallen = f.hp <= 0;
     const stance =
-      !fallen && !this.flying && (action.kind === 'LOCOMOTION' || action.kind === 'GUARD');
+      !fallen && !f.airborne && (action.kind === 'LOCOMOTION' || action.kind === 'GUARD');
     const state = fallen
       ? 'fall'
       : stance
         ? (pace ?? (action.kind === 'GUARD' ? 'brace' : world.locked ? 'lock' : 'rest'))
-        : this.flying && action.kind !== 'ATTACK'
+        : f.airborne && action.kind !== 'ATTACK'
           ? 'air'
           : action.kind + f.started;
     if (!this.key || this.key.state !== state) {
       const from = last ? blend(last, last, 0) : study('guard');
       if (last) rebase(from, h.spin);
-      this.key = { state, tick: last ? tick : tick - 40, from };
+      const previous = this.key?.state;
+      const braking =
+        !this.landing && (previous === 'walk' || previous === 'sprint' || previous === 'guard');
+      this.key = { state, tick: last ? tick : tick - 40, from, braking };
       if (!stance) this.steps.reset();
     }
+    // A click in midair changes the upper-body key, never the jump clock.
+    if (f.airborne) this.takeoff ??= this.key;
+    const air = this.takeoff && flight(this.takeoff.from, world, tick - this.takeoff.tick);
     const from = this.key.from,
       time = tick - this.key.tick;
     const p = fallen
       ? kneel(from, tick - f.fallenAt)
       : action.kind === 'GUARD_BREAK'
         ? stagger(from, f.age)
-        : this.flying
+        : air
           ? action.kind === 'ATTACK'
-            ? plunge(from, world)
-            : flight(from, world, time)
+            ? plunge(from, world, air)
+            : air
           : action.kind === 'ATTACK'
             ? cut(from, f)
             : action.kind === 'RELEASE_RANGED' || action.kind === 'RELEASE_MELEE'
               ? release(from, f)
               : action.kind === 'DODGE'
                 ? bound(from, world, h)
-                : this.steps.pose(world, h, pace, from, time, tick === this.stepTick);
+                : this.steps.pose(
+                    world,
+                    h,
+                    pace,
+                    from,
+                    time,
+                    tick === this.stepTick,
+                    this.key.braking,
+                  );
     // Releasing the movement key at touchdown starts a new gait but
     // must not discard the landing boot or restart the compression.
-    if (this.landing && tick - this.landing.tick < 16)
-      land(p, this.landing.from, world, tick - this.landing.tick);
+    if (this.landing) land(p, this.landing.from, world, tick - this.landing.tick);
     if (
       last &&
       (stance || (action.kind === 'DODGE' && (f.age < 2 || f.age >= action.duration * 0.77)))
@@ -99,6 +118,7 @@ export class WindMotion {
       groundFeet(world, p, h.face);
       this.resistance.apply(p, f, h.face, world.barrage.beams);
       reignite(p, f);
+      receiveStrike(p, world);
       settle(p);
       if (f.strike && f.strike.tick >= f.started && f.now - f.strike.tick < 4) {
         fit(p);

@@ -9,7 +9,7 @@ import { WindMotion } from '../../shell/visuals/windrise/motion';
 import { point } from '../../shell/visuals/windrise/heading';
 import { roll } from '../../shell/visuals/windrise/stride';
 import { fit } from '../../shell/visuals/windrise/fit';
-import { sidePoint, sides, study } from '../../shell/visuals/windrise/pose';
+import { sidePoint, sides, study, type Pose } from '../../shell/visuals/windrise/pose';
 import { rest } from '../../shell/visuals/windrise/fitData';
 
 describe('바람마루 새 검사', () => {
@@ -75,18 +75,37 @@ describe('바람마루 새 검사', () => {
     expect(left.clearance).toEqual(0);
   });
 
-  it('제자리 세 번째 베기에서 높이 넘긴 검끝도 자유 시점 안에 남는다', () => {
+  it('둘째 칼을 거두며 뒷발을 디디고 양발로 셋째 칼을 받으며 검끝을 시야 안에 둔다', () => {
     const world = new World(2026, () => {}, 'field', { ...newJourney(2026), introSeen: true });
     expect(world.pitch).toBeCloseTo(0.168);
     const input = new Controls();
     const actor = new WindMotion();
     let overhead = false;
+    let rear: Vector3 | undefined, front: Vector3 | undefined;
+    const mark = (pose: Pose, slot: 0 | 1) => {
+      const boot = pose.feet[slot];
+      return new Vector3(boot.x, boot.y, 0).sub(roll(boot, sides[slot]));
+    };
     for (let i = 0; i <= 78; i++) {
       input.set(control.attack, i === 6 || i === 30 || i === 56);
       world.advance(input);
       const { pose, face } = actor.step(world);
       const { action } = world.fighter;
-      if (action.kind !== 'ATTACK' || action.comboStep !== 3) continue;
+      if (action.kind !== 'ATTACK') continue;
+      if (action.comboStep === 2 && world.tick === action.end - 1) {
+        expect(pose.feet[0].clearance).toBe(0);
+        rear = mark(pose, 0);
+      }
+      if (action.comboStep !== 3) continue;
+      if (world.tick <= action.recoveryAt) {
+        expect(pose.feet[0].clearance).toBe(0);
+        expect(mark(pose, 0).distanceTo(rear!)).toBeLessThan(0.00001);
+        if (world.tick >= action.activeAt - 1) {
+          expect(pose.feet[1].clearance).toBe(0);
+          front ??= mark(pose, 1);
+          expect(mark(pose, 1).distanceTo(front)).toBeLessThan(0.00001);
+        }
+      }
       const axis = new Vector3(0, 0, 1).applyQuaternion(pose.sword);
       const tip = point(
         world,
@@ -97,6 +116,7 @@ describe('바람마루 새 검사', () => {
       expect(world.view.contains(tip.x, tip.y, tip.z)).toBe(true);
     }
     expect(overhead).toBe(true);
+    expect(front!.y).toBeLessThan(rear!.y);
   });
 
   it('점프 공격을 마치고 전진 키를 놓아도 오른발로 받아낸 뒤 상체를 편다', () => {
@@ -104,6 +124,7 @@ describe('바람마루 새 검사', () => {
     const input = new Controls();
     const actor = new WindMotion();
     let landed = false;
+    let swinging = false;
     const impact: { h: number; z: number; grip: number }[] = [];
     for (let i = 0; i < 82; i++) {
       const air = world.fighter.airborne;
@@ -112,6 +133,14 @@ describe('바람마루 새 검사', () => {
       input.set(control.attack, i === 35);
       world.advance(input);
       const { pose, face } = actor.step(world);
+      if (
+        world.fighter.airborne &&
+        world.fighter.action.kind === 'ATTACK' &&
+        world.fighter.age <= 11
+      ) {
+        swinging = true;
+        expect(ankle(pose.feet[1]).z).toBeGreaterThan(ankle(pose.feet[0]).z);
+      }
       landed ||= air && !world.fighter.airborne;
       if (!landed || impact.length === 9) continue;
       const foot = pose.feet[1];
@@ -119,6 +148,7 @@ describe('바람마루 새 검사', () => {
       const at = point(world, face, new Vector3(foot.x, foot.y, 0).sub(roll(foot, sides[1])));
       impact.push({ h: pose.seat.z, z: at.z, grip: pose.grip.z });
     }
+    expect(swinging).toBe(true);
     expect(impact).toHaveLength(9);
     for (const sample of impact) expect(sample.z).toBeCloseTo(impact[0]!.z, 5);
     const lowest = (key: 'h' | 'grip') =>

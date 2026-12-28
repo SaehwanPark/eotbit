@@ -63,6 +63,7 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
   const yaw = sign * (short ? 15 : run ? 2 : 6) + dir.x * (short ? 9 : 13);
   let along = range - span,
     clearance = 0,
+    passing = 0,
     pitch: number;
 
   if (stride) {
@@ -71,6 +72,9 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
     if (dir.y > 0) pitch = 20 * dir.y * (1 - ease(0, 0.39, f)) - 9 * dir.y * ease(0.66, 1, f);
   } else {
     const t = (span - support) / (2 * length - support);
+    // Flex the knee to clear the supporting shin. The heel traces
+    // a shallow outside arc, returning to the same track at contact.
+    if (!short) passing = Math.sin(Math.PI * t) ** 2 * forward;
     const trail = range - support;
     const start = toe * ease(0.48, 1.16, 1);
     const trackBack = dir.y > 0;
@@ -115,9 +119,9 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
       ),
     );
   }
-  const aim = sign * (short ? 19 : 4) + dir.x * 13;
+  const aim = sign * (short ? 19 : 4 + 9 * passing) + dir.x * 13;
   const foot: Foot = {
-    x: sign * width + dir.x * along,
+    x: sign * (width + 0.041 * passing) + dir.x * along,
     y: dir.y * along,
     clearance,
     pitch,
@@ -166,11 +170,22 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3): Pose {
   const p = carry(run);
   p.seat.set(-(sprint ? 0.049 : 0.054) * sway, -0.016 * hit - 0.022 * run, high + bob);
   const stride = guard ? 0.46 : 1;
+  // Only the support leg can push the pelvis across the track. The
+  // other shoulder balances this impulse a little later on the pass.
+  const load = (at: number) => {
+    const step = (at + 2) % 2;
+    const stance = ((step % 1) * stepSize[pace]) / contact[pace];
+    return (step < 1 ? -1 : 1) * Math.sin(Math.PI * Math.min(stance, 1)) ** 2;
+  };
+  const pressure = guard ? 0 : load(phase) * Math.max(0, -dir.y);
+  const counter = guard ? 0 : load(phase - 0.12) * Math.max(0, -dir.y);
+  p.seat.x += 0.03 * pressure;
   const twist = Math.cos(Math.PI * (phase - 0.025)) * stride;
-  p.hips.set((sprint ? 15 : 13) * twist, 3 + 6 * run, (sprint ? 5.2 : 4) * sway);
+  p.hips.set((sprint ? 15 : 13) * twist, 3 + 6 * run, (sprint ? 5.2 : 4) * sway - 2.7 * pressure);
   p.ribs.x = (sprint ? -17 : -15) - Math.cos(Math.PI * (phase - 0.153)) * 11 * stride;
   p.ribs.y = (sprint ? 32 : 12) + 4.1 * compress - 6 * (1 + dir.y);
   p.ribs.z = -1 - 5 * run - 4.4 * Math.sin(Math.PI * (phase - 0.06)) + dir.x * 6;
+  p.ribs.z += 3.3 * counter;
   p.look.x -= twist * 3;
   p.look.y += 1.6 * Math.sin(tau * (phase - 0.15));
   p.look.z -= sway * 1.2;
@@ -182,6 +197,8 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3): Pose {
   p.grip.z += bob * 0.73 + 0.023 * Math.sin(tau * (phase - 0.105));
   p.sword.premultiply(turn(5.1 * lag, 4.9 * Math.sin(tau * (phase - 0.25)), 4.5 * lag - 5.5 * run));
   p.arms[1].pole.x -= 0.12 * lag;
+  p.arms[1].pole.z += 0.18 * counter;
+  p.arms[0].forward -= 0.025 * counter;
   for (const side of sides) {
     const step = cycle(pace, side, phase, dir);
     p.feet[side.slot] = step.foot;

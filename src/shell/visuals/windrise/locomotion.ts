@@ -3,7 +3,7 @@ import type { World } from '../../../simulation/worldRuntime';
 import { bar } from './brace';
 import { type HeadingFrame } from './heading';
 import { blade, blend, ease, foot, mix, sides, study, turn, type Pose } from './pose';
-import { gather, Stance, supportOf } from './stance';
+import { gather, rock, Stance, strideTo, supportOf } from './stance';
 import { pacePose, Rhythm, type Pace } from './stride';
 
 function idle(tick: number, locked: boolean) {
@@ -39,6 +39,37 @@ export function gait(world: World, h: HeadingFrame): Pace | undefined {
   return undefined;
 }
 
+// The game can stop instantly in the middle of a stride. Catch the
+// moving torso with the forward heel, then step the trailing leg in.
+// While airborne that trailing heel must keep travelling, not freeze.
+function stop(from: Pose, p: Pose, t: number) {
+  const lead = from.feet[0].y < from.feet[1].y ? sides[0] : sides[1];
+  const back = sides[1 - lead.slot]!;
+  const front = from.feet[lead.slot];
+  const rear = from.feet[back.slot];
+  const plant = foot([lead.sign * 0.202, -0.259, 0, 9 * lead.sign, -6, 14 * lead.sign]);
+  const gather = foot([back.sign * 0.218, 0.156, 0, 16 * back.sign, 0, 18 * back.sign]);
+  const catchAt = front.clearance ? 5 : 1;
+  const held = front.clearance ? strideTo(front, plant, t / catchAt, 0) : front;
+  p.feet[lead.slot] = rock(held, lead, held.pitch * (1 - ease(catchAt, catchAt + 4, t)));
+  const start = rear.clearance ? 0 : catchAt;
+  p.feet[back.slot] = strideTo(rear, gather, (t - start) / (14 - start), 0.074);
+
+  const transfer = (peak: number) => ease(0, peak, t) * (1 - ease(peak, 16, t));
+  const knee = transfer(catchAt + 2);
+  const chest = transfer(catchAt + 4);
+  const weapon = transfer(catchAt + 6);
+  p.seat.x += lead.sign * 0.083 * knee;
+  p.seat.y -= 0.108 * knee;
+  p.seat.z -= 0.135 * knee;
+  p.hips.z += 5 * lead.sign * knee;
+  p.ribs.y += 10 * chest;
+  p.ribs.x -= 9 * lead.sign * chest;
+  p.grip.z -= 0.116 * weapon;
+  p.grip.y -= 0.079 * weapon;
+  p.sword.premultiply(turn(0, 9 * weapon, 3 * lead.sign * weapon));
+}
+
 export class Locomotion {
   private readonly rhythm = new Rhythm();
   private readonly contact = new Stance();
@@ -55,6 +86,7 @@ export class Locomotion {
     from: Pose,
     time: number,
     stamp: boolean,
+    braking: boolean,
   ) {
     const { fighter, tick } = world;
     const bracing = fighter.action.kind === 'GUARD';
@@ -125,12 +157,16 @@ export class Locomotion {
           aim: mix(start.aim, boot.aim, k),
         };
       }
+    } else if (braking && !bracing) {
+      stop(from, p, t);
     } else {
       p.feet = target.feet;
       if (t < 14) gather(from, p, t);
-      const catchWeight = ease(0, 4, t) * (1 - ease(4, 14, t)) * (bracing ? 0.32 : 1);
+      // Attack recovery and landing have their own load curves.
+      if (!braking) return p;
+      const catchWeight = ease(0, 4, t) * (1 - ease(4, 14, t)) * 0.32;
       const brace = (supportOf(from) === 0 ? 1 : -1) * catchWeight;
-      const overrun = ease(0, 6, t) * (1 - ease(6, 15, t)) * (bracing ? 0.26 : 1);
+      const overrun = ease(0, 6, t) * (1 - ease(6, 15, t)) * 0.26;
       p.seat.x += 0.052 * brace;
       p.seat.z -= 0.105 * catchWeight;
       p.seat.y -= 0.069 * catchWeight;

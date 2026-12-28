@@ -1,6 +1,6 @@
 import type { World } from '../../../simulation/worldRuntime';
 import { blade, blend, ease, foot, mix, reach, study, turn, type Pose } from './pose';
-import { strideTo } from './stance';
+import { strideTo, supportOf } from './stance';
 
 // As the ground falls away the free knee comes up, while the trailing
 // foot finishes the push. The speed of the existing flight drives the
@@ -10,19 +10,21 @@ export function flight(from: Pose, world: World, time: number) {
   const top = ease(0.114, -0.032, flight.verticalStep);
   const approach = flight.rising ? 0 : ease(0.95, 0.024, ground - flight.floor);
   const p = study('guard');
-  p.seat.set(0.041 - 0.059 * top, 0.02, 0.992 - 0.079 * top);
-  p.hips.set(14 + 6 * top, 10 + 4 * top, 4 - 8 * top);
-  p.ribs.set(-25 + 12 * top, 20 + 8 * top, -5 + 6 * top);
-  p.look.set(-3, 12 + 9 * top, 1);
-  p.grip.set(-0.285 + 0.021 * top, -0.464 + 0.031 * top, 1.253 - 0.116 * top);
-  p.sword = blade([-0.65, -0.62, 0.135 - 0.614 * top]);
+  p.seat.set(0.044 - 0.072 * top, 0.026, 1.008 - 0.11 * top);
+  p.hips.set(13 + 9 * top, 9 + 6 * top, 5 - 10 * top);
+  p.ribs.set(-29 + 10 * top, 17 + 9 * top, -6 + 6 * top);
+  p.look.set(-3, 10 + 8 * top, 1);
+  // Carry the blade above the right shoulder into the apex. It is
+  // already on the way to high guard if the player chooses to cut.
+  p.grip.set(-0.327, -0.457 + 0.054 * top, 1.363 + 0.077 * top);
+  p.sword = blade([-0.59, -0.42 - 0.12 * top, 0.67 - 0.19 * top]);
   p.arms = [
     reach([0.051, 0.025, [0.29, -0.89, -0.17]]),
     reach([0.031, 0.018, [-0.87, 0.01, -0.91]]),
   ];
   p.feet = [
-    foot([0.149, 0.496, 0.039 + 0.18 * top, 5, 67 - 12 * top, 8]),
-    foot([-0.189, 0.09 - 0.226 * top, 0.243 + 0.134 * top, -4, 48 - 21 * top, -9]),
+    foot([0.18, 0.47, 0.04 + 0.132 * top, 7, 67 - 12 * top, 11]),
+    foot([-0.204, 0.032 - 0.232 * top, 0.245 + 0.16 * top, -4, 48 - 21 * top, -11]),
   ];
   p.leaves = [-0.5, -3.3];
   p.draft.set(37 + 21 * top, 45, -17);
@@ -36,10 +38,16 @@ export function flight(from: Pose, world: World, time: number) {
     ease(0, 16, time),
     ease(-1, 10, time),
   );
-  air.seat.z -= 0.066 * ease(-1, 1, time) * (1 - ease(1, 5, time));
-  if (time < 4 && fighter.airborne) {
-    const toe = Math.sin(Math.PI * ease(-1, 4, time));
-    for (const shoe of air.feet) shoe.pitch += (shoe.clearance < 0.04 ? 28 : 9) * toe;
+  if (time < 6 && fighter.airborne && flight.rising) {
+    const support = supportOf(from);
+    const shoe = air.feet[support]!;
+    const push = 1 - ease(0, 6, time);
+    // The simulation rises immediately. Let the loaded ankle finish
+    // extending against the departing ground before it joins the tuck.
+    const planted = 1 - ease(0, 0.13, from.feet[support]!.clearance);
+    air.seat.z -= 0.088 * push;
+    shoe.pitch = mix(shoe.pitch, 52, planted * push);
+    shoe.clearance -= Math.min(0.119, Math.max(0, ground - flight.floor)) * planted * push;
   }
   return extend(air, approach);
 }
@@ -49,28 +57,29 @@ function extend(p: Pose, t: number) {
   p.feet[0] = strideTo(p.feet[0], foot([0.221, 0.339, 0.037, 16, 26, 18]), t, 0);
   p.feet[1] = strideTo(p.feet[1], foot([-0.185, -0.277, 0, -6, 2, -13]), t, 0);
   p.seat.z = mix(p.seat.z, 0.955, t * 0.82);
+  p.seat.x = mix(p.seat.x, -0.064, t);
+  p.grip.z -= 0.1 * t;
+  p.sword.premultiply(turn(0, 19 * t));
   p.draft.x += 8 * t;
   return p;
 }
 
-export function plunge(from: Pose, world: World) {
+export function plunge(from: Pose, world: World, air: Pose) {
   const { age: t } = world.fighter;
   const up = study('high');
-  up.seat.set(0.036, 0.003, 0.961);
-  up.hips.set(15, 6, 3);
-  up.ribs.set(-46, 12, 6);
-  up.grip.set(-0.398, -0.309, 1.657);
-  up.sword = blade([-0.785, -0.486, 0.389]);
-  up.feet = [foot([0.152, 0.243, 0.38, 8, 57, 13]), foot([-0.128, 0.433, 0.038, -7, 43, -6])];
+  up.seat.copy(air.seat);
+  up.hips.copy(air.hips);
+  up.ribs.set(-42, 12, 6);
+  up.grip.set(-0.37, -0.322, 1.62);
+  up.sword = blade([-0.624, -0.32, 0.713]);
   up.draft.set(58, 39, -18);
   const down = study('ground');
-  down.seat.set(0.074, 0.033, 0.898);
-  down.hips.set(12, 9, -3);
+  down.seat.copy(air.seat);
+  down.hips.set(4, 12, -3);
   down.ribs.set(-11, 38, -6);
   down.look.set(-8, 28, -3);
   down.grip.set(-0.128, -0.535, 1.087);
   down.sword = blade([-0.27, -0.74, -0.616], 68);
-  down.feet = [foot([0.19, 0.401, 0.183, 10, 55, 14]), foot([-0.201, -0.117, 0.35, -8, 31, -14])];
   down.arms = [
     reach([0.064, 0.039, [0.381, -0.81, -0.53]]),
     reach([0.059, 0.018, [-1, -0.62, -0.69]]),
@@ -81,14 +90,13 @@ export function plunge(from: Pose, world: World) {
   const lifted = blend(
     from,
     up,
-    ease(-0.45, 3, t),
-    ease(0, 3.7, t),
+    ease(0, 2, t),
+    ease(0, 3.4, t),
     ease(0.17, 4, t),
-    ease(0.28, 4.28, t),
-    ease(0, 6, t),
+    ease(0.28, 4.6, t),
   );
-  const swing = ease(3, 10, t),
-    bladeTime = ease(3.4, 10.5, t);
+  const swing = ease(2.85, 10.8, t),
+    bladeTime = ease(3.66, 11.6, t);
   const p = blend(
     lifted,
     down,
@@ -108,8 +116,11 @@ export function plunge(from: Pose, world: World) {
   p.sword.premultiply(turn(-26 * free, -3 * free));
   p.power = 1 - 0.38 * free;
   p.length = mix(from.length, 1, ease(0, 5, t));
-  const approach = world.flight.rising ? 0 : ease(1.04, 0.06, world.ground - world.flight.floor);
-  return extend(p, approach);
+  p.feet = air.feet;
+  p.leaves = air.leaves;
+  p.seat.copy(air.seat);
+  p.seat.y -= 0.052 * swing;
+  return p;
 }
 
 // The boot that meets the floor first accepts the fall. If landing
@@ -120,8 +131,8 @@ export function land(p: Pose, from: Pose, world: World, age: number) {
   const recoil = tick - fighter.interruptedPlungeAt;
   const spent = fighter.recoveringLanding;
   const arrest = ease(-1.8, 3, age) * (1 - ease(3, spent ? 12 : 9, age));
-  if (!world.moving || spent) {
-    p.feet[1] = strideTo(from.feet[1], foot([-0.185, -0.277, 0, -6, 2, -13]), ease(-1, 0, age), 0);
+  if (age === 0 || !world.moving || spent) {
+    p.feet[1] = foot([-0.185, -0.277, 0, -6, 2, -13]);
     p.feet[0] = strideTo(from.feet[0], foot([0.221, 0.339, 0, 16, 20, 18]), ease(-1, 2, age), 0);
     if (age >= 4) p.feet[0] = strideTo(p.feet[0], study('guard').feet[0], (age - 4) / 6, 0.062);
     if (age >= 10) p.feet[1] = strideTo(p.feet[1], study('guard').feet[1], (age - 10) / 6, 0.059);
@@ -130,14 +141,14 @@ export function land(p: Pose, from: Pose, world: World, age: number) {
   const steel = ease(-0.2, 6, age) * (1 - ease(6, spent ? 15 : 12, age));
   // The right boot arrests the fall first. Keep weight over it until
   // the rear foot has caught up, then let the weapon settle last.
-  p.seat.x -= 0.064 * arrest;
-  p.seat.y -= 0.066 * arrest;
+  p.seat.x -= 0.053 * arrest;
+  p.seat.y -= 0.074 * arrest;
   p.seat.z -= (spent ? 0.179 : 0.142) * arrest;
   p.hips.z += 4 * arrest;
   p.ribs.y += (spent ? 13 : 10) * chest;
   p.look.y += 6 * chest;
-  p.grip.z -= (spent ? 0.17 : 0.139) * chest;
-  p.grip.y -= 0.071 * chest;
+  p.grip.z -= (spent ? 0.183 : 0.156) * steel;
+  p.grip.y -= 0.079 * steel;
   p.sword.premultiply(turn(0, 8.5 * steel, -4 * steel));
   if (recoil >= 0 && recoil <= 12) {
     const catchUp = ease(-1, 4, recoil) * (1 - ease(5, 12, recoil));

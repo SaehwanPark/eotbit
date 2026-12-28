@@ -13,7 +13,8 @@ import {
   type Pose,
   type Triple,
 } from './pose';
-import { gather, strideTo } from './stance';
+import { gather } from './stance';
+import { driveStance, openStance, reverseStance } from './footwork';
 
 // Sweep through a forward arc between the two arrests, not through a
 // straight chord between the hip and shoulder. The pelvis loads first.
@@ -43,131 +44,157 @@ function midpoint(a: Vector3, b: Vector3, mid: Triple) {
   return new Vector3(...mid).sub(a.clone().lerp(b, 0.5));
 }
 
-// The arrest settles a hand lower than the static study. Complete the
-// turn of the loaded shoulder before asking the elbows for more reach.
-function arrest() {
+// The low guard turns into the beginning of the return cut during
+// recovery. The attack button never has to snap the elbows back to a key.
+function lowGuard() {
   const p = study('low');
-  p.seat.x += 0.026;
-  p.hips.x += 4;
-  p.ribs.set(48, 28, 5);
-  p.grip.set(0.44, -0.239, 0.885);
-  p.arms[1].forward += 0.01;
-  p.arms[1].lift -= 0.021;
+  p.seat.set(0.122, -0.045, 0.862);
+  p.hips.set(24, 9, -4);
+  p.ribs.set(50, 26, 5);
+  p.grip.set(0.457, -0.262, 0.902);
+  p.arms[1].forward += 0.015;
+  p.arms[1].lift -= 0.019;
   return p;
 }
 
 function first(from: Pose, t: number) {
   const load = study('high');
-  load.hips.x = -22;
-  load.ribs.set(-38, 15, 2);
-  load.grip.set(-0.362, -0.285, 1.504);
+  load.hips.set(-19, 7, 4);
+  load.ribs.set(-40, 14, 1);
+  load.grip.set(-0.359, -0.309, 1.518);
   load.sword = blade([-0.62, -0.26, 0.743]);
-  load.seat.set(-0.055, -0.019, 0.927);
+  load.seat.set(-0.078, 0.037, 0.906);
   load.draft.set(30, 37, -16);
   load.arms[0].pole.set(0.33, -0.94, -0.18);
-  const stop = arrest();
   const drawn = blend(
     from,
     load,
-    ease(-0.4, 3.2, t),
-    ease(0, 3.6, t),
-    ease(0.1, 4, t),
-    ease(0.25, 4.4, t),
+    ease(0, 3, t),
+    ease(0, 3.8, t),
+    ease(0.1, 4.2, t),
+    ease(0.3, 4.6, t),
   );
-  drawn.grip.y -= 0.134 * Math.sin(Math.PI * ease(0, 4.81, t));
+  drawn.grip.y -= 0.121 * Math.sin(Math.PI * ease(0, 4.8, t));
   const p = pass(
     drawn,
-    stop,
-    (t - 3.4) / 7.6,
-    [0.03, -0.605, 1.143],
-    blade([-0.23, -0.969, -0.12]),
+    lowGuard(),
+    (t - 1.65) / 9.8,
+    [0.037, -0.613, 1.195],
+    blade([-0.15, -0.979, -0.096]),
   );
-  p.hips.x += 4.7 * Math.sin(Math.PI * ease(3, 9, t));
-  p.seat.x += 0.037 * Math.sin(Math.PI * ease(5, 13, t));
-  gather(from, stop, t, 5, 6);
-  p.feet = stop.feet;
+  openStance(from, p, t);
+  // Load the outside knee, then bring the pommel forward under the
+  // left elbow. The point trails as the leading shoulder opens again.
+  const catchWeight = Math.sin(Math.PI * ease(6, 20, t));
+  const coil = ease(13, 27, t);
+  p.seat.x += 0.043 * catchWeight - 0.047 * coil;
+  p.seat.z -= 0.048 * catchWeight;
+  p.hips.x -= 14 * coil;
+  p.ribs.x -= 10 * ease(16, 28, t);
+  p.ribs.y -= 6 * coil;
+  p.grip.x -= 0.061 * coil;
+  p.grip.y -= 0.14 * coil;
+  p.grip.z += 0.055 * coil;
+  p.arms[0].pole.lerp(new Vector3(0.88, 0.11, -0.58), coil);
+  p.sword.premultiply(turn(-13 * ease(16, 29, t)));
   return p;
 }
 
 function second(from: Pose, t: number) {
-  const load = arrest();
-  load.seat.z -= 0.045;
-  load.hips.x += 4;
-  load.grip.z -= 0.03;
-  const stop = study('high');
-  const drawn = blend(
-    from,
-    load,
-    ease(-0.6, 2.7, t),
-    ease(0, 3, t),
-    ease(0, 3.6, t),
-    ease(0, 4, t),
-  );
+  const high = study('high');
+  high.seat.set(-0.122, -0.049, 0.883);
+  high.hips.set(-23, 6, 3);
+  high.ribs.set(-45, 14, 4);
+  high.grip.set(-0.409, -0.261, 1.584);
+  // If the chain has been delayed the fighter may already have relaxed.
+  // In that case the hands must clear the breastplate on the way back.
+  const load = from.grip.x > 0.2 ? from : lowGuard();
+  const drawn = blend(from, load, ease(0, 2, t), ease(0, 2.6, t), ease(0, 3, t));
+  if (load !== from) drawn.grip.y -= 0.17 * Math.sin(Math.PI * ease(0, 3, t));
   const p = pass(
     drawn,
-    stop,
-    (t - 2.55) / 8.45,
-    [-0.051, -0.526, 1.092],
-    blade([0.046, -0.996, -0.04], -17),
+    high,
+    (t - 0.72) / 11.9,
+    [-0.009, -0.603, 1.134],
+    blade([0.035, -0.999, -0.064], -12),
   );
-  const lift = Math.sin(Math.PI * ease(4, 11, t));
-  p.arms[0].pole.lerp(new Vector3(0.51, -0.88, 0.227), lift * 0.88);
-  p.arms[1].forward += lift * 0.039;
-  p.ribs.x += 10.5 * Math.sin(Math.PI * ease(1, 10, t));
-  p.seat.x -= 0.055 * Math.sin(Math.PI * ease(2, 13, t));
-  // The right foot bears the change of direction while the left boot
-  // picks up. The heel resets only after the hips have come around.
-  p.feet[0] = strideTo(from.feet[0], stop.feet[0], t / 5, 0.038);
-  p.feet[1] = strideTo(from.feet[1], stop.feet[1], (t - 5) / 6, 0.026);
+  const open = Math.sin(Math.PI * ease(1, 10, t));
+  p.arms[0].pole.lerp(new Vector3(0.55, -0.82, 0.24), open * 0.84);
+  p.arms[1].forward += open * 0.036;
+  p.ribs.x += 9 * open;
+  p.seat.z -= 0.053 * Math.sin(Math.PI * ease(0, 9, t));
+  reverseStance(from, p, t);
+
+  // The high arrest continues into a turn back to centre. Unwind from
+  // below as the rear toe arrives. The hilt floats up after the ribs.
+  const brace = Math.sin(Math.PI * ease(7, 24, t));
+  const unwind = ease(16, 26, t);
+  const follow = ease(18, 27, t);
+  p.seat.x += 0.103 * unwind - 0.039 * brace;
+  p.seat.y += 0.095 * unwind;
+  p.seat.z += 0.047 * brace;
+  p.hips.x += 18 * unwind;
+  p.ribs.x += 13 * follow;
+  p.grip.x += 0.091 * follow;
+  p.grip.y -= 0.079 * follow;
+  p.grip.z += 0.072 * follow;
+  p.sword.premultiply(turn(0, -10 * ease(19, 27, t)));
   return p;
 }
 
-function third(from: Pose, t: number) {
-  const top = study('crown'),
-    stop = study('ground');
-  // Cut in a vertical plane over the right knee. The centre stays
-  // clear for the chest and the trailing arm during the follow-through.
-  stop.seat.x = -0.064;
-  stop.hips.x = -16;
-  stop.ribs.x = -14;
-  stop.look.x = -19;
-  stop.feet[1].x = -0.251;
-  stop.grip.set(-0.238, -0.509, 0.787);
-  const draw = ease(0, 5.9, t);
-  const drawn = blend(from, top, ease(0, 5, t), ease(0.3, 6.5, t), draw, ease(1.5, 7.4, t));
-  drawn.grip.y -= 0.142 * Math.sin(draw * Math.PI);
-  drawn.grip.z += 0.052 * Math.sin(draw * Math.PI);
-  // Sweep the guard clear of the right temple, then trail the blade
-  // behind the head. Its edge crosses vertical ahead of the hand drop.
-  const over = blade([-0.292, -0.064, 0.955]);
-  const edge = ease(0.45, 5.75, t);
+function third(from: Pose, t: number, recovery: number) {
+  const top = study('crown');
+  top.seat.set(0.039, 0.054, 0.88);
+  top.sword = blade([0, 0.682, 0.731]);
+  top.hips.set(7, 6, -3);
+  top.ribs.set(-3, 9, 1);
+  top.grip.set(-0.034, -0.292, 1.845);
+  const draw = ease(0, 5.5, t);
+  const drawn = blend(from, top, ease(0, 4, t), ease(0.3, 5, t), draw, ease(1, 6, t));
+  drawn.grip.y -= 0.117 * Math.sin(draw * Math.PI);
+  const over = blade([-0.275, -0.1, 0.956]);
+  const edge = ease(0.3, 5, t);
   drawn.sword.copy(from.sword).slerp(over, edge).slerp(over.slerp(top.sword, edge), edge);
+
+  const stop = study('ground');
+  stop.seat.set(-0.092, -0.121, 0.702);
+  stop.hips.set(-17, 12, 4);
+  stop.ribs.set(-16, 41, 0);
+  stop.look.x = -19;
+  stop.grip.set(-0.241, -0.601, 0.81);
   const p = pass(
     drawn,
     stop,
-    (t - 6.95) / 8.05,
-    [-0.135, -0.635, 1.416],
+    (t - 5.35) / 9.98,
+    [-0.148, -0.689, 1.349],
     blade([-0.057, -0.526, 0.849], 43),
   );
-  if (t >= 5.75) {
-    const arc = -61.06 + 159 * ease(5.18, 11.35, t) + 17.94 * ease(10.3, 14, t);
-    const down = Math.sin(ease(6, 12.9, t) * Math.PI);
-    p.grip.z -= 0.123 * down;
+  // Reach past the visor while the pommel still points at the face.
+  // Once the edge is below horizontal the elbows can fold in again.
+  const reachPast = ease(5, 8, t) * (1 - ease(9, 13, t));
+  p.grip.y -= 0.153 * reachPast;
+  p.arms[0].forward += 0.023 * reachPast;
+  // The hands lead the long edge. The right heel is down before the
+  // blade accelerates past the crown and the hips travel over that knee.
+  if (t >= 5) {
+    const arc = -43 + 142 * ease(5, 10.5, t) + 17 * ease(9, 14, t);
+    const down = Math.sin(ease(6, 14, t) * Math.PI);
     p.arms[1].lift += 0.024 * down;
-    p.arms[1].forward += 0.016 * down;
-    const plane = -18 * ease(6, 11.8, t);
+    p.arms[1].forward += 0.021 * down;
     p.sword = blade(
       [0, -Math.sin(arc * deg), Math.cos(arc * deg)],
-      99 * ease(6, 14, t),
-    ).premultiply(turn(plane));
+      99 * ease(6, 15, t),
+    ).premultiply(turn(-18 * ease(6, 12, t)));
   }
-  // Step behind first. Keep the rear toe pinned through the final drive.
-  p.feet[0] = strideTo(from.feet[0], stop.feet[0], t / 8, 0.117);
-  p.feet[1] = strideTo(from.feet[1], stop.feet[1], (t - 8) / 6, 0.105);
-  const settle = ease(4.6, 8.8, t) * (1 - ease(8.8, 14.5, t));
-  p.seat.y += 0.1 * settle;
-  p.seat.x += 0.064 * settle;
-  p.grip.y += 0.052 * settle;
+  driveStance(from, p, t, recovery);
+  const heel = ease(3, 6, t) * (1 - ease(6, 11, t));
+  p.seat.y -= 0.044 * heel;
+  p.seat.z -= 0.018 * heel;
+  const catchWeight = Math.sin(Math.PI * ease(4, 20, recovery));
+  const stand = ease(9, 24, recovery);
+  p.seat.x += 0.061 * stand - 0.057 * catchWeight;
+  p.seat.y += 0.101 * stand;
+  p.grip.y += 0.095 * stand;
   return p;
 }
 
@@ -175,22 +202,13 @@ export function cut(from: Pose, f: Fighter) {
   const { action, age: t, now } = f;
   if (action.kind !== 'ATTACK') return from;
   const step = action.comboStep;
-  const p = step === 1 ? first(from, t) : step === 2 ? second(from, t) : third(from, t);
   const brake = now - action.recoveryAt;
+  const p = step === 1 ? first(from, t) : step === 2 ? second(from, t) : third(from, t, brake);
   const bounce = Math.max(0, Math.sin(ease(0, 9, brake) * Math.PI));
   const rise = ease(step === 3 ? 5 : 4, action.end - action.recoveryAt, brake);
   p.grip.z += bounce * (step === 2 ? -0.03 : 0.019) + rise * (step === 3 ? 0.217 : 0.045);
   p.grip.y += rise * 0.04;
   p.seat.z += rise * (step === 3 ? 0.152 : 0.023) - 0.018 * bounce;
-  if (step === 3 && brake > 5) {
-    p.feet[0] = strideTo(
-      p.feet[0],
-      { x: 0.215, y: 0.223, clearance: 0, pitch: 7, yaw: 12, aim: 15 },
-      (brake - 5) / 12,
-      0.098,
-    );
-    p.seat.x -= 0.047 * Math.sin(ease(4, 20, brake) * Math.PI);
-  }
   const recoil = Math.sin(Math.PI * ease(1, 11, brake));
   p.ribs.y += 3.1 * recoil - rise * (step === 3 ? 13 : 3);
   p.ribs.x += (step === 1 ? 3.2 : step === 2 ? -3.2 : -1.6) * recoil;
