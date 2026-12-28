@@ -1,0 +1,493 @@
+{
+  "revision": "4e5f170e5d22cfa604e08b0a93f07cf14d64b678",
+  "loadingRevision": "827351afcc32d108a6eaeaffec9abcc751ec8653",
+  "baseline": "1d774e793a94e52fd76899d9d6a3956377cf602b",
+  "machine": "M3 Max",
+  "browser": "Playwright Chromium 159.0.8154.6 headless",
+  "source": "Local merge of the two revisions. Fresh /, new game, normal, skip opening, click for pointer lock. Keyboard/mouse DOM events from summit.json dispatched before world.advance through ordinary handlers. Real game clock. No playtest, teleport or camera commands.",
+  "start": {
+    "tick": 4,
+    "lock": true,
+    "overlay": false,
+    "difficulty": "normal",
+    "seed": 2026,
+    "quality": "high",
+    "dpr": 1,
+    "size": [1280, 720]
+  },
+  "clip": "threshold.webm",
+  "tracks": "HUD included. Chromium screencast JPEGs in capture order at their original timestamps, silent VP9. Milliseconds relative to first captured image. Simulation and compositor timestamps are approximate across tracks.",
+  "frames": [
+    [1500, "threshold-approach.jpg"],
+    [2350, "threshold-gate.jpg"],
+    [2800, "threshold-lift.jpg"],
+    [3217, "threshold-fan.jpg"],
+    [4067, "threshold-guard.jpg"],
+    [6016, "threshold-aim.jpg"],
+    [7033, "threshold-beam.jpg"],
+    [8500, "threshold-gold.jpg"]
+  ],
+  "errors": [],
+  "keyFields": ["tick before advance", "kind", "code or button", "locked"],
+  "keys": [
+    [8, "keydown", "KeyW", true],
+    [80, "keydown", "Space", true],
+    [80, "keyup", "Space", true],
+    [101, "mousedown", 0, true],
+    [101, "mouseup", 0, true],
+    [170, "keydown", "KeyV", true],
+    [1330, "keyup", "KeyV", true],
+    [1751, "mousedown", 2, true],
+    [1771, "keydown", "KeyA", true],
+    [1845, "keyup", "KeyA", true],
+    [1855, "mouseup", 2, true],
+    [1899, "keyup", "KeyW", true],
+    [1905, "mousedown", 2, true]
+  ],
+  "eventFields": ["ms", "game event, excluding locomotion"],
+  "events": [
+    [
+      675,
+      {
+        "type": "HIT",
+        "tick": 1567,
+        "source": "projectile",
+        "incomingAngle": -2.963113,
+        "damage": 14,
+        "stamina": 100,
+        "gauge": 0
+      }
+    ],
+    [
+      1716,
+      {
+        "type": "ENTER_SITE",
+        "site": 4,
+        "tick": 1628
+      }
+    ],
+    [
+      2062,
+      {
+        "tick": 1648,
+        "type": "HOME",
+        "target": 21
+      }
+    ],
+    [
+      2267,
+      {
+        "type": "BOSS_START",
+        "boss": "monolith",
+        "tick": 1660
+      }
+    ],
+    [
+      3032,
+      {
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "tick": 1705,
+        "polarity": "white"
+      }
+    ],
+    [
+      3803,
+      {
+        "type": "GUARD_START",
+        "tick": 1752
+      }
+    ],
+    [
+      3803,
+      {
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "tick": 1752,
+        "polarity": "white"
+      }
+    ],
+    [
+      3971,
+      {
+        "type": "PERFECT_ABSORB",
+        "tick": 1762,
+        "source": "projectile",
+        "incomingAngle": -0.002866,
+        "shot": {
+          "x": -0.017866,
+          "y": 0,
+          "z": -0.99984,
+          "polarity": "white"
+        },
+        "damage": 0,
+        "stamina": 100,
+        "gauge": 32
+      }
+    ],
+    [
+      4645,
+      {
+        "type": "VOLLEY",
+        "x": 0,
+        "z": -192,
+        "tick": 1799,
+        "polarity": "white"
+      }
+    ],
+    [
+      5425,
+      {
+        "type": "BEAM_WARNING",
+        "x": 0,
+        "z": -192,
+        "polarity": "white",
+        "tick": 1846
+      }
+    ],
+    [
+      5491,
+      {
+        "type": "ABSORB",
+        "tick": 1847,
+        "source": "projectile",
+        "incomingAngle": 0.226419,
+        "shot": {
+          "x": -0.569408,
+          "y": 0,
+          "z": -0.822055,
+          "polarity": "white"
+        },
+        "damage": 0,
+        "stamina": 94,
+        "gauge": 48
+      }
+    ],
+    [
+      6442,
+      {
+        "type": "GUARD_START",
+        "tick": 1906
+      }
+    ],
+    [
+      6535,
+      {
+        "type": "BEAM_START",
+        "x": 0,
+        "z": -192,
+        "polarity": "white",
+        "tick": 1912
+      }
+    ],
+    [
+      6535,
+      {
+        "type": "PERFECT_BEAM",
+        "tick": 1912,
+        "source": "beam",
+        "damage": 0,
+        "stamina": 100,
+        "gauge": 80.8
+      }
+    ],
+    [
+      6589,
+      {
+        "type": "ABSORB_BEAM",
+        "tick": 1913,
+        "source": "beam",
+        "damage": 0,
+        "stamina": 100,
+        "gauge": 81.6
+      }
+    ],
+    [
+      8284,
+      {
+        "tick": 2014,
+        "type": "CHARGE_WARNING",
+        "x": 0,
+        "z": -192
+      }
+    ]
+  ],
+  "sampleFields": {
+    "ms": "after world.advance, before next view update",
+    "hero": ["x", "z", "hp"],
+    "keeper": ["x", "z", "active", "charge"],
+    "beam": ["x", "z", "endX", "endZ", "firesAt", "stopsAt", "contact"],
+    "shade": "Last submitted skyCover and west/east projected [foot x, foot z, crown x, crown z]. Coordinates are stale when skyCover = 0 and omitted here."
+  },
+  "samples": [
+    {
+      "ms": 218,
+      "tick": 1540,
+      "hero": [0.050387, -160.670423, 52],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, false, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -0.457726, -191.865535, -1.255006, -190.503515, 0.235486, -191.754805, -0.561794,
+        -190.392785
+      ]
+    },
+    {
+      "ms": 675,
+      "tick": 1567,
+      "hero": [0.050387, -162.920423, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, false, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -0.457733, -191.865492, -1.255013, -190.503472, 0.235493, -191.754848, -0.561787,
+        -190.392828
+      ]
+    },
+    {
+      "ms": 1354,
+      "tick": 1608,
+      "hero": [0.050387, -166.33709, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, false, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -0.457746, -191.865412, -1.255026, -190.503392, 0.235506, -191.754928, -0.561774,
+        -190.392908
+      ]
+    },
+    {
+      "ms": 2247,
+      "tick": 1659,
+      "hero": [0.050387, -170.58709, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, false, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -0.457767, -191.865278, -1.255047, -190.503258, 0.235527, -191.755062, -0.561753,
+        -190.393042
+      ]
+    },
+    {
+      "ms": 2268,
+      "tick": 1660,
+      "hero": [0.050387, -170.670423, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -0.457767, -191.865275, -1.255047, -190.503255, 0.235527, -191.755065, -0.561753,
+        -190.393045
+      ]
+    },
+    {
+      "ms": 2499,
+      "tick": 1674,
+      "hero": [0.050387, -171.83709, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -0.627831, -191.906896, -1.70366, -190.49264, 0.383978, -191.802931, -0.220957,
+        -190.340289
+      ]
+    },
+    {
+      "ms": 2787,
+      "tick": 1691,
+      "hero": [0.050387, -173.253756, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -1.038256, -191.870892, -2.21914, -190.381889, 0.694123, -191.874392, 0.150132,
+        -190.386676
+      ]
+    },
+    {
+      "ms": 2846,
+      "tick": 1694,
+      "hero": [0.050387, -173.503756, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -1.095202, -191.862364, -2.224877, -190.37725, 0.744282, -191.868669, 0.149006,
+        -190.385387
+      ]
+    },
+    {
+      "ms": 3011,
+      "tick": 1704,
+      "hero": [0.050387, -174.33709, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 0,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -0.950264, -191.795371, -1.628525, -190.389862, 0.626392, -191.799848, -0.341302,
+        -190.393517
+      ]
+    },
+    {
+      "ms": 3032,
+      "tick": 1705,
+      "hero": [0.050387, -174.420423, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 11,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        1, -0.894632, -191.776529, -1.480766, -190.393572, 0.578094, -191.78073, -0.455592,
+        -190.396496
+      ]
+    },
+    {
+      "ms": 3134,
+      "tick": 1712,
+      "hero": [0.050387, -175.003756, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 11,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        0.917566, -0.825251, -191.821263, -1.324356, -190.455475, 0.507478, -191.825406, -0.590901,
+        -190.457756
+      ]
+    },
+    {
+      "ms": 3353,
+      "tick": 1725,
+      "hero": [0.050387, -176.08709, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 11,
+      "beam": null,
+      "loading": false,
+      "shade": [
+        0.009974, -0.532372, -191.742571, -1.278757, -190.38087, 0.196755, -191.748348, -0.573585,
+        -190.386457
+      ]
+    },
+    {
+      "ms": 3803,
+      "tick": 1752,
+      "hero": [0.050387, -178.291256, 38],
+      "pose": "GUARD",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 22,
+      "beam": null,
+      "loading": false,
+      "shade": [0]
+    },
+    {
+      "ms": 3971,
+      "tick": 1762,
+      "hero": [0.050387, -178.666256, 38],
+      "pose": "GUARD",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 21,
+      "beam": null,
+      "loading": false,
+      "shade": [0]
+    },
+    {
+      "ms": 4645,
+      "tick": 1799,
+      "hero": [-0.692075, -179.746218, 38],
+      "pose": "GUARD",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 32,
+      "beam": null,
+      "loading": false,
+      "shade": [0]
+    },
+    {
+      "ms": 5426,
+      "tick": 1846,
+      "hero": [-1.911835, -181.003478, 38],
+      "pose": "GUARD",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 32,
+      "beam": [0, -192, -5.138659, -162.443373, 1912, 2044, null],
+      "loading": false,
+      "shade": [0]
+    },
+    {
+      "ms": 6015,
+      "tick": 1880,
+      "hero": [-1.911835, -183.424311, 38],
+      "pose": "LOCOMOTION",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 31,
+      "beam": [0, -192, -5.138659, -162.443373, 1912, 2044, null],
+      "loading": false,
+      "shade": [0]
+    },
+    {
+      "ms": 6535,
+      "tick": 1912,
+      "hero": [-1.911835, -185.007644, 38],
+      "pose": "GUARD",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 21,
+      "beam": [0, -192, -5.138659, -162.443373, 1912, 2044, "PERFECT_BEAM"],
+      "loading": false,
+      "shade": [0]
+    },
+    {
+      "ms": 7038,
+      "tick": 1940,
+      "hero": [-1.911835, -185.007644, 38],
+      "pose": "GUARD",
+      "keeper": [0, -192, true, "idle"],
+      "shots": 21,
+      "beam": [0, -192, -5.138659, -162.443373, 1912, 2044, "ABSORB_BEAM"],
+      "loading": false,
+      "shade": [0]
+    },
+    {
+      "ms": 8284,
+      "tick": 2014,
+      "hero": [-1.911835, -185.007644, 38],
+      "pose": "GUARD",
+      "keeper": [0, -192, true, "warning"],
+      "shots": 0,
+      "beam": [0, -192, -5.138659, -162.443373, 1912, 2044, "ABSORB_BEAM"],
+      "loading": false,
+      "shade": [0]
+    },
+    {
+      "ms": 8583,
+      "tick": 2033,
+      "hero": [-1.911835, -185.007644, 38],
+      "pose": "GUARD",
+      "keeper": [0, -192, true, "warning"],
+      "shots": 0,
+      "beam": [0, -192, -5.138659, -162.443373, 1912, 2044, "ABSORB_BEAM"],
+      "loading": false,
+      "shade": [0]
+    }
+  ]
+}
