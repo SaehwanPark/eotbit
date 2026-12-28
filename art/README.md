@@ -4,6 +4,8 @@
 
 [검을 든 전신](rebuild/fighter/guard-v1.blend)은 부위별로 편집할 수 있다. 다시 여는 명령과 연결 재질, 파지와 게임 거리의 [정적 대조](../docs/graphics/r3/README.md#기본-카메라-거리와-전달-원본)를 함께 확인한다.
 
+[바람마루 동작 원본](rebuild/fighter/windrise-v1.blend)은 45개 뼈와 아홉 동작을 담고 있다. [연결된 재질, 동작 선택과 GLB 제작](../docs/graphics/r4/README.md#blender에서-보기)을 참고한다.
+
 [바람마루 제작 도판](../docs/graphics/r1/README.md)의 PNG는 이 작업본 안의 `art/rebuild/sheets/`에 별도 보관한다. 같은 이름의 생성 요청 기록과 SHA-256은 `docs/graphics/r1/`에 있다. 원본과 일치하는지 확인하고 미달로 표시된 리비전은 파츠 제작에 사용하지 않는다.
 
 [1m 석판 생성기](../tools/art/slab.py)가 시드 2026으로 메시와 sRGB 색 맵을 만든다. 조형과 UV 설정은 스크립트가 원본이다. [왕복 명령](../docs/graphics/slab.md)으로 빈 작업 폴더에 편집용 slab.blend와 배포용 slab.glb를 함께 만든다. 수작업으로 바꾼 .blend는 다른 이름으로 보관한다.
