@@ -62,7 +62,9 @@ function recoil(p: Pose, { side, front }: Round, age: number) {
   p.grip.y += 0.144 * front * hand;
   p.grip.z -= 0.159 * hand;
   p.grip.x -= 0.105 * side * hand;
-  p.sword.premultiply(turn(-13 * side * edge, 12 * front * edge, -31 * side * edge));
+  // The point falls forward between the two drones. Fanning it out
+  // sideways would sweep the right-hand muzzle as the hand drops.
+  p.sword.premultiply(turn(-5 * side * edge, 17 * front * edge, -7 * side * edge));
   p.draft.y += 25 * side * weight;
 }
 
