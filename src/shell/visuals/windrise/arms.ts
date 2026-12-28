@@ -22,7 +22,7 @@ const mount = new Quaternion().setFromAxisAngle(X, -Math.PI / 2);
 
 // The gauntlet rotates about its own palm. Wrist and hand never have separate
 // targets. Resolve their shared position against the bend of the elbow.
-function hold(p: Pose, side: Side, rib: Matrix4) {
+function hold(p: Pose, side: Side, rib: Matrix4, twist?: Swivel) {
   const { slot, sign } = side;
   const { a, c, upper, lower } = arms[slot]!;
   const { forward, lift, pole } = p.arms[slot];
@@ -44,6 +44,7 @@ function hold(p: Pose, side: Side, rib: Matrix4) {
     const aim = solution.joint.clone().sub(palm).applyQuaternion(inverse);
     const roll = Math.atan2(-aim.x, aim.y) + bias;
     rotation.copy(p.sword).multiply(new Quaternion().setFromAxisAngle(Z, roll)).multiply(mount);
+    if (twist) rotation.copy(twist.preview('Hand.' + side.id, Y, rotation, 26));
     wrist.copy(radius).applyQuaternion(rotation).add(palm);
     solution = bend(top, wrist, pole, upper, lower);
   }
@@ -58,6 +59,7 @@ function lames(
   swing: Quaternion,
   top: Vector3,
   joint: Vector3,
+  twist?: Swivel,
 ) {
   const { id, sign, slot } = side;
   const pivot = arms[slot]!.a;
@@ -83,7 +85,8 @@ function lames(
     );
     const hinge = q.clone().slerp(swing, Math.min(1, f * 1.095) * (1 - lift));
     hinge.multiply(turn(sign * 38 * lift, 10 * lift, sign * (64 + 19 * f) * lift));
-    frames.set(name + '.' + id, place(pivot, centre, hinge));
+    const plate = name + '.' + id;
+    frames.set(plate, place(pivot, centre, twist ? twist.guard(plate, hinge) : hinge));
   }
 }
 
@@ -92,7 +95,15 @@ function lames(
 // then admit the twist the leather can follow. Endpoints stay exact.
 export class Swivel {
   private last = new Map<string, Quaternion>();
-  carry(name: string, axis: Vector3, goal: Quaternion, limit: number) {
+  guard(name: string, goal: Quaternion) {
+    // Shoulder plates lift off their articulated saddle and settle later
+    // than the upper arm. Each remains attached to its steering pivot.
+    const prev = this.last.get(name);
+    if (prev) goal.copy(prev.clone().rotateTowards(goal, 31 * deg));
+    this.last.set(name, goal);
+    return goal;
+  }
+  preview(name: string, axis: Vector3, goal: Quaternion, limit: number) {
     const previous = this.last.get(name);
     let next = goal;
     if (previous) {
@@ -101,6 +112,10 @@ export class Swivel {
       const moved = new Quaternion().setFromUnitVectors(from, to).multiply(previous);
       next = moved.rotateTowards(goal, limit * deg);
     }
+    return next;
+  }
+  carry(name: string, axis: Vector3, goal: Quaternion, limit: number) {
+    const next = this.preview(name, axis, goal, limit);
     this.last.set(name, next);
     return next;
   }
@@ -109,7 +124,7 @@ export class Swivel {
 export function connectArms(p: Pose, frames: Frames, q: Quaternion, twist?: Swivel) {
   const rib = frames.get('Rib')!;
   let correction = 0;
-  let hands = sides.map((s) => hold(p, s, rib));
+  let hands = sides.map((s) => hold(p, s, rib, twist));
   // On blended transitions move the entire weapon into the common reach
   // volume rather than scaling either arm or letting a hand leave the grip.
   for (let i = 0; i < 7; i++) {
@@ -118,7 +133,7 @@ export function connectArms(p: Pose, frames: Frames, q: Quaternion, twist?: Swiv
     const pull = outside.slack + 0.0008;
     correction += pull;
     p.grip.addScaledVector(outside.top.clone().sub(outside.wrist).normalize(), pull);
-    hands = sides.map((s) => hold(p, s, rib));
+    hands = sides.map((s) => hold(p, s, rib, twist));
   }
   const sword = place(middle, p.grip, p.sword);
   frames.set('Sword', sword);
@@ -130,6 +145,7 @@ export function connectArms(p: Pose, frames: Frames, q: Quaternion, twist?: Swiv
     const { id, slot } = side;
     const { a, b, c, base, end } = arms[slot]!;
     const { top, joint, wrist, centre, palm, rotation } = hands[slot]!;
+    twist?.carry('Hand.' + id, Y, rotation, 26);
     const down = travel(a.clone().sub(b).normalize(), q);
     const upperAxis = top.clone().sub(joint).normalize();
     const swing = new Quaternion().setFromUnitVectors(down, upperAxis).multiply(q);
@@ -149,7 +165,7 @@ export function connectArms(p: Pose, frames: Frames, q: Quaternion, twist?: Swiv
     frames.set('Forearm.' + id, forearm);
     frames.set('Couter.' + id, forearm);
     frames.set('Hand.' + id, place(centre, palm, rotation));
-    lames(frames, side, rib, q, swing, top, joint);
+    lames(frames, side, rib, q, swing, top, joint, twist);
   }
   return {
     correction,

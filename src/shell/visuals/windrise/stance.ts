@@ -77,9 +77,10 @@ export class Stance {
         const fixed = pin(prev, side, aim.pitch, h);
         const reach = Math.hypot(fixed.x - p.seat.x - 0.094 * sign, fixed.y - p.seat.y);
         if (
-          sign * fixed.x >= 0.066 &&
-          reach < 0.405 + Math.max(0, aim.pitch) * 0.0032 &&
-          Math.abs(fixed.yaw) < 67
+          (h.distance < 0.00001 && Math.abs(h.spin) < 0.0001) ||
+          (sign * fixed.x >= 0.066 &&
+            reach < 0.405 + Math.max(0, aim.pitch) * 0.0032 &&
+            Math.abs(fixed.yaw) < 67)
         ) {
           fixed.aim = mix(fixed.aim, aim.aim, 0.23);
           p.feet[slot] = fixed;

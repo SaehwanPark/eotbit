@@ -70,15 +70,21 @@ export function connectLegs(p: Pose, frames: Frames) {
     const start = a.clone().applyMatrix4(pelvis);
     const back = travel(Y, turn(step.aim));
     const { joint } = bend(start, foot, back.clone().negate(), upper, lower);
-    const thigh = align(start.clone().sub(joint), back).multiply(base);
+    const femur = start.clone().sub(joint).normalize();
+    const across = travel(X, turn(step.aim));
+    const guide = femur
+      .clone()
+      .cross(across)
+      .lerp(back, ease(-0.03, 0.15, femur.z));
+    const thigh = align(femur, guide).multiply(base);
     // With a recovered heel the shin can pass through horizontal. Projecting
     // world-back onto it there reverses the shin by half a turn. Transport
     // the knee's transverse axis until the shin is upright again.
     const shank = joint.clone().sub(foot).normalize();
-    const transverse = travel(X, turn(step.aim));
+
     const facing = shank
       .clone()
-      .cross(transverse)
+      .cross(across)
       .lerp(back, ease(0.1, 0.365, shank.z));
     const shin = align(shank, facing).multiply(end);
     const angle = thigh.clone().slerp(shin, 0.56);

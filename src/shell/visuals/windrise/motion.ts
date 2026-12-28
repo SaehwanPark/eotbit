@@ -1,14 +1,18 @@
 import type { World } from '../../../simulation/worldRuntime';
+import { stagger, kneel, drop } from './collapse';
 import { Heading, rebase } from './heading';
 import { blend, study, type Pose } from './pose';
 import { Locomotion, bound, gait } from './locomotion';
+import { flight, plunge, land } from './air';
+import { cut, release } from './strikes';
 import { Pressure, reignite } from './brace';
 import { Mantle } from './mantle';
 import { Swivel } from './arms';
+import { meet, clearGround, cooling } from './contact';
 import { fit } from './fit';
 
 type Key = { state: string; tick: number; from: Pose };
-type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number };
+type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boolean };
 
 export class WindMotion {
   private readonly body = new Heading();
@@ -19,6 +23,8 @@ export class WindMotion {
   private owner: World['fighter'] | undefined;
   private last: Drawing | undefined;
   private key: Key | undefined;
+  private flying = false;
+  private contactTick = -Infinity;
   private tick = -Infinity;
 
   step(world: World): Drawing {
@@ -29,17 +35,27 @@ export class WindMotion {
     const last = h.fresh ? undefined : was;
     if (!last) {
       this.key = undefined;
+      this.flying = false;
+      this.contactTick = -Infinity;
       this.steps.reset();
       this.cloth = new Mantle();
       this.twist = new Swivel();
       this.resistance = new Pressure();
     }
     const { action } = f;
+    if (this.flying && !f.airborne) this.contactTick = tick;
+    this.flying = f.airborne;
     const pace = gait(world, h);
-    const stance = action.kind === 'LOCOMOTION' || action.kind === 'GUARD';
-    const state = stance
-      ? (pace ?? (action.kind === 'GUARD' ? 'brace' : world.locked ? 'lock' : 'rest'))
-      : action.kind + f.started;
+    const fallen = f.hp <= 0;
+    const stance =
+      !fallen && !this.flying && (action.kind === 'LOCOMOTION' || action.kind === 'GUARD');
+    const state = fallen
+      ? 'fall'
+      : stance
+        ? (pace ?? (action.kind === 'GUARD' ? 'brace' : world.locked ? 'lock' : 'rest'))
+        : this.flying && action.kind !== 'ATTACK'
+          ? 'air'
+          : action.kind + f.started;
     if (!this.key || this.key.state !== state) {
       const from = last ? blend(last, last, 0) : study('guard');
       if (last) rebase(from, h.spin);
@@ -48,17 +64,41 @@ export class WindMotion {
     }
     const from = this.key.from,
       time = tick - this.key.tick;
-    const p =
-      action.kind === 'DODGE' ? bound(from, world, h) : this.steps.pose(world, h, pace, from, time);
+    const p = fallen
+      ? kneel(from, tick - f.fallenAt)
+      : action.kind === 'GUARD_BREAK'
+        ? stagger(from, f.age)
+        : this.flying
+          ? action.kind === 'ATTACK'
+            ? plunge(from, world)
+            : flight(from, world, time)
+          : action.kind === 'ATTACK'
+            ? cut(from, f)
+            : action.kind === 'RELEASE_RANGED' || action.kind === 'RELEASE_MELEE'
+              ? release(from, f)
+              : action.kind === 'DODGE'
+                ? bound(from, world, h)
+                : this.steps.pose(world, h, pace, from, time);
+    const landing = tick - this.contactTick;
+    if (stance && landing < 16 && time === landing && action.kind === 'LOCOMOTION')
+      land(p, from, world, landing);
     if (last && (stance || (action.kind === 'DODGE' && f.age >= action.duration * 0.77)))
       this.steps.support(p, last, h);
-    this.resistance.apply(p, f, h.face);
-    reignite(p, f);
+    if (!fallen) {
+      this.resistance.apply(p, f, h.face);
+      reignite(p, f);
+      if (f.strike && f.strike.tick >= f.started && f.now - f.strike.tick < 4) {
+        fit(p);
+      }
+      meet(p, world, h.face);
+      clearGround(p, world, h.face);
+    }
     const result = fit(p, this.twist);
+    if (fallen) drop(result.frames, p, tick - f.fallenAt);
     this.cloth.advance(result.frames, tick, h.face, h.step);
     this.owner = f;
     this.tick = tick;
-    this.last = { ...result, pose: p, face: h.face };
+    this.last = { ...result, pose: p, face: h.face, cooling: cooling(p, world, h.face) };
     return this.last;
   }
 }
