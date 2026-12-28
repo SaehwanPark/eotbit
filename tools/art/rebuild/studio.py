@@ -67,6 +67,7 @@ def flat_copy(mat):
 
 def inspect(scene, objects, path, target, span, angles, *, aspect=1, pixels=400, fine=False):
     """Linked instances, not turntable poses saved into the source asset."""
+    # At zero bearing the lens sits on -Y. Positive pitch looks upward from below.
     n = len(angles)
     for obj in objects:
         obj.hide_render = True
