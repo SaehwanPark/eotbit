@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.123.0 후보 · 2026-12-28 · [#364](https://github.com/SaehwanPark/eotbit/pull/364)
+
+- [바람마루 첫 칼의 망토](docs/graphics/return/fold.md)를 낮춰 굽힌 팔꿈치를 드러냈지만 자루와 검날이 가려져 병합을 보류했습니다.
+
 ## 0.122.0 · 2026-12-28 · [#360](https://github.com/SaehwanPark/eotbit/pull/360)
 
 - 시작 화면과 타이틀 메뉴 오른쪽 위에 게임 버전, 커밋 앞 8자리와 브랜치가 보입니다. 분리된 HEAD와 로컬 변경도 표시합니다. 빌드할 때 Git 정보가 없으면 출처를 모름으로 표시합니다.
