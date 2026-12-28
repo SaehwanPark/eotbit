@@ -8,6 +8,29 @@ const stations = Array.from(
   (_, i) => new Vector3(0.016 * i, 0.128 + 0.032 * i, 1.574 - 0.17 * i),
 );
 
+// Yaw, lift and roll from the first free seam to the torn hem (degrees).
+// The wool leaves the shoulder to the rear, fans out over the trailing
+// hip and turns down at the tips. Each row hinges on the preceding row.
+const backsweep = [
+  [52, 67, -15],
+  [62, 86, -18],
+  [74, 89, -15],
+  [83, 91, -16],
+  [93, 82, -18],
+  [105, 62, -20],
+  [115, 46, -26],
+] as const;
+
+function sweep(angle: Quaternion, i: number, pose: Pose) {
+  const [yaw, lift, roll] = backsweep[i - 2]!;
+  const winding = pose.firstTurn;
+  // The broad fold turns through the space behind the waist before
+  // gravity takes the hem. Ease the roll as the chest opens again.
+  const arch = 4 * winding * (1 - winding);
+  const target = turn(yaw * winding, lift + 8 * arch).multiply(turn(roll * winding));
+  angle.slerp(target, pose.firstFold);
+}
+
 export function panels(p: Pose, frames: Frames, q: Quaternion) {
   const rib = frames.get('Rib')!;
   let parent = rib;
@@ -22,6 +45,7 @@ export function panels(p: Pose, frames: Frames, q: Quaternion) {
       .multiply(turn(0, Math.min(30, aft * 0.66) * leave, -port * 0.24 * leave));
     const drift = turn(-0.21 * port, aft + 6 * (1 - f), -port).multiply(turn(twist));
     angle.slerp(drift, opening);
+    if (i >= 2 && p.firstFold > 0) sweep(angle, i, p);
     const spread = saturate((f - 0.3) * 3.25) * saturate((aft + port - 63) / 49);
     const scale = new Vector3(1 + 0.062 * spread, 1 - 0.31 * spread, 1);
     parent = place(pivot, pivot.clone().applyMatrix4(parent), angle, scale);
@@ -104,15 +128,7 @@ export class Mantle {
           ),
         );
         if (billow > 0) {
-          // Gather the middle below the bent arm. The outer edge keeps
-          // its lateral reach, but the returning fold must not lift again.
-          const load = sail * p.firstFold;
-          const belly = Math.sin(Math.PI * saturate((f - 0.29) / 0.71));
-          const lift = billow - load;
-          const rise = crest * (1 - p.firstFold / cut);
-          target.z += lift * (0.086 + 0.12 * f) + 0.217 * rise;
-          target.z -= load * (0.19 + 0.33 * belly);
-          target.x -= load * 0.26 * belly;
+          target.z += billow * (0.086 + 0.12 * f) + 0.217 * crest;
           target.y -= billow * (0.071 + 0.032 * f) + 0.074 * crest;
           target.x += 0.018 * billow;
           q.premultiply(turn(0, 11 * billow, -3 * billow));

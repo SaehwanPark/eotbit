@@ -9,8 +9,21 @@ import { WindMotion } from '../../shell/visuals/windrise/motion';
 import { point } from '../../shell/visuals/windrise/heading';
 import { roll } from '../../shell/visuals/windrise/stride';
 import { fit } from '../../shell/visuals/windrise/fit';
+import type { Frames } from '../../shell/visuals/windrise/joints';
 import { blend, sidePoint, sides, study, type Pose } from '../../shell/visuals/windrise/pose';
 import { rest } from '../../shell/visuals/windrise/fitData';
+
+function expectJoinedHands(frames: Frames) {
+  for (const { sign, id } of sides) {
+    const hand = frames.get('Hand.' + id)!;
+    const wrist = sidePoint(rest.wrist, sign);
+    const palm = sidePoint(rest.palm, sign).applyMatrix4(hand);
+    const anchor = new Vector3(0, 0, (-sign * rest.spacing) / 2).applyMatrix4(frames.get('Sword')!);
+    expect(palm.distanceTo(anchor)).toBeLessThan(0.00001);
+    const forearm = wrist.clone().applyMatrix4(frames.get('Forearm.' + id)!);
+    expect(forearm.distanceTo(wrist.applyMatrix4(hand))).toBeLessThan(0.00001);
+  }
+}
 
 describe('바람마루 새 검사', () => {
   it('양손은 검에 붙고 손목과 전완은 같은 곳에서 만난다', () => {
@@ -19,15 +32,7 @@ describe('바람마루 새 검사', () => {
       const { frames, compression, correction } = fit(p);
       expect(compression).toBe(0);
       expect(correction).toBe(0);
-      for (const { sign, id } of sides) {
-        const hand = frames.get('Hand.' + id)!;
-        const wrist = sidePoint(rest.wrist, sign);
-        const palm = sidePoint(rest.palm, sign).applyMatrix4(hand);
-        const anchor = new Vector3(0, 0, -sign * 0.0825).applyMatrix4(frames.get('Sword')!);
-        expect(palm.distanceTo(anchor)).toBeLessThan(0.00001);
-        const forearm = wrist.clone().applyMatrix4(frames.get('Forearm.' + id)!);
-        expect(forearm.distanceTo(wrist.applyMatrix4(hand))).toBeLessThan(0.00001);
-      }
+      expectJoinedHands(frames);
     }
   });
   it('W 보행의 발소리마다 한쪽 밑창이 닿아 있고 지지 중 접지점은 움직이지 않는다', () => {
@@ -126,7 +131,7 @@ describe('바람마루 새 검사', () => {
     expect(left.clearance).toEqual(0);
   });
 
-  it('첫 칼의 하중은 회수 때 천과 함께 풀리고 같은 낮은 원형에는 남지 않는다', () => {
+  it('첫 칼의 하중을 왼팔로 받고 망토는 오른쪽 뒤에 펼쳐져 흉곽보다 늦게 풀린다', () => {
     const world = new World(2026, () => {}, 'field');
     const input = new Controls();
     const actor = new WindMotion();
@@ -136,12 +141,25 @@ describe('바람마루 새 검사', () => {
       world.advance(input);
       actor.step(world);
     }
-    const { pose } = actor.step(world);
+    const { pose, frames } = actor.step(world);
+    expectJoinedHands(frames);
+    const elbow = sidePoint(rest.elbow, 1).applyMatrix4(frames.get('Forearm.L')!);
+    const fold = new Vector3(0.08, 0.288, 0.724).applyMatrix4(frames.get('Fall5')!);
+    const hem = new Vector3(0.128, 0.384, 0.214).applyMatrix4(frames.get('Fall8')!);
+    expect(pose.grip.x).toBeGreaterThan(pose.seat.x);
+    expect(pose.grip.y).toBeLessThan(elbow.y);
+    expect(fold.y).toBeGreaterThan(elbow.y);
+    expect(fold.x).toBeLessThan(pose.seat.x);
+    expect(hem.x).toBeLessThan(fold.x);
+    expect(pose.cutFold).toBe(0);
     expect(pose.firstFold).toBeGreaterThan(0.9);
     const restPose = study('guard');
-    expect(blend(pose, restPose, 1, 1, 1, 1, 1, 0.5).firstFold).toBeCloseTo(pose.firstFold / 2);
+    const returning = blend(pose, restPose, 1, 1, 1, 1, 1, 0.5);
+    expect(returning.firstTurn).toBe(0);
+    expect(returning.firstFold).toBeCloseTo(pose.firstFold / 2);
     expect(blend(pose, restPose, 1).firstFold).toBe(0);
     expect(study('low').firstFold).toBe(0);
+    expect(study('low').cutFold).toBe(1);
   });
 
   it('둘째 칼을 거두며 뒷발을 디디고 양발로 셋째 칼을 받으며 검끝을 시야 안에 둔다', () => {

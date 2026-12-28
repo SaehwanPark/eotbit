@@ -37,6 +37,7 @@ export type Pose = {
   runFold: number;
   cutFold: number;
   firstFold: number;
+  firstTurn: number;
   length: number;
   power: number;
 };
@@ -102,6 +103,7 @@ export function study(name: keyof typeof paint): Pose {
     draft: new Vector3(...s.draft),
     cutFold: Number(name === 'low'),
     firstFold: 0,
+    firstTurn: 0,
     runFold: Number(name === 'sprint'),
     length: s.length,
     power: s.power,
@@ -154,6 +156,7 @@ export function blend(
     draft: a.draft.clone().lerp(b.draft, cloth),
     cutFold: mix(a.cutFold, b.cutFold, cloth),
     firstFold: mix(a.firstFold, b.firstFold, cloth),
+    firstTurn: mix(a.firstTurn, b.firstTurn, rib),
     runFold: mix(a.runFold, b.runFold, cloth),
     length: mix(a.length, b.length, edge),
     power: mix(a.power, b.power, edge),
