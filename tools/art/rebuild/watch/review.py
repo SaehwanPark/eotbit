@@ -142,7 +142,18 @@ def angles(label):
         floor = True
         offset = 0.0
     elif label.startswith(
-        ("mask", "chest", "hand", "leg", "crown", "stride", "belt", "frame")
+        (
+            "mask",
+            "chest",
+            "hand",
+            "leg",
+            "crown",
+            "antler",
+            "foreleg",
+            "hindleg",
+            "belt",
+            "frame",
+        )
     ):
         size, centre, spacing = {
             "mask": (1.464, 1.733, 0.33),
@@ -150,25 +161,36 @@ def angles(label):
             "hand": (3.399, 1.18, 0.803),
             "leg": (3.408, 0.543, 0.78),
             "belt": (2.779, 0.967, 0.632),
-            "frame": (4.36, 1.1, 0.943),
-            "crown": (2.95, 1.2, 0.694),
-            "stride": (3.902, 0.611, 0.86),
+            "frame": (6.93, 1.087, 1.613),
+            "crown": (2.042, 1.107, 0.483),
+            "antler": (4.72, 1.492, 1.079),
+            "foreleg": (3.912, 0.623, 0.914),
+            "hindleg": (3.912, 0.623, 0.914),
         }[label.split("-")[0]]
         views = [((i - 1.5) * spacing, 0, a) for i, a in enumerate((0, 90, 180, -38))]
         target = (0, 0, centre)
         eye = (0, -8, 0.253)
-        floor = label.startswith(("leg", "stride"))
+        shift = {
+            "crown": 1.103,
+            "antler": 0.708,
+            "frame": 0.211,
+            "foreleg": 0.47,
+            "hindleg": -0.531,
+        }.get(label.split("-")[0], 0.0)
+        if shift:
+            source = [(o, Matrix.Translation((0.0, shift, 0.0)) @ m) for o, m in source]
+        floor = label.startswith(("leg", "foreleg", "hindleg"))
         offset = 0.0
     elif label.startswith("ibex"):
         views = [
-            (-1.12, 1.03, 0),
-            (1.12, 1.03, 180),
-            (-1.44, -0.92, 90),
-            (1.16, -0.92, -36),
+            (-1.423, 0.93, 0),
+            (1.423, 0.93, 180),
+            (-1.208, -1.015, -90),
+            (1.523, -1.015, -41),
         ]
         target = (0, 0, 2.07)
         size = 7.088
-        eye = (0, -8.07, -0.176)
+        eye = (0, -8.07, 0.138)
         floor = False
         offset = 1.19
     else:
