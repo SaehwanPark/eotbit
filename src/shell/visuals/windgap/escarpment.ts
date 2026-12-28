@@ -36,6 +36,8 @@ export function escarpment(stone: Minerals) {
       vec2 u=vec2(p.z+.073*p.y,p.y+p.z*.12);
       vec2 v=p.xz;
       vec2 q=p.xy;
+      // glTF stores the first texture row at v=0.
+      u.y=-u.y; v.y=-v.y; q.y=-q.y;
       vec3 face=w.x*texture2D(grain,u).rgb+w.y*texture2D(grain,v).rgb+w.z*texture2D(grain,q).rgb;
       c*=clamp(.171+face*7.35,.201,2.27);
       vec2 du=(texture2D(cleavage,u).rg-.5)*w.x;

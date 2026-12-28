@@ -57,11 +57,11 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
        damp*=.88;
        puddle*=.39;
        roughnessFactor=max(.57,roughnessFactor*(1.-.203*damp));
-       diffuseColor.rgb*=vec3(.533,.619,.548)*(.63+.553*texelRoughness.r);
+       diffuseColor.rgb*=vec3(.462,.47,.428)*(.63+.553*texelRoughness.r);
     `
         : `
-       roughnessFactor=clamp(roughnessFactor+.127-.432*damp,.173,.834);
-       diffuseColor.rgb*=vec3(.623,.671,.694)*(.59+.472*texelRoughness.r);
+       roughnessFactor=clamp(roughnessFactor+.084-.465*damp,.173,.834);
+       diffuseColor.rgb*=vec3(.559,.602,.631)*(.59+.472*texelRoughness.r);
     `
     }
     diffuseColor.rgb*=1.-.253*damp-.217*puddle;
@@ -86,7 +86,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
         earth
           ? 'outgoingLight-=.67*totalSpecular;'
           : `
-        outgoingLight+=totalSpecular*(.338*damp+.761*puddle);
+        outgoingLight+=totalSpecular*(.39*damp+.929*puddle);
         vec3 excess=max(vec3(0.),outgoingLight-.24);
         outgoingLight=min(outgoingLight,vec3(.24))+excess/(1.+excess*1.42);
       `

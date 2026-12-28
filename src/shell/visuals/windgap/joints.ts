@@ -70,6 +70,10 @@ export function lay(stamp: Flag) {
   const gap = 0.863;
   const rows = Math.ceil((south - north) / gap) + 6;
   const width = 47;
+  const scale = mulberry32(29196);
+  const wear = Array.from({ length: rows }, () =>
+    Array.from({ length: width }, () => 0.232 * (scale() - 0.5)),
+  );
   const seeds = Array.from({ length: rows }, (_, j) => {
     const shift = 0.547 * next();
     return Array.from({ length: width }, (_, i) =>
@@ -96,12 +100,22 @@ export function lay(stamp: Flag) {
           const u = other.x - x,
             v = other.z - z;
           if ((i === a && j === b) || Math.hypot(other.x, other.z - centreZ) < dial) continue;
-          p = keep(p, u, v, u * x + v * z + (u * u + v * v) / 2);
+          // A weighted cut along the grain gives long flagstones and
+          // smaller infill. Both sides of every joint use the same line.
+          const strength = wear[j]![i]! - wear[b]![a]!;
+          const across = 0.724 * u + 0.061 * v,
+            along = v + 0.061 * u;
+          p = keep(
+            p,
+            across,
+            along,
+            across * x + along * z + (across * u + along * v + strength) / 2,
+          );
         }
       if (radius < dial + 1.8)
         p = keep(p, -x, centreZ - z, -radius * dial + (centreZ - z) * centreZ);
       if (p.length < 3) continue;
-      if (next() < 0.174 && radius > dial + 1.24) {
+      if (next() < 0.284 && radius > dial + 1.24) {
         const angle = next() * turn,
           u = Math.cos(angle),
           v = Math.sin(angle);

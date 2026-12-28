@@ -5,7 +5,9 @@ import { grade, onset, paving } from './banks';
 import { centreZ, noiseField, ramp } from './range';
 import type { Terrain } from '../../../domain/world/terrain';
 
-export function flags(terrain: Terrain) {
+import type { FlagBed } from './roots';
+
+export function flags(terrain: Terrain, bed: FlagBed) {
   const next = mulberry32(81416);
   const warp = noiseField(12015),
     tilt = noiseField(9874);
@@ -68,6 +70,7 @@ export function flags(terrain: Terrain) {
       [0.992, -0.012, 0.688, 1.94],
       [1, -0.132, 0.209, 12],
     ] as const;
+    const rim: Corner[] = [];
     const chipped = edge.map(() => next() ** 3 * (dressed ? 0.014 : 0.077 + grass * 0.098));
     for (let j = 0; j < levels.length; j++) {
       const [r, dy, shade, slope] = levels[j]!;
@@ -83,12 +86,14 @@ export function flags(terrain: Terrain) {
         const reach = (1 - border - worn) * r;
         const x = cx + (p.x - cx) * reach,
           z = cz + (p.z - cz) * reach;
+        if (j === levels.length - 1) rim.push({ x, z });
         const index = vertex(x, z, dy - worn * 0.083 * r ** 9, shade, u * scale, v * scale);
         const k = i + 1 === n ? first : index + 1;
         if (j === 0) faces.push(center, k, index);
         else faces.push(index - n, k - n, index, index, k - n, k);
       }
     }
+    bed.trace(rim);
   }
   lay(block);
   const g = new BufferGeometry();

@@ -6,12 +6,16 @@ import {
   FogExp2,
   HemisphereLight,
   PCFShadowMap,
+  Plane,
   PerspectiveCamera,
   Scene,
   WebGLRenderer,
 } from 'three';
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
+import { outcrops } from '../../../../src/shell/visuals/windgap/outcrops';
+import { meadow } from '../../../../src/shell/visuals/windgap/meadow';
+import { debris } from '../../../../src/shell/visuals/windgap/remains';
 import { ground } from '../../../../src/shell/visuals/windgap/shelf';
 import { minerals, pavingMaps } from '../../../../src/shell/visuals/windgap/mineral';
 import { escarpment } from '../../../../src/shell/visuals/windgap/escarpment';
@@ -72,13 +76,20 @@ async function inspect() {
   scene.background = new Color(0x506271);
   scene.fog = new FogExp2(0x8295a3, 0.0132);
   if (piece !== 'sky') {
-    const ridge = escarpment(await minerals());
+    const stone = await minerals();
+    const ridge = escarpment(stone);
     ridge.update(0);
     scene.add(ridge.bank);
-  }
-  if (piece === 'slate') {
-    const field = new Field(2026, 6);
-    scene.add(ground(field.terrain, await pavingMaps(), front.light).patch);
+    if (piece !== 'ridge') {
+      const field = new Field(2026, 6);
+      const pieces = piece === 'slate' ? [] : debris(field);
+      const soil = ground(field.terrain, await pavingMaps(), front.light, pieces);
+      scene.add(soil.patch);
+      if (piece !== 'slate') {
+        scene.add(outcrops(pieces, stone, front.light, new Plane(undefined, 800)));
+        if (piece === 'flora') scene.add(meadow(field.terrain, pieces, front.light, soil).plants);
+      }
+    }
   }
   const composer = createBloom(renderer, scene, cam);
   composer.setSize(1280, 720);

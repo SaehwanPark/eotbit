@@ -4,6 +4,8 @@ import { grade, north, onset, paving, south, sward } from './banks';
 import { pools } from './pools';
 import { flags } from './flags';
 import { rain } from './rain';
+import { FlagBed, shelter } from './roots';
+import type { Fragment } from './remains';
 import { ramp } from './range';
 import type { PavingMaps } from './mineral';
 
@@ -17,7 +19,7 @@ export function border(terrain: Terrain, x: number, z: number) {
     : terrain.getTerrainHeight(x, z);
 }
 
-function earth(terrain: Terrain) {
+function earth(terrain: Terrain, shade: ReturnType<typeof shelter>) {
   const p: number[] = [],
     color: number[] = [],
     tex: number[] = [],
@@ -44,7 +46,7 @@ function earth(terrain: Terrain) {
       tex.push(x / 1.84, -z / 1.84 + h * 0.343);
       const wet = ramp(1.61, -1.62, seam);
       const stone = ramp(0.47, 4, corner);
-      const base = (1 - 0.45 * wet - 0.26 * turf) * (0.91 - 0.52 * stone);
+      const base = (1 - 0.45 * wet - 0.26 * turf) * (0.85 - 0.47 * stone) * shade(x, z);
       color.push(
         base * (0.91 - 0.32 * turf),
         base * (1 + 0.14 * turf),
@@ -65,12 +67,19 @@ function earth(terrain: Terrain) {
   return g;
 }
 
-export function ground(terrain: Terrain, maps: PavingMaps, environment: Texture) {
+export function ground(
+  terrain: Terrain,
+  maps: PavingMaps,
+  environment: Texture,
+  pieces: Fragment[],
+) {
+  const bed = new FlagBed(),
+    shade = shelter(pieces);
   const patch = new Group();
-  const soil = new Mesh(earth(terrain), rain(maps.soil, environment, true));
-  const slabs = new Mesh(flags(terrain), rain(maps.slate, environment, false));
+  const soil = new Mesh(earth(terrain, shade), rain(maps.soil, environment, true));
+  const slabs = new Mesh(flags(terrain, bed), rain(maps.slate, environment, false));
   soil.receiveShadow = slabs.receiveShadow = true;
   const film = pools(environment);
   patch.add(soil, slabs, film.water);
-  return { patch, update: film.update };
+  return { patch, bed, shade, update: film.update };
 }
