@@ -57,6 +57,11 @@ void main(){
     vec3 reflected = c*(2.9+6.3*sun+8.41*slit) + vec3(2.82,3.64,4.07)*west;
     c = mix(ground,reflected,sky);
   } else {
+    // Diffuse break above the north saddle. Leave the specular probe
+    // and the high cloud ceiling alone.
+    float northGap=smoothstep(.9,.994,-d.z)*(1.-smoothstep(.0,.147,d.y+.086*(d.x+.048)+.034*(c.g-.2)));
+    float approach=smoothstep(-225.,-198.,cameraPosition.z)*(1.-smoothstep(-155.,-118.,cameraPosition.z));
+    c=mix(c,vec3(.427,.526,.618),.47*northGap*approach);
     // Compress just the top of the exposure. White remains an attack cue.
     vec3 high = max(vec3(0.),c-.396);
     c = min(c,vec3(.396)) + .452*high/(high+.452);
