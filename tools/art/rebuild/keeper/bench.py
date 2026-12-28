@@ -93,7 +93,41 @@ def expose(scene, tag, width, height, samples=13):
     bpy.ops.render.render(write_still=True)
 
 
-def examine(tag, angles, *, height=738, span=4.61, cell=3.642, target=(0, 0, 0.07)):
+def signal(item, hue):
+    lit = {
+        "Eye": (34.0, 0.0),
+        "Lip": (8.0, 0.0),
+        "Reticle": (4.2, 0.0),
+        "Arc": (6.5, 0.043),
+        "Trace": (7.27, 2.68),
+        "Line": (6.37, 2.89),
+        "Stitch": (5.47, 3.4),
+        "Letters": (4.3, 2.9),
+        "Veil": (3.7, 1.92),
+    }
+    mat = item.active_material
+    if hue == "off" or not mat:
+        return
+    name = mat.name.removeprefix("Gate.")
+    if name not in lit:
+        return
+    title = mat.name + "." + hue
+    alt = bpy.data.materials.get(title)
+    if not alt:
+        alt = mat.copy()
+        alt.name = title
+        shader = alt.node_tree.nodes.get("Principled BSDF")
+        night = hue == "black"
+        rgb = (1.0, 0.007, 0.023) if night else (0.118, 0.812, 1.0)
+        if name == "Eye" and not night:
+            rgb = (0.62, 0.978, 1.0)
+        shader.inputs["Emission Color"].default_value = (*rgb, 1)
+        shader.inputs["Emission Strength"].default_value = lit[name][int(night)]
+    item.material_slots[0].link = "OBJECT"
+    item.material_slots[0].material = alt
+
+
+def examine(tag, angles, *, height=738, span=4.61, cell=3.642, target=(0, 0, 0.07), hues=None):
     scene = bpy.context.scene
     bpy.context.view_layer.update()
     study = [(o, o.matrix_world.copy()) for o in scene.objects if o.type == "MESH"]
@@ -114,6 +148,8 @@ def examine(tag, angles, *, height=738, span=4.61, cell=3.642, target=(0, 0, 0.0
             item.hide_render = False
             scene.collection.objects.link(item)
             item.matrix_world = axis @ pose
+            if hues:
+                signal(item, hues[i])
     sky(scene, cell * count)
     eye = camera(scene)
     eye.data.type = "ORTHO"
