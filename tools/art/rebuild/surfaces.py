@@ -169,6 +169,7 @@ def materials():
         "leather": paint("Hide", (0.032,0.027,0.026), 0, 0.56, textures=bake("hide-v1", hide)),
         "cord": paint("Thread", (0.108,0.093,0.075), 0, 0.74),
         "liner": paint("Liner", (0.009, 0.011, 0.016), 0, 0.83),
+        "signal": paint("Inlay", (0.44,0.011,0.005), 0.36, 0.39, emission=0.38),
         "light": paint("Polarity", (0.82, 0.019, 0.007), 0.1, 0.24, emission=0.92),
     }
 

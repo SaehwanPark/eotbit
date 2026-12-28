@@ -38,3 +38,14 @@ def seam(part, name, path, radius=0.0011, mat="welt", sides=7):
 
 def self_binding(part, name, loop, radius=0.0018, mat="welt"):
     seam(part, name, loop + [loop[0]], radius, mat)
+
+
+def surface(rows,t,a):
+    """Position on the actual cut cloth, including compressed areas between stations."""
+    v = max(0,min(1,t))*(len(rows)-1)
+    u = a/(2*pi)*len(rows[0]) % len(rows[0])
+    j = min(int(v),len(rows)-2)
+    i = int(u)
+    k = (i+1) % len(rows[0])
+    return rows[j][i].lerp(rows[j][k],u-i).lerp(
+        rows[j+1][i].lerp(rows[j+1][k],u-i),v-j)
