@@ -1,7 +1,15 @@
 import { expect, it } from 'vitest';
 import { plainVersion } from '../../domain/progression/journey';
 import { Field } from '../../simulation/field/field';
-import { grade, inPass, north, south, viewOfPass, paving } from '../../shell/visuals/windgap/banks';
+import {
+  dial,
+  grade,
+  inPass,
+  north,
+  south,
+  viewOfPass,
+  paving,
+} from '../../shell/visuals/windgap/banks';
 import { elevation } from '../../shell/visuals/windgap/join';
 import { beyond, debris, obstacles } from '../../shell/visuals/windgap/remains';
 import { flags } from '../../shell/visuals/windgap/flags';
@@ -10,7 +18,8 @@ import type { Fragment } from '../../shell/visuals/windgap/remains';
 import { FlagBed } from '../../shell/visuals/windgap/roots';
 
 import { abutments } from '../../shell/visuals/windgap/abutments';
-import { Bed } from '../../shell/visuals/windgap/range';
+import { causeway } from '../../shell/visuals/windgap/causeway';
+import { Bed, centreZ } from '../../shell/visuals/windgap/range';
 import { spread } from '../../shell/visuals/lumen/countdown';
 
 const field = new Field(2026, plainVersion);
@@ -36,6 +45,28 @@ it('갈림길의 층리는 양편의 보행 경계보다 낮고 밖에 있다', 
     }
   }
   rock.dispose();
+});
+
+it('출구의 끊긴 아치와 반대편 둑은 모두 걸을 수 있는 길 밖에 있다', () => {
+  const bed = new Bed();
+  const { terrain } = field;
+  causeway(bed, terrain);
+  const span = bed.geometry();
+  const points = span.getAttribute('position');
+  let west = -Infinity,
+    east = -Infinity;
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i),
+      y = points.getY(i),
+      z = points.getZ(i);
+    if (!beyond(terrain, x, z, 0) || terrain.walkable(x, z)) throw Error('통로를 가린 석재 ' + i);
+    if (x < 0) west = Math.max(west, y);
+    else east = Math.max(east, y);
+  }
+  expect(west).toBeGreaterThan(4);
+  expect(east).toBeGreaterThan(0.5);
+  expect(east).toBeLessThan(2);
+  span.dispose();
 });
 
 it('금빛 두 원이 예고에서 벌어지고 쳐내기 때는 본래 위치에 포개진다', () => {
@@ -88,10 +119,24 @@ it('깨진 석판 곁에 군락의 가장자리 뿌리가 놓일 만큼 틈을 �
   expect(bed.free(-0.844, 0.58, 0.11)).toBe(true);
 });
 
-it('석판에서 떨어진 잔돌은 중앙 원판을 비우고 발밑에 묻혀 있다', () => {
+it('원형 단은 얕은 턱만 남기고 석판에서 떨어진 잔돌은 그 밖에 묻힌다', () => {
   const bed = new FlagBed();
   const chips: Fragment[] = [];
   const slabs = flags(field.terrain, bed, chips);
+  // The raised course can cast a shadow across the groove, but must
+  // stay below the 69 mm combat tell and within the paving relief.
+  const points = slabs.getAttribute('position');
+  let rim = -Infinity;
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i),
+      z = points.getZ(i);
+    const r = Math.hypot(x, z - centreZ);
+    if (r > dial) continue;
+    const h = points.getY(i) - field.terrain.getTerrainHeight(x, z);
+    if (!(h <= 0.034001)) throw Error('보행면에서 벗어난 단 ' + i);
+    if (r > dial - 0.12) rim = Math.max(rim, h);
+  }
+  expect(rim).toBeGreaterThan(0.02);
   apron(field.terrain, bed, chips);
   expect(chips.length).toBeGreaterThan(0);
   for (const p of chips) {

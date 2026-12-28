@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
 import { exposed, lay, type Corner } from './joints';
-import { grade, onset, paving } from './banks';
+import { dial, grade, onset, paving } from './banks';
 import { centreZ, noiseField, ramp } from './range';
 import type { Terrain } from '../../../domain/world/terrain';
 
@@ -43,7 +43,9 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     const fall = (next() - 0.5) * rough * 0.15;
     const s = next(),
       t = next();
-    const pigment = (dressed ? 0.94 : 0.694) + 0.412 * next();
+    const ashlar = dressed && Math.hypot(cx, cz - centreZ) > 1.556;
+    const raised = ashlar ? 0.019 + 0.004 * noise : dressed ? 0.009 : 0;
+    const pigment = (ashlar ? 0.927 + 0.504 * noise : dressed ? 0.89 : 0.694) + 0.412 * next();
     const hue = next() - 0.5;
     const red = pigment * (1 + 0.187 * hue),
       blue = pigment * (1 - 0.197 * hue);
@@ -64,18 +66,32 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     ) {
       const h =
         offset + body(x, z) + lean * (x - cx) + fall * (z - cz) + (noise - 0.56) * 0.021 * wear;
-      fissures.push(near * wear);
+      fissures.push(near * (ashlar ? 0.59 * noise + 0.161 : wear));
       const surface = grass > 0 ? grade(terrain, x, z) : slab;
-      positions.push(x, surface + h + dy, z);
+      positions.push(x, surface + h + raised + dy, z);
       const scale = 1 / Math.hypot(dx - lean, 1, dz - fall);
       normals.push((dx - lean) * scale, scale, (dz - fall) * scale);
-      uv.push(x / 3.072 + s, -z / 3.072 + t);
-      colors.push(red * shade, pigment * shade, blue * shade);
+      // Carry the grain down the dressed edge instead of stretching
+      // the last row of texels over the vertical return.
+      const drop = dressed ? Math.max(0, -dy - 0.008) : 0;
+      uv.push((x + drop * dx * scale) / 3.072 + s, -(z + drop * dz * scale) / 3.072 + t);
+      const value = ashlar && dy < -0.009 ? 0.48 * shade : shade;
+      colors.push(red * value, pigment * value, blue * value);
       return positions.length / 3 - 1;
     }
     const center = vertex(cx, cz, 0, 1, 0, 0);
     const edge = loop.map(({ x, z }) => {
-      const amount = vary(Math.hypot(x, z - centreZ));
+      const r = Math.hypot(x, z - centreZ);
+      const amount = vary(r);
+      // Make room for the gutter by easing only the existing cut ends
+      // outwards. Preserve the set of stones and every unrelated joint.
+      if (!dressed && r < dial + 0.84) {
+        const out =
+          ((0.119 + 0.049 * layers(2.16 * x, 2.46 * z)) * ramp(dial + 0.84, dial, r)) /
+          Math.max(0.001, r);
+        x += out * x;
+        z += out * (z - centreZ);
+      }
       const X = (0.064 * warp(x * 1.36, z * 1.47) + 0.021 * tilt(x * 5.612, z * 5.332)) * amount;
       const Z = (0.056 * tilt(x * 1.78, z * 1.71) + 0.0111 * warp(x * 4.71, z * 4.56)) * amount;
       const seam = layers(x * 7.68, z * 9.1) * 0.019 * wear;
@@ -100,7 +116,7 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
       // A slate can lie slightly over its neighbour. A few cm farther
       // along, water has prised a piece off the very same edge.
       return (
-        next() ** 3 * (dressed ? 0.014 : 0.077 + grass * 0.098) +
+        next() ** 3 * (ashlar ? 0.024 + 0.121 * pocket : dressed ? 0.014 : 0.077 + grass * 0.098) +
         wear * (pocket * 0.194 - 0.022 - 0.019 * noise)
       );
     });

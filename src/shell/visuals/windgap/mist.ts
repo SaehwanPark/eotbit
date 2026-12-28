@@ -47,21 +47,32 @@ vec3 air(vec3 c, vec3 where) {
   float stepSize=lengthInAir/10.;
   vec3 wind=vec3(.29*clock,.031*clock,.158*clock);
   float vapour=0.;
+  float east=0.;
   for (int i=0;i<10;i++){
     float d=(float(i)+.5)*stepSize;
     vec3 p=cameraPosition+eye*d;
     float hollow=9.26*(gust((p+wind)*.031)-.5);
     float reach=smoothstep(12.,56.,d);
     float damp=reach*smoothstep(-6.4,11.8,-p.y+hollow+.018*d);
-    if(damp>0.){
+    // The low eastern saddle catches a crosswind. Its plume sweeps
+    // uphill across the flank of the court, leaving the road axis clear.
+    float bank=smoothstep(1.,16.,p.x)*(1.-smoothstep(28.,54.,p.x))
+              *(1.-smoothstep(14.,39.,abs(p.z+183.)));
+    float plume=bank*smoothstep(4.,18.,d)*smoothstep(-6.,.8,
+      -p.y+.55*hollow+.106*(p.x-10.));
+    if(damp+plume>0.){
       float folds=turbulence((p+wind)*vec3(.123,.31,.138));
       vapour+=damp*smoothstep(.337,.707,folds);
+      east+=plume*smoothstep(.32,.71,folds);
     }
   }
   float bank=turbulence((where+wind)*vec3(.188,.39,.155));
   float eddy=smoothstep(.335,.81,bank-.029*where.y);
   vapour=.021*stepSize*vapour + eddy*1.11*smoothstep(31.,117.,r)*(1.-smoothstep(180.,423.,r));
+  east*=.064*stepSize;
+  vapour+=east;
   vec3 white=vec3(.247,.323,.407)+vec3(.141,.142,.133)*sunlight;
+  white+=vec3(.093,.09,.079)*(1.-exp(-east));
   return mix(c,white,(1.-exp(-vapour))*.83)+openings(eye)*smoothstep(35.,482.,r);
 }
 `;

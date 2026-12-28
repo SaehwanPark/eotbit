@@ -68,9 +68,13 @@ async function inspect() {
     branch: [-66, 8.6, 0.62],
     between: [-88, 6.04, 0.87],
     entry: [-121, 8.6, 0.62],
+    exit: [-135, 8.6, 0.62],
+    lip: [-142, 8.6, 0.62],
     road: [-154, 6.04, 0.87],
     gate: [-170, 8.6, 0.62],
+    threshold: [-171.5, 6.73, 1.04],
     axis: [-185.68, 8.6, 0.62],
+    ray: [-185.05, 7.266, -1.11],
   };
   function compose(location: string) {
     const [z, radius, offset] = views[location] ?? [-185.68, freeView.radius, freeView.offset];

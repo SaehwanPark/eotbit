@@ -1,13 +1,13 @@
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, type Texture } from 'three';
 import type { Terrain } from '../../../domain/world/terrain';
-import { grade, north, onset, paving, south, sward } from './banks';
+import { dial, grade, north, onset, paving, south, sward } from './banks';
 import { pools } from './pools';
 import { flags } from './flags';
 import { apron } from './gravel';
 import { rain } from './rain';
 import { FlagBed, shelter } from './roots';
 import type { Fragment } from './remains';
-import { ramp } from './range';
+import { centreZ, ramp } from './range';
 import type { PavingMaps } from './mineral';
 
 // Interpolate the coarser, one-metre edge exactly on both seams.
@@ -32,7 +32,8 @@ function earth(terrain: Terrain, shade: ReturnType<typeof shelter>) {
         amount === 1
           ? 0
           : grade(terrain, low, z) * (low + 1 - x) + grade(terrain, low + 1, z) * (x - low);
-      const soil = grade(terrain, x, z) - 0.023 + 0.016 * turf;
+      const groove = ramp(0.4, 0, Math.abs(Math.hypot(x, z - centreZ) - dial - 0.095));
+      const soil = grade(terrain, x, z) - 0.023 + 0.016 * turf - 0.024 * groove;
       const h = old * (1 - amount) + soil * amount;
       p.push(x, h, z);
       tex.push(x / 1.84, -z / 1.84 + h * 0.343);
