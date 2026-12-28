@@ -1,0 +1,137 @@
+import { MathUtils } from 'three';
+import { Joints, limb, ramp, sides, turn, vector, type Sign } from './joints';
+import type { Action, Steps } from './steps';
+
+export function beat(age: number) {
+  // Only the front feet lift. The hind pair remains the fulcrum of the
+  // rise. Full impact is at the existing shock tick, before the rebound.
+  const raise = ramp(age, 4, 23) * (1 - ramp(age, 24, 32));
+  const sink = ramp(age, 0, 5) * (1 - ramp(age, 5, 13));
+  const strike = ramp(age, 26, 33) * (1 - ramp(age, 33, 47));
+  return { raise, sink, strike };
+}
+
+function stance(j: Joints, g: Steps, a: Action, s: Sign, front: boolean, leaving: number) {
+  const upper = limb(front ? 'Scapula' : 'Haunch', s);
+  const second = limb(front ? 'Cannon' : 'Shank', s);
+  const third = limb(front ? 'Knee' : 'Hock', s);
+  const end = limb(front ? 'Forehoof' : 'Hindhoof', s);
+  const { raise } = beat(a.wind);
+  const rest = j.rest(end);
+  const diagonal = (front ? 0 : 0.5) + (s > 0 ? 0.5 : 0);
+  const shift = diagonal + (front ? 0.053 : 0) + g.run * (s < 0 ? 0.024 : 0);
+  const brace = ramp(a.wind, 0, 6) * (1 - ramp(a.wind, 33, 46));
+  const motion = g.step(end, rest, shift, 1 - brace * (1 - leaving));
+  const target = motion.target;
+  if (front) {
+    target.y += raise * (0.866 + 0.063 * s);
+    target.z += raise * (0.092 - 0.061 * s);
+    target.x += s * 0.052 * raise;
+  }
+  const total = j.span(upper, second).length() + j.span(second, third).length();
+  const pastern = j.span(third, end);
+  return {
+    front,
+    s,
+    upper,
+    second,
+    third,
+    end,
+    target,
+    raise,
+    roll: motion.roll,
+    lift: motion.lift,
+    total,
+    pastern,
+  };
+}
+type Limb = ReturnType<typeof stance>;
+
+function flex(j: Joints, k: Limb) {
+  const root = j.point(k.upper);
+  const axis = k.target.clone().sub(root);
+  const length = axis.length();
+  axis.normalize();
+  const rest = j.rest(k.end);
+  const shoulder = k.front ? 1 : 0;
+  const dx = k.target.x - rest.x;
+  const dz = k.target.z - rest.z;
+  const fold = 0.22 * k.lift + k.raise * shoulder * 0.794;
+  const swing = turn(0, -1.59 * dz + fold, dx * 1.8 + k.s * 0.08 * k.lift);
+  const lower = k.pastern.length();
+  const desired = k.pastern.clone().applyQuaternion(swing).normalize();
+  // Find a feasible hock on the sphere about the foot. Restrict the
+  // proximal two links to their reach before solving the stifle/elbow.
+  const opening = (length * length + lower * lower - (k.total - 0.003) ** 2) / (2 * length * lower);
+  const projection = MathUtils.clamp(Math.max(axis.dot(desired), opening), -1, 1);
+  const transverse = desired.addScaledVector(axis, -axis.dot(desired)).normalize();
+  const dir = axis
+    .multiplyScalar(projection)
+    .addScaledVector(transverse, Math.sqrt(1 - projection * projection));
+  const wrist = k.target.clone().addScaledVector(dir, -lower);
+  const pole = vector(k.s * 0.091, -0.16, k.front ? -1 : 1);
+  j.hinge(k.upper, k.second, k.third, wrist, pole);
+  j.aim(k.third, k.end, k.target);
+  j.set(k.end, turn(k.s * 0.039, k.roll * 0.67 + shoulder * k.raise * 0.933));
+}
+
+export function ibex(j: Joints, g: Steps, a: Action) {
+  const leaving = g.recovery(a.wind);
+  const feet = sides.flatMap((s) => [
+    stance(j, g, a, s, true, leaving),
+    stance(j, g, a, s, false, leaving),
+  ]);
+  const { raise, sink, strike } = beat(a.wind);
+  const sway = Math.sin(g.phase * 2 * Math.PI) * g.weight;
+  const bounce = -Math.cos(4 * Math.PI * (g.phase - 0.138)) * g.weight;
+  const lunge = a.charge;
+  const fold =
+    0.122 * sink + 0.102 * strike + 0.156 * a.stagger + (a.rushing ? 0.031 : 0.071) * lunge;
+  const trunk = turn(sway * 0.048, -0.554 * raise + 0.057 * lunge + 0.044 * strike, 0.032 * sway);
+  const fulcrum = vector(0, 1, -0.384);
+  const base = j.rest('Spine').sub(fulcrum).applyQuaternion(trunk).add(fulcrum);
+  base.y += -0.037 + 0.028 * bounce - fold - 0.086 * raise;
+  base.z += -0.135 * raise + 0.019 * strike;
+  base.x += sway * 0.029 + 0.02 * a.hit;
+  const shoulders = turn(
+    -0.102 * sway,
+    -0.643 * raise + 0.153 * strike + 0.117 * lunge + 0.117 * a.stagger,
+    -0.041 * sway,
+  );
+  j.set('Spine', trunk, base);
+  j.set('Withers', shoulders);
+  let height = 0;
+  for (const k of feet) {
+    const hip = j.point(k.upper);
+    const limit = k.pastern.length() + k.total - 0.011;
+    const sq = (hip.x - k.target.x) ** 2 + (hip.z - k.target.z) ** 2;
+    const high = Math.sqrt(Math.max(0.226, limit * limit - sq));
+    height = Math.min(height, high - hip.y + k.target.y);
+  }
+  base.y += height;
+  j.set('Spine', trunk, base);
+  j.set(
+    'Poll',
+    turn(
+      0.023 * sway + 0.052 * a.scan,
+      -0.471 * raise + 0.269 * strike + (a.rushing ? 0.121 : 0.27) * lunge + 0.018 * bounce,
+      -0.03 * sway,
+    ),
+  );
+  j.set(
+    'Face',
+    turn(
+      0.241 * a.scan - 0.037 * sway,
+      -0.173 * raise +
+        0.227 * strike +
+        0.133 * lunge +
+        0.364 * a.stagger -
+        0.156 * a.hit +
+        0.021 * bounce,
+      0.052 * sway,
+    ),
+  );
+  j.follow('Jaw', turn(0, 0.069 * raise + 0.139 * strike + 0.047 * lunge));
+  j.follow('Dock', turn(-0.164 * sway, 0.089 + 0.214 * raise - 0.122 * bounce));
+  for (const leg of feet) flex(j, leg);
+}

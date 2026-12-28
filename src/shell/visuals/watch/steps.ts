@@ -1,0 +1,109 @@
+import { MathUtils, type Vector3 } from 'three';
+import { mix, ramp, up, vector } from './joints';
+
+// A stance is a fixed point in the field. A swinging foot starts at
+// that point, rolls forward, then latches on touchdown. Time without
+// motion cannot advance the gait.
+type Sole = { at: Vector3; phase: number; off: number };
+export type Floor = (x: number, z: number) => number;
+export class Steps {
+  private soles = new Map<string, Sole>();
+  private at = vector();
+  private travel = vector(0, 0, 1);
+  private pace = 0;
+  private bearing = 0;
+  private standing = 0.54;
+  private length = 0;
+  private moved = 0;
+  private exit = 0;
+  weight = 0;
+  phase = 0;
+  run = 0;
+
+  constructor(
+    private readonly ground: Floor,
+    private readonly beast: boolean,
+  ) {}
+  reset() {
+    this.soles.clear();
+    this.phase = this.weight = this.pace = this.run = this.exit = this.moved = 0;
+  }
+  move(position: Vector3, yaw: number, delta: Vector3) {
+    this.at.copy(position);
+    this.bearing = yaw;
+    const speed = delta.length();
+    this.moved = speed;
+    if (speed && this.pace < 0.04) this.phase = this.beast ? 0.174 : 0.109;
+    if (speed > 0.0001) this.travel.copy(delta).normalize();
+    this.pace = mix(this.pace, speed * 60, 0.32);
+    this.run = ramp(this.pace, 1.32, 4.46);
+    this.weight = mix(this.weight, ramp(this.pace, 0.038, 0.84), 0.42);
+    const length =
+      mix(this.beast ? 1.07 : 1.16, this.beast ? 2.14 : 2.18, this.run) +
+      ramp(this.pace, 6, 18) * (this.beast ? 1.4 : 0.94);
+    this.standing = mix(0.579, this.beast ? 0.326 : 0.358, this.run);
+    this.phase = (this.phase + speed / length) % 1;
+    this.length = length;
+  }
+  // A target can move out of range on the very tick after contact.
+  // Release the stance by distance, keeping the lead foot planted.
+  recovery(age: number) {
+    if (!(age > 32 && age < 64)) this.exit = 0;
+    else this.exit += this.moved;
+    if (age === 32) this.phase = 0;
+    return ramp(this.exit, 0, 0.73);
+  }
+  height(local: Vector3) {
+    const p = local.clone().applyAxisAngle(up, this.bearing).add(this.at);
+    return MathUtils.clamp(this.ground(p.x, p.z) - this.at.y, -0.117, 0.117);
+  }
+  step(name: string, home: Vector3, shift: number, gait = 1) {
+    const u = (this.phase + shift) % 1;
+    const stride = gait * this.weight;
+    const flat = home.clone().applyAxisAngle(up, this.bearing).add(this.at);
+    const sole = this.soles.get(name) ?? { at: flat.clone(), phase: u, off: -1 };
+    this.soles.set(name, sole);
+    if (stride < 0.037 && (!this.exit || !this.moved)) {
+      sole.off = -1;
+      sole.phase = u;
+      sole.at.copy(flat);
+      home.y += this.height(home);
+      return { target: home, lift: 0, roll: 0 };
+    }
+    const lead = this.length * this.standing * 0.5;
+    if (u < sole.phase - 0.5) {
+      // The body has already travelled a fraction of the new stance.
+      sole.at.copy(flat).addScaledVector(this.travel, lead - u * this.length);
+      sole.off = -1;
+    } else if (u >= this.standing && sole.off < 0) {
+      sole.off = Math.min(u, Math.max(this.standing, sole.phase, u - this.moved / this.length));
+    }
+    sole.phase = u;
+    const swing = sole.off < 0 ? 0 : ramp(u, sole.off, 1);
+    const lift = Math.sin(swing * Math.PI) * (this.exit && this.moved ? this.weight : stride);
+    const touchdown = flat.clone().addScaledVector(this.travel, lead + this.length * (1 - u));
+    const target = sole.at
+      .clone()
+      .lerp(touchdown, swing)
+      .sub(this.at)
+      .applyAxisAngle(up, -this.bearing);
+    const dist = target.distanceTo(home);
+    // Only release the anchor to settle to idle or to follow an abrupt
+    // displacement. Never interpolate planted feet with the moving root.
+    const settle = this.exit && this.moved ? 0 : 1 - ramp(stride, 0.037, 0.68);
+    target.lerp(home, Math.max(settle, ramp(dist, 0.665, 0.907)));
+    target.y = home.y + this.height(target) + lift * mix(0.091, 0.27, this.run);
+    const roll = lift * mix(0.48, 1.11, this.run) * Math.cos(Math.PI * swing * 0.77);
+    return { target, lift, roll };
+  }
+}
+
+export type Action = {
+  time: number;
+  wind: number;
+  charge: number;
+  rushing: boolean;
+  hit: number;
+  stagger: number;
+  scan: number;
+};

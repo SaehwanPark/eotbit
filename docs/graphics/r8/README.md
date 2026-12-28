@@ -54,3 +54,28 @@
 | [흉곽과 꼬리](../../../art/rebuild/watch/frame-v3.blend) | 고리처럼 보이던 첫 단면에 옆 능선을 잡았다. 등판이 서로 떨어진 틈을 좁히고 갈비판의 여밈을 등 방향으로 감았다. 통과. |
 | [앞다리](../../../art/rebuild/watch/foreleg-v8.blend) · [뒷다리](../../../art/rebuild/watch/hindleg-v8.blend) | 어깨 아치와 그 안쪽의 어두운 회전부, 솟은 뒷발목과 앞쪽으로 기운 두 갈래 굽을 본다. 앞무릎 축과 뒷다리 덮개가 서로 뚫고 나온 곳을 줄이고 뒷발목의 열린 끝을 덮었다. 통과. |
 | [조립](../../../art/rebuild/watch/ibex-v2.blend) | 285개 편집 부품. 양쪽 뿔이 목 위의 판과 떨어지고 가슴 아래부터 허리까지 가늘어지는 옆 윤곽이 보인다. 정면에서 어깨판 아랫선이 도판보다 곧고 정측면에서 맞은편 다리가 겹친다. 정적 통과. |
+
+## 관절과 전달
+
+[검병·공명수·드론의 새 관절 원본](../../../art/rebuild/watch/watch-v1.blend)과 [배포 파일](../../../public/assets/watch.glb)은 [해시](watch.sha256)로 구분한다. 각각 18, 22, 11개 관절을 미터 단위로 뒀다. 게임 속 매 틱의 실제 이동량과 발사·충격 시각을 따라야 하므로 이 파일에는 별도의 베이크 클립을 넣지 않았다. [관절 계산](../../../src/shell/visuals/watch/joints.ts)은 쇠판의 길이를 보존하고 [고정한 발](../../../src/shell/visuals/watch/steps.ts)을 기준으로 골반과 관절을 푼다. 천의 윗단에는 허리 웨이트를, 아래에는 넓적다리 중심으로 열리는 웨이트를 줬다.
+
+[배포본을 다시 열어 본 자세](sweep-d.png)에서 위는 [검병](../../../src/shell/visuals/watch/warden.ts)의 정면 21·32·39틱, 아래는 [공명수](../../../src/shell/visuals/watch/ibex.ts)의 사선 23·32틱과 초속 4.8 m 추격이다. [베기](watch-cut-v1.json)와 [발돋움](watch-turn-v1.json), [달리기](watch-beast-v1.json)의 각도를 따랐다. 첫 검병은 허벅지가 옷을 뚫었고 두 발이 좁았다. 옷의 회전축을 내리고 골반과 지지발을 벌렸다. 검이 정면으로 오는 32틱에는 원근에 따라 길이가 짧아 보인다. 공명수는 뿔과 앞굽을 벌려 들었다가 충격파가 나는 순간에 두 앞굽을 내린다. 달릴 때 시트보다 뒷발을 깊이 접는다. **자세·접지 통과.** 실제 전투의 연속성은 아래 통합 검수 대상으로 남긴다.
+
+[두 접지 계약](../../../src/tests/shell/watch.test.ts)은 반동 후 첫 추격 스텝에서 검병의 두 발이 함께 밀리던 결함과 공명수 앞굽이 땅을 치고도 끌리던 결함을 수정하고 확인했다. [배포 스트림](../../../tools/art/rebuild/watch/streams.mjs)에서 45개 표면의 방향 있는 삼각형, 위치·법선·UV·색·웨이트와 관절 순서를 비교했다. 전후 값이 같고 새 접선은 직교한다. [Blender 왕복](../../../tools/art/rebuild/watch/roundtrip.py)에서는 같은 뼈의 부모·축점과 재구성된 모서리 법선 차이도 확인했다. 가장 큰 차이는 단위 벡터 사이 길이 0.003812, 약 0.219°다. 전송 중 UV나 법선 스트림 변화는 없다.
+
+저장소 루트에서 Blender 5.3.1과 설치된 프로젝트 도구로 재현한다. 작업 파일은 새 이름으로 기록한다. 편집 원본과 승인한 배포본은 덮어쓰지 않는다.
+
+```sh
+b=/Applications/Blender.app/Contents/MacOS/Blender
+d=tools/art/rebuild/watch
+r=.playtest/rebuild/r8
+mkdir -p "$r"
+"$b" -b --factory-startup --python-exit-code 1 -P "$d/ship.py" -- watch-v1 review-raw
+pnpm exec gltf-transform webp "$r/review-raw.glb" "$r/review-web.glb" --quality 94
+pnpm exec gltf-transform tangents "$r/review-web.glb" "$r/review-tangent.glb"
+node tools/art/rebuild/bundle.mjs "$r/review-tangent.glb" "$r/review.glb"
+node "$d/streams.mjs" "$r/review-raw.glb" "$r/review.glb"
+"$b" -b --factory-startup --python-exit-code 1 -P "$d/roundtrip.py" -- review-raw review
+pnpm exec tsx "$d/motion.ts" "$r/review.json"
+"$b" -b --factory-startup --python-exit-code 1 -P "$d/poses.py" -- review
+```
