@@ -1,6 +1,7 @@
 # 첫 칼의 망토를 낮춘 결과
 
-**[단독 첫 칼 #363](https://github.com/SaehwanPark/eotbit/issues/363) 미달 · 병합 보류**  
+**[단독 첫 칼 #363](https://github.com/SaehwanPark/eotbit/issues/363) 미달 · 병합 보류**
+
 어깨부터 굽힌 팔꿈치까지는 드러났다. 그 아래 손과 자루가 천 뒤로 사라지고 검날 중간까지 끊긴다. [세 자세 원화 첫 칸](../../concept-art/saber-keys.jpeg)에서는 옆으로 흐르는 면 앞에서 손과 자루가 날로 이어진다. 이 차이가 남았다.
 
 [기준 영상](jog.webm) · [수정안 무편집 영상 3.39초](fold.webm) · [입력과 자세 기록](fold.json)
