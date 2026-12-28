@@ -60,6 +60,19 @@ export function volleys(clock: MonolithClock, tick: number) {
   return { fan, cross, pair, strike, shock, recoil };
 }
 
+// Only the first white fan gets a full lift. The slabs accelerate into
+// their seats on the shot. The loose stones carry on past that stop.
+const firstFan = 45;
+function threshold(age: number) {
+  const fall = Math.max(0, Math.min(1, (age - (firstFan - 11)) / 11));
+  return {
+    lift: ease(age, 0, 27) * (1 - fall * fall),
+    drift: ease(age, 5, 32) * (1 - ease(age, firstFan - 6, firstFan + 12)),
+    recoil: ease(age, firstFan, firstFan + 3) * (1 - ease(age, firstFan + 3, firstFan + 13)),
+  };
+}
+
+const quiet = threshold(0);
 const silent = { fan: 0, cross: 0, pair: 0, strike: 0, shock: 0, recoil: 0 };
 
 export type StoneCue = ReturnType<Bearing['step']>;
@@ -156,8 +169,12 @@ export class Bearing {
       : opening && !broken && !charging && (beam || ray.firesAt <= clock.since)
         ? 1 - force
         : 0;
+    const elapsedAtGate = tick - clock.since;
+    const entering = opening && !charging && !broken && !beam && elapsedAtGate < firstFan + 20;
     return {
       ...shots,
+      threshold: entering ? threshold(elapsedAtGate) : quiet,
+      cover: waiting ? spread : entering ? 1 - ease(elapsedAtGate, firstFan + 3, firstFan + 20) : 0,
       opening,
       spread,
       arrest,

@@ -13,7 +13,7 @@
 
 바람마루 첫 비석 앞에서 옆으로 걸으면 검사의 겹판을 따라 빛이 이동합니다. [질주와 세 베기](docs/graphics/return/transfer.md)에서 앞발이 몸을 받친 뒤 두 손과 검이 따라옵니다. 둘째 칼을 거둘 때 뒷발을 벌리고, 셋째 칼은 앞무릎을 굽히며 내리칩니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다. [첫 백탄이 닿은 쪽](docs/graphics/return/shoulder.md)의 어깨와 검이 잠깐 밀립니다. 바로 막으면 앞발을 디디고 검을 세워 돌격을 받습니다.
 
-[들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. [선돌지기](docs/graphics/return/diverge.md)가 아래 발사구에서 흰 탄을 쏜 뒤 [양옆 부유석을 모으며](docs/graphics/return/summit.md) 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
+[들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. 문에 들어서면 [선돌지기의 두 윗판](docs/graphics/return/threshold.md)이 들렸다 맞물립니다. [아래 발사구](docs/graphics/return/diverge.md)에서 흰 탄을 쏜 뒤 [양옆 부유석을 모으며](docs/graphics/return/summit.md) 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
 
 [돌담에서 날아오는 탄과 검병의 칼](docs/graphics/return/rim.webm)을 함께 살피세요. 돌격을 막아도 등 뒤에서 온 탄에는 맞을 수 있습니다. [동색 빔은 막아서](docs/graphics/return/passage-ray.png) 검 앞에 붙잡거나 [옆으로 피하세요](docs/graphics/return/away.png). [새 게임부터 돌담 출구와 선돌지기까지의 플레이와 소리](docs/graphics/return/passage.webm)
 
@@ -133,7 +133,7 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 ## 선돌지기
 
-선돌지기의 문을 지나면 전투가 시작됩니다. [돌이 움직이는 방향](docs/graphics/r5/README.md)을 보세요. 아래 두 판이 벌어지면 흰 탄이 부채꼴로 퍼지고, 양쪽 쐐기가 옆으로 멀어지면 두 갈래의 흑탄이 교차합니다. 전장 가장자리에서는 [두 장화에 겹치는 하늘색 띠](docs/graphics/form13.md#문-안에-선-두-발)가 옅어집니다. 뒤로 물러설 때는 발뒤꿈치와 그 아래로 이어지는 바닥 선 사이를 보세요.
+선돌지기의 문을 지나면 전투가 시작됩니다. [돌이 움직이는 방향](docs/graphics/r5/README.md)을 보세요. [첫 줄이 나오기 전](docs/graphics/return/threshold-lift.jpg)에는 윗판이 양쪽으로 높게 들립니다. 아래 두 판이 벌어지면 흰 탄이 부채꼴로 퍼지고, 양쪽 쐐기가 옆으로 멀어지면 두 갈래의 흑탄이 교차합니다. 전장 가장자리에서는 [두 장화에 겹치는 하늘색 띠](docs/graphics/form13.md#문-안에-선-두-발)가 옅어집니다. 뒤로 물러설 때는 발뒤꿈치와 그 아래로 이어지는 바닥 선 사이를 보세요.
 
 `Tab`으로 선돌지기를 바라보고 흰칼로 부채꼴 탄과 빔을 받습니다. 빔을 쏘기 시작하면 양쪽 석판이 열립니다. [바닥의 금빛 고리가 줄어들면](docs/graphics/r5/ring.webm) 돌격 준비, 양옆 쐐기 뒤로 빛이 흐르면 출발입니다. 빔을 받은 뒤 막기를 풀고 **두 고리가 겹쳐 빛날 때 다시 우클릭**해 돌격을 쳐냅니다. 쳐낸 뒤 막기를 풀고 [화면 위 반격 안내](docs/screenshots/opening.png)를 보세요. 보스와 같은 색이면 `Shift`로 바꾸고 가까이서 `F`, 멀리서 `E`로 반격합니다. 기본 능력치에서 게이지 100을 모두 쓴 `F`의 피해는 같은 색에 480, 반대 색에 960입니다.
 

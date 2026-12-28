@@ -54,6 +54,7 @@ export async function createPass(
   return {
     entrance,
     crest,
+    cast: soil.cast,
     fade,
     inPass,
     covers: (z: number, size = 1) => z >= north && z + size <= south,

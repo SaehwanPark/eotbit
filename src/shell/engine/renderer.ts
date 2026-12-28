@@ -81,7 +81,8 @@ export async function createView(canvas: HTMLCanvasElement, world: World, qualit
       : null;
   const landscape = field ? await createLandscape(scene, field, foreground, pass) : null;
   const shrines = world.field ? createShrines(scene, world, foreground, pass?.entrance) : null;
-  const stones = await gate;
+  const keeper = await gate;
+  const stones = keeper ? () => keeper(pass?.cast) : null;
   const monolith = stones ?? (world.field ? createMonolith(scene, world) : null);
   const eclipse = world.field ? createEclipse(scene, world) : null;
   if (!world.field) {

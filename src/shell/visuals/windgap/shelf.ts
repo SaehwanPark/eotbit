@@ -2,6 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, Mesh, type Texture } fro
 import type { Terrain } from '../../../domain/world/terrain';
 import { dial, grade, north, onset, paving, south, sward } from './banks';
 import { pools } from './pools';
+import { daisShade } from './penumbra';
 import { flags } from './flags';
 import { apron } from './gravel';
 import { rain } from './rain';
@@ -76,5 +77,6 @@ export function ground(
   apron(terrain, bed, chips);
   const film = pools(environment);
   patch.add(soil, slabs, film.water);
-  return { patch, bed, shade, chips, update: film.update };
+  const cast = daisShade(slabs.material, film.water.material);
+  return { patch, bed, shade, chips, cast, update: film.update };
 }

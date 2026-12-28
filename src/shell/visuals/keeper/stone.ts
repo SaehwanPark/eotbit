@@ -7,6 +7,7 @@ import { inThree, place } from './pose';
 import { Bearing } from './score';
 import { aperture } from './light';
 import { wake } from './wake';
+import type { Pass } from '../windgap/pass';
 
 function bind(root: Group) {
   const points = new Map<string, Vector3>();
@@ -41,9 +42,10 @@ export async function keeper(scene: Scene, world: World) {
   const boss = world.field!.monolith;
   const ray = world.barrage.beams[0]!;
   let last = -Infinity;
-  function update() {
+  function update(cast?: Pass['cast']) {
     root.visible = !world.campaign!.data.bosses.monolith && Math.abs(world.z - boss.z) < 88;
     if (!root.visible) {
+      cast?.(0, boss.ground, links);
       light(null);
       streaks(false);
       return;
@@ -59,6 +61,7 @@ export async function keeper(scene: Scene, world: World) {
       link.node.matrix.copy(inThree(poses.get(key)!)).multiply(link.rest);
       link.node.matrixWorldNeedsUpdate = true;
     }
+    cast?.(cue.cover, boss.ground, links);
     light(cue);
     streaks(cue.rushing && world.fighter.hp > 0);
   }

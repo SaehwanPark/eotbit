@@ -55,6 +55,37 @@ it('두 쐐기가 발사 사이에도 열려 있고 두 번 모두 흑탄이 나
   }
 });
 
+it('문을 넘은 뒤에만 양판이 들리고 첫 백탄에는 윗판이 맞물려도 아래 발사구가 열린다', () => {
+  const { world, boss } = atGate({ ...newJourney(2026), introSeen: true });
+  const start = boss.patternClock.since;
+  const bearing = new Bearing();
+  function at(tick: number) {
+    world.tick = start + tick;
+    const cue = bearing.step(world);
+    const pose = place(cue, pivots);
+    return {
+      cue,
+      crown: new Vector3(0.2, 0, 2.1).applyMatrix4(pose.get('CrownEast')!),
+      foot: new Vector3(0.2, 0, -1.14).applyMatrix4(pose.get('FootEast')!),
+      flank: pivots.get('UpperEast')!.clone().applyMatrix4(pose.get('UpperEast')!),
+    };
+  }
+  const entry = at(0);
+  const ready = at(31);
+  const release = at(45);
+  boss.think(world);
+  expect(world.barrage.shots.count).toBe(11);
+  expect(ready.crown.z).toBeGreaterThan(entry.crown.z);
+  expect(ready.crown.x).toBeGreaterThan(release.crown.x + 0.7);
+  expect(release.foot.x).toBeGreaterThan(entry.foot.x);
+  expect(release.flank.x).toBeGreaterThan(at(58).flank.x);
+  expect(ready.cue.cover).toBe(1);
+  const second = at(92);
+  expect(second.cue.cover).toBe(0);
+  expect(second.crown.x).toBeCloseTo(release.crown.x);
+  expect(at(631).cue.threshold.lift).toBe(0);
+});
+
 it('첫 탄열의 양쪽 부유석이 빔 예고 동안만 중심으로 모이고 발사 뒤 다시 벌어지지 않는다', () => {
   const { world, boss } = atGate({ ...newJourney(2026), introSeen: true });
   const bearing = new Bearing();
