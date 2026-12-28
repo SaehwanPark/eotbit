@@ -1,0 +1,11 @@
+{
+  "output": "art/rebuild/sheets/fighter-v4.png",
+  "inputs": [
+    "art/rebuild/sheets/fighter-v3.png",
+    "art/rebuild/sheets/cloak-v3.png",
+    "art/rebuild/sheets/lower-v2.png"
+  ],
+  "tool": "OpenAI image_gen",
+  "transparent_background": false,
+  "prompt": "Use case: precise-object-edit. Make only the following tiny correction to FIRST 5-view sheet. Keep absolutely identical geometry and scale of all 5 men in five views, same pose and angle. Remove pale swirling vine-like marks on black cape surface, which must be entirely plain, black heavy densely woven twill exactly as in second image. No prints. Preserve exactly the thin crimson V on the upper back and the diagonal fold to the frayed long left tail. On the FIFTH figure with a visible right arm keep the tiny Y-shaped crimson lines on the rear of both calves (even the thin exposed lower part of partly hidden farther calf). Preserve the thinner matching line on both calves in the THIRD figure. Front views have NO luminous shins. Preserve original Korean title \"엇빛 · 검사 전신\" and \"보완 디자인\". Same neutral backdrop, adult anatomy, five full height matched poses including boot soles, 3 shoulder plates, nape, front buckle, empty front hips and two right rear pouches from FIRST sheet. Do NOT alter armor, seams, edges or any silhouette. Very wide 3:1 highest quality overview."
+}
