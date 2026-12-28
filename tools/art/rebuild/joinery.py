@@ -52,6 +52,13 @@ def palms(version):
     )
 
 
+def lower(version):
+    scene=empty_scene()
+    gather(scene,("belt","trousers","tasset","cuisse","poleyn","greave","boot"))
+    inspect(scene,list(scene.objects),plate_path(f"lower-v{version}"),
+           (0,0,0.635),1.338,(0,90,180,(41,-6)),aspect=0.426,pixels=886,unlit=False)
+
+
 def neutral(version):
     scene = empty_scene()
     groups = gather(scene, (*GARB, "glove"))
@@ -63,7 +70,7 @@ def neutral(version):
         (0, 0.074, 0.952),
         2.038,
         (0, 90, 180, 38, 216),
-        aspect=0.51,
+        aspect=0.624,
         pixels=742,
         unlit=False,
     )
@@ -71,4 +78,4 @@ def neutral(version):
 
 if __name__ == "__main__":
     part, revision = sys.argv[sys.argv.index("--") + 1 :]
-    {"rib": chest, "palms": palms, "neutral": neutral}[part](int(revision))
+    {"rib": chest, "palms": palms, "neutral": neutral, "lower":lower}[part](int(revision))
