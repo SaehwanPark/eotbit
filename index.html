@@ -17,6 +17,23 @@
       #game[inert] {
         visibility: hidden;
       }
+      .build-label {
+        position: absolute;
+        top: max(2.5rem, 5vh);
+        right: 4vw;
+        max-width: 92vw;
+        color: #c7e3ec;
+        font:
+          500 clamp(0.875rem, 1.95vh, 1.05rem) / 1.5 'Apple SD Gothic Neo',
+          'Malgun Gothic',
+          system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.025em;
+        text-align: right;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
       #loading:not([hidden]) {
         position: fixed;
         inset: 0;
@@ -108,6 +125,7 @@
       <div id="load-track" role="progressbar" aria-labelledby="load-message"><i></i></div>
       <p id="load-message" role="status">게임을 불러오는 중</p>
       <button id="load-retry" type="button" hidden>다시 시도</button>
+      <div class="build-label" id="load-build"><!--build--></div>
     </section>
     <main id="game" aria-label="엇빛" inert>
       <canvas aria-label="바람마루" tabindex="0"></canvas>

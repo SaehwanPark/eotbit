@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { defineConfig, type Plugin } from 'vite';
+import { readBuildLabel } from './tools/buildLabel.ts';
 
 async function creditsText() {
   const credits = (await readFile('CREDITS.md', 'utf8'))
@@ -23,15 +24,26 @@ async function creditsText() {
   return [credits, '## Eotbit\n\n' + license, ...notices].join('\n\n');
 }
 
-function gameCredits(): Plugin {
+function escapeText(text: string) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function gamePage(): Plugin {
+  let built: string | null = null;
   return {
-    name: 'eotbit-credits',
+    name: 'eotbit-page',
+    config(_, { command }) {
+      // Freeze the same label in the built JS and its loading screen. Dev
+      // takes a fresh snapshot per document, even after a branch switch.
+      if (command === 'build') built = readBuildLabel(import.meta.dirname);
+      return { define: { __EOTBIT_BUILD__: JSON.stringify(built) } };
+    },
     async transformIndexHtml(html) {
-      const text = (await creditsText())
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;');
-      return html.replace('<!--credits-->', () => text);
+      const build = built ?? readBuildLabel(import.meta.dirname);
+      const credits = await creditsText();
+      return html
+        .replace('<!--build-->', () => escapeText(build))
+        .replace('<!--credits-->', () => escapeText(credits));
     },
     async generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'CREDITS.txt', source: await creditsText() });
@@ -40,7 +52,7 @@ function gameCredits(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [gameCredits()],
+  plugins: [gamePage()],
   server: { host: '127.0.0.1' },
   preview: { host: '127.0.0.1' },
   build: {
