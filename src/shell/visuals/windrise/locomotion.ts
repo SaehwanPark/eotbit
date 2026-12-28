@@ -48,10 +48,17 @@ export class Locomotion {
     this.contact.reset();
   }
 
-  pose(world: World, h: HeadingFrame, pace: Pace | undefined, from: Pose, time: number) {
+  pose(
+    world: World,
+    h: HeadingFrame,
+    pace: Pace | undefined,
+    from: Pose,
+    time: number,
+    stamp: boolean,
+  ) {
     const { fighter, tick } = world;
     const bracing = fighter.action.kind === 'GUARD';
-    this.rhythm.advance(pace, h.distance);
+    this.rhythm.advance(pace, h.distance, stamp && !h.brake);
     const travel = h.bias !== 0 && !world.locked && !bracing ? new Vector3(0, -1, 0) : h.direction;
     const target = pace ? pacePose(pace, this.rhythm.phase, travel) : idle(tick, !!world.locked);
     if (bracing) bar(target, !!pace);
@@ -64,6 +71,17 @@ export class Locomotion {
       target.grip.z -= 0.093 * pivot;
       target.sword.premultiply(turn(16 * h.bias));
       target.draft.y += 15 * h.bias;
+      if (h.brake && pace) {
+        const s = h.brake > 0 ? -1 : 1;
+        const shoe = target.feet[h.brake > 0 ? 1 : 0];
+        const catchFoot = Math.abs(h.brake);
+        shoe.x = mix(shoe.x, s * 0.211, catchFoot);
+        shoe.y = mix(shoe.y, -0.062, catchFoot);
+        shoe.clearance *= 1 - catchFoot;
+        shoe.pitch = mix(shoe.pitch, 12, catchFoot);
+        shoe.yaw = mix(shoe.yaw, 24 * s, catchFoot);
+        shoe.aim = mix(shoe.aim, 22 * s, catchFoot);
+      }
     }
     const t = time + 1;
     const duration = bracing ? 8 : pace ? 9 : 16;

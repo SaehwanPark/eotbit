@@ -26,6 +26,10 @@ export class WindMotion {
   private flying = false;
   private contactTick = -Infinity;
   private tick = -Infinity;
+  private stepTick = -Infinity;
+  footfall(tick: number) {
+    this.stepTick = tick;
+  }
 
   step(world: World): Drawing {
     const { fighter: f, tick } = world;
@@ -78,11 +82,14 @@ export class WindMotion {
               ? release(from, f)
               : action.kind === 'DODGE'
                 ? bound(from, world, h)
-                : this.steps.pose(world, h, pace, from, time);
+                : this.steps.pose(world, h, pace, from, time, tick === this.stepTick);
     const landing = tick - this.contactTick;
     if (stance && landing < 16 && time === landing && action.kind === 'LOCOMOTION')
       land(p, from, world, landing);
-    if (last && (stance || (action.kind === 'DODGE' && f.age >= action.duration * 0.77)))
+    if (
+      last &&
+      (stance || (action.kind === 'DODGE' && (f.age < 2 || f.age >= action.duration * 0.77)))
+    )
       this.steps.support(p, last, h);
     if (!fallen) {
       this.resistance.apply(p, f, h.face);

@@ -191,13 +191,16 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3): Pose {
 export class Rhythm {
   phase = 1.25;
   private active = false;
-  advance(pace: Pace | undefined, distance: number) {
+  advance(pace: Pace | undefined, distance: number, stamp = false) {
     if (!pace) {
       this.active = false;
       return;
     }
     if (!this.active) this.phase = pace === 'sprint' ? 1.3 : 1.25;
     this.phase = (this.phase + distance / stepSize[pace]) % 2;
+    // Use the existing audio cue only as a contact clock. Ignore the
+    // intermediate pivot strike, which has a separate bearing.
+    if (stamp && this.phase % 1 > 0.75) this.phase = Math.ceil(this.phase) % 2;
     this.active = true;
   }
 }

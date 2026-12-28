@@ -69,11 +69,16 @@ export class Heading {
       const arc = Math.PI - Math.abs(diff) < 0.005 ? (leftFree ? -Math.PI : Math.PI) : diff;
       this.pivot = { start: this.face, arc, tick, duration };
     }
+    let brake = 0;
     let face = facing,
       bias = 0;
     if (this.pivot) {
       const { tick: start, arc, start: at } = this.pivot;
       const f = (tick - start + 1) / duration;
+      if (free && Math.abs(arc) > 2.3) {
+        const elapsed = tick - start;
+        brake = Math.sign(arc) * ease(-1, 3, elapsed) * (1 - ease(4, 9, elapsed));
+      }
       const delta = wrap(facing - at - arc);
       face = at + arc * ease(0, 1, f) + delta * ease(0, 0.96, f);
       bias = (Math.sin(Math.PI * f) * arc) / Math.PI;
@@ -88,7 +93,7 @@ export class Heading {
     this.x = x;
     this.z = z;
     this.ground = ground;
-    return { face, spin, distance: fresh ? 0 : distance, direction, step, bias, fresh };
+    return { face, spin, distance: fresh ? 0 : distance, direction, step, bias, brake, fresh };
   }
 }
 export type HeadingFrame = ReturnType<Heading['advance']>;
