@@ -123,12 +123,14 @@ def breast(s):
     def bib(u, v, side=s):
         k = abs(u)
         waist = 1.204 + 0.092 * k
-        neck = 1.456 + 0.059 * k
+        neck = 1.419 + 0.096 * k**1.58 if side < 0 else 1.474 + 0.041 * k
         z = mix(waist, neck, v) + 0.019 * k * sin(pi * v)
-        h = 0.106 + 0.026 * sin(pi * v * 0.85) - 0.008 * v**4
+        h = 0.128 + 0.016 * sin(pi * v * 0.85) - 0.008 * v**4
         depth = 0.117 + 0.027 * sin(pi * v) + 0.008 * v
         keel = 0.021 * (1 - k) + 0.004 * (1 - k) ** 5
-        depth += keel - (0.032 * k**2 + 0.016 * k**4)
+        depth += keel - (0.024 * k**2 + 0.008 * k**4)
+        # Leave a dark reveal under the last turn of the scarf.
+        depth -= (1 - k) * 0.021 * v**5
         if side > 0:
             z += 0.013 * (1 - v)
             depth = depth * 0.918 - 0.005
@@ -137,10 +139,10 @@ def breast(s):
     def cheek(u, v):
         f = abs(u)
         edge = bib(s * 0.977, 0.016 + 0.967 * v, 1 if u >= 0 else -1)
-        width = 0.151 + 0.033 * v + 0.004 * sin(pi * v)
-        x = mix(width, abs(edge.x) - 0.003, f**2.16)
-        y = mix(0.005, edge.y + (-0.006 if u > 0 else 0.006), f)
-        z = mix(1.254 + 0.113 * v, edge.z, f ** (2.1 + v))
+        width = 0.164 + 0.030 * v + 0.004 * sin(pi * v)
+        x = mix(width, abs(edge.x) - 0.003, f**3.4)
+        y = mix(0.005, edge.y + (-0.004 if u > 0 else 0.004), f)
+        z = mix(1.247 + 0.114 * v, edge.z, f ** (2.1 + v))
         return Vector((s * x, y, z))
 
     sculpt(
@@ -158,18 +160,24 @@ def breast(s):
         "Socket rim", "Breast", "Burnish", lambda u: cheek(u, 0.986), -1, 1, 0.0036, 28
     )
 
+    for tab in (-0.69, 0.69):
+        rivet(
+            "Side stud", "Breast", cheek(tab, 0.112), (s, tab, -0.18), 0.0047, "Burnish"
+        )
+
     def inward(u, v):
         return (-0.007 * u, -s * (0.012 - 0.005 * u * u), 0)
 
     sculpt("Keel", "Breast", "Burnish", bib, 24, 18, inward, 0.0016)
 
     def yoke(u, v):
-        start = 0.552 + 0.065 * abs(u)
+        start = 0.527 + 0.058 * abs(u)
         return bib(u, mix(start, 1, v)) - Vector(inward(u, v)) * (
             0.59 + 0.148 * (1 - v)
         )
 
     sculpt("Clavicle", "Breast", "Ivory", yoke, 24, 10, inward, 0.0019)
+    bevel("Breast", yoke, 0.981, 0.0022)
     for a in (-1, 1):
 
         def edge(v, a=a):
