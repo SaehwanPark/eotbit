@@ -19,6 +19,7 @@ import {
 import { canRest } from '../../../domain/progression/journey';
 import type { World } from '../../../simulation/worldRuntime';
 import { Facets } from '../facets';
+import type { Marker } from '../windgap/marker';
 
 // 다각 기단과 직선 기둥은 유지하고, 깎은 면과 홈에서만 빛을 받는다.
 function plinth(radius: number, height: number, bevel: number) {
@@ -124,7 +125,12 @@ function chisel(foreground: Plane) {
   return stone;
 }
 
-export function createShrines(scene: Scene, world: World, foreground: Plane) {
+export function createShrines(
+  scene: Scene,
+  world: World,
+  foreground: Plane,
+  entrance?: Marker | null,
+) {
   const field = world.field!;
   const campaign = world.campaign!;
   const body = chisel(foreground);
@@ -133,6 +139,11 @@ export function createShrines(scene: Scene, world: World, foreground: Plane) {
   const outline = new RingGeometry(0.38, 0.414, 4);
   const stripe = new BoxGeometry(0.043, 0.96, 0.54);
   const stones = field.stones.map(({ kind, x, z }) => {
+    if (entrance && kind === 'entrance') {
+      entrance.root.position.set(x, field.terrain.getTerrainHeight(x, z), z);
+      scene.add(entrance.root);
+      return { kind, ...entrance };
+    }
     const root = new Group();
     root.position.set(x, field.terrain.getTerrainHeight(x, z), z);
     const glow = new MeshBasicMaterial({ side: DoubleSide, clippingPlanes: [foreground] });

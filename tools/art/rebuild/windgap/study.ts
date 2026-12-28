@@ -18,6 +18,7 @@ import { scatter } from '../../../../src/shell/visuals/lumen/scatter';
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
 import { outcrops } from '../../../../src/shell/visuals/windgap/outcrops';
+import { marker } from '../../../../src/shell/visuals/windgap/marker';
 import { lintel } from '../../../../src/shell/visuals/windgap/lintel';
 import { meadow } from '../../../../src/shell/visuals/windgap/meadow';
 import { debris } from '../../../../src/shell/visuals/windgap/remains';
@@ -61,6 +62,7 @@ async function inspect() {
   sun.shadow.mapSize.set(1536, 1536);
   const views: Record<string, readonly [number, number, number]> = {
     start: [5, 6.73, 1.04],
+    stele: [2.43, 6.73, 1.04],
     neck: [-20, 6.04, 0.87],
     volley: [-45, 8.6, 0.62],
     branch: [-66, 8.6, 0.62],
@@ -78,6 +80,7 @@ async function inspect() {
     sun.target.position.set(0, 0, z);
     cam.position.set(offset, height + radius * Math.sin(tilt), z - lead + radius * Math.cos(tilt));
     cam.lookAt(offset, height, z - lead);
+    if (location === 'stele') cam.lookAt(-2.4, 1.21, 3);
   }
   compose(where);
   scene.add(sky, sun, sun.target);
@@ -113,7 +116,14 @@ async function inspect() {
           outcrops([...pieces, ...soil.chips], stone, front.light, above, ridge.air),
           crest,
         );
-        if (piece === 'flora' || piece === 'charge')
+        if (piece === 'marker') {
+          const display = await marker(stone, front.light, above);
+          display.glow.color.setHex(0x85ffff);
+          const site = field.stones.find((s) => s.kind === 'entrance')!;
+          display.root.position.set(site.x, field.terrain.getTerrainHeight(site.x, site.z), site.z);
+          scene.add(display.root);
+        }
+        if (piece === 'flora' || piece === 'charge' || piece === 'marker')
           scene.add(meadow(field.terrain, pieces, front.light, soil).plants);
         if (piece === 'charge') {
           const ring = new Group();
