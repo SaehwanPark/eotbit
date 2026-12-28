@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { expect, it } from 'vitest';
 import { Group, Vector3 } from 'three';
 import { Receiver, shieldArc } from '../../shell/visuals/lumen/entry';
@@ -5,9 +8,35 @@ import { Field } from '../../simulation/field/field';
 import { onApproach } from '../../shell/visuals/watch/post';
 import { skeleton } from '../../../tools/art/rebuild/watch/motion';
 import { Steps } from '../../shell/visuals/watch/steps';
-import { vector } from '../../shell/visuals/watch/joints';
+import { Joints, vector } from '../../shell/visuals/watch/joints';
 import { cuttingEdge, warden, shaft } from '../../shell/visuals/watch/warden';
 import { ibex } from '../../shell/visuals/watch/ibex';
+
+it('배포 리그를 한 장면에 불러도 검병과 공명수의 양쪽 무릎을 원래 이름과 부모로 찾는다', async () => {
+  // Keep every node in scene order, including names shared by two rigs.
+  // Loading a single offline skeleton misses the loader's disambiguation.
+  const file = readFileSync('public/assets/watch.glb');
+  const { asset, scenes, scene, nodes, skins } = JSON.parse(
+    file.toString('utf-8', 20, 20 + file.readUInt32LE(12)),
+  );
+  for (const node of nodes) {
+    delete node.mesh;
+    delete node.skin;
+  }
+  for (const skin of skins) delete skin.inverseBindMatrices;
+  const model = await new GLTFLoader().parseAsync(
+    JSON.stringify({ asset, scenes, scene, nodes, skins }),
+    '',
+  );
+  for (const role of ['Warden', 'Ibex']) {
+    const rig = new Joints(clone(model.scene.getObjectByName(role)!));
+    const original = skeleton(role);
+    for (const key of ['KneeL', 'KneeR']) {
+      expect(rig.rest(key)).toEqual(original.rest(key));
+      expect(rig.at(key).parent?.bone.name).toBe(original.at(key).parent?.bone.name);
+    }
+  }
+});
 
 function strike(body: 'Warden' | 'Ibex', checked = false, white = false, pursue = true) {
   const j = skeleton(body);
