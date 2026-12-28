@@ -2,9 +2,10 @@
 
 from math import cos, pi, sin
 
+from mathutils import Vector
+
 from forge import Part, lerp, sample, spline
 from hardware import rivet
-from mathutils import Vector
 from sleeve import WRIST
 from tailor import bell, pleat, seam, self_binding, sweep
 
@@ -38,7 +39,7 @@ def edge(part, title, rows, radius=0.0007, mat="edge"):
     part.tube(title, path, radius, mat, sides=7)
 
 
-def palm(t, a):
+def palm(t, a, pressed=False):
     h, w, dorsal, pad, u0 = (sample(col, t) for col in zip(*PALM))
     c, s = cos(a), sin(a)
     compression = 1.9 * pleat(h - 7 - 2 * sin(a * 3), 3.1)
@@ -49,6 +50,9 @@ def palm(t, a):
     radius = dorsal if c > 0 else pad + thenar + heel + flex
     d = (radius + compression) * c * (1 + 0.28 * s * s)
     u = (w + compression) * s + u0
+    if pressed and c < 0:
+        # The metacarpal pad bunches between the thumb and the flexed fingers.
+        d -= 1.40 * bell(h - 78, 13) * bell(u, 23) * c * c
     h -= 9 * max(0, s) ** 2 * bell(h - 101, 12)
     return Vector((d, u, h))
 
@@ -68,9 +72,9 @@ class Hand:
     def world(self, local):
         return self.wrist + 0.001 * self.axis(local)
 
-    def leather(self):
+    def leather(self, *, pressed=False):
         part, label = self.part, self.label
-        rows = sweep(lambda t, a: self.world(palm(t, a)), 48, 40)
+        rows = sweep(lambda t, a: self.world(palm(t, a, pressed)), 48, 40)
         part.grid("Palm." + label, rows, "glove", closed=True, wall=0.0012)
         self_binding(part, "WristBinding." + label, rows[2], 0.00104, "welt")
         # Two bound seams follow the pad of the thumb and the transverse crease.
@@ -81,8 +85,12 @@ class Hand:
                 [(3.3, 1.48), (4.4, 1.69), (5.9, 1.88), (7.38, 1.87), (8.95, 1.57)],
             )
         ):
-            line = [self.world(palm(t / 10, a)) for t, a in spline([Vector(v) for v in route], 42)]
-            seam(part, "PalmSeam." + label + str(n), line, 0.00112, "welt")
+            line = [
+                self.world(palm(t / 10, a, pressed)) for t, a in spline([Vector(v) for v in route], 42)
+            ]
+            # The transverse welt flattens under the wrapped grip.
+            radius = 0.00038 if pressed and n == 1 else 0.00112
+            seam(part, "PalmSeam." + label + str(n), line, radius, "welt")
 
     def plates(self):
         part, label = self.part, self.label

@@ -29,6 +29,29 @@ def chest(version):
     )
 
 
+def palms(version):
+    from handle import hold, inspect_grip
+
+    scene = empty_scene()
+    groups = gather(scene, ("grasp", "hilt"))
+    hold(groups)
+    inspect_grip(groups)
+    path = plate_path(f"palms-v{version}")
+    inspect(
+        scene,
+        list(scene.objects),
+        path,
+        (0, 0.009, 0.002),
+        0.232,
+        (-96, 87, (8, -22)),
+        aspect=1.97,
+        pixels=348,
+        roll=90,
+        fine=True,
+        unlit=False,
+    )
+
+
 if __name__ == "__main__":
     part, revision = sys.argv[sys.argv.index("--") + 1 :]
-    {"rib": chest}[part](int(revision))
+    {"rib": chest, "palms": palms}[part](int(revision))
