@@ -1,6 +1,6 @@
 {
   "name": "eotbit",
-  "version": "0.129.2",
+  "version": "0.129.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -20,6 +20,8 @@
     "play": "tsx tools/play/play.ts",
     "play:journey": "tsx tools/play/play.ts journey",
     "profile": "tsx tools/play/profile.ts",
+    "profile:diagnostic": "tsx tools/play/profile-diagnostic.ts",
+    "test:models": "tsx tools/art/verify.ts",
     "profile:saber": "tsx tools/play/saberProfile.ts",
     "test:build": "tsx tools/check-build.ts",
     "test:episode": "tsx tools/check-episode.ts",

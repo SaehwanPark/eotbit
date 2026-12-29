@@ -21,12 +21,12 @@ import {
   MeshStandardMaterial,
   RepeatWrapping,
   SRGBColorSpace,
-  TextureLoader,
   type Scene,
   type Texture,
   type Plane,
   type Vector3,
 } from 'three';
+import { loadSurface } from '../model';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 import { tileSize, type Terrain } from '../../../domain/world/terrain';
 import type { Field } from '../../../simulation/field/field';
@@ -149,12 +149,11 @@ export async function createLandscape(
   foreground: Plane,
   pass: Pass | null = null,
 ) {
-  const loader = new TextureLoader().setPath('/highland/');
   const [sky, stone, normal, grass, rift] = await Promise.all([
-    new HDRLoader().loadAsync('/highland/overcast_soil_puresky_1k.hdr'),
-    loader.loadAsync('stone_tiles_02_diff_1k.jpg'),
-    loader.loadAsync('stone_tiles_02_nor_gl_1k.jpg'),
-    loader.loadAsync('rocky_terrain_02_diff_1k.jpg'),
+    loadSurface('sky', new HDRLoader()),
+    loadSurface('stone'),
+    loadSurface('normal'),
+    loadSurface('grass'),
     field.rift ? import('./rift') : null,
   ]);
   sky.mapping = EquirectangularReflectionMapping;
@@ -239,8 +238,8 @@ export async function createLandscape(
   placeRocks(scene, field, foreground, grass, pass);
   const platforms = createCrossings(scene, field, stone);
   const wind = clouds || mine || ice || city ? null : placeGrass(scene, field, pass);
-  const court = await createBossCourt(scene, field, field.monolith, foreground, pass?.crest);
-  const end = await createBossCourt(scene, field, field.eclipse, foreground);
+  const court = createBossCourt(scene, field, field.monolith, foreground, pass?.crest);
+  const end = createBossCourt(scene, field, field.eclipse, foreground);
   return (world: World) => {
     if (uncut && material.clippingPlanes) {
       const { active } = field.traversal;

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp } from 'node:fs/promises';
+import { checkModels } from './models';
 import { quality } from './display';
 import { readPixels } from './pixels';
 import { readScenario } from './scenario';
@@ -40,7 +41,7 @@ try {
     assert(Math.hypot(state.player.x - 4.25, state.player.z + 13) < 1e-5);
     if (state.tick > 388) continue;
     assert.equal(state.camera.yaw, 0);
-    assert.equal(state.camera.pitch, 0.278);
+    assert.equal(state.camera.pitch, 0.168);
     grass.push(await green(png, 320, 408, 130, 192));
     road.push(await green(png, 110, 410, 110, 100));
   }
@@ -48,12 +49,7 @@ try {
     still = changes(road);
   console.log({ folder, quality, moving, still });
   assert(Math.min(...moving) > Math.max(...still), '풀과 길의 움직임을 구분할 수 없습니다.');
-  const { support, ...gate } = await game.page.evaluate(async (url) => {
-    const { gateClearance }: typeof import('../art/gate') = await import(url);
-    return gateClearance();
-  }, '/tools/art/gate.ts');
-  await writeFile(folder + '/support.json', JSON.stringify(support));
-  console.log(gate);
+  await checkModels(game.page, 'windgap');
 } finally {
   await game.stop();
 }

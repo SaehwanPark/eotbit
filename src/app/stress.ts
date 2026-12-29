@@ -1,3 +1,4 @@
+import type { Recording } from './fieldReplay';
 import { mulberry32 } from '../domain/shared/prng';
 import { hazards } from '../domain/combat/constants';
 import { HZ } from '../simulation/fixedLoop';
@@ -14,7 +15,11 @@ type ResourceSample = GpuResources & {
 };
 
 // 정면 양옆의 레인에서 탄을 순환시켜 300발 이동·충돌 검사·그리기 비용을 함께 측정한다.
-export function stressScene(world: World, memory: GpuResources, scene: string) {
+export function stressScene(
+  world: World,
+  memory: GpuResources,
+  scene: 'field' | 'diagnostic-shots' | 'diagnostic-duel',
+) {
   const shots = world.barrage.shots;
   const rand = mulberry32(world.seed);
   let serial = 0;
@@ -33,7 +38,7 @@ export function stressScene(world: World, memory: GpuResources, scene: string) {
     clears: 0,
     resonance: 0,
     tickShots() {
-      if (scene === 'shots') replenish(false);
+      if (scene === 'diagnostic-shots') replenish(false);
     },
     rendered(draws) {
       sample.shots = shots.count;
@@ -67,7 +72,7 @@ export function stressScene(world: World, memory: GpuResources, scene: string) {
       serial++;
     }
   }
-  if (scene === 'shots') replenish(true);
+  if (scene === 'diagnostic-shots') replenish(true);
   return sample;
 }
 
@@ -86,6 +91,14 @@ declare global {
       clears: number;
       seek?: (ticks: number) => void;
       beforeStep?: () => void;
+      recording?: Recording;
+      returned?: (
+        raf: number,
+        entered: number,
+        stepped: number,
+        returned: number,
+        draws: number,
+      ) => void;
       tickShots: () => void;
       rendered: (draws: number) => void;
       memory: GpuResources;
@@ -140,7 +153,7 @@ function measure(duration: number) {
       } else {
         const ms = now - prev;
         intervals[index++] = ms;
-        if (ms > 50 && info) stalls.push({ elapsed: now - start, tick: info.tick, ms });
+        if (ms >= 50 && info) stalls.push({ elapsed: now - start, tick: info.tick, ms });
       }
       prev = now;
       const done = now - start >= duration * 1000 || index === intervals.length || !!info?.clears;

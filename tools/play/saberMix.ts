@@ -1,3 +1,4 @@
+import { checkModels } from './models';
 import assert from 'node:assert/strict';
 import { openPlayBrowser } from './browser';
 import { createServer } from 'vite';
@@ -45,10 +46,11 @@ try {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await installAudioProbe(page);
-  await page.goto(server.resolvedUrls!.local[0] + '?playtest&seed=2026', {
+  await page.goto(server.resolvedUrls!.local[0] + '?playtest&training&seed=2026', {
     waitUntil: 'networkidle',
   });
   assert.deepEqual(errors, []);
+  await checkModels(page, 'training');
   await page.waitForFunction(() => !!window.__EOTBIT_PLAY__);
   await page.keyboard.press('n');
   const state = () => page.evaluate(() => ({ ...window.audioProbe(), level: window.humLevel?.() }));

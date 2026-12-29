@@ -1,3 +1,4 @@
+import { modelFiles } from '../../shell/visuals/modelCatalog';
 import { readFileSync } from 'node:fs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
@@ -15,7 +16,7 @@ import { hornAxes, ibex } from '../../shell/visuals/watch/ibex';
 it('배포 리그를 한 장면에 불러도 검병과 공명수의 양쪽 무릎을 원래 이름과 부모로 찾는다', async () => {
   // Keep every node in scene order, including names shared by two rigs.
   // Loading a single offline skeleton misses the loader's disambiguation.
-  const file = readFileSync('public/assets/watch.glb');
+  const file = readFileSync('public/assets/' + modelFiles.watch);
   const { asset, scenes, scene, nodes, skins } = JSON.parse(
     file.toString('utf-8', 20, 20 + file.readUInt32LE(12)),
   );

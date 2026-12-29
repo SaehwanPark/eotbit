@@ -1,3 +1,5 @@
+import { modelFiles } from '../src/shell/visuals/modelCatalog';
+import { checkModels } from './play/models';
 import { checkModelRecovery } from './art/recovery';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -9,11 +11,13 @@ import { generateGraph, worldSeeds, generatorVersion } from '../src/domain/world
 import { sceneJourney } from '../src/app/playScenes';
 import { highlandJourney, shrineHeals } from '../src/domain/progression/journey';
 
-const assets = await readdir('dist/assets');
+const assets = await readdir('dist/assets', { recursive: true });
 for (const file of assets.filter((file) => file.endsWith('.js'))) {
   const code = await readFile('dist/assets/' + file, 'utf8');
   assert(
-    !/__EOTBIT_(PLAY|SAMPLE)__|playwright|tweakpane|McpServer|eotbit\.profile\./i.test(code),
+    !/__EOTBIT_(PLAY|SAMPLE)__|__eotbit__\/p0|playwright|tweakpane|McpServer|eotbit\.profile\.|\b(armor|gateway|windrise)\.glb/i.test(
+      code,
+    ),
     '개발 도구가 배포 빌드에 포함됐습니다. ' + file,
   );
 }
@@ -66,6 +70,7 @@ try {
     ),
   );
   await titleMenu.waitFor();
+  await checkModels(page, 'windgap');
   assert.equal(await titleMenu.locator('[data-action=continue]').count(), 0);
   await titleMenu.locator('[aria-current=true][data-action=new]').waitFor();
   await page.locator('#resume').waitFor({ state: 'hidden' });
@@ -166,7 +171,7 @@ try {
   await guide.locator('summary').click();
   const credits = (await readFile('dist/CREDITS.txt', 'utf8')).trim();
   assert.equal((await guide.locator('pre').innerText()).trim(), credits);
-  for (const model of (await readdir('public/assets')).filter((name) => name.endsWith('.glb'))) {
+  for (const model of Object.values(modelFiles)) {
     assert(credits.includes(model), model);
     assert.deepEqual(
       await readFile('public/assets/' + model),

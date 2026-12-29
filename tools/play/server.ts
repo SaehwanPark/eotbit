@@ -1,3 +1,4 @@
+import { viewport } from './display';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -5,7 +6,7 @@ import { sceneSchema, inputSchema, seedSchema, stepsSchema, modeSchema } from '.
 import { PlaySession } from './session';
 
 const server = new McpServer({ name: 'eotbit-play', version: '1.0.0' });
-const session = new PlaySession();
+const session = new PlaySession(viewport);
 
 // 한 세션에 동시 요청이 와도 입력 → 진행 → 관찰 순서가 섞이지 않게 한다.
 let pending = Promise.resolve();
@@ -26,7 +27,7 @@ server.registerTool(
   'game_start',
   {
     description:
-      '로컬 Chrome을 열고 시드로 틱 0에서 시작합니다. 포인터 초기 위치는 (640,360)입니다.',
+      '기본은 현행 바람마루의 난이도 선택입니다. 훈련장은 training을 명시합니다. 포인터 초기 위치는 (640,360)입니다.',
     inputSchema: {
       seed: seedSchema,
       mode: modeSchema.optional(),
@@ -63,7 +64,16 @@ server.registerTool(
       '다음 틱 전에 실제 키·버튼·포인터 입력을 차례대로 보냅니다. 누른 키와 버튼은 해제할 때까지 유지됩니다.',
     inputSchema: { events: z.array(inputSchema).min(1).max(32) },
   },
-  ({ events }) => respond(() => session.input(events)),
+  ({ events }) =>
+    respond(() =>
+      session.input(
+        events.map((e) =>
+          e.kind === 'pointer'
+            ? { ...e, x: e.x + viewport.width / 2 - 640, y: e.y + viewport.height / 2 - 360 }
+            : e,
+        ),
+      ),
+    ),
 );
 
 server.registerTool(
@@ -86,16 +96,19 @@ server.registerTool(
   () => respond(() => session.observe()),
 );
 
-server.registerTool('game_capture', { description: '현재 화면을 1280×720 PNG로 반환합니다.' }, () =>
-  queue(async () => ({
-    content: [
-      {
-        type: 'image' as const,
-        mimeType: 'image/png',
-        data: (await session.page.screenshot()).toString('base64'),
-      },
-    ],
-  })),
+server.registerTool(
+  'game_capture',
+  { description: '현재 렌더 버퍼 크기의 PNG를 반환합니다.' },
+  () =>
+    queue(async () => ({
+      content: [
+        {
+          type: 'image' as const,
+          mimeType: 'image/png',
+          data: (await session.page.screenshot()).toString('base64'),
+        },
+      ],
+    })),
 );
 
 server.registerTool(

@@ -6,10 +6,10 @@ import {
   Scene,
   ShaderMaterial,
   SphereGeometry,
-  TextureLoader,
   type WebGLRenderer,
 } from 'three';
 
+import { loadSurface } from '../model';
 import { shafts } from './shafts';
 
 // The reflection and visible sky have the same bright fissure. The
@@ -71,7 +71,7 @@ void main(){
 }`;
 
 export async function weather(renderer: WebGLRenderer) {
-  const front = await new TextureLoader().loadAsync('/assets/windgap/front.webp');
+  const front = await loadSurface('front');
   front.wrapS = RepeatWrapping;
   const controls = {
     front: { value: front },

@@ -5,7 +5,8 @@ import { readScenario } from './scenario';
 
 const args = process.argv.slice(2);
 const checkReset = args.includes('--check-reset');
-const source = args.find((arg) => arg !== '--check-reset') ?? 'tools/play/scenarios/movement.json';
+const source =
+  args.find((arg) => arg !== '--check-reset') ?? 'tools/play/scenarios/sprint-pivot.json';
 const scenario = await readScenario(source);
 await mkdir('.playtest', { recursive: true });
 const folder = await mkdtemp('.playtest/run-');

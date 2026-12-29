@@ -34,7 +34,8 @@ def apply(rig, bones):
 
 
 def poses(label, out=None):
-    scene = open_glb(ROOT / "public/assets/watch.glb")
+    files = json.loads((ROOT / "src/shell/visuals/sceneFiles.json").read_text())
+    scene = open_glb(ROOT / "public/assets" / files["models"]["watch"])
     frames = json.loads((PREVIEW / (label + ".json")).read_text())
     turns = [
         (-2.018, 2.386, 0),

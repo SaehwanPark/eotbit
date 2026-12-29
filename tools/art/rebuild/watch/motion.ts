@@ -1,3 +1,4 @@
+import { modelFiles } from '../../../../src/shell/visuals/modelCatalog';
 // Use the shipped rest joints for offline authoring. No camera or simulation override.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { argv } from 'node:process';
@@ -16,7 +17,7 @@ type Node = {
   mesh?: number;
   rotation?: number[];
 };
-const file = readFileSync('public/assets/watch.glb');
+const file = readFileSync('public/assets/' + modelFiles.watch);
 const data = JSON.parse(file.toString('utf-8', 20, 20 + file.readUInt32LE(12))) as {
   nodes: Node[];
 };

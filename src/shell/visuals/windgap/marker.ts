@@ -16,10 +16,7 @@ import { loadModel, part } from '../model';
 import type { Minerals } from './mineral';
 
 export async function marker(stone: Minerals, sky: Texture, foreground: Plane) {
-  const model = await loadModel(
-    'windgap/marker.glb',
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-  );
+  const model = await loadModel('marker', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
   const body = part(model, 'Doorstone'),
     metal = part(model, 'OldBronze');
   for (const piece of [body, metal]) {

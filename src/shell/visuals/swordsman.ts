@@ -73,7 +73,7 @@ function footShadow() {
   return shade;
 }
 
-export function createSwordsman(kit: ArmorKit | null = null) {
+export function createSwordsman(kit: ArmorKit) {
   const root = new Group(),
     body = new Group(),
     blade = new Group();
@@ -85,16 +85,14 @@ export function createSwordsman(kit: ArmorKit | null = null) {
   const cloak = createCloak(body);
   const light = new MeshBasicMaterial();
   const glow = new MeshBasicMaterial({ side: BackSide, transparent: true, depthWrite: false });
-  const slit = kit ? new BoxGeometry(0.21, 0.018, 0.014, 20) : new BoxGeometry(0.244, 0.029, 0.042);
-  if (kit) {
-    const points = slit.getAttribute('position');
-    for (let i = 0; i < points.count; i++) {
-      const u = points.getX(i) / 0.13;
-      points.setZ(i, points.getZ(i) + 0.075 * (1 - Math.sqrt(1 - u * u) * (1 + 0.47 * u * u)));
-    }
+  const slit = new BoxGeometry(0.21, 0.018, 0.014, 20);
+  const points = slit.getAttribute('position');
+  for (let i = 0; i < points.count; i++) {
+    const u = points.getX(i) / 0.13;
+    points.setZ(i, points.getZ(i) + 0.075 * (1 - Math.sqrt(1 - u * u) * (1 + 0.47 * u * u)));
   }
   const visor = new Mesh(slit, light);
-  visor.position.set(0, 1.701, kit ? -0.248 : -0.258);
+  visor.position.set(0, 1.701, -0.248);
   body.add(visor);
   const beam = new Mesh(bladeShape(0.041), light);
   const edge = new Mesh(bladeShape(0.068), glow);

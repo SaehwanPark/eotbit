@@ -11,9 +11,15 @@ await mkdir('.playtest', { recursive: true });
 const folder = await mkdtemp('.playtest/contrast-');
 
 async function inspect(scene: 'ridge-light' | 'saber-barrage', cloud = 0) {
-  const { seed, mode, steps } = await readScenario(`tools/play/scenarios/${scene}.json`);
+  const {
+    seed,
+    mode,
+    scene: route,
+    steps,
+    initialSave,
+  } = await readScenario(`tools/play/scenarios/${scene}.json`);
   assert.equal(seed, 2026);
-  await game.start(seed, mode);
+  await game.start(seed, mode, route, JSON.stringify(initialSave));
   for (const step of steps) {
     if (step.input) await game.input(step.input);
     const state = await game.observe(step.ticks, false, cloud);

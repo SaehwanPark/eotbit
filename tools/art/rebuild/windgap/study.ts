@@ -17,6 +17,7 @@ import { countdown } from '../../../../src/shell/visuals/lumen/countdown';
 import { scatter } from '../../../../src/shell/visuals/lumen/scatter';
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
+import { stoneShadowLayer } from '../../../../src/shell/visuals/windgap/stoneBatches';
 import { outcrops } from '../../../../src/shell/visuals/windgap/outcrops';
 import { marker } from '../../../../src/shell/visuals/windgap/marker';
 import { lintel } from '../../../../src/shell/visuals/windgap/lintel';
@@ -50,6 +51,7 @@ async function inspect() {
   const sun = new DirectionalLight(0xfff3e7, 1.93);
   const sky = new HemisphereLight(0xdcefff, 0x8793ac, 1.04);
   sun.castShadow = true;
+  sun.shadow.camera.layers.enable(stoneShadowLayer);
   Object.assign(sun.shadow.camera, {
     left: -19,
     right: 19,

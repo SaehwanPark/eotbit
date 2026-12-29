@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { control, Controls, type Control } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
-import { fittedPlayer, press, sparring } from './player';
+import { courtPlayer, press, sparring } from './player';
 import { measureGrip } from './hilt';
 import { readScenario } from '../play/scenario';
 
@@ -24,7 +24,7 @@ for (const mode of [
     mode === 'slope' || mode === 'cliff' ? 'field' : 'training',
   );
   const keys = new Controls();
-  const actor = await fittedPlayer();
+  const actor = await courtPlayer();
   actor.update(world);
   const problem: number[] = [];
   const contacts: string[] = [];

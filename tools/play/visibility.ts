@@ -35,7 +35,12 @@ const dir = await mkdtemp('.playtest/visibility-');
 
 async function compare(offset: number) {
   if (offset === cloudOffsets[0])
-    await game.run('game_start', { seed: scenario.seed, mode: scenario.mode });
+    await game.run('game_start', {
+      seed: scenario.seed,
+      mode: scenario.mode,
+      scene: scenario.scene,
+      initialSave: JSON.stringify(scenario.initialSave),
+    });
   else await game.run('game_reset');
   let tick = 0;
   const samples = [];

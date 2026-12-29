@@ -5,7 +5,7 @@ export function openPlayBrowser(windowed = false) {
   const executablePath = process.env['EOTBIT_CHROMIUM'];
   return chromium.launch({
     headless: !windowed,
-    args: windowed ? [] : ['--enable-gpu'],
+    args: windowed ? ['--mute-audio'] : ['--mute-audio', '--enable-gpu'],
     ...(executablePath ? { executablePath } : windowed ? { channel: 'chrome' } : {}),
   });
 }

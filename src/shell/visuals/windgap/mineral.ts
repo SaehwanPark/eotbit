@@ -1,10 +1,11 @@
-import { RepeatWrapping, SRGBColorSpace, TextureLoader } from 'three';
+import { RepeatWrapping, SRGBColorSpace } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { loadModel, part } from '../model';
+import type { SurfaceId } from '../modelCatalog';
+import { loadModel, loadSurface, part } from '../model';
 
-async function layer(name: string, color = false) {
-  const t = await new TextureLoader().loadAsync('/assets/windgap/' + name + '.webp');
+async function layer(name: SurfaceId, color = false) {
+  const t = await loadSurface(name);
   t.wrapS = t.wrapT = RepeatWrapping;
   t.anisotropy = 4;
   if (color) t.colorSpace = SRGBColorSpace;
@@ -28,10 +29,7 @@ const shapes = [
 export type Shape = (typeof shapes)[number];
 
 export async function minerals() {
-  const model = await loadModel(
-    'windgap/cairns.glb',
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-  );
+  const model = await loadModel('cairns', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
   const material = part(model, 'Standing').material;
   const { map: color, normalMap: normal, roughnessMap: rind } = material;
   if (!color || !normal || !rind) throw Error('바람마루 돌 표면 지도 누락');

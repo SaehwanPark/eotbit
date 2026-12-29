@@ -1,71 +1,142 @@
 import assert from 'node:assert/strict';
-import { copyFile, mkdir, mkdtemp } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { createServer } from 'vite';
+import {
+  modelFiles,
+  sceneModels,
+  sceneSurfaces,
+  surfaceFiles,
+  type ModelScene,
+} from '../../src/shell/visuals/modelCatalog';
+import { modelIntegrity } from '../modelAssets';
 import { openPlayBrowser } from '../play/browser';
-import { build, preview } from 'vite';
+import { checkModels } from '../play/models';
+import { planP0 } from '../play/planP0';
+import { validateEvents } from '../play/profileStats';
+import { checkModelRecovery } from './recovery';
 
-// 압축 파일과 Basis 디코더는 이 로컬 검증 빌드에만 복사한다.
+declare global {
+  interface Window {
+    checkedModels: [string, string][];
+  }
+}
+
+// Each path gets a fresh document and storage. Compare decoded IDs and the actual response
+// bytes, including nested models. A resource count alone cannot detect a different rig.
+const expected = modelIntegrity('public');
+const plan = planP0();
 await mkdir('.playtest', { recursive: true });
-const outDir = await mkdtemp('.playtest/art-');
-await build({ mode: 'art', build: { outDir }, logLevel: 'warn' });
-for (const file of ['slab.glb', 'meshopt.glb', 'ktx2.glb'])
-  await copyFile('.playtest/slab/' + file, outDir + '/assets/' + file);
-const server = await preview({
-  build: { outDir },
-  preview: { host: '127.0.0.1', port: 0, open: false },
+const out = await mkdtemp('.playtest/models-');
+const server = await createServer({
+  logLevel: 'silent',
+  server: { port: 0, host: '127.0.0.1', hmr: false },
 });
 const browser = await openPlayBrowser();
 try {
-  const home = server.resolvedUrls?.local[0];
-  assert(home);
-  const page = await browser.newPage({
-    viewport: { width: 1280, height: 720 },
-    deviceScaleFactor: 1,
-  });
-  page.setDefaultTimeout(9000);
-  const errors: string[] = [];
-  let fallback = 0;
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (m) => {
-    if (m.text().includes('훈련장 기본 바닥')) fallback++;
-  });
-  for (const name of ['slab', 'meshopt', 'ktx2', 'missing', 'invalid', 'reentry']) {
-    const missing = name === 'missing' || name === 'invalid';
-    if (missing)
-      await page.route(
-        '**/assets/slab.glb',
-        (route) => route.fulfill({ status: name === 'missing' ? 404 : 200, body: 'invalid' }),
-        { times: 1 },
-      );
-    const start = fallback;
-    const file = ['meshopt', 'ktx2'].includes(name) ? name : 'slab';
-    const response = page.waitForResponse((r) => r.url().endsWith('/assets/' + file + '.glb'));
-    console.log('확인', name);
-    await page.goto(home + '?training&slab=' + file);
-    assert.equal((await response).status(), name === 'missing' ? 404 : 200);
-    await page.locator('#resume').waitFor();
-    assert.equal(fallback - start, missing ? 1 : 0, name);
-
-    await page.locator('canvas').click();
-    await page.locator('#resume').waitFor({ state: 'hidden' });
-    await page.screenshot({ path: outDir + '/' + name + '.png' });
-    const result = await page.evaluate((file) => {
-      const resources = performance
-        .getEntriesByType('resource')
-        .filter((e): e is PerformanceResourceTiming => e instanceof PerformanceResourceTiming);
-      const slab = resources.find((e) => e.name.endsWith('/' + file + '.glb'))!;
-      return {
-        bytes: slab.decodedBodySize,
-        transferMs: slab.duration,
-        wasm: resources.some(
-          (e) => e.name.includes('basis_transcoder') && e.name.endsWith('.wasm'),
-        ),
-      };
-    }, file);
-    assert.equal(result.wasm, name === 'ktx2');
-    assert.deepEqual(errors, []);
-    console.log(name, result);
+  await server.listen();
+  const home = server.resolvedUrls!.local[0]!;
+  for (const name of [
+    'armor',
+    'gateway',
+    'windrise',
+    '../dist/assets/armor',
+    '../.playtest/model',
+  ]) {
+    const response = await fetch(home + 'assets/' + name + '.glb');
+    assert.equal(response.status, 404, name);
   }
-  console.log(outDir);
+  async function inspect(name: string, query: string, scene: ModelScene) {
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1080 },
+      deviceScaleFactor: 1,
+    });
+
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || msg.text().startsWith('[model]')) errors.push(msg.text());
+    });
+    // Hash the buffer consumed by GLTFLoader. Large responses can exceed the DevTools cache.
+    await page.addInitScript(() => {
+      window.checkedModels = [];
+      const read = Response.prototype.arrayBuffer;
+      Response.prototype.arrayBuffer = async function () {
+        const data = await read.call(this);
+        if (
+          this.url &&
+          this.url.startsWith(location.origin + '/') &&
+          /\.(glb|webp|hdr|jpg)$/i.test(new URL(this.url).pathname)
+        ) {
+          const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+          window.checkedModels.push([
+            new URL(this.url).pathname,
+            'sha256-' + btoa(String.fromCharCode(...hash)),
+          ]);
+        }
+        return data;
+      };
+    });
+    try {
+      await page.goto(home + query);
+      const result = await checkModels(page, scene);
+      if (name === 'stress')
+        await page.waitForFunction(() => !!window.__EOTBIT_SAMPLE__?.recording);
+      else if (name === 'title') await page.locator('#title-menu').waitFor();
+      else await page.waitForFunction(() => !!window.__EOTBIT_PLAY__);
+      const display = await page.evaluate(() => {
+        const canvas = document.querySelector('canvas')!;
+        const gl = canvas.getContext('webgl2')!;
+        return [
+          gl.drawingBufferWidth,
+          gl.drawingBufferHeight,
+          devicePixelRatio,
+          canvas.dataset['quality'],
+        ];
+      });
+      assert.deepEqual(display, [1920, 1080, 1, 'high']);
+      const responses = await page.evaluate(() => window.checkedModels);
+      assert.deepEqual(
+        responses.sort(),
+        [
+          ...sceneModels[scene].map((id) => ['/assets/' + modelFiles[id], expected[id]]),
+          ...sceneSurfaces[scene].map((id) => ['/' + surfaceFiles[id], expected[id]]),
+        ].sort(),
+      );
+      assert.deepEqual(errors, []);
+      await page.screenshot({ path: out + '/' + name + '.png' });
+      await writeFile(
+        out + '/' + name + '.json',
+        JSON.stringify({ ...result, query, responses, display }),
+      );
+      if (name === 'stress') {
+        for (const tick of [579, 1687]) {
+          const events = await page.evaluate((t) => {
+            const sample = window.__EOTBIT_SAMPLE__!;
+            sample.seek!(t);
+            return sample.recording!.events;
+          }, tick);
+          validateEvents(
+            plan.events.filter((e) => e.tick <= tick),
+            events,
+          );
+          await page.waitForFunction((t) => window.__EOTBIT_SAMPLE__!.tick === t, tick);
+          await page.screenshot({ path: out + '/stress-' + tick + '.png' });
+        }
+      }
+      assert.deepEqual(errors, []);
+      console.log(name, result.scene, result.ids, result.surfaces.length, 'maps');
+    } finally {
+      await page.close();
+    }
+  }
+  console.log(out);
+  await inspect('title', '', 'windgap');
+  await inspect('play', '?playtest', 'windgap');
+  await inspect('stress', '?stress&hold', 'windgap');
+  await inspect('saved', '?playtest&field&scene=climb', 'highland');
+  await inspect('training', '?playtest&training', 'training');
+  await inspect('chapter', '?playtest&field&scene=mine', 'chapter');
+  await checkModelRecovery(browser, home);
 } finally {
   await browser.close();
   await server.close();

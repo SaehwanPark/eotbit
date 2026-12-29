@@ -1,3 +1,4 @@
+import { checkModels } from './models';
 import assert from 'node:assert/strict';
 import { appendFile, mkdir } from 'node:fs/promises';
 import type { Page } from 'playwright-core';
@@ -47,7 +48,8 @@ function sample(page: Page, frames: number, active: boolean) {
   );
 }
 
-function navigation(page: Page) {
+async function navigation(page: Page) {
+  await checkModels(page);
   return page.evaluate(() => {
     const assets = [
       ...performance.getEntriesByType('navigation'),

@@ -20,11 +20,11 @@
 
 훈련장 중앙의 1m 석판(`public/assets/slab.glb`)과 내장 색 맵은 [Blender 스크립트](tools/art/slab.py)로 직접 제작했다. 나머지 훈련장 바닥·석주·절벽, 검사의 몸체·망토와 검은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
-바람마루의 이전 선돌지기 문 부조(`public/assets/gateway.glb`)는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. [문의 기둥과 두 겹 처마, 가운데 마름모와 바닥](src/shell/visuals/field/bossCourt.ts)은 Three.js 도형으로 만들었다.
+바람마루의 이전 선돌지기 문 부조는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. [문의 기둥과 두 겹 처마, 가운데 마름모와 바닥](src/shell/visuals/field/bossCourt.ts)은 Three.js 도형으로 만들었다.
 
-훈련장과 바람마루 공명 드론의 두 외장 부품(`public/assets/drone.glb`)은 [Blender 스크립트](tools/art/drone.py)로 직접 만들었다. 드론의 코어와 발사구, 역할 표식, 다른 장의 드론과 로드 실패 시 대체 도형은 Three.js로 구성했다.
+훈련장과 바람마루 공명 드론의 두 외장 부품(`public/assets/drone.glb`)은 [Blender 스크립트](tools/art/drone.py)로 직접 만들었다. 드론의 코어와 발사구, 역할 표식, 다른 장의 드론은 Three.js로 구성했다.
 
-검사의 투구, 양쪽 견갑과 가죽 목깃(`public/assets/windward.glb`)은 [Blender 5.3.1 스크립트](tools/art/windward.py)로 직접 조형했다. 이전 [외장 원본](tools/art/armor.py)과 `armor.glb`도 보존했다. 외장 파일을 읽지 못하면 Three.js 투구와 어깨판을 사용한다. [표면의 연마흔과 얼룩](src/shell/visuals/grain.ts)은 코드로 생성하고 갓길 바위에 기존 바위 지면 재질을 함께 투영한다.
+훈련장과 2~7장 검사의 투구, 양쪽 견갑과 가죽 목깃(`public/assets/windward.glb`)은 [Blender 5.3.1 스크립트](tools/art/windward.py)로 직접 조형했다. 이전 [외장 원본](tools/art/armor.py)은 제작 기록으로 보존한다. [표면의 연마흔과 얼룩](src/shell/visuals/grain.ts)은 코드로 생성하고 갓길 바위에 기존 바위 지면 재질을 함께 투영한다.
 
 선돌지기, 그늘바람, 비석과 바람마루의 유적은 코드로 조형했다. [합성 도구](tools/sound-bank.ts)로 차임·저음 신스·금속 충돌음·두 번째 동색 처치의 울림을 포함한 효과음 41개를 제작했다. 공중에서 검을 들고 거둘 때의 바람 두 소리는 잡음의 주파수 대역을 열고 닫아 만들었다. 발소리, 갑옷과 석재의 충격, 피격 신음도 직접 합성했다. 빔 흡수의 [지속 공명](src/shell/audio/resonance.ts)과 [탄의 접근음·빔에 맞을 때의 마찰음](src/shell/audio/incoming.ts)은 Web Audio로 실시간 합성한다. 외부 샘플은 사용하지 않았다. `pnpm run audio`로 `public/highland/resonance.wav`를 다시 만든다.
 
@@ -91,9 +91,9 @@
 
 [R2 파츠](docs/graphics/r2/README.md)의 메시, 재질 지도, 렌더는 프로젝트의 [Blender 조형 도구](tools/art/rebuild/)에서 직접 제작했다. 손으로 지정한 단면과 표면 규칙, Blender 및 내장 NumPy로 만든 마모와 요철을 쓴다. 원화와 생성 도판은 형태·색 참고용이며 파일과 픽셀을 배포 모델이나 재질에 포함하지 않는다. 다른 게임의 모델·텍스처·애니메이션과 음악을 가져오지 않았다.
 
-[바람마루 검사](docs/graphics/r4/README.md)의 골격, 자세, 웨이트와 움직임은 엇빛에서 새로 만들었다. [망토와 견갑, 체중 이동](docs/graphics/return/fighter.md)은 같은 원화에서 다시 재단하고 리깅했다. [세 베기와 도약](docs/graphics/return/transfer.md)의 디딤과 팔 동작은 이 골격으로 새로 짜서 [Blender 동작](art/rebuild/fighter/windrise-v6.blend)에 구웠다. `public/assets/windrise.glb`에는 이 골격과 동작 아홉 개, 직접 제작한 표면과 재질을 담았다. glTF Transform의 WebP 변환과 MikkTSpace 접선 생성, meshoptimizer 압축을 거쳐 Three.js의 MeshoptDecoder로 읽는다. [meshoptimizer 라이선스](public/licenses/meshoptimizer.txt)를 배포본에 포함한다.
+[바람마루 검사](docs/graphics/r4/README.md)의 골격, 자세, 웨이트와 움직임은 엇빛에서 새로 만들었다. [망토와 견갑, 체중 이동](docs/graphics/return/fighter.md)은 같은 원화에서 다시 재단하고 리깅했다. [세 베기와 도약](docs/graphics/return/transfer.md)의 디딤과 팔 동작은 이 골격으로 새로 짜서 [Blender 동작](art/rebuild/fighter/windrise-v6.blend)에 구웠다. 당시 검사 파일에는 이 골격과 동작 아홉 개, 직접 제작한 표면과 재질을 담았다. glTF Transform의 WebP 변환과 MikkTSpace 접선 생성, meshoptimizer 압축을 거쳐 Three.js의 MeshoptDecoder로 읽는다. [meshoptimizer 라이선스](public/licenses/meshoptimizer.txt)를 배포본에 포함한다.
 
-[바람마루 검사의 후면 보완 시트](docs/graphics/r1/rear-v3.json)는 기존 재질·디자인 참고 자료를 바탕으로 SVG로 직접 그렸고 개발용으로 보관한다. [등판](tools/art/rebuild/dorsal.py)·[견갑](tools/art/rebuild/wings.py)·[허리 장구](tools/art/rebuild/fauld.py)는 Blender 5.3.1로 새로 조형했다. [편집 원본](art/rebuild/fighter/windrise-armour-v2.blend)에서 만든 `public/assets/windrise-armour.glb`가 바람마루에 쓰인다. 기존 망토 원본과 GLB도 보존한다. [제작과 후방 기록](docs/graphics/return/armour.md)에는 직접 플레이한 게임 화면과 무음 캔버스 영상이 있다.
+[바람마루 검사의 후면 보완 시트](docs/graphics/r1/rear-v3.json)는 기존 재질·디자인 참고 자료를 바탕으로 SVG로 직접 그렸고 개발용으로 보관한다. [등판](tools/art/rebuild/dorsal.py)·[견갑](tools/art/rebuild/wings.py)·[허리 장구](tools/art/rebuild/fauld.py)는 Blender 5.3.1로 새로 조형했다. [편집 원본](art/rebuild/fighter/windrise-armour-v2.blend)에서 만든 `public/assets/windrise-armour.glb`가 바람마루에 쓰인다. 기존 망토 원본은 제작 폴더에, 당시 GLB는 Git 이력에 보존한다. [제작과 후방 기록](docs/graphics/return/armour.md)에는 직접 플레이한 게임 화면과 무음 캔버스 영상이 있다.
 
 [선돌지기](docs/graphics/r5/README.md)의 석판, 코어, 마개, 부유석과 글자 모양은 엇빛에서 새로 만들었다. [편집 원본](art/rebuild/keeper/)과 배포용 `public/assets/keeper.glb`에 쓰인 돌의 균열과 색·거칠기·법선 지도는 [Blender 제작 도구](tools/art/rebuild/keeper/)에서 직접 생성했다. [첫 백탄열과 쓰러지는 돌](docs/graphics/return/diverge.md)의 도판은 원화 두 장과 엇빛의 보스 터를 OpenAI ImageGen에 입력해 참고용으로 만들었다. [갈라진 선돌의 보완 도판](docs/graphics/return/cleft-v1.json)도 선돌 원화와 R1 시트 세 장으로 같은 도구에서 만들었다. 게임에는 시트나 원화의 픽셀을 포함하지 않는다. 검사와 같은 glTF 도구와 디코더를 사용한다.
 

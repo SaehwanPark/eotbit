@@ -1,4 +1,5 @@
 {
+  "mode": "training",
   "seed": 22,
   "steps": [
     { "input": [{ "kind": "button", "button": "right", "down": true }], "ticks": 240 },

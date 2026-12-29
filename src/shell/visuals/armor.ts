@@ -238,16 +238,11 @@ function legs(skeleton: Group, material: MeshStandardMaterial) {
 }
 
 const down = new Vector3(0, -1, 0);
-function arm(body: Group, material: MeshStandardMaterial, side: number, kit: ArmorKit | null) {
+function arm(body: Group, material: MeshStandardMaterial, side: number, kit: ArmorKit) {
   const shoulder = new Vector3(side * shoulderWidth, shoulderHeight, 0);
   const upper = plates(body, material),
     lower = plates(body, material);
   upper.stamp(taper, cloth, 0, -0.146, 0, 0.103, 0.335, 0.113, Math.PI);
-  if (!kit) {
-    upper.stamp(point, silver, 0, -0.008, 0, 0.193, 0.145, 0.214, 0, -side * 0.17);
-    upper.stamp(point, steel, 0, 0.022, 0, 0.201, 0.154, 0.217, 0, -side * 0.17);
-    upper.stamp(taper, steel, 0, -0.114, 0, 0.141, 0.111, 0.157, 0, -side * 0.14);
-  }
   upper.stamp(band, steel, 0, -0.214, 0, 0.101, 0.053, 0.11, 0.05);
   upper.stamp(band, bronze, 0, -0.232, 0, 0.103, 0.012, 0.112, 0.05);
   lower.stamp(point, black, 0, 0, 0, 0.085, 0.082, 0.089);
@@ -258,7 +253,7 @@ function arm(body: Group, material: MeshStandardMaterial, side: number, kit: Arm
   lower.stamp(point, gunmetal, side * 0.049, -0.323, 0.003, 0.038, 0.051, 0.072);
   const a = upper.finish(),
     b = lower.finish();
-  if (kit) a.add(side > 0 ? kit.right : kit.left);
+  a.add(side > 0 ? kit.right : kit.left);
   a.name = side > 0 ? 'RightUpper' : 'LeftUpper';
   b.name = side > 0 ? 'RightForearm' : 'LeftForearm';
   const delta = new Vector3(),
@@ -288,13 +283,7 @@ function arm(body: Group, material: MeshStandardMaterial, side: number, kit: Arm
   };
 }
 
-export function outfit(
-  skeleton: Group,
-  body: Group,
-  blade: Group,
-  tint: Color,
-  kit: ArmorKit | null,
-) {
+export function outfit(skeleton: Group, body: Group, blade: Group, tint: Color, kit: ArmorKit) {
   const material = new MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.52,
@@ -349,23 +338,7 @@ export function outfit(
     }
   }
   belt.finish().geometry.translate(0, -0.893, 0);
-  if (kit) kit.attach(body);
-  else {
-    // 투구와 목깃의 경계를 분리해 근접전에서도 머리 방향이 드러난다.
-    stamp(point, steel, 0, 1.723, -0.018, 0.216, 0.268, 0.233);
-    stamp(taper, black, 0, 1.641, -0.04, 0.193, 0.228, 0.194, Math.PI);
-    stamp(band, silver, 0, 1.755, -0.035, 0.218, 0.038, 0.238, 0.07);
-    stamp(band, black, 0, 1.689, -0.034, 0.211, 0.085, 0.236, 0.06);
-    stamp(point, steel, 0, 1.81, -0.006, 0.217, 0.181, 0.239);
-    stamp(block, silver, 0, 1.897, -0.063, 0.048, 0.118, 0.324, -0.19);
-    for (const side of [-1, 1]) {
-      stamp(point, steel, side * 0.154, 1.638, -0.101, 0.092, 0.163, 0.144, 0, -side * 0.21);
-      stamp(block, bronze, side * 0.189, 1.657, -0.058, 0.024, 0.139, 0.064, -0.19, side * 0.12);
-    }
-    stamp(point, cloth, 0, 1.51, 0.015, 0.337, 0.167, 0.284);
-    stamp(taper, 0x305063, 0, 1.527, 0, 0.276, 0.111, 0.298, 0.07, 0.11);
-    stamp(band, bronze, 0, 1.485, 0, 0.292, 0.026, 0.309, 0.02, 0.097);
-  }
+  kit.attach(body);
   finish();
   const grip = plates(blade, material);
   grip.stamp(band, black, 0, -0.018, 0, 0.041, 0.467, 0.041);
@@ -425,5 +398,5 @@ export function outfit(
     hand.lerp(resting, kneel);
     left(hand, stride);
   };
-  return { pose, updateArmor: armorBatch(skeleton, material, kit?.steel) };
+  return { pose, updateArmor: armorBatch(skeleton, material, kit.steel) };
 }

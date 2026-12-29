@@ -1,3 +1,4 @@
+import { checkModels } from './models';
 import assert from 'node:assert/strict';
 import { readScenario } from './scenario';
 import { sendInput } from './session';
@@ -23,7 +24,8 @@ try {
   const loops = (n: number) =>
     page.waitForFunction((n) => window.audioProbe().loops.length === n, n);
   const step = (n = 1) => page.evaluate((n) => window.__EOTBIT_PLAY__!.advance(n).player, n);
-  await page.goto(url + '?playtest&seed=2026', { waitUntil: 'networkidle' });
+  await page.goto(url + '?playtest&training&seed=2026', { waitUntil: 'networkidle' });
+  await checkModels(page, 'training');
   await page.waitForFunction(() => !!window.__EOTBIT_PLAY__);
   await page.keyboard.press('n');
   await page.waitForFunction(() => {

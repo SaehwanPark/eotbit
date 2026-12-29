@@ -32,10 +32,7 @@ export async function createPass(
   foreground: Plane,
 ) {
   const [front, stones, maps] = await Promise.all([weather(renderer), minerals(), pavingMaps()]);
-  const entrance = await marker(stones, front.light, foreground).catch((error: unknown) => {
-    console.warn('[model] 첫 저장 비석을 읽지 못해 기본 비석을 사용합니다.', error);
-    return null;
-  });
+  const entrance = await marker(stones, front.light, foreground);
   const gorge = escarpment(stones, field.terrain);
   const pieces = debris(field);
   const soil = ground(field.terrain, maps, front.light, pieces);

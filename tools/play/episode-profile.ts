@@ -33,14 +33,10 @@ try {
     });
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.addInitScript(
-      ({ raw, muted }) => {
-        localStorage.setItem('eotbit.profile.2026', raw);
-        if (muted) localStorage.setItem('eotbit.muted', '1');
-      },
-      { raw: JSON.stringify(initial), muted: process.argv[6] === 'muted' },
-    );
-    await page.goto(home + '?stress=field' + (choose ? '&choose' : '') + qualityQuery, {
+    await page.addInitScript((raw) => {
+      localStorage.setItem('eotbit.profile.2026', raw);
+    }, JSON.stringify(initial));
+    await page.goto(home + '?stress=field&external=1' + (choose ? '&choose' : '') + qualityQuery, {
       waitUntil: 'networkidle',
     });
     const display = await displaySample(page);
@@ -77,7 +73,7 @@ try {
         tick: m.tick,
         hp: m.hp,
         mean: (prev - first) / intervals.length,
-        p95: intervals[Math.floor(intervals.length * 0.95)],
+        p95: intervals[Math.ceil(intervals.length * 0.95) - 1],
       };
     }, seconds * 1000);
     assert.deepEqual(errors, []);

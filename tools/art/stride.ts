@@ -4,7 +4,7 @@ import { Box3, Matrix4, Mesh, PerspectiveCamera, Triangle, Vector2, Vector3 } fr
 import { Controls } from '../../src/simulation/controls';
 import { World } from '../../src/simulation/worldRuntime';
 import { positionCamera } from '../../src/shell/engine/cameraRig';
-import { fittedPlayer, press, sparring } from './player';
+import { courtPlayer, press, sparring } from './player';
 import { readScenario } from '../play/scenario';
 import { clothPoints } from './clothPoints';
 import { cuttingTest, measureGrip, triangles } from './hilt';
@@ -24,9 +24,9 @@ try {
         ? source
         : 'tools/play/scenarios/' + source + '.json',
     );
-    assert(!scene && !initialSave);
+    assert((!scene || scene === 'climb') && !initialSave);
     const world = new World(seed, () => {}, mode);
-    const actor = await fittedPlayer();
+    const actor = await courtPlayer();
     const keys = new Controls();
     const find = (name: string) => {
       const item = actor.root.getObjectByName(name);
