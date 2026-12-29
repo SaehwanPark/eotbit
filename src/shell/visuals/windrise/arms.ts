@@ -51,6 +51,32 @@ function hold(p: Pose, side: Side, rib: Matrix4, twist?: Swivel) {
   return { ...solution, wrist, top, palm, rotation, centre };
 }
 
+// Four points along the rolled inner edge of the upper plate, in bind space.
+// The padded collar is round in plan and narrows above and below its ridge.
+// Slide only this plate across its saddle after the hinge has finished turning.
+const innerRim = [
+  [0.138, -0.086, 1.578],
+  [0.142, -0.081, 1.591],
+  [0.153, 0.068, 1.621],
+  [0.161, 0.05, 1.635],
+] as const;
+
+function clearCollar(frame: Matrix4, rib: Matrix4, sign: number) {
+  const local = rib.clone().invert().multiply(frame);
+  let slide = 0;
+  for (const sample of innerRim) {
+    const { x, y, z } = sidePoint(sample, sign).applyMatrix4(local);
+    const width = 0.171 * Math.sqrt(Math.max(0, 1 - (y / 0.17) ** 2));
+    const ridge = 0.173 - 25 * (z - 1.61) ** 2;
+    slide = Math.max(slide, Math.min(width, ridge) - sign * x);
+  }
+  if (slide > 0) {
+    const across = X.clone().transformDirection(rib);
+    const anchor = new Vector3().setFromMatrixPosition(frame);
+    frame.setPosition(anchor.addScaledVector(across, sign * Math.min(slide, 0.034)));
+  }
+}
+
 function lames(
   frames: Frames,
   side: Side,
@@ -91,7 +117,9 @@ function lames(
     const hinge = q.clone().slerp(swing, Math.min(1, f * 1.095) * (1 - lift));
     hinge.multiply(turn(0, 10 * lift, sign * (64 + 19 * f) * lift));
     const plate = name + '.' + id;
-    frames.set(plate, place(pivot, centre, twist ? twist.guard(plate, hinge) : hinge));
+    const frame = place(pivot, centre, twist ? twist.guard(plate, hinge) : hinge);
+    if (name === 'Clavicle') clearCollar(frame, rib, sign);
+    frames.set(plate, frame);
   }
 }
 

@@ -309,7 +309,7 @@ describe('바람마루 새 검사', () => {
     expect(left.clearance).toEqual(0);
   });
 
-  it('첫 칼을 왼팔로 받고 회수와 가드까지 견갑의 크기와 허리 고정점을 유지한다', () => {
+  it('첫 칼에서 왼쪽 견갑이 목깃을 피하고 회수와 가드까지 허리 고정점을 유지한다', () => {
     const world = new World(2026, () => {}, 'field');
     const input = new Controls();
     const actor = new WindMotion();
@@ -321,6 +321,11 @@ describe('바람마루 새 검사', () => {
     }
     const { pose, frames } = actor.step(world);
     expectJoinedHands(frames);
+    // The front lip used to cut across the raised roll of the collar.
+    const rim = new Vector3(0.135, -0.089, 1.567)
+      .applyMatrix4(frames.get('Clavicle.L')!)
+      .applyMatrix4(frames.get('Rib')!.clone().invert());
+    expect(Math.hypot(rim.x, rim.y)).toBeGreaterThan(0.165);
     const elbow = sidePoint(rest.elbow, 1).applyMatrix4(frames.get('Forearm.L')!);
     expect(pose.grip.x).toBeGreaterThan(pose.seat.x);
     expect(pose.grip.y).toBeLessThan(elbow.y);
