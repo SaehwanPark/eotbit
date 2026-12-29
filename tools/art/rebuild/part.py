@@ -14,6 +14,14 @@ from studio import empty_scene, inspect
 from surfaces import ROOT, materials, tile_scale
 
 STUDIES = {
+    "fauld": {
+        "target": (0, 0.129, 1.156),
+        "span": 0.254,
+        "aspect": 1.72,
+        "angles": (0, 90, 180, (144, -7), (216, 5)),
+        "fine": True,
+        "pixels": 312,
+    },
     "wings": {
         "target": (0.235, 0.086, 1.536),
         "span": 0.255,
