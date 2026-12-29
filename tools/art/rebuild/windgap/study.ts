@@ -17,7 +17,7 @@ import { countdown } from '../../../../src/shell/visuals/lumen/countdown';
 import { scatter } from '../../../../src/shell/visuals/lumen/scatter';
 import { createBloom } from '../../../../src/shell/engine/bloom';
 import { Field } from '../../../../src/simulation/field/field';
-import { stoneShadowLayer } from '../../../../src/shell/visuals/windgap/stoneBatches';
+import { stoneShadowLayer } from '../../../../src/shell/visuals/windgap/instanceBatches';
 import { outcrops } from '../../../../src/shell/visuals/windgap/outcrops';
 import { marker } from '../../../../src/shell/visuals/windgap/marker';
 import { lintel } from '../../../../src/shell/visuals/windgap/lintel';

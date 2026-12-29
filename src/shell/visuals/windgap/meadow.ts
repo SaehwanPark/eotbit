@@ -1,11 +1,14 @@
 import {
+  type Box3,
   Color,
   DoubleSide,
   Group,
   InstancedMesh,
+  type Matrix4,
   MeshStandardMaterial,
   Object3D,
   type Texture,
+  Vector3,
 } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { Terrain } from '../../../domain/world/terrain';
@@ -13,8 +16,20 @@ import { brokenCourses, grade, north, onset, paving, south, sward } from './bank
 import { centreZ, noiseField, ramp, turn } from './range';
 import type { Fragment } from './remains';
 import type { FlagBed, shelter } from './roots';
+import { addInstanceBatches } from './instanceBatches';
 import { tuft } from './tuft';
 import { northBank } from './mist';
+
+const axis = new Vector3();
+
+// In leaves(), uv.x is in [0, 1] and gust never exceeds .66 + .211 + .16 + .127.
+// Each local displacement is a dot product with a column of instanceMatrix,
+// divided by the X column length. Include non-uniform height and yaw.
+export function allowForWind(bounds: Box3, pose: Matrix4) {
+  const scaleX = axis.setFromMatrixColumn(pose, 0).length();
+  const maxMove = 0.474 * 1.158 * bounds.max.y * (pose.getMaxScaleOnAxis() / scaleX);
+  bounds.expandByScalar(maxMove + 0.02);
+}
 
 function leaves(sky: Texture) {
   const time = { value: 0 };
@@ -186,7 +201,7 @@ export function meadow(
           .multiplyScalar((0.64 + 0.574 * next()) * soil.shade(p.x, p.z)),
       );
     }
-    plants.add(layer);
+    addInstanceBatches(plants, layer, 8, { expand: allowForWind, maxFraction: 0.6 });
   }
   return {
     plants,

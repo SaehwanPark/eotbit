@@ -10,32 +10,38 @@ import {
 // The sun sees the normal layer too. Only the extra depth batches live here.
 export const stoneShadowLayer = 30;
 
-function cellsOf(mesh: InstancedMesh) {
+type ExpandBounds = (bounds: Box3, transform: Matrix4) => void;
+
+function cellsOf(mesh: InstancedMesh, size: number, expand?: ExpandBounds) {
   const shape = mesh.geometry;
   if (!shape.boundingBox) shape.computeBoundingBox();
   const matrix = new Matrix4();
   const extent = new Box3();
   const indices = new Map<string, number>();
-  const boxes: Box3[] = [];
+  const cells: { bounds: Box3; count: number }[] = [];
   const rows = new Uint32Array(mesh.count);
   for (let i = 0; i < mesh.count; i++) {
     mesh.getMatrixAt(i, matrix);
     const x = matrix.elements[12];
     const z = matrix.elements[14];
-    const key = Math.floor(x / 8) + ',' + Math.floor(z / 8);
+    const key = Math.floor(x / size) + ',' + Math.floor(z / size);
     let cell = indices.get(key);
     if (cell === undefined) {
-      cell = boxes.length;
+      cell = cells.length;
       indices.set(key, cell);
-      boxes.push(new Box3());
+      cells.push({ bounds: new Box3(), count: 0 });
     }
     rows[i] = cell;
-    // The origin picks a cell, but its bounds include the whole leaning crown.
-    boxes[cell]!.union(extent.copy(shape.boundingBox!).applyMatrix4(matrix));
+    const entry = cells[cell]!;
+    entry.count++;
+    // The root picks a cell. Include every vertex, even after wind bends it.
+    extent.copy(shape.boundingBox!);
+    expand?.(extent, matrix);
+    entry.bounds.union(extent.applyMatrix4(matrix));
   }
   // Leave a centimetre for round-off at the clipping planes.
-  for (const box of boxes) box.expandByScalar(0.01);
-  return { boxes, rows };
+  for (const cell of cells) cell.bounds.expandByScalar(0.01);
+  return { cells, rows };
 }
 
 function upload(attribute: InstancedBufferAttribute, count: number) {
@@ -44,15 +50,26 @@ function upload(attribute: InstancedBufferAttribute, count: number) {
   attribute.needsUpdate = true;
 }
 
-export function addStoneBatches(parent: Group, mesh: InstancedMesh) {
-  const { boxes, rows } = cellsOf(mesh);
+export function addInstanceBatches(
+  parent: Group,
+  mesh: InstancedMesh,
+  cellSize: number,
+  options?: { expand?: ExpandBounds; maxFraction?: number },
+) {
+  if (!mesh.count) {
+    parent.add(mesh);
+    return;
+  }
+  const { cells, rows } = cellsOf(mesh, cellSize, options?.expand);
+  const limit = mesh.count * (options?.maxFraction ?? 1);
   // Keep the original sort centre and the order of equal-depth fragments.
   mesh.computeBoundingSphere();
   const matrices = mesh.instanceMatrix.clone();
   const colors = mesh.instanceColor!.clone();
   const identity = new Matrix4();
   function install(batch: InstancedMesh) {
-    const visible = new Uint8Array(boxes.length).fill(1);
+    let visibleCount = rows.length;
+    const visible = new Uint8Array(cells.length).fill(1);
     const world = new Box3();
     const poses = batch.instanceMatrix.setUsage(DynamicDrawUsage);
     const tints = batch.instanceColor!.setUsage(DynamicDrawUsage);
@@ -61,15 +78,25 @@ export function addStoneBatches(parent: Group, mesh: InstancedMesh) {
     batch.intersectsFrustum = (frustum) => {
       let changed = false;
       const fixed = batch.matrixWorld.equals(identity);
-      for (let i = 0; i < boxes.length; i++) {
-        const box = boxes[i]!;
+      for (let i = 0; i < cells.length; i++) {
+        const { bounds: box, count } = cells[i]!;
         const bounds = fixed ? box : world.copy(box).applyMatrix4(batch.matrixWorld);
         const seen = Number(frustum.intersectsBox(bounds));
         if (visible[i] === seen) continue;
+        visibleCount += seen ? count : -count;
         visible[i] = seen;
         changed = true;
       }
-      if (changed) {
+      if (!changed) return batch.count > 0;
+      // When a turn reveals most of the meadow, repeated multi-megabyte
+      // uploads can stall the render thread. Keep the full original order
+      // until there is enough offscreen grass to justify compacting again.
+      if (visibleCount > limit) {
+        if (batch.count === rows.length) return true;
+        poses.array.set(matrices.array);
+        tints.array.set(colors.array);
+        batch.count = rows.length;
+      } else {
         let n = 0;
         for (let i = 0; i < rows.length; i++) {
           if (!visible[rows[i]!]) continue;
@@ -78,12 +105,11 @@ export function addStoneBatches(parent: Group, mesh: InstancedMesh) {
           n++;
         }
         batch.count = n;
-        if (n) {
-          upload(poses, n);
-          upload(tints, n);
-        }
       }
-      return batch.count > 0;
+      if (!batch.count) return false;
+      upload(poses, batch.count);
+      upload(tints, batch.count);
+      return true;
     };
     parent.add(batch);
   }
