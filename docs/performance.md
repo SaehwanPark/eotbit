@@ -1,4 +1,10 @@
-# 엇빛 성능 단계 · 장면별 P1 FPS ≥ 60
+# 보류된 성능 이력 · 장면별 P1 FPS ≥ 60
+
+> **2026-12-29 보류 · 미완료** · 다음 작업은 [검사 모션](graphics/kimodo.md)이다. 아래는 재개 지시 전까지 이력이다. Windows 추가 요청·실험과 P2·P3를 진행하지 않는다.
+>
+> [#381](https://github.com/SaehwanPark/eotbit/issues/381) v0.129.5 M3 Max 전경 Chrome FHD DPR 1 High의 P1 FPS는 다수 적 / 월식 순으로 무추적 앱 68.9655… / 88.4955…, 별도 경량 추적 제출 73.9644… / 96.7398…, 표시 피드백 60.0024… / 59.9988…였다. 월식 표시 16.667 ms는 원값 기준 미달이며 물리 표시 합격은 유보다. 별도 첫 교전 앱 P99 24.9000… ms, P1 40.1606… FPS는 미해결이다.
+>
+> [Windows #397](https://github.com/SaehwanPark/eotbit/issues/397#issuecomment-8196520231) v3.1 Before는 trace의 `dataLossOccurred=true`로 INVALID, 결론 INCONCLUSIVE. A 미실행, 제품 변경 없음. 원인이나 개선을 추정하지 않는다.
 
 > [현행 애셋 공유와 검증 #391](contributing/current-assets.md) · `pnpm run play`와 `?playtest` 기본은 새 1장이다. `pnpm run profile`과 `?stress`는 같은 장면의 P0 입력을 재생한다. 파일·로더를 바꾸면 `pnpm run test:models`로 응답 해시·장면 ID·실제 화면을 확인한다. 합성 부하, 장별 일부 구간과 헤드리스 결과는 실전 합격 판정에서 제외한다.
 

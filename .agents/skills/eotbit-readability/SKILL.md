@@ -5,9 +5,9 @@ description: 엇빛의 전투 HUD, 표적 고정 카메라, 탄막·돌격 전�
 
 # 플레이어가 다음 행동을 고를 수 있는가
 
-> **현행 애셋** · [장면별 검사 절차](../../../docs/contributing/current-assets.md)를 먼저 확인한다. 실전·재생·검수는 [같은 파일 목록](../../../src/shell/visuals/sceneFiles.json)과 게임 렌더러를 쓴다. 애셋 변경 시 `pnpm run test:models`로 장면 ID·해시·실제 화면을 확인한다. 누락·이전 파일·대체 모델은 실패다. `pnpm run profile`이 기본 실전이다. `profile:diagnostic`과 부분·헤드리스 검사는 성능 합격 근거로 쓰지 않는다.
+> **현행 애셋** · [장면별 검사 절차](../../../docs/contributing/current-assets.md)를 먼저 확인한다. 실전·재생·검수는 [같은 파일 목록](../../../src/shell/visuals/sceneFiles.json)과 게임 렌더러를 쓴다. 애셋 변경 시 `pnpm run test:models`로 장면 ID·해시·실제 화면을 확인한다. 누락·이전 파일·대체 모델은 실패다. 성능 조사 재개 시에만 `pnpm run profile`이 기본 실전이다. `profile:diagnostic`과 부분·헤드리스 검사는 성능 합격 근거로 쓰지 않는다.
 
-> **엇빛 성능 단계** · [P0–P3 기준](../../../docs/performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P1 FPS(1000/P99) ≥ 60를 판정한다. 아래 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙은 이 단계에서 제외한다. 혼합 탄막과 보스전에서 전조·검선·음향을 실제 속도로 확인한다.
+> **현재 작업 · 2026-12-29** · [검사의 옆걸음과 정지](../../../docs/graphics/kimodo.md)를 먼저 검토한다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
 
 > [전 장 공통](../../../docs/graphics/absolute-rebuild.md#조작과-동작의-우선순위) · 초기 원화와 그 파생 도판은 디자인과 분위기에만 쓴다. 자세·검 방향·동작·애니메이션은 원화를 참조하지 않고 최신 사용자 지시, 인체의 자연스러움과 실제 플레이로 판단한다.
 
