@@ -15,11 +15,18 @@ import type { Enemy } from '../../simulation/enemyRuntime';
 import { Boss } from '../../simulation/bosses/boss';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { hoverHeight } from '../visuals/drone';
+import { projectForward } from '../engine/cameraRig';
 
 function element(id: string) {
   const result = document.getElementById(id);
   if (!result) throw new Error(`HUD에 ${id}가 없습니다.`);
   return result;
+}
+
+function place(marker: HTMLElement, point: Vector3) {
+  marker.hidden = point.z >= 1 || point.z < -1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
+  if (!marker.hidden)
+    marker.style.transform = `translate(${(1 + point.x) * 50}vw,${(1 - point.y) * 50}dvh)`;
 }
 
 function trackEnemy(enemy: Enemy, hud: HTMLElement, centers: ReadonlyMap<Enemy, Vector3>) {
@@ -38,7 +45,8 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement, centers: ReadonlyMap<Enemy, 
   return (world: World, camera: PerspectiveCamera) => {
     const locked = world.locked === enemy;
     const recent = world.tick - enemy.lastHit < 100;
-    if (!locked && !recent) {
+    marker.classList.toggle('locked', locked);
+    if (enemy.hp <= 0 || (!locked && !recent)) {
       if (!marker.hidden) marker.hidden = true;
       return;
     }
@@ -47,14 +55,8 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement, centers: ReadonlyMap<Enemy, 
     else point.set(enemy.x, hoverHeight(world.tick, enemy), enemy.z);
     top.copy(point);
     point.project(camera);
-    marker.hidden =
-      enemy.hp <= 0 ||
-      point.z >= 1 ||
-      point.z < 0 ||
-      Math.abs(point.x) > 1 ||
-      Math.abs(point.y) > 1;
+    place(marker, point);
     if (marker.hidden) return;
-    marker.classList.toggle('locked', locked);
     top.y += 1.28;
     top.project(camera);
     // 고정점이 상단의 문구와 가까우면 해당 적 체력만 아래로 보낸다.
@@ -66,7 +68,6 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement, centers: ReadonlyMap<Enemy, 
       health.style.transform = `scaleX(${enemy.hp / enemy.maxHp})`;
       previousHp = enemy.hp;
     }
-    marker.style.transform = `translate(${(1 + point.x) * 50}vw,${(1 - point.y) * 50}dvh)`;
   };
 }
 
@@ -526,6 +527,8 @@ function showFatalPierce(line: HTMLElement, cause: World['fighter']['fatalPierce
 
 export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
   const hud = element('hud');
+  const aim = element('free-aim');
+  const forward = new Vector3();
   const hints = world.field ? openingHints(hud) : null;
   const healKey = element('heal-key');
   const stamina = meter('stamina');
@@ -677,6 +680,9 @@ export function createHud(world: World, centers: ReadonlyMap<Enemy, Vector3>) {
       cue.hidden = message === '';
       lastCue = message;
     }
+    // 고정 중에는 적 중심의 한 표식만 쓴다. 최근 피격으로 남는 체력 막대와 구분한다.
+    if (world.locked || fighter.hp <= 0 || world.practice?.result) aim.hidden = true;
+    else place(aim, projectForward(world, camera, forward));
     for (const track of trackers) track(world, camera);
   }
   return { render, onEvent: hints?.onEvent };

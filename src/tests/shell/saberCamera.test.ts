@@ -1,6 +1,8 @@
-import { PerspectiveCamera, Scene } from 'three';
+import { PerspectiveCamera, Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { positionCamera } from '../../shell/engine/cameraRig';
+import { positionCamera, projectForward } from '../../shell/engine/cameraRig';
+import { newJourney } from '../../domain/progression/journey';
+import { World } from '../../simulation/worldRuntime';
 import { createContact } from '../../shell/visuals/contact';
 import { createSwordsman } from '../../shell/visuals/swordsman';
 import { control } from '../../simulation/controls';
@@ -8,6 +10,31 @@ import { room } from '../simulation/room';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it('들머리와 선돌 앞에서 최종 초점의 깊이와 높이를 유지하고 검사 정면을 가리킨다', () => {
+  const w = new World(2026, () => {}, 'field', newJourney(2026));
+  const camera = new PerspectiveCamera(w.view.fov, 16 / 9, 0.1, 180);
+  const aim = new Vector3();
+  function read() {
+    w.view.update(w, true);
+    positionCamera(camera, w);
+    camera.updateMatrixWorld();
+    return projectForward(w, camera, aim).clone().unproject(camera);
+  }
+  const start = read();
+  expect(start.x).toBeCloseTo(w.x);
+  expect(start.z).toBeCloseTo(w.view.focusZ);
+  expect(aim.x).toBeLessThan(0);
+  // 시드 2026의 왼쪽 선돌이 검사와 카메라 사이에 놓인다.
+  w.x = -6.9;
+  w.z = -4.88;
+  w.yaw = Math.PI / 2;
+  const near = read();
+  expect(w.view.focusX - w.x).toBeLessThan(2);
+  expect(near.x).toBeCloseTo(w.view.focusX);
+  expect(near.y).toBeCloseTo(w.view.focusY);
+  expect(near.z).toBeCloseTo(w.z);
 });
 
 it.each([

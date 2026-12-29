@@ -89,29 +89,42 @@ kbd {
     padding: 0.16rem 0.35rem;
   }
 }
+#free-aim,
 .target {
   position: absolute;
   top: 0;
   left: 0;
   will-change: transform;
 }
-.target.locked:before,
+#free-aim:after,
 .target.locked:after {
   position: absolute;
   content: '';
-  height: 0.85rem;
-  width: 0.85rem;
-  border: 2px solid #fff;
-  transform: rotate(45deg);
-  top: -0.48rem;
-  left: -0.48rem;
-  filter: drop-shadow(0 1px 2px #0e253a);
+  box-sizing: border-box;
+  box-shadow:
+    0 0 0 1px #0b1829e8,
+    0 1px 3px #0b1829a8;
+}
+#free-aim:after {
+  width: 4px;
+  height: 4px;
+  left: -2px;
+  top: -2px;
+  border-radius: 50%;
+  background: #f7fdff;
 }
 .target.locked:after {
-  border-color: transparent;
-  border-left-color: #fff;
-  border-right-color: #fff;
-  transform: scale(1.68) rotate(45deg);
+  width: 11px;
+  height: 11px;
+  left: -5.5px;
+  top: -5.5px;
+  border: 2px solid #f7fdff;
+  transform: rotate(45deg);
+}
+/* 잠금 해제와 도움말에서는 다음 게임 프레임이 그려지지 않는다. */
+#game:has(> #resume:not([hidden]), > #guide[open]) :is(#free-aim, .target.locked):after,
+#hud:has(> :is(#fallen, #difficulty):not([hidden])) :is(#free-aim, .target.locked):after {
+  content: none;
 }
 #save-status {
   z-index: 8;
