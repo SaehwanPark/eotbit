@@ -9,11 +9,11 @@
 | HUD 영상 시각 | 관찰 |
 | --- | --- |
 | 1.85–2.35초 | 검이 핵을 가로지른다. 문을 넘을 때도 흰 경계가 가장 밝다. 아랫돌 뒤의 풀이 옅어져 돌의 어두운 바깥 모서리가 아래까지 이어진다. |
-| [2.57초](court-open.jpg) → [2.80초](court-lift.jpg) | [이전 2.80초](threshold-lift.jpg)에는 풀과 단 사이에서 두 끝이 흐려지고 오른쪽 테가 두드러졌다. 이제 두 끝 사이로 먼 둑이 보이고, 그 아래에 가로로 넓은 젖은 면이 남는다. 검 왼쪽의 짙은 그늘과 오른쪽의 짧은 그늘 사이로 단 가운데가 밝아진다. 왼쪽은 투구가 일부 가리고 오른쪽 돌 끝에는 검이 겹친다. |
-| 2.92초 → [3.22초](court-fan.jpg) | 작은 흰 점이 나타나고 윗판이 닫힌다. 그늘은 안쪽으로 돌아오며 옅어진다. [이전 첫 줄](threshold-fan.jpg)처럼 흰 탄이 벌어지고, 4.07초 막기 때 양옆 탄 사이로 돌길이 보인다. |
+| [2.57초](court-open.jpg) → [2.80초](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/court-lift.jpg) | [이전 2.80초](threshold-lift.jpg)에는 풀과 단 사이에서 두 끝이 흐려지고 오른쪽 테가 두드러졌다. 이제 두 끝 사이로 먼 둑이 보이고, 그 아래에 가로로 넓은 젖은 면이 남는다. 검 왼쪽의 짙은 그늘과 오른쪽의 짧은 그늘 사이로 단 가운데가 밝아진다. 왼쪽은 투구가 일부 가리고 오른쪽 돌 끝에는 검이 겹친다. |
+| 2.92초 → [3.22초](court-fan.jpg) | 작은 흰 점이 나타나고 윗판이 닫힌다. 그늘은 안쪽으로 돌아오며 옅어진다. [이전 첫 줄](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/threshold-fan.jpg)처럼 흰 탄이 벌어지고, 4.07초 막기 때 양옆 탄 사이로 돌길이 보인다. |
 | 6.02초 → 7.03초 → 8.50초 | 짧은 돌이 핵 쪽으로 모이고 가는 선을 따라 굵은 빔이 뻗는다. 돌단 바깥의 금색 두 원이 드러난다. 판 윗끝은 화면 안에 남고 단에서 새로 퍼지는 선은 보이지 않았다. |
 
-![검 옆으로 벌어지는 두 끝과 단 위의 그늘](court-lift.jpg)
+[검 옆으로 벌어지는 두 끝과 단 위의 그늘](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/court-lift.jpg)
 ![윗판 아래에서 퍼지는 흰 탄과 남은 돌길](court-fan.jpg)
 
 ## 그림자가 따르는 것

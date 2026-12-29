@@ -4,9 +4,9 @@
 
 ## 원화와 후방에서 본 하중
 
-| [원화](../../concept-art/monolith-beam.jpeg) | [문 앞](passage-gate.png) | [첫 빔](passage-ray.png) | [기운 판](cycle-40273.png) |
+| [원화](../../concept-art/monolith-beam.jpeg) | [문 앞](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-gate.png) | [첫 빔](passage-ray.png) | [기운 판](cycle-40273.png) |
 | --- | --- | --- | --- |
-| ![얕은 사선에서 본 선돌](../../concept-art/monolith-beam.jpeg) | ![두 입석 사이의 선돌](passage-gate.png) | ![막 위쪽에서 멎은 빔](passage-ray.png) | ![검사 바로 앞에 기운 선돌](cycle-40273.png) |
+| ![얕은 사선에서 본 선돌](../../concept-art/monolith-beam.jpeg) | [두 입석 사이의 선돌](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-gate.png) | ![막 위쪽에서 멎은 빔](passage-ray.png) | ![검사 바로 앞에 기운 선돌](cycle-40273.png) |
 
 출발점은 `ffc361d0b74c72cc472f2a83686d566691ab3d29`의 v0.112.0이다. 오른쪽 세 장은 [92e0b3f의 일반 진행](passage.json)이다. [돌담의 밀집전](rim.json)은 별도 입력이며 보스에 이르지 않는다.
 
@@ -24,7 +24,7 @@ Blender 5.3.1에서 [돌 넷](../../../art/rebuild/keeper/cleft-v3.blend)과 [�
 | --- | --- |
 | [큰 돌](cleft-v3.png) | 첫 어깨는 옆에서 네모나게 잘렸다. 핵을 감싸는 뒤턱을 두 번 물리고 앞에서 뒤로 좁아지는 받침을 어깨에 넣었다. 긴 돌의 안쪽이 서로 다른 높이에서 깨진다. 이음 바깥의 앞뒤 두께는 약 1m이며 아래로 갈수록 급히 얇아진다. |
 | [여섯 조각](spalls-v3.png) | 짧은 윗돌은 저며 낸 끝과 두꺼운 등, 뺨은 밖을 겨눈 두 날, 아랫돌은 얇고 긴 빗면을 남겼다. 깎기 전 윗돌 두께 37.4cm, 뺨 28cm, 아랫돌 21.8cm다. |
-| [철회한 조합 v1](keystone-v1.png) | 정면에서 벌어진 윗돌이 28° 사선에서 어깨와 붙어 보였다. |
+| [철회한 조합 v1](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/keystone-v1.png) | 정면에서 벌어진 윗돌이 28° 사선에서 어깨와 붙어 보였다. |
 | [다시 조립한 v2](keystone-v2.png) | 회전축을 둔 채 윗돌을 각각 9.6cm 바깥으로 보내고 뺨 안쪽을 팠다. 정면과 앞 사선에서 큰 돌과 분리된다. 옆에서 두 쌍이 겹치고 뒤 사선에서는 먼 쪽 쐐기 일부를 가린다. |
 
 ![정면과 사선, 옆면, 뒤 사선과 등](keystone-v2.png)
@@ -37,7 +37,7 @@ Blender 5.3.1에서 [돌 넷](../../../art/rebuild/keeper/cleft-v3.blend)과 [�
 
 문 앞에서 약 9° 비껴 서 있다가 첫 백탄 전에 정면으로 돌아온다. 쓰러질 때 발사축을 지나는 수직선 둘레로 약 28° 더 돌아간다. 아래 귀퉁이가 지나가는 높이는 종전의 기울기에서 정해진다. 중심은 바닥 위 2.24m에서 1.47m로 내려온다. 빔을 쏠 때에는 광선이 정한 축을 따른다. 옆 쐐기의 최종 높이를 그대로 두니 왼쪽 끝이 제작용 평면에서 0.24mm밖에 뜨지 않았다. 지면을 둔 채 쐐기 쌍을 5cm 올렸다.
 
-![제동 9틱과 36틱의 무발광 정면](cleft-brake.png)
+[제동 9틱과 36틱의 무발광 정면](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/cleft-brake.png)
 
 위 두 자세는 제작용 입력이다. `pnpm exec tsx tools/art/rebuild/keeper/keyframes.ts TAG --arrest .playtest/rebuild/r5`로 배포용 관절의 행렬을 뽑고 Blender에서 `arrest.py -- TAG`, `arrest.py -- TAG PREVIEW 0 9 36`으로 조합에 적용했다. 이 입력은 406틱에 쳐낸 뒤 +20에 체력을 바꿔 다음 단계로 넘긴다. 평면 위 8°에서 본 무발광 자세다.
 
@@ -55,9 +55,9 @@ M3 Max에서 Playwright의 창 없는 전체 Chromium 159.0.8154.6, 1280×720, D
 
 | 후방 장면 | 관찰과 국소 판정 |
 | --- | --- |
-| [문 앞](cleft-gate.png) · 1605–1620 | **통과.** 불이 꺼진 중심 양편이 넓고 윗갈래와 어깨 뒤로 하늘이 보인다. 검사, 먼 입석과 그 앞의 돌이 따로 선다. 문턱에서는 검이 오른쪽 아래 뾰족한 끝을 잠깐 가린다. 이 거리에서 개별 균열까지 읽히지는 않는다. |
-| [두 열](cleft-rows.png) · 1759–1771 | **통과.** 1705·1752·1799틱에 아래 1.1m에서 각각 백탄 11발. 왼쪽과 오른쪽으로 벌어진 첫 줄 사이에 뒤의 작은 흰 심지가 남고, 그 위로 검은 안쪽 홈과 푸른 핵이 갈린다. 첫 탄을 1762틱에 흡수했다. |
-| [백빔](cleft-ray.png)과 [두 원](cleft-gold.png) | **통과.** 빔 시작은 (0, 2.24, −192)m로 고정됐다. 1912틱에 막 위에서 멎은 끝이 2035틱에 막기를 풀고 몸에 닿았다. 체력이 38에서 31.7까지 내려갔다. 2014틱에 시작한 돌격 예고의 금색 두 원은 빔과 겹쳐도 바닥 쪽 호가 갈린다. |
+| [문 앞](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/cleft-gate.png) · 1605–1620 | **통과.** 불이 꺼진 중심 양편이 넓고 윗갈래와 어깨 뒤로 하늘이 보인다. 검사, 먼 입석과 그 앞의 돌이 따로 선다. 문턱에서는 검이 오른쪽 아래 뾰족한 끝을 잠깐 가린다. 이 거리에서 개별 균열까지 읽히지는 않는다. |
+| [두 열](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/cleft-rows.png) · 1759–1771 | **통과.** 1705·1752·1799틱에 아래 1.1m에서 각각 백탄 11발. 왼쪽과 오른쪽으로 벌어진 첫 줄 사이에 뒤의 작은 흰 심지가 남고, 그 위로 검은 안쪽 홈과 푸른 핵이 갈린다. 첫 탄을 1762틱에 흡수했다. |
+| [백빔](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/cleft-ray.png)과 [두 원](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/cleft-gold.png) | **통과.** 빔 시작은 (0, 2.24, −192)m로 고정됐다. 1912틱에 막 위에서 멎은 끝이 2035틱에 막기를 풀고 몸에 닿았다. 체력이 38에서 31.7까지 내려갔다. 2014틱에 시작한 돌격 예고의 금색 두 원은 빔과 겹쳐도 바닥 쪽 호가 갈린다. |
 | [기울기](cleft-tilt.png) · 2077–2087 | **통과.** 2059틱에 다시 든 검으로 받아냈다. 영상 8.75초에는 빛이 꺼진 수직 틈에서 앞뒤가 보이고 8.94초에는 오른쪽 아래의 긴 옆면이 나왔다. 불이 꺼져도 큰 돌이 검사 위로 솟고 그 뒤로 원형 단이 보인다. 망토에 가린 낮은 귀퉁이의 정확한 틈은 후방 화면만으로 미확인이다. |
 | [반격](cleft-answer.png) · 2092–2106 | **통과.** 2070틱에 흑검, 2075틱에 베기, 2087틱에 적중해 2단계로 넘어갔다. 안쪽 호와 두 발 밖으로 붉은 날이 뻗는다. 실제 +0–40의 행렬에서도 위와 같은 여덟 정지 시점이 남았다. 끝까지 본체 위에 떠 있는 돌 하나는 이 방향에서 긴 돌의 능선과 곧 겹친다. |
 

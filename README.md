@@ -1,5 +1,7 @@
 # 엇빛 (Eotbit)
 
+> **엇빛 성능 단계** · [P0–P3 기준](docs/performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P5 ≥ 60 FPS를 판정한다. 일반 미술 검증은 기존 규칙을 유지한다.
+
 > [횡이동과 사이드 대시](docs/graphics/return/strafe.md)에서 바라보는 방향을 유지합니다. [조작과 동작의 기준](docs/graphics/absolute-rebuild.md#조작과-동작의-우선순위)에 따라 초기 원화는 디자인과 분위기에만 쓰며 자세와 동작에는 참조하지 않습니다.
 
 > **Three.js + TypeScript 기반 3D 탄막 액션 소울라이크 RPG**  
@@ -19,7 +21,7 @@
 
 바람마루 첫 비석 앞에 서면 [오른팔꿈치를 허리 곁에 두고 검끝을 오른쪽 아래로 내립니다](docs/graphics/return/grip-rest.md). 오른손은 날 가까이, 왼손은 자루 끝을 잡습니다. 바람마루에서는 망토를 벗고 [겹견갑과 등판, 허리 양쪽의 짧은 갑옷](docs/graphics/return/armour.md)을 입습니다. 달릴 때 양쪽 판이 번갈아 열리고, 베기를 시작하면 앞발이 몸을 받친 뒤 두 손과 검이 따라옵니다. 둘째 칼을 거둘 때 뒷발을 벌리고, 셋째 칼은 앞무릎을 굽히며 내리칩니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다. [첫 백탄이 닿은 쪽](docs/graphics/return/shoulder.md)의 어깨와 검이 잠깐 밀립니다. 바로 막으면 앞발을 디디고 검을 세워 돌격을 받습니다.
 
-[들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. 문에 들어서면 [선돌지기의 두 윗판](docs/graphics/return/threshold.md)이 들렸다 맞물립니다. [아랫돌 두 끝과 젖은 단](docs/graphics/return/court.md) 사이로 그늘이 갈라집니다. [아래 발사구](docs/graphics/return/diverge.md)에서 흰 탄을 쏜 뒤 [양옆 부유석을 모으며](docs/graphics/return/summit.md) 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
+[들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. 문에 들어서면 [선돌지기의 두 윗판](docs/graphics/return/threshold.md)이 들렸다 맞물립니다. [아랫돌 두 끝과 젖은 단](docs/graphics/return/court.md) 사이로 그늘이 갈라집니다. [아래 발사구](docs/graphics/return/diverge.md)에서 흰 탄을 쏜 뒤 [양옆 부유석을 모으며](docs/graphics/return/summit.md) 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
 
 [돌담에서 날아오는 탄과 검병의 칼](docs/graphics/return/rim.webm)을 함께 살피세요. 돌격을 막아도 등 뒤에서 온 탄에는 맞을 수 있습니다. [동색 빔은 막아서](docs/graphics/return/passage-ray.png) 검 앞에 붙잡거나 [옆으로 피하세요](docs/graphics/return/away.png). [새 게임부터 돌담 출구와 선돌지기까지의 플레이와 소리](docs/graphics/return/passage.webm)
 
@@ -339,7 +341,7 @@ pnpm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·�
 
 배포물에는 `CREDITS.txt`와 `licenses/`를 포함합니다. 게임 안의 **도움말 → 제작 정보와 라이선스**에서도 같은 고지를 볼 수 있습니다. [효과음 합성](tools/sound-bank.ts)은 `pnpm run audio`로 다시 실행할 수 있습니다. 빛칼의 모노 배포 음원은 FFmpeg가 설치된 환경에서 `pnpm run audio:saber`로 별도 변환합니다.
 
-표준 플레이는 1280×720, DPR 1, 기본 화질 `high`입니다. Playwright에서 변경한 동작과 화면·소리만 확인하고, 이미 통과한 검사는 반복하지 않습니다. 설치된 Chrome은 꼭 필요한 최종 품질 점검에서만 씁니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
+일반 미술 검증의 표준 플레이는 1280×720, DPR 1, 기본 화질 `high`입니다. Playwright에서 변경한 동작과 화면·소리만 확인하고, 이미 통과한 검사는 반복하지 않습니다. 설치된 Chrome은 꼭 필요한 최종 품질 점검에서만 씁니다. 검증은 로컬에서 진행하고 GitHub CI는 [개발 원칙](docs/contributing/engineering.md#검증-범위와-github-크레딧)에 따라 꼭 필요한 경우에만 사용합니다.
 
 ### 로컬 AI 플레이
 

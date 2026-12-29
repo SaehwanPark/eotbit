@@ -1,13 +1,15 @@
 ---
 name: eotbit-play
-description: 엇빛의 플레이 가능한 변경을 창 없는 Playwright Chromium과 MCP로 조작해 화면과 이벤트를 비교할 때 사용한다.
+description: 엇빛의 플레이 가능한 변경을 Playwright와 MCP로 조작해 화면과 이벤트를 비교할 때 사용한다.
 ---
 
 # 조작으로 결과 확인하기
 
+> **엇빛 성능 단계** · [P0–P3 기준](../../../docs/performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P5 ≥ 60 FPS를 판정한다. 아래 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙은 이 단계에서 제외한다. 실제 렌더 픽셀과 가속을 확인하고 추적과 최종 측정을 분리한다.
+
 > [전 장 공통](../../../docs/graphics/absolute-rebuild.md#조작과-동작의-우선순위) · 초기 원화와 그 파생 도판은 디자인과 분위기에만 쓴다. 자세·검 방향·동작·애니메이션은 원화를 참조하지 않고 최신 사용자 지시, 인체의 자연스러움과 실제 플레이로 판단한다.
 
-현재 [R1–R8](../../../docs/graphics/absolute-rebuild.md): 시트와 정적 Blender 파츠/조합 단계는 직접 원화 대조를 먼저 적용하고 전체 게임 검사를 강요하지 않는다. 동작/통합 단계에서 단일 기준 해상도로 변경 장면만 확인한다. 기능이 통과했어도 미감의 절대 인수는 별도이며 AI의 합격은 사람 선호/작품 우열이 아니다.
+미술 작업에서는 [R1–R8](../../../docs/graphics/absolute-rebuild.md): 시트와 정적 Blender 파츠/조합 단계는 직접 원화 대조를 먼저 적용하고 전체 게임 검사를 강요하지 않는다. 동작/통합 단계에서 단일 기준 해상도로 변경 장면만 확인한다. 기능이 통과했어도 미감의 절대 인수는 별도이며 AI의 합격은 사람 선호/작품 우열이 아니다.
 
 저장소 루트에서 `pnpm install --frozen-lockfile`로 준비한다. [표준 플레이](../../../docs/contributing/engineering.md#표준-플레이)는 Playwright의 창 없는 Chromium 한 가지(1280×720, DPR 1, `high`)다. 기존 셸을 사용하려면 실행 파일의 절대 경로를 `EOTBIT_CHROMIUM`에 지정한다. 설치된 Chrome은 꼭 필요한 마지막 품질 점검에서만 허용한다. 포커스를 옮기지 않는다.
 
@@ -20,4 +22,4 @@ description: 엇빛의 플레이 가능한 변경을 창 없는 Playwright Chrom
 
 `pnpm run play journey`로 두 곁길과 비석 강화, 두 보스까지 재생한다. `pnpm run play main-route`는 곁길을 건너뛴다. 경로 이름에 `-skip`을 붙이면 통로 적만, `-rush`를 붙이면 전투장 일반 적까지 지나친다. 사망 후 회수와 재도전은 `monolith-fall.json`과 `eclipse-fall.json`으로 확인한다. 첫 실행 시 [입력표](../../../tools/play/expedition/journey.ts)를 생성한다. 초기화 계약을 변경했을 때만 `--check-reset`을 붙여 초기화 전후를 비교한다. 500단계가 넘는 경로에서 기대값과 캡처가 없는 중간 단계는 `game_step`의 `brief` 옵션으로 틱 번호만 기록한다. 다음 확인 지점에서 그동안 쌓인 이벤트를 모두 확인한다. 전후 비교에는 생성된 `record.json`을 재사용한다.
 
-정상 동작과 목표 화면·음향을 확인하면 종료한다. 이미 통과한 장면은 다시 재생하지 않는다. 성능 지표로 채점하거나 다른 설정을 추가 측정하지 않는다. 실패는 [eotbit-replay](../eotbit-replay/SKILL.md)로 재생한다. 헤드리스 결과로 실제 렌더링 성능이나 사람의 체감을 추정하지 않는다.
+일반 미술 검증은 정상 동작과 목표 화면·음향을 확인하면 종료한다. 이미 통과한 장면은 다시 재생하지 않는다. 성능 지표로 채점하거나 다른 설정을 추가 측정하지 않는다. 실패는 [eotbit-replay](../eotbit-replay/SKILL.md)로 재생한다. 헤드리스 결과로 실제 렌더링 성능이나 사람의 체감을 추정하지 않는다.

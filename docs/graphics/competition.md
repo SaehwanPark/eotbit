@@ -420,7 +420,7 @@ Steam 영어 누적 평가는 Nine Sols(2024-05-28) 95%·21,215건, [인왕 3](h
 
 ### 9차 반영 · 쇠뿔에게 맞다가 구를 때
 
-[0.82.0 · #249](https://github.com/SaehwanPark/eotbit/pull/249)에서 같은 표준 환경과 입력으로 확인했다. 253~259틱 검 앞에서 흡수하며 해방 0.8 → 5.6, 체력 89.2. [수정 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-265.jpg)과 달리 [265틱의 빛](../screenshots/contact9-body-265.jpg)은 망토 앞에서 끝난다. 260틱과 새 피해 알림이 없는 265틱 모두 실제 광선 종점이 판정 중심에서 입사 쪽 0.45m였다. 체력은 88.5 → 85. 회피한 266틱과 경로 밖 285틱에는 조준 때의 종점까지 이어졌고 체력은 85였다.
+[0.82.0 · #249](https://github.com/SaehwanPark/eotbit/pull/249)에서 같은 표준 환경과 입력으로 확인했다. 253~259틱 검 앞에서 흡수하며 해방 0.8 → 5.6, 체력 89.2. [수정 전](https://github.com/SaehwanPark/eotbit/blob/41f2e79fc002bf2308e479d7fe20317d7eeb7efa/docs/screenshots/contact9-265.jpg)과 달리 [265틱의 빛](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/screenshots/contact9-body-265.jpg)은 망토 앞에서 끝난다. 260틱과 새 피해 알림이 없는 265틱 모두 실제 광선 종점이 판정 중심에서 입사 쪽 0.45m였다. 체력은 88.5 → 85. 회피한 266틱과 경로 밖 285틱에는 조준 때의 종점까지 이어졌고 체력은 85였다.
 
 ### 9차 반영 · 한 번 깨지는 탄과 계속 미는 빔
 

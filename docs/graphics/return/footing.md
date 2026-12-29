@@ -29,7 +29,7 @@ Blender 5.3.1에서 빈 장면의 [다섯 형상](../../../tools/art/rebuild/wat
 | 대상 | 되돌린 이유와 채택한 면 |
 | --- | --- |
 | [견갑 v2](pauldron-v2.png) | v1의 꼭대기 판과 둘째 판 사이가 구멍처럼 보였다. 위판 앞귀를 내려 얕은 그늘을 만들고 제일 아래 겹판은 팔꿈치 쪽을 비웠다. |
-| [몸통 v2](corselet-v2.png) | v1에서 옆판이 앞판을 뚫었다. 양쪽을 검게 물린 뒤 쇄골 바로 아래의 역삼각과 세로 마루를 남겼다. |
+| [몸통 v2](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/corselet-v2.png) | v1에서 옆판이 앞판을 뚫었다. 양쪽을 검게 물린 뒤 쇄골 바로 아래의 역삼각과 세로 마루를 남겼다. |
 | [골반 v2](fauld-v2.png) | v1의 두 아랫단에서 자기 교차가 잡혔다. 띠 아래 짧은 옆판의 검은 안쪽과 두 폭 사이 틈을 남기고 올을 폈다. |
 | [허벅지 v2](cuisse-v2.png) · [무릎 v2](poleyn-v2.png) | v1의 금속 결이 양 끝으로 몰려 나뭇결처럼 보였다. 판의 실제 호 길이와 높이로 펼쳤다. 정강이 위로 튀어나오던 무릎 마루도 낮췄다. |
 | [오른손과 날밑](grip-angle.png) | 손잡이를 축으로 양면에서 본 기존 손 v11과 한손검 v1. 엄지와 검지 앞에서 날밑이 갈라지고, 검지와 손등판 사이에는 가죽이 보인다. 손바닥·엄지·네 손가락의 여섯 표면 모두 감은 자루와 맞닿는다(`touch.py` 표본 반경 15.95–18.38 mm). |
@@ -38,7 +38,7 @@ Blender 5.3.1에서 빈 장면의 [다섯 형상](../../../tools/art/rebuild/wat
 
 ## R3 · 조립에서 철회한 흉갑
 
-[전신 v6의 −39°·−138°](steward-v6-turn.png)에서 흉갑 옆판이 누비옷에 묻히고, 앞판 위로 목천 한가운데가 뚫고 나왔다. [전신 v7](steward-v7.png)에서 양옆을 넓히자 겨드랑이 밑 테두리는 살아났지만 가슴 위에 반원형 구멍이 남았다. [흉갑 v4](corselet-v4.png)의 안쪽 앞선을 목천 최하단보다 낮춰 1.419 m에서 시작하고 위에 테를 한 번 더 말았다. 이전 v2는 기록용이다.
+[전신 v6의 −39°·−138°](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/steward-v6-turn.png)에서 흉갑 옆판이 누비옷에 묻히고, 앞판 위로 목천 한가운데가 뚫고 나왔다. [전신 v7](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/steward-v7.png)에서 양옆을 넓히자 겨드랑이 밑 테두리는 살아났지만 가슴 위에 반원형 구멍이 남았다. [흉갑 v4](corselet-v4.png)의 안쪽 앞선을 목천 최하단보다 낮춰 1.419 m에서 시작하고 위에 테를 한 번 더 말았다. 이전 v2는 기록용이다.
 
 [전신 v8의 정면·180°·90°](steward-v8.png)와 [−39°·−138°](steward-v8-turn.png)를 판독했다. 목천의 그늘이 가슴의 밝은 마루를 따라 이어진다. 옆판 아래로 누비옷, 갈라진 앞자락과 허벅지 사이로 검은 틈이 보인다. 뒤 사선에서는 위팔 위로 세 면이 겹치고 오금에는 띠만 남는다. 정면에선 손, 옆에서는 자루와 날밑이 분리된다. 목천은 자연히 등판 중앙을 가리며, 왼팔은 진측면에서 오른팔에 가려진다.
 
@@ -49,8 +49,8 @@ Blender 5.3.1에서 빈 장면의 [다섯 형상](../../../tools/art/rebuild/wat
 [공용 리그 v5](../../../art/rebuild/watch/watch-v5.blend)와 [배포 동작](../../../src/shell/visuals/watch/warden.ts)을 썼다. 기존 목천의 일곱 마디를 두고 검병의 양쪽에 덮개·중간판·옆판·무릎판을 따로 달았다. 흉곽과 위팔 사이에서 윗판이 덜 돌아가고, 무릎판은 정강이와 허벅지 양쪽을 따라간다.
 
 - 첫 동작의 오른발 앞코는 골반이 제일 낮을 때 약 1 cm 떴다. 오른발을 바깥으로 너무 멀리 보내던 보폭을 71 mm 줄였다. 회수하면서 오른팔이 펴진 채 남고 빈손이 왼쪽 허리판과 섞이던 경로도 바꿨다.
-- [배포 GLB 여섯 자세](strike-v3.png). 윗줄 0°의 19·32·40틱, 아랫줄 71°의 25·32·44틱이다. 높이 감은 검이 사선으로 내려온다. 25틱에 왼발이 먼저 닿아, 32틱에 가슴이 따라오고 36틱에 골반이 가장 낮아진다. 막히면 손목이 먼저 물러나고, 뒤로 밀려가던 목천 끝은 나중에 내려온다. 32틱의 정면에서는 날이 짧게 보이므로 옆줄로도 확인했다.
-- [같은 막힘의 29°와 −27°](brace-v3.png). 오른손이 잡은 자루와 날밑의 직각이 돌아가도 왼쪽 발바닥은 닿아 있고, 뒤꿈치가 들린 오른발 앞코가 버틴다. 이 두 도판은 평지의 관절 대조용이며 막과 상대는 그리지 않았다. 실제 교전 속도에서 몸이 멎는 느낌과 가림은 별도 판정이다.
+- [배포 GLB 여섯 자세](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/strike-v3.png). 윗줄 0°의 19·32·40틱, 아랫줄 71°의 25·32·44틱이다. 높이 감은 검이 사선으로 내려온다. 25틱에 왼발이 먼저 닿아, 32틱에 가슴이 따라오고 36틱에 골반이 가장 낮아진다. 막히면 손목이 먼저 물러나고, 뒤로 밀려가던 목천 끝은 나중에 내려온다. 32틱의 정면에서는 날이 짧게 보이므로 옆줄로도 확인했다.
+- [같은 막힘의 29°와 −27°](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/brace-v3.png). 오른손이 잡은 자루와 날밑의 직각이 돌아가도 왼쪽 발바닥은 닿아 있고, 뒤꿈치가 들린 오른발 앞코가 버틴다. 이 두 도판은 평지의 관절 대조용이며 막과 상대는 그리지 않았다. 실제 교전 속도에서 몸이 멎는 느낌과 가림은 별도 판정이다.
 
 [제작 순서](../r8/README.md)에서 `forge.py <파츠 이름>` → `check.py <파츠 이름>` → `forge.py <파츠 이름> --review`로 확인한 뒤 `fit.py steward-v8`로 조립했다. 같은 이름에 `--review`와 `--turn`으로 조립을 렌더했다. `yoke.py watch-v5`와 `ship.py watch-v5 white-raw` 뒤 같은 WebP 품질 94, 접선과 meshopt 절차다. `motion.ts`의 출력 JSON 경로 뒤에 `--footing` 또는 `--brace`를 붙이고 `poses.py`로 배포본에 적용했다.
 
@@ -74,7 +74,7 @@ Blender 5.3.1에서 빈 장면의 [다섯 형상](../../../tools/art/rebuild/wat
 
 ## 다시 본 돌담의 같은 한 걸음
 
-[3.06초 영상과 실제 혼합음](rim.webm) · [오른발](rim-1315.png) → [팔과 날](rim-1319.png) → [막음](rim-1322.png) → [불꽃 아래로](rim-1324.png) → [회수](rim-1331.png) · [입력과 위치](rim.json) · [SHA-256](rim.sha256)
+[3.06초 영상과 실제 혼합음](rim.webm) · [오른발](rim-1315.png) → [팔과 날](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/rim-1319.png) → [막음](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/rim-1322.png) → [불꽃 아래로](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/rim-1324.png) → [회수](rim-1331.png) · [입력과 위치](rim.json) · [SHA-256](rim.sha256)
 
 **이 밀집전의 디딤·베기·막힘·회수는 통과했다.** 화면 왼쪽 흰 기사의 눈과 겨드랑이 사이에서 오른팔이 바깥으로 나온다. 오른발이 먼저 돌에 붙고 그 위로 허벅지가 기운다. 칼날이 오른손에서 막의 왼쪽 아래까지 가 닿는다. 눌린 무릎이 다시 펴지면서 칼이 막에서 떨어져 왼쪽 위로 돌아온다. 먼저 날을 보고 다음에 금빛을 따라갈 수 있다. 같은 자리에서 뒷다리와 앞자락 한쪽은 여전히 검사 망토에 가려진다. 검을 감을 때 끝이 흰 드론의 날개와 잠시 겹친다.
 

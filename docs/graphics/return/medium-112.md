@@ -7,18 +7,18 @@
 M3 Max의 깨끗한 `5233337525223f2c891a62a98f3a18f2e5f5881b`에서 [디딤](footing.md)·[터](dais.md)·[첫 주기](diverge.md)를 다시 대조했다. 1280×720 DPR 1 high. 두 WebM 전 구간에서 프레임을 추출해 순서대로 보고 대응 PNG와 장부를 확인했다. 스테레오 혼합음은 재표본화해 밀집전과 일반 진행 마지막 약 8초를 들었다. 세 SHA-256 목록이 일치했다.
 
 - [일반 진행 41.23초](passage.webm) · [입력](passage.json) · [첫 주기](cycle.json). 92e0b3f의 / → [새 게임](passage-title.png) → [보통](passage-normal.png) → 도입 건너뛰기 → 포인터 잠금. 1306틱 백검병 17 처치, 1955틱 보스 진입. 현재와 src·public 차이는 watch의 post·steps·warden과 테스트다. 영상은 캔버스만 담고 별도 passage PNG는 HUD를 포함한다.
-- [밀집전 3.06초](rim.webm) · [기록](rim.json). 89760ff의 별도 입력에 오른쪽 회전 7틱을 더했다. 1296틱 돌격 막음과 탄 피격, 1322틱 검 막음이다. [1315](rim-1315.png) → [1319](rim-1319.png) → [1322](rim-1322.png) → [1331](rim-1331.png)에서 오른발과 검을 이어 볼 수 있다. 일반 진행에서 같은 베기를 봤다고 할 수 없다. 새 플레이나 병합본 전체 재현은 하지 않았다.
+- [밀집전 3.06초](rim.webm) · [기록](rim.json). 89760ff의 별도 입력에 오른쪽 회전 7틱을 더했다. 1296틱 돌격 막음과 탄 피격, 1322틱 검 막음이다. [1315](rim-1315.png) → [1319](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/rim-1319.png) → [1322](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/rim-1322.png) → [1331](rim-1331.png)에서 오른발과 검을 이어 볼 수 있다. 일반 진행에서 같은 베기를 봤다고 할 수 없다. 새 플레이나 병합본 전체 재현은 하지 않았다.
 
 ## 여섯 도판을 실제 후방에서 읽기
 
 | 원화 | 남은 것과 부족한 것 |
 | --- | --- |
-| [질주](../../concept-art/saber-sprint.jpeg) | [아치](passage-arch.png)에서 [틈](passage-gap.png)까지 안개와 둑은 갈라진다. 발밑은 초반부터 넓은 회색 판과 반사 띠가 반복된다. 원화처럼 물웅덩이와 잔돌이 번갈아 지나가며 속도를 알려 주는 정도는 약하다. #324·331과 겹쳐 보류한다. |
+| [질주](../../concept-art/saber-sprint.jpeg) | [아치](passage-arch.png)에서 [틈](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-gap.png)까지 안개와 둑은 갈라진다. 발밑은 초반부터 넓은 회색 판과 반사 띠가 반복된다. 원화처럼 물웅덩이와 잔돌이 번갈아 지나가며 속도를 알려 주는 정도는 약하다. #324·331과 겹쳐 보류한다. |
 | [검사와 드론](../../concept-art/knight-and-drones.jpeg) | 원화는 검병 뒤로 기체가 뜬다. 실제로는 좌우를 둘러싸도 흰 기체의 검은 틈과 붉은 기체의 외곽이 남는다. 강한 근접 발광 중 일부는 지나가는 탄이다. 더 오래 눈에 걸리는 것은 오른쪽 공명수의 어깨 고리와 거의 같은 굵기로 이어지는 등·배다. 공명수 전용 원화는 없다. |
 | [혼합 탄막](../../concept-art/mixed-barrage.jpeg) | 밀집전의 붉은 각과 흰 구체는 구분된다. [보스 백탄](cycle-34887.png)은 두 줄의 간격이 보이지만 원화의 사선 꼬리보다 구체의 가로 띠가 강하다. 혼합탄과 단색 공격의 역할 차이를 감안했다. |
-| [선돌](../../concept-art/monolith-beam.jpeg) | [입구](passage-gate.png)에서 검이 본체와 겹치다가 [빔](passage-ray.png)에서는 위아래 쐐기와 원이 또렷하다. [제동](cycle-39926.png) → [기울기](cycle-40273.png)에서 조각은 늦게 돌지만 길쭉한 파편의 끝이 비슷하게 둥글고 본체는 넓은 정면을 계속 보인다. 원화의 깊게 갈라진 위쪽 돌과 가는 하단이 만드는 불안한 균형이 약해진다. |
+| [선돌](../../concept-art/monolith-beam.jpeg) | [입구](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-gate.png)에서 검이 본체와 겹치다가 [빔](passage-ray.png)에서는 위아래 쐐기와 원이 또렷하다. [제동](cycle-39926.png) → [기울기](cycle-40273.png)에서 조각은 늦게 돌지만 길쭉한 파편의 끝이 비슷하게 둥글고 본체는 넓은 정면을 계속 보인다. 원화의 깊게 갈라진 위쪽 돌과 가는 하단이 만드는 불안한 균형이 약해진다. |
 | [검 키포즈](../../concept-art/saber-keys.jpeg) | [반격](cycle-40512.png)에서 벌린 두 발과 망토 반대편의 날은 남는다. 등 뒤에서 두 손의 높이 변화까지 원화만큼 읽히지는 않는다. |
-| [방전](../../concept-art/saber-discharge.jpeg) | [무방비](passage-down.png)에서 붉은 날과 핵은 이어진다. 원화의 낮은 칼끝에서 양색이 바닥을 훑는 동작은 이 반격과 달라 판정에서 뺐다. |
+| [방전](../../concept-art/saber-discharge.jpeg) | [무방비](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-down.png)에서 붉은 날과 핵은 이어진다. 원화의 낮은 칼끝에서 양색이 바닥을 훑는 동작은 이 반격과 달라 판정에서 뺐다. |
 
 ## 이카루가의 일곱 축
 
@@ -28,7 +28,7 @@ M3 Max의 깨끗한 `5233337525223f2c891a62a98f3a18f2e5f5881b`에서 [디딤](fo
 | --- | --- |
 | 절제 | 흑백 기체 사이로 탄이 지나가는 빈 곳에 비해 돌담 근접전은 뿔과 막 사이가 좁다. 그래도 검을 회수하면 공격 주체가 갈린다. |
 | 기하 | 굽은 탄열이 서로 감기는 화면과 달리 [백탄 두 열](cycle-35184.png)은 수평 간격, [조준](cycle-36466.png)은 한 줄로 다음 선택을 알린다. |
-| 시간적 연출 | 긴 진입 후 흡수 세 번, 긴 빔, [금색 원](passage-circle.png), 짧은 제동으로 길이가 달라진다. 제동 직후 단면을 볼 시간은 짧아 정지한 앞모습부터 하중이 필요하다. |
+| 시간적 연출 | 긴 진입 후 흡수 세 번, 긴 빔, [금색 원](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-circle.png), 짧은 제동으로 길이가 달라진다. 제동 직후 단면을 볼 시간은 짧아 정지한 앞모습부터 하중이 필요하다. |
 | 음향 | 33–37초 높은 첫 울림과 뒤의 짧은 두 소리, 37초 이후 긴 소리 위 두 번의 경고와 제동의 쇳소리, 휘두름과 둔탁한 끝은 구별된다. 40.428초 세 요청은 귀로 따로 셀 수 없다. 반격 자체는 들려 음원 변경 근거가 약하다. 요청 시각과 발음은 다를 수 있다. |
 | 철학 | 동색을 받아 반대색으로 되돌리는 선택이 흰 막에서 흑색 반격으로 나타난다. 저물지 않는 해와 그 선택의 관계까지 이 짧은 구간이 전달하는지는 미확인이다. |
 | 보스 | 대형 기체의 좌우 돌출부와 탄 방향처럼 핵과 빔은 연결된다. 빔이 꺼지면 주된 돌과 주변 돌의 역할 차이가 급히 줄어든다. |

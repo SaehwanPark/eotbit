@@ -68,9 +68,9 @@ Chromium 159.0.8154.6 full, 1280×720 DPR 1 high. `/tools/art/rebuild/lumen/stud
 | [34.887초](cycle-34887.png) | 첫 완벽 흡수로 막이 커지고 왼쪽의 작은 점 일부를 검이 가른다. 나머지 열은 점 사이가 어둡다. 같은 순간 모든 탄을 세었다고 볼 수 없다. |
 | [35.184초](cycle-35184.png) | 앞줄의 실선이 화면 양쪽 아래를 스치고, 그 사이에 다음 줄의 둥근 앞머리가 벌어진다. 가장자리로 진행하는 방향은 꼬리와 바깥 호로 보인다. 정면으로 오는 탄은 짧게 줄어든 꼬리보다 부풀어 오는 크기로 읽힌다. |
 | [36.466초](cycle-36466.png) | 양쪽 큰 알이 화면 아래로 나가는 동안 위의 핵에서 뻗은 가는 조준선이 왼쪽 아래로 지난다. 검사의 칼과 교차해도 칼은 손에서, 선은 핵에서 시작한다. |
-| [37.71–37.96초](passage-ray.png) → [39.23–39.44초](passage-circle.png) | 첫 빔이 막 위쪽과 만나고 파란 글자 고리 아래로 돌의 틈이 남는다. 금빛 두 원은 회색 돌단보다 넓게 모인다. 막을 먼저 푼 2336틱에는 빔에 맞았다. |
+| [37.71–37.96초](passage-ray.png) → [39.23–39.44초](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-circle.png) | 첫 빔이 막 위쪽과 만나고 파란 글자 고리 아래로 돌의 틈이 남는다. 금빛 두 원은 회색 돌단보다 넓게 모인다. 막을 먼저 푼 2336틱에는 빔에 맞았다. |
 | [39.926초](cycle-39926.png) → [40.126초](cycle-40126.png) | 새로 올린 막에서 검을 쥔 팔 바로 아래 작은 금빛이 난다. 세로로 닫힌 판이 오른쪽으로 기울고 바깥 여섯 개는 중심과 거리를 둔다. 검사의 등이 왼쪽 아래 접점 일부를 가린다. |
-| [40.273초](cycle-40273.png) → [40.512초](cycle-40512.png) → [40.69–40.93초의 HUD](passage-down.png) | 아래 끝이 제자리에 남은 채 우측 쐐기는 내려오고 위쪽 두 조각은 더 돌아간다. 붉은 반격이 노출된 가운데를 스친 뒤 윗조각은 공중에, 작은 쐐기는 돌 위에 남는다. 반격의 섬광으로 왼쪽 아래 조각이 잠시 묻힌다. 마지막 화면에 흑·2단계·무방비가 함께 보인다. |
+| [40.273초](cycle-40273.png) → [40.512초](cycle-40512.png) → [40.69–40.93초의 HUD](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-down.png) | 아래 끝이 제자리에 남은 채 우측 쐐기는 내려오고 위쪽 두 조각은 더 돌아간다. 붉은 반격이 노출된 가운데를 스친 뒤 윗조각은 공중에, 작은 쐐기는 돌 위에 남는다. 반격의 섬광으로 왼쪽 아래 조각이 잠시 묻힌다. 마지막 화면에 흑·2단계·무방비가 함께 보인다. |
 
 ### 판정과 화면을 맞춰 본 위치
 
@@ -105,13 +105,13 @@ Chromium 159.0.8154.6 full, 1280×720 DPR 1 high. `/tools/art/rebuild/lumen/stud
 
 | 축 | 보인 것과 남은 한계 |
 | --- | --- |
-| 극성과 여백 | **통과.** [두 백탄열](cycle-34721.png)의 가까운 원과 작은 뒷점 사이로 바닥이 보인다. [첫 조준](cycle-36466.png)과 [금빛 돌격](passage-circle.png)은 선의 방향과 크기로 갈린다. 발사 직후 흰 점 열하나 전부를 셀 수 있는 것은 아니다. |
+| 극성과 여백 | **통과.** [두 백탄열](cycle-34721.png)의 가까운 원과 작은 뒷점 사이로 바닥이 보인다. [첫 조준](cycle-36466.png)과 [금빛 돌격](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-circle.png)은 선의 방향과 크기로 갈린다. 발사 직후 흰 점 열하나 전부를 셀 수 있는 것은 아니다. |
 | 음악·소리·동작 | **통과.** 돌담의 두 번째 막음, [문까지의 발걸음](dais.md), 높은 흡수와 짧은 쳐내기, 뒤따르는 바람과 반격이 구별된다. 같은 틱의 여러 타격음 각각을 귀로 분리하는 것은 미확인이다. |
-| 철학·한글·공간 | **통과.** [저물지 않는 해의 마름모](passage-title.png), [옛 돌담의 진행 방향](passage-arch.png), [문의 원형 핵](passage-gate.png)이 하나의 길에 놓인다. 입석과 단에 새 경고 표식을 붙이지 않았다. |
-| 규칙과 안내 | **통과.** [보통의 안내](passage-normal.png)에서 본 동색 흡수와 반대색 해방이 [백색 막기](passage-ray.png)와 [흑색 반격](passage-down.png)에서 이어진다. 막을 놓으면 빔에 맞고 다시 올리면 돌격을 쳐낸다. 매 상황의 최적 입력은 판정 대상에 넣지 않았다. |
+| 철학·한글·공간 | **통과.** [저물지 않는 해의 마름모](passage-title.png), [옛 돌담의 진행 방향](passage-arch.png), [문의 원형 핵](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-gate.png)이 하나의 길에 놓인다. 입석과 단에 새 경고 표식을 붙이지 않았다. |
+| 규칙과 안내 | **통과.** [보통의 안내](passage-normal.png)에서 본 동색 흡수와 반대색 해방이 [백색 막기](passage-ray.png)와 [흑색 반격](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-down.png)에서 이어진다. 막을 놓으면 빔에 맞고 다시 올리면 돌격을 쳐낸다. 매 상황의 최적 입력은 판정 대상에 넣지 않았다. |
 | 실루엣과 재질 | **통과.** [백검병](footing.md)의 목천 아래 흉갑, 짧은 골반 판과 긴 정강이가 분리되고 버티는 발 위에서 칼이 돌아온다. [검 키포즈](../../concept-art/saber-keys.jpeg)의 벌린 발과 [방전](../../concept-art/saber-discharge.jpeg)의 뻗은 손은 [흑색 반격](cycle-40512.png)과 대조했다. 이 장면만으로 양색 지상 방전이나 모든 손가락 밀착은 판정할 수 없다. |
 | 보스 조형 | **통과.** 세로로 열린 네 판과 위·아래 발사구가 [빔](passage-ray.png)과 [돌격](cycle-39926.png)으로 이어진다. [쓰러질 때](cycle-40273.png) 몸판 아래와 공중 조각의 시차가 남는다. 이 거리에서는 쐐기 표면과 개별 바닥돌의 접지까지 보이지 않는다. |
-| 배경 색과 공간 | **통과.** [갈라진 절벽과 짙은 아치](passage-arch.png) → [두 돌 사이](passage-gap.png) → [오른쪽 안개 너머의 터](passage-gate.png)로 바뀐다. [첫 빔](passage-ray.png)에서도 기울어진 턱과 골짜기 너머의 아치가 보인다. [질주 원화](../../concept-art/saber-sprint.jpeg)보다 가까운 절벽의 낙차는 작다. |
+| 배경 색과 공간 | **통과.** [갈라진 절벽과 짙은 아치](passage-arch.png) → [두 돌 사이](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-gap.png) → [오른쪽 안개 너머의 터](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-gate.png)로 바뀐다. [첫 빔](passage-ray.png)에서도 기울어진 턱과 골짜기 너머의 아치가 보인다. [질주 원화](../../concept-art/saber-sprint.jpeg)보다 가까운 절벽의 낙차는 작다. |
 
 녹화본 [92e0b3f](https://github.com/SaehwanPark/eotbit/tree/92e0b3f0f8ee9d03ee8c696fb285dd1e2a81199c)과 [#333·334를 반영한 2f240f5](https://github.com/SaehwanPark/eotbit/tree/2f240f5d60343e285949a5d5f2dd9e0f7074add5)에서 `src/`와 `public/`을 비교했다. 차이는 `visuals/watch/`의 `post.ts`, `steps.ts`, `warden.ts`와 관련 테스트다. 백검병은 선돌지기 전투 전에 쓰러져 이 구간에 들어오지 않는다. 오른발과 막음은 [89760ff의 별도 재생](footing.md)에서 확인했다. 세 변경을 합친 뒤 같은 진행을 반복하지 않았다.
 

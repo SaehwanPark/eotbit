@@ -8,7 +8,7 @@
 
 - Blender Foundation과 Khronos의 [4.5 glTF 내보내기](https://github.com/KhronosGroup/glTF-Blender-IO/blob/blender-v4.5-release/addons/io_scene_gltf2/__init__.py). 로컬 4.5.9 추가 기능 489행에서 재질 내보내기, 640~642행에서 +Y Up을 설정한다. Blender의 XY 바닥을 자동 변환하고 장면 단위 1을 1m로 둔다. 별도 회전을 더하지 않는다.
 - Three.js의 [glTF 예제](https://github.com/mrdoob/three.js/blob/r187/examples/webgl_loader_gltf.html)에서 GLTFLoader로 읽은 장면을 추가한다. [로더 문서](https://threejs.org/docs/pages/GLTFLoader.html)의 loadAsync와 setKTX2Loader, setMeshoptDecoder를 대조했다. 예제의 환경광·카메라는 옮기지 않는다. 압축 성공만으로 크기와 재질 보존을 보장할 수 없어 런타임 경계 상자와 맵을 검사한다.
-- 기준 780f122 (렌더링 2171962), [훈련장 이동](../../tools/play/scenarios/movement.json) 시드 0, 첫 진입 [37틱](../screenshots/g03-court.jpg). 기존 방사형 조각과 원주 눈금 사이 빈 바닥을 쓴다. 2026 시드 혼합 탄막 108틱에서 백탄과 흑탄을 가리지 않아야 한다.
+- 기준 780f122 (렌더링 2171962), [훈련장 이동](../../tools/play/scenarios/movement.json) 시드 0, 첫 진입 [37틱](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/screenshots/g03-court.jpg). 기존 방사형 조각과 원주 눈금 사이 빈 바닥을 쓴다. 2026 시드 혼합 탄막 108틱에서 백탄과 흑탄을 가리지 않아야 한다.
 
 ## 사전 조건
 
@@ -51,7 +51,7 @@ pnpm exec tsx tools/art/verify.ts
 
 A는 128² 색 맵과 직접 깎은 외곽을 쓴다. 1차의 굵은 지그재그가 떠 보여 2차는 가장자리에서 시작하는 침식선으로 바꿨다. B는 256² 색·AO와 접공간 노멀을 쓴다. 1차에서 균열 밖까지 기울어지던 법선을 2차에서 높이 중앙차분으로 수정했다. 재입력 검사에서 A의 면 방향 불일치 32개와 측면 UV 면적 0인 삼각형(A 32, B 16)을 찾았다. 옆면의 정점 순서와 수직 투영을 고친 뒤 양쪽 모두 재검사했다. 법선 길이만으로는 뒤집힌 면을 잡을 수 없어 정점 용접 후 연결 방향과 부호 있는 체적까지 검사한다.
 
-![정면·측면·후면·사선. 위는 깎은 모서리, 아래는 노멀 음각](../screenshots/g03-angles.jpg)
+[정면·측면·후면·사선. 위는 깎은 모서리, 아래는 노멀 음각](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/screenshots/g03-angles.jpg)
 
 | 후보 | 삼각형 | 원본 B | Meshopt B | UASTC B | 내장 맵 |
 |---|---:|---:|---:|---:|---|
@@ -62,10 +62,10 @@ A는 128² 색 맵과 직접 깎은 외곽을 쓴다. 1차의 굵은 지그재�
 
 ## 훈련장 검증
 
-첫 위치는 [안쪽 이중 고리를 가려](../screenshots/g03-overlap.jpg) 두 안 모두 탈락했다. 고리 중앙 (0, 0.018, 0)으로 옮겨 같은 각도와 입력으로 다시 비교했다. 아래 순서는 B, 기존, A다. 이동 입력의 첫 단계를 1틱과 35틱으로 나눠 첫 화면을 잡았다. 37틱은 좌우각 0.28, 상하각 0.43으로 몸이 일부 가린다. 108·221·222틱은 [혼합 탄막 입력](../../tools/play/scenarios/saber-barrage.json)이다. 222의 사선은 검이다. 배경 소품에 흡수·회피 판정은 없다.
+첫 위치는 [안쪽 이중 고리를 가려](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/screenshots/g03-overlap.jpg) 두 안 모두 탈락했다. 고리 중앙 (0, 0.018, 0)으로 옮겨 같은 각도와 입력으로 다시 비교했다. 아래 순서는 B, 기존, A다. 이동 입력의 첫 단계를 1틱과 35틱으로 나눠 첫 화면을 잡았다. 37틱은 좌우각 0.28, 상하각 0.43으로 몸이 일부 가린다. 108·221·222틱은 [혼합 탄막 입력](../../tools/play/scenarios/saber-barrage.json)이다. 222의 사선은 검이다. 배경 소품에 흡수·회피 판정은 없다.
 
-![1틱 중앙 고리 확대](../screenshots/g03-corners.jpg)
-![108틱 여섯 발과 검](../screenshots/g03-barrage.jpg)
+[1틱 중앙 고리 확대](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/screenshots/g03-corners.jpg)
+[108틱 여섯 발과 검](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/screenshots/g03-barrage.jpg)
 
 Chrome 159.0.8154.113, M3 Max, 1080p DPR 1, 창 모드. [기준선](baseline.md)의 장면별 한도 안에서 혼합 탄막 전체 232틱을 R 입력 한 틱 뒤 세 차례씩 재생했다. 세 버전에서 25ms 초과 0, 119.95fps 이상, 체력 100 유지. 별도 720p 고정 틱 재생의 이동·탄막 상태와 이벤트도 일치했다.
 
@@ -75,7 +75,7 @@ Chrome 159.0.8154.113, M3 Max, 1080p DPR 1, 창 모드. [기준선](baseline.md)
 | A | 10.0 / 10.2 / 10.1 | 46 | 20 | 534 / 282 / 282 |
 | B | 10.2 / 10.2 / 10.3 | 46 | 21 | 543 / 283 / 285 |
 
-![비교 빌드의 원본, Meshopt, KTX2, 404, 손상, 복귀](../screenshots/g03-proof.jpg)
+[비교 빌드의 원본, Meshopt, KTX2, 404, 손상, 복귀](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/screenshots/g03-proof.jpg)
 
 압축 대조용 눈금이 켜진 A를 같은 창 모드로 한 번씩 추가 확인했다. 원본·Meshopt·KTX2 순으로 준비 시간 769·536·602ms, p95 10.3·10.1·10.2ms, 모두 47회 호출과 텍스처 20개였다. 캐시·첫 컴파일 영향을 분리하지 않아 순위 근거로 쓰지 않았다. 창 모드에서 포인터 잠금 요청이 거부되어 verify.ts의 조작·누락·복귀는 헤드리스 Chrome에서 확인했다. 크기를 다시 검사한 GLB와 임시 배포 빌드에 복사한 GLB를 직접 비교했다. 일반 배포에는 비압축 파일 한 개만 둔다.
 

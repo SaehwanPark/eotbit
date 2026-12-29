@@ -14,8 +14,8 @@
 
 | 단계 | 실제 대조와 결정 |
 | --- | --- |
-| 도판과 파츠 · `3ff91d6` | [검병 시트](../r8/watch-blade-v1.json)에서 짧아진 원화의 목천을 [보완 도판](../r8/watch-scarf-v1.json)으로 되찾았다. [시트 해시](../r8/sheets.sha256). 부착점과 갈라진 세 끝은 보완 디자인이다. [공명수](../r8/watch-beast-v1.json)의 [뿔](antler-v3.png)은 검은 금속의 옆면과 모서리의 밝은 반사를 갈랐다. [머리와 몸을 합친 결과](ibex-v5.png)에서 뿔 뿌리, 등판, 다리의 이음이 남는다. **통과.** |
-| 조립과 리그 · `6b9037e` | 일정하게 잘린 첫 자락을 기각하고 [두 번째 목천](scarf-v2.png)을 목 뒤에 모았다. [검병 네 방향](steward-v5.png)의 뒤 목에서 허리띠까지, [검을 회수할 때](scarf-cut.png) 바깥 주름이 안쪽보다 늦게 돌아온다. 일곱 관절을 더한 검병 25개, 공명수 22개, 드론 11개. [드론 도판](../r8/watch-drone-v1.json)과 대조해 넓은 한 덩어리로 남던 v5의 경첩을 두 줄의 턱과 닳은 이음으로 나눴다. [날개와 발사구](iris-v6.png) · [돌격형의 옆과 뒤](iris-ram.png). **통과.** |
+| 도판과 파츠 · `3ff91d6` | [검병 시트](../r8/watch-blade-v1.json)에서 짧아진 원화의 목천을 [보완 도판](../r8/watch-scarf-v1.json)으로 되찾았다. [시트 해시](../r8/sheets.sha256). 부착점과 갈라진 세 끝은 보완 디자인이다. [공명수](../r8/watch-beast-v1.json)의 [뿔](antler-v3.png)은 검은 금속의 옆면과 모서리의 밝은 반사를 갈랐다. [머리와 몸을 합친 결과](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-v5.png)에서 뿔 뿌리, 등판, 다리의 이음이 남는다. **통과.** |
+| 조립과 리그 · `6b9037e` | 일정하게 잘린 첫 자락을 기각하고 [두 번째 목천](scarf-v2.png)을 목 뒤에 모았다. [검병 네 방향](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/steward-v5.png)의 뒤 목에서 허리띠까지, [검을 회수할 때](scarf-cut.png) 바깥 주름이 안쪽보다 늦게 돌아온다. 일곱 관절을 더한 검병 25개, 공명수 22개, 드론 11개. [드론 도판](../r8/watch-drone-v1.json)과 대조해 넓은 한 덩어리로 남던 v5의 경첩을 두 줄의 턱과 닳은 이음으로 나눴다. [날개와 발사구](iris-v6.png) · [돌격형의 옆과 뒤](iris-ram.png). **통과.** |
 | 실제 거리와 동작 · `1bf3094` | [옛 돌담](bank.png)에서 23번 검병의 왼쪽 겹판과 가는 손목, 회색 목천이 검사의 넓은 검은 망토와 갈린다. 26번 드론은 시야 앞을 지날 때 가림을 풀고 그 뒤의 흑색 기체와 젖은 바닥이 보인다. 공격 중에는 [플레이어 주변](rush.png)만 비워 날개, 렌즈와 진행선이 남는다. 렌즈 바로 앞의 극근접 통과 때는 뒷판을 걷어낸다. 예고 원과 돌격 궤도는 따로 그린다. **통과.** |
 | 표면과 소리 · `1bf3094` | 잘못된 검병을 고를 수 있었던 베기와 두 번째 접촉음이 빠지는 경우를 고쳤다. 이벤트의 발신자와 입사 방향을 써서 실제 날과 막의 교점을 찾는다. 탄은 입사 높이의 겉감이나 갑주에서 튀고, 충격으로 몸이 밀릴 때 표면 반사만 따라간다. 원래 한 번의 신체 반동과 음원별 재생 간격은 유지했다. **아래 두 접점 통과.** |
 
@@ -80,7 +80,7 @@ M3 Max의 전용 작업본에서 기본 주소를 열었다. Playwright Chromium
 
 - **색과 여백의 대응 통과.** TREASURE [Ikaruga](https://store.steampowered.com/app/253750/Ikaruga) Steam 이식판(2014) 화면 3의 휘는 탄열과 Game Play 00:21–24의 상단 폭발 아래로 기체 주변이 비어 있다. 엇빛에서는 깊이 방향의 투영 때문에 등 뒤 돌격이 훨씬 크게 닥친다. 발밑과 전방을 열고 기존 두 원은 끝까지 남겼다. 가장 가까울 때는 드론 뒷판이 끊겨 보이는 대가가 있다.
 - **하중과 천의 대응 통과.** FromSoftware [ELDEN RING](https://store.steampowered.com/app/1245620/) PC판(2022) 화면 3의 긴 뒷다리, 콜로세움 영상 00:33–39의 벌어지는 자락과 늦게 따라오는 무기를 봤다. 엇빛은 낮은 제동에서 디딘 무릎과 자락, 착지 후 골반·흉곽·양손이 순서대로 낮아진다. [첫 제동에서 올려 베기](fighter.md)로 넘어갈 때 자루와 왼손이 잠깐 겹치는 곳이 여전히 가장 약하다.
-- **금속과 천의 대응 통과.** NEOWIZ [Lies of P](https://store.steampowered.com/app/1627720/) PC판(2023) 화면 3의 무광 목도리와 광택이 갈리는 손목은 연출 스틸이다. [검병의 어깨와 목천](steward-v5.png), [공명수의 뿔 옆면](ibex-v5.png)에서 같은 구분을 봤다. 실제 후방 거리에서는 천의 올보다 넓은 주름과 겹판의 밝은 턱이 먼저 보인다.
+- **금속과 천의 대응 통과.** NEOWIZ [Lies of P](https://store.steampowered.com/app/1627720/) PC판(2023) 화면 3의 무광 목도리와 광택이 갈리는 손목은 연출 스틸이다. [검병의 어깨와 목천](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/steward-v5.png), [공명수의 뿔 옆면](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-v5.png)에서 같은 구분을 봤다. 실제 후방 거리에서는 천의 올보다 넓은 주름과 겹판의 밝은 턱이 먼저 보인다.
 - **충격 후 분리 통과.** Sense Games [AI LIMIT](https://store.steampowered.com/app/2407270/AI_LIMIT/) PC판(2025) 화면 4와 출시 전 GamePlay02 00:30–33에서는 붉은 접촉광이 먼저 줄고 두 몸이 벌어진다. 이쪽 돌담은 상대가 여럿이다. 1296틱의 붉은 반사가 빠진 뒤 1322틱의 하얀 날과 손목이 막을 벗어나는 순서를 대응시켰다.
 
 ## 재현과 한계

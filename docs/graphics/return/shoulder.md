@@ -8,7 +8,7 @@
 
 [기존 장면](transfer.webm)의 가드 판정용 입사각은 0.119 라디안이지만 몸에서 탄을 향한 법선의 오른쪽 성분은 0.628이다. [동작](../../../src/shell/visuals/windrise/brace.ts)은 실제 피해가 난 지상 이동 중에 그 법선으로 맞은 어깨를 고른다. 견갑이 먼저 물러나고 흉곽, 손과 무릎이 따라간다. 다음 동작은 직전 관절 위치에서 출발하므로 같은 충격을 다시 더하지 않는다. [반사](../../../src/shell/visuals/lumen/entry.ts)는 처음 만난 판의 좌표에 붙이고 흩어진 파편은 원래 공간에 남겼다.
 
-`f5b3444`에서 [오른쪽 드론의 발사구와 검이 겹쳤다](shoulder-overlap.jpg). 그 궤적을 철회하고 날이 옆으로 크게 벌어지기 전에 손을 따라 앞으로 떨어지게 했다. [교정한 화면](shoulder-impact.jpg)에서도 짧게 날개와 겹치지만 푸른 중심과 옆길은 남는다.
+`f5b3444`에서 [오른쪽 드론의 발사구와 검이 겹쳤다](shoulder-overlap.jpg). 그 궤적을 철회하고 날이 옆으로 크게 벌어지기 전에 손을 따라 앞으로 떨어지게 했다. [교정한 화면](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/shoulder-impact.jpg)에서도 짧게 날개와 겹치지만 푸른 중심과 옆길은 남는다.
 
 ## 일반 플레이와 혼합음
 

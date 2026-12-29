@@ -4,7 +4,7 @@
 
 [#351](https://github.com/SaehwanPark/eotbit/issues/351) · [v0.118.0 독립 감사](medium-118.md) · [선돌지기 원화](../../concept-art/monolith-beam.jpeg) · [기존 보통 진입](summit.json)
 
-[문 앞](summit-gate.jpg)에서 검이 가리는 곳은 몸의 한가운데다. 검 밖에 남는 윗돌의 긴 모서리와 두 쌍의 짧은 빗돌로 첫 발사를 준비하는 주체를 보인다. 원화처럼 아래 끝과 돌단 사이에 공기가 남고, 그늘이 지나간 젖은 판석에 하늘이 비쳐야 한다.
+[문 앞](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/summit-gate.jpg)에서 검이 가리는 곳은 몸의 한가운데다. 검 밖에 남는 윗돌의 긴 모서리와 두 쌍의 짧은 빗돌로 첫 발사를 준비하는 주체를 보인다. 원화처럼 아래 끝과 돌단 사이에 공기가 남고, 그늘이 지나간 젖은 판석에 하늘이 비쳐야 한다.
 
 ![문 밖, 판이 들리는 경계, 아래에서 백탄이 나오는 순간과 세 자세의 실루엣](threshold.svg)
 
@@ -16,7 +16,7 @@
 | 경계 통과 | 양판이 양옆으로 들리고 짧은 돌이 뒤따른다. 어깨가 넓어지고 가운데로 먼 산이 보인다. | 핵과 돌단의 중심, 아래 두 끝과 바닥 사이의 틈 |
 | 첫 발사 | 윗판이 내려와 맞물리고 열린 아랫판 사이에서 첫 줄이 나간다. | 낮은 발사점과 탄 사이로 보이는 빈 돌길 |
 
-첫 부채꼴의 시점은 [기존 패턴](../../../src/domain/bosses/monolith.ts)의 전투 시작 후 45틱이다. 힘이 풀린 뒤의 세로축과 [빔 집속](summit-aim.jpg)을 발광 없이도 준비 자세와 구별한다. 그림자는 판의 위치를 따르고 새 고리나 빛을 더하지 않는다. [금색 돌격 예고](summit-gold.jpg)와 혼동되거나 첫 줄 아래 여백이 닫히면 해당 구도를 다시 그린다.
+첫 부채꼴의 시점은 [기존 패턴](../../../src/domain/bosses/monolith.ts)의 전투 시작 후 45틱이다. 힘이 풀린 뒤의 세로축과 [빔 집속](summit-aim.jpg)을 발광 없이도 준비 자세와 구별한다. 그림자는 판의 위치를 따르고 새 고리나 빛을 더하지 않는다. [금색 돌격 예고](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/summit-gold.jpg)와 혼동되거나 첫 줄 아래 여백이 닫히면 해당 구도를 다시 그린다.
 
 ## 같은 축에서 빛을 끈 네 자세
 
@@ -38,13 +38,13 @@ M3 Max, Playwright Chromium 159.0.8154.6, 1280×720, DPR 1, high, 보통, 시드
 
 | 영상에서 본 순간 | 판과 바닥에서 보이는 것 |
 | --- | --- |
-| [1.50초 문 밖](threshold-approach.jpg) → [2.35초 경계](threshold-gate.jpg) | 흰 띠와 검이 먼저 눈에 들어온다. 검에 가린 핵 양쪽으로 닫힌 두 윗끝과 바깥돌이 남는다. |
+| [1.50초 문 밖](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/threshold-approach.jpg) → [2.35초 경계](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/threshold-gate.jpg) | 흰 띠와 검이 먼저 눈에 들어온다. 검에 가린 핵 양쪽으로 닫힌 두 윗끝과 바깥돌이 남는다. |
 | [2.80초 준비](threshold-lift.jpg) | 두 판의 턱이 핵 위에서 떨어지고 사이로 능선이 보인다. 바깥돌의 간격이 넓어지며 단 가운데의 그늘과 오른쪽의 밝은 돌이 갈린다. |
-| [3.22초 첫 줄](threshold-fan.jpg) → [4.07초 막기](threshold-guard.jpg) | 좁아진 윗판 아래에서 흰 탄이 부채꼴로 벌어진다. 검이 오른쪽 탄 일부에 겹친다. 양옆 탄 사이와 장화 앞에 판석의 이음매가 보인다. |
-| [6.02초 조준](threshold-aim.jpg) → [7.03초 빔](threshold-beam.jpg) → [8.50초 돌격 예고](threshold-gold.jpg) | 짧은 돌이 핵을 향하고 얇은 조준선이 굵은 빔으로 바뀐다. 판 끝까지 화면 안에 남고 실제 금색 두 원이 단 밖을 지난다. |
+| [3.22초 첫 줄](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/threshold-fan.jpg) → [4.07초 막기](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/threshold-guard.jpg) | 좁아진 윗판 아래에서 흰 탄이 부채꼴로 벌어진다. 검이 오른쪽 탄 일부에 겹친다. 양옆 탄 사이와 장화 앞에 판석의 이음매가 보인다. |
+| [6.02초 조준](threshold-aim.jpg) → [7.03초 빔](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/threshold-beam.jpg) → [8.50초 돌격 예고](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/threshold-gold.jpg) | 짧은 돌이 핵을 향하고 얇은 조준선이 굵은 빔으로 바뀐다. 판 끝까지 화면 안에 남고 실제 금색 두 원이 단 밖을 지난다. |
 
 ![검 위로 벌어진 양판과 돌단, 비어 있는 진입로](threshold-lift.jpg)
-![맞물린 양판 아래에서 퍼지는 첫 백탄](threshold-fan.jpg)
+[맞물린 양판 아래에서 퍼지는 첫 백탄](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/threshold-fan.jpg)
 
 기존 햇빛 그림자에 더해 [윗판과 아랫판 안쪽 두 점](../../../src/shell/visuals/windgap/penumbra.ts)을 양쪽에서 돌단으로 투영했다. 같은 좌표로 판석과 고인 물이 받는 간접광과 반사만 낮춘다. 판이 멀어지는 쪽에서 하늘빛이 다시 보인다. 그늘은 첫 발사 후 20틱에 걷힌다. 멀리서는 검과 경계의 대비가 여전히 크고, 그늘만으로 높이를 가늠하기는 어렵다. 단의 흰 테는 기존 석재다. 새로 번지는 피해 고리나 빔 집속과 같은 방향으로 모이는 빛은 보이지 않았다.
 

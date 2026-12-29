@@ -4,9 +4,9 @@
 
 v0.118.0 · `0baabf39c183f6eb6661fa145c2a4964e14471aa` · [고정 기준](../absolute-rebuild.md) · [원본 여섯 장](../r1/originals.sha256) 모두 해시 일치. **R8 종합 보류.** [#351](https://github.com/SaehwanPark/eotbit/issues/351) 한 장면만 R5에서 시작해 R6까지 이어 간다.
 
-[문 밖](summit-gate.jpg)에서는 검과 하얀 문턱이 교차한다. 그 뒤의 선돌지기는 길가 입석 사이에 멈춰 보인다. [일반 진입](summit.webm)을 0.5초 간격으로 보면 2초 무렵 경계가 발밑을 지나고 3초 무렵 [백탄이 양옆까지 펼쳐진다](summit-rows.jpg). 탄은 크지만 그 직전 두 판이 무슨 힘을 썼는지 화면에서 짚기 어렵다. 반면 5초대 [조준](summit-aim.jpg)에서 6초대 [빔](summit-beam.jpg)으로 갈 때는 몸의 축과 막을 잇는 사선이 뚜렷하고 위아래 돌의 길이도 [원화](../../concept-art/monolith-beam.jpeg)에 가깝다. 전체 보스를 키우면 이때 윗돌이 잘릴 수 있다.
+[문 밖](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/summit-gate.jpg)에서는 검과 하얀 문턱이 교차한다. 그 뒤의 선돌지기는 길가 입석 사이에 멈춰 보인다. [일반 진입](summit.webm)을 0.5초 간격으로 보면 2초 무렵 경계가 발밑을 지나고 3초 무렵 [백탄이 양옆까지 펼쳐진다](summit-rows.jpg). 탄은 크지만 그 직전 두 판이 무슨 힘을 썼는지 화면에서 짚기 어렵다. 반면 5초대 [조준](summit-aim.jpg)에서 6초대 [빔](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/summit-beam.jpg)으로 갈 때는 몸의 축과 막을 잇는 사선이 뚜렷하고 위아래 돌의 길이도 [원화](../../concept-art/monolith-beam.jpeg)에 가깝다. 전체 보스를 키우면 이때 윗돌이 잘릴 수 있다.
 
-문턱을 넘을 때 양판이 들리고, 그 아래 큰 그늘이 돌단을 지나 하늘빛이 젖은 바닥에 드러나며, 판이 맞물릴 때 첫 줄이 나가는 구도를 제안한다. 검이 핵을 가려도 양옆으로 무게를 느끼게 한다. 발광을 지운 준비 자세가 빔의 집속과 같거나 그림자가 새 피해 예고처럼 보이면 철회한다. 이후의 탄 사이 바닥과 [금색 원](summit-gold.jpg), 기존 경계와 판정, 음악과 효과음을 유지한다.
+문턱을 넘을 때 양판이 들리고, 그 아래 큰 그늘이 돌단을 지나 하늘빛이 젖은 바닥에 드러나며, 판이 맞물릴 때 첫 줄이 나가는 구도를 제안한다. 검이 핵을 가려도 양옆으로 무게를 느끼게 한다. 발광을 지운 준비 자세가 빔의 집속과 같거나 그림자가 새 피해 예고처럼 보이면 철회한다. 이후의 탄 사이 바닥과 [금색 원](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/summit-gold.jpg), 기존 경계와 판정, 음악과 효과음을 유지한다.
 
 ## 일곱 축을 같은 후방 시점에서 읽기
 
@@ -17,7 +17,7 @@ v0.118.0 · `0baabf39c183f6eb6661fa145c2a4964e14471aa` · [고정 기준](../abs
 | 극성과 여백 | 이카루가 화면 3에서 검은 속과 주황 꼬리가 휜 열을 만들고 백탄이 그 사이를 끊는다. 엇빛의 첫 백탄열 아래로는 풀이 섞인 돌길이 남는다. [혼합 탄막](../../concept-art/mixed-barrage.jpeg)의 양옆 흑탄까지 동시에 고르는 상황은 이 표본 밖이다. |
 | 음악·소리·동작 | 실제 혼합음을 듣지 못했다. 동작과 강세의 호흡, 음악과 타격음의 균형은 미확인이다. |
 | 철학·한글·공간 | 이카루가 화면 1의 세로 글씨가 긴 날개의 가로축을 묶는다. 엇빛의 비석 마름모와 ‘저물지 않는 해’, 돌단의 원과 곧은 검은 함께 읽힌다. 화면을 가르는 문턱이 사라진 뒤 중심을 넘겨받을 형상이 약하다. |
-| 규칙과 안내 | [피격](shoulder-impact.jpg)과 [막기](shoulder-guard.jpg) 사이에서 검이 반대편으로 눕고 원형 막이 남는다. [기사와 드론](../../concept-art/knight-and-drones.jpeg)처럼 양옆 드론은 열려 있지만 정면은 검사와 포개진다. 새 안내를 붙일 근거는 부족하다. |
+| 규칙과 안내 | [피격](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/shoulder-impact.jpg)과 [막기](shoulder-guard.jpg) 사이에서 검이 반대편으로 눕고 원형 막이 남는다. [기사와 드론](../../concept-art/knight-and-drones.jpeg)처럼 양옆 드론은 열려 있지만 정면은 검사와 포개진다. 새 안내를 붙일 근거는 부족하다. |
 | 인체·동작·재질 | 엘든 링 화면 3의 굽힌 무릎, 뻗은 뒷다리와 잘게 끊긴 금속광, 콜로세움 영상 33–36초의 낮아진 몸 뒤로 펼쳐지는 천을 대조했다. [질주](../../concept-art/saber-sprint.jpeg)의 긴 다리와 천 끝은 [실제 접근](shoulder.webm)에도 남는다. 어두운 등과 팔이 겹치면 [키포즈](../../concept-art/saber-keys.jpeg)의 손과 어깨가 갈리는 맛은 약하다. [방전](../../concept-art/saber-discharge.jpeg)의 낮은 골반과 검 끝 회수는 이 막기로 평가할 수 없다. |
 | 보스 조형 | 이카루가 Game Play 21–24초에는 위쪽의 흰 날개가 벌어지고 불길이 커져도 아래 작은 기체 둘레가 남는다. 엇빛에서는 먼저 펼쳐지는 큰 형상이 탄열이다. #351의 목적은 발사 전부터 본체의 힘과 방향을 보여 주는 것이다. |
 | 배경 색·공간 | AI LIMIT 화면 4의 넓은 회색 바닥 위에서는 밝은 적의 윤곽이 짙은 벽에 걸린다. 바람마루의 먼 계곡과 하늘은 깊지만 문 안의 돌단과 길은 비슷하게 어둡다. 채도를 일괄 올리면 오히려 백탄과 금색의 역할이 약해진다. |

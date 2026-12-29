@@ -6,9 +6,9 @@
 
 ## 같은 자리에서 공격한 적 구별하기
 
-| [검이 막에 닿는 1322틱](rim-1322.png) | [오른손을 거두는 1331틱](rim-1331.png) |
+| [검이 막에 닿는 1322틱](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/rim-1322.png) | [오른손을 거두는 1331틱](rim-1331.png) |
 | --- | --- |
-| ![검병과 옆에서 선 공명수](rim-1322.png) | ![칼을 회수하는 검병과 공명수](rim-1331.png) |
+| [검병과 옆에서 선 공명수](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/rim-1322.png) | ![칼을 회수하는 검병과 공명수](rim-1331.png) |
 
 - [92e0b3f의 일반 진행](passage.webm) 20–23초에는 오른쪽 검은 공명수의 뿔과 둥근 견갑이 검사 쪽을 향한다. [실제 쳐낸 상대](passage.json)는 1273틱의 돌격형 드론 26이다. 1306틱에 백검병 17이 쓰러진다.
 - [89760ff의 별도 재생](rim.webm)에는 오른쪽의 흰 공명수와 왼쪽 검병이 같이 남는다. [기록](rim.json)의 1296틱은 드론 20과 뒤에서 날아온 탄, 1322틱의 막음은 검병 17의 베기다. 이때 움직이는 칼과 달리 공명수의 어깨는 굵은 테처럼 남고, 허리까지 통으로 이어져 앞다리가 어디서 접히는지 묻힌다.
@@ -34,21 +34,21 @@
 | ![뒤로 갈수록 드러나는 허리와 꼬리](flank-v4.png) | ![가슴에 붙은 견갑 아래 관절판이 따로 접힌다](scapula-v3.png) |
 
 - `nape-v1`에서 짧은 옆판 끝이 등 밖으로 나왔다. 세 겹의 목덜미 아래로 숨겼다. `keel-v1`의 V자 안쪽 마감은 면이 교차했다. [접힌 단면](../../../tools/art/rebuild/watch/fold.py)을 한 장씩 막고 안쪽 심을 좁혔다.
-- [두 번째 옆구리의 앞 갈비 사이](flank-v2.png)로 네모난 흰 끝이 나온다. 등판 끝을 안으로 들여 옆에서 앞뒤로 가늘어지는 세 갈비를 남겼다. [가슴과 복부](../../../tools/art/rebuild/watch/thorax.py)의 안쪽 반폭은 가슴 249 mm에서 허리 129 mm까지 줄고 밑면은 약 26 cm 올라간다.
+- [두 번째 옆구리의 앞 갈비 사이](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/flank-v2.png)로 네모난 흰 끝이 나온다. 등판 끝을 안으로 들여 옆에서 앞뒤로 가늘어지는 세 갈비를 남겼다. [가슴과 복부](../../../tools/art/rebuild/watch/thorax.py)의 안쪽 반폭은 가슴 249 mm에서 허리 129 mm까지 줄고 밑면은 약 26 cm 올라간다.
 - [견갑](../../../tools/art/rebuild/watch/limbs.py)의 위쪽 끝은 뒤로, 아래쪽 끝은 앞굽 쪽으로 향한다. 흰 능선은 광원이 비칠 때만 드러난다. 큰 판은 가슴에 고정하고 아래로 나온 어두운 쪽만 팔꿈치와 함께 접히게 했다. 네 파츠 모두 조합에 사용한다.
 
-| [앞다리 v2](forearm-v2.png) | [뒷다리 v3](stifle-v3.png) | [갈라진 굽 v2](cleats-v2.png) |
+| [앞다리 v2](forearm-v2.png) | [뒷다리 v3](stifle-v3.png) | [갈라진 굽 v2](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/cleats-v2.png) |
 | --- | --- | --- |
-| ![앞으로 나온 무릎과 가는 하단](forearm-v2.png) | ![허벅지판과 발목 뒤의 힘줄](stifle-v3.png) | ![앞에서 갈라지고 뒤로 붙는 굽](cleats-v2.png) |
+| ![앞으로 나온 무릎과 가는 하단](forearm-v2.png) | ![허벅지판과 발목 뒤의 힘줄](stifle-v3.png) | [앞에서 갈라지고 뒤로 붙는 굽](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/cleats-v2.png) |
 
-- 앞팔 첫 판은 팔꿈치 아래에서 윗변이 끊겼다. 윗변을 손보고 앞무릎의 솟은 면을 좁혔다. [첫 넓적다리](stifle-v1.png)는 검은 심이 바깥판을 뚫었다. 심을 줄이고 앞·아래 모서리를 바깥으로 냈다. 뒷무릎에서 뒤로 꺾이는 발목 사이에 힘줄과 정강이를 따로 뒀다.
+- 앞팔 첫 판은 팔꿈치 아래에서 윗변이 끊겼다. 윗변을 손보고 앞무릎의 솟은 면을 좁혔다. [첫 넓적다리](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/stifle-v1.png)는 검은 심이 바깥판을 뚫었다. 심을 줄이고 앞·아래 모서리를 바깥으로 냈다. 뒷무릎에서 뒤로 꺾이는 발목 사이에 힘줄과 정강이를 따로 뒀다.
 - 다리 끝의 벌어진 쇠판 아래 한 뒤꿈치에 두 발끝이 물린다. 앞굽에서 갈라진 사이가 위 12 mm에서 아래 28 mm까지 넓어진다. 뒤는 같은 형상에 앞굽의 92.5% 너비와 길이를 썼다. 양쪽 발목 축 높이 145 mm는 그대로다. 네 굽은 정지 상태에서 바닥 높이 0에 이른다.
 
 ## 일곱 부품과 기존 뿔·머리를 결합한 정적 원본
 
 [전신 네 방향](ibex-v6.png) · [조립한 Blender 파일](../../../art/rebuild/watch/ibex-v6.blend) · [기존 축](../../../tools/art/rebuild/watch/ibex_axes.py)
 
-![눈 발광을 끈 흰 측면과 검은 앞 사선](ibex-v6-pair.png)
+[눈 발광을 끈 흰 측면과 검은 앞 사선](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-v6-pair.png)
 
 `crown-v3`, `antler-v3`와 위 일곱 부품을 저장한 원본에서 읽어 묶었다. [조합](../../../tools/art/rebuild/watch/bestiary.py)의 217개 물체는 모두 기존 22개 축에 대응한다. 눈의 발광 강도만 0으로 만든 스튜디오 대조다. 흰색의 목 뒤 세 판, 낮은 가슴, 배의 오름과 다리 사이 틈, 검은색에서 뿔과 같은 쪽으로 향한 긴 견갑과 무릎의 짧은 판이 갈린다. 검은 쪽은 배 아래와 안쪽 다리가 그늘에 섞인다. 정면에서 좌우 대칭인 앞굽과 뒷굽도 겹친다. 접힘과 회수는 움직일 때 따로 확인한다. **조합 통과.**
 
@@ -65,7 +65,7 @@
 
 시트와 대조한 제작용 평지 자세다. [동작 추출](../../../tools/art/rebuild/watch/motion.ts)에서 `--rush`를 주고 [배포본을 다시 열어](../../../tools/art/rebuild/watch/poses.py) 그렸다. 위는 준비 35, 돌입 43·49, 아래는 멈춘 뒤 +4·+11·+25틱이다. 위아래 위치는 비교용이다.
 
-- [첫 조립 동작](braking-v1.png)은 달릴 때 뒷굽이 몸 뒤로 너무 오래 남았다. 40→41틱에 골반 높이가 약 93→65 cm로 꺼졌다. 위 오른쪽 뒷굽은 도판 밖으로도 잘렸다. [보행 계산](../../../src/shell/visuals/watch/steps.ts)에서 돌격이 시작될 때 실제 보폭으로 진입하고 한 걸음 중 지지하는 시간 비율을 0.17로 줄였다. [공명수](../../../src/shell/visuals/watch/ibex.ts)는 뒷굽을 몸 아래로 모으고 양쪽의 내딛는 순서를 갈랐다.
+- [첫 조립 동작](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/braking-v1.png)은 달릴 때 뒷굽이 몸 뒤로 너무 오래 남았다. 40→41틱에 골반 높이가 약 93→65 cm로 꺼졌다. 위 오른쪽 뒷굽은 도판 밖으로도 잘렸다. [보행 계산](../../../src/shell/visuals/watch/steps.ts)에서 돌격이 시작될 때 실제 보폭으로 진입하고 한 걸음 중 지지하는 시간 비율을 0.17로 줄였다. [공명수](../../../src/shell/visuals/watch/ibex.ts)는 뒷굽을 몸 아래로 모으고 양쪽의 내딛는 순서를 갈랐다.
 - [화면 쪽 관찰](../../../src/shell/visuals/watch/post.ts)은 공명수 자신의 예고·돌격이 추격으로 바뀔 때 제동을 시작한다. 거리가 짧아 첫 틱에 막혀도 적용된다. 앞굽은 지형 위에 고정하고 반대 굽을 따라붙인다. 어깨가 내려간 뒤 허리가 따라오고, 앞굽을 한쪽씩 들며 되돌아선다. 이동이 재개되면 다리가 닿는 범위를 벗어나기 전에 고정을 푼다.
 - `pnpm exec vitest run src/tests/shell/watch.test.ts -t 공명수`의 세 계약을 확인했다. 공용 리그 무릎의 원래 이름·부모, 충격파 때의 뒷굽과 앞굽, 4.2 m 돌입 후의 제동과 회수다. 이 평지 예는 제동 +17틱까지 앞선 굽의 축을 유지한다. **실제 적의 판정과 화면은 아래에서 따로 확인한다.**
 
@@ -81,7 +81,7 @@ M3 Max에서 창 없는 Playwright 전체 Chromium 159.0.8154.6, 1280×720, DPR 
 
 `/`에서 새 게임 → 보통 → 도입 건너뛰기 → 화면 클릭과 포인터 잠금으로 시작했다. W로 전진하며 점프하고 베고 V로 달렸다. 1112–1409틱만 녹화했다. 첫 Enter를 뗀 뒤 약 20–23초는 이 영상 1.25–4.25초다. HUD 캡처 전후는 1387–1401틱이다.
 
-![오른쪽 검은 공명수 뒤에서 드론의 금색 원이 닫히는 장면](ibex-path-side.png)
+[오른쪽 검은 공명수 뒤에서 드론의 금색 원이 닫히는 장면](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-path-side.png)
 
 - **형태 통과.** 영상 2.54초, 오른쪽 검은 목판 아래서 앞가슴이 내려오고 세 갈비가 뒤로 올라간다. 허리 아래 밝은 돌길과 뒤로 꺾이는 발목이 갈린다. 목 안쪽과 앞무릎 뒤의 검은 심은 그늘에서 합쳐지고, 가까운 쪽 다리가 먼 쪽 다리를 가린다.
 - **공격 주체 구분 통과.** 1241틱에 백탄을 흡수했다. 검은 공명수 24는 검사와 뿔이 겹쳐도 추격 중이다. 1273틱에 쳐낸 것은 금색 원을 두른 드론 26이다. 같은 틱 드론 22가 흑탄을 쏜다. 1288틱 흑검 전환, 1294틱 베기 뒤 1307틱 검병 17, 1309틱 흰 공명수 18과 드론 26이 쓰러진다. [기존 일반 진행](passage.json)보다 처치가 한 틱 늦다. 여기서는 흰 공명수의 돌격을 볼 수 없다.
@@ -93,22 +93,22 @@ M3 Max에서 창 없는 Playwright 전체 Chromium 159.0.8154.6, 1280×720, DPR 
 
 `?playtest&field&scene=rated&seed=2026`에서 [기존 재생](rim.json)의 입력 35행을 그대로 썼다. 1203틱까지 진행하고 M·N으로 음소거를 풀었다. 1203–1910틱을 게임의 고정 시간 루프 및 피격 정지와 함께 한 틱씩 진행했다. 이 모드에서는 포인터를 잠그지 않는다. 1558틱부터 검 전환, 막기, 뒤로 회피와 왼쪽 뒷걸음을 더했다. 적 배치, 체력, 공격 시각이나 카메라를 설정하지 않았다.
 
-| [1296틱 드론](ibex-rush-1296.png) | [1322틱 백검병](ibex-rush-1322.png) | [1331틱 회수](ibex-rush-1331.png) |
+| [1296틱 드론](ibex-rush-1296.png) | [1322틱 백검병](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1322.png) | [1331틱 회수](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1331.png) |
 | --- | --- | --- |
-| ![돌격을 막으며 뒤에서 흑탄에 맞는다](ibex-rush-1296.png) | ![왼쪽 검병의 오른손과 칼, 오른쪽 흰 공명수](ibex-rush-1322.png) | ![막힌 검을 거둔다](ibex-rush-1331.png) |
+| ![돌격을 막으며 뒤에서 흑탄에 맞는다](ibex-rush-1296.png) | [왼쪽 검병의 오른손과 칼, 오른쪽 흰 공명수](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1322.png) | [막힌 검을 거둔다](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1331.png) |
 
-- **구분 통과.** 1296틱에는 드론 20의 돌격을 막고 뒤에서 온 흑탄에 맞았다. 1322틱의 푸른 접점은 검병 17의 오른손에서 뻗은 날의 시작부터 58.5% 지점에 있다. [앞선 화면](rim-1322.png)과 같은 자리에서 오른쪽 공명수의 둥근 어깨 테가 사라지고 앞굽 두 개와 기울어진 앞판 사이에 굽힌 팔꿈치가 보인다. 뿔과 검사의 팔은 여기서도 겹친다. 1331틱에 거두는 쪽은 검병이다.
-- 흰 공명수 18은 그 뒤에 [두 앞굽을 들고](ibex-rush-1404.png) [1412틱에 내려친다](ibex-rush-1412.png). 가슴이 솟을 때 목 밑판과 허리의 검은 틈이 벌어지고 배 아래로 먼 쪽 돌길이 드러난다. 뒷굽은 남는다. 1416틱의 흰 파동은 흡수했다. 검은 공명수 24의 1547틱 파동에는 뒤에서 맞았다. 1589·1623·1671틱에는 검을 바꿔 흑·백·흑탄을 각각 흡수했다. 1733틱에 쳐낸 돌격은 검병 17이다.
+- **구분 통과.** 1296틱에는 드론 20의 돌격을 막고 뒤에서 온 흑탄에 맞았다. 1322틱의 푸른 접점은 검병 17의 오른손에서 뻗은 날의 시작부터 58.5% 지점에 있다. [앞선 화면](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/rim-1322.png)과 같은 자리에서 오른쪽 공명수의 둥근 어깨 테가 사라지고 앞굽 두 개와 기울어진 앞판 사이에 굽힌 팔꿈치가 보인다. 뿔과 검사의 팔은 여기서도 겹친다. 1331틱에 거두는 쪽은 검병이다.
+- 흰 공명수 18은 그 뒤에 [두 앞굽을 들고](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1404.png) [1412틱에 내려친다](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1412.png). 가슴이 솟을 때 목 밑판과 허리의 검은 틈이 벌어지고 배 아래로 먼 쪽 돌길이 드러난다. 뒷굽은 남는다. 1416틱의 흰 파동은 흡수했다. 검은 공명수 24의 1547틱 파동에는 뒤에서 맞았다. 1589·1623·1671틱에는 검을 바꿔 흑·백·흑탄을 각각 흡수했다. 1733틱에 쳐낸 돌격은 검병 17이다.
 
 ## 뿔과 가슴이 먼저 멎고 뒷다리가 따라붙는 순간
 
 [위 영상](ibex-rush.webm) 12.2초부터 끝까지 한 번의 돌격이다. 금색 원이 오른쪽 흰 공명수 18을 감싼다. 1830틱 예고 후 1866틱에 출발해 앞의 검은 공명수 24 옆을 지나온다. 낮춘 뿔 두 개가 막 오른쪽 아래로 모일 때 긴 견갑판 아래 팔이 안으로 접힌다. 흰 등판의 앞끝이 내려갔다가 뒤가 낮아지는 동안 머리를 든다. 검사는 왼쪽 뒤로 밀리고 흰 공명수는 가까운 앞굽을 딛고 몸을 틀어 다시 검사 쪽을 본다. **이 경로의 방향·하중·회복 통과.**
 
-| [예고 끝 1865](ibex-rush-1865.png) | [돌입 1877](ibex-rush-1877.png) | [막음 1880](ibex-rush-1880.png) |
+| [예고 끝 1865](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1865.png) | [돌입 1877](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1877.png) | [막음 1880](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1880.png) |
 | --- | --- | --- |
-| ![몸을 낮춘 두 공명수 중 오른쪽에 금색 원](ibex-rush-1865.png) | ![가슴 앞으로 손목이 나온다](ibex-rush-1877.png) | ![막에 겹친 뿔과 아직 떠 있는 뒷굽](ibex-rush-1880.png) |
-| [앞굽에 실림 1884](ibex-rush-1884.png) | [골반 회수 1891](ibex-rush-1891.png) | [몸을 돌림 1905](ibex-rush-1905.png) |
-| ![낮아진 목과 굽혀진 무릎](ibex-rush-1884.png) | ![머리가 오를 때 골반과 뒷굽이 따라붙는다](ibex-rush-1891.png) | ![다시 선 목과 열린 앞뒤 다리](ibex-rush-1905.png) |
+| [몸을 낮춘 두 공명수 중 오른쪽에 금색 원](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1865.png) | [가슴 앞으로 손목이 나온다](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1877.png) | [막에 겹친 뿔과 아직 떠 있는 뒷굽](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1880.png) |
+| [앞굽에 실림 1884](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1884.png) | [골반 회수 1891](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1891.png) | [몸을 돌림 1905](ibex-rush-1905.png) |
+| [낮아진 목과 굽혀진 무릎](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1884.png) | [머리가 오를 때 골반과 뒷굽이 따라붙는다](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/ibex-rush-1891.png) | ![다시 선 목과 열린 앞뒤 다리](ibex-rush-1905.png) |
 
 이 표는 [게임에서 찍은 관절](ibex-rush.json)의 높이다. 단위는 mm이며 공명수 원점의 높이는 이 구간에서 0이다. 굽은 발목 축으로 재었다.
 
