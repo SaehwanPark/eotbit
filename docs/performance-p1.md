@@ -8,7 +8,7 @@
 
 ## 바위 가시성 · [#388](https://github.com/SaehwanPark/eotbit/issues/388) · [v0.129.2](https://github.com/SaehwanPark/eotbit/pull/390)
 
-**다수 적 P1은 40.65에서 55.87 FPS로 올랐고, 50ms 이상 간격은 5회에서 2회로 줄었다.** 60 FPS에 미달했다. 월식은 86.96 FPS, 0회다. [그림자를 따로 남기는 방식](../src/shell/visuals/windgap/stoneBatches.ts)을 채택했다. 장면·모델·재질·조명·안개·반사와 판정은 그대로다. 남은 [첫 사용의 동기 대기](performance-first-use.md)는 별도로 확인했다.
+**다수 적 P1은 40.65에서 55.87 FPS로 올랐고, 50ms 이상 간격은 5회에서 2회로 줄었다.** 60 FPS에 미달했다. 월식은 86.96 FPS, 0회다. [그림자를 따로 남기는 방식](../src/shell/visuals/windgap/instanceBatches.ts)을 채택했다. 장면·모델·재질·조명·안개·반사와 판정은 그대로다. 남은 [첫 사용의 동기 대기](performance-first-use.md)는 별도로 확인했다.
 
 ### 같은 입력의 비교
 

@@ -10,7 +10,9 @@ import {
 // The sun sees the normal layer too. Only the extra depth batches live here.
 export const stoneShadowLayer = 30;
 
-function cellsOf(mesh: InstancedMesh) {
+type ExpandBounds = (bounds: Box3, transform: Matrix4) => void;
+
+function cellsOf(mesh: InstancedMesh, size: number, expand?: ExpandBounds) {
   const shape = mesh.geometry;
   if (!shape.boundingBox) shape.computeBoundingBox();
   const matrix = new Matrix4();
@@ -22,7 +24,7 @@ function cellsOf(mesh: InstancedMesh) {
     mesh.getMatrixAt(i, matrix);
     const x = matrix.elements[12];
     const z = matrix.elements[14];
-    const key = Math.floor(x / 8) + ',' + Math.floor(z / 8);
+    const key = Math.floor(x / size) + ',' + Math.floor(z / size);
     let cell = indices.get(key);
     if (cell === undefined) {
       cell = boxes.length;
@@ -30,8 +32,10 @@ function cellsOf(mesh: InstancedMesh) {
       boxes.push(new Box3());
     }
     rows[i] = cell;
-    // The origin picks a cell, but its bounds include the whole leaning crown.
-    boxes[cell]!.union(extent.copy(shape.boundingBox!).applyMatrix4(matrix));
+    // The root picks a cell. Include every vertex, even after wind bends it.
+    extent.copy(shape.boundingBox!);
+    expand?.(extent, matrix);
+    boxes[cell]!.union(extent.applyMatrix4(matrix));
   }
   // Leave a centimetre for round-off at the clipping planes.
   for (const box of boxes) box.expandByScalar(0.01);
@@ -44,8 +48,17 @@ function upload(attribute: InstancedBufferAttribute, count: number) {
   attribute.needsUpdate = true;
 }
 
-export function addStoneBatches(parent: Group, mesh: InstancedMesh) {
-  const { boxes, rows } = cellsOf(mesh);
+export function addInstanceBatches(
+  parent: Group,
+  mesh: InstancedMesh,
+  cellSize: number,
+  expand?: ExpandBounds,
+) {
+  if (!mesh.count) {
+    parent.add(mesh);
+    return;
+  }
+  const { boxes, rows } = cellsOf(mesh, cellSize, expand);
   // Keep the original sort centre and the order of equal-depth fragments.
   mesh.computeBoundingSphere();
   const matrices = mesh.instanceMatrix.clone();

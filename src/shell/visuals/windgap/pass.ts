@@ -22,7 +22,7 @@ import { outcrops } from './outcrops';
 import { reflections } from './reflections';
 import { debris } from './remains';
 import { ground } from './shelf';
-import { stoneShadowLayer } from './stoneBatches';
+import { stoneShadowLayer } from './instanceBatches';
 import { weather } from './weather';
 
 export async function createPass(

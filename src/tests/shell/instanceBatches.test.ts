@@ -8,7 +8,9 @@ import {
   Matrix4,
   MeshBasicMaterial,
 } from 'three';
-import { addStoneBatches, stoneShadowLayer } from '../../shell/visuals/windgap/stoneBatches';
+import { addInstanceBatches, stoneShadowLayer } from '../../shell/visuals/windgap/instanceBatches';
+import { allowForWind } from '../../shell/visuals/windgap/meadow';
+import { tuft } from '../../shell/visuals/windgap/tuft';
 
 function view(left: number, right: number) {
   return new Frustum().setFromProjectionMatrix(
@@ -28,7 +30,7 @@ function stones(castShadow: boolean) {
   }
   mesh.computeBoundingSphere();
   const original = mesh.clone();
-  addStoneBatches(root, mesh);
+  addInstanceBatches(root, mesh, 8);
   return { root, mesh, original };
 }
 
@@ -73,4 +75,37 @@ it('그림자를 만들지 않는 자갈도 상위 변환과 시야 이동을 �
   root.position.x = 0;
   root.updateMatrixWorld();
   expect(mesh.intersectsFrustum(view(2, 4))).toBe(false);
+});
+
+it('바람에 시야로 들어오는 이삭을 남기고 같은 격자는 다시 올리지 않는다', () => {
+  const shape = tuft(2);
+  const positions = shape.getAttribute('position');
+  const uv = shape.getAttribute('uv');
+  let tip = Infinity;
+  for (let i = 0; i < positions.count; i++) {
+    const gust = 0.66 + 0.211 + 0.16 + 0.127;
+    const bend = 0.427 * gust * uv.getX(i) * Math.max(0, positions.getY(i));
+    tip = Math.min(tip, positions.getX(i) - bend);
+  }
+  shape.computeBoundingBox();
+  const edge = (tip + shape.boundingBox!.min.x) / 2;
+  expect(tip).toBeLessThan(edge);
+  const plants = new Group();
+  const mesh = new InstancedMesh(shape, new MeshBasicMaterial(), 2);
+  for (const [i, x] of [16, 0].entries()) {
+    mesh.setMatrixAt(i, new Matrix4().makeScale(1, 1.1, 1).setPosition(x, 0, -10));
+    mesh.setColorAt(i, new Color(i, 0, 0));
+  }
+  const original = rows(mesh);
+  addInstanceBatches(plants, mesh, 8, allowForWind);
+  expect(plants.children).toEqual([mesh]);
+  expect(mesh.intersectsFrustum(view(-4, edge))).toBe(true);
+  expect(rows(mesh)).toEqual([original[1]]);
+  const version = mesh.instanceMatrix.version;
+  expect(mesh.intersectsFrustum(view(-4, edge + 0.001))).toBe(true);
+  expect(mesh.instanceMatrix.version).toBe(version);
+  expect(mesh.intersectsFrustum(view(15, 17))).toBe(true);
+  expect(rows(mesh)).toEqual([original[0]]);
+  expect(mesh.intersectsFrustum(view(-4, edge))).toBe(true);
+  expect(rows(mesh)).toEqual([original[1]]);
 });

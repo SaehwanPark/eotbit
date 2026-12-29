@@ -2,7 +2,7 @@ import { Color, Group, InstancedMesh, Object3D, type Plane, type Texture } from 
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { Minerals } from './mineral';
 import type { Fragment } from './remains';
-import { addStoneBatches } from './stoneBatches';
+import { addInstanceBatches } from './instanceBatches';
 import { wash } from './rain';
 import { northBank, valleyAir, type AirColumn } from './mist';
 
@@ -89,7 +89,7 @@ export function outcrops(
         tint.setRGB(1.05 - 0.158 * earth, 1, 0.915 + 0.115 * earth).multiplyScalar(tone),
       );
     }
-    addStoneBatches(cliffs, batch);
+    addInstanceBatches(cliffs, batch, 8);
   }
   return cliffs;
 }
