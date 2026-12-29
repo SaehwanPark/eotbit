@@ -189,16 +189,26 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3): Pose {
   p.look.x -= twist * 3;
   p.look.y += 1.6 * Math.sin(tau * (phase - 0.15));
   p.look.z -= sway * 1.2;
-  // The hilt travels less than the chest. The weight of the tip counters
-  // the upper body's rising stroke after the passing foot.
-  const lag = Math.cos(Math.PI * (phase - 0.26));
-  p.grip.x += 0.045 * lag - 0.029 * run;
-  p.grip.y += 0.021 * sway + 0.002 - 0.038 * run;
-  p.grip.z += bob * 0.73 + 0.023 * Math.sin(tau * (phase - 0.105));
-  p.sword.premultiply(turn(5.1 * lag, 4.9 * Math.sin(tau * (phase - 0.25)), 4.5 * lag - 5.5 * run));
-  p.arms[1].pole.x -= 0.12 * lag;
-  p.arms[1].pole.z += 0.18 * counter;
-  p.arms[0].forward -= 0.025 * counter;
+  if (!guard) {
+    // Right support brings the left shoulder through. Carry the pommel
+    // across with it, then fold the right elbow back past the ribs.
+    const drive = Math.cos(Math.PI * (phase - 0.153));
+    const follow = Math.cos(Math.PI * (phase - 0.24));
+    const push = (sprint ? 1 : 0.67) * Math.max(0, -dir.y);
+    const extension = push * follow;
+    p.arms[0].forward += push * (0.032 + 0.021 * drive);
+    p.arms[1].forward += push * (0.048 - 0.015 * drive);
+    p.arms[1].lift -= push * 0.023 * drive;
+    p.arms[1].pole.set(-0.29 - 0.11 * extension, 0.46, -1);
+    p.arms[0].pole.z -= 0.12 * push * (1 - follow);
+    p.grip.x += 0.047 * push + 0.018 * extension + 0.22 * p.seat.x;
+    p.grip.y += 0.7 * p.seat.y - 0.018 * push - 0.084 * extension;
+    p.grip.z += 0.8 * bob - 0.034 * extension - 0.021 * push * Math.sin(tau * (phase - 0.14));
+    // Let the point trail the hands as they rebound from compression.
+    p.sword.premultiply(
+      turn(3 * extension, 9 * push + 5 * extension + 3 * Math.sin(tau * (phase - 0.14)), -6 * push),
+    );
+  }
   for (const side of sides) {
     const step = cycle(pace, side, phase, dir);
     p.feet[side.slot] = step.foot;
