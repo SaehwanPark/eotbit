@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.126.0 · 2026-12-28 · [#376](https://github.com/SaehwanPark/eotbit/pull/376)
+
+- [정면 방향을 알려 주는 작은 점](docs/graphics/return/aim.md)을 추가했습니다. 적을 고정하면 빈 마름모 하나로 바뀝니다. 메뉴를 열거나 시점 잠금이 풀리면 사라집니다.
+
 ## 0.125.0 · 2026-12-28 · [#375](https://github.com/SaehwanPark/eotbit/pull/375)
 
 - [옆으로 이동하고 피할 때](docs/graphics/return/strafe.md) 시점을 따라 정면을 유지합니다. 대시 도중 시점을 돌려도 이동 경로가 꺾이지 않습니다. 시점 잠금 후 표준 패드의 두 스틱과 전투 버튼을 쓸 수 있습니다.
