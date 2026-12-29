@@ -1,14 +1,13 @@
 import { expect, it } from 'vitest';
 import { Group, Mesh, Vector3 } from 'three';
 import { bladeBase, bladeLength, createBladeTrail } from '../../shell/visuals/bladeTrail';
-import { createSwordsman } from '../../shell/visuals/swordsman';
+import { courtPlayer, jointStudy } from '../../../tools/art/player';
 import { control, Controls } from '../../simulation/controls';
-import { World } from '../../simulation/worldRuntime';
 import { room } from '../simulation/room';
 
-function drill(z = 5) {
+async function drill(z = 5) {
   const session = room(z);
-  const actor = createSwordsman();
+  const actor = await courtPlayer(session.world);
   const { world } = session;
   const run = (ticks = 1) => {
     for (let n = 0; n < ticks; n++) {
@@ -22,8 +21,8 @@ function drill(z = 5) {
   return { ...session, point, tip, run };
 }
 
-it('질주하던 손에서 곧바로 시작해 1격을 왼쪽 골반 밖에서 제동한다', () => {
-  const { run, tap, input, world, point, tip } = drill();
+it('질주하던 손에서 곧바로 시작해 1격을 왼쪽 골반 밖에서 제동한다', async () => {
+  const { run, tap, input, world, point, tip } = await drill();
   input.set(control.forward, true);
   input.set(control.dodge, true);
   run(35);
@@ -84,8 +83,8 @@ it.each([
   [9, 2],
   [18, 2],
   [19, 1],
-])('1격 회복 뒤 %i틱을 기다리면 그때의 파지에서 %i격으로 들어간다', (wait, expected) => {
-  const { run, tap, point, tip, fighter, world } = drill();
+])('1격 회복 뒤 %i틱을 기다리면 그때의 파지에서 %i격으로 들어간다', async (wait, expected) => {
+  const { run, tap, point, tip, fighter, world } = await drill();
   tap(control.attack);
   run(27 + wait);
   const previous = point();
@@ -112,11 +111,12 @@ it.each([
 });
 
 it.each(['평지', '오르막', '낭떠러지'] as const)(
-  '%s의 3격은 검 끝 아래에 지면이 있을 때만 회복 첫 틱에 식는다',
-  (site) => {
-    const world = new World(2026, () => {}, 'field');
+  '6장 %s의 3격은 검 끝 아래에 지면이 있을 때만 회복 첫 틱에 식는다',
+  async (site) => {
+    const world = jointStudy(2026, 'field');
+    expect(world.field?.layout.stageId).toBe(6);
     const input = new Controls(),
-      actor = createSwordsman();
+      actor = await courtPlayer(world);
     const run = () => {
       world.advance(input);
       return actor.update(world);
@@ -128,6 +128,7 @@ it.each(['평지', '오르막', '낭떠러지'] as const)(
       input.clear();
       if (cliff) input.lookX = 393;
     }
+    if (site === '오르막') expect(world.ground).toBeGreaterThan(64);
     actor.update(world);
     for (const length of [27, 26]) {
       input.set(control.attack, true);

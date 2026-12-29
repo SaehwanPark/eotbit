@@ -1,3 +1,4 @@
+import { modelFiles } from '../../../../src/shell/visuals/modelCatalog';
 // Authoring poses for inspecting the delivered hinges against the Blender
 // surfaces. The HP threshold below is a fixture. It is not a game recording.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,7 +9,7 @@ import { Controls, control } from '../../../../src/simulation/controls';
 import { Bearing } from '../../../../src/shell/visuals/keeper/score';
 import { place } from '../../../../src/shell/visuals/keeper/pose';
 
-const bytes = readFileSync('public/assets/keeper.glb');
+const bytes = readFileSync('public/assets/' + modelFiles.keeper);
 const model = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
 const points = new Map<string, Vector3>();
 for (const node of model.nodes) {

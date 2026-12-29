@@ -54,10 +54,5 @@ export function readArmorKit(data: Awaited<ReturnType<typeof loadModel>>) {
 }
 
 export async function loadArmorKit() {
-  try {
-    return readArmorKit(await loadModel('windward.glb'));
-  } catch (error) {
-    console.warn('[model] windward.glb 기본 투구와 어깨판을 사용합니다.', error);
-    return null;
-  }
+  return readArmorKit(await loadModel('windward'));
 }

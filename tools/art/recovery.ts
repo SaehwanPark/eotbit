@@ -1,76 +1,41 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import type { Browser } from 'playwright-core';
-import { highlandJourney } from '../../src/domain/progression/journey';
+import { modelFiles } from '../../src/shell/visuals/modelCatalog';
+import { checkModels } from '../play/models';
 
-// 배포 문서에서 누락·파싱 실패를 각각 한 번만 주입한다. 다음 로드에서 정상 모델로 돌아와야 한다.
+// A valid, different model under a valid filename must fail before scene entry too.
 export async function checkModelRecovery(browser: Browser, home: string) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
-  const errors: string[] = [];
+  const page = await browser.newPage({
+    viewport: { width: 1920, height: 1080 },
+    deviceScaleFactor: 1,
+  });
+  const target = '**/assets/' + modelFiles.marker;
+  const other = await readFile('public/assets/' + modelFiles.drone);
   const warnings: string[] = [];
-  const loads: string[] = [];
-  page.on('response', (r) => {
-    const name = new URL(r.url()).pathname;
-    if (name.endsWith('.glb')) loads.push(name + ' ' + r.status());
+  page.on('console', (message) => {
+    if (message.text().includes('[model]')) warnings.push(message.text());
   });
-  page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (msg) => {
-    if (msg.text().startsWith('[model] ')) warnings.push(msg.text());
-    if (msg.type() === 'error' && msg.text().includes('WebGLProgram')) errors.push(msg.text());
-  });
-  page.setDefaultTimeout(12000);
   try {
-    for (const [query, file, selector] of [
-      ['field', 'gateway.glb', '#title-menu'],
-      ['training', 'slab.glb', '#resume'],
-      ['training', 'drone.glb', '#resume'],
-      ['field', 'drone.glb', '#title-menu'],
-      ['training', 'windward.glb', '#resume'],
-      ['field', 'windward.glb', '#title-menu'],
-    ] as const) {
-      const target = '/assets/' + file;
-      for (const test of ['missing', 'invalid', 'recovery']) {
-        warnings.length = loads.length = 0;
-        const status = test === 'missing' ? 404 : 200;
-        if (test !== 'recovery')
-          await page.route('**' + target, (route) => route.fulfill({ status, body: 'invalid' }), {
-            times: 1,
-          });
-        await page.goto(home + '?' + query);
-        await page.locator(selector).waitFor();
-        await page.waitForFunction(() => !!document.querySelector('canvas')?.getContext('webgl2'));
-        assert.deepEqual(
-          loads.filter((s) => s.startsWith(target + ' ')),
-          [target + ' ' + status],
-        );
-        assert.deepEqual(
-          warnings.map((s) => s.split(' ')[1]),
-          test === 'recovery' ? [] : [file],
-        );
-        assert(
-          !loads.some((s) =>
-            s.startsWith('/assets/' + (query === 'field' ? 'slab' : 'gateway') + '.glb '),
-          ),
-        );
-        const expected = query === 'field' ? 'gateway.glb' : 'slab.glb';
-        for (const name of [expected, 'drone.glb', 'windward.glb']) {
-          if (name !== file)
-            assert.deepEqual(
-              loads.filter((s) => s.startsWith('/assets/' + name + ' ')),
-              ['/assets/' + name + ' 200'],
-            );
-        }
-        assert.deepEqual(errors, []);
-      }
+    for (const status of [404, 200]) {
+      await page.route(
+        target,
+        (route) => route.fulfill({ status, body: status === 404 ? '' : other }),
+        { times: 1 },
+      );
+      await page.goto(home);
+      await page.locator('#load-retry').waitFor();
+      assert.match(await page.locator('#load-message').innerText(), /모델/);
+      assert.equal(await page.locator('canvas').getAttribute('data-models'), null);
+      assert.equal(await page.locator('#title-menu').count(), 0);
+      assert(warnings.some((s) => s.includes(modelFiles.marker)));
+      warnings.length = 0;
     }
-    const previous = JSON.stringify(highlandJourney(4));
-    await page.evaluate((raw) => localStorage.setItem('eotbit.highland', raw), previous);
-    loads.length = 0;
-    await page.goto(home);
-    await page.locator('#title-menu [data-action=continue]').waitFor();
-    assert(!loads.some((s) => s.startsWith('/assets/gateway.glb ')));
-    assert.equal(await page.evaluate(() => localStorage.getItem('eotbit.highland')), previous);
-    assert.deepEqual(errors, []);
-    console.log('GLB 누락·손상·복구, 훈련장·평원·기존 등반 저장별 로드 확인');
+    await page.locator('#load-retry').click();
+    await page.locator('#title-menu').waitFor();
+    await checkModels(page, 'windgap');
+    assert.deepEqual(warnings, []);
+    console.log('누락·다른 모델 차단과 정상 재시도 확인');
   } finally {
     await page.close();
   }

@@ -32,7 +32,7 @@ function bind(root: Group) {
 }
 
 export async function keeper(scene: Scene, world: World) {
-  const gltf = await loadModel('keeper.glb', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+  const gltf = await loadModel('keeper', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
   const root = gltf.scene;
   root.name = 'WindriseKeeper';
   const { points, links } = bind(root);

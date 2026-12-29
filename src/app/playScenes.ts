@@ -169,7 +169,7 @@ export function ruinsScene(world: World) {
 }
 
 export function setupScene(world: World, name: string) {
-  if (['rift', 'noon', 'night', 'complete'].includes(name)) return;
+  if (['climb', 'rift', 'noon', 'night', 'complete'].includes(name)) return;
   if (name === 'twins') {
     const b = world.field!.monolith;
     Object.assign(world, { x: b.x, z: b.z + 15, ground: b.ground });

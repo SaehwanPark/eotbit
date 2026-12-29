@@ -294,7 +294,7 @@ pnpm run play saber-monolith                         # 빔 완벽 흡수 → 돌
 pnpm run play tools/play/scenarios/saber-eclipse.json # 드론 3격과 돌격 경고 → 전환
 pnpm run play tools/play/scenarios/saber-compass.json # 등 뒤 탄·빔·돌격과 허공 공격
 pnpm run test:saber-audio                              # 험과 전환, 8채널에서 네 가지 우선음 확인
-pnpm run profile:saber                                 # Chrome 창에서 두 보스와 반복 3연타 측정
+pnpm run profile:saber                                 # 빛칼 효과음 신호 진단
 pnpm run play tools/play/scenarios/stride.json     # 측면 보행과 제동, 질주, 벽 충돌
 pnpm run play tools/play/scenarios/directions.json # 네 방향 피격
 pnpm run play   # 로컬 MCP로 37틱 이동·정지·시점 전환 재생
@@ -345,13 +345,15 @@ pnpm run test:build # 위에서 만든 dist를 Chrome에서 실행해 저장·�
 
 ### 로컬 AI 플레이
 
-`pnpm run play`는 창 없는 Playwright Chromium에서 [이동 시나리오](tools/play/scenarios/movement.json)를 한 번 실행하고 `.playtest/run-…/`에 캡처와 기록을 남깁니다. 기존 Chromium 셸을 쓰려면 `EOTBIT_CHROMIUM`에 실행 파일의 절대 경로를 지정합니다. 셸이 없으면 `pnpm exec playwright-core install --only-shell chromium`으로 준비할 수 있습니다. 별도 서버를 띄울 필요가 없습니다.
+[게임과 테스트의 장면 애셋](docs/contributing/current-assets.md)은 한 목록으로 관리합니다. `pnpm run test:models`로 누락·잘못된 파일·재시도와 실제 응답을 확인합니다. `pnpm run profile`과 개발용 `?stress`는 보통 1장을 처음부터 재생합니다. `profile:diagnostic`은 별도 기능 진단입니다. [성능 판정](docs/performance.md)은 M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실제 렌더 반환과 표시를 나눠 확인합니다.
+
+`pnpm run play`는 창 없는 Playwright Chromium에서 [새 게임 선택과 이동](tools/play/scenarios/sprint-pivot.json)를 한 번 실행하고 `.playtest/run-…/`에 캡처와 기록을 남깁니다. 기존 Chromium 셸을 쓰려면 `EOTBIT_CHROMIUM`에 실행 파일의 절대 경로를 지정합니다. 셸이 없으면 `pnpm exec playwright-core install --only-shell chromium`으로 준비할 수 있습니다. 별도 서버를 띄울 필요가 없습니다.
 
 다른 시나리오나 실패 기록은 `pnpm run play 경로/record.json`으로 재생합니다. 초기화 전후 비교가 필요할 때만 `--check-reset`을 추가합니다. [빛칼 효과음](tools/play/saberProfile.ts)은 `pnpm run profile:saber`로 선돌지기 한 장면에서 신호와 음소거를 확인합니다.
 
-MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`로 세션을 열고 `game_reset`으로 초기화합니다. 도구 기본값은 훈련장입니다. 필드는 `game_start`나 재생 파일에 `"mode": "field"`를 지정하며 초기화할 때 모드가 유지됩니다. `game_reset`은 새 브라우저 컨텍스트를 열고 `game_reload`는 같은 컨텍스트의 저장 기록을 다시 읽습니다. `game_input`으로 키·마우스를 보내고 `game_step`으로 60Hz 고정 틱을 진행합니다. `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
+MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 stdio 서버로 사용합니다. `game_start`로 세션을 열고 `game_reset`으로 초기화합니다. 기본은 새 게임의 바람마루입니다. 훈련장은 `game_start`나 재생 파일에 `"mode": "training"`을 명시합니다. 초기화할 때 모드가 유지됩니다. `game_reset`은 새 브라우저 컨텍스트를 열고 `game_reload`는 같은 컨텍스트의 저장 기록을 다시 읽습니다. `game_input`으로 키·마우스를 보내고 `game_step`으로 60Hz 고정 틱을 진행합니다. `game_observe`와 `game_capture`로 상태·이벤트와 화면을 확인합니다. `game_stop`은 브라우저와 임시 Vite 서버를 닫습니다. 제어기는 개발 빌드에서만 동작합니다.
 
-`pnpm run play tools/play/scenarios/eclipse.json`은 시드 2026에서 첫 구역 3콤보 → 선돌지기 → 중간 비석 강화 → 문 앞 비석 → 그늘바람 → 장 종료 → 보상 장착과 검은돌가 이동을 재현합니다. `eclipse-fall.json`은 문 밖에서 메아리를 회수해 재도전합니다.
+`pnpm run play tools/play/scenarios/eclipse.json`은 저장 호환용 1장 등반 지형과 시드 2026에서 첫 구역 3콤보 → 선돌지기 → 중간 비석 강화 → 문 앞 비석 → 그늘바람 → 장 종료 → 보상 장착과 검은돌가 이동을 재현합니다. `eclipse-fall.json`은 문 밖에서 메아리를 회수해 재도전합니다.
 
 일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 GitHub 이슈로 비동기 반영합니다.
 

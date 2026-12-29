@@ -1,3 +1,4 @@
+import { checkModels } from './models';
 import { quality, viewport, qualityQuery } from './display';
 import assert from 'node:assert/strict';
 import { openPlayBrowser } from './browser';
@@ -31,7 +32,7 @@ try {
   await server.listen();
   const origin = server.resolvedUrls!.local[0]!;
   for (const path of paths) {
-    const { seed, mode, initialSave, steps } = await readScenario(path);
+    const { seed, mode, scene, initialSave, steps } = await readScenario(path);
     assert(seed === 2026 && !steps.some((s) => s.reload));
     const training = mode === 'training';
     const ticks = steps.reduce((n, s) => n + s.ticks, 0);
@@ -57,12 +58,15 @@ try {
         '?segment=1&seed=' +
         seed +
         '&stress=' +
-        (training ? 'duel' : 'field') +
+        (training ? 'diagnostic-duel' : 'field') +
+        (scene ? '&scene=' + scene : '') +
+        (scene === 'rated' ? '&choose' : '') +
         qualityQuery,
       {
         waitUntil: 'domcontentloaded',
       },
     );
+    await checkModels(page, training ? 'training' : undefined);
     await page.waitForFunction(() => (window.__EOTBIT_SAMPLE__?.frames ?? 0) > 0);
     assert.equal(await page.locator('canvas').getAttribute('data-quality'), quality);
     const inputs = steps.map((s) => ({ input: s.input ?? [], ticks: s.ticks }));

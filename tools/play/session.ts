@@ -1,3 +1,4 @@
+import { checkModels } from './models';
 import type { Browser, Page } from 'playwright-core';
 import { openPlayBrowser } from './browser';
 import { createServer, type ViteDevServer } from 'vite';
@@ -23,6 +24,7 @@ export async function sendInput({ keyboard, mouse }: Page, event: DeviceInput) {
 }
 
 export class PlaySession {
+  // Older pixel probes use a fixed coordinate space. MCP, replay and profiles supply the actual target.
   constructor(private readonly viewport = { width: 1280, height: 720 }) {}
 
   private browser?: Browser;
@@ -33,9 +35,9 @@ export class PlaySession {
   private initialSave: string | undefined;
   private readonly releases = new Map<string, DeviceInput>();
   private seed = 0;
-  private mode: GameMode = 'training';
+  private mode: GameMode = 'field';
 
-  async start(seed: number, mode: GameMode = 'training', scene?: string, initialSave?: string) {
+  async start(seed: number, mode: GameMode = 'field', scene?: string, initialSave?: string) {
     await this.stop();
     this.mode = mode;
     this.scene = scene;
@@ -93,7 +95,9 @@ export class PlaySession {
     await page.goto(
       `http://127.0.0.1:${address.port}/?playtest&seed=${seed}&${this.mode}${this.scene ? '&scene=' + encodeURIComponent(this.scene) : ''}${qualityQuery}`,
     );
-    return this.waitForGame();
+    return this.waitForGame(
+      !this.initialSave && (!this.scene || this.scene === 'rated' || this.scene === 'episode'),
+    );
   }
 
   async reload() {
@@ -103,13 +107,20 @@ export class PlaySession {
     return this.waitForGame();
   }
 
-  private async waitForGame() {
+  private async waitForGame(fresh = false) {
     const page = this.page;
+    await checkModels(page, this.mode === 'training' ? 'training' : fresh ? 'windgap' : undefined);
     await page
       .waitForFunction(() => !!window.__EOTBIT_PLAY__, undefined, { timeout: 10000 })
       .catch((error: unknown) => {
         throw this.faults.length ? new Error(this.faults.join('\n')) : error;
       });
+    const size = await page.evaluate(() => {
+      const gl = document.querySelector('canvas')!.getContext('webgl2')!;
+      return [gl.drawingBufferWidth, gl.drawingBufferHeight, devicePixelRatio];
+    });
+    if (size[0] !== this.viewport.width || size[1] !== this.viewport.height || size[2] !== 1)
+      throw Error('실제 렌더 크기 불일치 ' + size.join('×'));
     const actual = await page.locator('canvas').getAttribute('data-quality');
     if (actual !== quality) throw Error('품질 설정 불일치');
     // Chrome은 새 문서에서 처음 수신한 좌표부터 movementX/Y를 계산한다.

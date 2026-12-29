@@ -33,18 +33,31 @@ function changeMode(mode: 'training' | 'field') {
 }
 const manual = import.meta.env.DEV && params.has('playtest');
 const profiling = import.meta.env.DEV && !manual && params.has('stress');
-const training = manual
-  ? !params.has('field')
-  : params.has('training') ||
-    (profiling && params.get('stress') !== 'field') ||
-    (import.meta.env.DEV && params.has('tune'));
+const profile = profiling ? params.get('stress') || 'play' : null;
 const segment = profiling && params.has('segment');
-const seed = manual || segment ? Number(params.get('seed')) >>> 0 : referenceSeed;
+const automatic =
+  profile === 'play' || (profile === 'field' && !segment && !params.has('external'));
+const diagnostic = profile === 'diagnostic-shots' || profile === 'diagnostic-duel';
+if (automatic && quality !== 'high') throw Error('실전 측정에는 High 화질이 필요합니다.');
+if (profiling && !automatic && !diagnostic && profile !== 'field')
+  throw Error('지원하지 않는 측정 장면입니다. 기본 실전은 ?stress로 시작하세요.');
+const training = profiling
+  ? diagnostic
+  : params.has('training') || (!manual && import.meta.env.DEV && params.has('tune'));
+const seed =
+  !automatic && (manual || segment) && params.has('seed')
+    ? Number(params.get('seed')) >>> 0
+    : referenceSeed;
 const saveKey = manual ? 'eotbit.dev.' + seed : profiling ? 'eotbit.profile.' + seed : undefined;
-const save = training ? null : new GameSave(() => window.localStorage, saveKey);
-const scene = manual || segment ? params.get('scene') : null;
-const episode = manual || segment ? scene === 'episode' || scene === 'rated' : !profiling;
-const previous = save?.read();
+const save = training
+  ? null
+  : new GameSave(() => (automatic ? window.sessionStorage : window.localStorage), saveKey);
+const scene =
+  !training && (manual || segment) && !automatic ? (params.get('scene') ?? 'rated') : null;
+const episode = !scene || scene === 'episode' || scene === 'rated';
+const stored = save?.read();
+const previous =
+  automatic || (manual && !params.has('field') && !params.has('scene')) ? null : stored;
 // 주소의 결투 번호는 한 번만 소비한다. 연습 중 새로고침하면 원래 비석에서 이어간다.
 const request = /^#duel-([0-9]+)(?:-(easy|normal|hard))?$/.exec(location.hash);
 const duel = request && previous?.completions ? duels[Number(request[1])] : undefined;
@@ -76,7 +89,7 @@ const { playSound, stop, sustain } = soundDirector(manual);
 const world = new World(
   saved?.seed ?? seed,
   (event) => {
-    if (manual) events.push(event);
+    if (manual || automatic) events.push(event);
     impact?.register(event);
     playSound(event, world);
     onEvent(event);
@@ -86,7 +99,7 @@ const world = new World(
   duel,
 );
 const choose = profiling
-  ? params.has('choose')
+  ? automatic || params.has('choose')
   : !activePrevious && episode && (!manual || scene === 'rated');
 if (world.campaign && choose && !save?.warning) {
   world.campaign.choice = 'start';
@@ -114,7 +127,7 @@ const { render, onEvent, memory, updateActor, inspect } = await createView(
   loading.completed,
 );
 const stress = profiling
-  ? (await import('./stress')).stressScene(world, memory, params.get('stress') || 'shots')
+  ? (await import('./stress')).stressScene(world, memory, diagnostic ? profile : 'field')
   : undefined;
 function finishEntry(playing = false) {
   if (!reloading) loading.ready(playing);
@@ -216,7 +229,7 @@ if (import.meta.env.DEV && stress) {
   };
 }
 connectInput(canvas, input, focus);
-if (import.meta.env.DEV && !manual && params.has('tune')) {
+if (import.meta.env.DEV && !manual && !profiling && params.has('tune')) {
   const { Pane } = await import('tweakpane');
   const pane = new Pane({ title: '훈련장 설정' });
   pane.addBinding(world.tuning, 'walkSpeed', { label: '이동 속도', min: 2, max: 7, step: 0.1 });
@@ -231,9 +244,13 @@ if (import.meta.env.DEV && !manual && params.has('tune')) {
 
 if (import.meta.env.DEV && scene && !previous && !episode)
   (await import('./playScenes')).setupScene(world, scene);
-if (stress && segment) {
+if (stress && (segment || automatic)) {
   stress.waiting = true;
   updateActor();
+}
+if (import.meta.env.DEV && automatic && stress) {
+  const { fieldReplay } = await import('./fieldReplay');
+  await fieldReplay(stress, world, events, params.has('hold'));
 }
 if (manual) {
   const { exposeSession } = await import('./playtest');
@@ -293,8 +310,12 @@ if (manual) {
     const delta = now - last;
     last = now;
     if (!title?.open && !guide.open && (!focus || focus.active)) {
+      const record = stress?.returned;
+      const entered = record ? performance.now() : 0;
       advance((focus?.elapsed(delta) ?? delta) / 1000);
+      const stepped = record ? performance.now() : 0;
       const draws = render();
+      record?.(now, entered, stepped, performance.now(), draws);
       finishEntry(focus?.mouse);
       stress?.rendered(draws);
     }

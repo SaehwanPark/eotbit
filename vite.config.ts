@@ -1,3 +1,4 @@
+import { currentModels } from './tools/modelAssets.ts';
 import { readFile } from 'node:fs/promises';
 import { defineConfig, type Plugin } from 'vite';
 import { readBuildLabel } from './tools/buildLabel.ts';
@@ -38,6 +39,23 @@ function gamePage(): Plugin {
       if (command === 'build') built = readBuildLabel(import.meta.dirname);
       return { define: { __EOTBIT_BUILD__: JSON.stringify(built) } };
     },
+    configureServer(server) {
+      // Generate on demand, outside the browser. No pilot or replay data ships in the game.
+      let raw: string | undefined;
+      server.middlewares.use('/__eotbit__/p0.json', async (_req, res, next) => {
+        try {
+          if (!raw) {
+            const planner = await server.ssrLoadModule('/tools/play/planP0.ts');
+            raw = planner['planP0']().raw;
+          }
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(raw);
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
     async transformIndexHtml(html) {
       const build = built ?? readBuildLabel(import.meta.dirname);
       const credits = await creditsText();
@@ -52,7 +70,7 @@ function gamePage(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [gamePage()],
+  plugins: [gamePage(), currentModels(import.meta.dirname)],
   server: { host: '127.0.0.1' },
   preview: { host: '127.0.0.1' },
   build: {

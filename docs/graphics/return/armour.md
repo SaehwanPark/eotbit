@@ -34,7 +34,7 @@ M3 Max · 설치된 Chrome 159.0.8154.113 · Playwright · 1280×720 DPR 1 high 
 
 ## 원본과 배포
 
-[파일별 SHA-256](armour.sha256). 망토가 달린 [v6 편집 원본](../../../art/rebuild/fighter/windrise-v6.blend)과 [당시 GLB](../../../public/assets/windrise.glb)를 그대로 보존한다. 새 리그는 WindRoot 포함 38관절, 동작 9개, 재질 17개, 768×768 지도 27개, 삼각형 274,555개다. 런타임의 [모델 연결](../../../src/shell/visuals/windrise/skin.ts)과 [실시간 자세](../../../src/shell/visuals/windrise/motion.ts)가 이를 사용한다.
+[파일별 SHA-256](armour.sha256). 망토가 달린 [v6 편집 원본](../../../art/rebuild/fighter/windrise-v6.blend)과 [당시 GLB](https://github.com/SaehwanPark/eotbit/blob/fe74f3abafe154c1fa73d25a7d5f3e88cc87734d/public/assets/windrise.glb)를 그대로 보존한다. 새 리그는 WindRoot 포함 38관절, 동작 9개, 재질 17개, 768×768 지도 27개, 삼각형 274,555개다. 런타임의 [모델 연결](../../../src/shell/visuals/windrise/skin.ts)과 [실시간 자세](../../../src/shell/visuals/windrise/motion.ts)가 이를 사용한다.
 
 Blender 5.3.1에서 R3과 위상이 같은 정점의 바인딩 변위는 최대 0.005mm였다. 편집 원본을 다시 열어 사건과 끝 키를 대조한 행렬 성분 차이는 최대 0.000014다. 압축 전 GLB를 Blender로 다시 읽은 관절 위치 차이는 최대 0.0065mm다. 최종 GLB 검증에서 오류·경고가 없었다. 검증기가 지원하지 않는 Meshopt 확장은 디코더로 스킨을 풀고 실제 Chrome에서 확인했다.
 

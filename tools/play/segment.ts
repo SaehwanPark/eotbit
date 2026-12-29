@@ -16,7 +16,7 @@ const { seed, mode, scene, initialSave, steps } = await readScenario(source);
 assert(from < to && to <= steps.reduce((n, s) => n + s.ticks, 0));
 assert(!steps.some((step) => step.reload), '새로고침 없는 한 구간을 지정하세요.');
 const params = new URLSearchParams({
-  stress: mode === 'training' ? 'duel' : 'field',
+  stress: mode === 'training' ? 'diagnostic-duel' : 'field',
   segment: '1',
   seed: String(seed),
 });
@@ -32,8 +32,6 @@ async function prepare(page: Page, origin: string) {
   });
   await page.addInitScript(
     ({ key, raw }) => {
-      localStorage.setItem('eotbit.bgmMuted', '1');
-      localStorage.setItem('eotbit.effectsMuted', '1');
       if (raw) localStorage.setItem(key, raw);
     },
     { key: 'eotbit.profile.' + seed, raw: JSON.stringify(initialSave) },
@@ -109,7 +107,7 @@ async function measure(page: Page, origin: string) {
         shots: m.shots,
         frames: frames.length,
         fps: (frames.length * 1000) / (prev - start),
-        p95: frames[Math.floor(frames.length * 0.95)]!,
+        p95: frames[Math.ceil(frames.length * 0.95) - 1]!,
         over25: frames.filter((n) => n > 25).length,
         draws,
         ...m.memory,

@@ -16,10 +16,7 @@ export function inGame(m: Matrix4) {
 type Link = { bone: Bone; parent?: Link; bind: Matrix4; inverse: Matrix4; world: Matrix4 };
 
 export async function loadSkin() {
-  const gltf = await loadModel(
-    'windrise-armour.glb',
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-  );
+  const gltf = await loadModel('fighter', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
   const joints = new Map<string, Link>();
   const meshes = new Map<string, SkinnedMesh>();
   gltf.scene.traverse((child) => {

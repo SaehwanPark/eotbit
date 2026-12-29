@@ -38,27 +38,22 @@ export const hoverHeight = (tick: number, enemy: Enemy) =>
   enemy.heightAt(tick) + 0.09 * Math.sin(tick * 0.052 + enemy.id);
 
 async function loadArmor() {
-  try {
-    const data = await loadModel('drone.glb');
-    const shells = [part(data, 'DroneShell'), part(data, 'DroneShift')];
-    for (const mesh of shells) {
-      if (
-        mesh.position.lengthSq() > 1e-8 ||
-        mesh.scale.distanceToSquared({ x: 1, y: 1, z: 1 }) > 1e-8 ||
-        Math.abs(mesh.quaternion.w) < 0.99999 ||
-        !mesh.geometry.hasAttribute('uv') ||
-        !mesh.geometry.hasAttribute('color')
-      )
-        throw Error('드론 외장 피벗·UV·색 오류');
-    }
-    return shells;
-  } catch (error) {
-    console.warn('[model] drone.glb 기본 드론 외장을 사용합니다.', error);
-    return null;
+  const data = await loadModel('drone');
+  const shells = [part(data, 'DroneShell'), part(data, 'DroneShift')];
+  for (const mesh of shells) {
+    if (
+      mesh.position.lengthSq() > 1e-8 ||
+      mesh.scale.distanceToSquared({ x: 1, y: 1, z: 1 }) > 1e-8 ||
+      Math.abs(mesh.quaternion.w) < 0.99999 ||
+      !mesh.geometry.hasAttribute('uv') ||
+      !mesh.geometry.hasAttribute('color')
+    )
+      throw Error('드론 외장 피벗·UV·색 오류');
   }
+  return shells;
 }
 
-function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>>, lens: boolean) {
+function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>> | null) {
   const rim = new MeshBasicMaterial();
   const core = new Mesh(
     black ? new OctahedronGeometry(0.37) : new IcosahedronGeometry(0.31, 1),
@@ -137,7 +132,7 @@ function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>
       new Mesh(
         mergeGeometries([
           mergeGeometries(lights).toNonIndexed(),
-          ...(lens ? [] : [new OctahedronGeometry(0.125).translate(0, 0, 0.365)]),
+          new OctahedronGeometry(0.125).translate(0, 0, 0.365),
         ]),
         rim,
       ),
@@ -178,7 +173,7 @@ export async function createDrones(scene: Scene, world: World, watch?: Watch | n
     return mesh;
   }
   function packParts(black: boolean) {
-    const { fixed, joint } = shellParts(black, shells, align);
+    const { fixed, joint } = shellParts(black, shells);
     return [
       ...fixed.map((model) => ({ mesh: batch(model), followsWing: false })),
       ...joint.map((model) => ({ mesh: batch(model), followsWing: true })),

@@ -2,9 +2,8 @@ import assert from 'node:assert/strict';
 import { openPlayBrowser } from '../play/browser';
 import { Box3, Matrix4, Mesh, PerspectiveCamera, Triangle, Vector2, Vector3 } from 'three';
 import { Controls } from '../../src/simulation/controls';
-import { World } from '../../src/simulation/worldRuntime';
 import { positionCamera } from '../../src/shell/engine/cameraRig';
-import { fittedPlayer, press, sparring } from './player';
+import { courtPlayer, jointStudy, press, sparring } from './player';
 import { readScenario } from '../play/scenario';
 import { clothPoints } from './clothPoints';
 import { cuttingTest, measureGrip, triangles } from './hilt';
@@ -24,9 +23,11 @@ try {
         ? source
         : 'tools/play/scenarios/' + source + '.json',
     );
-    assert(!scene && !initialSave);
-    const world = new World(seed, () => {}, mode);
-    const actor = await fittedPlayer();
+    assert((!scene || scene === 'climb') && !initialSave);
+    // Reuse input only. The cloak is evaluated in the official training room or chapter 6.
+    const world = jointStudy(seed, mode);
+    const diagnostic = { rig: 'Windward', stage: world.field?.layout.stageId ?? 'training' };
+    const actor = await courtPlayer(world);
     const keys = new Controls();
     const find = (name: string) => {
       const item = actor.root.getObjectByName(name);
@@ -227,6 +228,7 @@ try {
         Math.max(...live.map((row) => row[key]));
       console.log(
         JSON.stringify({
+          diagnostic,
           source,
           ticks: live.length,
           contacts: live.reduce((n, r) => n + r.rests, 0),
@@ -249,7 +251,7 @@ try {
           cloth: live.filter((r) => r.hemFloor < 0 || r.legs.length).length,
         }),
       );
-    } else console.log(JSON.stringify({ source, rows }));
+    } else console.log(JSON.stringify({ diagnostic, source, rows }));
     for (const r of rows)
       if (r.hp > 0) assert(r.grip < 1e-4 && !r.touch, source + ' ' + r.tick + ' 파지·팔 관통');
     if (process.argv.includes('--limits')) {

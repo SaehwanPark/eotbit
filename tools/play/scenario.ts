@@ -18,7 +18,7 @@ const setupName = z.string().regex(/^[a-z0-9-]+$/);
 const scenarioSchema = z.object({
   seed: seedSchema,
   scene: sceneSchema.optional(),
-  mode: modeSchema.default('training'),
+  mode: modeSchema.default('field'),
   initialSave: z.record(z.string(), z.json()).optional(),
   expedition: z
     .enum([
@@ -187,7 +187,18 @@ export async function readScenario(source: string) {
   return {
     seed: parsed.seed,
     initialSave: parsed.initialSave,
-    scene: parsed.scene,
+    scene:
+      parsed.scene ??
+      ([
+        'journey',
+        'main-route',
+        'journey-skip',
+        'main-route-skip',
+        'journey-rush',
+        'main-route-rush',
+      ].includes(source)
+        ? 'climb'
+        : undefined),
     mode: parsed.mode,
     steps: [...setup, ...parsed.steps],
   };

@@ -1,5 +1,7 @@
 # G23 · 일곱 장과 열다섯 결투의 출시 점검
 
+> 이전 배포본의 검증 기록이다. 당시 모델 경로와 명령은 [과거 커밋](https://github.com/SaehwanPark/eotbit/tree/fe74f3abafe154c1fa73d25a7d5f3e88cc87734d)에서만 사용한다. 현재 게임과 테스트는 [현행 애셋 목록](../contributing/current-assets.md)을 따른다.
+
 > **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
 
 처음 저장을 만든 플레이어가 일곱 장을 돌아 엔딩을 보고 새 회차를 시작할 수 있는지, 다시 연 결투에서 같은 전조와 표적을 읽을 수 있는지 확인한다. [G02 기준선](baseline.md), [G16 바람마루](launch.md), [검은돌가](return.md), [붉은 협곡](mine.md), [눈먼 설원](snow.md), [잠긴 왕도](flood.md), [하늘의 묘지](sky.md), [엇빛의 틈](rift.md)을 차례로 대조한다.

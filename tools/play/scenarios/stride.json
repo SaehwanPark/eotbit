@@ -1,4 +1,5 @@
 {
+  "mode": "training",
   "seed": 2026,
   "steps": [
     { "input": [{ "kind": "key", "code": "KeyD", "down": true }], "ticks": 12, "capture": true },

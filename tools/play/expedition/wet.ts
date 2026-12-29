@@ -34,5 +34,9 @@ export function wetBlade(field: boolean) {
   add(1, 'white', change);
   add(4, 'white');
   add(15, 'white');
-  return { seed: 2026, ...(field ? { mode: 'field', scene: 'episode' } : {}), steps };
+  return {
+    seed: 2026,
+    ...(field ? { mode: 'field', scene: 'episode' } : { mode: 'training' }),
+    steps,
+  };
 }

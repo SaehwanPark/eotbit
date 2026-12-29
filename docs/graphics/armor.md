@@ -1,5 +1,7 @@
 # G09 · 검사의 투구와 어깨
 
+> 이전 배포본의 검증 기록이다. 당시 모델 경로와 명령은 [과거 커밋](https://github.com/SaehwanPark/eotbit/tree/fe74f3abafe154c1fa73d25a7d5f3e88cc87734d)에서만 사용한다. 현재 게임과 테스트는 [현행 애셋 목록](../contributing/current-assets.md)을 따른다.
+
 > **역사 기록 — 현행 실행 지시 아님.** 아래 당시의 후속/합격/도구·테스트 지시는 완료 또는 기각된 단계의 관찰·기능 계약 근거다. 현행 제작/인수는 [R1–R8](absolute-rebuild.md) 및 [개발 원칙](../contributing/engineering.md), 전체 이력은 [색인](../history/README.md)을 따른다.
 
 > 아래의 환경별 반복·수치 한도·성능 배점은 당시 비교 기록이다. [현 단계](baseline.md#현-단계-통과-기준)에는 표준 플레이에서 정상 동작과 시각·음향만 판단한다. 성능 진단은 실제 문제 발생 시 별도 작업으로 미룬다.

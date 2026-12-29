@@ -153,7 +153,7 @@ function finish(
 }
 
 export async function atelier(fighter: Vector3) {
-  const gltf = await loadModel('watch.glb', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+  const gltf = await loadModel('watch', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
   const sky = opening();
   return function dress(enemy: FieldEnemy) {
     const role = enemy.spawn.role;

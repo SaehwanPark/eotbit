@@ -377,7 +377,9 @@
         console.error(error);
         document.getElementById('load-track').hidden = true;
         document.getElementById('load-message').textContent =
-          '게임을 시작할 수 없습니다. 연결과 그래픽 설정을 확인해 주세요.';
+          error instanceof Error && error.message.startsWith('[model]')
+            ? '게임 모델을 불러오지 못했습니다. 파일과 연결을 확인하고 다시 시도해 주세요.'
+            : '게임을 시작할 수 없습니다. 연결과 그래픽 설정을 확인해 주세요.';
         document.getElementById('load-retry').hidden = false;
       });
     </script>

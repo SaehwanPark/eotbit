@@ -102,7 +102,7 @@ function checkSignals(source: string, track: readonly ContactSample[]) {
 // 123틱에 이미 받은 탄이다. 다음 틱의 조준 방향과 다시 그린 횟수가 궤적을 바꾸면 안 된다.
 async function checkTurn(game: PlaySession) {
   const capture = async (x: number, hit: number) => {
-    await game.start(22);
+    await game.start(22, 'training');
     await game.input([{ kind: 'button', button: 'right', down: true }]);
     const guard = await game.observe(hit);
     const type = hit === 123 ? 'ABSORB' : 'PIERCE';

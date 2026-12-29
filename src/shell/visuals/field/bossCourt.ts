@@ -18,7 +18,6 @@ import type { Boss } from '../../../simulation/bosses/boss';
 import type { Field } from '../../../simulation/field/field';
 import type { World } from '../../../simulation/worldRuntime';
 import { Facets } from '../facets';
-import { loadModel, part } from '../model';
 
 function paving(radius: number) {
   const marks = new Facets();
@@ -65,7 +64,7 @@ function paving(radius: number) {
   return marks.mesh();
 }
 
-export function gate(eaves = false) {
+function gate() {
   const parts = new Facets();
   const box = new BoxGeometry();
   const pose = new Object3D();
@@ -93,25 +92,13 @@ export function gate(eaves = false) {
     piece(x, 7.51, 1.46, 0.17, 1.26, 0x7c979f);
     piece(side * 4.8, 7.86, 4.7, 0.57, 1.35, 0x2c4759, side * -0.07);
     piece(side * 3.8, 8.49, 4.62, 0.46, 1.1, 0x66848b, side * -0.07);
-    if (eaves) {
-      // 기존 부조 뒤로 두 겹을 포개고 위쪽 돌만 길게 내민다.
-      piece(side * 6.2, 8.67, 4.4, 0.72, 1.24, 0x304853);
-      piece(side * 6.9, 9.24, 6.6, 0.52, 1.44, 0x5e767c);
-    }
   }
-  if (eaves) {
-    // 회전한 다음 세로로만 늘려 마름모 양옆으로 보이는 하늘의 폭을 지킨다.
-    box.rotateZ(Math.PI / 4);
-    piece(0, 9.16, 1.14, 1.8, 0.48, 0x263e49);
-    piece(0, 9.16, 0.7, 1.1, 0.5, 0x9cbebd);
-  } else {
-    piece(0, 8.8, 1.14, 1.14, 0.48, 0x324b58, Math.PI / 4);
-    piece(0, 8.8, 0.7, 0.7, 0.5, 0x73babe, Math.PI / 4);
-  }
+  piece(0, 8.8, 1.14, 1.14, 0.48, 0x324b58, Math.PI / 4);
+  piece(0, 8.8, 0.7, 0.7, 0.5, 0x73babe, Math.PI / 4);
   return parts.mesh();
 }
 
-function revealBoots(material: MeshBasicMaterial, gorge: boolean) {
+function revealBoots(material: MeshBasicMaterial) {
   const shins = new Vector3();
   material.onBeforeCompile = (shader) => {
     shader.uniforms['shins'] = { value: shins };
@@ -134,23 +121,18 @@ function revealBoots(material: MeshBasicMaterial, gorge: boolean) {
         '#include <color_fragment>',
         `#include <color_fragment>
         if (gl_FrontFacing) diffuseColor.a *= smoothstep(.52, 1.35, length(vSightOffset));
-        ${
-          gorge
-            ? `
         // Leave the playable radius on the ground. Only the part of the
         // boundary within reach should rise above it like a curtain.
         float nearEdge = 1.-smoothstep(2.7,12.7,frontier.x);
         float air = smoothstep(.05,.89,frontier.y);
         float wake=exp(-frontier.y*9.1);
-        diffuseColor.a *= mix(.434*wake,1.-.49*air,nearEdge);`
-            : ''
-        }`,
+        diffuseColor.a *= mix(.434*wake,1.-.49*air,nearEdge);`,
       );
   };
   return shins;
 }
 
-export async function createBossCourt(
+export function createBossCourt(
   scene: Scene,
   field: Field,
   boss: Boss,
@@ -163,22 +145,12 @@ export async function createBossCourt(
     field.layout.generatorVersion === plainVersion &&
     field.layout.stageId === 1 &&
     boss.kind === 'monolith';
-  const pillars = crest ?? gate(firstGate);
+  if (firstGate && !crest) throw Error('[model] 바람마루 선돌지기 문 누락');
+  const pillars = crest ?? gate();
   const angle = Math.atan2(entry.x - arena.x, entry.z - arena.z);
   pillars.position.set(entry.x, arena.elevation, entry.z);
   pillars.rotation.y = angle;
   if (pillars instanceof Mesh) pillars.material.clippingPlanes = [foreground];
-  // 기존 문과 같은 원점·회전·전경 절단면을 적용한다. 부조가 없어도 문의 위치와 통로는 남는다.
-  if (firstGate && !crest) {
-    try {
-      const relief = part(await loadModel('gateway.glb'), 'Gateway');
-      relief.material.clippingPlanes = [foreground];
-      relief.receiveShadow = true;
-      pillars.add(relief);
-    } catch (error) {
-      console.warn('[model] gateway.glb fallback', error);
-    }
-  }
   // The actual edge is the only luminous ground band here. The
   // fitted stone dial replaces the old decorative concentric rings.
   const edge = arena.flatRadius - 0.6;
@@ -209,7 +181,7 @@ export async function createBossCourt(
     }),
   );
   boundary.position.set(arena.x, arena.elevation + 0.43, arena.z);
-  const shins = firstGate ? revealBoots(boundary.material, !!crest) : null;
+  const shins = firstGate ? revealBoots(boundary.material) : null;
   scene.add(pillars, marks, boundary);
   // 들머리에서 봤던 일식이 정상의 문 바로 위에 남는다.
   if (boss.kind === 'eclipse' && field.layout.stageId === 1) {

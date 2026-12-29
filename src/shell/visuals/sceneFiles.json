@@ -1,0 +1,25 @@
+{
+  "models": {
+    "fighter": "windrise-armour.glb",
+    "keeper": "keeper.glb",
+    "cairns": "windgap/cairns.glb",
+    "marker": "windgap/marker.glb",
+    "watch": "watch.glb",
+    "drone": "drone.glb",
+    "court": "slab.glb",
+    "windward": "windward.glb"
+  },
+  "surfaces": {
+    "front": "assets/windgap/front.webp",
+    "flags": "assets/windgap/flags.webp",
+    "scale": "assets/windgap/scale.webp",
+    "pores": "assets/windgap/pores.webp",
+    "grit": "assets/windgap/grit.webp",
+    "scree": "assets/windgap/scree.webp",
+    "ochre": "assets/windgap/ochre.webp",
+    "sky": "highland/overcast_soil_puresky_1k.hdr",
+    "stone": "highland/stone_tiles_02_diff_1k.jpg",
+    "normal": "highland/stone_tiles_02_nor_gl_1k.jpg",
+    "grass": "highland/rocky_terrain_02_diff_1k.jpg"
+  }
+}

@@ -14,6 +14,8 @@ export class GameClient {
     if (executable) env['EOTBIT_CHROMIUM'] = executable;
     const quality = process.env['EOTBIT_QUALITY'];
     if (quality) env['EOTBIT_QUALITY'] = quality;
+    const height = process.env['EOTBIT_HEIGHT'];
+    if (height) env['EOTBIT_HEIGHT'] = height;
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: ['--import', 'tsx', 'tools/play/server.ts'],

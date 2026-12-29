@@ -1,3 +1,4 @@
+import { checkModels } from './models';
 import { sceneJourney } from '../../src/app/playScenes';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
@@ -57,6 +58,7 @@ const executablePath = process.env['EOTBIT_CHROMIUM'];
 const browser = await chromium.launchPersistentContext('', {
   viewport: { width: 1280, height: 720 },
   headless: false,
+  args: ['--mute-audio'],
   ...(executablePath ? { executablePath } : { channel: 'chrome' }),
 });
 try {
@@ -64,6 +66,7 @@ try {
   await page.bringToFront();
   page.setDefaultTimeout(6000);
   await page.goto(server.resolvedUrls!.local[0] + '?training', { waitUntil: 'networkidle' });
+  await checkModels(page, 'training');
   const sample = () => page.evaluate(() => window.focusProbe());
   const overlay = page.locator('#resume');
   const resume = async (button: 'left' | 'middle' | 'right') => {
