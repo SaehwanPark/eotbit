@@ -12,7 +12,7 @@
 
 ## 다음 모션 품질 단계 · Kimodo로 검사의 전신 동작 제작
 
-[M3 Max 감사와 통과 조건](graphics/kimodo.md)에 따라 먼저 현행 리그에서 검을 든 옆걸음 한 걸음과 정지만 검증한다. NVIDIA Kimodo-SOMA-RP-v1.2는 오프라인 제작 후보이며 접근 권한·MPS 실행·배포는 미확인이다. 감사 후 Dot 검수를 거쳐 별도 Astra 세션에서 시작한다. [#398 오프라인 검증](https://github.com/SaehwanPark/eotbit/issues/398) 통과 뒤에만 [#399 실제 새 게임 비교](https://github.com/SaehwanPark/eotbit/issues/399)를 진행한다. 개선이 명확하지 않으면 현행을 유지한다. #303·#311 절대 미감 인수는 별도로 보류한다.
+[M3 Max 감사와 통과 조건](graphics/kimodo.md)에 따라 먼저 현행 리그에서 검을 든 옆걸음 한 걸음과 정지만 검증한다. NVIDIA Kimodo-SOMA-RP-v1.2는 오프라인 제작 후보이며 접근 권한·MPS 실행·배포는 미확인이다. [합성 바인드 왕복](graphics/kimodo.md)은 통과했다. Meta 인코더의 기존 승인과 이용 근거가 미확인이라 생성 전 중단했다. [#398 오프라인 검증](https://github.com/SaehwanPark/eotbit/issues/398) 통과 뒤에만 [#399 실제 새 게임 비교](https://github.com/SaehwanPark/eotbit/issues/399)를 진행한다. 개선이 명확하지 않으면 현행을 유지한다. #303·#311 절대 미감 인수는 별도로 보류한다.
 
 통과하면 검을 든 휴식·걷기·조깅·질주·좌우 이동으로 제작을 넓힌다. W의 5m/s 조깅과 걷기를 따로 검수한다. 이후 사이드 대시, 첫 베기와 회수, 막기 등 게임 고유 동작에도 같은 절차를 적용할지 결정한다.
 
