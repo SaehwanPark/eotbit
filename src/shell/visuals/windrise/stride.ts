@@ -98,8 +98,8 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
     const reach = (run ? 0.05 : 0.044) * track;
     along = path(t, [
       from,
-      from - speed * 0.131 * track,
-      from - speed * 0.117 * track,
+      from - speed * (run ? 0.186 : 0.131) * track,
+      from - speed * (run ? 0.16 : 0.117) * track,
       from * 0.58,
       -0.085 * track,
       to * 0.34,
