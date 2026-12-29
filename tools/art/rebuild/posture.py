@@ -4,13 +4,14 @@ Coordinates are world metres. The figure faces -Y and its left side is +X.
 A frame maps a point in the approved neutral figure to its fitted position.
 """
 
+import json
 from dataclasses import dataclass
 from math import atan2, degrees, radians, sqrt
 
-from mathutils import Matrix, Vector
-
 from handle import grasp_matrix
+from mathutils import Matrix, Vector
 from sleeve import ELBOW, SHOULDER, WRIST
+from surfaces import ROOT
 from trousers import ANKLE, HIP, KNEE
 
 X = Vector((1, 0, 0))
@@ -21,6 +22,7 @@ CHEST = Vector((0, 0.006, 1.374))
 CHIN = Vector((0, 0.012, 1.727))
 CENTRE = Vector((0, 0.008, 1.035))
 SIDES = ((1, "L"), (-1, "R"))
+SKIRT_PIN = (0.087, 0.155, 1.114)
 
 
 def at_side(point, sign):
@@ -41,6 +43,29 @@ def about(pivot, target, turn):
 
 def blend(a, b, t):
     return a.to_quaternion().slerp(b.to_quaternion(), t).to_matrix()
+
+
+def skirt(waist, thigh, sign):
+    # The rear leaves fan from the inboard pin. Sharing the front hip
+    # hinge drags the far edge forward through the seat in a crouch.
+    pin = at_side(SKIRT_PIN, sign)
+    axis = (at_side(KNEE, sign) - at_side(HIP, sign)).normalized()
+    down = waist.to_3x3().transposed() @ (thigh.to_3x3() @ axis)
+    open_angle = min(1, abs(down.y + 0.07) + abs(down.x - sign * 0.14))
+    angle = rotation(0, 12 * open_angle, -sign * 5 * open_angle)
+    return about(pin, waist @ pin, waist.to_3x3() @ angle)
+
+
+def rear_fit():
+    """Read the column-major R3 carry and fit the new rear hinge to each leg."""
+    record = json.loads((ROOT / "docs/graphics/r3/rear-fit.json").read_text())
+    frames = {
+        name: Matrix([flat[i : i + 4] for i in range(0, 16, 4)]).transposed()
+        for name, flat in record.items()
+    }
+    for sign, label in SIDES:
+        frames["Skirt." + label] = skirt(frames["Waist"], frames["Thigh." + label], sign)
+    return frames
 
 
 def project(v, axis):
@@ -164,6 +189,7 @@ def legs(study, frames, soles, gaps):
         clearance = study.leaves[0 if sign == 1 else 1]
         flare = rotation(0, 0, -sign * (ease * 2.1 + flex * 5.4 + clearance))
         frames["HipFlap." + label] = about(pivot, hinge, blend(waist, thigh, 0.17) @ flare)
+        frames["Skirt." + label] = skirt(waist, thigh, sign)
 
 
 def blade_frame(study):
@@ -233,13 +259,15 @@ def arms(study, frames, contacts, gaps):
         lift_out = lift_out * lift_out * (3 - 2 * lift_out)
         for family, f in (("Clavicle", 0.34), ("Outer", 0.63), ("Inner", 0.86)):
             centre = (rib @ shoulder).lerp(top, 0.86 if family == "Clavicle" else 1.0)
+            if family == "Clavicle":
+                centre += q @ Vector((side * 0.17, 0.16, 0)) * max(0, forward)
             centre += (
-                q @ Vector((side * (0.026 + 0.031 * reach), 0.038 - 0.032 * reach, -0.017)) * lift_out
+                q @ Vector((side * (0.042 + 0.031 * reach), 0.038 - 0.032 * reach, -0.017)) * lift_out
             )
             centre += q @ X * (side * (0.006 + 0.006 * max(0, rise + 0.52)) * (1 - lift_out))
             hinge = q.slerp(swing, min(1, f * 1.095) * (1 - lift_out)).to_matrix()
-            # The raised lames nest towards the back of the shoulder.
-            opened = hinge @ rotation(side * 38 * lift_out, 10 * lift_out, side * (64 + 19 * f) * lift_out)
+            # Fold out without turning the new rear return into the armpit.
+            opened = hinge @ rotation(0, 10 * lift_out, side * (64 + 19 * f) * lift_out)
             frames[family + "." + label] = about(shoulder, centre, opened)
 
 

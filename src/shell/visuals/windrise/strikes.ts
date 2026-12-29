@@ -25,8 +25,7 @@ function pass(a: Pose, b: Pose, t: number, mid: Triple, edge: Quaternion) {
     steel = ease(0.065, 0.985, t);
   // The turn of the rib-cage catches the broad panel before the hands
   // cross it. The hanging weight still has to follow through the spring.
-  const hem = b.cutFold > a.cutFold ? ease(0.035, 1.04, t) : ease(0.22, 1.31, t);
-  const p = blend(a, b, drive, chest, hands, steel, drive, hem);
+  const p = blend(a, b, drive, chest, hands, steel, drive);
   const bow = midpoint(a.grip, b.grip, mid);
   p.grip.addScaledVector(bow, 4 * hands * (1 - hands));
   p.sword.copy(a.sword).slerp(edge, steel).slerp(edge.clone().slerp(b.sword, steel), steel);
@@ -64,7 +63,6 @@ function first(from: Pose, t: number) {
   load.grip.set(-0.359, -0.309, 1.518);
   load.sword = blade([-0.62, -0.26, 0.743]);
   load.seat.set(-0.078, 0.037, 0.906);
-  load.draft.set(18, 9, -5);
   load.arms[0].pole.set(0.33, -0.94, -0.18);
   const drawn = blend(
     from,
@@ -76,7 +74,6 @@ function first(from: Pose, t: number) {
   );
   drawn.grip.y -= 0.121 * Math.sin(Math.PI * ease(0, 4.8, t));
   const stop = lowGuard();
-  stop.draft.copy(load.draft);
   const p = pass(
     drawn,
     stop,
@@ -85,10 +82,8 @@ function first(from: Pose, t: number) {
     blade([-0.15, -0.979, -0.096]),
   );
   // The back of the turning torso sweeps right as the hands travel left.
-  // Let the ribs unwind ahead of the cloth when the guard returns.
-  p.cutFold = 0;
-  p.firstFold = ease(0, 11, t);
-  p.firstTurn = 1 - 0.18 * ease(16, 28, t);
+  // Mark the turn until the pommel has passed the buckle on recovery.
+  p.firstTurn = 1;
   openStance(from, p, t);
   // Load the outside knee, then bring the pommel forward under the
   // left elbow. The point trails as the leading shoulder opens again.

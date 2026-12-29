@@ -27,7 +27,6 @@ export function flight(from: Pose, world: World, time: number) {
     foot([-0.204, 0.032 - 0.232 * top, 0.245 + 0.16 * top, -4, 48 - 21 * top, -11]),
   ];
   p.leaves = [-0.5, -3.3];
-  p.draft.set(37 + 21 * top, 45, -17);
   p.power = 0.54;
   const air = blend(
     from,
@@ -60,7 +59,6 @@ function extend(p: Pose, t: number) {
   p.seat.x = mix(p.seat.x, -0.064, t);
   p.grip.z -= 0.1 * t;
   p.sword.premultiply(turn(0, 19 * t));
-  p.draft.x += 8 * t;
   return p;
 }
 
@@ -72,7 +70,6 @@ export function plunge(from: Pose, world: World, air: Pose) {
   up.ribs.set(-42, 12, 6);
   up.grip.set(-0.37, -0.322, 1.62);
   up.sword = blade([-0.624, -0.32, 0.713]);
-  up.draft.set(58, 39, -18);
   const down = study('ground');
   down.seat.copy(air.seat);
   down.hips.set(4, 12, -3);
@@ -85,7 +82,6 @@ export function plunge(from: Pose, world: World, air: Pose) {
     reach([0.059, 0.018, [-1, -0.62, -0.69]]),
   ];
   down.leaves = [0, -3];
-  down.draft.set(63, 31, -11);
 
   const lifted = blend(
     from,
@@ -97,16 +93,7 @@ export function plunge(from: Pose, world: World, air: Pose) {
   );
   const swing = ease(2.85, 10.8, t),
     bladeTime = ease(3.66, 11.6, t);
-  const p = blend(
-    lifted,
-    down,
-    ease(2.4, 8, t),
-    ease(3, 8.6, t),
-    swing,
-    bladeTime,
-    ease(4, 11, t),
-    ease(4, 13, t),
-  );
+  const p = blend(lifted, down, ease(2.4, 8, t), ease(3, 8.6, t), swing, bladeTime, ease(4, 11, t));
   p.grip.y -= 0.112 * Math.sin(swing * Math.PI);
   p.grip.z += 0.041 * Math.sin(swing * Math.PI);
   const free = ease(11, 25, t);
@@ -155,6 +142,5 @@ export function land(p: Pose, from: Pose, world: World, age: number) {
     p.ribs.x -= 6 * catchUp;
     p.grip.lerp(study('sprint').grip, catchUp * 0.81);
     p.sword.slerp(blade([-0.436, -0.398, 0.807]), catchUp);
-    p.draft.x += 17 * catchUp;
   }
 }

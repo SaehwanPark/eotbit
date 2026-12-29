@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.129.0 · 2026-12-28 · [#379](https://github.com/SaehwanPark/eotbit/pull/379)
+
+- 바람마루 검사에게 망토를 벗기고 [새 등판과 겹견갑, 허리 장구](docs/graphics/return/armour.md)를 입혔습니다. 디딜 때마다 허리 양쪽 판이 따로 열립니다. 첫 베기에서 왼쪽 견갑이 목깃을 비켜 갑니다.
+
 ## 0.128.0 · 2026-12-28 · [#378](https://github.com/SaehwanPark/eotbit/pull/378)
 
 - [조깅·질주와 사이드 대시](docs/graphics/return/low-stride.md)에서도 검끝이 오른쪽 아래를 향합니다. 디딘 발에 따라 두 팔과 검이 움직이고, 멈추면 마지막 이동 방향으로 체중을 받습니다. 바위에 막혀도 옆으로 내민 발이 앞으로 튀지 않습니다.

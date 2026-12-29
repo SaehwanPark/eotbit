@@ -2,9 +2,8 @@
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
-
 from handle import anchors
+from mathutils import Matrix, Vector
 from posture import about, blend, fit, rotation, sole_points
 
 
@@ -47,11 +46,15 @@ def distribution(part, key, xyz):
     label = key[-1]
     if part == "sleeve":
         top = ease(1.487, 1.637, z)
+        # Keep the armhole on the ribs. The cap of the padded sleeve rides
+        # under the moving shoulder saddle as the hand reaches forward.
+        cap = top * ease(0.126, 0.183, abs(x))
         fold = ease(1.37, 1.29, z)
         arm = ease(1.291, 1.21, z)
         hand = ease(1.067, 1.023, z)
         return {
-            "Rib": top,
+            "Rib": top - cap,
+            "Clavicle." + label: cap,
             "Sleeve." + label: 1 - top - fold,
             "Fold." + label: fold - arm,
             "Forearm." + label: arm - hand,
@@ -148,6 +151,8 @@ def cloth(obj):
 
 def attachment(obj):
     joint = obj["wind_joint"]
+    if obj["wind_part"] == "fauld" and obj.name.endswith(".Low"):
+        return "Skirt." + joint[-1]
     if obj["wind_part"] == "cuisse":
         return "Rider." + joint[-1]
     if obj.name.startswith(("AnkleBand.", "AnkleRoll.")):
@@ -163,7 +168,8 @@ def lay(groups, study, dark=True):
     )
     if any(gap > 0.0001 and not k.startswith("wrist") for k, gap in gaps.items()):
         raise ValueError("Unreachable contact")
-    mantle(study, frames)
+    if "cloak" in groups:
+        mantle(study, frames)
     for group in groups.values():
         for obj in group.objects:
             if cloth(obj):

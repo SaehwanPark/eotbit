@@ -8,28 +8,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
-
 from actions import matrix, source
+from mathutils import Matrix, Vector
 from skin import WORK
 from surfaces import ROOT
 from triangles import read
 
 
-def surface(mesh):
-    assert len(mesh.vertex_groups) == 45 and len(mesh.material_slots) == 19
+def surface(mesh, count):
+    assert len(mesh.vertex_groups) == count and len(mesh.material_slots) == 17
     data = mesh.data
     normals = read(data.corner_normals, "vector", 3)
     uv = read(data.uv_layers.active.uv, "vector", 2)
     assert np.isfinite(uv).all() and np.ptp(uv) > 1
     assert np.allclose(np.linalg.norm(normals, axis=-1), 1, atol=0.001)
-    assert len(bpy.data.images) == 30 and all(tuple(img.size) == (768, 768) for img in bpy.data.images)
+    assert len(bpy.data.images) == 27 and all(tuple(img.size) == (768, 768) for img in bpy.data.images)
     worst = 0
     for v in data.vertices:
         assert len(v.groups) <= 4
         worst = max(worst, abs(1 - sum(g.weight for g in v.groups)))
     print(
-        "Mesh", len(data.vertices), "vertices", len(data.polygons), "faces", len(bpy.data.images), "images"
+        "Mesh",
+        len(data.vertices),
+        "vertices",
+        len(data.polygons),
+        "faces",
+        len(bpy.data.images),
+        "images",
     )
     print("Largest weight sum error", worst, "UV", uv.min(axis=0), uv.max(axis=0))
     assert worst < 0.001
@@ -46,8 +51,8 @@ def verify(path, asset):
     bpy.ops.import_scene.gltf(filepath=str(path), disable_bone_shape=True, merge_vertices=True)
     (rig,) = [o for o in scene.objects if o.type == "ARMATURE"]
     (mesh,) = [o for o in scene.objects if o.type == "MESH"]
-    assert len(rig.pose.bones) == 45 and len(bpy.data.actions) == 9
-    surface(mesh)
+    assert len(rig.pose.bones) == len(rest) and len(bpy.data.actions) == 9
+    surface(mesh, len(rest))
     # Blender's glTF importer maps +Z to -Y, +Y to +Z; combined with
     # packet.AXES this rotates our authored scene by half a turn.
     axes = Matrix.Diagonal(Vector((-1, -1, 1, 1)))

@@ -93,6 +93,8 @@
 
 [바람마루 검사](docs/graphics/r4/README.md)의 골격, 자세, 웨이트와 움직임은 엇빛에서 새로 만들었다. [망토와 견갑, 체중 이동](docs/graphics/return/fighter.md)은 같은 원화에서 다시 재단하고 리깅했다. [세 베기와 도약](docs/graphics/return/transfer.md)의 디딤과 팔 동작은 이 골격으로 새로 짜서 [Blender 동작](art/rebuild/fighter/windrise-v6.blend)에 구웠다. `public/assets/windrise.glb`에는 이 골격과 동작 아홉 개, 직접 제작한 표면과 재질을 담았다. glTF Transform의 WebP 변환과 MikkTSpace 접선 생성, meshoptimizer 압축을 거쳐 Three.js의 MeshoptDecoder로 읽는다. [meshoptimizer 라이선스](public/licenses/meshoptimizer.txt)를 배포본에 포함한다.
 
+[바람마루 검사의 후면 보완 시트](docs/graphics/r1/rear-v3.json)는 기존 재질·디자인 참고 자료를 바탕으로 SVG로 직접 그렸고 개발용으로 보관한다. [등판](tools/art/rebuild/dorsal.py)·[견갑](tools/art/rebuild/wings.py)·[허리 장구](tools/art/rebuild/fauld.py)는 Blender 5.3.1로 새로 조형했다. [편집 원본](art/rebuild/fighter/windrise-armour-v2.blend)에서 만든 `public/assets/windrise-armour.glb`가 바람마루에 쓰인다. 기존 망토 원본과 GLB도 보존한다. [제작과 후방 기록](docs/graphics/return/armour.md)에는 직접 플레이한 게임 화면과 무음 캔버스 영상이 있다.
+
 [선돌지기](docs/graphics/r5/README.md)의 석판, 코어, 마개, 부유석과 글자 모양은 엇빛에서 새로 만들었다. [편집 원본](art/rebuild/keeper/)과 배포용 `public/assets/keeper.glb`에 쓰인 돌의 균열과 색·거칠기·법선 지도는 [Blender 제작 도구](tools/art/rebuild/keeper/)에서 직접 생성했다. [첫 백탄열과 쓰러지는 돌](docs/graphics/return/diverge.md)의 도판은 원화 두 장과 엇빛의 보스 터를 OpenAI ImageGen에 입력해 참고용으로 만들었다. [갈라진 선돌의 보완 도판](docs/graphics/return/cleft-v1.json)도 선돌 원화와 R1 시트 세 장으로 같은 도구에서 만들었다. 게임에는 시트나 원화의 픽셀을 포함하지 않는다. 검사와 같은 glTF 도구와 디코더를 사용한다.
 
 [들머리의 첫 저장 비석](docs/graphics/return/ridge.md)은 [별도 Blender 원본](art/rebuild/windgap/marker-v1.blend)에서 [두 재질의 모델](public/assets/windgap/marker.glb)로 만들었다. 편암, 표면 요철, 거칠기는 아래 입석의 직접 제작한 지도를 공유한다. 물보라와 안개, 갈림길 아래 층리는 코드로 만들었다. OpenAI ImageGen으로 제작한 [들머리](docs/graphics/r1/entrance-v1.json)와 [첫 비석](docs/graphics/r1/marker-v1.json)의 보완 도판은 개발 참고용이다.

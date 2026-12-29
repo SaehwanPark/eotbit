@@ -25,7 +25,7 @@ v0.122.0 · `027e522652a3746ae50fdb747740c102e9bae772` · 창 없는 Playwright 
 
 [세 자세 첫 칸](../../concept-art/saber-keys.jpeg)은 천이 옆으로 길게 흐르면서도 낮아진 왼팔과 자루가 그 앞에서 날까지 이어진다. [방전](../../concept-art/saber-discharge.jpeg)은 굽힌 앞다리와 길게 남은 뒷다리 사이에 골반이 내려앉는다. 별개 동작이라 같은 발이나 보폭을 요구하지 않는다. 정지 원화에서 시간 순서를 추정하지 않았다. 2026년 상위 소울라이크에 요구하는 기준은 [기존 엘든 링 대조](../r1/comparison.md)를 바탕으로 지지하는 쪽과 무게를 넘기는 방향, 장비별 감속이 기본 시점에서 읽히는지다. 이번에는 다리와 날만 따라가면 베기 방향은 분명하지만 둘을 잇는 팔의 윤곽이 약하다. 비교작 직접 플레이와 작품 우열 판정은 하지 않았다.
 
-[첫 칼](../../../src/shell/visuals/windrise/strikes.ts)의 낮은 자세가 [자락 형상](../../../src/shell/visuals/windrise/fitData.ts)을 불러오고 [망토](../../../src/shell/visuals/windrise/mantle.ts)는 cutFold에 따라 billow와 crest로 목표를 더 들어 올린다. 끝 단면에서 cutFold가 1이면 0.206 m를 더한다. 186틱에 끝 중심은 1.30 m, 왼팔꿈치는 약 1.08 m, 자루는 0.90 m다. 이 추가 들림과 회수 중 풀리는 시점이 [#363](https://github.com/SaehwanPark/eotbit/issues/363)의 첫 수정 대상이다. 개별 항의 기여도는 분리 실험하지 않았다.
+[첫 칼](https://github.com/SaehwanPark/eotbit/blob/4960c548d8f9fc0cb75aa0192f347e6881b4419b/src/shell/visuals/windrise/strikes.ts)의 낮은 자세가 [자락 형상](https://github.com/SaehwanPark/eotbit/blob/4960c548d8f9fc0cb75aa0192f347e6881b4419b/src/shell/visuals/windrise/fitData.ts)을 불러오고 [망토](https://github.com/SaehwanPark/eotbit/blob/4960c548d8f9fc0cb75aa0192f347e6881b4419b/src/shell/visuals/windrise/mantle.ts)는 cutFold에 따라 billow와 crest로 목표를 더 들어 올린다. 끝 단면에서 cutFold가 1이면 0.206 m를 더한다. 186틱에 끝 중심은 1.30 m, 왼팔꿈치는 약 1.08 m, 자루는 0.90 m다. 이 추가 들림과 회수 중 풀리는 시점이 [#363](https://github.com/SaehwanPark/eotbit/issues/363)의 첫 수정 대상이다. 개별 항의 기여도는 분리 실험하지 않았다.
 
 ## 증거의 한계
 

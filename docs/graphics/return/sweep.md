@@ -33,7 +33,7 @@
 
 ## 팔과 천이 지나간 공간
 
-[첫 칼](../../../src/shell/visuals/windrise/strikes.ts)에서만 흉곽과 팔꿈치 방향, 두 손이 잡은 자루의 경로를 함께 조정했다. [망토](../../../src/shell/visuals/windrise/mantle.ts)는 어깨의 두 단면을 고정하고 그 아래 일곱 단면이 앞선 이음선을 축으로 돌아가게 했다. 흉곽 회전과 천의 펴짐을 [서로 다른 시간에 풀어](../../../src/shell/visuals/windrise/pose.ts) 끝에 후행을 남겼다. 공유하는 낮은 원형과 다른 칼의 키, 천의 메시·재질, 시점·발광, 입력·판정·소리는 그대로다.
+[첫 칼](https://github.com/SaehwanPark/eotbit/blob/4960c548d8f9fc0cb75aa0192f347e6881b4419b/src/shell/visuals/windrise/strikes.ts)에서만 흉곽과 팔꿈치 방향, 두 손이 잡은 자루의 경로를 함께 조정했다. [망토](https://github.com/SaehwanPark/eotbit/blob/4960c548d8f9fc0cb75aa0192f347e6881b4419b/src/shell/visuals/windrise/mantle.ts)는 어깨의 두 단면을 고정하고 그 아래 일곱 단면이 앞선 이음선을 축으로 돌아가게 했다. 흉곽 회전과 천의 펴짐을 [서로 다른 시간에 풀어](https://github.com/SaehwanPark/eotbit/blob/4960c548d8f9fc0cb75aa0192f347e6881b4419b/src/shell/visuals/windrise/pose.ts) 끝에 후행을 남겼다. 공유하는 낮은 원형과 다른 칼의 키, 천의 메시·재질, 시점·발광, 입력·판정·소리는 그대로다.
 
 186틱 몸 좌표에서 왼팔꿈치는 (0.52, 0.09, 1.09) m, 자루는 (0.51, −0.23, 0.90) m다. 천 가운데는 (−0.48, 0.35, 1.17) m로 자루보다 높지만 그 오른쪽 뒤에 있다. 아래는 같은 실행에서 읽은 단면 중심이다. X는 검사 왼쪽, Y는 뒤쪽, Z는 위쪽이 양수다.
 

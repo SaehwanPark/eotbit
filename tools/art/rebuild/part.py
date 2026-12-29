@@ -14,6 +14,31 @@ from studio import empty_scene, inspect
 from surfaces import ROOT, materials, tile_scale
 
 STUDIES = {
+    "fauld": {
+        "target": (0, 0.129, 1.156),
+        "span": 0.254,
+        "aspect": 1.72,
+        "angles": (0, 90, 180, (144, -7), (216, 5)),
+        "fine": True,
+        "pixels": 312,
+    },
+    "wings": {
+        "target": (0.235, 0.086, 1.536),
+        "span": 0.255,
+        "aspect": 0.83,
+        "angles": (0, 90, 180, (144, -8), (216, 6)),
+        "side": "L",
+        "fine": True,
+        "pixels": 415,
+    },
+    "dorsal": {
+        "target": (0, 0.137, 1.426),
+        "span": 0.377,
+        "aspect": 0.87,
+        "angles": (0, 90, 180, (144, -6), (216, 5)),
+        "fine": True,
+        "pixels": 469,
+    },
     "cloak": {
         "target": (0.079, 0.272, 0.923),
         "span": 1.603,

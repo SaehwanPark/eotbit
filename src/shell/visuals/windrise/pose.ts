@@ -33,10 +33,6 @@ export type Pose = {
   grip: Vector3;
   sword: Quaternion;
   arms: [Reach, Reach];
-  draft: Vector3;
-  runFold: number;
-  cutFold: number;
-  firstFold: number;
   firstTurn: number;
   length: number;
   power: number;
@@ -100,18 +96,14 @@ export function study(name: keyof typeof paint): Pose {
     grip: new Vector3(...s.grip),
     sword: blade(s.edge, s.guard_roll),
     arms: [reach(s.arms[0]), reach(s.arms[1])],
-    draft: new Vector3(...s.draft),
-    cutFold: Number(name === 'low'),
-    firstFold: 0,
     firstTurn: 0,
-    runFold: Number(name === 'sprint'),
     length: s.length,
     power: s.power,
   };
 }
 
 // Blend the contact landmarks before solving, never the skinned positions.
-// Different timings let the pelvis lead the ribs, arms, blade and hem.
+// Different timings let the pelvis lead the ribs, arms and blade.
 export function blend(
   a: Pose,
   b: Pose,
@@ -120,7 +112,6 @@ export function blend(
   grip = rib,
   edge = grip,
   feet = seat,
-  cloth = rib,
 ): Pose {
   function step(i: 0 | 1): Foot {
     const l = a.feet[i],
@@ -153,11 +144,7 @@ export function blend(
     grip: a.grip.clone().lerp(b.grip, grip),
     sword: a.sword.clone().slerp(b.sword, edge),
     arms: [arm(0), arm(1)],
-    draft: a.draft.clone().lerp(b.draft, cloth),
-    cutFold: mix(a.cutFold, b.cutFold, cloth),
-    firstFold: mix(a.firstFold, b.firstFold, cloth),
     firstTurn: mix(a.firstTurn, b.firstTurn, rib),
-    runFold: mix(a.runFold, b.runFold, cloth),
     length: mix(a.length, b.length, edge),
     power: mix(a.power, b.power, edge),
   };

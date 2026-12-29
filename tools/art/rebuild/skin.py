@@ -14,7 +14,6 @@ import drape
 import handle
 import numpy as np
 import posture
-from studies import STUDIES
 from surfaces import ROOT
 
 WORK = ROOT / os.environ.get("WINDRISE_WORK", ".playtest/rebuild/r4")
@@ -47,7 +46,7 @@ def weights(obj):
 def bind(groups, rig):
     for group in groups.values():
         for obj in group.objects:
-            # The frayed hem carries its own thickness mask, outside the skeleton.
+            # Keep any local thickness masks outside the skeleton.
             masks = {m.vertex_group for m in obj.modifiers if m.type == "SOLIDIFY" and m.vertex_group}
             if set(obj.vertex_groups.keys()) != masks or obj.parent:
                 raise ValueError(f"{obj.name} must be an independent part")
@@ -71,9 +70,8 @@ def bind(groups, rig):
     bpy.context.view_layer.update()
 
 
-def verify(study, rig, groups):
-    frames, _ = posture.fit(study, handle.anchors(groups), posture.sole_points(groups))
-    drape.mantle(study, frames)
+def verify(rig, groups):
+    frames = posture.rear_fit()
     for name, local in armature.local_pose(rig, frames):
         rig.pose.bones[name].matrix_basis = local
     bpy.context.view_layer.update()
@@ -124,4 +122,4 @@ if __name__ == "__main__":
         raise FileExistsError(path)
     archive.layout()
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True, relative_remap=False)
-    verify(STUDIES["guard"], rig, groups)
+    verify(rig, groups)

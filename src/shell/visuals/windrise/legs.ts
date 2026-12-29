@@ -62,7 +62,8 @@ export function settle(p: Pose) {
 
 export function connectLegs(p: Pose, frames: Frames) {
   const pelvis = frames.get('Pelvis')!;
-  const inverse = rotation(p.hips).invert();
+  const hips = rotation(p.hips);
+  const inverse = hips.clone().invert();
   for (const { sign, id, slot } of sides) {
     const { a, b, c, base, end, upper, lower } = legs[slot]!;
     const step = p.feet[slot];
@@ -101,7 +102,12 @@ export function connectLegs(p: Pose, frames: Frames) {
     const pivot = sidePoint([0.137, 0.008, 1.208], sign);
     const open = saturate(Math.abs(rel.y + 0.07) + Math.abs(rel.x - sign * 0.14));
     const flare = turn(0, 0, -sign * (open * 2.1 + flex * 5.4 + p.leaves[slot]));
-    const orientation = inverse.clone().invert().slerp(thigh, 0.17).multiply(flare);
+    const orientation = hips.clone().slerp(thigh, 0.17).multiply(flare);
     frames.set('HipFlap.' + id, place(pivot, pivot.clone().applyMatrix4(pelvis), orientation));
+    // A rear leaf fans out from its rivet under the belt. The front
+    // saddle's pivot would pull its edge through the seat when crouching.
+    const pin = sidePoint(rest.skirtPin, sign);
+    const skirt = hips.clone().multiply(turn(0, 12 * open, -sign * 5 * open));
+    frames.set('Skirt.' + id, place(pin, pin.clone().applyMatrix4(pelvis), skirt));
   }
 }
