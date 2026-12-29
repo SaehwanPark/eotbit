@@ -42,6 +42,11 @@ export function gait(world: World, h: HeadingFrame): Pace | undefined {
 // The game can stop instantly in the middle of a stride. Catch the
 // moving torso with the forward heel, then step the trailing leg in.
 // While airborne that trailing heel must keep travelling, not freeze.
+function catchTime(from: Pose) {
+  const front = from.feet[0].y < from.feet[1].y ? from.feet[0] : from.feet[1];
+  return front.clearance ? 5 : 1;
+}
+
 function stop(from: Pose, p: Pose, t: number) {
   const lead = from.feet[0].y < from.feet[1].y ? sides[0] : sides[1];
   const back = sides[1 - lead.slot]!;
@@ -49,13 +54,13 @@ function stop(from: Pose, p: Pose, t: number) {
   const rear = from.feet[back.slot];
   const plant = foot([lead.sign * 0.202, -0.259, 0, 9 * lead.sign, -6, 14 * lead.sign]);
   const gather = foot([back.sign * 0.218, 0.156, 0, 16 * back.sign, 0, 18 * back.sign]);
-  const catchAt = front.clearance ? 5 : 1;
+  const catchAt = catchTime(from);
   const held = front.clearance ? strideTo(front, plant, t / catchAt, 0) : front;
   p.feet[lead.slot] = rock(held, lead, held.pitch * (1 - ease(catchAt, catchAt + 4, t)));
   const start = rear.clearance ? 0 : catchAt;
   p.feet[back.slot] = strideTo(rear, gather, (t - start) / (14 - start), 0.074);
 
-  const transfer = (peak: number) => ease(0, peak, t) * (1 - ease(peak, 16, t));
+  const transfer = (peak: number) => ease(0, peak, t) * (1 - ease(peak, peak + 13, t));
   const knee = transfer(catchAt + 2);
   const chest = transfer(catchAt + 4);
   const weapon = transfer(catchAt + 6);
@@ -65,9 +70,9 @@ function stop(from: Pose, p: Pose, t: number) {
   p.hips.z += 5 * lead.sign * knee;
   p.ribs.y += 10 * chest;
   p.ribs.x -= 9 * lead.sign * chest;
-  p.grip.z -= 0.116 * weapon;
+  p.grip.z -= 0.094 * weapon;
   p.grip.y -= 0.079 * weapon;
-  p.sword.premultiply(turn(0, 9 * weapon, 3 * lead.sign * weapon));
+  p.sword.premultiply(turn(0, 4 * weapon, 3 * lead.sign * weapon));
 }
 
 export class Locomotion {
@@ -117,19 +122,24 @@ export class Locomotion {
       }
     }
     const t = time + 1;
+    // The feet can stop immediately. Keep the steel up through the catch
+    // and let the hem fly on while the hands return to low guard.
+    const stopping = braking && !pace && !bracing;
+    const catchAt = stopping ? catchTime(from) : 0;
+    const launching = pace === 'sprint';
     const duration = bracing ? 8 : pace ? 9 : 16;
     const body = ease(-0.3, duration * 0.78, t);
     const torso = ease(0, duration * 0.91, t),
-      arms = ease(0.2, duration, t);
+      arms = stopping ? ease(catchAt, catchAt + 18, t) : ease(0.2, launching ? 12 : duration, t);
     const p = blend(
       from,
       target,
       body,
       torso,
       arms,
-      ease(0.55, duration, t),
+      stopping ? ease(catchAt + 2, catchAt + 23, t) : ease(0.55, launching ? 14 : duration, t),
       body,
-      ease(1, duration + 3, t),
+      stopping ? ease(catchAt + 3, catchAt + 27, t) : ease(1, duration + 3, t),
     );
     // Let the point climb before crossing the chest. A direct horizontal
     // transfer from low guard would fold the sword hand back on itself.

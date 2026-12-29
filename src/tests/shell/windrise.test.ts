@@ -68,6 +68,48 @@ describe('바람마루 새 검사', () => {
     }
     expect(steps).toEqual(['R', 'L']);
   });
+  it('질주와 자유 제동 중 양손이 붙고 디딘 장화가 멈춘 뒤 검과 자락이 돌아온다', () => {
+    const world = new World(2026, () => {}, 'field');
+    const actor = new WindMotion();
+    const input = new Controls();
+    actor.step(world);
+    input.set(control.forward, true);
+    input.set(control.dodge, true);
+    const marks = new Map<string, { x: number; z: number }>();
+    const reach: number[] = [];
+    const release = 78;
+    for (let tick = 1; tick <= release + 34; tick++) {
+      if (tick === release) {
+        input.set(control.forward, false);
+        input.set(control.dodge, false);
+      }
+      world.advance(input);
+      const { frames, pose, face } = actor.step(world);
+      if (tick < 40) continue;
+      expectJoinedHands(frames);
+      if (tick < release) {
+        expect(world.fighter.sprinting).toBe(true);
+        reach.push(pose.grip.y - pose.seat.y);
+      }
+      for (const side of sides) {
+        const shoe = pose.feet[side.slot];
+        if (shoe.clearance > 0) {
+          marks.delete(side.id);
+          continue;
+        }
+        const at = point(world, face, new Vector3(shoe.x, shoe.y, 0).sub(roll(shoe, side)));
+        const prev = marks.get(side.id);
+        if (prev) expect(Math.hypot(at.x - prev.x, at.z - prev.z)).toBeLessThan(0.00001);
+        marks.set(side.id, at);
+      }
+      if (tick === release + 15) {
+        expect(marks.size).toBe(2);
+        expect(pose.runFold).toBeGreaterThan(0);
+      }
+      if (tick === release + 34) expect(pose.runFold).toBe(0);
+    }
+    expect(Math.max(...reach) - Math.min(...reach)).toBeGreaterThan(0.1);
+  });
   it('나란히 오는 백탄도 맞은 쪽 견갑만 물리고, 빗나가면 그대로 달린다', () => {
     function approach(offset: number) {
       const actor = new WindMotion();
