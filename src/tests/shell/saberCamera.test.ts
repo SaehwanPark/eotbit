@@ -51,7 +51,7 @@ it.each([
       idle = room(z);
     const target = new PerspectiveCamera(),
       camera = new PerspectiveCamera();
-    const actor = await courtPlayer();
+    const actor = await courtPlayer(attack.world);
     const hit = createContact(new Scene(), attack.world);
     for (const session of [idle, attack]) {
       if (locked) session.tap(control.lock);

@@ -1,14 +1,13 @@
 import { expect, it } from 'vitest';
 import { Group, Mesh, Vector3 } from 'three';
 import { bladeBase, bladeLength, createBladeTrail } from '../../shell/visuals/bladeTrail';
-import { courtPlayer } from '../../../tools/art/player';
+import { courtPlayer, jointStudy } from '../../../tools/art/player';
 import { control, Controls } from '../../simulation/controls';
-import { World } from '../../simulation/worldRuntime';
 import { room } from '../simulation/room';
 
 async function drill(z = 5) {
   const session = room(z);
-  const actor = await courtPlayer();
+  const actor = await courtPlayer(session.world);
   const { world } = session;
   const run = (ticks = 1) => {
     for (let n = 0; n < ticks; n++) {
@@ -112,11 +111,12 @@ it.each([
 });
 
 it.each(['평지', '오르막', '낭떠러지'] as const)(
-  '%s의 3격은 검 끝 아래에 지면이 있을 때만 회복 첫 틱에 식는다',
+  '6장 %s의 3격은 검 끝 아래에 지면이 있을 때만 회복 첫 틱에 식는다',
   async (site) => {
-    const world = new World(2026, () => {}, 'field');
+    const world = jointStudy(2026, 'field');
+    expect(world.field?.layout.stageId).toBe(6);
     const input = new Controls(),
-      actor = await courtPlayer();
+      actor = await courtPlayer(world);
     const run = () => {
       world.advance(input);
       return actor.update(world);
@@ -128,6 +128,7 @@ it.each(['평지', '오르막', '낭떠러지'] as const)(
       input.clear();
       if (cliff) input.lookX = 393;
     }
+    if (site === '오르막') expect(world.ground).toBeGreaterThan(64);
     actor.update(world);
     for (const length of [27, 26]) {
       input.set(control.attack, true);

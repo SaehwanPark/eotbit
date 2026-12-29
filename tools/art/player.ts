@@ -1,3 +1,6 @@
+import { sceneJourney } from '../../src/app/playScenes';
+import { World, type GameMode } from '../../src/simulation/worldRuntime';
+import { modelScene } from '../../src/shell/visuals/model';
 import { modelFiles } from '../../src/shell/visuals/modelCatalog';
 import assert from 'node:assert/strict';
 import { control, type Controls, type Control } from '../../src/simulation/controls';
@@ -8,7 +11,16 @@ import { readArmorKit } from '../../src/shell/visuals/armorKit';
 import { createSwordsman } from '../../src/shell/visuals/swordsman';
 
 // Offline joint inspection for the official training court and later chapters only.
-export async function courtPlayer() {
+export function jointStudy(seed: number, mode: GameMode) {
+  // The sixth chapter has a slope and a cliff, and actually uses Windward.
+  const save = mode === 'field' ? sceneJourney('retry-6', seed) : undefined;
+  return new World(seed, () => {}, mode, save);
+}
+
+export async function courtPlayer(world: World) {
+  const scene = modelScene(world.field?.layout);
+  if (scene !== 'training' && scene !== 'chapter')
+    throw Error('[model] 바람마루는 게임의 전용 검사로 검수하세요.');
   if (process.argv.includes('--base')) throw Error('기본 도형으로 검사를 대체할 수 없습니다.');
   const buffer = new Uint8Array(await readFile('public/assets/' + modelFiles.windward)).buffer;
   const gltf = await new GLTFLoader().parseAsync(buffer, '');

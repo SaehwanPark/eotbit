@@ -133,8 +133,6 @@ export async function arrivals(
             sessionStorage.clear();
             localStorage.clear();
             localStorage.setItem('eotbit.highland', value);
-            localStorage.setItem('eotbit.bgmMuted', '1');
-            localStorage.setItem('eotbit.effectsMuted', '1');
           },
           { value: raw, site: new URL(origin).origin },
         );

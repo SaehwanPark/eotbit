@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { control, Controls, type Control } from '../../src/simulation/controls';
-import { World } from '../../src/simulation/worldRuntime';
-import { courtPlayer, press, sparring } from './player';
+import { courtPlayer, jointStudy, press, sparring } from './player';
 import { measureGrip } from './hilt';
 import { readScenario } from '../play/scenario';
 
@@ -18,13 +17,9 @@ for (const mode of [
   'cliff',
   ...sparring,
 ] as const) {
-  const world = new World(
-    2026,
-    () => {},
-    mode === 'slope' || mode === 'cliff' ? 'field' : 'training',
-  );
+  const world = jointStudy(2026, mode === 'slope' || mode === 'cliff' ? 'field' : 'training');
   const keys = new Controls();
-  const actor = await courtPlayer();
+  const actor = await courtPlayer(world);
   actor.update(world);
   const problem: number[] = [];
   const contacts: string[] = [];
@@ -95,7 +90,18 @@ for (const mode of [
       } else advance(duration);
     }
   }
-  console.log(JSON.stringify({ mode, ticks, max, thinnest, problem, contacts }));
+  console.log(
+    JSON.stringify({
+      diagnostic: 'Windward',
+      stage: world.field?.layout.stageId ?? 'training',
+      mode,
+      ticks,
+      max,
+      thinnest,
+      problem,
+      contacts,
+    }),
+  );
   assert(max < 0.00001);
   if (process.env['EOTBIT_COMPARE'] !== '1') assert.deepEqual(contacts, []);
 }

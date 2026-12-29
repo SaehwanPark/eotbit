@@ -16,7 +16,7 @@
 
 [기존 정적 조합](fighter.md)의 골격과 겹판, 망토 재단은 유지했다. [디딤](../../../src/shell/visuals/windrise/footwork.ts)과 [베기](../../../src/shell/visuals/windrise/strikes.ts)는 세 끝 자세 사이의 몸을 다시 짰다. 첫 칼을 받는 왼쪽 다리에서 시작해 두 번째 칼을 거두는 동안 오른쪽으로 체중을 넘긴다. 이때 왼발이 이미 뒤로 빠지므로 셋째 입력이 없어도 두 발로 선다. 셋째는 뒤꿈치를 들며 골반부터 오른 무릎으로 보낸다. [도약](../../../src/shell/visuals/windrise/air.ts)은 이륙 때의 다리와 비행 경과를 이어 쓰고, 공격이 들어오면 어깨와 팔에서 칼을 당긴다.
 
-[Blender 원본](../../../art/rebuild/fighter/windrise-v6.blend)과 [게임용 GLB](../../../public/assets/windrise.glb)에는 같은 45개 뼈와 동작 아홉 개를 담았다. [동작 06](../../../tools/art/rebuild/clips.ts)은 전진 도약에서 벤다. Blender 5.3.1에서 동작 03의 67–69 프레임에 자루 끝이 투구를 뚫던 안을 버렸다. 칼을 세우며 손을 먼저 앞으로 내밀어 해당 교차가 사라졌다. 가져오기 후 최대 위치 오차 0.00638 mm. 런타임은 입력·지면·실제 첫 적중에 맞춰 같은 골격의 자세를 푼다.
+[Blender 원본](../../../art/rebuild/fighter/windrise-v6.blend)과 [게임용 GLB](https://github.com/SaehwanPark/eotbit/blob/fe74f3abafe154c1fa73d25a7d5f3e88cc87734d/public/assets/windrise.glb)에는 같은 45개 뼈와 동작 아홉 개를 담았다. [동작 06](../../../tools/art/rebuild/clips.ts)은 전진 도약에서 벤다. Blender 5.3.1에서 동작 03의 67–69 프레임에 자루 끝이 투구를 뚫던 안을 버렸다. 칼을 세우며 손을 먼저 앞으로 내밀어 해당 교차가 사라졌다. 가져오기 후 최대 위치 오차 0.00638 mm. 런타임은 입력·지면·실제 첫 적중에 맞춰 같은 골격의 자세를 푼다.
 
 ## 보통 새 게임 한 번
 
