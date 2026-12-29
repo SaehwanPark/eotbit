@@ -2,7 +2,7 @@
 
 > [현행 애셋 공유와 검증 #391](contributing/current-assets.md) · `pnpm run play`와 `?playtest` 기본은 새 1장이다. `pnpm run profile`과 `?stress`는 같은 장면의 P0 입력을 재생한다. 파일·로더를 바꾸면 `pnpm run test:models`로 응답 해시·장면 ID·실제 화면을 확인한다. 합성 부하, 장별 일부 구간과 헤드리스 결과는 실전 합격 판정에서 제외한다.
 
-[총괄 #381](https://github.com/SaehwanPark/eotbit/issues/381) · 품질 기준은 [v0.129.1](https://github.com/SaehwanPark/eotbit/tree/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355). [P0 재생 구간과 입력](performance-p0.md)을 고정했다. [전경 실측과 병목](performance-p0.md#전경-실측)에서 다수 적 구간이 미달했다. [P1 전후 실측](performance-p1.md)에서 실제 프레임 간격, 표시와 품질을 확인한다. 엇빛 P0–P3에만 이 문서가 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙과 과거 예산보다 우선한다. 다른 프로젝트와 일반 미술 검증은 그대로 둔다.
+[총괄 #381](https://github.com/SaehwanPark/eotbit/issues/381) · 품질 기준은 [v0.129.1](https://github.com/SaehwanPark/eotbit/tree/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355). [P0 재생 구간과 입력](performance-p0.md)을 고정했다. [전경 실측과 병목](performance-p0.md#전경-실측)에서 다수 적 구간이 미달했다. [바위 배치](performance-p1.md)와 [첫 사용 준비](performance-first-use.md) 후 두 장면에서 앱 렌더 반환과 제출은 기준에 도달했다. 표시 피드백은 두 장면 모두 반올림 전 60 미만이었다. 엇빛 P0–P3에만 이 문서가 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙과 과거 예산보다 우선한다. 다른 프로젝트와 일반 미술 검증은 그대로 둔다.
 
 ## 한 환경과 두 종류의 실전
 
