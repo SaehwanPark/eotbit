@@ -1,6 +1,6 @@
 # 엇빛 성능 단계 · 장면별 P1 FPS ≥ 60
 
-[총괄 #381](https://github.com/SaehwanPark/eotbit/issues/381) · 품질 기준은 [v0.129.1](https://github.com/SaehwanPark/eotbit/tree/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355). [P0 재생 구간과 입력](performance-p0.md)을 고정했다. [전경 실측과 병목](performance-p0.md#전경-실측)에서 다수 적 구간이 미달했다. 엇빛 P0–P3에만 이 문서가 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙과 과거 예산보다 우선한다. 다른 프로젝트와 일반 미술 검증은 그대로 둔다.
+[총괄 #381](https://github.com/SaehwanPark/eotbit/issues/381) · 품질 기준은 [v0.129.1](https://github.com/SaehwanPark/eotbit/tree/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355). [P0 재생 구간과 입력](performance-p0.md)을 고정했다. [전경 실측과 병목](performance-p0.md#전경-실측)에서 다수 적 구간이 미달했다. [P1 전후 실측](performance-p1.md)에서 실제 프레임 간격, 표시와 품질을 확인한다. 엇빛 P0–P3에만 이 문서가 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙과 과거 예산보다 우선한다. 다른 프로젝트와 일반 미술 검증은 그대로 둔다.
 
 ## 한 환경과 두 종류의 실전
 
