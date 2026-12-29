@@ -26,6 +26,14 @@ function expectJoinedHands(frames: Frames) {
   }
 }
 
+function expectLowCarry({ frames, pose }: ReturnType<WindMotion['step']>) {
+  expectJoinedHands(frames);
+  const tip = new Vector3(0, 0, rest.mouth + rest.length).applyMatrix4(frames.get('Blade')!);
+  expect(tip.x).toBeLessThan(pose.grip.x - 0.8);
+  expect(tip.z).toBeLessThan(pose.grip.z - 0.2);
+  expect(tip.z).toBeGreaterThan(0.1);
+}
+
 describe('바람마루 새 검사', () => {
   it('좌우 질주를 반전하고 멈춰도 화면의 몸이 이동 쪽으로 돌아서지 않는다', () => {
     const actor = new WindMotion();
@@ -41,9 +49,32 @@ describe('바람마루 새 검사', () => {
       }
       if (t === 59) input.clear();
       world.advance(input);
-      expect(actor.step(world).face).toBeCloseTo(world.yaw);
+      const frame = actor.step(world);
+      expect(frame.face).toBeCloseTo(world.yaw);
+      expectLowCarry(frame);
       expect(world.gait.pivot).toBeNull();
     }
+  });
+  it('바위가 대시 변위를 막는 순간에도 옆으로 내민 장화를 앞으로 바꾸지 않는다', () => {
+    const world = new World(2026, () => {}, 'field');
+    const actor = new WindMotion();
+    const input = new Controls();
+    actor.step(world);
+    input.set(control.left, true);
+    input.set(control.dodge, true);
+    for (let tick = 0; tick < 11; tick++) {
+      world.advance(input);
+      actor.step(world);
+    }
+    const { x, z } = world;
+    world.advance(input);
+    // Reproduce a fully obstructed step without depending on the rock mesh.
+    world.x = x;
+    world.z = z;
+    const frame = actor.step(world);
+    expectLowCarry(frame);
+    expect(frame.pose.feet[0].x).toBeGreaterThan(0.2);
+    expect(frame.pose.feet[1].x).toBeLessThan(-0.35);
   });
   it('양손은 검에 붙고 손목과 전완은 같은 곳에서 만난다', () => {
     for (const name of ['guard', 'sprint', 'low', 'high', 'crown', 'ground'] as const) {
@@ -91,7 +122,7 @@ describe('바람마루 새 검사', () => {
       expect(Math.max(...wrists)).toBeLessThan(48);
     }
   });
-  it('W 보행의 발소리마다 한쪽 밑창이 닿아 있고 지지 중 접지점은 움직이지 않는다', () => {
+  it('W 조깅에서 검을 낮추고 발소리마다 한쪽 밑창이 닿아 지지점이 고정된다', () => {
     let stamp = -1;
     const world = new World(
       0,
@@ -108,7 +139,9 @@ describe('바람마루 새 검사', () => {
     const marks = new Map<string, { x: number; z: number }>();
     while (world.tick < 36) {
       world.advance(input);
-      const { pose, face } = actor.step(world);
+      const frame = actor.step(world);
+      expectLowCarry(frame);
+      const { pose, face } = frame;
       for (const side of sides) {
         const shoe = pose.feet[side.slot];
         if (shoe.clearance > 0) {
@@ -140,9 +173,10 @@ describe('바람마루 새 검사', () => {
         input.set(control.dodge, false);
       }
       world.advance(input);
-      const { frames, pose, face } = actor.step(world);
+      const frame = actor.step(world);
+      expectLowCarry(frame);
+      const { pose, face } = frame;
       if (tick < 40) continue;
-      expectJoinedHands(frames);
       if (tick < release) {
         expect(world.fighter.sprinting).toBe(true);
         reach.push(pose.grip.y - pose.seat.y);
@@ -165,6 +199,29 @@ describe('바람마루 새 검사', () => {
       if (tick === release + 34) expect(pose.runFold).toBe(0);
     }
     expect(Math.max(...reach) - Math.min(...reach)).toBeGreaterThan(0.1);
+  });
+  it('좌우와 후퇴 제동은 시선이 아니라 마지막 이동 방향으로 체중을 받는다', () => {
+    for (const key of [control.left, control.right, control.back]) {
+      const world = new World(2026, () => {}, 'field');
+      const actor = new WindMotion();
+      const input = new Controls();
+      actor.step(world);
+      input.set(key, true);
+      for (let tick = 0; tick < 52; tick++) {
+        if (tick === 32) input.clear();
+        world.advance(input);
+        const frame = actor.step(world);
+        expectLowCarry(frame);
+        if (tick === 38) {
+          const { seat } = frame.pose;
+          const lean = key === control.back ? seat.y : key === control.left ? seat.x : -seat.x;
+          expect(lean).toBeGreaterThan(0.03);
+        }
+        if (tick === 51) {
+          expect(frame.pose.feet.map((f) => f.clearance)).toEqual([0, 0]);
+        }
+      }
+    }
   });
   it('나란히 오는 백탄도 맞은 쪽 견갑만 물리고, 빗나가면 그대로 달린다', () => {
     function approach(offset: number) {

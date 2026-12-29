@@ -1,26 +1,13 @@
 import { Vector3 } from 'three';
+import { lowCarry, strideLoad } from './carry';
 import { toeRoll } from './legs';
-import {
-  blade,
-  blend,
-  deg,
-  ease,
-  mix,
-  reach,
-  saturate,
-  sides,
-  study,
-  turn,
-  type Foot,
-  type Pose,
-  type Side,
-} from './pose';
+import { deg, ease, mix, saturate, sides, study, type Foot, type Pose, type Side } from './pose';
 
-export type Pace = 'walk' | 'sprint' | 'guard';
-const stepSize = { walk: 1.48, sprint: 2.2, guard: 0.79 };
-const lead = { walk: 0.356, sprint: 0.316, guard: 0.369 };
-const contact = { walk: 0.977, sprint: 1.018, guard: 0.846 };
-const baseWidth = { walk: 0.115, sprint: 0.09, guard: 0.205 };
+export type Pace = 'jog' | 'sprint' | 'guard';
+const stepSize = { jog: 1.48, sprint: 2.2, guard: 0.79 };
+const lead = { jog: 0.356, sprint: 0.316, guard: 0.369 };
+const contact = { jog: 0.977, sprint: 1.018, guard: 0.846 };
+const baseWidth = { jog: 0.115, sprint: 0.09, guard: 0.205 };
 const tau = 2 * Math.PI;
 
 // C1 interpolation of the flight of the boot between release and heel strike.
@@ -43,23 +30,35 @@ export function roll(step: Foot, side: Side) {
   return new Vector3(Math.sin(angle) * amount, -Math.cos(angle) * amount, 0);
 }
 
+// A lateral push ends beside the other ankle. A retreat rolls from toe
+// to heel, with less travel available ahead of the knee than behind it.
+function trackLength(pace: Pace, dir: Vector3) {
+  return 1 - 0.32 * Math.abs(dir.x) - (pace === 'guard' ? 0.12 : 0.36) * Math.max(0, dir.y);
+}
+
+function supportLength(pace: Pace, dir: Vector3) {
+  const side = pace === 'guard' ? 0 : ease(0.48, 1, Math.abs(dir.x));
+  return mix(contact[pace] * trackLength(pace, dir), 0.38, side);
+}
+
 export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
   const { sign, slot } = side;
   const run = pace === 'sprint',
     short = pace === 'guard';
   const progress = (phase + 1 - slot) % 2;
   const forward = Math.max(0, -dir.y);
-  const track = 1 - 0.32 * Math.abs(dir.x) - 0.12 * Math.max(0, dir.y);
+  const track = trackLength(pace, dir);
+  const across = short ? 0 : ease(0.48, 1, Math.abs(dir.x));
   const length = stepSize[pace];
-  const support = contact[pace] * track;
-  const range = lead[pace] * track;
+  const support = supportLength(pace, dir);
+  const range = mix(lead[pace] * track, 0.19, across);
   const span = progress * length;
   const speed = run ? 1 : short ? 0.32 : 0.74;
   const lateral = Math.abs(dir.x);
-  const width = baseWidth[pace] + lateral * 0.049;
+  const width = mix(baseWidth[pace] + lateral * 0.049, 0.28, across);
   const stride = span <= support;
-  const toe = (run ? 67 : short ? 22 : 54) * forward;
-  const heel = (run ? -5 : short ? -3 : -11) * forward;
+  const toe = (run ? 67 : short ? 22 : 54) * forward + 12 * across;
+  const heel = (run ? -5 : short ? -3 : -11) * forward - 4 * across;
   const yaw = sign * (short ? 15 : run ? 2 : 6) + dir.x * (short ? 9 : 13);
   let along = range - span,
     clearance = 0,
@@ -82,11 +81,11 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
       ? dir.y * path(t, [-9, -10, -3, 0, 1, 5, 13, 23, 20])
       : path(t, [
           start,
-          64 * forward,
-          74 * forward,
-          69 * forward,
-          49 * forward,
-          22 * forward,
+          64 * forward + 17 * across,
+          74 * forward + 21 * across,
+          69 * forward + 17 * across,
+          49 * forward + 11 * across,
+          22 * forward + 6 * across,
           0,
           heel * 1.3,
           heel,
@@ -95,11 +94,12 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
     // only at the two contacts. Pull the heel under the seat before reaching.
     const from = trail + toeRoll(trackBack ? -9 * dir.y : start) * -dir.y;
     const to = range + toeRoll(trackBack ? 20 * dir.y : heel) * -dir.y;
-    const reach = (run ? 0.05 : 0.044) * track;
+    const arc = track * (1 - 0.64 * across);
+    const reach = (run ? 0.05 : 0.044) * arc;
     along = path(t, [
       from,
-      from - speed * (run ? 0.186 : 0.131) * track,
-      from - speed * (run ? 0.16 : 0.117) * track,
+      from - speed * (run ? 0.186 : 0.131) * arc,
+      from - speed * (run ? 0.16 : 0.117) * arc,
       from * 0.58,
       -0.085 * track,
       to * 0.34,
@@ -118,6 +118,7 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
             : [0, 0.08, 0.166, 0.193, 0.143, 0.093, 0.057, 0.025, 0],
       ),
     );
+    if (!short) clearance *= 1 - 0.42 * across - 0.3 * Math.max(0, dir.y);
   }
   const aim = sign * (short ? 19 : 4 + 9 * passing) + dir.x * 13;
   const foot: Foot = {
@@ -138,24 +139,12 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
   if (lateral > 0.08) {
     const crossing = Math.max(0, 0.086 - sign * foot.x);
     foot.x += sign * crossing;
-    foot.y += sign * dir.x * (0.114 + crossing * 0.25);
+    foot.y += (short ? 1 : -1) * sign * dir.x * (0.114 + crossing * 0.25);
   }
   return { foot, planted: stride, progress };
 }
 
-function carry(run: number) {
-  const w = study('guard');
-  w.ribs.set(-15, 12, -1);
-  w.hips.set(1, 3, 0);
-  w.look.set(-3, 4, 1);
-  w.grip.set(-0.282, -0.436, 1.309);
-  w.sword.copy(blade([-0.549, -0.364, 0.752]));
-  w.arms = [reach([0.048, 0.019, [0.21, -0.81, -0.23]]), reach([0.009, 0.004, [-0.19, 0.42, -1]])];
-  w.draft.set(27, 30, -14);
-  return blend(w, study('sprint'), run);
-}
-
-export function pacePose(pace: Pace, phase: number, dir: Vector3): Pose {
+export function pacePose(pace: Pace, phase: number, dir: Vector3, balance = dir): Pose {
   const sprint = pace === 'sprint',
     guard = pace === 'guard';
   const run = Number(sprint);
@@ -167,58 +156,32 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3): Pose {
   // Release through the toes, leaving the weapon briefly behind the rise.
   const high = sprint ? 1.043 : guard ? 0.958 : 1.004;
   const bob = guard ? -0.028 * compress : -compress * (sprint ? 0.121 : 0.077);
-  const p = carry(run);
+  const p = guard ? study('guard') : lowCarry();
+  p.runFold = run;
+  p.draft.set(27 + 27 * run, 30 + 7 * run, -14 - 4 * run);
+  p.power += run * 0.15;
   p.seat.set(-(sprint ? 0.049 : 0.054) * sway, -0.016 * hit - 0.022 * run, high + bob);
-  const stride = guard ? 0.46 : 1;
+  const stride = guard ? 0.46 : 1 - 0.43 * Math.abs(balance.x);
   // Only the support leg can push the pelvis across the track. The
   // other shoulder balances this impulse a little later on the pass.
   const load = (at: number) => {
     const step = (at + 2) % 2;
-    const stance = ((step % 1) * stepSize[pace]) / contact[pace];
+    const stance = ((step % 1) * stepSize[pace]) / supportLength(pace, dir);
     return (step < 1 ? -1 : 1) * Math.sin(Math.PI * Math.min(stance, 1)) ** 2;
   };
-  const pressure = guard ? 0 : load(phase) * Math.max(0, -dir.y);
-  const counter = guard ? 0 : load(phase - 0.12) * Math.max(0, -dir.y);
+  const pressure = guard ? 0 : load(phase) * stride;
+  const counter = guard ? 0 : load(phase - 0.12) * stride;
   p.seat.x += 0.03 * pressure;
   const twist = Math.cos(Math.PI * (phase - 0.025)) * stride;
   p.hips.set((sprint ? 15 : 13) * twist, 3 + 6 * run, (sprint ? 5.2 : 4) * sway - 2.7 * pressure);
-  p.ribs.x = (sprint ? -17 : -15) - Math.cos(Math.PI * (phase - 0.153)) * 11 * stride;
-  p.ribs.y = (sprint ? 32 : 12) + 4.1 * compress - 6 * (1 + dir.y);
-  p.ribs.z = -1 - 5 * run - 4.4 * Math.sin(Math.PI * (phase - 0.06)) + dir.x * 6;
+  p.ribs.x = -16 - Math.cos(Math.PI * (phase - 0.14)) * 6 * stride;
+  p.ribs.y = 12 + 3.8 * compress - balance.y * (sprint ? 11 : 5);
+  p.ribs.z = -2 - 3.4 * Math.sin(Math.PI * (phase - 0.06)) + balance.x * (5 + 3 * run);
   p.ribs.z += 3.3 * counter;
   p.look.x -= twist * 3;
-  p.look.y += 1.6 * Math.sin(tau * (phase - 0.15));
+  p.look.y += run * 5 + 1.6 * Math.sin(tau * (phase - 0.15));
   p.look.z -= sway * 1.2;
-  if (!guard) {
-    // Right support brings the left shoulder through. Carry the pommel
-    // across with it, then fold the right elbow back past the ribs.
-    const drive = Math.cos(Math.PI * (phase - 0.153));
-    const follow = Math.cos(Math.PI * (phase - 0.24));
-    const push = (sprint ? 1 : 0.67) * Math.max(0, -dir.y);
-    const extension = push * follow;
-    p.arms[0].forward += push * (0.032 + 0.021 * drive);
-    p.arms[1].forward += push * (0.048 - 0.015 * drive);
-    p.arms[1].lift -= push * 0.023 * drive;
-    p.arms[1].pole.set(-0.29 - 0.11 * extension, 0.46, -1);
-    p.arms[0].pole.z -= 0.12 * push * (1 - follow);
-    p.grip.x += 0.047 * push + 0.018 * extension + 0.22 * p.seat.x;
-    p.grip.y += 0.7 * p.seat.y - 0.018 * push - 0.084 * extension;
-    p.grip.z += 0.8 * bob - 0.034 * extension - 0.021 * push * Math.sin(tau * (phase - 0.14));
-    // Keep the running hilt inside the shoulder line. Reclaim more
-    // depth on the reach so the sword-side elbow can still bend.
-    if (sprint) {
-      p.grip.x += 0.085;
-      p.grip.y += 0.04 + 0.02 * extension;
-    }
-    // Let the point trail the hands as they rebound from compression.
-    p.sword.premultiply(
-      turn(
-        3 * extension,
-        (sprint ? -5 : 9) * push + 5 * extension + 3 * Math.sin(tau * (phase - 0.14)),
-        (sprint ? -3 : -6) * push,
-      ),
-    );
-  }
+  if (!guard) strideLoad(p, phase, sprint, balance.x);
   for (const side of sides) {
     const step = cycle(pace, side, phase, dir);
     p.feet[side.slot] = step.foot;

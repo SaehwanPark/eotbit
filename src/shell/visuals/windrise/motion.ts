@@ -94,7 +94,7 @@ export class WindMotion {
       if (last) rebase(from, h.spin);
       const previous = this.key?.state;
       const braking =
-        !this.landing && (previous === 'walk' || previous === 'sprint' || previous === 'guard');
+        !this.landing && (previous === 'jog' || previous === 'sprint' || previous === 'guard');
       const plant = state === 'brace' && braking && !!this.round && tick - this.round.tick < 16;
       this.key = { state, tick: last ? tick : tick - 40, from, braking, plant };
       if (!stance) this.steps.reset();
