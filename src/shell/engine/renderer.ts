@@ -149,6 +149,7 @@ export async function createView(
   const sun = new DirectionalLight(0xfff0d8, 2.25);
   sun.position.set(-11, 19, -10);
   sun.castShadow = true;
+  if (pass) sun.shadow.camera.layers.enable(pass.stoneShadowLayer);
   Object.assign(sun.shadow.camera, {
     left: -19,
     right: 19,

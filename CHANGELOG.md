@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.129.2 · 2026-12-29 · [#390](https://github.com/SaehwanPark/eotbit/pull/390)
+
+- 바람마루에서 [카메라와 햇빛이 닿는 범위](docs/performance-p1.md)를 따로 계산해 한꺼번에 그리는 바위 수를 줄였습니다. 화면 뒤의 바위가 길에 드리우는 그림자도 유지합니다.
+
 ## 0.129.1 · 2026-12-28 · [#380](https://github.com/SaehwanPark/eotbit/pull/380)
 
 - 바람길의 [돌격 드론](docs/graphics/return/low-stride.md#첫-백탄-뒤의-돌격-예고) 위로 금빛 고리 두 개를 올렸습니다. 체력 막대가 있거나 위쪽이 화면을 벗어나면 드론 둘레에 표시합니다. 쳐내기 시점은 같습니다.

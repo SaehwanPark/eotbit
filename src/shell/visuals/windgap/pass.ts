@@ -22,6 +22,7 @@ import { outcrops } from './outcrops';
 import { reflections } from './reflections';
 import { debris } from './remains';
 import { ground } from './shelf';
+import { stoneShadowLayer } from './stoneBatches';
 import { weather } from './weather';
 
 export async function createPass(
@@ -53,6 +54,7 @@ export async function createPass(
   scene.add(front.shell, gorge.bank, land);
   return {
     entrance,
+    stoneShadowLayer,
     crest,
     cast: soil.cast,
     fade,
