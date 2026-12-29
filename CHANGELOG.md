@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.125.0 · 2026-12-28 · [#375](https://github.com/SaehwanPark/eotbit/pull/375)
+
+- [옆으로 이동하고 피할 때](docs/graphics/return/strafe.md) 시점을 따라 정면을 유지합니다. 대시 도중 시점을 돌려도 이동 경로가 꺾이지 않습니다. 시점 잠금 후 표준 패드의 두 스틱과 전투 버튼을 쓸 수 있습니다.
+
 ## 0.124.1 · 2026-12-28 · [#367](https://github.com/SaehwanPark/eotbit/pull/367)
 
 - [질주 중 방향을 바꿀 때](docs/graphics/return/carry-fold.md) 자루를 가슴 가까이 받쳐 두 팔이 한쪽으로 길게 뻗는 모습을 줄였습니다.
