@@ -111,6 +111,7 @@ export class World {
 
   private lock(enemy: Enemy | null) {
     this.locked = enemy;
+    if (!enemy) this.face();
     this.emit({ tick: this.tick, type: 'LOCK', target: enemy?.id ?? null });
   }
 
@@ -190,20 +191,27 @@ export class World {
     }
   }
 
+  // 지상·공중의 이동과 회피는 경로만 바꾼다. 베기·내려치기는 개시 때의 정면을 쓴다.
+  private face() {
+    const { action, started } = this.fighter;
+    if (action.kind === 'RELEASE_MELEE') this.facing = action.angle;
+    else if (this.locked) {
+      this.facing = Math.atan2(this.locked.x - this.x, this.z - this.locked.z);
+    } else if (
+      action.kind === 'LOCOMOTION' ||
+      action.kind === 'DODGE' ||
+      action.kind === 'GUARD' ||
+      (action.kind === 'ATTACK' && started === this.tick)
+    ) {
+      this.facing = this.yaw;
+    }
+  }
+
   private move(angle: number, wantsMove: boolean) {
     const { action, sprinting } = this.fighter;
     const dodging = action.kind === 'DODGE';
     const moving =
       dodging || (wantsMove && (action.kind === 'LOCOMOTION' || action.kind === 'GUARD'));
-    if (action.kind === 'RELEASE_MELEE') this.facing = action.angle;
-    else if (!this.locked) {
-      if (
-        action.kind === 'GUARD' ||
-        (action.kind === 'ATTACK' && this.fighter.started === this.tick)
-      )
-        this.facing = this.yaw;
-      else if (moving) this.facing = dodging ? action.angle : angle;
-    }
     if (!moving && !this.fighter.airborne) return;
     const direction = dodging ? action.angle : angle;
     const speed = sprinting ? movement.sprintSpeed : this.tuning.walkSpeed;
@@ -382,10 +390,7 @@ export class World {
     this.field?.clockwork?.step(this);
     this.field?.traversal.carry(this);
     this.look(input);
-    const horizontal =
-      Number(!!(input.held & control.right)) - Number(!!(input.held & control.left));
-    const forward =
-      Number(!!(input.held & control.forward)) - Number(!!(input.held & control.back));
+    const { horizontal, forward } = input;
     const angle = this.yaw + Math.atan2(horizontal, forward);
     const moving = horizontal !== 0 || forward !== 0;
     this.fighter.update(this.tick, input, !!this.locked, angle, moving, {
@@ -405,6 +410,7 @@ export class World {
     this.field?.rift?.step(this);
     if (this.field) this.field.traversal.advance(this);
     else this.flight.advance(this, 0);
+    this.face();
     const dx = this.x - prevX,
       dz = this.z - prevZ;
     const distance = Math.hypot(dx, dz);

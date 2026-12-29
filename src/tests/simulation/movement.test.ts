@@ -169,9 +169,110 @@ it('일반 이동은 1초 동안 5m를 긴 세 걸음으로 달리고 정지 입
   expect(world.x).toBeCloseTo(5);
   const feet = events.filter((e) => e.type === 'FOOTFALL');
   expect(feet).toHaveLength(3);
-  expect(feet[2]!.x - feet[1]!.x).toBeCloseTo(1.48);
+  // 횡이동에서 두 발은 진행축을 따라 벌어진다. 같은 발의 두 착지로 보폭을 잰다.
+  expect(feet[2]!.x - feet[0]!.x).toBeCloseTo(2 * 1.48);
   input.clear();
   run();
   expect(world.x).toBeCloseTo(5);
   expect(world.gait.brake).toBeGreaterThan(0);
+});
+
+it('횡이동 반전과 뒷걸음, 대각선 해제는 시점을 돌리지 않는다', () => {
+  const { world, input, run } = room(5);
+  input.set(control.left, true);
+  run(12);
+  expect(world.x).toBeCloseTo(-1);
+  input.set(control.left, false);
+  input.set(control.right, true);
+  run(12);
+  expect(world.x).toBeCloseTo(0);
+  input.set(control.back, true);
+  run(12);
+  expect(world.x).toBeCloseTo(Math.SQRT1_2);
+  expect(world.z).toBeCloseTo(5 + Math.SQRT1_2);
+  input.set(control.right, false);
+  run(12);
+  expect(world.z).toBeCloseTo(6 + Math.SQRT1_2);
+  expect(world.facing).toBe(0);
+  expect(world.gait.turn).toBe(0);
+  input.clear();
+  input.lookX = 70;
+  run();
+  expect(world.facing).toBeCloseTo(0.28);
+});
+
+it('양쪽을 함께 누른 축은 이동과 회피 조합에서 상쇄한다', () => {
+  const { world, input, run, tap } = room(5);
+  tap(control.left);
+  run();
+  input.set(control.left, true);
+  input.set(control.right, true);
+  input.set(control.modifier, true);
+  tap(control.dodge);
+  run();
+  expect(world.moving).toBe(false);
+  expect(world.fighter.stamina).toBe(100);
+  input.set(control.modifier, false);
+  input.set(control.forward, true);
+  run(12);
+  expect(world.z).toBeCloseTo(4);
+  expect(world.x).toBeCloseTo(0);
+});
+
+it('시점을 돌려도 사이드 대시 경로는 그대로이고 첫 막기는 새 정면에서 받는다', () => {
+  const { world, input, run, tap } = room(5);
+  input.set(control.right, true);
+  tap(control.dodge);
+  run(4);
+  input.lookX = -Math.PI / 2 / world.tuning.sensitivity;
+  run(23);
+  expect(world.facing).toBeCloseTo(-Math.PI / 2);
+  expect(world.x).toBeCloseTo(4.2);
+  expect(world.z).toBeCloseTo(5);
+  input.set(control.guard, true);
+  run();
+  expect(world.fighter.age).toBe(0);
+  expect(world.defend({ kind: 'slash', damage: 2 }, -1, 0).type).toBe('BLOCK');
+  expect(world.defend({ kind: 'slash', damage: 2 }, 1, 0).type).toBe('HIT');
+});
+
+it('횡이동 후 첫 베기는 개시 때의 정면에만 맞는다', () => {
+  const { world, input, run, tap } = room(5);
+  input.set(control.right, true);
+  tap(control.dodge);
+  run(27);
+  const front = world.enemies[1]!,
+    side = world.enemies[2]!;
+  front.x = world.x;
+  front.z = world.z - 1.8;
+  side.x = world.x + 1.8;
+  side.z = world.z;
+  tap(control.attack);
+  run();
+  const { action, age } = world.fighter;
+  expect(age).toBe(0);
+  if (action.kind !== 'ATTACK') throw Error('첫 칼 누락');
+  input.lookX = Math.PI / 2 / world.tuning.sensitivity;
+  run(action.activeAt - world.tick);
+  expect(front.hp).toBeLessThan(front.maxHp);
+  expect(side.hp).toBe(side.maxHp);
+});
+
+it('고정 스텝은 바꾼 적을 바라보며 해제 뒤에도 발동한 경로를 유지한다', () => {
+  const { world, input, run, tap } = room(5);
+  input.set(control.right, true);
+  tap(control.lock);
+  tap(control.dodge);
+  run(5);
+  tap(control.cycle);
+  run();
+  const enemy = world.enemies[1]!;
+  expect(world.locked).toBe(enemy);
+  expect(world.facing).toBeCloseTo(Math.atan2(enemy.x - world.x, world.z - enemy.z));
+  tap(control.lock);
+  input.lookX = 35;
+  run(12);
+  expect(world.facing).toBe(world.yaw);
+  expect(world.x).toBeCloseTo(3.5);
+  expect(world.z).toBeCloseTo(5);
 });

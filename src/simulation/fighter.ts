@@ -415,7 +415,7 @@ export class Fighter {
   ) {
     this.now = tick;
     this.requestedRelease = null;
-    this.expire(input.held);
+    this.expire(input.held | input.padHeld);
     if (input.pressed & control.guard) this.guardPressedAt = tick;
     if (input.cancelled) {
       this.pending.clear();

@@ -25,6 +25,9 @@ export const control = {
 } as const;
 
 export type Control = (typeof control)[keyof typeof control];
+const horizontalKeys = control.left | control.right;
+const forwardKeys = control.forward | control.back;
+const directions = horizontalKeys | forwardKeys;
 
 export class Controls {
   doubleTap = true;
@@ -32,12 +35,33 @@ export class Controls {
   private taps = new Map<number, number>();
   private sprintKey = 0;
 
+  stickX = 0;
+  stickForward = 0;
+  padHeld = 0;
+  get horizontal() {
+    if (!(this.held & horizontalKeys)) return this.stickX;
+    return Number(!!(this.held & control.right)) - Number(!!(this.held & control.left));
+  }
+  get forward() {
+    if (!(this.held & forwardKeys)) return this.stickForward;
+    return Number(!!(this.held & control.forward)) - Number(!!(this.held & control.back));
+  }
+
   movement(tick: number) {
-    const directions = control.forward | control.back | control.left | control.right;
+    // 둘을 함께 누른 축은 더블탭과 Ctrl 조합에서도 제외한다. V 단독의 전방 대시는 남긴다.
+    const blocked =
+      ((this.held & horizontalKeys) === horizontalKeys ? horizontalKeys : 0) |
+      ((this.held & forwardKeys) === forwardKeys ? forwardKeys : 0);
+    const active = this.held & directions & ~blocked;
+    if (blocked && !this.horizontal && !this.forward) this.pressed &= ~control.dodge;
     if (this.cancelled || !this.doubleTap) this.taps.clear();
     if (!(this.held & this.sprintKey)) this.sprintKey = 0;
     const ctrl = !!(this.held & control.modifier);
     for (const key of [control.forward, control.back, control.left, control.right]) {
+      if (blocked & key) {
+        this.taps.delete(key);
+        continue;
+      }
       if (!(this.pressed & key)) continue;
       const last = this.taps.get(key) ?? -Infinity;
       if (ctrl || (this.doubleTap && tick - last <= 0.22 * 60)) {
@@ -46,11 +70,11 @@ export class Controls {
         this.taps.delete(key);
       } else if (this.doubleTap) this.taps.set(key, tick);
     }
-    if (this.pressed & control.modifier && this.held & directions) {
+    if (this.pressed & control.modifier && active) {
       this.pressed |= control.dodge;
-      this.sprintKey = this.held & directions;
+      this.sprintKey = active;
     }
-    return this.held | (this.held & this.sprintKey ? control.dodge : 0);
+    return this.held | this.padHeld | (active & this.sprintKey ? control.dodge : 0);
   }
 
   held = 0;
@@ -73,6 +97,7 @@ export class Controls {
     this.pressed = 0;
     this.lookX = 0;
     this.lookY = 0;
+    this.stickX = this.stickForward = this.padHeld = 0;
   }
 
   clear() {
