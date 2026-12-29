@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.129.1 · 2026-12-28 · [#380](https://github.com/SaehwanPark/eotbit/pull/380)
+
+- 바람길의 [돌격 드론](docs/graphics/return/low-stride.md#첫-백탄-뒤의-돌격-예고) 위로 금빛 고리 두 개를 올렸습니다. 체력 막대가 있거나 위쪽이 화면을 벗어나면 드론 둘레에 표시합니다. 쳐내기 시점은 같습니다.
+
 ## 0.129.0 · 2026-12-28 · [#379](https://github.com/SaehwanPark/eotbit/pull/379)
 
 - 바람마루 검사에게 망토를 벗기고 [새 등판과 겹견갑, 허리 장구](docs/graphics/return/armour.md)를 입혔습니다. 디딜 때마다 허리 양쪽 판이 따로 열립니다. 첫 베기에서 왼쪽 견갑이 목깃을 비켜 갑니다.
