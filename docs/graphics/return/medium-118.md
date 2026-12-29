@@ -1,5 +1,7 @@
 # 선돌지기가 첫 백탄을 보내기 전
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 v0.118.0 · `0baabf39c183f6eb6661fa145c2a4964e14471aa` · [고정 기준](../absolute-rebuild.md) · [원본 여섯 장](../r1/originals.sha256) 모두 해시 일치. **R8 종합 보류.** [#351](https://github.com/SaehwanPark/eotbit/issues/351) 한 장면만 R5에서 시작해 R6까지 이어 간다.
 
 [문 밖](summit-gate.jpg)에서는 검과 하얀 문턱이 교차한다. 그 뒤의 선돌지기는 길가 입석 사이에 멈춰 보인다. [일반 진입](summit.webm)을 0.5초 간격으로 보면 2초 무렵 경계가 발밑을 지나고 3초 무렵 [백탄이 양옆까지 펼쳐진다](summit-rows.jpg). 탄은 크지만 그 직전 두 판이 무슨 힘을 썼는지 화면에서 짚기 어렵다. 반면 5초대 [조준](summit-aim.jpg)에서 6초대 [빔](summit-beam.jpg)으로 갈 때는 몸의 축과 막을 잇는 사선이 뚜렷하고 위아래 돌의 길이도 [원화](../../concept-art/monolith-beam.jpeg)에 가깝다. 전체 보스를 키우면 이때 윗돌이 잘릴 수 있다.

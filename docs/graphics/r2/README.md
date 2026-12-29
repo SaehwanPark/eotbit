@@ -1,5 +1,7 @@
 # R2 · 검사 파츠의 독립 조형
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [총괄 #303](https://github.com/SaehwanPark/eotbit/issues/303) · [파츠 #305](https://github.com/SaehwanPark/eotbit/issues/305) · [R1 시트](../r1/README.md#파츠-제작에-사용할-시트) · [원화 여섯 장](../../05_visual-guide.md)
 
 R1 병합본 `b0cc99c`에서 시작했다. Apple M3 Max의 전역 Blender 5.3.1 (6dba84d904e6)에서 시작 파일을 비운 뒤 장면 객체가 0개임을 확인했다. 원래 검사 소스와 다른 [전용 제작 경로](../../../tools/art/rebuild/)의 곡면을 쓴다. 기존 검사 메시나 기하 함수, 동작 데이터를 읽지 않는다.

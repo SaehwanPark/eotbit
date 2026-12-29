@@ -1,5 +1,7 @@
 # 선돌지기의 첫 백탄열과 돌격이 멎는 순간
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#332](https://github.com/SaehwanPark/eotbit/issues/332) · [비교 감사](comparison.md) · [원화 여섯 장과 해시](../r1/originals.sha256) · [선돌지기 터](dais.md)
 
 [혼합탄 원화](../../concept-art/mixed-barrage.jpeg)에는 날아오는 알의 중심, 바깥의 가는 껍질과 뒤로 좁아지는 꼬리가 있다. [빔 원화](../../concept-art/monolith-beam.jpeg)는 떨어져 있는 네 판과 그 사이의 밝은 축, 따로 떠 있는 외곽 여섯 조각, 발밑의 빈 곳이 보인다. 탄이 퍼지는 아래 발사구와 조준·빔의 가운데 핵은 [배포 모델의 위치](../r5/README.md)를 지킨다.

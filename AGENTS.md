@@ -3,7 +3,9 @@
 동색 탄을 막기로 흡수하고 반대 색으로 반격한다. 검을 바꿔도 처치 콤보는 유지된다.
 첫 목표는 바람마루에서 이 선택을 두 보스까지 이어 가는 것이다.
 
-**현 단계 최우선 제작·인수** · 사용자가 25차까지의 미감 접근을 기각했다. [원화 기준 신규 R1–R8](docs/graphics/absolute-rebuild.md), [총괄 #303](https://github.com/SaehwanPark/eotbit/issues/303)을 먼저 읽는다. 기존 검사 모델/메시/기하 생성 함수/모션을 새 제작 베이스로 사용하지 않는다. 원본 여섯 도판과 이카루가 일곱 축·현대 AAA/상위 인디 소울라이크 기준이 정본. 실제 시트 → 각 파츠 Blender → 정적 조합 → 리깅/동작 → 대표 선돌지기·환경·효과 → 실제 게임 통합 순서. 미달/미확인은 해당 단계 회귀, R8 미합격 전 전체 장 확대 금지. 이전 PR·기능은 보존하되 상대 비교와 구현/CI는 미적 합격이 아니다. 사람 선호·시장성·작품 우월은 실제 확인 전 미판정. 기존 게임 규칙·UI 의미·음향을 유지한다.
+**자세와 동작의 최우선 규칙 · 2026-12-28** · 엇빛 전 장과 모든 캐릭터에 적용한다. 초기 컨셉아트는 디자인·재질·색감·세계관·공간과 분위기에만 쓴다. 자세·파지·검 방향·동작·애니메이션의 참조나 인수 기준으로 절대 쓰지 않는다. 시트에 옮긴 포즈도 같다. 최신 사용자 명시 피드백, 인체의 자연스러운 하중과 관절 운동, 장르에 맞는 실제 플레이가 기준이다. 과거 문서·이슈의 상충 지시는 모두 폐기한다. [횡이동·조준·낮은 검선](docs/graphics/absolute-rebuild.md#조작과-동작의-우선순위)을 먼저 읽는다.
+
+**현 단계 최우선 제작·인수** · 사용자가 25차까지의 미감 접근을 기각했다. [원화 기준 신규 R1–R8](docs/graphics/absolute-rebuild.md), [총괄 #303](https://github.com/SaehwanPark/eotbit/issues/303)을 먼저 읽는다. 기존 검사 모델/메시/기하 생성 함수/모션을 새 제작 베이스로 사용하지 않는다. 디자인과 분위기를 위한 원본 여섯 도판과 이카루가 일곱 축·현대 AAA/상위 인디 소울라이크 기준이 정본. 실제 시트 → 각 파츠 Blender → 정적 조합 → 리깅/동작 → 대표 선돌지기·환경·효과 → 실제 게임 통합 순서. 미달/미확인은 해당 단계 회귀, R8 미합격 전 전체 장 확대 금지. 이전 PR·기능은 보존하되 상대 비교와 구현/CI는 미적 합격이 아니다. 사람 선호·시장성·작품 우월은 실제 확인 전 미판정. 기존 게임 규칙·UI 의미·음향을 유지한다.
 
 **[R8 종합 인수 보류](docs/graphics/absolute-rebuild.md#r8-종합-인수-보류)** · #303과 [#311](https://github.com/SaehwanPark/eotbit/issues/311)은 필수 미달·미확인이 남는 동안 열어 둔다. 대표 구간 내부 기능·시청각 통과와 미적 절대 인수를 구분한다. W 5m/s는 양발이 뜨는 조깅이며 걷기 증거로 쓰지 않는다. #311에서 조깅부터 첫 베기 회수까지의 실제 하중을 먼저 확인한다.
 
@@ -17,5 +19,5 @@
 - 로컬 플레이는 [eotbit-play](.agents/skills/eotbit-play/SKILL.md), 실패 기록 재생과 수정 전후 비교는 [eotbit-replay](.agents/skills/eotbit-replay/SKILL.md)를 따른다.
 - 수직 슬라이스·GitHub 이슈는 [eotbit-slice](.agents/skills/eotbit-slice/SKILL.md)로 시작한다.
 - 판정·밸런스는 [eotbit-combat](.agents/skills/eotbit-combat/SKILL.md), 필드·복원은 [eotbit-world](.agents/skills/eotbit-world/SKILL.md), HUD·카메라·전조는 [eotbit-readability](.agents/skills/eotbit-readability/SKILL.md)를 참고한다.
-- 배경·캐릭터·전투 화면 작업 전 [비주얼 가이드](docs/05_visual-guide.md)에서 해당 장면의 컨셉아트를 확인한다.
+- 배경·캐릭터·전투 화면 작업 전 [비주얼 가이드](docs/05_visual-guide.md)에서 해당 장면의 디자인과 분위기를 확인한다.
 - 그래픽·사운드는 [eotbit-assets](.agents/skills/eotbit-assets/SKILL.md)에 따라 CC0·CC BY 등 무료 애셋을 적극 활용한다. 직접 제작·합성과 라이선스가 허용하는 수정도 가능하다.

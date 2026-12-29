@@ -1,5 +1,7 @@
 # 옛 돌담에서 백검병이 막에 닿는 순간
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#330](https://github.com/SaehwanPark/eotbit/issues/330) · [기준 9c8d31e](https://github.com/SaehwanPark/eotbit/tree/9c8d31e63e9478ec66a716b90c8aaf113ca710c4) · [비교 감사](comparison.md) · [원화 6장과 해시](../r1/originals.sha256)
 
 [기사 원화](../../concept-art/knight-and-drones.jpeg) 중앙의 흰 기사는 검을 든 어깨 아래에 어두운 겨드랑이가 남는다. 골반 옆에서 벌어진 짧은 판과 천 사이로 허벅지가 나오고, 무릎 위의 밝은 턱과 아래쪽 정강이의 긴 면이 서로 다른 방향을 향한다. 검은 플레이어의 자세와는 구분했다. 길목의 검병은 오른손에 한 자루만 든다.

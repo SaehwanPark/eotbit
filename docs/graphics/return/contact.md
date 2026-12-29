@@ -1,5 +1,7 @@
 # 옛 돌담의 두 충격과 선돌지기의 빔
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#325](https://github.com/SaehwanPark/eotbit/issues/325) · [독립 감사](../r8/audit.md) · [검사](fighter.md) → [능선](ridge.md) → [전투](https://github.com/SaehwanPark/eotbit/pull/328) · 2026-12-28 UTC
 
 **바람마루의 대표 구간에 한해 내부 인수 통과.** [연속 플레이와 기본 혼합음](road.webm)에서 검사는 첫 비석을 지나 옛 돌담을 가로지른다. 선돌지기의 백빔을 받아 돌격을 쳐내고, 흑검으로 반격한 뒤 흑빔에서 옆으로 벗어난다. [돌담에서 멈춘 별도 구간](check.webm)에서는 한쪽에서 막고 반대쪽에서 맞는 같은 순간을 볼 수 있다. 두 영상을 이어 붙이지 않았다. [접점·입력·소리 기록](contact.json) · [파일 해시](contact.sha256)

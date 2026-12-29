@@ -1,5 +1,7 @@
 # 정면으로 돌 때 가슴 가까이 받치는 자루
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [이전 영상과 기록](carry-step.md) · [수정 영상 약 3.9초, 무음](carry-fold.webm) · [입력과 렌더 자세](carry-fold.json) · [질주 원화](../../concept-art/saber-sprint.jpeg) · [#365](https://github.com/SaehwanPark/eotbit/issues/365)
 
 v0.124.1 구현 d4e27f3. M3 Max에서 Playwright Chromium 159.0.8154.6을 창 없이 실행했다. 1280×720 DPR 1 high, 기본 카메라와 백검. / → 새 게임 → 보통 → 도입 건너뛰기 → 클릭으로 시점을 잠갔다. 이전과 같은 틱에 우클릭+W → W → W+V → D+V → S+V를 입력하고 해제 전에 녹화를 끝냈다.

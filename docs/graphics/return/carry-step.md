@@ -1,5 +1,7 @@
 # 발을 바꿀 때 열리고 접히는 두 팔
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [감사 영상과 관찰](saber-carry.md) · [바람마루 일반 플레이 약 5초, 무음](carry-step.webm) · [같은 실행의 입력과 관절](carry-step.json) · [질주 원화](../../concept-art/saber-sprint.jpeg) · [#365](https://github.com/SaehwanPark/eotbit/issues/365)
 
 v0.124.0 구현 da6ce7d. M3 Max, 창 없는 Playwright Chromium 159.0.8154.6, 1280×720 DPR 1 high. 새 프로필에서 / → 새 게임 → 보통 → 도입 건너뛰기 → 클릭으로 시점 잠금. 백검과 기본 카메라로 한 번 플레이했다. Vite에서 입력과 렌더 직후의 본을 읽고 캔버스를 실시간 녹화했다. 감사 때보다 일찍 D로 꺾어 들머리의 평지에 머물렀다. 시간은 녹화 시작 기준 근사치다.

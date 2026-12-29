@@ -1,5 +1,7 @@
 # 바람마루 · 옛 돌담에서 선돌지기의 문으로
 
+> **당시 제작 기록** · 원화를 자세·동작에 적용한 지시는 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#309](https://github.com/SaehwanPark/eotbit/issues/309) · [PR #319](https://github.com/SaehwanPark/eotbit/pull/319) · [원화 검수 기준](../absolute-rebuild.md) · [원화 SHA-256](../r1/originals.sha256) · [도판 SHA-256](../r1/sheets.sha256) · [실제 파일 SHA-256](assets.sha256)
 
 ![오른쪽으로 열린 하늘과 젖은 석판에 둘러싸인 선돌지기. 돌 틈 너머로 안개와 아치가 겹친다.](path-c-bar.png)

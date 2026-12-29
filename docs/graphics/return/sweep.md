@@ -1,5 +1,7 @@
 # 단독 첫 베기와 회수의 후방 대조
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 **[#363](https://github.com/SaehwanPark/eotbit/issues/363) 범위 통과** · v0.123.0 · [구현 82f8586](https://github.com/SaehwanPark/eotbit/commit/82f8586a1270bed2080ca62472fce7b0e2cd3c50) · [PR #364](https://github.com/SaehwanPark/eotbit/pull/364)
 
 왼발로 낮은 칼을 받는 동안 왼쪽 견갑에서 팔꿈치로 내려와 손과 자루를 거쳐 검끝으로 빠지는 선이 보인다. 회수할 때 허리 뒤의 주름이 먼저 방향을 바꾸고 바깥 끝이 따라 내려온다. 검이 몸 앞을 지나는 짧은 구간에는 자루가 가려진다. [#303과 #311의 종합 인수](../absolute-rebuild.md#r8-종합-인수-보류)는 계속 보류한다.
