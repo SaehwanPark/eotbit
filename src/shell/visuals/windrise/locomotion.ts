@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
 import { bar } from './brace';
-import { type HeadingFrame } from './heading';
+import { local, type HeadingFrame } from './heading';
 import { lowCarry } from './carry';
 import { blend, ease, foot, mix, sides, turn, type Pose } from './pose';
 import { gather, rock, Stance, strideTo, supportOf } from './stance';
@@ -272,7 +272,9 @@ export function bound(from: Pose, world: World, h: HeadingFrame) {
   if (action.kind !== 'DODGE') return from;
   const f = (age + 1) / action.duration;
   const run = lowCarry();
-  const { x, y } = h.direction;
+  // A rock may cancel this tick's displacement. Follow the committed dash
+  // in the current view frame even when there is no step to normalise.
+  const { x, y } = local(h.face, Math.sin(action.angle), -Math.cos(action.angle));
   const drive = ease(0, 0.22, f),
     catching = ease(0.52, 0.87, f);
   const low = drive * (1 - 0.83 * ease(0.77, 1, f));

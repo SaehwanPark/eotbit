@@ -55,6 +55,27 @@ describe('바람마루 새 검사', () => {
       expect(world.gait.pivot).toBeNull();
     }
   });
+  it('바위가 대시 변위를 막는 순간에도 옆으로 내민 장화를 앞으로 바꾸지 않는다', () => {
+    const world = new World(2026, () => {}, 'field');
+    const actor = new WindMotion();
+    const input = new Controls();
+    actor.step(world);
+    input.set(control.left, true);
+    input.set(control.dodge, true);
+    for (let tick = 0; tick < 11; tick++) {
+      world.advance(input);
+      actor.step(world);
+    }
+    const { x, z } = world;
+    world.advance(input);
+    // Reproduce a fully obstructed step without depending on the rock mesh.
+    world.x = x;
+    world.z = z;
+    const frame = actor.step(world);
+    expectLowCarry(frame);
+    expect(frame.pose.feet[0].x).toBeGreaterThan(0.2);
+    expect(frame.pose.feet[1].x).toBeLessThan(-0.35);
+  });
   it('양손은 검에 붙고 손목과 전완은 같은 곳에서 만난다', () => {
     for (const name of ['guard', 'sprint', 'low', 'high', 'crown', 'ground'] as const) {
       const p = study(name);
