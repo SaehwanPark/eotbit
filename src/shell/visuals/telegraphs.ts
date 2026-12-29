@@ -14,6 +14,8 @@ import {
   type Scene,
 } from 'three';
 import { hazards } from '../../domain/combat/constants';
+import type { FieldEnemy } from '../../simulation/field/fieldEnemy';
+import { hasTargetMarker } from '../targetMarker';
 import { beamFx, contactPoint, guardRadius } from './beam';
 import type { Watch } from './watch/post';
 import type { World } from '../../simulation/worldRuntime';
@@ -41,6 +43,8 @@ export type GroundCharge = {
 };
 
 function chargeSignal(scene: Scene, world: World, atGate: boolean, approach: boolean) {
+  const finHeight = 1,
+    crownScale = 0.46;
   const charge = new Group();
   const signal = new Mesh(
     new TorusGeometry(1, 0.036, 5, 56),
@@ -93,7 +97,7 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean, approach: boo
       fieldEnemy = false,
       floor?: number,
       redraw = false,
-      patrol = false,
+      patrol?: FieldEnemy,
     ) {
       charge.visible = true;
       charge.position.set(x, y, z);
@@ -110,14 +114,23 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean, approach: boo
         return;
       }
       charge.scale.setScalar(size);
-      // During the last beam ticks the crown leans in the air. Both charge
-      // circles remain on the ground, with the original time-to-contact.
-      const shape = patrol ? fine : floor === undefined ? original : floorBand;
+      // On the approach the ram's full-size clock cuts through the floor and
+      // behind the player's shoulder. Pin its lower edge just above the fins.
+      // Leave room for the target's health bar and keep the original clock
+      // when there is no headroom at the top of the view.
+      const crown =
+        patrol?.spawn.role === 'ram' &&
+        !hasTargetMarker(world, patrol) &&
+        world.view.contains(x, y, z) &&
+        world.view.contains(x, y + finHeight + 2.1 * r * crownScale, z);
+      const shape = floor !== undefined ? floorBand : patrol && !crown ? fine : original;
       second.geometry = shape.inner;
       signal.geometry = shape.outer;
-      halo.geometry = shape.field;
+      halo.geometry = patrol ? fine.field : shape.field;
+      rings.scale.setScalar(crown ? crownScale : 1);
       rings.rotation.x = floor === undefined ? 0 : -Math.PI / 2;
-      rings.position.y = floor === undefined ? 0 : (floor + 0.069 - y) / size;
+      rings.position.y =
+        floor !== undefined ? (floor + 0.069 - y) / size : crown ? finHeight + r * crownScale : 0;
       signal.visible = halo.visible = second.visible = Number.isFinite(left);
       signal.scale.setScalar(r);
       halo.scale.setScalar(r);
@@ -139,7 +152,12 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean, approach: boo
   };
 }
 
-export function createTelegraphs(scene: Scene, world: World, atGate = false, watch?: Watch | null) {
+export function createTelegraphs(
+  scene: Scene,
+  world: World,
+  atGate = false,
+  watch?: Pick<Watch, 'has'> | null,
+) {
   const waves = createWaves(scene, world);
   const beams = world.barrage.beams.map((beam) => beamFx(scene, beam));
   const warnings = Array.from({ length: world.field ? 8 : 1 }, (_, i) =>
@@ -201,7 +219,7 @@ export function createTelegraphs(scene: Scene, world: World, atGate = false, wat
             true,
             undefined,
             false,
-            watch?.has(enemy),
+            watch?.has(enemy) ? enemy : undefined,
           );
         }
       }
