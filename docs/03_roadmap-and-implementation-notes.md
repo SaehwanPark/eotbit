@@ -2,9 +2,9 @@
 
 > [현행 애셋 공유와 검증 #391](contributing/current-assets.md) · `pnpm run play`와 `?playtest` 기본은 새 1장이다. `pnpm run profile`과 `?stress`는 같은 장면의 P0 입력을 재생한다. 파일·로더를 바꾸면 `pnpm run test:models`로 응답 해시·장면 ID·실제 화면을 확인한다. 합성 부하, 장별 일부 구간과 헤드리스 결과는 실전 합격 판정에서 제외한다.
 
-> **엇빛 성능 단계** · [P0–P3 기준](performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P1 FPS(1000/P99) ≥ 60를 판정한다. 아래 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙은 이 단계에서 제외한다.
+> **현재 작업 · 2026-12-29** · [검사의 옆걸음과 정지](graphics/kimodo.md)를 먼저 검토한다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
 
-[총괄 #381](https://github.com/SaehwanPark/eotbit/issues/381) · v0.129.1에서 [P0 실측](https://github.com/SaehwanPark/eotbit/issues/382) → [P1 무손실](https://github.com/SaehwanPark/eotbit/issues/383) → [P2 작은 차이](https://github.com/SaehwanPark/eotbit/issues/384) → [P3 사용자 승인 후 경험 변경](https://github.com/SaehwanPark/eotbit/issues/385). 미달 근거가 있을 때만 다음 단계로 간다. 다수 적·혼합 탄막과 보스전이 모두 통과하면 종료한다. [P1 진행 기록](performance-p1.md)에서 바위 가시성 개선 후 남은 첫 사용 대기를 추적한다.
+[성능 실측과 미해결 첫 교전](performance.md)은 이력으로 보존한다.
 
 > [직접 플레이 후속 이력](graphics/absolute-rebuild.md#조작과-동작의-우선순위) · #368 횡이동 → #369 조준점 → #370 파지와 대기 → #371 낮은 이동 자세 → #373 망토 또는 후면 갑옷 인수. #365는 대체되었고 #303·#311은 보류 중이다.
 
@@ -12,12 +12,7 @@
 
 ## 다음 모션 품질 단계 · Kimodo로 검사의 전신 동작 제작
 
-현재 #381은 Windows 후속 진단을 기다린다. #384·#385와 #303·#311의 보류를 유지한다. 성능 조사 중에는 설치나 구현을 시작하지 않는다. 모션 품질 작업을 재개할 때 [NVIDIA Kimodo](https://github.com/nv-tlabs/kimodo)를 **오프라인 제작의 첫 후보**로 검토한다. 먼저 검을 들고 옆으로 한 걸음 디딘 뒤 멈추는 클립 하나로 양손 파지와 체중 이동을 함께 확인한다.
-
-1. **제작 환경을 확인한다.** [공식 시작 안내](https://research.nvidia.com/labs/sil/projects/kimodo/docs/getting_started/quick_start.html)의 Linux·CUDA 경로를 기준으로 별도 환경의 디스크·메모리·VRAM과 Hugging Face의 접근 승인이 필요한 텍스트 인코더 사용 권한을 확인한다. [비공식 Blender 확장](https://github.com/atticus-lv/kimodo_motion)의 Apple Silicon MPS 경로는 설치와 호환성이 미확인이다. Kimodo-SOMA-RP-v1.2(NVIDIA Open Model License)를 우선하고 코드·SOMA·인코더·확장별 조건과 결과물 배포 권리를 따로 확인한다. 토큰을 요청·저장·기록·공유하지 않고 제작 자료를 원격으로 올리지 않는다. 권한이나 사용 조건이 불명확하면 중단한다.
-2. **한 클립을 리타기팅한다.** 텍스트에 시작·끝 전신 자세, 손발 위치와 회전, 이동 경로 제약을 더한다. [출력 형식](https://research.nvidia.com/labs/sil/projects/kimodo/docs/user_guide/output_formats.html)에 따라 SOMA 77관절을 Blender의 현행 또는 새 플레이어 리그에 대응시킨다. NPZ의 T자 기준 자세와 미터 단위, BVH의 기본 BONES-SEED 기준 자세와 센티미터 단위를 구분한다. 축·단위·기준 자세를 맞추고 원본 길이와 접지 시점을 유지하며 프레임률을 변환한다. 루트 이동은 게임 물리와 중복되지 않도록 분리한다.
-3. **검과 발을 보정한다.** [기존 조작과 동작 기준](graphics/absolute-rebuild.md#조작과-동작의-우선순위)에 맞춰 양팔 IK로 오른손은 위쪽 날 가까이, 왼손은 아래쪽 폼멜 가까이에 고정한다. 대기와 이동 중 검끝을 오른쪽 아래로 유지한다. 지지발의 미끄러짐, 골반에서 어깨까지의 하중 전달, 반복 경계와 제동·회수 전이를 다듬는다. A/D로 좌우를 바꿔도 정면은 시점 또는 고정 표적을 따르고 사이드 대시 경로는 발동 시 고정한다.
-4. **실제 게임에서 비교한다.** 보정한 동작을 GLB 애니메이션으로 베이크해 Three.js에서 재생한다. 추론은 제작 시에만 수행하며 게임에 생성 모델이나 인코더를 배포하지 않는다. 현행 모델·원화 디자인, 이동 물리, 전투 판정·타이밍·이벤트를 유지한다. 같은 표준 플레이 설정과 입력·카메라로 기존 동작과 후보를 원속도에서 나란히 본다. 전신 자세와 무게 이동이 더 자연스럽고 양손 접촉·검선·접지·조작이 전환 내내 유지될 때만 채택한다. 미달하면 보정해 다시 비교하고 개선을 확인하지 못하면 현행 동작을 유지한다.
+[M3 Max 감사와 통과 조건](graphics/kimodo.md)에 따라 먼저 현행 리그에서 검을 든 옆걸음 한 걸음과 정지만 검증한다. NVIDIA Kimodo-SOMA-RP-v1.2는 오프라인 제작 후보이며 접근 권한·MPS 실행·배포는 미확인이다. 감사 후 Dot 검수를 거쳐 별도 Astra 세션에서 시작한다. [#398 오프라인 검증](https://github.com/SaehwanPark/eotbit/issues/398) 통과 뒤에만 [#399 실제 새 게임 비교](https://github.com/SaehwanPark/eotbit/issues/399)를 진행한다. 개선이 명확하지 않으면 현행을 유지한다. #303·#311 절대 미감 인수는 별도로 보류한다.
 
 통과하면 검을 든 휴식·걷기·조깅·질주·좌우 이동으로 제작을 넓힌다. W의 5m/s 조깅과 걷기를 따로 검수한다. 이후 사이드 대시, 첫 베기와 회수, 막기 등 게임 고유 동작에도 같은 절차를 적용할지 결정한다.
 

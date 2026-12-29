@@ -1,6 +1,6 @@
 # 엇빛 (Eotbit)
 
-> **엇빛 성능 단계** · [P0–P3 기준](docs/performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P1 FPS(1000/P99) ≥ 60를 판정한다. [바위 배치](docs/performance-p1.md)와 [첫 교전 준비](docs/performance-first-use.md)에 이어 [풀 배치와 장면별 결과](docs/performance-meadow.md)를 기록했다. 일반 미술 검증은 기존 규칙을 유지한다.
+> **현재 작업 · 2026-12-29** · [검사의 옆걸음과 정지](docs/graphics/kimodo.md)를 먼저 검토한다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
 
 > [횡이동과 사이드 대시](docs/graphics/return/strafe.md)에서 바라보는 방향을 유지합니다. [조작과 동작의 기준](docs/graphics/absolute-rebuild.md#조작과-동작의-우선순위)에 따라 초기 원화는 디자인과 분위기에만 쓰며 자세와 동작에는 참조하지 않습니다.
 
