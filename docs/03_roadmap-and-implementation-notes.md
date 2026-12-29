@@ -1,6 +1,6 @@
 # 개발 로드맵, 프로젝트 구성 및 구현 특이점 가이드
 
-> **엇빛 성능 단계** · [P0–P3 기준](performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P5 ≥ 60 FPS를 판정한다. 아래 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙은 이 단계에서 제외한다.
+> **엇빛 성능 단계** · [P0–P3 기준](performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P1 FPS(1000/P99) ≥ 60를 판정한다. 아래 일반 미술 작업의 720p·헤드리스·성능 비차단 규칙은 이 단계에서 제외한다.
 
 [총괄 #381](https://github.com/SaehwanPark/eotbit/issues/381) · v0.129.1에서 [P0 실측](https://github.com/SaehwanPark/eotbit/issues/382) → [P1 무손실](https://github.com/SaehwanPark/eotbit/issues/383) → [P2 작은 차이](https://github.com/SaehwanPark/eotbit/issues/384) → [P3 사용자 승인 후 경험 변경](https://github.com/SaehwanPark/eotbit/issues/385). 미달 근거가 있을 때만 다음 단계로 간다. 다수 적·혼합 탄막과 보스전이 모두 통과하면 종료한다.
 

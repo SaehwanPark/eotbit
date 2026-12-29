@@ -1,6 +1,6 @@
 # 과거 자료와 복구 색인
 
-> **엇빛 성능 단계** · [P0–P3 기준](../performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P5 ≥ 60 FPS를 판정한다. 일반 미술 검증은 기존 규칙을 유지한다.
+> **엇빛 성능 단계** · [P0–P3 기준](../performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P1 FPS(1000/P99) ≥ 60를 판정한다. 일반 미술 검증은 기존 규칙을 유지한다.
 
 **현행 실행 지시가 아닌 이력** · 미술 지시는 [AGENTS](../../AGENTS.md) → [원화 기준 R1–R8](../graphics/absolute-rebuild.md), [원본 비주얼 가이드](../05_visual-guide.md), [개발/검증 원칙](../contributing/engineering.md)뿐이다. 과거 보고서에 기록된 후속 지시나 점수·성능 조건은 재개하지 않는다. 기능 계약/관찰·출처는 필요한 범위에 한해 참고한다.
 

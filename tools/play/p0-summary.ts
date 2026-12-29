@@ -43,6 +43,7 @@ for (const [from, to] of [
     to,
     actual: [start[0], end[0]],
     wall,
+    meanFps: (1000 * (last - first)) / wall,
     ticksPerSecond: (1000 * (end[0] - start[0])) / wall,
     renderReturn: frameStats(intervals(4)),
     callback: frameStats(intervals(2)),
