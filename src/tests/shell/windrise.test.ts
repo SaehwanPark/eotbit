@@ -54,6 +54,31 @@ describe('바람마루 새 검사', () => {
       expectJoinedHands(frames);
     }
   });
+  it('대기 호흡과 표적 고정에서 오른팔꿈치는 허리 곁에 두고 왼팔은 더 길게 연다', () => {
+    const world = new World(2026, () => {}, 'field');
+    const actor = new WindMotion();
+    const heights = [];
+    for (const tick of [43, 175, 312]) {
+      world.tick = tick;
+      if (tick === 312) world.locked = world.enemies[0]!;
+      const { frames, pose, wrists, slack } = actor.step(world);
+      expectJoinedHands(frames);
+      const elbow = sidePoint(rest.elbow, -1).applyMatrix4(frames.get('Forearm.R')!);
+      const belt = new Vector3(...rest.belt).applyMatrix4(frames.get('Waist')!);
+      expect(belt.x - elbow.x).toBeGreaterThan(0.21);
+      expect(belt.x - elbow.x).toBeLessThan(0.29);
+      expect(Math.abs(elbow.z - belt.z)).toBeLessThan(0.09);
+      expect(slack[0]!).toBeGreaterThan(slack[1]!);
+      expect(slack[0]!).toBeLessThan(-0.02);
+      expect(Math.max(...wrists)).toBeLessThan(48);
+      const tip = new Vector3(0, 0, rest.mouth + rest.length).applyMatrix4(frames.get('Blade')!);
+      expect(tip.x).toBeLessThan(pose.grip.x - 1);
+      expect(tip.z).toBeLessThan(pose.grip.z - 0.3);
+      expect(tip.z).toBeGreaterThan(0.3);
+      heights.push(tip.z);
+    }
+    expect(Math.abs(heights[0]! - heights[1]!)).toBeGreaterThan(0.02);
+  });
   it('질주 양쪽 디딤에서 팔을 다 펴지 않고 한 자루를 받친다', () => {
     const swivel = new Swivel();
     for (const phase of [0.25, 1.25]) {

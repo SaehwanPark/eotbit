@@ -17,13 +17,13 @@
 
 새 게임에서 ↑↓로 [난이도](docs/14-difficulty.md)를 고르고 Enter로 확정합니다. 표준 패드의 방향 패드와 A·B로도 고르거나 취소할 수 있습니다. 비석에서는 E로 변경하고 Q로 취소합니다. 이번 회차에서 가장 낮았던 난이도로 완주를 기록합니다. 새 회차 확인 화면에서 ↑↓로 다시 고르세요. 결투 연습의 ←→는 연습에만 적용됩니다.
 
-바람마루 첫 비석 앞에서 옆으로 걸으면 검사의 겹판을 따라 빛이 이동합니다. [검을 든 달리기](docs/graphics/return/carry-step.md)에서는 발을 바꿀 때 팔꿈치가 펴졌다 접히고, 멈추면 무릎이 굽은 뒤 검과 망토 끝이 내려옵니다. [질주 중 방향을 바꿀 때](docs/graphics/return/carry-fold.md) 두 손이 가슴 쪽으로 모입니다. [질주와 세 베기](docs/graphics/return/transfer.md)에서 앞발이 몸을 받친 뒤 두 손과 검이 따라옵니다. 둘째 칼을 거둘 때 뒷발을 벌리고, 셋째 칼은 앞무릎을 굽히며 내리칩니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다. [첫 백탄이 닿은 쪽](docs/graphics/return/shoulder.md)의 어깨와 검이 잠깐 밀립니다. 바로 막으면 앞발을 디디고 검을 세워 돌격을 받습니다.
+바람마루 첫 비석 앞에 서면 [오른팔꿈치를 허리 곁에 두고 검끝을 오른쪽 아래로 내립니다](docs/graphics/return/grip-rest.md). 오른손은 날 가까이, 왼손은 자루 끝을 잡습니다. [질주와 세 베기](docs/graphics/return/transfer.md)에서 앞발이 몸을 받친 뒤 두 손과 검이 따라옵니다. 둘째 칼을 거둘 때 뒷발을 벌리고, 셋째 칼은 앞무릎을 굽히며 내리칩니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다. [첫 백탄이 닿은 쪽](docs/graphics/return/shoulder.md)의 어깨와 검이 잠깐 밀립니다. 바로 막으면 앞발을 디디고 검을 세워 돌격을 받습니다.
 
 [들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. 문에 들어서면 [선돌지기의 두 윗판](docs/graphics/return/threshold.md)이 들렸다 맞물립니다. [아랫돌 두 끝과 젖은 단](docs/graphics/return/court.md) 사이로 그늘이 갈라집니다. [아래 발사구](docs/graphics/return/diverge.md)에서 흰 탄을 쏜 뒤 [양옆 부유석을 모으며](docs/graphics/return/summit.md) 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
 
 [돌담에서 날아오는 탄과 검병의 칼](docs/graphics/return/rim.webm)을 함께 살피세요. 돌격을 막아도 등 뒤에서 온 탄에는 맞을 수 있습니다. [동색 빔은 막아서](docs/graphics/return/passage-ray.png) 검 앞에 붙잡거나 [옆으로 피하세요](docs/graphics/return/away.png). [새 게임부터 돌담 출구와 선돌지기까지의 플레이와 소리](docs/graphics/return/passage.webm)
 
-이동 중 V를 길게 눌러 회피에 이어 질주하세요. 표적을 고정하지 않고 W로 달리다가 V를 누른 채 W에서 S로 바꾸면 [디딘 발 위로 몸을 낮추며 돌아섭니다](docs/graphics/r4/entry.webm). 돌아서는 중에도 바로 막거나 벨 수 있습니다.
+이동 중 V를 길게 눌러 회피에 이어 질주하세요. W에서 S로 바꾸면 [정면을 보면서 뒤로 이동합니다](docs/graphics/return/strafe.md). 이동 중에도 바로 막거나 벨 수 있습니다.
 
 달리다 멈춰 좌클릭하면 [망토 아래 발과 허리띠](docs/graphics/r4/README.md#무엇이-가려졌는가)가 돌아서며 첫 베기를 받칩니다. 검이 왼쪽에서 멈춘 뒤 좌클릭하면 올려베기로 이어집니다.
 

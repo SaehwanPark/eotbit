@@ -2,12 +2,19 @@ import { Vector3 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
 import { bar } from './brace';
 import { type HeadingFrame } from './heading';
-import { blade, blend, ease, foot, mix, sides, study, turn, type Pose } from './pose';
+import { blade, blend, ease, foot, mix, reach, sides, study, turn, type Pose } from './pose';
 import { gather, rock, Stance, strideTo, supportOf } from './stance';
 import { pacePose, Rhythm, type Pace } from './stride';
 
 function idle(tick: number, locked: boolean) {
   const p = study('guard');
+  // Rest the sword arm beside the belt. The far shoulder reaches across
+  // the breastplate, leaving both elbows free to take the first impact.
+  p.hips.x = -9;
+  p.ribs.set(-17, 9, -2);
+  p.grip.set(-0.17, -0.258, 1.044);
+  p.sword = blade([-0.91, -0.46, -0.29]);
+  p.arms = [reach([0.067, 0.02, [-0.09, -1, -0.09]]), reach([0.092, -0.024, [-0.04, 0.65, -0.79]])];
   const t = tick * 0.029;
   const air = Math.sin(t) + 0.19 * Math.sin(2 * t - 0.8);
   const drift = Math.sin(t * 0.53);
@@ -21,12 +28,12 @@ function idle(tick: number, locked: boolean) {
   p.look.x += 1.26 * Math.sin(t * 0.43 + 0.42);
   p.sword.premultiply(turn(0.44 * drift, -1.2 * Math.sin(t - 0.45), 0.97 * air));
   if (locked) {
-    p.seat.z -= 0.042;
-    p.ribs.x += 8;
-    p.grip.y -= 0.088;
-    p.grip.x += 0.094;
-    p.grip.z += 0.029;
-    p.sword = blade([-0.419, -0.895, 0.144]);
+    // Settle into the legs and point a little farther down the lane.
+    p.seat.z -= 0.032;
+    p.ribs.y += 2;
+    p.grip.y -= 0.023;
+    p.grip.z -= 0.032;
+    p.sword.premultiply(turn(5, -2));
   }
   return p;
 }
@@ -151,6 +158,9 @@ export class Locomotion {
       p.grip.y -= (entering ? 0.103 : 0.093) * arc;
       p.sword.premultiply(turn(0, -39 * arc));
       p.arms[1].pole.lerp(new Vector3(-0.92, -0.42, 0.35), arc * 0.93);
+    } else if (!pace && from.firstTurn > 0 && from.grip.x > 0) {
+      // Carry the pommel around the buckle on the way back from the left.
+      p.grip.y -= 0.044 * Math.sin(Math.PI * arms);
     }
     if (pace) {
       // The legs enter the first support phase faster than the carried load.
