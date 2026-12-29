@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.127.0 · 2026-12-28 · [#377](https://github.com/SaehwanPark/eotbit/pull/377)
+
+- 바람마루에서 [가만히 서 있을 때](docs/graphics/return/grip-rest.md) 오른팔꿈치를 허리 곁에 내리고 왼팔을 더 폅니다. 표적을 고정해도 검끝이 오른쪽 아래를 향합니다. 첫 베기를 거두는 동안 자루 끝이 허리 장식을 비켜 갑니다.
+
 ## 0.126.0 · 2026-12-28 · [#376](https://github.com/SaehwanPark/eotbit/pull/376)
 
 - [정면 방향을 알려 주는 작은 점](docs/graphics/return/aim.md)을 추가했습니다. 적을 고정하면 빈 마름모 하나로 바뀝니다. 메뉴를 열거나 시점 잠금이 풀리면 사라집니다.
