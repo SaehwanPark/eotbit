@@ -11,13 +11,10 @@ function idle(tick: number, locked: boolean) {
   // Rest the sword arm beside the belt. The far shoulder reaches across
   // the breastplate, leaving both elbows free to take the first impact.
   p.hips.x = -9;
-  p.ribs.set(-20, 6, -3);
-  p.grip.set(-0.178, -0.26, 1.071);
-  p.sword = blade([-0.91, -0.43, -0.3]);
-  p.arms = [
-    reach([0.064, 0.027, [-0.37, -1, 0]]),
-    reach([0.085, -0.021, [-0.17, 0.57, -0.92]]),
-  ];
+  p.ribs.set(-17, 9, -2);
+  p.grip.set(-0.17, -0.258, 1.044);
+  p.sword = blade([-0.91, -0.46, -0.29]);
+  p.arms = [reach([0.067, 0.02, [-0.09, -1, -0.09]]), reach([0.092, -0.024, [-0.04, 0.65, -0.79]])];
   const t = tick * 0.029;
   const air = Math.sin(t) + 0.19 * Math.sin(2 * t - 0.8);
   const drift = Math.sin(t * 0.53);
@@ -34,9 +31,9 @@ function idle(tick: number, locked: boolean) {
     // Settle into the legs and point a little farther down the lane.
     p.seat.z -= 0.032;
     p.ribs.y += 2;
-    p.grip.y -= 0.028;
-    p.grip.z -= 0.036;
-    p.sword.premultiply(turn(6, -2));
+    p.grip.y -= 0.023;
+    p.grip.z -= 0.032;
+    p.sword.premultiply(turn(5, -2));
   }
   return p;
 }
@@ -161,6 +158,9 @@ export class Locomotion {
       p.grip.y -= (entering ? 0.103 : 0.093) * arc;
       p.sword.premultiply(turn(0, -39 * arc));
       p.arms[1].pole.lerp(new Vector3(-0.92, -0.42, 0.35), arc * 0.93);
+    } else if (!pace && from.firstTurn > 0 && from.grip.x > 0) {
+      // Carry the pommel around the buckle on the way back from the left.
+      p.grip.y -= 0.044 * Math.sin(Math.PI * arms);
     }
     if (pace) {
       // The legs enter the first support phase faster than the carried load.
