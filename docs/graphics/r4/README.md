@@ -1,5 +1,7 @@
 # 바람마루 검사의 동작
 
+**현재 후면과 동작** · [파지와 대기](../return/grip-rest.md) → [조깅·질주·횡이동과 제동](../return/low-stride.md) → [v0.129.0의 등판·견갑·허리 리그와 후방 플레이](../return/armour.md). 아래는 처음 망토를 단 검사의 제작 기록이다. 당시 동작·도구와 배포물은 상단의 커밋에서 확인한다.
+
 > **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
 
 [#307](https://github.com/SaehwanPark/eotbit/issues/307) · [#317](https://github.com/SaehwanPark/eotbit/pull/317) · [동작 원본과 코드 160c33a](https://github.com/SaehwanPark/eotbit/commit/160c33a74e6d5c4d9d261109198df069346397ed) · [선행 전신](../r3/README.md)

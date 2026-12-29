@@ -17,7 +17,7 @@
 
 새 게임에서 ↑↓로 [난이도](docs/14-difficulty.md)를 고르고 Enter로 확정합니다. 표준 패드의 방향 패드와 A·B로도 고르거나 취소할 수 있습니다. 비석에서는 E로 변경하고 Q로 취소합니다. 이번 회차에서 가장 낮았던 난이도로 완주를 기록합니다. 새 회차 확인 화면에서 ↑↓로 다시 고르세요. 결투 연습의 ←→는 연습에만 적용됩니다.
 
-바람마루 첫 비석 앞에 서면 [오른팔꿈치를 허리 곁에 두고 검끝을 오른쪽 아래로 내립니다](docs/graphics/return/grip-rest.md). 오른손은 날 가까이, 왼손은 자루 끝을 잡습니다. [질주와 세 베기](docs/graphics/return/transfer.md)에서 앞발이 몸을 받친 뒤 두 손과 검이 따라옵니다. 둘째 칼을 거둘 때 뒷발을 벌리고, 셋째 칼은 앞무릎을 굽히며 내리칩니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다. [첫 백탄이 닿은 쪽](docs/graphics/return/shoulder.md)의 어깨와 검이 잠깐 밀립니다. 바로 막으면 앞발을 디디고 검을 세워 돌격을 받습니다.
+바람마루 첫 비석 앞에 서면 [오른팔꿈치를 허리 곁에 두고 검끝을 오른쪽 아래로 내립니다](docs/graphics/return/grip-rest.md). 오른손은 날 가까이, 왼손은 자루 끝을 잡습니다. 바람마루에서는 망토를 벗고 [겹견갑과 등판, 허리 양쪽의 짧은 갑옷](docs/graphics/return/armour.md)을 입습니다. 달릴 때 양쪽 판이 번갈아 열리고, 베기를 시작하면 앞발이 몸을 받친 뒤 두 손과 검이 따라옵니다. 둘째 칼을 거둘 때 뒷발을 벌리고, 셋째 칼은 앞무릎을 굽히며 내리칩니다. 쇠뿔은 두 뿔 사이, 드론은 날개 안쪽의 빛으로 다음 탄의 색을 알려 줍니다. [첫 백탄이 닿은 쪽](docs/graphics/return/shoulder.md)의 어깨와 검이 잠깐 밀립니다. 바로 막으면 앞발을 디디고 검을 세워 돌격을 받습니다.
 
 [들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. 문에 들어서면 [선돌지기의 두 윗판](docs/graphics/return/threshold.md)이 들렸다 맞물립니다. [아랫돌 두 끝과 젖은 단](docs/graphics/return/court.md) 사이로 그늘이 갈라집니다. [아래 발사구](docs/graphics/return/diverge.md)에서 흰 탄을 쏜 뒤 [양옆 부유석을 모으며](docs/graphics/return/summit.md) 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
 
@@ -124,7 +124,7 @@ Space로 뛰고 공중에서 좌클릭하면 [어깨 밖에서 검을 내리칩�
 
 길목에서 [검병이 돌아서는 순간](docs/screenshots/patrol-turn.jpg)을 살펴보세요. 먼저 공격하거나 대시로 지나칠 수 있습니다. 통로 적은 기본 울림을 절반만 주지만 처치 콤보는 그대로 이어집니다. 시드 2026에서는 다층 유적 앞의 백색 사수를 처치한 뒤 유적의 백색 검병과 사수를 잡아 3콤보를 완성할 수 있습니다.
 
-질주하면 [오른쪽 어깨 밖에 든 검](docs/screenshots/saber-stride.jpg)의 공명이 보폭을 따릅니다. 멈출 때는 검을 가슴으로 당기고, 우클릭하면 즉시 막습니다. 질주하다 좌클릭하면 우상단에서 왼쪽 골반까지 벱니다. 회복이 끝나고도 18틱 동안 좌클릭으로 [오른쪽 쇄골까지 올려 베기](docs/screenshots/saber-rise.jpg)를 이어 갈 수 있습니다. 동색은 짧게 튕기고 반대 색은 절단선이 열립니다. 3격은 머리 위에서 내려쳐 적중하면 [앞쪽으로 방전](docs/screenshots/saber-burst.jpg)합니다. 빗나가면 스윙 뒤에 바닥과 가까운 검 끝만 식습니다. [선돌지기의 빔을 흡수할 때](docs/graphics/r8/crossing-b-bar.png) 바닥에 금빛 고리가 보이면 돌격에 대비하세요. ‘쳐내기’가 뜨면 막기를 풀었다가 다시 누릅니다. 검의 잔상과 발광은 탄이나 돌격에 맞춰 줄어듭니다. 화면 밖 위협은 검사 둘레에 표시됩니다. 뒤쪽 표식과 전환 성공 문구를 [그늘바람전](docs/screenshots/saber-knight-rush.jpg)에서 함께 볼 수 있습니다.
+바람마루에서 [조깅하거나 질주할 때](docs/graphics/return/low-stride.md)는 검끝을 오른쪽 아래에 두고 보폭에 맞춰 팔을 움직입니다. 멈출 때 두 손으로 검의 무게를 받고, 우클릭하면 즉시 막습니다. 질주하다 좌클릭하면 우상단에서 왼쪽 골반까지 벱니다. 회복이 끝나고도 18틱 동안 좌클릭으로 [오른쪽 쇄골까지 올려 베기](docs/screenshots/saber-rise.jpg)를 이어 갈 수 있습니다. 동색은 짧게 튕기고 반대 색은 절단선이 열립니다. 3격은 머리 위에서 내려쳐 적중하면 [앞쪽으로 방전](docs/screenshots/saber-burst.jpg)합니다. 빗나가면 스윙 뒤에 바닥과 가까운 검 끝만 식습니다. [선돌지기의 빔을 흡수할 때](docs/graphics/r8/crossing-b-bar.png) 바닥에 금빛 고리가 보이면 돌격에 대비하세요. ‘쳐내기’가 뜨면 막기를 풀었다가 다시 누릅니다. 검의 잔상과 발광은 탄이나 돌격에 맞춰 줄어듭니다. 화면 밖 위협은 검사 둘레에 표시됩니다. 뒤쪽 표식과 전환 성공 문구를 [그늘바람전](docs/screenshots/saber-knight-rush.jpg)에서 함께 볼 수 있습니다.
 
 여러 효과음이 겹치면 검의 공명과 잔향이 작아져 돌격·쳐내기·완벽 흡수·전환 성공음을 구별할 수 있습니다. 돌격 예고와 쳐내기에 맞춰 음악도 잠시 작아집니다.
 
@@ -394,7 +394,7 @@ MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 s
 
 ## 그래픽과 사운드
 
-[바람마루 대표 장면 제작](docs/graphics/absolute-rebuild.md)은 [원화 여섯 장과 새 제작 도판](docs/graphics/r1/README.md)에서 시작합니다. 검사와 선돌지기의 앞뒤 형상, 장구 위치, 빛과 공간을 [원화에서 게임으로 옮기는 기준](docs/graphics/r1/landmarks.md)에 따라 대조합니다. [검사 파츠 20개의 편집 원본과 검수 사진](docs/graphics/r2/README.md)과 [무장 전신, 파지와 자세별 대조](docs/graphics/r3/README.md)를 따로 열어 볼 수 있습니다. 바람마루에서는 [새 검사의 착지와 베기, 흡수와 회피](docs/graphics/r4/gate.webm)를 볼 수 있습니다.
+[바람마루 대표 장면 제작](docs/graphics/absolute-rebuild.md)은 [원화 여섯 장과 새 제작 도판](docs/graphics/r1/README.md)에서 시작합니다. 검사와 선돌지기의 앞뒤 형상, 장구 위치, 빛과 공간을 [원화에서 게임으로 옮기는 기준](docs/graphics/r1/landmarks.md)에 따라 대조합니다. [검사 파츠별 편집 원본과 검수 사진](docs/graphics/r2/README.md)과 [무장 전신, 파지와 자세별 대조](docs/graphics/r3/README.md)를 따로 열어 볼 수 있습니다. [새 갑옷을 입은 검사의 이동과 첫 칼](docs/graphics/return/armour.md), [이전 망토 차림의 착지와 흡수](docs/graphics/r4/gate.webm)를 볼 수 있습니다.
 
 [바람마루 대표 전투](docs/graphics/r8/README.md)의 [기본 음악과 효과음을 담은 플레이 영상](docs/graphics/r8/crossing-b.webm)은 28초부터 선돌지기전입니다. 그 뒤 다듬은 [반격탄](docs/graphics/r8/seal-lane.webm), [검병의 횡베기 막기](docs/graphics/r8/clasp-guard.webm), [선돌지기에게 반격하기](docs/graphics/r8/seal-steel.webm)는 짧은 무음 영상에서 볼 수 있습니다.
 
