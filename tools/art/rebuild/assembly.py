@@ -8,7 +8,6 @@ import re
 from pathlib import Path
 
 import bpy
-
 from surfaces import ROOT
 
 PARTS = ROOT / "art/rebuild/parts"
@@ -30,7 +29,9 @@ GARB = (
     "boot",
     "helm",
     "cowl",
-    "cloak",
+    "dorsal",
+    "wings",
+    "fauld",
 )
 ARMS = ("grasp", "hilt", "radiant")
 
@@ -70,6 +71,12 @@ def gather(scene, parts):
         group["wind_source"] = name.stem
         group["wind_sha256"] = sha
         scene.collection.children.link(group)
+        if key == "cuirass" and "dorsal" in parts:
+            # The new back takes the place of the short pair formerly under
+            # the mantle. Keep the breast, flanks and over-shoulder straps.
+            for obj in list(group.objects):
+                if any(mark in obj.name for mark in ("Scapula", "Vertebra", "SpinalStud", "RearWingPin")):
+                    group.objects.unlink(obj)
         for obj in group.objects:
             assert obj.type == "MESH" and obj["wind_joint"] and not obj.animation_data
             obj["wind_part"] = key

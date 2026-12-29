@@ -72,7 +72,19 @@ def upper(version):
     scene = empty_scene()
     gather(
         scene,
-        ("body", "cuirass", "cowl", "helm", "sleeve", "pauldron", "couter", "vambrace", "glove", "cloak"),
+        (
+            "body",
+            "cuirass",
+            "cowl",
+            "helm",
+            "sleeve",
+            "pauldron",
+            "couter",
+            "vambrace",
+            "glove",
+            "dorsal",
+            "wings",
+        ),
     )
     inspect(
         scene,
@@ -95,7 +107,7 @@ def neutral(version):
         scene,
         list(scene.objects),
         plate_path(f"neutral-v{version}"),
-        (0, 0.074, 0.952),
+        (0, 0.018, 0.952),
         2.038,
         (0, 90, 180, 38, 216),
         aspect=0.624,
@@ -104,6 +116,45 @@ def neutral(version):
     )
 
 
+def rear(version):
+    """Fit a frozen low carry from play. No rig, animation or concept-art pose."""
+    import bpy
+    import drape
+    from assembly import ARMS
+    from posture import rear_fit
+
+    scene = empty_scene()
+    groups = gather(scene, (*GARB, *ARMS))
+    frames = rear_fit()
+    for group in groups.values():
+        for obj in group.objects:
+            if drape.cloth(obj):
+                drape.drape(obj, frames)
+            else:
+                obj.matrix_world = frames[drape.attachment(obj)] @ obj.matrix_world
+    bpy.context.view_layer.update()
+    inspect(
+        scene,
+        list(scene.objects),
+        plate_path(f"rear-fit-v{version}"),
+        (0, 0.012, 1.393),
+        0.906,
+        (180, (146, -9), (218, -12)),
+        aspect=0.96,
+        pixels=732,
+        fine=True,
+        unlit=False,
+    )
+
+
 if __name__ == "__main__":
     part, revision = sys.argv[sys.argv.index("--") + 1 :]
-    {"rib": chest, "palms": palms, "neutral": neutral, "lower": lower, "upper": upper}[part](int(revision))
+    views = {
+        "rib": chest,
+        "palms": palms,
+        "neutral": neutral,
+        "lower": lower,
+        "upper": upper,
+        "rear": rear,
+    }
+    views[part](int(revision))

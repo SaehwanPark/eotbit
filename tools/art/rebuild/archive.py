@@ -7,13 +7,12 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import bpy
-import numpy as np
-from mathutils import Vector
-
 import assembly
+import bpy
 import handle
+import numpy as np
 import still
+from mathutils import Vector
 from surfaces import ROOT
 
 
@@ -77,7 +76,12 @@ def verify(destination):
         assert group["wind_sha256"] == sha == hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         assert key not in groups and all(o["wind_part"] == key for o in group.objects)
         groups[key] = group
-    assert set(groups) == {*assembly.GARB, *assembly.ARMS}
+    expected_parts = {*assembly.GARB, *assembly.ARMS}
+    if destination.stem == "guard-v1":
+        # Preserve verification of the original mantled static study.
+        expected_parts.difference_update({"dorsal", "wings", "fauld"})
+        expected_parts.add("cloak")
+    assert set(groups) == expected_parts
     assert set(scene.objects) == {o for g in groups.values() for o in g.objects}
     graph = bpy.context.evaluated_depsgraph_get()
     bounds = []
