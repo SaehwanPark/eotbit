@@ -204,9 +204,19 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3): Pose {
     p.grip.x += 0.047 * push + 0.018 * extension + 0.22 * p.seat.x;
     p.grip.y += 0.7 * p.seat.y - 0.018 * push - 0.084 * extension;
     p.grip.z += 0.8 * bob - 0.034 * extension - 0.021 * push * Math.sin(tau * (phase - 0.14));
+    // Keep the running hilt inside the shoulder line. Reclaim more
+    // depth on the reach so the sword-side elbow can still bend.
+    if (sprint) {
+      p.grip.x += 0.085;
+      p.grip.y += 0.04 + 0.02 * extension;
+    }
     // Let the point trail the hands as they rebound from compression.
     p.sword.premultiply(
-      turn(3 * extension, 9 * push + 5 * extension + 3 * Math.sin(tau * (phase - 0.14)), -6 * push),
+      turn(
+        3 * extension,
+        (sprint ? -5 : 9) * push + 5 * extension + 3 * Math.sin(tau * (phase - 0.14)),
+        (sprint ? -3 : -6) * push,
+      ),
     );
   }
   for (const side of sides) {

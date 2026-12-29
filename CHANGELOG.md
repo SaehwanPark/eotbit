@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.124.1 · 2026-12-28 · [#367](https://github.com/SaehwanPark/eotbit/pull/367)
+
+- [질주 중 방향을 바꿀 때](docs/graphics/return/carry-fold.md) 자루를 가슴 가까이 받쳐 두 팔이 한쪽으로 길게 뻗는 모습을 줄였습니다.
+
 ## 0.124.0 · 2026-12-28 · [#366](https://github.com/SaehwanPark/eotbit/pull/366)
 
 - [바람마루에서 검을 들고 달릴 때](docs/graphics/return/carry-step.md) 디딘 발에 따라 어깨와 두 팔이 함께 움직입니다. 발을 멈추면 무릎이 몸을 받고 검끝과 망토가 차례로 가라앉습니다.

@@ -7,7 +7,8 @@ import { groundFeet } from '../../shell/visuals/windrise/footing';
 import { ankle } from '../../shell/visuals/windrise/legs';
 import { WindMotion } from '../../shell/visuals/windrise/motion';
 import { point } from '../../shell/visuals/windrise/heading';
-import { roll } from '../../shell/visuals/windrise/stride';
+import { Swivel } from '../../shell/visuals/windrise/arms';
+import { pacePose, roll } from '../../shell/visuals/windrise/stride';
 import { fit } from '../../shell/visuals/windrise/fit';
 import type { Frames } from '../../shell/visuals/windrise/joints';
 import { blend, sidePoint, sides, study, type Pose } from '../../shell/visuals/windrise/pose';
@@ -33,6 +34,18 @@ describe('바람마루 새 검사', () => {
       expect(compression).toBe(0);
       expect(correction).toBe(0);
       expectJoinedHands(frames);
+    }
+  });
+  it('질주 양쪽 디딤에서 팔을 다 펴지 않고 한 자루를 받친다', () => {
+    const swivel = new Swivel();
+    for (const phase of [0.25, 1.25]) {
+      const pose = pacePose('sprint', phase, new Vector3(0, -1, 0));
+      const { frames, slack, wrists } = fit(pose, swivel);
+      expectJoinedHands(frames);
+      // Leave room to open the elbows through the turn. The angle is
+      // between rig axes, a regression bound for these two poses only.
+      expect(Math.max(...slack)).toBeLessThan(-0.04);
+      expect(Math.max(...wrists)).toBeLessThan(48);
     }
   });
   it('W 보행의 발소리마다 한쪽 밑창이 닿아 있고 지지 중 접지점은 움직이지 않는다', () => {
