@@ -14,17 +14,19 @@ def build(materials):
     armour.joint("Spine", (0, 7, 1178))
     lumbar = ridge(
         [
-            [(0, 130, 1358), (56, 124, 1368), (97, 110, 1369)],
-            [(0, 138, 1309), (64, 128, 1321), (116, 101, 1334)],
+            [(0, 130, 1358), (56, 124, 1368), (91, 116, 1366)],
+            [(0, 138, 1309), (64, 128, 1321), (111, 110, 1334)],
             [(0, 137, 1264), (55, 127, 1279), (98, 108, 1293)],
         ]
     )
     armour.panel("Kidney", lumbar, "band", 3.8, steps=(32, 14), lip=1.05)
+    # Narrow the upper corners under the rib plates. The shoulders turn
+    # farther than the waist, so a high square corner would catch the flank.
     arch = ridge(
         [
-            [(0, 136, 1410), (61, 126, 1421), (104, 114, 1432)],
-            [(0, 150, 1359), (67, 134, 1381), (127, 99, 1394)],
-            [(0, 150, 1309), (61, 136, 1328), (99, 117, 1341)],
+            [(0, 136, 1410), (48, 129, 1407), (68, 122, 1400)],
+            [(0, 150, 1359), (67, 135, 1370), (116, 122, 1377)],
+            [(0, 150, 1309), (61, 136, 1328), (96, 124, 1341)],
         ]
     )
     armour.panel("Lumbar", arch, "steel", 4.4, steps=(32, 14), lip=1.1)
@@ -117,5 +119,5 @@ def build(materials):
         armour.panel("Bridle." + label, tab, "leather", 4.3, steps=(8, 21), worn=False)
         armour.stud("BridlePin." + label, tab, 0.51, 0.62, 5.1, shank=23)
         armour.stud("BridgePin." + label, cover, 0.5 + sign * 0.375, 0.69, shank=19)
-        armour.stud("LowerPin." + label, ribs, 0.5 + sign * 0.411, 0.779, 2.85, shank=28)
+        armour.stud("LowerPin." + label, ribs, 0.5 + sign * 0.213, 0.884, 2.85, shank=30)
     return armour
