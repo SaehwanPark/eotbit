@@ -201,7 +201,7 @@ export function meadow(
           .multiplyScalar((0.64 + 0.574 * next()) * soil.shade(p.x, p.z)),
       );
     }
-    addInstanceBatches(plants, layer, 8, allowForWind);
+    addInstanceBatches(plants, layer, 8, { expand: allowForWind, maxFraction: 0.6 });
   }
   return {
     plants,

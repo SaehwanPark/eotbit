@@ -97,7 +97,7 @@ it('바람에 시야로 들어오는 이삭을 남기고 같은 격자는 다시
     mesh.setColorAt(i, new Color(i, 0, 0));
   }
   const original = rows(mesh);
-  addInstanceBatches(plants, mesh, 8, allowForWind);
+  addInstanceBatches(plants, mesh, 8, { expand: allowForWind });
   expect(plants.children).toEqual([mesh]);
   expect(mesh.intersectsFrustum(view(-4, edge))).toBe(true);
   expect(rows(mesh)).toEqual([original[1]]);
@@ -108,4 +108,24 @@ it('바람에 시야로 들어오는 이삭을 남기고 같은 격자는 다시
   expect(rows(mesh)).toEqual([original[0]]);
   expect(mesh.intersectsFrustum(view(-4, edge))).toBe(true);
   expect(rows(mesh)).toEqual([original[1]]);
+});
+
+it('넓은 시야에서는 전체 원본을 재사용하고 다시 좁아지면 필요한 행만 올린다', () => {
+  const mesh = new InstancedMesh(new BoxGeometry(), new MeshBasicMaterial(), 3);
+  for (const [i, x] of [0, 16, 32].entries()) {
+    mesh.setMatrixAt(i, new Matrix4().makeTranslation(x, 0, -10));
+    mesh.setColorAt(i, new Color(i, 0, 0));
+  }
+  const original = rows(mesh);
+  addInstanceBatches(new Group(), mesh, 8, { maxFraction: 0.6 });
+  expect(mesh.intersectsFrustum(view(15, 17))).toBe(true);
+  expect(rows(mesh)).toEqual([original[1]]);
+  expect(mesh.intersectsFrustum(view(15, 33))).toBe(true);
+  expect(rows(mesh)).toEqual(original);
+  const version = mesh.instanceMatrix.version;
+  expect(mesh.intersectsFrustum(view(-1, 17))).toBe(true);
+  expect(mesh.instanceMatrix.version).toBe(version);
+  expect(rows(mesh)).toEqual(original);
+  expect(mesh.intersectsFrustum(view(31, 33))).toBe(true);
+  expect(rows(mesh)).toEqual([original[2]]);
 });
