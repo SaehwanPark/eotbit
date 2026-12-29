@@ -21,16 +21,16 @@ export function strideLoad(p: Pose, phase: number, sprint: boolean, lateral: num
   const swing = Math.cos(Math.PI * (phase - 0.37)) * push;
   const sink = Math.cos(2 * Math.PI * (phase - 0.37));
   const rise = Math.cos(2 * Math.PI * (phase - 0.51));
-  p.arms[0].forward += 0.021 * shoulder;
-  p.arms[1].forward += 0.014 * shoulder;
-  p.arms[0].lift += 0.012 * shoulder;
-  p.arms[1].lift -= 0.014 * shoulder;
-  p.arms[1].pole.set(-0.44 + 0.08 * reach - 0.1 * lateral, 0.45, -1);
-  p.arms[0].pole.set(-0.26 + 0.25 * reach, -1, -0.08 - 0.17 * reach);
+  p.arms[0].forward = 0.058 + 0.023 * shoulder;
+  p.arms[1].forward += 0.012 * shoulder;
+  p.arms[0].lift = 0.028 + 0.005 * shoulder + 0.006 * lateral;
+  p.arms[1].lift = -0.019 - 0.011 * shoulder;
+  p.arms[1].pole.set(-0.39 - 0.12 * reach - 0.12 * lateral, 0.45, -1);
+  p.arms[0].pole.set(-0.08 + 0.09 * reach, -1, -0.22 - 0.1 * reach);
   p.grip.set(
-    -0.193 + 0.68 * p.seat.x + 0.015 * reach + 0.038 * lateral,
-    p.seat.y - 0.297 - 0.006 * p.ribs.y - 0.061 * reach,
-    p.seat.z + (sprint ? 0.167 : 0.123) - 0.023 * reach - 0.014 * sink,
+    p.seat.x - 0.186 + 0.014 * reach + 0.014 * lateral,
+    p.seat.y - 0.292 - 0.0058 * p.ribs.y - 0.056 * reach,
+    p.seat.z + 0.091 + 0.01 * Math.abs(lateral) + 0.006 * reach - 0.009 * sink,
   );
-  p.sword.premultiply(turn(6 + 4 * swing, 2.5 * rise, 2.8 * swing - 1.8 * rise));
+  p.sword.premultiply(turn(10 + 2 * swing, 2.4 * rise, 1.9 * swing - 1.4 * rise));
 }

@@ -39,22 +39,42 @@ export function gait(world: World, h: HeadingFrame): Pace | undefined {
   return undefined;
 }
 
-// The game can stop instantly in the middle of a stride. Catch the
-// moving torso with the forward heel, then step the trailing leg in.
-// While airborne that trailing heel must keep travelling, not freeze.
-function catchTime(from: Pose) {
-  const front = from.feet[0].y < from.feet[1].y ? from.feet[0] : from.feet[1];
-  return front.clearance ? 5 : 1;
+// Braking can start in mid-stride. The leading foot in the last travel
+// direction must receive the load, even when the gaze has not turned.
+function brakeStep(from: Pose, dir: Vector3) {
+  const [l, r] = from.feet;
+  const lead = (l.x - r.x) * dir.x + (l.y - r.y) * dir.y > 0 ? sides[0] : sides[1];
+  return { lead, dir, catchAt: from.feet[lead.slot].clearance ? 5 : 1 };
 }
 
-function stop(from: Pose, p: Pose, t: number) {
-  const lead = from.feet[0].y < from.feet[1].y ? sides[0] : sides[1];
+function stop(
+  from: Pose,
+  p: Pose,
+  t: number,
+  step: ReturnType<typeof brakeStep>,
+  carriedSeat: Vector3,
+) {
+  const { lead, dir, catchAt } = step;
   const back = sides[1 - lead.slot]!;
   const front = from.feet[lead.slot];
   const rear = from.feet[back.slot];
-  const plant = foot([lead.sign * 0.202, -0.259, 0, 9 * lead.sign, -6, 14 * lead.sign]);
-  const gather = foot([back.sign * 0.218, 0.156, 0, 16 * back.sign, 0, 18 * back.sign]);
-  const catchAt = catchTime(from);
+  const across = Math.abs(dir.x);
+  const plant = foot([
+    lead.sign * (0.202 + across * 0.148),
+    0.259 * dir.y - across * 0.085,
+    0,
+    9 * lead.sign,
+    6 * dir.y,
+    14 * lead.sign,
+  ]);
+  const gather = foot([
+    back.sign * 0.218,
+    -0.156 * dir.y + across * 0.1,
+    0,
+    16 * back.sign,
+    0,
+    18 * back.sign,
+  ]);
   const held = front.clearance ? strideTo(front, plant, t / catchAt, 0) : front;
   p.feet[lead.slot] = rock(held, lead, held.pitch * (1 - ease(catchAt, catchAt + 4, t)));
   const start = rear.clearance ? 0 : catchAt;
@@ -64,20 +84,29 @@ function stop(from: Pose, p: Pose, t: number) {
   const knee = transfer(catchAt + 2);
   const chest = transfer(catchAt + 4);
   const weapon = transfer(catchAt + 6);
-  p.seat.x += lead.sign * 0.083 * knee;
-  p.seat.y -= 0.108 * knee;
-  p.seat.z -= 0.135 * knee;
+  p.seat.x += (lead.sign * 0.067 + 0.047 * dir.x) * knee;
+  p.seat.y += 0.082 * dir.y * knee;
+  p.seat.z -= 0.104 * knee;
   p.hips.z += 5 * lead.sign * knee;
-  p.ribs.y += 10 * chest;
-  p.ribs.x -= 9 * lead.sign * chest;
-  p.grip.z -= 0.094 * weapon;
-  p.grip.y -= 0.079 * weapon;
-  p.sword.premultiply(turn(0, 4 * weapon, 3 * lead.sign * weapon));
+  p.ribs.y -= 7 * dir.y * chest;
+  p.ribs.z += 6 * dir.x * chest;
+  p.ribs.x += 3 * lead.sign * chest;
+  // Delay the offset from the pelvis. Delaying the whole grip in space
+  // would straighten the far arm as the hips rebound sideways.
+  p.grip.sub(carriedSeat).add(p.seat);
+  p.grip.x += 0.021 * dir.x * chest;
+  p.grip.y += (0.017 * dir.y - 0.013) * weapon;
+  p.grip.z += 0.02 * (knee - weapon);
+  p.arms[1].forward += 0.014 * weapon;
+  p.arms[0].pole.x -= 0.26 * weapon;
+  p.sword.premultiply(turn((6 + 3 * dir.x) * weapon, 3 * weapon, 1.5 * weapon));
 }
 
 export class Locomotion {
   private readonly rhythm = new Rhythm();
   private readonly contact = new Stance();
+  private readonly travel = new Vector3(0, -1, 0);
+  private readonly balance = new Vector3();
 
   reset() {
     this.rhythm.advance(undefined, 0);
@@ -97,8 +126,15 @@ export class Locomotion {
     const { fighter, tick } = world;
     const bracing = fighter.action.kind === 'GUARD';
     this.rhythm.advance(pace, h.distance, stamp && !h.brake);
-    const travel = h.bias !== 0 && !world.locked && !bracing ? new Vector3(0, -1, 0) : h.direction;
-    const target = pace ? pacePose(pace, this.rhythm.phase, travel) : idle(tick, !!world.locked);
+    if (pace) {
+      // The new footfall follows input immediately. Carry the lean through
+      // a reversal instead of snapping both shoulders across the spine.
+      this.travel.copy(h.direction);
+      this.balance.lerp(this.travel, time === 0 ? 1 : 0.32);
+    }
+    const target = pace
+      ? pacePose(pace, this.rhythm.phase, this.travel, this.balance)
+      : idle(tick, !!world.locked);
     if (bracing) bar(target, !!pace);
     const pivot = Math.abs(h.bias);
     if (pivot > 0) {
@@ -122,10 +158,10 @@ export class Locomotion {
       }
     }
     const t = time + 1;
-    // The feet can stop immediately. Keep the steel up through the catch
-    // and let the hem fly on while the hands return to low guard.
-    const stopping = braking && !pace && !bracing;
-    const catchAt = stopping ? catchTime(from) : 0;
+    // The feet can stop immediately. Let the point settle after the knees
+    // and the hem after the hands.
+    const stopping = braking && !pace && !bracing ? brakeStep(from, this.travel) : undefined;
+    const catchAt = stopping?.catchAt ?? 0;
     const launching = pace === 'sprint';
     const duration = bracing ? 8 : pace ? 9 : 16;
     const body = ease(-0.3, duration * 0.78, t);
@@ -202,8 +238,8 @@ export class Locomotion {
       p.seat.z -= 0.068 * load;
       p.hips.z -= lead.sign * 5 * load;
       p.grip.z -= 0.06 * load;
-    } else if (braking && !bracing) {
-      stop(from, p, t);
+    } else if (stopping) {
+      stop(from, p, t, stopping, from.seat.clone().lerp(target.seat, arms));
     } else {
       p.feet = target.feet;
       if (t < 14) gather(from, p, t);
@@ -241,30 +277,35 @@ export function bound(from: Pose, world: World, h: HeadingFrame) {
     catching = ease(0.52, 0.87, f);
   const low = drive * (1 - 0.83 * ease(0.77, 1, f));
   const side = Math.abs(x) > 0.34 ? Math.sign(x) : -1;
-  run.seat.set(0.066 * x * low, 0.043 * y * low, 0.989 - 0.197 * low);
+  const flight = ease(0.18, 0.48, f) * (1 - ease(0.51, 0.78, f));
+  run.seat.set(0.066 * x * low, 0.043 * y * low, 0.989 - 0.167 * low + 0.058 * flight);
   run.hips.set(side * 11, 8, 4 * x);
   run.ribs.set(-18 + 4 * side, 17 - y * 9, -2 + 10 * x);
   run.look.set(0, 8, 4 * x);
   const load = ease(0.11, 0.42, f) - ease(0.52, 0.94, f);
   const lag = ease(0.21, 0.5, f) - ease(0.63, 1, f);
-  run.arms[0].forward += 0.021 * load;
+  run.arms[0].forward += 0.012 * load;
   run.arms[1].pole.set(-0.45 - 0.15 * x, 0.38 + 0.18 * load, -1);
-  run.arms[0].pole.set(-0.26 - 0.17 * x, -0.98, -0.06);
+  run.arms[0].pole.set(-0.13 - 0.12 * x, -0.98, -0.16);
   run.grip.set(
-    -0.193 + x * (0.122 * low - 0.025 * load),
-    -0.405 - 0.053 * load + 0.057 * y,
-    1.16 - low * 0.168 + load * 0.041,
+    -0.193 + x * (0.098 * low - 0.021 * load),
+    -0.386 - 0.031 * load + 0.057 * y,
+    run.seat.z + 0.094 + load * 0.018,
   );
-  run.sword.premultiply(turn(6 - x * (8 * load - 6 * lag), 3 * lag, 4 * load - 6 * lag));
+  run.sword.premultiply(turn(8 - x * (3 * load - 3 * lag), 3 * lag, 4 * load - 5 * lag));
   run.draft.set(44, 30, -16);
   run.runFold = 0.82;
   for (const s of sides) {
     const ahead = s.sign === side;
-    const reach = ahead ? mix(0.21, 0.38, catching) : mix(-0.635, -0.299, catching);
+    const reach = ahead
+      ? mix(0.19, 0.35, catching) - 0.087 * flight
+      : mix(-0.52 + 0.145 * Math.abs(x), -0.16, catching) + 0.095 * flight;
     run.feet[s.slot] = foot([
       s.sign * 0.13 + x * reach,
-      y * reach + x * s.sign * 0.129,
-      ahead ? 0.129 * (1 - catching) : 0.126 * ease(0.05, 0.29, f) * (1 - ease(0.64, 1, f)),
+      y * reach - x * s.sign * 0.121,
+      ahead
+        ? (0.098 + 0.101 * flight) * (1 - catching)
+        : (0.084 + 0.109 * flight) * ease(0.05, 0.29, f) * (1 - ease(0.64, 1, f)),
       s.sign * 7 + x * 13,
       ahead ? mix(17, -6, catching) : mix(58, 28, catching) * Math.max(0, -y),
       s.sign * 12 + x * 11,
