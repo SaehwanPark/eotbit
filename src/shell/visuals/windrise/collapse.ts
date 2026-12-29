@@ -13,7 +13,6 @@ export function stagger(from: Pose, time: number) {
   p.grip.set(-0.093, -0.276, 1.246);
   p.sword = blade([0.394, -0.731, 0.575]);
   p.feet = [foot([0.31, 0.366, 0, 19, 0, 34]), foot([-0.205, -0.242, 0, -20, 0, -21])];
-  p.draft.set(34, 28, -13);
   const step = blend(
     from,
     p,
@@ -55,7 +54,6 @@ export function kneel(from: Pose, time: number) {
   knees.feet = [foot([0.182, 0.574, 0, 9, 72, 14]), foot([-0.213, -0.321, 0, -18, 0, -23])];
   knees.grip.set(-0.221, -0.457, 0.564);
   knees.sword = blade([-0.792, -0.591, -0.111]);
-  knees.draft.set(14, 32, -6);
   const sink = ease(18, 56, time);
   const p = blend(from, knees, sink, ease(8, 46, time), ease(9, 39, time), ease(5, 39, time));
   gather(from, knees, time, 15, 19);

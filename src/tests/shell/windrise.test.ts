@@ -34,6 +34,23 @@ function expectLowCarry({ frames, pose }: ReturnType<WindMotion['step']>) {
   expect(tip.z).toBeGreaterThan(0.1);
 }
 
+function expectPlateJoints(frames: Frames) {
+  const sameAnchor = (part: string, base: string, pin: Vector3) => {
+    const a = pin.clone().applyMatrix4(frames.get(part)!);
+    const b = pin.clone().applyMatrix4(frames.get(base)!);
+    expect(a.distanceTo(b)).toBeLessThan(0.00001);
+  };
+  sameAnchor('Rib', 'Spine', new Vector3(...rest.chest));
+  sameAnchor('Spine', 'Waist', new Vector3(...rest.belt));
+  for (const { sign, id } of sides) {
+    sameAnchor('Skirt.' + id, 'Waist', sidePoint(rest.skirtPin, sign));
+    for (const name of ['Clavicle', 'Outer', 'Inner', 'Skirt']) {
+      const frame = frames.get(name + '.' + id)!;
+      expect(new Vector3().setFromMatrixScale(frame).subScalar(1).length()).toBeLessThan(0.00001);
+    }
+  }
+}
+
 describe('바람마루 새 검사', () => {
   it('좌우 질주를 반전하고 멈춰도 화면의 몸이 이동 쪽으로 돌아서지 않는다', () => {
     const actor = new WindMotion();
@@ -157,7 +174,7 @@ describe('바람마루 새 검사', () => {
     }
     expect(steps).toEqual(['R', 'L']);
   });
-  it('질주와 자유 제동 중 양손이 붙고 디딘 장화가 멈춘 뒤 검과 자락이 돌아온다', () => {
+  it('질주와 제동 중 양손이 붙고 골반판은 허리 핀에 매달린 채 좌우로 따로 열린다', () => {
     const world = new World(2026, () => {}, 'field');
     const actor = new WindMotion();
     const input = new Controls();
@@ -166,6 +183,7 @@ describe('바람마루 새 검사', () => {
     input.set(control.dodge, true);
     const marks = new Map<string, { x: number; z: number }>();
     const reach: number[] = [];
+    const fan: number[] = [];
     const release = 78;
     for (let tick = 1; tick <= release + 34; tick++) {
       if (tick === release) {
@@ -177,9 +195,16 @@ describe('바람마루 새 검사', () => {
       expectLowCarry(frame);
       const { pose, face } = frame;
       if (tick < 40) continue;
+      expectPlateJoints(frame.frames);
       if (tick < release) {
         expect(world.fighter.sprinting).toBe(true);
         reach.push(pose.grip.y - pose.seat.y);
+        const waist = frame.frames.get('Waist')!.clone().invert();
+        const lift = (id: string) =>
+          new Vector3(0, 0, -1)
+            .transformDirection(frame.frames.get('Skirt.' + id)!)
+            .transformDirection(waist).y;
+        fan.push(lift('L') - lift('R'));
       }
       for (const side of sides) {
         const shoe = pose.feet[side.slot];
@@ -192,13 +217,11 @@ describe('바람마루 새 검사', () => {
         if (prev) expect(Math.hypot(at.x - prev.x, at.z - prev.z)).toBeLessThan(0.00001);
         marks.set(side.id, at);
       }
-      if (tick === release + 15) {
-        expect(marks.size).toBe(2);
-        expect(pose.runFold).toBeGreaterThan(0);
-      }
-      if (tick === release + 34) expect(pose.runFold).toBe(0);
+      if (tick === release + 15) expect(marks.size).toBe(2);
     }
     expect(Math.max(...reach) - Math.min(...reach)).toBeGreaterThan(0.1);
+    expect(Math.min(...fan)).toBeLessThan(-0.01);
+    expect(Math.max(...fan)).toBeGreaterThan(0.01);
   });
   it('좌우와 후퇴 제동은 시선이 아니라 마지막 이동 방향으로 체중을 받는다', () => {
     for (const key of [control.left, control.right, control.back]) {
@@ -286,7 +309,7 @@ describe('바람마루 새 검사', () => {
     expect(left.clearance).toEqual(0);
   });
 
-  it('첫 칼의 하중을 왼팔로 받고 망토는 오른쪽 뒤에 펼쳐져 흉곽보다 늦게 풀린다', () => {
+  it('첫 칼을 왼팔로 받고 회수와 가드까지 견갑의 크기와 허리 고정점을 유지한다', () => {
     const world = new World(2026, () => {}, 'field');
     const input = new Controls();
     const actor = new WindMotion();
@@ -299,22 +322,16 @@ describe('바람마루 새 검사', () => {
     const { pose, frames } = actor.step(world);
     expectJoinedHands(frames);
     const elbow = sidePoint(rest.elbow, 1).applyMatrix4(frames.get('Forearm.L')!);
-    const fold = new Vector3(0.08, 0.288, 0.724).applyMatrix4(frames.get('Fall5')!);
-    const hem = new Vector3(0.128, 0.384, 0.214).applyMatrix4(frames.get('Fall8')!);
     expect(pose.grip.x).toBeGreaterThan(pose.seat.x);
     expect(pose.grip.y).toBeLessThan(elbow.y);
-    expect(fold.y).toBeGreaterThan(elbow.y);
-    expect(fold.x).toBeLessThan(pose.seat.x);
-    expect(hem.x).toBeLessThan(fold.x);
-    expect(pose.cutFold).toBe(0);
-    expect(pose.firstFold).toBeGreaterThan(0.9);
-    const restPose = study('guard');
-    const returning = blend(pose, restPose, 1, 1, 1, 1, 1, 0.5);
-    expect(returning.firstTurn).toBe(0);
-    expect(returning.firstFold).toBeCloseTo(pose.firstFold / 2);
-    expect(blend(pose, restPose, 1).firstFold).toBe(0);
-    expect(study('low').firstFold).toBe(0);
-    expect(study('low').cutFold).toBe(1);
+    expect(pose.firstTurn).toBeGreaterThan(0);
+    expect(blend(pose, study('guard'), 1).firstTurn).toBe(0);
+    for (let tick = 0; tick < 60; tick++) {
+      input.set(control.guard, tick >= 40);
+      world.advance(input);
+      expectPlateJoints(actor.step(world).frames);
+    }
+    expect(world.fighter.action.kind).toBe('GUARD');
   });
 
   it('둘째 칼을 거두며 뒷발을 디디고 양발로 셋째 칼을 받으며 검끝을 시야 안에 둔다', () => {

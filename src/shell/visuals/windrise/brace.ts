@@ -24,7 +24,6 @@ export function bar(p: Pose, walking: boolean) {
     reach([0.076, 0.052, [0.54, -0.3, -0.88]]),
     reach([0.05, 0.023, [-0.84, -0.388, 0.597]]),
   ];
-  p.draft.set(24, 26, -7);
   p.length = 1;
   p.power = 0.83;
 }
@@ -65,7 +64,6 @@ function recoil(p: Pose, { side, front }: Round, age: number) {
   // The point falls forward between the two drones. Fanning it out
   // sideways would sweep the right-hand muzzle as the hand drops.
   p.sword.premultiply(turn(-5 * side * edge, 17 * front * edge, -7 * side * edge));
-  p.draft.y += 25 * side * weight;
 }
 
 // Beam contact is a maintained load. Only an actual entry or change of
@@ -132,8 +130,6 @@ export class Pressure {
       p.arms[0].pole.z -= fall * 0.46;
       p.arms[1].pole.z -= fall * 0.37;
     }
-    p.draft.x += press * 10 + shock * 6 + beat * 8;
-    p.draft.y += side * 14 + press * 6;
   }
 }
 

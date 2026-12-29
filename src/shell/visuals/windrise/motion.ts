@@ -7,7 +7,6 @@ import { Locomotion, bound, gait } from './locomotion';
 import { flight, plunge, land } from './air';
 import { cut, release } from './strikes';
 import { Pressure, reignite, type Round } from './brace';
-import { Mantle } from './mantle';
 import { Swivel } from './arms';
 import { meet, receiveStrike, clearGround, cooling } from './contact';
 import { fit } from './fit';
@@ -21,7 +20,6 @@ type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boo
 export class WindMotion {
   private readonly body = new Heading();
   private readonly steps = new Locomotion();
-  private cloth = new Mantle();
   private twist = new Swivel();
   private resistance = new Pressure();
   private owner: World['fighter'] | undefined;
@@ -64,7 +62,6 @@ export class WindMotion {
       this.takeoff = undefined;
       this.landing = undefined;
       this.steps.reset();
-      this.cloth = new Mantle();
       this.twist = new Swivel();
       this.resistance = new Pressure();
     }
@@ -150,7 +147,6 @@ export class WindMotion {
     }
     const result = fit(p, this.twist);
     if (fallen) drop(result.frames, p, tick - f.fallenAt);
-    this.cloth.advance(result.frames, tick, h.face, h.step, p);
     this.owner = f;
     this.tick = tick;
     this.last = { ...result, pose: p, face: h.face, cooling: cooling(p, world, h.face) };

@@ -63,7 +63,7 @@ export async function createView(
     ? import('../visuals/windrise/actor')
         .then((m) => m.windrise())
         .catch((error: unknown) => {
-          console.warn('[model] windrise.glb를 읽지 못해 기본 검사를 사용합니다.', error);
+          console.warn('[model] 바람마루 모델을 읽지 못해 기본 검사를 사용합니다.', error);
           return null;
         })
     : null;

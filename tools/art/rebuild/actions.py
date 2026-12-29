@@ -7,13 +7,12 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import bpy
-import numpy as np
-from mathutils import Matrix
-
 import archive
 import armature
+import bpy
+import numpy as np
 import skin
+from mathutils import Matrix
 from surfaces import ROOT
 
 
@@ -167,7 +166,9 @@ def verify(path, takes):
     bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False)
     scene = bpy.context.scene
     rig = bpy.data.objects["Windrise"]
-    assert not bpy.data.libraries and len(rig.data.bones) == 45 and len(bpy.data.actions) == len(takes)
+    expected = {"WindRoot", *takes[0]["frames"][0]["joints"]}
+    assert not bpy.data.libraries and set(rig.data.bones.keys()) == expected
+    assert len(bpy.data.actions) == len(takes)
     for image in bpy.data.images:
         if image.source == "FILE" and image.filepath:
             mapped = Path(bpy.path.abspath(image.filepath)).resolve()

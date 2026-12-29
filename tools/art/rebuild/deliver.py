@@ -8,10 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Quaternion, Vector
-
 import skin
 import triangles
+from mathutils import Matrix, Quaternion, Vector
 from packet import AXES, Packet, append, column, split
 from surfaces import ROOT
 
@@ -128,6 +127,9 @@ def tessellate(obj):
         "pauldron": 0.305,
         "couter": 0.242,
         "cuirass": 0.296,
+        "dorsal": 0.296,
+        "wings": 0.305,
+        "fauld": 0.275,
         "grasp": 0.23,
         "hilt": 0.233,
         "radiant": 0.26,
@@ -157,7 +159,8 @@ def copy(path, out):
     bpy.context.view_layer.update()
     graph = bpy.context.evaluated_depsgraph_get()
     mesh = triangles.combine(packet, "Swordsman", (obj.evaluated_get(graph) for obj in objects), joints)
-    packet.root(packet.push("nodes", {"name": "Mantled", "mesh": mesh, "skin": 0}))
+    name = "Mantled" if "Fall0" in rig.data.bones else "Armoured"
+    packet.root(packet.push("nodes", {"name": name, "mesh": mesh, "skin": 0}))
     packet.save(out)
 
 

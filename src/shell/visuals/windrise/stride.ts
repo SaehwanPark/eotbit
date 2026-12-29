@@ -157,8 +157,6 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3, balance = dir)
   const high = sprint ? 1.043 : guard ? 0.958 : 1.004;
   const bob = guard ? -0.028 * compress : -compress * (sprint ? 0.121 : 0.077);
   const p = guard ? study('guard') : lowCarry();
-  p.runFold = run;
-  p.draft.set(27 + 27 * run, 30 + 7 * run, -14 - 4 * run);
   p.power += run * 0.15;
   p.seat.set(-(sprint ? 0.049 : 0.054) * sway, -0.016 * hit - 0.022 * run, high + bob);
   const stride = guard ? 0.46 : 1 - 0.43 * Math.abs(balance.x);

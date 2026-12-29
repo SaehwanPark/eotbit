@@ -9,13 +9,17 @@ import { sides, sidePoint, type Side } from './pose';
 // Windrise metres to Three metres. This rotation is its own inverse.
 export const axes = new Matrix4().set(-1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1);
 const identity = new Matrix4();
+const jointCount = 38;
 export function inGame(m: Matrix4) {
   return axes.clone().multiply(m).multiply(axes);
 }
 type Link = { bone: Bone; parent?: Link; bind: Matrix4; inverse: Matrix4; world: Matrix4 };
 
 export async function loadSkin() {
-  const gltf = await loadModel('windrise.glb', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
+  const gltf = await loadModel(
+    'windrise-armour.glb',
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
+  );
   const joints = new Map<string, Link>();
   const meshes = new Map<string, SkinnedMesh>();
   gltf.scene.traverse((child) => {
@@ -51,7 +55,7 @@ export async function loadSkin() {
         !(m instanceof MeshStandardMaterial) ||
         !child.geometry.getAttribute('normal') ||
         !child.geometry.getAttribute('uv') ||
-        child.skeleton.bones.length !== 45
+        child.skeleton.bones.length !== jointCount
       )
         throw Error('바람마루 표면 오류 ' + child.name);
       child.frustumCulled = false;
@@ -60,9 +64,13 @@ export async function loadSkin() {
     }
   });
   if (
-    joints.size !== 45 ||
+    joints.size !== jointCount ||
+    !joints.has('Skirt.L') ||
+    !joints.has('Skirt.R') ||
     !joints.has('Sword') ||
-    meshes.size !== 19 ||
+    meshes.size !== 17 ||
+    !meshes.has('Wind.Inlay') ||
+    !meshes.has('Wind.Polarity') ||
     gltf.animations.length !== 9
   )
     throw Error('바람마루 검사 데이터 누락');

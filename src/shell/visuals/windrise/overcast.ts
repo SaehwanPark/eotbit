@@ -99,7 +99,7 @@ export function overcast(skin: WindSkin) {
     }
     if (mat.map) mat.map.anisotropy = 4;
     if (mat.normalMap) mat.normalMap.anisotropy = 4;
-    if (name === 'Wind.Worsted' || name === 'Wind.Wool') {
+    if (name === 'Wind.Wool') {
       // The grazing reflection of the outer nap is lost in glTF's
       // metallic-roughness approximation of the Blender wool.
       mat.onBeforeCompile = (shader) => {
@@ -107,8 +107,7 @@ export function overcast(skin: WindSkin) {
           .replace(
             '#include <normal_fragment_maps>',
             `
-          // Skinning moves the free hem farther than the shoulder. Bring
-          // the normal back toward the deformed surface before the weave.
+          // Recover the folds of the woven collar after skinning.
           vec3 areaNormal=cross(dFdx(vViewPosition),dFdy(vViewPosition));
           float areaLength=length(areaNormal);
           if(areaLength>1e-10){

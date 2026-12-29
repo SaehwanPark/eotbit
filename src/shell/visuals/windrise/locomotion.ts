@@ -144,7 +144,6 @@ export class Locomotion {
       target.look.x -= 26 * h.bias;
       target.grip.z -= 0.093 * pivot;
       target.sword.premultiply(turn(16 * h.bias));
-      target.draft.y += 15 * h.bias;
       if (h.brake && pace) {
         const s = h.brake > 0 ? -1 : 1;
         const shoe = target.feet[h.brake > 0 ? 1 : 0];
@@ -158,8 +157,7 @@ export class Locomotion {
       }
     }
     const t = time + 1;
-    // The feet can stop immediately. Let the point settle after the knees
-    // and the hem after the hands.
+    // Let the point settle after the knees even when the feet stop immediately.
     const stopping = braking && !pace && !bracing ? brakeStep(from, this.travel) : undefined;
     const catchAt = stopping?.catchAt ?? 0;
     const launching = pace === 'sprint';
@@ -175,7 +173,6 @@ export class Locomotion {
       arms,
       stopping ? ease(catchAt + 2, catchAt + 23, t) : ease(0.55, launching ? 14 : duration, t),
       body,
-      stopping ? ease(catchAt + 3, catchAt + 27, t) : ease(1, duration + 3, t),
     );
     // Let the point climb before crossing the chest. A direct horizontal
     // transfer from low guard would fold the sword hand back on itself.
@@ -295,8 +292,6 @@ export function bound(from: Pose, world: World, h: HeadingFrame) {
     run.seat.z + 0.094 + load * 0.018,
   );
   run.sword.premultiply(turn(8 - x * (3 * load - 3 * lag), 3 * lag, 4 * load - 5 * lag));
-  run.draft.set(44, 30, -16);
-  run.runFold = 0.82;
   for (const s of sides) {
     const ahead = s.sign === side;
     const reach = ahead

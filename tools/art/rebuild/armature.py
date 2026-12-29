@@ -4,13 +4,12 @@ The sword is the parent of both grips. Each hand can pronate independently
 about the wrap. Arm links terminate at the wrist, not the middle of the grip.
 """
 
-import bpy
-from mathutils import Matrix, Vector
-
 import assembly
+import bpy
 import handle
 import posture as anatomy
 import studio
+from mathutils import Matrix, Vector
 
 
 def links(groups):
@@ -49,6 +48,7 @@ def links(groups):
         limb("Rider", "Thigh." + label, hip, hip + at((0.08, 0, -0.15)), "Plates")
         limb("Knee", "Thigh." + label, knee, knee - anatomy.Y * 0.109, "Plates")
         limb("HipFlap", "Waist", at((0.137, 0.008, 1.208)), at((0.199, 0.012, 1.077)), "Plates")
+        limb("Skirt", "Waist", at(anatomy.SKIRT_PIN), at((0.154, 0.15, 1.057)), "Plates")
 
         limb("Sleeve", "Rib", shoulder, elbow, "Arms")
         limb("Fold", "Sleeve." + label, elbow, elbow - anatomy.Y * 0.075, "Arms")
@@ -59,11 +59,6 @@ def links(groups):
         limb("Outer", "Clavicle." + label, shoulder, at((0.284, 0.005, 1.479)), "Plates")
         limb("Inner", "Outer." + label, at((0.222, 0.004, 1.492)), at((0.275, 0.005, 1.434)), "Plates")
 
-    # Each sibling compresses in the original weave axes. An oblique rest
-    # bone would turn anisotropic scale into unkeyable shear in local space.
-    for i in range(9):
-        p = Vector((0.035 * i / 8, 0.143 + 0.19 * i / 8, 1.659 - 0.17 * i))
-        add("Fall" + str(i), "Rib", p, p + Vector((0, 0, -0.17)), "Mantle")
     return joints
 
 
