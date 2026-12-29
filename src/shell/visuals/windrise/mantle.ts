@@ -71,6 +71,10 @@ export function panels(p: Pose, frames: Frames, q: Quaternion) {
       if (total > 0) panel = place(centre, pos, angle, scale);
     }
     frames.set('Fall' + i, panel);
+    if (i >= 5) {
+      frames.set('Hem' + i + '.L', panel);
+      frames.set('Hem' + i + '.R', panel);
+    }
   }
 }
 

@@ -40,6 +40,27 @@ def mantle(study, frames):
             angle = rotation(yaw, pitch, bank) @ rotation(curl)
             frame = about(centre, Vector((x, y, z)), angle @ open_fold)
         frames["Fall" + str(i)] = frame
+        if i >= 5:
+            for side in ("L", "R"):
+                frames[f"Hem{i}.{side}"] = frame
+
+
+def split_hem(weights, f, x):
+    # Preserve the spline through the central pleat. Fade to the two nearest
+    # vertical knots before spending the other two skin slots across the bias.
+    across = x - 0.016 * f
+    distance = np.minimum((np.abs(across) - 0.055) / 0.23, (f - 4) / 2.75)
+    linear = ease(0, 0.25, distance)
+    edge = ease(0.25, 1, distance)
+    for i in range(9):
+        key = f"Fall{i}"
+        w = weights[key] * (1 - linear) + linear * np.maximum(0, 1 - np.abs(f - i))
+        weights[key] = w
+        if i >= 5:
+            weights[key] = w * (1 - edge)
+            weights[f"Hem{i}.L"] = w * edge * (across > 0)
+            weights[f"Hem{i}.R"] = w * edge * (across < 0)
+    return weights
 
 
 def distribution(part, key, xyz):
@@ -90,7 +111,7 @@ def distribution(part, key, xyz):
             w = np.where(d < 1, (4 - 6 * d * d + 3 * d * d * d) / 6, np.maximum(0, 2 - d) ** 3 / 6)
             key = "Fall" + str(max(0, min(i, 8)))
             weights[key] = weights.get(key, 0) + w
-        return weights
+        return split_hem(weights, f, x)
     return None
 
 
