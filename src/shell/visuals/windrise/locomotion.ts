@@ -2,12 +2,22 @@ import { Vector3 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
 import { bar } from './brace';
 import { type HeadingFrame } from './heading';
-import { blade, blend, ease, foot, mix, sides, study, turn, type Pose } from './pose';
+import { blade, blend, ease, foot, mix, reach, sides, study, turn, type Pose } from './pose';
 import { gather, rock, Stance, strideTo, supportOf } from './stance';
 import { pacePose, Rhythm, type Pace } from './stride';
 
 function idle(tick: number, locked: boolean) {
   const p = study('guard');
+  // Rest the sword arm beside the belt. The far shoulder reaches across
+  // the breastplate, leaving both elbows free to take the first impact.
+  p.hips.x = -9;
+  p.ribs.set(-20, 6, -3);
+  p.grip.set(-0.178, -0.26, 1.071);
+  p.sword = blade([-0.91, -0.43, -0.3]);
+  p.arms = [
+    reach([0.064, 0.027, [-0.37, -1, 0]]),
+    reach([0.085, -0.021, [-0.17, 0.57, -0.92]]),
+  ];
   const t = tick * 0.029;
   const air = Math.sin(t) + 0.19 * Math.sin(2 * t - 0.8);
   const drift = Math.sin(t * 0.53);
@@ -21,12 +31,12 @@ function idle(tick: number, locked: boolean) {
   p.look.x += 1.26 * Math.sin(t * 0.43 + 0.42);
   p.sword.premultiply(turn(0.44 * drift, -1.2 * Math.sin(t - 0.45), 0.97 * air));
   if (locked) {
-    p.seat.z -= 0.042;
-    p.ribs.x += 8;
-    p.grip.y -= 0.088;
-    p.grip.x += 0.094;
-    p.grip.z += 0.029;
-    p.sword = blade([-0.419, -0.895, 0.144]);
+    // Settle into the legs and point a little farther down the lane.
+    p.seat.z -= 0.032;
+    p.ribs.y += 2;
+    p.grip.y -= 0.028;
+    p.grip.z -= 0.036;
+    p.sword.premultiply(turn(6, -2));
   }
   return p;
 }
