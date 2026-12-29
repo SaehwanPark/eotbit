@@ -2,7 +2,7 @@
 
 2026-12-29 · 실험 기준 `3fc78efe` · [로드맵](../03_roadmap-and-implementation-notes.md) · [조작과 동작](absolute-rebuild.md#조작과-동작의-우선순위) · [성능 이력](../performance.md)
 
-**공식 Kimodo·Llama는 편집용 동작 초안을 만드는 보조 도구로 사용한다.** [#398](https://github.com/SaehwanPark/eotbit/issues/398)은 품질·배포 검토 보류, [#399](https://github.com/SaehwanPark/eotbit/issues/399)는 통합 잠금이다. [PR #401](https://github.com/SaehwanPark/eotbit/pull/401)의 합성 왕복과 이후 실제 추론은 각각 기술 검증이다. 초기 원화와 파생 시트는 디자인과 분위기에만 사용한다. 기존 모션은 비교용이며 자세나 제작 원본으로 쓰지 않는다. [모션 참조 라이브러리와 제작 순서](motion-reference.md)의 M0–M1을 먼저 수행해 실사와 시간축에서 관찰한 근거 및 자체 리그 주요 포즈 시트를 확보한다. M2는 기존 초안 편집 또는 직접 키프레임 제작도 허용한다.
+**공식 Kimodo·Llama는 편집용 동작 초안을 만드는 보조 도구로 사용한다.** [#398](https://github.com/SaehwanPark/eotbit/issues/398)은 품질·배포 검토 보류, [#399](https://github.com/SaehwanPark/eotbit/issues/399)는 통합 잠금이다. [PR #401](https://github.com/SaehwanPark/eotbit/pull/401)의 합성 왕복과 이후 실제 추론은 각각 기술 검증이다. 초기 원화와 파생 시트는 디자인과 분위기에만 사용한다. 기존 모션은 비교용이며 자세나 제작 원본으로 쓰지 않는다. [모션 참조 라이브러리와 제작 순서](motion-reference.md)의 M0–M1을 먼저 수행해 실사와 시간축에서 관찰한 근거 및 자체 리그 주요 포즈 시트를 확보한다. M2는 기존 초안 편집 또는 직접 키프레임 제작도 허용한다. [개별 동작 A·연결 B의 독립 품질 게이트](motion-reference.md#3-개별-동작과-동작-간-연계의-독립-품질-게이트)를 모두 만족해야 #398 통과 및 #399 실제 채택을 검토한다. 원속도로 진입·전환·회수·정지의 경계가 자연스러워야 하며 실제 게임 판정과 입력 반응을 보존한다.
 
 ## 사용과 배포를 나눠 확인한다
 
