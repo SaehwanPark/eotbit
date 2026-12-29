@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.129.5 · 2026-12-29 · [#396](https://github.com/SaehwanPark/eotbit/pull/396)
+
+- 바람마루에서 [바람에 휘어도 화면 밖에 있는 풀](docs/performance-meadow.md)을 걸러 여러 적과 싸울 때 그래픽 부하를 줄였습니다. 보이는 풀의 밀도와 색, 흔들림과 그림자는 유지합니다.
+
 ## 0.129.4 · 2026-12-29 · [#393](https://github.com/SaehwanPark/eotbit/pull/393)
 
 - 바람마루의 첫 교전에서 탄과 검광, 드론의 그림자가 처음 보일 때 생기던 지연을 줄이기 위해 [화면과 그림자에 쓰는 셰이더](docs/performance-first-use.md)를 장면을 여는 동안 준비합니다.

@@ -70,8 +70,8 @@ export function preparePasses(
         culled.push(object);
         object.frustumCulled = false;
       }
-      // Shared geometry can occur many times in the same scene. Bind
-      // programs and textures without submitting its triangles.
+      // Suppress ordinary draws once per shared geometry. BatchedMesh
+      // uses separate multi-draw ranges and can still write depth.
       const geometry = object.geometry;
       if (!ranges.has(geometry)) {
         ranges.set(geometry, geometry.drawRange.count);
