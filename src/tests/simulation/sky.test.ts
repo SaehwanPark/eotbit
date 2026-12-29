@@ -41,6 +41,28 @@ it('대시 6틱에 수평 3m를 이동한다. 연타, 공중 막기와 점프는
   expect(w.flight.canDash(w)).toBe(true);
 });
 
+it('공중에서도 횡이동과 대시는 정면을 바꾸지 않고 대시 궤적은 발동할 때 정한다', () => {
+  const { w, input, run } = sky();
+  input.held = control.right;
+  input.pressed = control.jump;
+  run(3);
+  expect(w.facing).toBe(0);
+  const { x, z } = w;
+  input.pressed = control.dodge;
+  run();
+  input.lookX = -100;
+  run(5);
+  expect(w.x - x).toBeCloseTo(3);
+  expect(w.z).toBeCloseTo(z);
+  expect(w.facing).toBeCloseTo(-0.4);
+  input.pressed = control.attack;
+  run();
+  input.lookX = 100;
+  run();
+  expect(w.fighter.action.kind).toBe('ATTACK');
+  expect(w.facing).toBeCloseTo(-0.4);
+});
+
 it('입구 비석에 닿아 멈춰도 대시를 충전하거나 반대편으로 관통하지 않는다', () => {
   const { w, field, input, run } = sky();
   const stone = field.stones[0]!;

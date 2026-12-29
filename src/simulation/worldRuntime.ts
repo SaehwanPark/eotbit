@@ -111,6 +111,7 @@ export class World {
 
   private lock(enemy: Enemy | null) {
     this.locked = enemy;
+    if (!enemy) this.face();
     this.emit({ tick: this.tick, type: 'LOCK', target: enemy?.id ?? null });
   }
 
@@ -190,17 +191,19 @@ export class World {
     }
   }
 
-  // 조준은 몸의 정면, 회피 시작각은 이동 경로다. 공중 조향과 공격의 저장각은 따로 둔다.
-  private face(angle: number, moving: boolean) {
-    const { action, airborne, started } = this.fighter;
+  // 지상·공중의 이동과 회피는 경로만 바꾼다. 베기·내려치기는 개시 때의 정면을 쓴다.
+  private face() {
+    const { action, started } = this.fighter;
     if (action.kind === 'RELEASE_MELEE') this.facing = action.angle;
     else if (this.locked) {
       this.facing = Math.atan2(this.locked.x - this.x, this.z - this.locked.z);
-    } else if (action.kind === 'GUARD' || (action.kind === 'ATTACK' && started === this.tick)) {
+    } else if (
+      action.kind === 'LOCOMOTION' ||
+      action.kind === 'DODGE' ||
+      action.kind === 'GUARD' ||
+      (action.kind === 'ATTACK' && started === this.tick)
+    ) {
       this.facing = this.yaw;
-    } else if (action.kind === 'LOCOMOTION' || action.kind === 'DODGE') {
-      if (!airborne) this.facing = this.yaw;
-      else if (moving) this.facing = action.kind === 'DODGE' ? action.angle : angle;
     }
   }
 
@@ -407,7 +410,7 @@ export class World {
     this.field?.rift?.step(this);
     if (this.field) this.field.traversal.advance(this);
     else this.flight.advance(this, 0);
-    this.face(angle, moving);
+    this.face();
     const dx = this.x - prevX,
       dz = this.z - prevZ;
     const distance = Math.hypot(dx, dz);
