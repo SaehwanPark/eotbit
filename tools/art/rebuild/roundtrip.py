@@ -17,7 +17,7 @@ from triangles import read
 
 
 def surface(mesh):
-    assert len(mesh.vertex_groups) == 53 and len(mesh.material_slots) == 19
+    assert len(mesh.vertex_groups) == 45 and len(mesh.material_slots) == 19
     data = mesh.data
     normals = read(data.corner_normals, "vector", 3)
     uv = read(data.uv_layers.active.uv, "vector", 2)
@@ -46,7 +46,7 @@ def verify(path, asset):
     bpy.ops.import_scene.gltf(filepath=str(path), disable_bone_shape=True, merge_vertices=True)
     (rig,) = [o for o in scene.objects if o.type == "ARMATURE"]
     (mesh,) = [o for o in scene.objects if o.type == "MESH"]
-    assert len(rig.pose.bones) == 53 and len(bpy.data.actions) == 9
+    assert len(rig.pose.bones) == 45 and len(bpy.data.actions) == 9
     surface(mesh)
     # Blender's glTF importer maps +Z to -Y, +Y to +Z; combined with
     # packet.AXES this rotates our authored scene by half a turn.

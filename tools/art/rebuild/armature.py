@@ -64,10 +64,6 @@ def links(groups):
     for i in range(9):
         p = Vector((0.035 * i / 8, 0.143 + 0.19 * i / 8, 1.659 - 0.17 * i))
         add("Fall" + str(i), "Rib", p, p + Vector((0, 0, -0.17)), "Mantle")
-        if i >= 5:
-            for side, dx in (("L", 0.28), ("R", -0.28)):
-                root = Vector((0.016 * i + dx, 0.29, 1.659 - 0.17 * i))
-                add(f"Hem{i}.{side}", "Rib", root, root + Vector((0, 0, -0.17)), "Mantle")
     return joints
 
 

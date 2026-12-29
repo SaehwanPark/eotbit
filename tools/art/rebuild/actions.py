@@ -167,7 +167,7 @@ def verify(path, takes):
     bpy.ops.wm.open_mainfile(filepath=str(path), load_ui=False)
     scene = bpy.context.scene
     rig = bpy.data.objects["Windrise"]
-    assert not bpy.data.libraries and len(rig.data.bones) == 53 and len(bpy.data.actions) == len(takes)
+    assert not bpy.data.libraries and len(rig.data.bones) == 45 and len(bpy.data.actions) == len(takes)
     for image in bpy.data.images:
         if image.source == "FILE" and image.filepath:
             mapped = Path(bpy.path.abspath(image.filepath)).resolve()

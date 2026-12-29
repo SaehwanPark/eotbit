@@ -6,7 +6,6 @@ import { Controls, control } from '../../simulation/controls';
 import { groundFeet } from '../../shell/visuals/windrise/footing';
 import { ankle } from '../../shell/visuals/windrise/legs';
 import { WindMotion } from '../../shell/visuals/windrise/motion';
-import { Mantle } from '../../shell/visuals/windrise/mantle';
 import { point } from '../../shell/visuals/windrise/heading';
 import { Swivel } from '../../shell/visuals/windrise/arms';
 import { pacePose, roll } from '../../shell/visuals/windrise/stride';
@@ -36,32 +35,6 @@ function expectLowCarry({ frames, pose }: ReturnType<WindMotion['step']>) {
 }
 
 describe('바람마루 새 검사', () => {
-  it('목의 두 단을 붙인 채 가속과 제동을 양쪽 밑단이 따로 받는다', () => {
-    function drift(dx: number) {
-      const cloth = new Mantle();
-      const pose = study('guard');
-      const origin = fit(pose).frames;
-      function step(t: number) {
-        const frames = new Map(origin);
-        cloth.advance(frames, t, 0, new Vector3(t <= 12 ? dx : 0, 0, 0), pose);
-        for (const key of ['Fall0', 'Fall1']) expect(frames.get(key)).toBe(origin.get(key));
-        return sides.map(({ id, sign }) => {
-          const tip = new Vector3(0.128 + sign * 0.28, 0.29, 0.299);
-          const centre = tip.clone().applyMatrix4(frames.get('Fall8')!);
-          return tip.applyMatrix4(frames.get('Hem8.' + id)!).sub(centre);
-        });
-      }
-      for (let i = 0; i < 12; i++) step(i);
-      const [left, right] = step(12);
-      expect(left!.distanceTo(right!)).toBeGreaterThan(0.015);
-      for (let i = 13; i < 72; i++) step(i);
-      for (const offset of step(72)) expect(offset.length()).toBeLessThan(0.045);
-      return left!.x;
-    }
-    expect(drift(0.1)).toBeLessThan(0);
-    expect(drift(-0.1)).toBeGreaterThan(0);
-  });
-
   it('좌우 질주를 반전하고 멈춰도 화면의 몸이 이동 쪽으로 돌아서지 않는다', () => {
     const actor = new WindMotion();
     const world = new World(2026, () => {}, 'field');
