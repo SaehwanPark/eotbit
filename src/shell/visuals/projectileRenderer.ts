@@ -1,3 +1,4 @@
+import { prepareInstanceColor } from '../engine/prepareShaders';
 import { emitLight } from '../engine/bloom';
 import {
   Color,
@@ -107,6 +108,7 @@ export function createProjectiles(
     homing.capacity,
   );
   if (import.meta.env?.DEV) streaks.name = 'HomingStreaks';
+  prepareInstanceColor(streaks);
   streaks.frustumCulled = false;
   streaks.instanceMatrix.setUsage(DynamicDrawUsage);
   const tint = new Color();

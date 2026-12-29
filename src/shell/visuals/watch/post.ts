@@ -6,7 +6,6 @@ import {
   type Line3,
   type Object3D,
   type Scene,
-  type Camera,
   type Texture,
   type Vector3,
   type WebGLRenderer,
@@ -217,7 +216,7 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
       return undefined;
     },
     has: (e: FieldEnemy) => walkers.has(e) || skies.has(e),
-    async prepare(renderer: WebGLRenderer, camera: Camera) {
+    prepareTextures(renderer: WebGLRenderer) {
       // The first patrol crosses the view limit during the opening dodge.
       // Finish loading the skins before accepting input, not in that step.
       const maps = new Set<Texture>();
@@ -228,7 +227,7 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
           if (texture) maps.add(texture);
       });
       for (const t of maps) renderer.initTexture(t);
-      await renderer.compileAsync(group, camera, scene);
+      return group;
     },
     shine(sky: Radiance, spray: Scatter, eye: Vector3) {
       for (const walk of walkers.values()) walk.shine(sky, spray, eye);

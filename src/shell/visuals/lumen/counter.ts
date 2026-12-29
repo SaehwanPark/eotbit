@@ -65,7 +65,9 @@ export function riposte(parent: Group, world: World, light: Radiance) {
     root.add(ring);
     return { ring, night, progress };
   }
-  const rings: ReturnType<typeof make>[] = [];
+  // The first ring supplies its shader before any counter is queued.
+  const rings = [make()];
+  root.visible = false;
   return (camera: Camera) => {
     const pending = world.barrage.counters.pending;
     root.visible = pending.length > 0;

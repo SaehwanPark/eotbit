@@ -6,6 +6,7 @@ import { morning } from '../visuals/morning';
 import { mineLight } from '../visuals/field/gorge';
 import { footDust } from '../visuals/footDust';
 import { createBloom } from './bloom';
+import { compileSurfaces, preparePasses } from './prepareShaders';
 import { createEclipse } from '../visuals/field/eclipse';
 import { VERTICAL_FOV } from '../../simulation/cameraFrame';
 import {
@@ -147,13 +148,9 @@ export async function createView(
   // 낮은 품질에서도 같은 해상도와 그림자를 쓴다. 판정 단서가 있는 메시까지 빼지 않는다.
   const composer = quality === 'low' ? null : createBloom(renderer, scene, camera);
   if (watch) {
-    const target = renderer.getRenderTarget();
-    try {
-      renderer.setRenderTarget(composer?.inputBuffer ?? null);
-      await watch.prepare(renderer, camera);
-    } finally {
-      renderer.setRenderTarget(target);
-    }
+    const patrol = watch.prepareTextures(renderer);
+    if (composer) await compileSurfaces(renderer, scene, camera, composer);
+    else await renderer.compileAsync(patrol, camera, scene);
   }
   renderer.info.autoReset = false;
 
@@ -223,7 +220,7 @@ export async function createView(
     hud.render(camera);
     return renderer.info.render.calls;
   }
-  function resize() {
+  function fit() {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
     camera.aspect = width / height;
@@ -232,14 +229,18 @@ export async function createView(
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     if (composer) composer.setSize(width, height, false);
     else renderer.setSize(width, height, false);
-    render();
   }
 
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => {
+    fit();
+    render();
+  });
   completed('조명');
   const initial = actor.update(world, inPass());
   lumen?.step(inPass(), initial);
-  resize();
+  fit();
+  if (watch && composer) preparePasses(renderer, scene, composer);
+  render();
   confirmModels(canvas, models);
   return {
     // 고정 틱마다 자세를 한 번만 계산한다. 프레임을 건너뛰어도 검 끝의 경로가 이어진다.

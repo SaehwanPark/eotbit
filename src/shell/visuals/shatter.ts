@@ -1,3 +1,4 @@
+import { prepareInstanceColor } from '../engine/prepareShaders';
 import { emitLight } from '../engine/bloom';
 import {
   Color,
@@ -22,6 +23,7 @@ export function createShatter(scene: Scene, capacity: number) {
     new MeshBasicMaterial(),
     capacity * pieces,
   );
+  prepareInstanceColor(mesh);
   mesh.frustumCulled = false;
   emitLight(mesh);
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
