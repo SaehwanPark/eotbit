@@ -16,6 +16,7 @@ import { Boss } from '../../simulation/bosses/boss';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 import { hoverHeight } from '../visuals/drone';
 import { projectForward } from '../engine/cameraRig';
+import { hasTargetMarker } from '../targetMarker';
 
 function element(id: string) {
   const result = document.getElementById(id);
@@ -43,10 +44,8 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement, centers: ReadonlyMap<Enemy, 
   const top = new Vector3();
   let previousHp = 0;
   return (world: World, camera: PerspectiveCamera) => {
-    const locked = world.locked === enemy;
-    const recent = world.tick - enemy.lastHit < 100;
-    marker.classList.toggle('locked', locked);
-    if (enemy.hp <= 0 || (!locked && !recent)) {
+    marker.classList.toggle('locked', world.locked === enemy);
+    if (!hasTargetMarker(world, enemy)) {
       if (!marker.hidden) marker.hidden = true;
       return;
     }

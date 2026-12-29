@@ -14,7 +14,8 @@ import {
   type Scene,
 } from 'three';
 import { hazards } from '../../domain/combat/constants';
-import type { Spawn } from '../../domain/world/placement';
+import type { FieldEnemy } from '../../simulation/field/fieldEnemy';
+import { hasTargetMarker } from '../targetMarker';
 import { beamFx, contactPoint, guardRadius } from './beam';
 import type { Watch } from './watch/post';
 import type { World } from '../../simulation/worldRuntime';
@@ -96,7 +97,7 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean, approach: boo
       fieldEnemy = false,
       floor?: number,
       redraw = false,
-      patrol?: Spawn['role'],
+      patrol?: FieldEnemy,
     ) {
       charge.visible = true;
       charge.position.set(x, y, z);
@@ -115,9 +116,11 @@ function chargeSignal(scene: Scene, world: World, atGate: boolean, approach: boo
       charge.scale.setScalar(size);
       // On the approach the ram's full-size clock cuts through the floor and
       // behind the player's shoulder. Pin its lower edge just above the fins.
-      // Keep the original clock if the drone is near the edge of the view.
+      // Leave room for the target's health bar and keep the original clock
+      // when there is no headroom at the top of the view.
       const crown =
-        patrol === 'ram' &&
+        patrol?.spawn.role === 'ram' &&
+        !hasTargetMarker(world, patrol) &&
         world.view.contains(x, y, z) &&
         world.view.contains(x, y + finHeight + 2.1 * r * crownScale, z);
       const shape = floor !== undefined ? floorBand : patrol && !crown ? fine : original;
@@ -216,7 +219,7 @@ export function createTelegraphs(
             true,
             undefined,
             false,
-            watch?.has(enemy) ? enemy.spawn.role : undefined,
+            watch?.has(enemy) ? enemy : undefined,
           );
         }
       }
