@@ -23,7 +23,7 @@
 
 [돌담에서 날아오는 탄과 검병의 칼](docs/graphics/return/rim.webm)을 함께 살피세요. 돌격을 막아도 등 뒤에서 온 탄에는 맞을 수 있습니다. [동색 빔은 막아서](docs/graphics/return/passage-ray.png) 검 앞에 붙잡거나 [옆으로 피하세요](docs/graphics/return/away.png). [새 게임부터 돌담 출구와 선돌지기까지의 플레이와 소리](docs/graphics/return/passage.webm)
 
-이동 중 V를 길게 눌러 회피에 이어 질주하세요. W에서 S로 바꾸면 [정면을 보면서 뒤로 이동합니다](docs/graphics/return/strafe.md). 이동 중에도 바로 막거나 벨 수 있습니다.
+W로 조깅하다 V를 길게 눌러 회피에 이어 질주하세요. [옆으로 이동하거나 대시할 때도](docs/graphics/return/low-stride.md) 검끝은 오른쪽 아래를 향합니다. W에서 S로 바꾸면 [정면을 보면서 뒤로 이동합니다](docs/graphics/return/strafe.md). 이동 중에도 바로 막거나 벨 수 있습니다.
 
 달리다 멈춰 좌클릭하면 [망토 아래 발과 허리띠](docs/graphics/r4/README.md#무엇이-가려졌는가)가 돌아서며 첫 베기를 받칩니다. 검이 왼쪽에서 멈춘 뒤 좌클릭하면 올려베기로 이어집니다.
 
