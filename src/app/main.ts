@@ -6,6 +6,7 @@ import { referenceSeed } from '../domain/world/graph';
 import '../shell/ui/game.css';
 import { playFocus } from '../shell/engine/playFocus';
 import { connectInput } from '../shell/engine/inputAdapter';
+import { fieldPad } from '../shell/engine/fieldPad';
 import { createView } from '../shell/engine/renderer';
 import { control, Controls } from '../simulation/controls';
 import { createFixedLoop, HitStop } from '../simulation/fixedLoop';
@@ -92,6 +93,7 @@ if (world.campaign && choose && !save?.warning) {
   world.campaign.opening = false;
 }
 const pollPad = pollMenuPad(input);
+const pollFieldPad = fieldPad(input);
 function showSaveWarning() {
   const label = document.getElementById('save-status');
   if (!label || !save?.warning) return;
@@ -150,6 +152,8 @@ const step = () => {
   }
   const c = world.campaign;
   pollPad(!!c && !!(c.choice || c.opening || c.menu || c.showingExit));
+  if (focus?.mouse && !needsMenu())
+    pollFieldPad(navigator.getGamepads?.().find((pad) => pad?.mapping === 'standard'));
   world.advance(input);
   const coolingStarted = updateActor();
   sustain(world, coolingStarted);

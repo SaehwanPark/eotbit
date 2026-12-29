@@ -27,6 +27,24 @@ function expectJoinedHands(frames: Frames) {
 }
 
 describe('바람마루 새 검사', () => {
+  it('좌우 질주를 반전하고 멈춰도 화면의 몸이 이동 쪽으로 돌아서지 않는다', () => {
+    const actor = new WindMotion();
+    const world = new World(2026, () => {}, 'field');
+    const input = new Controls();
+    actor.step(world);
+    input.set(control.dodge, true);
+    input.set(control.left, true);
+    for (let t = 0; t < 75; t++) {
+      if (t === 36) {
+        input.set(control.left, false);
+        input.set(control.right, true);
+      }
+      if (t === 59) input.clear();
+      world.advance(input);
+      expect(actor.step(world).face).toBeCloseTo(world.yaw);
+      expect(world.gait.pivot).toBeNull();
+    }
+  });
   it('양손은 검에 붙고 손목과 전완은 같은 곳에서 만난다', () => {
     for (const name of ['guard', 'sprint', 'low', 'high', 'crown', 'ground'] as const) {
       const p = study(name);

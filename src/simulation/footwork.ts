@@ -104,10 +104,13 @@ export class Footwork {
     ) {
       const arc = wrap(delta + (this.pivot?.yaw ?? 0));
       this.pivot = new SprintPivot(world, arc, angle, half, support);
-    } else if (!this.walking || direction < 0.45) {
+    } else if (!this.walking) {
       this.pivot = null;
       this.phase = 0.125;
       for (const foot of this.feet) foot.planted = false;
+    } else if (direction < 0.45) {
+      // 횡이동 반전은 몸을 돌리는 동작이 아니다. 발 교대와 착지 시계를 이어 간다.
+      this.pivot = null;
     }
     this.freeSprintAt = freeSprint ? world.tick : -Infinity;
     this.heading = angle;
@@ -149,7 +152,7 @@ export class Footwork {
     }
     const pivot = this.pivot;
     const footFacing = facing - (pivot?.yaw ?? 0);
-    const lateral = Math.sin(this.heading - facing);
+    const lateral = walking || dash ? Math.sin(this.heading - facing) : 0;
     const forward = Math.cos(this.heading - facing);
     // 횡이동에서는 양발이 교차하지 않게 진행축에 수직인 간격도 남긴다.
     const width = 0.19 + 0.1 * this.guardPose;
