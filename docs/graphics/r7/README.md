@@ -1,5 +1,7 @@
 # R7 · 바람마루에서 빛이 닿는 자리
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#310](https://github.com/SaehwanPark/eotbit/issues/310) · [판정 원칙](../absolute-rebuild.md) · [원화 해시](../r1/originals.sha256) · [시트 해시](../r1/sheets.sha256) · 기준 구현 `554f69b`.
 
 ## 백탄과 흑탄의 정적 검수

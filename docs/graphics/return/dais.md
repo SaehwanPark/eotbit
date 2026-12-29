@@ -1,5 +1,7 @@
 # 옛 돌담의 끊어진 둑과 선돌지기의 터
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#331](https://github.com/SaehwanPark/eotbit/issues/331) · [비교 감사](comparison.md) · [참고 원화의 해시](../r1/originals.sha256)
 
 ## 출구에서 사라지는 고저차

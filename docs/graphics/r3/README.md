@@ -1,5 +1,7 @@
 # R3 · 새 검사 정적 조립
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [총괄 #303](https://github.com/SaehwanPark/eotbit/issues/303) · [전신 조립 #306](https://github.com/SaehwanPark/eotbit/issues/306) · [부위별 원본](../r2/README.md) · [도판 해시](review.sha256)
 
 0.101.1의 `9118bdb`에서 시작했다. 전역 Blender 5.3.1에서 [독립 원본 목록](../r2/parts.sha256)의 각 컬렉션을 빈 작업 파일로 불러온다. [불러오는 코드](../../../tools/art/rebuild/assembly.py)는 같은 표면을 가리키는 재질을 모으고 파츠마다 리비전과 해시를 남긴다. 조명은 [R2 면광원](../../../tools/art/rebuild/studio.py)과 같다.

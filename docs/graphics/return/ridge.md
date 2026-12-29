@@ -1,5 +1,7 @@
 # 바람마루 들머리에서 선돌지기의 문까지
 
+> **당시 제작 기록** · 원화를 자세·동작에 적용한 지시는 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#324](https://github.com/SaehwanPark/eotbit/issues/324) · [독립 감사](../r8/audit.md) · [검사와 첫 비석의 실제 거리](sprint.webm) · 2026-12-28
 
 ## 출발부 도판

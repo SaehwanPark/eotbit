@@ -1,5 +1,7 @@
 # 바람마루의 검사와 뒤따르는 천
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#323](https://github.com/SaehwanPark/eotbit/issues/323) · [독립 감사](../r8/audit.md) · [원화와 시트](../r1/README.md) · 2026-12-28
 
 [질주](../../concept-art/saber-sprint.jpeg)의 어깨와 허리 사이에는 검은 천 안으로 들어가는 빛이 두 번 꺾인다. 왼쪽 아래의 긴 찢김과 튀어 오른 윗자락 사이로 하늘이 보인다. [키포즈](../../concept-art/saber-keys.jpeg)와 [방전](../../concept-art/saber-discharge.jpeg)에서는 자락 아래로 날이나 뒷다리가 따로 빠져나온다. 첫 회피를 지나 [C 후반](../r8/turn-first.webm)의 등은 상당히 곧고 천은 허리 아래에서 비로소 펴진다. [기존 대응각](../r3/sprint-white-slate-plate-v7.png)에서도 상하 두 폭이 거의 포개진다.

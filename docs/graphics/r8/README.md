@@ -1,5 +1,7 @@
 # R8 · 선돌지기로 가는 길
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 > 이 문서의 검수와 `watch.sha256`은 [감사 당시 배포본](https://github.com/SaehwanPark/eotbit/tree/0b77f3e1806a3c5b9c534c303f21216e04481f9e)에 대한 기록이다. 이후 [독립 감사](audit.md)에서 남은 문제를 [대표 구간](../return/contact.md)에서 다시 다뤘다. 새 수비대 원본과 배포본은 [현재 해시](../return/contact.sha256)를 따른다.
 
 [총괄 #303](https://github.com/SaehwanPark/eotbit/issues/303) · [통합 #311](https://github.com/SaehwanPark/eotbit/issues/311) · [절대 인수 기준](../absolute-rebuild.md) · [원화](../../05_visual-guide.md) · 시작 리비전 `fc60d79` · [PR #321](https://github.com/SaehwanPark/eotbit/pull/321).

@@ -5,6 +5,8 @@ description: 엇빛의 플레이 가능한 변경을 창 없는 Playwright Chrom
 
 # 조작으로 결과 확인하기
 
+> [전 장 공통](../../../docs/graphics/absolute-rebuild.md#조작과-동작의-우선순위) · 초기 원화와 그 파생 도판은 디자인과 분위기에만 쓴다. 자세·검 방향·동작·애니메이션은 원화를 참조하지 않고 최신 사용자 지시, 인체의 자연스러움과 실제 플레이로 판단한다.
+
 현재 [R1–R8](../../../docs/graphics/absolute-rebuild.md): 시트와 정적 Blender 파츠/조합 단계는 직접 원화 대조를 먼저 적용하고 전체 게임 검사를 강요하지 않는다. 동작/통합 단계에서 단일 기준 해상도로 변경 장면만 확인한다. 기능이 통과했어도 미감의 절대 인수는 별도이며 AI의 합격은 사람 선호/작품 우열이 아니다.
 
 저장소 루트에서 `pnpm install --frozen-lockfile`로 준비한다. [표준 플레이](../../../docs/contributing/engineering.md#표준-플레이)는 Playwright의 창 없는 Chromium 한 가지(1280×720, DPR 1, `high`)다. 기존 셸을 사용하려면 실행 파일의 절대 경로를 `EOTBIT_CHROMIUM`에 지정한다. 설치된 Chrome은 꼭 필요한 마지막 품질 점검에서만 허용한다. 포커스를 옮기지 않는다.

@@ -1,5 +1,7 @@
 # R1 · 바람마루 제작 도판
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [총괄 #303](https://github.com/SaehwanPark/eotbit/issues/303) · [도판 #304](https://github.com/SaehwanPark/eotbit/issues/304) · [원화 기준](../absolute-rebuild.md) · [비주얼 가이드](../../05_visual-guide.md)
 
 2026-12-27 EST · 기준 `c882e14231d87bbd5425ffa6370c5b9bb5817372`. M3 Max 작업본에서 여섯 JPEG를 직접 열었다. 아래 해석과 생성본은 그 그림에 종속된다. 원화와 제작 시트를 직접 대조해 아래에 표시한 리비전만 정적 제작 입력으로 채택했다. 이 단계에서 조형과 실제 게임의 품질은 미확인이다.

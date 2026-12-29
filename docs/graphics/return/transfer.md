@@ -1,5 +1,7 @@
 # 바람마루 검사 · 베기 사이의 발과 몸
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 [#341](https://github.com/SaehwanPark/eotbit/issues/341) · [v0.114.0의 반례](medium-114.md) · [정본 여섯 장](../r1/originals.sha256)
 
 ## 다시 본 출발점

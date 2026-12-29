@@ -1,5 +1,7 @@
 # 바람마루 독립 비교 감사 · v0.109.0
 
+> **당시 제작 기록** · 초기 원화에서 자세·검 방향·동작을 따르거나 평가한 부분은 [현행 규칙](../absolute-rebuild.md#조작과-동작의-우선순위)으로 대체했다.
+
 > 이후의 판정은 [#330 백검병의 한 걸음](footing.md), [#331 돌담 출구와 원형 단](dais.md), [#332 선돌지기의 첫 주기와 일곱 축](diverge.md)에 따로 기록했다. 아래는 v0.109.0에서 찾은 반례다.
 
 기준 [0d8781b](https://github.com/SaehwanPark/eotbit/tree/0d8781b) · [원화 여섯 장](../../concept-art/) · [돌담](bank.png) · [새 게임 42.6초](road.webm) · [밀집 교전 2.49초](check.webm) · [녹화 조건과 사건 기록](contact.md)
