@@ -1,6 +1,6 @@
 # 엇빛 (Eotbit)
 
-> **엇빛 성능 단계** · [P0–P3 기준](docs/performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P5 ≥ 60 FPS를 판정한다. 일반 미술 검증은 기존 규칙을 유지한다.
+> **엇빛 성능 단계** · [P0–P3 기준](docs/performance.md)을 우선한다. M3 Max 전경 Chrome 1920×1080 DPR 1 High에서 실전 장면별 P1 FPS(1000/P99) ≥ 60를 판정한다. 일반 미술 검증은 기존 규칙을 유지한다.
 
 > [횡이동과 사이드 대시](docs/graphics/return/strafe.md)에서 바라보는 방향을 유지합니다. [조작과 동작의 기준](docs/graphics/absolute-rebuild.md#조작과-동작의-우선순위)에 따라 초기 원화는 디자인과 분위기에만 쓰며 자세와 동작에는 참조하지 않습니다.
 
