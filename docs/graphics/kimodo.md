@@ -2,7 +2,7 @@
 
 2026-12-29 · 기준 `dce7a8c` · [로드맵](../03_roadmap-and-implementation-notes.md) · [조작과 동작](absolute-rebuild.md#조작과-동작의-우선순위) · [성능 이력](../performance.md)
 
-**감사 결과** · 리그 왕복 검증부터 가능하다. Kimodo 생성과 배포는 미확인이다. 이번 감사는 공개 문서·코드·메타데이터와 로컬 환경·배포 GLB를 읽었다. 설치, 추론, 리타기팅, 플레이 및 채택은 하지 않았다. Dot 검수 뒤 별도 Astra 세션에서 [#398 오프라인 검증](https://github.com/SaehwanPark/eotbit/issues/398) → [#399 실게임 비교](https://github.com/SaehwanPark/eotbit/issues/399) 순으로 진행한다. 초기 원화와 파생 시트는 디자인과 분위기에만 사용한다. 기존 모션은 비교용이며 자세나 제작 원본으로 쓰지 않는다.
+**#398 일부 통과** · [PR #401](https://github.com/SaehwanPark/eotbit/pull/401)에서 합성 바인드 왕복을 확인했다. Meta 인코더의 기존 승인 및 이용 근거가 없어 모델 설치·다운로드·추론 전에 중단했다. Kimodo 생성과 배포는 미확인이다. [#398 오프라인 검증](https://github.com/SaehwanPark/eotbit/issues/398) → [#399 실게임 비교](https://github.com/SaehwanPark/eotbit/issues/399) 순으로 진행한다. 초기 원화와 파생 시트는 디자인과 분위기에만 사용한다. 기존 모션은 비교용이며 자세나 제작 원본으로 쓰지 않는다.
 
 ## 사용과 배포를 나눠 확인한다
 
@@ -20,6 +20,40 @@
 - Apple M3 Max arm64, macOS 27.3, 통합 메모리 64 GiB, 감사 시 디스크 가용 346 GiB. Blender 5.3.1, uv, 기본 Python 3.13.3(torch 모듈 없음), 별도 3.11·3.12 확인. PATH에 cmake 없음. [공식 설치](https://research.nvidia.com/labs/sil/projects/kimodo/docs/getting_started/installation.html)는 Linux 중심, Python 3.10 예시다. [빌드](https://github.com/nv-tlabs/kimodo/blob/main/setup.py)의 MotionCorrection 네이티브 확장도 확인 대상이다.
 - [공식 안내](https://github.com/nv-tlabs/kimodo)는 GPU 전체 약 17 GB VRAM, 인코더 CPU 배치 시 GPU 3 GB 미만을 제시한다. [모델 저장소](https://huggingface.co/api/models/nvidia/Kimodo-SOMA-RP-v1.2) 약 1.13 GB와 [인코더 약 16 GB](https://github.com/atticus-lv/kimodo_motion)는 크기 참고값이다. 캐시·빌드·중간 텐서·Blender까지 포함한 피크와 통합 메모리 적합성은 실측 전 미정이다.
 - [공식 CLI](https://github.com/nv-tlabs/kimodo/blob/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954/kimodo/scripts/generate.py)는 CUDA 또는 CPU를 고른다. [비공식 포크 CLI](https://github.com/atticus-lv/kimodo/blob/598fee96ca39bff9403db652d756d9046f089fc3/kimodo/scripts/generate.py)는 MPS 선택이 가능하지만 [등록 목록](https://github.com/atticus-lv/kimodo/blob/598fee96ca39bff9403db652d756d9046f089fc3/kimodo/model/registry.py)은 SOMA-RP v1·v1.1까지다. Blender 5.0+와 권장 32 GB를 충족해도 v1.2 호환을 보장하지 않는다. 원클릭 설치·자동 버전 대체는 사용하지 않는다.
+
+## 합성 표본 결과 · 2026-12-29
+
+[검증 도구](../../tools/art/rebuild/bind_probe.py)를 저장소 루트에서 실행한다. Blender 5.3.1의 별도 백그라운드 프로세스에서만 사용한다. 작업 복사본의 기존 액션을 모두 제거하고 새 키를 기록한다. 임시 폴더는 종료 시 정리한다.
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b -t 4 -noaudio --factory-startup --disable-autoexec --python-exit-code 1 -P tools/art/rebuild/bind_probe.py
+```
+
+- 장면 목록의 배포 GLB에서 스킨 1개·38개 고유 windJoint·9개 클립을 읽고 부모와 열 우선 windBind를 Blender 휴식 행렬에 대조했다. 좌우 발목은 Three 좌표 (∓0.191, 0.161, 0.016) m, 정면은 −Z다. 복사본을 다시 열고 [제작 내보내기](../../tools/art/rebuild/deliver.py)로 만든 **별도** 1클립 GLB(17개 표면)를 빈 Blender 장면에 재수입했다. 압축 배포본에서는 바인드 메타데이터만 읽었다.
+- 60 Hz, 0–30틱. 양팔을 수평으로 펴고 오른쪽 허벅지와 정강이를 반대로 회전해 12틱에 발목을 125.375 mm 들었다. 24–30틱은 양발 정지다. 제작 좌표 이동 (−40, −10, 0) mm와 방위 0.1 rad를 루트에서 분리해 검증 시 한 번 복원했다. [발 기준점](../../src/shell/visuals/windrise/skin.ts)의 뒤꿈치와 앞꿈치를 월드에서 비교했다. T자에서 검과 손은 독립 소켓 시험용이다. 실제 손목 도달·양손 파지·우하 검선·하중 이동·제동·원속도 품질은 미확인이다. 게임과 청취 검증은 하지 않았다.
+
+| 최대 오차 | 복사본 재개방 | GLB 재수입 |
+| --- | ---: | ---: |
+| 38관절 행렬 원소 | 2.69e−6 | 1.40e−5 |
+| 손·날 소켓 (mm) | 0.000217 | 0.000288 |
+| 정지 전 고정 지지점 3D 이동 (mm) | 0.000400 | 0.001755 |
+| 정지 구간 양발 3D 이동 (mm) | 0.000164 | 0.001725 |
+| 기준점 바닥 관통 (mm) | 0 | 0 |
+| WindRoot 원점 이동 (mm) | 0.000002 | 0 |
+
+첫 내보내기는 임시 경로에서 상대 텍스처 참조가 깨져 실패했다. 저장 전 메모리에서 참조를 절대 경로로 바꿨다. 재수입 때 오른쪽 허벅지 회전 성분이 초기 1e−5를 넘었다. 모든 행렬 원소 한계는 2e−5로 조정하고 거리 한계는 0.01 mm로 유지했다. 이 한계는 합성 왕복에만 쓴다.
+
+| SHA-256 | 값 |
+| --- | --- |
+| 원본 blend 전후 | `784e634308b9748ca9ee33def8303ed7a91ab4d400c57ad2ed49a90238ab9ce0` |
+| 배포 GLB 전후 | `da8deb2a9b4296fe754229b186d8ca3e02c9a300313e292a1cb9634e5d43d1d4` |
+| 이번 임시 GLB (35,765,448 bytes) | `62ee6cf9aa47ae357555293829d1a96d7d66189c0057fe84d328fadfa4888822` |
+
+### 모델 실행 중단 근거
+
+- [공식 등록표](https://github.com/nv-tlabs/kimodo/blob/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954/kimodo/model/registry.py#L18)에서 정확한 SOMA-RP-v1.2를 확인했다. [로더](https://github.com/nv-tlabs/kimodo/blob/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954/kimodo/model/load_model.py#L206)가 device를 모델에 전달한다. 이 Mac에서 공식 CLI 선택은 CPU다. 로컬 인코더 모드 강제와 실제 장치 확인이 필요하다. MPS 연산·폴백·후처리·피크 메모리는 미확인이다.
+- 64 GiB, 디스크 가용 346 GiB. 저장소 밖 Python 3.11.18 임시 venv 격리만 확인 후 삭제했다. torch가 없고 PATH에 CMake가 없다. [의존성](https://github.com/nv-tlabs/kimodo/blob/e1c219c99b4b94ba48be1fb6a1cbc64ecee4c954/pyproject.toml)의 transformers 5.1.0, peft ≥0.18, MotionCorrection 빌드와 arm64 호환은 설치 검증 전이다.
+- 공개 메타데이터에서 [NVIDIA](https://huggingface.co/api/models/nvidia/Kimodo-SOMA-RP-v1.2) 리비전 `0e3c89024d896064b6851201373f7834784a386b`은 비게이트, [Meta](https://huggingface.co/api/models/meta-llama/Meta-Llama-3-8B-Instruct) `8afb486c1db24fe5011ec46dfbe5b5dccdb575c2`는 수동 승인이다. 공개 카드로 기존 계정의 승인과 라이선스 수락 여부를 알 수 없다. 재개에는 해당 계정의 기존 접근 승인 및 허용 용도 증빙이 필요하다. 배포 전에는 게임에 베이크만 포함할 때의 표시 조건도 확인한다.
 
 ## #398 · 오프라인에서 한 걸음 검증
 
