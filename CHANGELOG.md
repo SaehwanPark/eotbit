@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.124.0 · 2026-12-28 · [#366](https://github.com/SaehwanPark/eotbit/pull/366)
+
+- [바람마루에서 검을 들고 달릴 때](docs/graphics/return/carry-step.md) 디딘 발에 따라 어깨와 두 팔이 함께 움직입니다. 발을 멈추면 무릎이 몸을 받고 검끝과 망토가 차례로 가라앉습니다.
+
 ## 0.123.0 · 2026-12-28 · [#364](https://github.com/SaehwanPark/eotbit/pull/364)
 
 - [바람마루에서 첫 칼을 낮게 벨 때](docs/graphics/return/sweep.md) 망토가 오른쪽 뒤로 펼쳐져 왼팔부터 검날까지 보입니다. 검을 거두면 자락이 허리 뒤를 돌아 왼쪽으로 내려옵니다.
