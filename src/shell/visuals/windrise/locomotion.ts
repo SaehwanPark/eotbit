@@ -2,19 +2,13 @@ import { Vector3 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
 import { bar } from './brace';
 import { type HeadingFrame } from './heading';
-import { blade, blend, ease, foot, mix, reach, sides, study, turn, type Pose } from './pose';
+import { lowCarry } from './carry';
+import { blend, ease, foot, mix, sides, turn, type Pose } from './pose';
 import { gather, rock, Stance, strideTo, supportOf } from './stance';
 import { pacePose, Rhythm, type Pace } from './stride';
 
 function idle(tick: number, locked: boolean) {
-  const p = study('guard');
-  // Rest the sword arm beside the belt. The far shoulder reaches across
-  // the breastplate, leaving both elbows free to take the first impact.
-  p.hips.x = -9;
-  p.ribs.set(-17, 9, -2);
-  p.grip.set(-0.17, -0.258, 1.044);
-  p.sword = blade([-0.91, -0.46, -0.29]);
-  p.arms = [reach([0.067, 0.02, [-0.09, -1, -0.09]]), reach([0.092, -0.024, [-0.04, 0.65, -0.79]])];
+  const p = lowCarry();
   const t = tick * 0.029;
   const air = Math.sin(t) + 0.19 * Math.sin(2 * t - 0.8);
   const drift = Math.sin(t * 0.53);
@@ -41,8 +35,7 @@ function idle(tick: number, locked: boolean) {
 export function gait(world: World, h: HeadingFrame): Pace | undefined {
   if (h.distance <= 0.0005 || world.fighter.airborne) return;
   if (world.fighter.action.kind === 'GUARD') return 'guard';
-  if (world.fighter.action.kind === 'LOCOMOTION')
-    return world.fighter.sprinting ? 'sprint' : 'walk';
+  if (world.fighter.action.kind === 'LOCOMOTION') return world.fighter.sprinting ? 'sprint' : 'jog';
   return undefined;
 }
 
@@ -242,18 +235,29 @@ export function bound(from: Pose, world: World, h: HeadingFrame) {
   const { action, age } = world.fighter;
   if (action.kind !== 'DODGE') return from;
   const f = (age + 1) / action.duration;
-  const run = study('sprint');
+  const run = lowCarry();
   const { x, y } = h.direction;
   const drive = ease(0, 0.22, f),
     catching = ease(0.52, 0.87, f);
   const low = drive * (1 - 0.83 * ease(0.77, 1, f));
   const side = Math.abs(x) > 0.34 ? Math.sign(x) : -1;
   run.seat.set(0.066 * x * low, 0.043 * y * low, 0.989 - 0.197 * low);
-  run.hips.set(side * 11, 11, 4 * x);
-  run.ribs.set(-14 + 8 * side, 20 - y * 13, -14 * x);
-  run.look.set(0, 12, -6 * x);
-  run.grip.set(-0.299 + 0.083 * x, -0.494, 1.346 - low * 0.24);
-  run.sword.premultiply(turn(-14 * side, 7, -12 * side));
+  run.hips.set(side * 11, 8, 4 * x);
+  run.ribs.set(-18 + 4 * side, 17 - y * 9, -2 + 10 * x);
+  run.look.set(0, 8, 4 * x);
+  const load = ease(0.11, 0.42, f) - ease(0.52, 0.94, f);
+  const lag = ease(0.21, 0.5, f) - ease(0.63, 1, f);
+  run.arms[0].forward += 0.021 * load;
+  run.arms[1].pole.set(-0.45 - 0.15 * x, 0.38 + 0.18 * load, -1);
+  run.arms[0].pole.set(-0.26 - 0.17 * x, -0.98, -0.06);
+  run.grip.set(
+    -0.193 + x * (0.122 * low - 0.025 * load),
+    -0.405 - 0.053 * load + 0.057 * y,
+    1.16 - low * 0.168 + load * 0.041,
+  );
+  run.sword.premultiply(turn(6 - x * (8 * load - 6 * lag), 3 * lag, 4 * load - 6 * lag));
+  run.draft.set(44, 30, -16);
+  run.runFold = 0.82;
   for (const s of sides) {
     const ahead = s.sign === side;
     const reach = ahead ? mix(0.21, 0.38, catching) : mix(-0.635, -0.299, catching);
