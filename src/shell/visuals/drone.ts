@@ -1,3 +1,4 @@
+import { prepareInstanceColor } from '../engine/prepareShaders';
 import { droneJoint } from './droneJoint';
 import { weather } from './grain';
 import { emitLight } from '../engine/bloom';
@@ -188,6 +189,8 @@ export async function createDrones(scene: Scene, world: World, watch?: Watch | n
     packs.white[0]!.mesh.name = 'DroneCoreWhite';
     packs.black[0]!.mesh.name = 'DroneCoreBlack';
   }
+  for (const { mesh } of [...packs.white, ...packs.black]) prepareInstanceColor(mesh);
+  if (lens) prepareInstanceColor(lens);
   const shadows = batch(shadow);
   const metal = new MeshStandardMaterial({
     color: 0xc6d9e0,

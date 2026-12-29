@@ -74,6 +74,7 @@ function lip(root: Group, w: World, light: Radiance) {
   );
   mesh.frustumCulled = false;
   root.add(mesh);
+  mesh.visible = false;
   const origin = new Vector3();
   return (q?: Wave) => {
     mesh.visible = !!q;
@@ -114,7 +115,8 @@ function lip(root: Group, w: World, light: Radiance) {
   };
 }
 export function surge(root: Group, w: World, light: Radiance) {
-  const bands: Array<ReturnType<typeof lip>> = [];
+  // Include the hidden wave in the loading pass.
+  const bands = [lip(root, w, light)];
   return () => {
     const rings = w.barrage.waves.filter((q) => q.direction === undefined);
     while (rings.length > bands.length) bands.push(lip(root, w, light));

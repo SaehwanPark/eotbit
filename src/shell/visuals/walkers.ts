@@ -1,3 +1,4 @@
+import { prepareInstanceColor } from '../engine/prepareShaders';
 import {
   BoxGeometry,
   OctahedronGeometry,
@@ -23,6 +24,7 @@ export function createWalkers(scene: Scene, world: World, watch?: Watch | null) 
   const batches = [plate, crystal, glow];
   for (const mesh of batches) {
     scene.add(mesh);
+    prepareInstanceColor(mesh);
     mesh.frustumCulled = false;
     mesh.castShadow = mesh !== glow;
   }

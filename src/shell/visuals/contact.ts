@@ -1,3 +1,4 @@
+import { prepareInstanceColor } from '../engine/prepareShaders';
 import {
   Color,
   DynamicDrawUsage,
@@ -59,6 +60,7 @@ export function createContact(scene: Scene, world: World) {
     new MeshBasicMaterial(),
     count * (1 + bursts + world.barrage.beams.length),
   );
+  prepareInstanceColor(fragments);
   fragments.instanceMatrix.setUsage(DynamicDrawUsage);
   if (import.meta.env?.DEV) fragments.name = 'ImpactFragments';
   fragments.frustumCulled = false;

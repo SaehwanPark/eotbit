@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.129.4 · 2026-12-29 · [#393](https://github.com/SaehwanPark/eotbit/pull/393)
+
+- 바람마루의 첫 교전에서 탄과 검광, 드론의 그림자가 처음 보일 때 생기던 지연을 줄이기 위해 [화면과 그림자에 쓰는 셰이더](docs/performance-first-use.md)를 장면을 여는 동안 준비합니다.
+
 ## 0.129.3 · 2026-12-29 · [#392](https://github.com/SaehwanPark/eotbit/pull/392)
 
 - 새 게임과 [플레이테스트·스트레스 재생](docs/contributing/current-assets.md)이 바람마루의 같은 검사와 적, 하늘과 지형을 불러옵니다. 파일이 빠지거나 버전이 다르면 장면 진입을 멈추고 다시 시도할 수 있습니다.
