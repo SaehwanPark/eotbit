@@ -53,6 +53,34 @@ function expectPlateJoints(frames: Frames) {
 }
 
 describe('바람마루 새 검사', () => {
+  it('고정 막기에서 경사를 가로지를 때 진행 쪽 발을 굴리고 다음 디딤 전에 뗀다', () => {
+    for (const side of sides) {
+      const world = new World(2026, () => {}, 'field');
+      const actor = new WindMotion();
+      world.locked = world.enemies[0]!;
+      world.fighter.action = { kind: 'GUARD' };
+      world.field!.traversal.surface = (_, p) => p.x * 0.08;
+      const start = actor.step(world).pose.feet[side.slot];
+      world.fighter.action = { kind: 'LOCOMOTION' };
+      for (let step = 1; step <= 6; step++) {
+        world.tick++;
+        world.x -= side.sign / 12;
+        world.ground = world.x * 0.08;
+        const { pose, frames } = actor.step(world);
+        expectJoinedHands(frames);
+        const boot = pose.feet[side.slot];
+        if (step <= 3) {
+          const offset = roll(boot, side);
+          expect(boot.clearance).toBe(0);
+          expect(world.x - boot.x + offset.x).toBeCloseTo(-start.x, 6);
+          expect(boot.y - offset.y).toBeCloseTo(start.y, 6);
+          expect(Math.sign(boot.floor!)).toBe(-side.sign);
+          expect(pose.feet[1 - side.slot]!.clearance).toBeGreaterThan(0);
+          if (step === 3) expect(boot.pitch).toBeGreaterThan(10);
+        } else expect(boot.clearance).toBeGreaterThan(0);
+      }
+    }
+  });
   it('오른쪽 대시 뒤 D를 유지하면 양발이 짧게 지지하고 기존 발소리에 오른발이 닿는다', () => {
     const actor = new WindMotion();
     const input = new Controls();

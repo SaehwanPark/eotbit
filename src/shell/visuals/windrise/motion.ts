@@ -6,7 +6,7 @@ import type { World } from '../../../simulation/worldRuntime';
 import { stagger, kneel, drop } from './collapse';
 import { Heading, local, rebase } from './heading';
 import { blend, study, type Pose } from './pose';
-import { Locomotion, bound, gait } from './locomotion';
+import { Locomotion, bound, gait, lockedPush } from './locomotion';
 import { flight, plunge, land } from './air';
 import { cut, release } from './strikes';
 import { Pressure, reignite, unloadGuard, type Round } from './brace';
@@ -19,6 +19,7 @@ import { settle } from './legs';
 
 type Transition = { tick: number; from: Pose };
 type Key = Transition & {
+  push?: ReturnType<typeof lockedPush>;
   ranges?: Map<Enemy, number>;
   state: string;
   braking: boolean;
@@ -127,6 +128,14 @@ export class WindMotion {
         this.opening = undefined;
       }
       if (!stance) this.steps.reset();
+      if (
+        state === 'jog' &&
+        (previous === 'lock' || previous === 'brace') &&
+        world.locked &&
+        !this.landing &&
+        (!this.round || tick - this.round.tick >= 16)
+      )
+        this.key.push = lockedPush(from, h);
       this.steps.forward =
         (previous === 'sprint' && state === 'jog') ||
         (previous?.startsWith('DODGE') && state === 'sprint')
@@ -193,8 +202,11 @@ export class WindMotion {
       !transfer &&
       (!planned || planned.carry) &&
       (stance || (action.kind === 'DODGE' && (f.age < 2 || f.age >= action.duration * 0.77)))
-    )
-      this.steps.support(p, last, h);
+    ) {
+      const crossing = world.locked ? this.key.push?.(p, last, h) : undefined;
+      if (crossing === undefined) this.key.push = undefined;
+      this.steps.support(p, last, h, crossing);
+    }
     if (!fallen) {
       groundFeet(world, p, h.face);
       this.resistance.apply(p, f, h.face, world.barrage.beams, this.key.tick, this.round);
