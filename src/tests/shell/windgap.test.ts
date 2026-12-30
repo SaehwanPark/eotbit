@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { part } from '../../shell/visuals/model';
 import { modelFiles } from '../../shell/visuals/modelCatalog';
+import { hangingMantle } from '../../shell/visuals/windgap/mantle';
+import { Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { plainVersion } from '../../domain/progression/journey';
 import { Field } from '../../simulation/field/field';
@@ -168,6 +170,9 @@ it('정상 GLB의 검선과 망토는 기존 관절에 붙고 새 장식은 보�
   expect(cape.parent?.name).toBe('Harness');
   expect(cape.position.y).toBeCloseTo(0.72, 5);
   expect(cape.position.z).toBeCloseTo(-0.18, 5);
+  for (const side of ['SwordShoulder', 'FreeShoulder']) {
+    expect(part(model, side).parent).toBe(cape.parent);
+  }
 
   const flags = part(model, 'Pavement').geometry;
   flags.computeBoundingBox();
@@ -180,4 +185,46 @@ it('정상 GLB의 검선과 망토는 기존 관절에 붙고 새 장식은 보�
         throw Error(name + ' 보행 경계 침범 ' + i);
     }
   }
+});
+
+it('그늘바람 망토의 등판은 고정되고 제동 뒤 이어진 밑단의 변위가 가라앉는다', async () => {
+  const data = await readFile('public/assets/' + modelFiles.eclipse);
+  const model = await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer, '');
+  const cape = part(model, 'Mantle');
+  const drape = hangingMantle(cape);
+  const points = cape.geometry.getAttribute('position');
+  const uv = cape.geometry.getAttribute('uv');
+  const indices = Array.from({ length: points.count }, (_, i) => i);
+  const root = indices.filter((i) => uv.getY(i) >= 0.875);
+  const tips = indices.filter(
+    (i) => uv.getY(i) === 0 && Math.abs(((uv.getX(i) * 3) % 1) - 0.5) < 1e-5,
+  );
+  expect(tips).toHaveLength(3);
+  // The last row spans the full sheet without duplicate vertices at the folds.
+  const hem = indices.filter((i) => uv.getY(i) === 0);
+  expect(hem).toHaveLength(indices.filter((i) => uv.getY(i) === 1).length);
+  const read = (i: number) => new Vector3().fromBufferAttribute(points, i);
+  const rest = root.map(read);
+  const body = cape.parent!;
+  drape(0, 0, false);
+  for (let t = 1; t <= 7; t++) {
+    body.position.z += 0.4;
+    body.rotation.x = 0.61;
+    drape(t, body.rotation.x, true);
+  }
+  body.rotation.x = 0.94;
+  body.position.y -= 0.18;
+  drape(8, body.rotation.x, false);
+  const brake = tips.map(read);
+  drape(8, body.rotation.x, false);
+  expect(tips.map(read)).toEqual(brake);
+  drape(9, body.rotation.x, false);
+  const travel = tips.map((i, j) => read(i).distanceTo(brake[j]!));
+  expect(Math.min(...travel)).toBeGreaterThan(0.01);
+  expect(Math.max(...travel) - Math.min(...travel)).toBeGreaterThan(0.01);
+  expect(root.map(read)).toEqual(rest);
+  for (let t = 10; t < 60; t++) drape(t, body.rotation.x, false);
+  const stopped = tips.map(read);
+  drape(60, body.rotation.x, false);
+  for (const [j, i] of tips.entries()) expect(read(i).distanceTo(stopped[j]!)).toBeLessThan(0.001);
 });
