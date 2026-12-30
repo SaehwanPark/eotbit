@@ -204,6 +204,15 @@ export function ibex(j: Joints, g: Steps, a: Action) {
   base.y += -0.037 + 0.028 * bounce - fold - 0.086 * raise;
   base.z += -0.135 * raise + 0.019 * strike + 0.089 * press - 0.031 * haunch;
   base.x += sway * 0.029 + 0.02 * a.hit;
+  // Let the hindquarters take the load as the first diagonal steps out.
+  // Pivot about the withers to keep the head and the forelegs on their arcs.
+  const settle = ramp(a.wind, 32, 37) * (1 - ramp(a.wind, 37, 47));
+  if (settle > 0) {
+    const span = j.span('Spine', 'Withers');
+    base.add(span.clone().applyQuaternion(trunk));
+    trunk.multiply(turn(0, -0.078 * settle));
+    base.sub(span.applyQuaternion(trunk));
+  }
   const shoulders = turn(
     -0.102 * sway,
     -0.643 * raise +
