@@ -3,9 +3,9 @@ import { Retreat } from './retreat';
 import { Vector3 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
 import { bar } from './brace';
-import { local, type HeadingFrame } from './heading';
+import { local, rotated, type HeadingFrame } from './heading';
 import { lowCarry } from './carry';
-import { blend, ease, foot, mix, sides, turn, type Pose } from './pose';
+import { blend, ease, foot, mix, sides, turn, type Pose, type Foot } from './pose';
 import { gather, rock, Stance, strideTo, supportOf } from './stance';
 import { pacePose, Rhythm, type Pace } from './stride';
 import { SideTransfer } from './sideTransfer';
@@ -139,6 +139,51 @@ function stop(
   p.arms[1].forward += 0.014 * weapon;
   p.arms[0].pole.x -= 0.26 * weapon;
   p.sword.premultiply(turn((6 + 3 * dir.x) * weapon, 3 * weapon, 1.5 * weapon));
+}
+
+// A staggered guard already has a boot in the path of travel. Let the
+// root cross that mark before recovering the knee into the running cycle.
+export function lockedPush(from: Pose, entry: HeadingFrame) {
+  if (entry.bias || Math.abs(entry.direction.x) < 0.9) return;
+  const side = sides[entry.direction.x > 0 ? 0 : 1];
+  const other = side.slot === 0 ? 1 : 0;
+  const start = from.feet[side.slot];
+  const span = side.sign * start.x;
+  let free = from.feet[other];
+  if (start.clearance || span < entry.distance || span <= side.sign * free.x) return;
+  let d = 0;
+  let release: Foot | undefined;
+  const swing = 0.57;
+  return (p: Pose, last: Pose, h: HeadingFrame) => {
+    d += h.distance;
+    const boot = last.feet[side.slot];
+    if (
+      h.bias ||
+      h.direction.x * side.sign < 0.9 ||
+      d >= span + swing ||
+      (!release && boot.clearance)
+    )
+      return;
+    const load = ease(span * 0.32, span * 0.76, d) * (1 - ease(span * 0.6, span + swing, d));
+    p.seat.z -= 0.017 * load;
+    p.grip.z -= 0.017 * load;
+    // Delay closing the opposite track until the supporting heel rises.
+    free = rotated(free, h.spin);
+    p.feet[other] = strideTo(free, p.feet[other], d / (span + swing), 0.061);
+    p.feet[other].x -= side.sign * 0.062 * ease(0, span, d) * (1 - ease(span, span + swing, d));
+    if (d <= span) {
+      p.feet[side.slot] = { ...boot, pitch: mix(boot.pitch, 21, ease(0.25, 1, d / span)) };
+    } else {
+      // Keep part of the world-space lag as the toe leaves its mark.
+      if (!release) {
+        release = rotated(boot, h.spin);
+        release.x -= h.step.x * 0.55;
+        release.y -= h.step.y * 0.55;
+      } else release = rotated(release, h.spin);
+      p.feet[side.slot] = strideTo(release, p.feet[side.slot], (d - span) / swing, 0.045);
+    }
+    return d < span + 0.22;
+  };
 }
 
 export class Locomotion {
@@ -360,8 +405,8 @@ export class Locomotion {
     }
     return p;
   }
-  support(p: Pose, last: Pose, h: HeadingFrame) {
-    this.contact.carry(p, last, h, this.side.active);
+  support(p: Pose, last: Pose, h: HeadingFrame, crossing = false) {
+    this.contact.carry(p, last, h, this.side.active || crossing);
   }
 }
 
