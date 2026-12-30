@@ -56,9 +56,12 @@ export const farSurface = `
 export function receding(material: MeshStandardMaterial) {
   const layer = material.clone();
   const key = material.customProgramCacheKey();
+  // Capture the base hook now. The renderer decorates both materials
+  // with combat reflections later, once for each scene material.
+  const before = material.onBeforeCompile.bind(layer);
   layer.customProgramCacheKey = () => key + 'Moor';
   layer.onBeforeCompile = (shader, renderer) => {
-    material.onBeforeCompile(shader, renderer);
+    before(shader, renderer);
     shader.vertexShader = shader.vertexShader.replace(
       '#include <project_vertex>',
       `
