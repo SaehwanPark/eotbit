@@ -44,6 +44,8 @@ export class CameraFrame {
   private followY = 0;
   private takeoffY = 0;
   private sampled = -1;
+  private gateLock = 0;
+  private gateZoom = 0;
 
   update(world: World, reset = false) {
     const { yaw, x, z, locked, tick } = world;
@@ -110,6 +112,20 @@ export class CameraFrame {
       const flank = freeView.offset + travel * (overhead ? 0.56 : running ? 0.25 : 0.42);
       const shoulder = (locked ? 0.28 + wide * 1.02 : flank) + held * 0.67 - draw * 0.384;
       this.offset += (shoulder - this.offset) * pull;
+      // Only the opening lift of the first keeper. Finish before the first
+      // fan (age 45), even on a late lock. Let go smoothly on unlock.
+      const keeper = field?.monolith;
+      const clock = keeper?.patternClock;
+      const age = clock ? tick - clock.since : Infinity;
+      if (reset || !keeper?.active || !onRidge(world) || clock?.phase !== 1 || age >= 44) {
+        this.gateLock = this.gateZoom = 0;
+      } else {
+        const tracking = locked === keeper && range > 12 && !world.fighter.airborne;
+        this.gateLock = Math.max(0, Math.min(21, this.gateLock + (tracking ? 1 : -2)));
+        const enter = this.gateLock / 21;
+        const leave = Math.min(1, Math.max(0, (44 - age) / 21));
+        this.gateZoom = 0.29 * enter * enter * (3 - 2 * enter) * leave * leave * (3 - 2 * leave);
+      }
       this.sampled = tick;
     }
     // 구름 너머 목적지는 도입부에만 비춘다. 이동을 시작하면 입력 시점으로 돌아온다.
@@ -118,7 +134,16 @@ export class CameraFrame {
     const levels =
       locked && !world.field?.boss ? Math.min(1, Math.abs(locked.ground - this.takeoffY) / 3) : 0;
     this.fov = VERTICAL_FOV + Math.max(0, -this.pitch) * 64 + levels * 11;
-    const { radius, lead, offset } = this;
+    const { lead, offset } = this;
+    let radius = this.radius;
+    if (this.gateZoom > 0) {
+      // Scale focal length and the depth of the fighter's centre together.
+      // The offset stays in world space, so the escape lane stays beside them.
+      const depth = radius - lead * Math.cos(this.pitch);
+      radius += depth * this.gateZoom;
+      this.fov =
+        (360 / Math.PI) * Math.atan(Math.tan((this.fov * Math.PI) / 360) / (1 + this.gateZoom));
+    }
     const distance = radius * Math.cos(this.pitch);
     this.focusX = x + lead * forwardX - offset * forwardZ;
     this.focusY =

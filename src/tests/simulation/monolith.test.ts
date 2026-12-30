@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { type Polarity } from '../../domain/combat/polarity';
 import { initialBuild } from '../../domain/progression/growth';
-import { highlandJourney } from '../../domain/progression/journey';
+import { highlandJourney, newJourney } from '../../domain/progression/journey';
+import { VERTICAL_FOV } from '../../simulation/cameraFrame';
 import { control, Controls } from '../../simulation/controls';
 import { Fighter } from '../../simulation/fighter';
 import { FIXED_DT } from '../../simulation/fixedLoop';
@@ -120,4 +121,30 @@ it('절벽 쪽 가장자리로 보스전을 건너뛰거나 문 앞에서 미리
   world.advance(input);
   expect([world.x, world.z]).toEqual([x, z]);
   expect(world.campaign!.data.bosses.monolith).toBe(false);
+});
+
+it('첫 장 선돌지기 잠금에서 검사와 핵을 담고 첫 탄이 나오기 전 시야를 돌려준다', () => {
+  const input = new Controls();
+  const world = new World(2026, () => {}, 'field', { ...newJourney(2026), introSeen: true });
+  const boss = world.field!.monolith;
+  world.x = boss.x;
+  world.z = boss.z + 20;
+  world.ground = boss.ground;
+  world.advance(input);
+  expect(boss.active).toBe(true);
+  expect(world.view.fov).toBe(VERTICAL_FOV);
+  world.locked = boss;
+  let narrowest = VERTICAL_FOV;
+  for (let age = 1; age <= 45; age++) {
+    const prior = world.view.fov;
+    world.advance(input);
+    const view = world.view;
+    expect(Math.abs(view.fov - prior)).toBeLessThan(1);
+    expect(view.contains(world.x, world.ground, world.z)).toBe(true);
+    expect(view.contains(boss.x, boss.heightAt(world.tick), boss.z)).toBe(true);
+    narrowest = Math.min(narrowest, view.fov);
+    if (age >= 44) expect(view.fov).toBe(VERTICAL_FOV);
+  }
+  expect(narrowest).toBeLessThan(VERTICAL_FOV);
+  expect(world.barrage.shots.count).toBeGreaterThan(0);
 });
