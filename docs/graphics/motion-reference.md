@@ -61,6 +61,8 @@ v0.129.5의 당면 과제는 첫 교전 성능과 자연스러운 모션이다. 
 | [CMU Graphics Lab Motion Capture Database](https://mocap.cs.cmu.edu/) · [동작 목록](https://mocap.cs.cmu.edu/subjects.php) | 실제 보행, 방향·속도 전환, 달리기와 정지의 수치 자료. Subjects 56(전이), 128(달리기·정지) | 참조로 관절 위상과 이동의 시간적 형태를 파악한다. 파일 사용·변형·배포는 권리를 별도 확인하기 전 금지. 자체 게임의 특정 애니메이션을 직접 복제하는 작업이 아니다. |
 | [World Athletics, 2017 women’s 100 m biomechanics](https://worldathletics.org/download/download?filename=152a49b1-8225-498e-8283-9c580dcd45d9.pdf&urlslug=Women%27s+100m+-+2017+IAAF+World+Championships+Biomechanical+report) | 빠른 인체 운동에서 보폭·접촉·관절 운동의 시간적 범위가 개인별로 다름 | 운동학 측정치를 해석하는 사례. 질주 선수의 수치·포즈를 갑옷 검사나 조깅에 강제하지 않는다. 관절 각의 한 프레임 변화와 지지 구간 전체 변화를 혼동하지 않는다. |
 
+[Booca All Sports 추가 검토](booca-motion-reference.md) · 인간형의 연속 동작·관절 위상·접지 진단을 위한 선택 참조. 실측/추정과 클립별 권리를 구분하며, 자체 리그·A/B 독립 게이트와 원속도 판정을 대체하지 않는다. 비인간형(공명수 포함)에는 사용하지 않는다.
+
 ## 2. 제작·검수 워크플로
 
 **참조 관찰 → 자체 포즈 시트 → 시간축 설계 → 편집 가능한 초안 → 자체 리그 보정 → 독립 오프라인 검수 → 실제 게임 비교**. Kimodo는 선택 보조이며 공식 Llama 경로를 우선한다. 재생성 없이 기존 초안을 다듬을 수 있으면 그렇게 한다. 손발 제약, IK 잔차, 접촉 분류, 보정된 정지 프레임은 각 과정의 기계적 증거일 뿐 최종 품질 판정이 아니다.
