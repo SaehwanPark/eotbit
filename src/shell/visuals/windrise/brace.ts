@@ -71,12 +71,12 @@ export type Round = { tick: number; side: number; front: number };
 // A sphere skimming the chest can be travelling almost straight ahead.
 // Its point of entry determines which shoulder yields. Let the clavicle
 // give first, then the ribs, the carried steel and finally the loaded knee.
-function recoil(p: Pose, { side, front }: Round, age: number) {
-  const shoulder = blow(age, 2, 11);
-  const twist = blow(age, 4, 15);
-  const weight = blow(age, 6, 16);
-  const hand = blow(age, 5, 14);
-  const edge = blow(age, 6, 13);
+function recoil(p: Pose, { side, front }: Round, age: number, gain = 1) {
+  const shoulder = gain * blow(age, 2, 11);
+  const twist = gain * blow(age, 4, 15);
+  const weight = gain * blow(age, 6, 16);
+  const hand = gain * blow(age, 5, 14);
+  const edge = gain * blow(age, 6, 13);
   const right = Math.max(0, side);
   const left = Math.max(0, -side);
   p.arms[1].forward -= 0.115 * right * shoulder;
@@ -104,6 +104,8 @@ function recoil(p: Pose, { side, front }: Round, age: number) {
 // defense produces a shock. Repeated damage ticks must not pump the torso.
 export class Pressure {
   private weight = 0;
+  private activeRound: Round | undefined;
+  private outgoing: Round | undefined;
   private yieldGrip = 0;
 
   apply(p: Pose, f: Fighter, face: number, beams: readonly Beam[], keyTick: number, round?: Round) {
@@ -127,7 +129,18 @@ export class Pressure {
     const pierced = reaction?.kind === 'PIERCE';
     // A new key already starts from the displaced pose. Applying the same
     // impulse again on entry to guard would kick the shoulders twice.
-    if (round && round.tick >= keyTick && t < 16) recoil(p, round, t);
+    if (round !== this.activeRound) {
+      this.outgoing = this.activeRound;
+      this.activeRound = round;
+    }
+    if (round && round.tick >= keyTick && t < 16) {
+      // Keep the previous recovery on the same locomotion key. The next
+      // shoulder yields immediately, while the old load drains by rib peak.
+      const prior = this.outgoing;
+      if (prior && prior.tick >= keyTick && now - prior.tick < 16 && t < 4)
+        recoil(p, prior, now - prior.tick, 1 - ease(0, 4, t));
+      recoil(p, round, t);
+    }
     const shock = round
       ? 0
       : blow(t, blocked ? 3 : 4, blocked ? 17 : 24) * (blocked ? 0.68 : pierced ? 1.22 : 1);
