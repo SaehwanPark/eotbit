@@ -177,6 +177,7 @@ export function illumination(
         age,
         focus,
         shield.checked,
+        shield.gather && !braced && !broken && !dark,
       );
       if (actor.beam.visible && actor.beam.scale.y > 0.01) {
         const attack = f.action.kind === 'ATTACK' || f.action.kind === 'RELEASE_MELEE';

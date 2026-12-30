@@ -9,7 +9,7 @@ import {
   type Group,
 } from 'three';
 import { HZ } from '../../../simulation/fixedLoop';
-import { shieldArc, shieldRadius, type Receiver } from './entry';
+import { gatherTicks, shieldArc, shieldRadius, type Receiver } from './entry';
 import { spectrum, fracture } from './spectrum';
 
 function cap() {
@@ -46,7 +46,8 @@ const fragmentShader = `
   ${fracture}
   varying vec3 here,eye;
   uniform float clock, pressure, age, extent;
-  uniform vec3 pole;
+  uniform vec3 pole, blade;
+  uniform float catchAge;
   uniform bool dark, scattered;
   void main(){
     vec3 hue=tint(dark);
@@ -103,6 +104,31 @@ const fragmentShader = `
       vec3 color=mix(hue,rise,clamp(.674*bright+.324*flicker+.26*lightning+charge+current+.243*wave+.574*compression,.0,1.));
       if(dark) color=mix(wine,color,min(1.,rim+lightning+flicker+current));
       alpha*=.74+charge;
+      if(catchAge>=0.){
+        // A short fold on the glass. Its ends stay at the actual pole
+        // and steel. The blade's lateral reach bows the lip of the dent.
+        vec2 span=blade.xy-pole.xy;
+        float run=max(.001,length(span));
+        vec2 along=span/run, across=vec2(along.y,-along.x);
+        vec2 offset=here.xy-pole.xy;
+        float u=clamp(dot(offset,along)/run,0.,1.);
+        float arch=4.*u*(1.-u);
+        float bow=blade.z*min(1.,run*2.)*(1.-.58*smoothstep(1.,4.,catchAge));
+        float slope=4.*bow*(1.-2.*u)/run;
+        float d=(dot(offset,across)-bow*arch)*inversesqrt(1.+slope*slope);
+        d+=arch*((curl-.5)*.032+(fork-.5)*.012);
+        // The broad cyan reflection pinches into a white leading edge,
+        // then leaves the cap as the blade takes the load.
+        float pinch=smoothstep(0.,2.,catchAge);
+        float sweep=falloff(u-(.29+.234*catchAge),14.);
+        float energy=sweep*smoothstep(0.,.16,arch)*smoothstep(.0,.16,gap);
+        float line=fineLine(d,mix(.015,.009,pinch));
+        float lip=falloff(d,680.+850.*pinch);
+        float wash=falloff(d+bow*.12*arch,85.+162.*pinch);
+        float reflected=energy*(.78*line+.61*lip+.55*wash);
+        color=mix(color,mix(hoar,snow,min(1.,line+.57*lip)),min(1.,reflected*2.));
+        alpha+=reflected;
+      }
       if(scattered)alpha*=.18+.24*lightning;
     #endif
     gl_FragColor=vec4(color,clamp(alpha,.0,.97));
@@ -118,6 +144,8 @@ export function guard(root: Group) {
     age: { value: 1 },
     extent: { value: shieldRadius },
     pole: { value: new Vector3() },
+    blade: { value: new Vector3() },
+    catchAge: { value: -1 },
     scattered: { value: false },
   };
   const make = (aura: boolean) => {
@@ -153,18 +181,22 @@ export function guard(root: Group) {
     age: number,
     focus?: Vector3,
     checked = false,
+    gather = false,
   ) => {
     lens.visible = raised;
     halo.visible = aura;
     if (!raised && !aura) return;
     uniforms.dark.value = dark;
     uniforms.clock.value = tick / HZ;
-    uniforms.age.value = Math.min(1, age / HZ);
-    uniforms.pressure.value = pressure
-      ? 1
-      : checked
-        ? 0.316 * Math.max(0, 1 - age / 6)
-        : Math.max(0, 1 - age / 11);
+    // The ordinary white catch replaces the whole-cap discharge.
+    uniforms.age.value = gather ? 1 : Math.min(1, age / HZ);
+    uniforms.pressure.value = gather
+      ? 0
+      : pressure
+        ? 1
+        : checked
+          ? 0.316 * Math.max(0, 1 - age / 6)
+          : Math.max(0, 1 - age / 11);
     uniforms.scattered.value = split;
     if (aura) halo.position.copy(receiver.centre).y -= 0.172;
     if (!raised) return;
@@ -173,5 +205,11 @@ export function guard(root: Group) {
     lens.rotation.y = Math.atan2(-outward.x, -outward.z);
     delta.subVectors(focus ?? receiver.metal, apex);
     uniforms.pole.value.set(right.dot(delta), delta.y, -outward.dot(delta));
+    uniforms.catchAge.value = gather && age < gatherTicks ? age : -1;
+    if (uniforms.catchAge.value >= 0) {
+      const bend = delta.subVectors(receiver.tip, receiver.metal).dot(right) * 0.33;
+      receiver.bladeReflection(delta, age).sub(apex);
+      uniforms.blade.value.set(right.dot(delta), delta.y, bend);
+    }
   };
 }

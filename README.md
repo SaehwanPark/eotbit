@@ -23,6 +23,8 @@
 
 [들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. 문에 들어서면 [선돌지기의 두 윗판](docs/graphics/return/threshold.md)이 들렸다 맞물립니다. [아랫돌 두 끝과 젖은 단](docs/graphics/return/court.md) 사이로 그늘이 갈라집니다. [아래 발사구](docs/graphics/return/diverge.md)에서 흰 탄을 쏜 뒤 [양옆 부유석을 모으며](docs/graphics/return/summit.md) 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
 
+[바람길의 백탄 흡수 후보](docs/graphics/motion-reference.md#m6-첫-백탄의-반사광-후보)에서는 막이 받은 빛이 검을 따라 손 쪽으로 걷힙니다. 첫 교전의 일반 흡수에 한해 독립 검수를 기다리고 있습니다.
+
 [바람마루 정상의 그늘바람 조형 후보](docs/graphics/eclipse-summit.md)에서는 은빛 갑주와 세 드론의 외장, 석단과 절벽을 함께 바꿨습니다. 발사 직후의 흑탄이 잘 보이도록 날개를 뒤로 물리고 석판에 원형과 방사형 무늬를 넣었습니다. 재검수 전인 초안입니다.
 
 [돌담에서 날아오는 탄과 검병의 칼](docs/graphics/return/rim.webm)을 함께 살피세요. 돌격을 막아도 등 뒤에서 온 탄에는 맞을 수 있습니다. [동색 빔은 막아서](docs/graphics/return/passage-ray.png) 검 앞에 붙잡거나 [옆으로 피하세요](docs/graphics/return/away.png). [새 게임부터 돌담 출구와 선돌지기까지의 플레이와 소리](docs/graphics/return/passage.webm)

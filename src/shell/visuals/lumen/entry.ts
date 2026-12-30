@@ -1,4 +1,5 @@
 import {
+  MathUtils,
   Matrix4,
   Ray,
   Raycaster,
@@ -19,6 +20,7 @@ rib.y += 0.072;
 const up = new Vector3(0, 1, 0);
 export const shieldArc = 1.39;
 export const shieldRadius = 0.829;
+export const gatherTicks = 5;
 
 type Wearing = {
   chest: Object3D;
@@ -116,6 +118,21 @@ export class Receiver {
       v = d.y;
     const scale = Math.min(1, (shieldRadius * 0.956) / Math.max(0.001, Math.hypot(u, v)));
     return this.at(out, u * scale, v * scale);
+  }
+
+  // Keep the reflection in the struck patch as the hands yield. Only
+  // the detached sparks remain at the world position of the impact.
+  imprint(point: Vector3) {
+    const offset = this.sample.subVectors(point, this.apex);
+    const u = offset.dot(this.right),
+      v = offset.y;
+    return (out: Vector3) => this.at(out, u, v);
+  }
+
+  // Shared by the caustic on the curved glass and the glint on the edge.
+  bladeReflection(out: Vector3, age: number) {
+    const arrived = MathUtils.smoothstep(age, 1, gatherTicks - 1);
+    return out.lerpVectors(this.metal, this.tip, 0.18 * (1 - arrived));
   }
 
   // The lens is a spherical cap, not a plane through the hilt. The
