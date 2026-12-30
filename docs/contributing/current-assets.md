@@ -10,7 +10,7 @@
 - `pnpm run profile` 또는 개발 서버의 `?stress`로 보통 1장의 입력을 처음부터 월식 이후까지 실제 시간에 재생한다. 입력 변경을 [계획 생성기](../../tools/play/planP0.ts)가 SHA-256으로 거부한다. 새 프로필·시드 2026·DPR 1·1920×1080·High가 기준이다. `?stress&hold`는 도구가 입력을 활성화하기 전까지 0틱에서 대기한다. 수동 진입에는 게임패드를 조작하지 않는다.
 - `pnpm run profile 10`처럼 시간을 주면 부분 재생이다. CLI는 기본 헤드리스에서 기능만 확인한다. 전경은 사용자가 허용한 유휴 시간과 격리 브라우저에서 `EOTBIT_WINDOW=1`을 사용한다. 물리 스피커와 테스트 브라우저 출력을 음소거한다. 창이 가려지거나 기기가 잠기거나 실제 입력이 있으면 중단한다. 기존 게임 음향 처리와 사용자 설정은 유지한다.
 - `pnpm run test:models`는 배포 원본과 새 문서별 **실제 소비한 파일의 SHA-256**을 비교한다. 정상 시작, 수동, 실전, 기존 지형, 훈련장, 후속 장을 열고 누락·같은 이름의 다른 정상 GLB·재시도를 검사한다. `.playtest/models-…/`에 응답 경로·해시·화질·실제 버퍼·ID와 PNG를 남긴다. 실전 579·1687틱은 화면 검사용 고정 틱으로 이동한다. 성능 기록에는 이 이동을 사용하지 않는다.
-- `pnpm run build` 후 `pnpm run preview`에서 배포본을 연다. 배포본의 실전 화면에는 개발용 플레이 제어기와 스트레스 재생기가 없어야 한다. 정상 로드와 첫 렌더 뒤 `canvas`의 `data-model-scene`, `data-models`, `data-surfaces`, `data-quality`를 확인한다. 새 1장은 각각 `windgap`, 아래 여섯 모델과 배경 11개, `high`다. URL이나 리소스 개수만으로 판정하지 않는다.
+- `pnpm run build` 후 `pnpm run preview`에서 배포본을 연다. 배포본의 실전 화면에는 개발용 플레이 제어기와 스트레스 재생기가 없어야 한다. 정상 로드와 첫 렌더 뒤 `canvas`의 `data-model-scene`, `data-models`, `data-surfaces`, `data-quality`를 확인한다. 새 1장은 각각 `windgap`, 아래 일곱 모델과 배경 11개, `high`다. URL이나 리소스 개수만으로 판정하지 않는다.
 - 자동 리플레이가 끝나면 `.playtest/profile-…/result.json`에 원시 행과 사건이 남는다. 각 행은 틱, rAF 시각, 콜백 진입, 진행 직후, 렌더 반환, 그리기 호출 수 순서다. 같은 틱의 다른 프레임도 유지한다. 첫 교전, 다수 적, 월식은 [공통 구간 계산](../../tools/play/profileStats.ts)을 사용한다. 헤드리스나 짧은 재생, 별도 진단, rAF 빈도는 전경 성능 합격 근거로 쓰지 않는다. 전경 표시·드롭은 별도 추적에서 확인한다.
 
 ## 공통 경로와 예외
@@ -19,10 +19,12 @@
 
 | 장면 | 모델 ID | 배경 파일 |
 | --- | --- | --- |
-| 새 1장 v6 | fighter, keeper, cairns, marker, watch, drone | 공통 4개와 바람마루 하늘·포장·토양 7개 |
+| 새 1장 v6 | fighter, keeper, cairns, eclipse, marker, watch, drone | 공통 4개와 바람마루 하늘·포장·토양 7개 |
 | 저장 호환 1장 v5 | fighter, keeper, drone | 공통 4개 |
 | 2~7장 | windward | 공통 4개와 장별 코드로 만든 환경 |
 | 훈련장 | windward, court, drone | 훈련장 코드와 석판 내장 재질 |
+
+이 초안의 `eclipse`는 [#417 정상 조형 후보](../graphics/eclipse-summit.md)다. 새 1장에서 `/assets/windgap/eclipse.glb`를 추가로 읽는다. 채택은 보류 중이고 v0.135.0 시연본은 여섯 모델을 유지한다.
 
 여기서 v5와 v6는 **지형 생성 규칙**이다. 두 곳 모두 현행 38관절·17재질·9동작의 바람마루 검사를 쓴다. 다른 장과 훈련장은 실제 게임의 별도 정식 외장을 유지한다. 버전이 불명확한 1장은 진입에 실패한다.
 

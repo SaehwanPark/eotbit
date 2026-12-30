@@ -89,6 +89,8 @@
 
 ## 바람마루 신규 조형
 
+[1장 정상의 그늘바람과 소환체, 석단과 절벽](docs/graphics/eclipse-summit.md)은 [자체 Blender 5.3.1 제작 절차](tools/art/rebuild/eclipse/make.py)로 조형해 `public/assets/windgap/eclipse.glb`로 내보냈다. 소유자가 제공한 `knight-and-drones.jpeg`는 디자인과 분위기만 참고했다. 정점 색과 재질 위에 바람마루의 기존 하늘·석재·노면 지도를 입힌다. 조형에 새 동작이나 외부 모델·음원을 넣지 않았다.
+
 [R2 파츠](docs/graphics/r2/README.md)의 메시, 재질 지도, 렌더는 프로젝트의 [Blender 조형 도구](tools/art/rebuild/)에서 직접 제작했다. 손으로 지정한 단면과 표면 규칙, Blender 및 내장 NumPy로 만든 마모와 요철을 쓴다. 원화와 생성 도판은 형태·색 참고용이며 파일과 픽셀을 배포 모델이나 재질에 포함하지 않는다. 다른 게임의 모델·텍스처·애니메이션과 음악을 가져오지 않았다.
 
 [바람마루 검사](docs/graphics/r4/README.md)의 골격, 자세, 웨이트와 움직임은 엇빛에서 새로 만들었다. [망토와 견갑, 체중 이동](docs/graphics/return/fighter.md)은 같은 원화에서 다시 재단하고 리깅했다. [세 베기와 도약](docs/graphics/return/transfer.md)의 디딤과 팔 동작은 이 골격으로 새로 짜서 [Blender 동작](art/rebuild/fighter/windrise-v6.blend)에 구웠다. 당시 검사 파일에는 이 골격과 동작 아홉 개, 직접 제작한 표면과 재질을 담았다. glTF Transform의 WebP 변환과 MikkTSpace 접선 생성, meshoptimizer 압축을 거쳐 Three.js의 MeshoptDecoder로 읽는다. [meshoptimizer 라이선스](public/licenses/meshoptimizer.txt)를 배포본에 포함한다.
