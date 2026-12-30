@@ -1,4 +1,6 @@
 import { Vector3, Vector4, type MeshStandardMaterial, type Object3D } from 'three';
+import type { World } from '../../../simulation/worldRuntime';
+import type { WindSkin } from '../windrise/skin';
 
 // The shadow map handles the sun. Under the overcast each pair of slabs
 // also screens a broad patch of sky, softer towards the high end.
@@ -6,6 +8,16 @@ const penumbra = `
   uniform vec4 westSlab, eastSlab, upperStones;
   uniform vec3 westFoot, eastFoot;
   uniform float skyCover;
+  uniform vec3 bootHeelL, bootToeL, bootHeelR, bootToeR;
+  // Endpoint y is clearance above the local support surface. A rolling
+  // boot screens less sky towards the lifted end, even on a pitched slab.
+  float bootShade(vec2 p, vec3 heel, vec3 toe) {
+    vec2 v = toe.xz - heel.xz;
+    float t = clamp(dot(p - heel.xz, v) / max(.0001, dot(v,v)), 0., 1.);
+    float gap = mix(heel.y, toe.y, t);
+    float d = length(p - mix(heel.xz, toe.xz, t));
+    return (1. - smoothstep(.006, .05, gap)) * (1. - smoothstep(.046, .232, d));
+  }
   float footShade(vec2 point, vec3 toe) {
     vec2 offset = point - toe.xz;
     float height = max(0., toe.y);
@@ -31,6 +43,26 @@ export function daisShade(flags: MeshStandardMaterial, water: MeshStandardMateri
   const westFoot = { value: new Vector3() };
   const eastFoot = { value: new Vector3() };
   const skyCover = { value: -1 };
+  const endpoint = () => ({ value: new Vector3(0, 1, 0) });
+  const bootHeelL = endpoint(),
+    bootToeL = endpoint(),
+    bootHeelR = endpoint(),
+    bootToeR = endpoint();
+  function soles(world: World, feet: ReturnType<WindSkin['probe']>) {
+    function place(out: Vector3, at: Vector3) {
+      const floor = world.field?.traversal.surface(world, at) ?? Infinity;
+      const gap = at.y - floor;
+      out.set(
+        at.x,
+        !world.fighter.airborne && Number.isFinite(gap) && gap >= -0.04 ? Math.max(0, gap) : 1,
+        at.z,
+      );
+    }
+    place(bootHeelL.value, feet.left.heel);
+    place(bootToeL.value, feet.left.toe);
+    place(bootHeelR.value, feet.right.heel);
+    place(bootToeR.value, feet.right.toe);
+  }
   function receive(material: MeshStandardMaterial, position: string) {
     const before = material.onBeforeCompile.bind(material);
     const key = material.customProgramCacheKey();
@@ -38,6 +70,10 @@ export function daisShade(flags: MeshStandardMaterial, water: MeshStandardMateri
     material.onBeforeCompile = (shader, renderer) => {
       before(shader, renderer);
       Object.assign(shader.uniforms, {
+        bootHeelL,
+        bootToeL,
+        bootHeelR,
+        bootToeR,
         westSlab,
         eastSlab,
         upperStones,
@@ -51,6 +87,10 @@ export function daisShade(flags: MeshStandardMaterial, water: MeshStandardMateri
           '#include <aomap_fragment>',
           `
         #include <aomap_fragment>
+        float soleCover = max(bootShade(${position}, bootHeelL, bootToeL),
+                              bootShade(${position}, bootHeelR, bootToeR));
+        reflectedLight.indirectDiffuse *= 1. - .83 * soleCover;
+        reflectedLight.indirectSpecular *= 1. - .98 * soleCover;
         if (skyCover >= 0.) {
           vec2 p = ${position};
           float westCover = slabShade(p, westSlab, upperStones.xy);
@@ -71,11 +111,11 @@ export function daisShade(flags: MeshStandardMaterial, water: MeshStandardMateri
   // The broad northern skylight projects onto the near side of the dial.
   // The sun from the east still casts its own directional shadow.
   const towardGate = new Vector3(-0.035, -1, 0.78);
-  return (
+  function cast(
     amount: number | null,
     ground: number,
     links: ReadonlyMap<string, { node: Object3D }>,
-  ) => {
+  ) {
     skyCover.value = amount ?? -1;
     if (amount === null) return;
     // The raised stones stop screening the north light after the first fan.
@@ -102,5 +142,6 @@ export function daisShade(flags: MeshStandardMaterial, water: MeshStandardMateri
     projectPair(westSlab.value, 'FootWest', -1, 'CrownWest', 2.16);
     projectPair(eastSlab.value, 'FootEast', -1, 'CrownEast', 2.16);
     projectPair(upperStones.value, 'UpperWest', 0, 'UpperEast', 0);
-  };
+  }
+  return { cast, soles };
 }

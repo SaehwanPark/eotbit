@@ -236,7 +236,7 @@ export async function createView(
     render();
   });
   completed('조명');
-  const initial = actor.update(world, inPass());
+  const initial = actor.update(world, inPass(), pass?.paving);
   lumen?.step(inPass(), initial);
   fit();
   if (watch && composer) preparePasses(renderer, scene, composer);
@@ -248,7 +248,7 @@ export async function createView(
       stones?.();
       watch?.step();
       const lit = inPass();
-      const cooling = actor.update(world, lit);
+      const cooling = actor.update(world, lit, pass?.paving);
       lumen?.step(lit, cooling);
       const toe = wind?.contact();
       if (toe) dust.contact(world.tick, toe);

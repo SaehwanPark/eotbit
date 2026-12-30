@@ -6,6 +6,7 @@ import { createDischarge } from '../discharge';
 import { createDodgeTrail } from '../dodgeTrail';
 import { createLockedCut } from '../slashEffect';
 import { footing } from './footing';
+import type { Pass } from '../windgap/pass';
 import { overcast } from './overcast';
 import { WindMotion } from './motion';
 import { luminous } from './polarity';
@@ -42,15 +43,16 @@ export async function windrise() {
   const contact = footing(root);
   let danger = false;
   let mark: ReturnType<typeof contact>;
-  function update(world: World, lumen = false) {
+  function update(world: World, lumen = false, paving?: Pass['paving']) {
     const { frames, pose, face, cooling } = motion.step(world);
     root.position.set(world.x, world.ground, world.z);
     root.rotation.y = -face;
     skin.apply(frames);
     danger = threatened(world, danger);
     signal.update(world, pose, danger, lumen);
-    mark = contact(world, pose, face);
+    mark = contact(world, pose, face, paving?.bed);
     root.updateMatrixWorld(true);
+    paving?.soles(world, skin.probe());
     trail(world.fighter, pose.length, danger, lumen);
     locked(world.fighter, pose.length, lumen);
     dash(world);

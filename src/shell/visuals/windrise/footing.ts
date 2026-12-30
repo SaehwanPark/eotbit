@@ -1,6 +1,7 @@
 import { Group, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
 import { point } from './heading';
+import type { FlagBed } from '../windgap/roots';
 import { ankle } from './legs';
 import { ease, sides, type Pose } from './pose';
 
@@ -50,7 +51,7 @@ export function footing(root: Group) {
     return { shade, alpha };
   });
   const toe = new Vector3();
-  return (world: World, pose: Pose, face: number) => {
+  return (world: World, pose: Pose, face: number, bed?: FlagBed) => {
     let closest = Infinity;
     for (const { slot, sign } of sides) {
       const foot = pose.feet[slot],
@@ -71,6 +72,9 @@ export function footing(root: Group) {
       const spread = Math.max(0, distance);
       shade.scale.set(0.405 + 0.85 * spread, 1, 0.66 + 0.78 * spread - 0.114 * roll);
       alpha.value = 0.59 * Math.exp(-6 * spread);
+      // The flag and water shaders receive the fitted sole directly.
+      // Preserve the separate dust and beam anchors below.
+      if (bed && !bed.free(anchor.x, anchor.z, 0.12)) shade.visible = false;
       if (Math.abs(distance) < closest) {
         closest = Math.abs(distance);
         toe.set(anchor.x, floor, anchor.z);

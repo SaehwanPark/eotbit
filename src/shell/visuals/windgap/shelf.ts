@@ -77,6 +77,6 @@ export function ground(
   apron(terrain, bed, chips);
   const film = pools(environment);
   patch.add(soil, slabs, film.water);
-  const cast = daisShade(slabs.material, film.water.material);
-  return { patch, bed, shade, chips, cast, update: film.update };
+  const { cast, soles } = daisShade(slabs.material, film.water.material);
+  return { patch, bed, shade, chips, cast, soles, update: film.update };
 }
