@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.138.0 A안 · 외곽 환경 비교용 초안 · 2026-12-30 · [#427](https://github.com/SaehwanPark/eotbit/pull/427)
+
+- 바람마루 들머리에서 옛 돌담까지 [낮은 박편과 층진 암반](docs/graphics/windgap-strata.md)을 만들었습니다. 풀은 바위 그늘에 모이고, 젖은 석판 가운데에는 빛이 덜 번집니다. 길의 높이와 경계는 그대로입니다.
+
 ## 0.137.1 후보 · 독립 검수 대기 · 2026-12-30 · [#426](https://github.com/SaehwanPark/eotbit/pull/426)
 
 - [점프 공격](docs/graphics/motion-reference.md#m5-점프-공격-적중-후보) 직전에 적이 다가오면 검이 미리 돌아가도록 했습니다. 적중 시점과 피해, 착지 취소는 그대로입니다.

@@ -18,6 +18,8 @@
 
 ## 직접 제작한 리소스
 
+[바람마루 층리 A안](docs/graphics/windgap-strata.md)의 깎인 암반과 박편은 [자체 기하](src/shell/visuals/windgap/strata.ts)와 [균열 재질](src/shell/visuals/windgap/schist.ts)로 만들었다. 같은 장면의 석판 색·법선·거칠기 맵을 사용한다. 새 외부 파일은 없다.
+
 훈련장 중앙의 1m 석판(`public/assets/slab.glb`)과 내장 색 맵은 [Blender 스크립트](tools/art/slab.py)로 직접 제작했다. 나머지 훈련장 바닥·석주·절벽, 검사의 몸체·망토와 검은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
 바람마루의 이전 선돌지기 문 부조는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. [문의 기둥과 두 겹 처마, 가운데 마름모와 바닥](src/shell/visuals/field/bossCourt.ts)은 Three.js 도형으로 만들었다.

@@ -12,6 +12,7 @@ export function outcrops(
   sky: Texture,
   foreground: Plane,
   air: AirColumn,
+  retained: ReadonlySet<Fragment> = new Set(pieces),
 ) {
   const next = mulberry32(81931);
   const cliffs = new Group();
@@ -71,23 +72,27 @@ export function outcrops(
   for (const [key, block] of stone.blocks) {
     const rows = pieces.filter((p) => p.shape === key);
     if (!rows.length) continue;
-    const batch = new InstancedMesh(block.geometry, m, rows.length);
+    const batch = new InstancedMesh(block.geometry, m, rows.filter((p) => retained.has(p)).length);
     batch.name = key;
     batch.castShadow = key !== 'Chip' && key !== 'Talus';
     batch.receiveShadow = true;
-    for (const [i, p] of rows.entries()) {
+    let i = 0;
+    for (const p of rows) {
+      // Keep the seeded tints on the whole pass, including the far court.
+      const earth = next();
+      const tone = 0.758 + next() * 0.395;
+      if (!retained.has(p)) continue;
       pose.position.set(p.x, p.y, p.z);
       pose.rotation.y = p.yaw;
       const scale = p.radius / block.radius;
       pose.scale.set(scale, p.height / block.rise, scale);
       pose.updateMatrix();
       batch.setMatrixAt(i, pose.matrix);
-      const earth = next();
-      const tone = 0.758 + next() * 0.395;
       batch.setColorAt(
         i,
         tint.setRGB(1.05 - 0.158 * earth, 1, 0.915 + 0.115 * earth).multiplyScalar(tone),
       );
+      i++;
     }
     addInstanceBatches(cliffs, batch, 8);
   }

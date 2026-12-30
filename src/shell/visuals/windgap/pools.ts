@@ -48,7 +48,8 @@ export function pools(environment: Texture) {
       float depth=runnel(p)+narrow+.076*margin+.234*gutter-.158*apron;
       float cover=smoothstep(.694,.786,depth)*margin*(1.-smoothstep(6.,11.,p.y));
       if(cover<.006) discard;
-      diffuseColor.a*=.783*cover;
+      float verge=smoothstep(-144.,-136.,p.y)*(1.-smoothstep(6.,12.,p.y));
+      diffuseColor.a*=.783*cover*(1.-.39*verge);
       `,
         )
         .replace(

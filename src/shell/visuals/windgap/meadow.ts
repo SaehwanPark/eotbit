@@ -183,14 +183,29 @@ export function meadow(
     pose = new Object3D(),
     color = new Color();
   const plants = new Group();
+  const wind = noiseField(2176);
   for (const [k, bunches] of seed(terrain, rocks, soil.bed).entries()) {
     const layer = new InstancedMesh(tuft(k), m, bunches.length);
     layer.receiveShadow = true;
-    for (const [i, p] of bunches.entries()) {
+    layer.count = 0;
+    for (const p of bunches) {
       const r = p.size;
+      const yaw = next() * turn,
+        height = r * (0.862 + 0.239 * next()),
+        light = 0.64 + 0.574 * next();
+      const shade = soil.shade(p.x, p.z);
+      if (p.z >= -144 && p.z <= 12) {
+        // The scoured bands run with the bedding. Preserve dense pockets
+        // in lee of a rock and soften the transition at both ends.
+        const across = p.z + 0.34 * p.x;
+        const gust = wind(0.257 * p.x, 0.58 * across) + 0.44 * wind(1.21 * p.x, 1.73 * p.z);
+        const exposure = ramp(-144, -137, p.z) * ramp(12, 6, p.z);
+        if (gust + 1.43 * (1 - shade) + 0.23 * p.hue < 0.21 - 1.8 * (1 - exposure)) continue;
+      }
+      const i = layer.count++;
       pose.position.set(p.x, p.y, p.z);
-      pose.rotation.y = next() * turn;
-      pose.scale.set(r, r * (0.862 + 0.239 * next()), r);
+      pose.rotation.y = yaw;
+      pose.scale.set(r, height, r);
       pose.updateMatrix();
       layer.setMatrixAt(i, pose.matrix);
       const dry = p.hue;
@@ -198,7 +213,7 @@ export function meadow(
         i,
         color
           .setRGB(0.826 + 0.26 * dry, 0.841 + 0.124 * dry, 0.813 - 0.152 * dry)
-          .multiplyScalar((0.64 + 0.574 * next()) * soil.shade(p.x, p.z)),
+          .multiplyScalar(light * shade),
       );
     }
     addInstanceBatches(plants, layer, 8, { expand: allowForWind, maxFraction: 0.6 });
