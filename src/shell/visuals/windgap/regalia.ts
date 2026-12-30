@@ -8,6 +8,7 @@ import {
 import { emitLight } from '../../engine/bloom';
 import { weather } from '../grain';
 import { type loadModel, part } from '../model';
+import { hangingMantle } from './mantle';
 
 type Model = Awaited<ReturnType<typeof loadModel>>;
 
@@ -28,9 +29,9 @@ export function regalia(data: Model, sky: Texture) {
   const legs = [joint(root, 'WestLeg'), joint(root, 'EastLeg')];
   const chest = part(data, 'Cuirass');
   const cape = part(data, 'Mantle');
-  const shoulders = part(data, 'Pauldrons');
-  shoulders.material = shoulders.material.clone();
-  shoulders.material.roughness = 0.415;
+  const swordShoulder = part(data, 'SwordShoulder');
+  const freeShoulder = part(data, 'FreeShoulder');
+  const settle = hangingMantle(cape);
   // Isolate the hit flash and polarity tint from the shared metal and cowl.
   chest.material = chest.material.clone();
   cape.material = cape.material.clone();
@@ -43,7 +44,7 @@ export function regalia(data: Model, sky: Texture) {
     mesh.castShadow = mesh.receiveShadow = true;
     if (surfaces.has(m)) return;
     m.envMap = sky;
-    m.envMapIntensity = m.name === 'Burnished' ? 0.69 : 0.39;
+    m.envMapIntensity = m.name === 'Burnished' ? 0.69 : m.name === 'Pewter' ? 0.56 : 0.39;
     weather(m, m.name === 'Windcloth' ? 'cloth' : m.name === 'Gambeson' ? 'leather' : 'iron');
     surfaces.add(m);
   });
@@ -60,7 +61,14 @@ export function regalia(data: Model, sky: Texture) {
   light.scale.set(2.35, 1.02, 2.35);
   light.position.y = 1.38 * (1 - light.scale.y);
   blade.add(light);
-  return { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor: null };
+  function drape(tick: number, rush: boolean) {
+    // The outer plates slide with the existing arms. Keep all arm and blade
+    // pivots independent of both the plates and the moving cloth.
+    swordShoulder.rotation.set(arm.rotation.x * 0.3, arm.rotation.y * 0.35, arm.rotation.z * 0.32);
+    freeShoulder.rotation.set(left.rotation.x * 0.3, 0, left.rotation.z * 0.32);
+    settle(tick, body.rotation.x, rush);
+  }
+  return { root, body, arm, left, blade, chest, legs, glow, light, cape, drape, updateArmor: null };
 }
 export type Regalia = ReturnType<typeof regalia>;
 

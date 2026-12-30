@@ -520,10 +520,12 @@ export function createEclipse(scene: Scene, world: World, regalia?: Regalia) {
       poseWave(boss.ticksUntilWave(tick), sinceWave);
     legs[0]!.rotation.x = 0.21 + step * 0.53 + air * 0.61;
     legs[1]!.rotation.x = -0.18 - step * 0.53 - air * 0.58;
-    // 첫 장의 돌진에서는 망토가 등 위로 솟아 뒤쪽 소환체를 가리지 않게 한다.
-    const flare = firstStage ? 0.18 : 0.59;
-    cape.rotation.x = (dash ? flare : 0.08) + 0.098 * Math.sin(t * 5.2);
-    cape.rotation.y = 0.16 + 0.23 * Math.sin(t * 3.1);
+    if (regalia) regalia.drape(tick, dash);
+    else {
+      const flare = firstStage ? 0.18 : 0.59;
+      cape.rotation.x = (dash ? flare : 0.08) + 0.098 * Math.sin(t * 5.2);
+      cape.rotation.y = 0.16 + 0.23 * Math.sin(t * 3.1);
+    }
     cape.material.color.setHex(dark ? 0x57283f : 0xb4d1db);
     chest.material.emissive.setHex(dark ? 0xff2888 : 0xb8faff).multiplyScalar(hit * 0.68);
     glow.color.setHex(dark ? 0xff3a78 : 0xb7fbff);
