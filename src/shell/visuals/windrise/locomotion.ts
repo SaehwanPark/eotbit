@@ -52,6 +52,27 @@ function brakeStep(from: Pose, dir: Vector3) {
   return { lead, dir, catchAt: from.feet[lead.slot].clearance ? 5 : 1 };
 }
 
+// Left heel down, right boot still recovering. Carry the last world-space
+// slope into a four-tick compression, then unload as the other boot lands.
+function catchJog(start: Vector3, velocity: Vector3, seat: Vector3, t: number) {
+  if (t >= 16) return;
+  const u = Math.min(1, t / 4);
+  const load = ease(0, 1, u);
+  const carry = t * (1 - u) ** 2;
+  const recover = ease(4, 16, t);
+  const drop = Math.max(0, Math.min(0.064, start.z - 0.91));
+  const down = Math.max(-0.75 * drop, Math.min(0, velocity.z));
+  const advance = Math.max(-0.09, Math.min(0, velocity.y));
+  // With travel = speed * duration / 3 the forward speed decays quadratically.
+  seat.y = mix(start.y + advance * (4 / 3) * (1 - (1 - u) ** 3), seat.y, recover);
+  seat.z = mix(start.z - drop * load + down * carry, seat.z, recover);
+  seat.x = mix(
+    start.x + 0.06 * load + Math.min(0.03, Math.max(0, velocity.x)) * carry,
+    seat.x,
+    recover,
+  );
+}
+
 function stop(
   from: Pose,
   p: Pose,
@@ -59,6 +80,7 @@ function stop(
   step: ReturnType<typeof brakeStep>,
   carriedSeat: Vector3,
   brakeSpeed: number | undefined,
+  jogVelocity: Vector3 | undefined,
 ) {
   const { lead, dir, catchAt } = step;
   const back = sides[1 - lead.slot]!;
@@ -88,19 +110,22 @@ function stop(
   p.feet[back.slot] = strideTo(rear, gather, (t - start) / (14 - start), lift);
 
   const transfer = (peak: number) => ease(0, peak, t) * (1 - ease(peak, peak + 13, t));
-  const knee = transfer(catchAt + 2);
+  const knee = jogVelocity ? ease(0, 4, t) * (1 - ease(4, 16, t)) : transfer(catchAt + 2);
   const chest = transfer(catchAt + 4);
   const weapon = transfer(catchAt + 6);
-  p.seat.x += (lead.sign * 0.067 + 0.047 * dir.x) * knee;
-  p.seat.y += 0.082 * dir.y * knee;
-  if (brakeSpeed !== undefined && catchAt === 1) {
-    // Absorb the remaining descent once, then return from the loaded pose.
-    const drop = Math.max(0, Math.min(0.064, from.seat.z - 0.914));
-    const velocity = Math.max(-drop, Math.min(0, brakeSpeed));
-    const u = Math.min(1, t / 4);
-    const low = from.seat.z - drop * ease(0, 1, u) + velocity * t * (1 - u) ** 2;
-    p.seat.z = mix(low, p.seat.z, ease(4, 16, t));
-  } else p.seat.z -= 0.104 * knee;
+  if (jogVelocity) catchJog(from.seat, jogVelocity, p.seat, t);
+  else {
+    p.seat.x += (lead.sign * 0.067 + 0.047 * dir.x) * knee;
+    p.seat.y += 0.082 * dir.y * knee;
+    if (brakeSpeed !== undefined && catchAt === 1) {
+      // Absorb the remaining descent once, then return from the loaded pose.
+      const drop = Math.max(0, Math.min(0.064, from.seat.z - 0.914));
+      const velocity = Math.max(-drop, Math.min(0, brakeSpeed));
+      const u = Math.min(1, t / 4);
+      const low = from.seat.z - drop * ease(0, 1, u) + velocity * t * (1 - u) ** 2;
+      p.seat.z = mix(low, p.seat.z, ease(4, 16, t));
+    } else p.seat.z -= 0.104 * knee;
+  }
   p.hips.z += 5 * lead.sign * knee;
   p.ribs.y -= 7 * dir.y * chest;
   p.ribs.z += 6 * dir.x * chest;
@@ -118,6 +143,8 @@ function stop(
 
 export class Locomotion {
   forward: ForwardTransfer | undefined;
+  private jogOrigin: Vector3 | undefined;
+  private jogVelocity: Vector3 | undefined;
   private readonly rhythm = new Rhythm();
   private readonly contact = new Stance();
   private readonly retreat = new Retreat();
@@ -126,6 +153,7 @@ export class Locomotion {
   private readonly balance = new Vector3();
 
   reset() {
+    this.jogOrigin = this.jogVelocity = undefined;
     this.rhythm.advance(undefined, 0);
     this.contact.reset();
     this.retreat.reset();
@@ -191,6 +219,32 @@ export class Locomotion {
     const t = time + 1;
     // Let the point settle after the knees even when the feet stop immediately.
     const stopping = braking && !pace && !bracing ? brakeStep(from, this.travel) : undefined;
+    if (time === 0) {
+      this.jogVelocity =
+        stopping &&
+        stopping.lead.slot === 0 &&
+        stopping.catchAt === 1 &&
+        from.feet[1].clearance > 0 &&
+        last &&
+        !world.locked &&
+        !h.spin &&
+        !h.bias &&
+        this.jogOrigin
+          ? from.seat.clone().sub(this.jogOrigin)
+          : undefined;
+    }
+    // Express the previous seat in the moving root's new frame before IK.
+    this.jogOrigin =
+      pace === 'jog' &&
+      time >= entryTicks &&
+      last &&
+      !world.locked &&
+      !h.spin &&
+      !h.bias &&
+      h.direction.y < 0 &&
+      Math.abs(h.direction.x) < 1e-5
+        ? last.seat.clone().sub(h.step)
+        : undefined;
     const catchAt = stopping?.catchAt ?? 0;
     const launching = pace === 'sprint';
     const duration = bracing ? 8 : pace ? 9 : 16;
@@ -284,6 +338,7 @@ export class Locomotion {
         stopping,
         from.seat.clone().lerp(target.seat, arms),
         this.retreat.brakeSpeed,
+        this.jogVelocity,
       );
     } else {
       p.feet = target.feet;
