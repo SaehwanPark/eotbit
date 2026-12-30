@@ -306,6 +306,31 @@ describe('바람마루 새 검사', () => {
     }
   });
 
+  it('첫 착지 직후 반전은 바로 움직이되 눌린 골반이 한 틱에 튀어 오르지 않는다', () => {
+    const actor = new WindMotion();
+    const world = new World(2026, () => {}, 'field');
+    const input = new Controls();
+    let frame = actor.step(world);
+    input.set(control.right, true);
+    for (let t = 0; t < 5; t++) {
+      world.advance(input);
+      frame = actor.step(world);
+    }
+    expect(frame.pose.feet[1].clearance).toBe(0);
+    input.set(control.right, false);
+    input.set(control.left, true);
+    for (let t = 0; t < 4; t++) {
+      const x = world.x;
+      const height = frame.pose.seat.z;
+      world.advance(input);
+      frame = actor.step(world);
+      expect(world.x).toBeLessThan(x);
+      expect(frame.face).toBeCloseTo(world.yaw);
+      expect(frame.pose.seat.z - height).toBeLessThanOrEqual((x - world.x) / 3 + 1e-6);
+      expectLowCarry(frame);
+    }
+  });
+
   it('좌우와 후퇴 제동은 시선이 아니라 마지막 이동 방향으로 체중을 받는다', () => {
     for (const key of [control.left, control.right, control.back]) {
       const world = new World(2026, () => {}, 'field');

@@ -68,6 +68,7 @@ function raiseGuard(p: Pose, from: Pose, velocity: Vector3, t: number) {
 // The normal stride clock and its footfall events keep running underneath.
 export class RightStep {
   private distance = 0;
+  private leaving = false;
   private readonly seatVelocity = new Vector3();
   private previousBoot: Foot | undefined;
   private pushOff: Foot | undefined;
@@ -138,8 +139,16 @@ export class RightStep {
 
   apply(p: Pose, last: Pose, from: Pose, h: HeadingFrame, state: string, t: number) {
     if (h.fresh || Math.abs(h.spin) > 1e-5 || Math.abs(h.step.z) > 0.01) return;
+    const ceiling = last.seat.z + h.distance / 3;
+    // A reversal cancels the old landing immediately. Give the new gait
+    // both boots now, but keep the same rise limit as a continuing jog.
+    if (state === 'jog' && (h.step.x >= 0 || Math.abs(h.step.y) > 1e-5)) this.leaving = true;
+    if (this.leaving) {
+      if (state !== 'jog' || p.seat.z <= ceiling) return;
+      moveSeat(p, p.seat.x, ceiling);
+      return { pose: p, carry: true };
+    }
     if (state === 'jog') {
-      if (h.step.x >= 0 || Math.abs(h.step.y) > 1e-5) return;
       this.distance -= h.step.x;
       if (Math.abs(this.distance - this.span) < 1e-8) this.distance = this.span;
       const extra = this.distance - this.span;
@@ -153,7 +162,7 @@ export class RightStep {
         settle(p);
         this.pushOff ??= last.feet[1];
         p.feet[1] = strideTo(this.pushOff, p.feet[1], flight, 0.055);
-        const rise = Math.min(p.seat.z, last.seat.z + h.distance / 3);
+        const rise = Math.min(p.seat.z, ceiling);
         moveSeat(p, mix(last.seat.x, p.seat.x, ease(0, 0.8, flight)), rise);
         return { pose: p, carry: true };
       }
