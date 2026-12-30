@@ -361,7 +361,7 @@ MCP 클라이언트에서는 저장소 루트에서 `pnpm run --silent mcp`를 s
 
 `pnpm run play tools/play/scenarios/eclipse.json`은 저장 호환용 1장 등반 지형과 시드 2026에서 첫 구역 3콤보 → 선돌지기 → 중간 비석 강화 → 문 앞 비석 → 그늘바람 → 장 종료 → 보상 장착과 검은돌가 이동을 재현합니다. `eclipse-fall.json`은 문 밖에서 메아리를 회수해 재도전합니다.
 
-일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 [현행 로드맵](docs/03_roadmap-and-implementation-notes.md)에 반영합니다. GitHub 이슈와 PR은 새로 열지 않습니다. main에서 `git pull --ff-only`로 최신 플레이 가능본을 받으세요.
+일반 검증은 [플레이 스킬](.agents/skills/eotbit-play/SKILL.md), 실패 비교는 [재생 스킬](.agents/skills/eotbit-replay/SKILL.md)을 따릅니다. 사람의 플레이 피드백은 [현행 로드맵](docs/03_roadmap-and-implementation-notes.md)에 반영합니다. GitHub 이슈와 PR은 새로 열지 않습니다. main에서 `git pull --ff-only`로 최신 플레이 가능본을 받으세요. 전체 과제가 남아도 분리 검증과 독립 승인을 마친 부분은 먼저 반영합니다.
 
 ### 탐색 경로와 과거 측정 기록
 
