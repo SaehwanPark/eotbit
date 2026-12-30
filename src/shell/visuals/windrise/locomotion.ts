@@ -222,7 +222,7 @@ export class Locomotion {
           aim: mix(start.aim, boot.aim, k),
         };
       }
-      this.side.apply(p, last, lateral, h.distance);
+      this.side.apply(p, last, lateral, h.distance, time === entryTicks);
     } else if (plant) {
       // Receive the charge over the lower boot. Do not exchange the feet
       // under a raised blade just to match the static right-foot lead.

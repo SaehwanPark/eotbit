@@ -360,6 +360,16 @@ describe('바람마루 새 검사', () => {
         }
       }
       const dx = pose.feet[0].x - last.feet[0].x;
+      if (t >= 7 && t <= 14) {
+        // The rear knee folds through the first strike without overtaking
+        // the root by a whole step of travel in one drawing.
+        expect(Math.abs(dx)).toBeLessThan(Math.abs(world.x - x));
+      }
+      if (t === 73) {
+        // While the planted toe stays behind, the free knee gathers in.
+        expect(Math.abs(pose.feet[1].x)).toBeLessThan(Math.abs(last.feet[1].x));
+        expect(marks.has('L')).toBe(true);
+      }
       if (t === 25) {
         // The root has already turned, while the returning boot is still closing.
         expect(world.x).toBeLessThan(x);

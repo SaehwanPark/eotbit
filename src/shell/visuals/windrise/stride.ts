@@ -180,7 +180,7 @@ function lateralFoot(side: Side, phase: number, direction: number): Foot {
           ? [release, -0.035, 0.17, 0.35, 0.4, 0.34, 0.35, 0.485, reach]
           : [release, 0.51, 0.38, 0.32, 0.36, 0.4, 0.25, 0.045, reach],
       );
-    boot.clearance = path(u, [0, 0.063, 0.112, 0.128, 0.105, 0.074, 0.052, 0.034, 0]);
+    boot.clearance = path(u, [0, 0.047, 0.09, 0.112, 0.092, 0.061, 0.04, 0.026, 0]);
     boot.pitch = path(u, [toe, 32, 29, 21, 14, 8, 3, heel, heel]);
   }
   const offset = roll(boot, side);
@@ -207,8 +207,8 @@ export function pacePose(
   const compress = 0.5 + 0.5 * Math.cos(tau * (stamp - sink));
   // The pelvis crosses onto the loaded hip before the chest follows.
   // Release through the toes, leaving the weapon briefly behind the rise.
-  const high = lateral ? 0.967 : sprint ? 1.043 : guard ? 0.958 : 1.004;
-  const bob = guard ? -0.028 * compress : -compress * (sprint ? 0.121 : 0.077);
+  const high = lateral ? 0.95 : sprint ? 1.043 : guard ? 0.958 : 1.004;
+  const bob = guard ? -0.028 * compress : -compress * (sprint ? 0.121 : lateral ? 0.06 : 0.077);
   const p = guard ? study('guard') : lowCarry();
   p.power += run * 0.15;
   p.seat.set(-(sprint ? 0.049 : 0.054) * sway, -0.016 * hit - 0.022 * run, high + bob);
