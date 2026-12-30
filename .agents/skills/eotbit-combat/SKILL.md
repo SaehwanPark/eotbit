@@ -5,7 +5,7 @@ description: 엇빛의 흑백 전환, 막기·쳐내기, 해방, 처치 콤보�
 
 # 한 번의 공방 추적
 
-> **현재 작업 · 2026-12-29** · [옆걸음과 막기](../../../docs/graphics/step-study.md)의 대표 비교를 통과했다. 다음 검토 범위는 [M4 지상 이동과 전환](../../../docs/graphics/motion-reference.md)이다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
+> **현재 작업 · 2026-12-29** · [옆걸음과 막기](../../../docs/graphics/step-study.md)의 대표 비교를 통과했다. [M4 지상 이동과 전환](../../../docs/graphics/motion-reference.md#m4-대표-경로-승인)은 대표 경로에 한해 구현과 검수를 마쳤다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
 
 [GDD 2~4절](../../../docs/01_project-proposal-gdd.md)에서 해당 규칙을 찾고 [아키텍처 2·4절](../../../docs/02_technical-architecture.md)과 대조한다.
 
