@@ -17,6 +17,7 @@ type Impact = {
   drawn: boolean;
   gather?: boolean;
   onGuard?: (out: Vector3) => Vector3;
+  shotHit?: 'single' | 'successive' | 'residual';
   struck?: { normal: Vector3; follow: ReturnType<Receiver['reflection']> };
 };
 
@@ -186,6 +187,19 @@ export function impulse(
         ? { struck: { normal: normal.clone(), follow: r.reflection(focus) } }
         : {}),
     };
+    if (e.type === 'HIT' && e.source === 'projectile' && e.shot) {
+      hit.shotHit = 'single';
+      // Compare the moving patches, not the sparks left behind in world space.
+      // Only a fresh, nearby impact can take over the highlight.
+      for (const prior of live) {
+        if (!prior.shotHit || !prior.struck || prior.tick >= tick || tick - prior.tick > 4)
+          continue;
+        if (prior.struck.normal.dot(normal) <= 0) continue;
+        if (prior.struck.follow(afterglow).distanceTo(focus) > 0.4) continue;
+        prior.shotHit = 'residual';
+        hit.shotHit = 'successive';
+      }
+    }
     if (touchesGuard) lastGuard = hit;
     live.push(hit);
   }
@@ -219,21 +233,27 @@ export function impulse(
     const at = struck ? struck.follow(afterglow).addScaledVector(struck.normal, 0.057) : hit.at;
     const fade = 1 - age / 11;
     if (fade <= 0 || age < 0) return;
-    const intensity = fade * (hit.drawn ? 0.81 + 0.19 * fade : fade) * strength;
+    // Keep the original lifetime and free chips. Cool just the old reflection.
+    const residual = hit.shotHit === 'residual';
+    const intensity =
+      fade * (hit.drawn ? 0.81 + 0.19 * fade : fade) * strength * (residual ? 0.26 : 1);
     const dark = hue === 'black';
-    spray.flare(at, hue, (hit.drawn ? 0.45 : 0.34) * strength, 0.98 * intensity);
+    spray.flare(at, hue, (hit.drawn ? 0.45 : residual ? 0.21 : 0.34) * strength, 0.98 * intensity);
     if (hue === 'gold') light.amber(at, intensity * 1.321, 0.18);
     else light.light(at, dark, intensity * 1.471, 0.19);
     if (struck) {
       // A short, coloured reflection travels back along the incident
       // side. Only an absorption conducts through the field to the hilt.
-      const side = struck.normal.dot(r.right);
+      // On a second hit let the new incident normal lead the split instead
+      // of sweeping both reflections along the same lateral edge.
+      const successive = hit.shotHit === 'successive';
+      const side = struck.normal.dot(r.right) * (successive ? 0.26 : 1);
       const t = age / 11;
       // Split the shell outwards on the struck side. Its short reflection
       // rakes across the edge of the plate while the hot chips fly free.
       from
         .copy(at)
-        .addScaledVector(struck.normal, 0.14 + 0.24 * t)
+        .addScaledVector(struck.normal, (successive ? 0.34 : 0.14) + 0.24 * t)
         .addScaledVector(r.right, side * (0.21 + 0.33 * t));
       from.y += 0.09 + t * 0.18;
       light.light(from, dark, intensity * 1.84, 0.155, at);
