@@ -1,3 +1,4 @@
+import { ForwardTransfer } from './forward';
 import type { ShotContact } from '../../../simulation/events';
 import type { World } from '../../../simulation/worldRuntime';
 import { stagger, kneel, drop } from './collapse';
@@ -114,6 +115,11 @@ export class WindMotion {
         this.opening = undefined;
       }
       if (!stance) this.steps.reset();
+      this.steps.forward =
+        (previous === 'sprint' && state === 'jog') ||
+        (previous?.startsWith('DODGE') && state === 'sprint')
+          ? new ForwardTransfer()
+          : undefined;
     }
     // A click in midair changes the upper-body key, never the jump clock.
     if (f.airborne) this.takeoff ??= this.key;
