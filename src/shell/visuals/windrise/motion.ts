@@ -19,6 +19,7 @@ import { settle } from './legs';
 
 type Transition = { tick: number; from: Pose };
 type Key = Transition & {
+  sprintShot: boolean;
   plungeStop: boolean;
   plungePush: boolean;
   push?: ReturnType<typeof lockedPush>;
@@ -153,6 +154,7 @@ export class WindMotion {
         from.feet.every((b) => !b.clearance) &&
         from.feet[1].y < -0.2;
       this.key = {
+        sprintShot: previous === 'sprint' && action.kind === 'RELEASE_RANGED' && !f.airborne,
         plungeStop,
         plungePush,
         state,
@@ -220,6 +222,7 @@ export class WindMotion {
     // Releasing the movement key at touchdown starts a new gait but
     // must not discard the landing boot or restart the compression.
     if (this.landing) land(p, this.landing.from, world, tick - this.landing.tick);
+    if (this.key.sprintShot) this.steps.brakeShot(from, p, time + 1);
     if (this.key.plungeStop) catchPlunge(p, from, time + 1);
     if (this.key.plungePush && last) pushFromPlunge(p, last, h, time);
     const planned =

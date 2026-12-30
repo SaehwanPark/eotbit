@@ -205,6 +205,12 @@ export class Locomotion {
     this.side.reset();
   }
 
+  // The cast holds the previous foot marks. Out of a sprint the leading
+  // boot can still be airborne, so finish the braking step under the cast.
+  brakeShot(from: Pose, p: Pose, t: number) {
+    stop(from, p, t, brakeStep(from, this.travel), p.seat.clone(), undefined, undefined);
+  }
+
   pose(
     world: World,
     h: HeadingFrame,
