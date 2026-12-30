@@ -4,6 +4,11 @@ import { hazards } from '../../../domain/combat/constants';
 import type { World } from '../../../simulation/worldRuntime';
 import { HZ } from '../../../simulation/fixedLoop';
 
+export function hasExpandedCrown(world: World) {
+  const layout = world.field?.layout;
+  return layout?.stageId === 1 && layout.generatorVersion === plainVersion;
+}
+
 export function openingCycle(world: World) {
   const field = world.field;
   if (
@@ -160,10 +165,8 @@ export class Bearing {
     // Leave the space between the six orbiting stones open on approach.
     // Once the first beam fires, its port stays dated to this cycle even
     // after it switches off. Do not reopen the wings during the rush.
-    const waiting =
-      !active &&
-      world.field!.layout.stageId === 1 &&
-      world.field!.layout.generatorVersion === plainVersion;
+    const expandedCrown = hasExpandedCrown(world);
+    const waiting = !active && expandedCrown;
     const spread = waiting
       ? ease(world.z - boss.z, 56, 32)
       : opening && !broken && !charging && (beam || ray.firesAt <= clock.since)
@@ -173,6 +176,7 @@ export class Bearing {
     const entering = opening && !charging && !broken && !beam && elapsedAtGate < firstFan + 20;
     return {
       ...shots,
+      expandedCrown,
       threshold: entering ? threshold(elapsedAtGate) : quiet,
       cover: waiting ? spread : entering ? 1 - ease(elapsedAtGate, firstFan + 3, firstFan + 20) : 0,
       opening,

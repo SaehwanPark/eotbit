@@ -78,11 +78,12 @@ function plate(c: StoneCue, pivot: Vector3, s: number, h: number) {
     // The longer crown swings out on its shoulder with less upward travel.
     // Keep the lower points either side of the fixed low port.
     const crown = h > 0;
+    const crownLift = c.expandedCrown ? 0.17 : 0.5;
     local.premultiply(
       move(
         s * rise * (crown ? 0.31 : 0.19),
         0.16 * rise + 0.112 * impact,
-        (crown ? 0.17 : 0.054) * rise + (crown ? 0.053 : 0.022) * impact,
+        (crown ? crownLift : 0.054) * rise + (crown ? 0.053 : 0.022) * impact,
       ).multiply(turn(pivot, roll(s * h * rise * (crown ? 0.388 : 0.114)))),
     );
   }
@@ -213,7 +214,7 @@ function satellite(
   const stone = spill(rest, pivot, part, side, fall);
   // On the first checked rush the long east point sweeps past the loose
   // wedge. Let it clear the shoulder before it settles on its old mark.
-  if (!west && wedge && age !== null)
+  if (c.expandedCrown && !west && wedge && age !== null)
     stone.premultiply(move(0.36 * arrestPulse(c, 16, 23, 9), 0, 0));
   if (west && !wedge && carry > 0)
     stone.premultiply(move(-0.296 * arrestPulse(c, 16, 24, 9), 0, 0));
