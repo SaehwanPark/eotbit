@@ -9,6 +9,7 @@ type Sole = {
   phase: number;
   off: number;
   plant?: { at: Vector3; delay: number; release: number };
+  entry?: { at: Vector3; lift: number; roll: number; gap: number; offset: number };
 };
 export type Floor = (x: number, z: number) => number;
 export class Steps {
@@ -70,6 +71,29 @@ export class Steps {
   height(local: Vector3) {
     const p = local.clone().applyAxisAngle(up, this.bearing).add(this.at);
     return MathUtils.clamp(this.ground(p.x, p.z) - this.at.y, -0.117, 0.117);
+  }
+  // Keep a separate world-space snapshot while step() continues underneath.
+  windup(
+    name: string,
+    home: Vector3,
+    age: number,
+    motion: { target: Vector3; lift: number; roll: number },
+  ) {
+    const sole = this.soles.get(name)!;
+    if (age === 0) {
+      const { target, lift, roll } = motion;
+      const at = target.clone().applyAxisAngle(up, this.bearing).add(this.at);
+      const gap = target.y - this.height(target) - home.y;
+      const offset = Math.hypot(target.x - home.x, target.z - home.z);
+      sole.entry = { at, lift, roll, gap, offset };
+    }
+    const entry = sole.entry;
+    if (!entry) return;
+    const local = entry.at.clone().sub(this.at).applyAxisAngle(up, -this.bearing);
+    return { ...entry, local };
+  }
+  entryGap(name: string) {
+    return this.soles.get(name)?.entry?.gap ?? Infinity;
   }
   // Keep a contact separate from the normal stride. The next stride
   // continues underneath it and can take over when pursuit resumes.

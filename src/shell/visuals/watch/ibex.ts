@@ -34,12 +34,47 @@ export function beat(age: number) {
   return { raise, sink, strike };
 }
 
+// Let the raised diagonal land before the loaded pair changes its footing.
+// Coordinates are converted back from the field each tick, including during aim.
+function gather(
+  g: Steps,
+  end: string,
+  home: Vector3,
+  motion: ReturnType<Steps['step']>,
+  age: number,
+  front: boolean,
+  raise: number,
+) {
+  const entry = g.windup(end, home, age, motion);
+  if (!entry) return raise;
+  const { local, gap, lift, roll } = entry;
+  const distance = Math.hypot(local.x - home.x, local.z - home.z);
+  const airborne = gap > 0.003;
+  // Unload the trailing foreleg as the chest rises. A planted hind hoof
+  // takes a low gathering step after its partner has accepted the load.
+  // In double support gather one hind hoof at a time. Both entry samples
+  // are available on the first tick after the warning.
+  const early = airborne || (age > 0 && end === 'HindhoofR' && g.entryGap('HindhoofL') <= 0.003);
+  const start = early ? 0 : front ? 8 : 4;
+  const finish = early ? 4 : front ? 15 : 8;
+  const t = Math.max(ramp(age, start, finish), ramp(distance, 0.38, 0.56));
+  const arc = Math.sin(Math.PI * t) * Math.min(1, distance / 0.2);
+  const clearance = gap * (1 - t) + arc * (airborne ? 0.018 : front ? 0 : 0.046);
+  const target = motion.target.copy(local).lerp(home, t);
+  target.y = home.y + g.height(target) + clearance;
+  motion.roll = roll * (1 - t);
+  motion.lift = lift * (1 - t) + (front ? 0 : arc * 0.22);
+  return front && !airborne
+    ? raise * (1 - ramp(entry.offset, 0.02, 0.15) * (1 - ramp(age, 8, 15)))
+    : raise;
+}
+
 function stance(j: Joints, g: Steps, a: Action, s: Sign, front: boolean, leaving: number) {
   const upper = limb(front ? 'Scapula' : 'Haunch', s);
   const second = limb(front ? 'Cannon' : 'Shank', s);
   const third = limb(front ? 'Knee' : 'Hock', s);
   const end = limb(front ? 'Forehoof' : 'Hindhoof', s);
-  const { raise } = beat(a.wind);
+  let { raise } = beat(a.wind);
   const rest = j.rest(end);
   const diagonal = (front ? 0 : 0.5) + (s > 0 ? 0.5 : 0);
   const age = a.brake ?? Infinity;
@@ -49,6 +84,9 @@ function stance(j: Joints, g: Steps, a: Action, s: Sign, front: boolean, leaving
   if (bounding && !front) rest.z += 0.133 * (a.rushing ? 1 : 1 - ramp(age, 0, 9));
   const brace = ramp(a.wind, 0, 6) * (1 - ramp(a.wind, 33, 46));
   const motion = g.step(end, rest, shift, 1 - brace * (1 - leaving));
+  if (a.wind >= 0 && a.wind < 15 && age - a.wind >= 26 && !a.rushing) {
+    raise = gather(g, end, j.rest(end), motion, a.wind, front, raise);
+  }
   const target = motion.target;
   if (age < 26) {
     const home = j.rest(end);
