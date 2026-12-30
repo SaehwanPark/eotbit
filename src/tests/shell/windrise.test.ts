@@ -224,55 +224,58 @@ describe('바람마루 새 검사', () => {
     expect(Math.min(...fan)).toBeLessThan(-0.01);
     expect(Math.max(...fan)).toBeGreaterThan(0.01);
   });
-  it('오른발로 첫걸음을 받은 뒤 제동과 막기에서 지지점을 유지한다', () => {
-    for (const guard of [false, true]) {
-      const actor = new WindMotion();
-      const input = new Controls();
-      const world = new World(2026, () => {}, 'field');
-      actor.step(world);
-      const marks = new Map<string, Vector3>();
-      input.set(control.right, true);
-      const press = 14;
-      let beforeGuard = 0;
-      for (let t = 1; t <= 30; t++) {
-        if (t === 7) input.set(control.right, false);
-        if (guard && t === press) input.set(control.guard, true);
-        world.advance(input);
-        const frame = actor.step(world);
-        const { pose, face } = frame;
-        expect(face).toBeCloseTo(world.yaw);
-        if (!guard || t < press) expectLowCarry(frame);
-        else {
-          expectJoinedHands(frame.frames);
-          expect(world.fighter.action.kind).toBe('GUARD');
-          if (t === press) expect(pose.grip.z).toBeGreaterThan(beforeGuard);
-          if (t === press + 7) {
-            const goal = study('guard');
-            bar(goal, false);
-            expect(pose.sword.angleTo(goal.sword)).toBeLessThan(1e-6);
-            expect(pose.grip.distanceTo(goal.grip)).toBeLessThan(1e-5);
+  it.each([control.right, control.left])(
+    '횡이동 %i 첫걸음 뒤 제동과 막기에서 지지점을 유지한다',
+    (key) => {
+      for (const guard of [false, true]) {
+        const actor = new WindMotion();
+        const input = new Controls();
+        const world = new World(2026, () => {}, 'field');
+        actor.step(world);
+        const marks = new Map<string, Vector3>();
+        input.set(key, true);
+        const press = 14;
+        let beforeGuard = 0;
+        for (let t = 1; t <= 30; t++) {
+          if (t === 7) input.set(key, false);
+          if (guard && t === press) input.set(control.guard, true);
+          world.advance(input);
+          const frame = actor.step(world);
+          const { pose, face } = frame;
+          expect(face).toBeCloseTo(world.yaw);
+          if (!guard || t < press) expectLowCarry(frame);
+          else {
+            expectJoinedHands(frame.frames);
+            expect(world.fighter.action.kind).toBe('GUARD');
+            if (t === press) expect(pose.grip.z).toBeGreaterThan(beforeGuard);
+            if (t === press + 7) {
+              const goal = study('guard');
+              bar(goal, false);
+              expect(pose.sword.angleTo(goal.sword)).toBeLessThan(1e-6);
+              expect(pose.grip.distanceTo(goal.grip)).toBeLessThan(1e-5);
+            }
           }
-        }
-        if (t === press - 1) beforeGuard = pose.grip.z;
-        for (const side of sides) {
-          const boot = pose.feet[side.slot];
-          if (boot.clearance > 0) {
-            marks.delete(side.id);
-            continue;
+          if (t === press - 1) beforeGuard = pose.grip.z;
+          for (const side of sides) {
+            const boot = pose.feet[side.slot];
+            if (boot.clearance > 0) {
+              marks.delete(side.id);
+              continue;
+            }
+            const fixed = new Vector3(boot.x, boot.y, 0).sub(roll(boot, side));
+            const at = point(world, face, fixed);
+            const mark = new Vector3(at.x, 0, at.z);
+            const prev = marks.get(side.id);
+            if (prev) expect(mark.distanceTo(prev)).toBeLessThan(1e-5);
+            marks.set(side.id, mark);
           }
-          const fixed = new Vector3(boot.x, boot.y, 0).sub(roll(boot, side));
-          const at = point(world, face, fixed);
-          const mark = new Vector3(at.x, 0, at.z);
-          const prev = marks.get(side.id);
-          if (prev) expect(mark.distanceTo(prev)).toBeLessThan(1e-5);
-          marks.set(side.id, mark);
+          expect(marks.size).toBeGreaterThan(0);
+          if (t === 7) expect([...marks.keys()]).toEqual([key === control.right ? 'R' : 'L']);
+          if (t === 30) expect(marks.size).toBe(2);
         }
-        expect(marks.size).toBeGreaterThan(0);
-        if (t === 6) expect([...marks.keys()]).toEqual(['R']);
-        if (t === 30) expect(marks.size).toBe(2);
       }
-    }
-  });
+    },
+  );
 
   it('첫걸음 도중 놓으면 공중 제동을 쓰고 계속 달리면 기존 발소리에 복귀한다', () => {
     for (const held of [false, true]) {

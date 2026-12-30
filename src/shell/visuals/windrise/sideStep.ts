@@ -3,7 +3,18 @@ import { bar } from './brace';
 import type { HeadingFrame } from './heading';
 import { hipOffset, legs } from './joints';
 import { ankle, settle } from './legs';
-import { blend, ease, mix, rotation, sides, travel, Z, type Foot, type Pose } from './pose';
+import {
+  blend,
+  ease,
+  mix,
+  rotation,
+  sides,
+  travel,
+  Z,
+  type Foot,
+  type Pose,
+  type Side,
+} from './pose';
 import { rock, strideTo } from './stance';
 
 const rollAngle = 30;
@@ -15,14 +26,14 @@ const recovery = 11;
 
 // Keep some knee bend at toe-off. Measure the remaining lateral reach
 // from the current stance, including the fore/aft separation of the feet.
-function room(from: Pose) {
-  const hip = hipOffset(rotation(from.hips), 0);
-  const boot = ankle(rock(from.feet[0], sides[0], rollAngle));
-  const leg = legs[0]!;
+function room(from: Pose, rear: Side) {
+  const hip = hipOffset(rotation(from.hips), rear.slot);
+  const boot = ankle(rock(from.feet[rear.slot], rear, rollAngle));
+  const leg = legs[rear.slot]!;
   const radius = leg.upper + leg.lower - 0.017;
   const dy = boot.y - from.seat.y - hip.y;
   const dz = boot.z - receiveHeight - hip.z;
-  return Math.sqrt(Math.max(0, radius ** 2 - dy ** 2 - dz ** 2)) - (boot.x - hip.x);
+  return Math.sqrt(Math.max(0, radius ** 2 - dy ** 2 - dz ** 2)) - rear.sign * (boot.x - hip.x);
 }
 
 function moveSeat(p: Pose, x: number, z: number) {
@@ -52,7 +63,10 @@ function raiseGuard(p: Pose, from: Pose, velocity: Vector3, t: number) {
   // between the actual two bearings while the wrists retain their roll.
   upper.grip.y -= 0.065 * lift;
   upper.grip.x -= 0.018 * lift;
-  const aim = arc(travel(Z, from.sword), travel(Z, goal.sword), s);
+  // Ease the blade more at both ends without retiming the hands or
+  // speeding up the midpoint. The correction and its slope vanish there.
+  const bearing = s + 2.5 * (u * (1 - u)) ** 2 * (2 * u - 1) ** 3;
+  const aim = arc(travel(Z, from.sword), travel(Z, goal.sword), bearing);
   upper.sword.premultiply(new Quaternion().setFromUnitVectors(travel(Z, upper.sword), aim));
   for (const { slot } of sides) {
     const arm = upper.arms[slot];
@@ -66,7 +80,7 @@ function raiseGuard(p: Pose, from: Pose, velocity: Vector3, t: number) {
 
 // Only the opening push from a settled free stance belongs to this plan.
 // The normal stride clock and its footfall events keep running underneath.
-export class RightStep {
+export class SideStep {
   private distance = 0;
   private leaving = false;
   private readonly seatVelocity = new Vector3();
@@ -77,63 +91,73 @@ export class RightStep {
 
   static begin(from: Pose, h: HeadingFrame) {
     if (
-      h.step.x > -0.05 ||
+      Math.abs(h.step.x) < 0.05 ||
       Math.abs(h.step.y) > 1e-5 ||
       from.feet.some((f) => f.clearance > 0 || Math.abs(f.pitch) > 1)
     )
       return;
-    const step = -h.step.x;
+    const step = Math.abs(h.step.x);
+    const lead = h.step.x > 0 ? sides[0] : sides[1];
+    const rear = h.step.x > 0 ? sides[1] : sides[0];
     // Round down to a reachable contact, without looking ahead to the release.
-    const span = Math.floor((room(from) + hipLag) / step) * step;
+    const span = Math.floor((room(from, rear) + hipLag) / step) * step;
     if (span < 3 * step || span > 0.55) return;
-    return new RightStep(from, span, step);
+    return new SideStep(from, span, step, lead, rear);
   }
 
   private constructor(
     private readonly start: Pose,
     private readonly span: number,
     private readonly step: number,
+    private readonly lead: Side,
+    private readonly rear: Side,
   ) {
     this.landing = {
-      ...start.feet[1],
-      x: -span - leadReach,
+      ...start.feet[lead.slot],
+      x: lead.sign * (span + leadReach),
       y: 0.02,
-      yaw: -11,
-      aim: -14,
+      yaw: lead.sign * 11,
+      aim: lead.sign * 14,
       pitch: 0,
     };
-    this.trailing = rock(start.feet[0], sides[0], rollAngle);
+    this.trailing = rock(start.feet[rear.slot], rear, rollAngle);
   }
 
   private push(p: Pose) {
     const u = this.distance / this.span;
     const lag = hipLag * (1 - Math.exp(-this.distance / 0.205)) + 0.024 * ease(0.78, 1.26, u);
-    moveSeat(p, lag, mix(this.start.seat.z, receiveHeight, ease(0, 1, u)));
-    const right = strideTo(this.start.feet[1], this.landing, u, 0.042);
-    right.x += this.distance;
-    p.feet[1] = right;
-    const left = rock(this.start.feet[0], sides[0], rollAngle * ease(0, 1, u));
-    left.x += this.distance;
-    p.feet[0] = left;
+    moveSeat(p, this.rear.sign * lag, mix(this.start.seat.z, receiveHeight, ease(0, 1, u)));
+    const front = strideTo(this.start.feet[this.lead.slot], this.landing, u, 0.042);
+    front.x += this.rear.sign * this.distance;
+    p.feet[this.lead.slot] = front;
+    const back = rock(this.start.feet[this.rear.slot], this.rear, rollAngle * ease(0, 1, u));
+    back.x += this.rear.sign * this.distance;
+    p.feet[this.rear.slot] = back;
   }
 
   private recover(p: Pose, elapsed: number) {
-    const left = { ...this.trailing, x: this.trailing.x + this.distance };
-    const target = { ...this.start.feet[0], x: 0.218, y: 0.1, yaw: 16, pitch: 0 };
+    const back = { ...this.trailing, x: this.trailing.x + this.rear.sign * this.distance };
+    const target = {
+      ...this.start.feet[this.rear.slot],
+      x: this.rear.sign * 0.218,
+      y: 0.1,
+      yaw: this.rear.sign * 16,
+      pitch: 0,
+    };
     const phase = elapsed + 0.82 * Math.sin(Math.PI * Math.min(1, elapsed / 5));
-    p.feet[0] = strideTo(left, target, phase / recovery, 0.077);
+    p.feet[this.rear.slot] = strideTo(back, target, phase / recovery, 0.077);
   }
 
   private stop(p: Pose, from: Pose, t: number) {
     const load = ease(0, 5, t) * (1 - ease(5, 15, t));
     const dip = ease(0, 2.5, t) * (1 - ease(2.5, 9, t));
-    const x = from.seat.x * Math.exp(-0.6 * t) - 0.035 * load;
+    const x = from.seat.x * Math.exp(-0.6 * t) + this.lead.sign * 0.035 * load;
     // stop() already has a full stride's compression. Use only its settled
     // endpoint. The opening step has already absorbed the drop on contact.
     const rise = mix(from.seat.z, this.start.seat.z, ease(1, 15, t));
     const z = mix(rise, p.seat.z, ease(11, 16, t)) - 0.026 * dip;
     moveSeat(p, mix(x, p.seat.x, ease(9, 16, t)), z);
-    p.feet[1] = { ...from.feet[1] };
+    p.feet[this.lead.slot] = { ...from.feet[this.lead.slot] };
     this.recover(p, (this.distance - this.span) / this.step + t);
   }
 
@@ -142,26 +166,27 @@ export class RightStep {
     const ceiling = last.seat.z + h.distance / 3;
     // A reversal cancels the old landing immediately. Give the new gait
     // both boots now, but keep the same rise limit as a continuing jog.
-    if (state === 'jog' && (h.step.x >= 0 || Math.abs(h.step.y) > 1e-5)) this.leaving = true;
+    if (state === 'jog' && (h.step.x * this.lead.sign <= 0 || Math.abs(h.step.y) > 1e-5))
+      this.leaving = true;
     if (this.leaving) {
       if (state !== 'jog' || p.seat.z <= ceiling) return;
       moveSeat(p, p.seat.x, ceiling);
       return { pose: p, carry: true };
     }
     if (state === 'jog') {
-      this.distance -= h.step.x;
+      this.distance += this.lead.sign * h.step.x;
       if (Math.abs(this.distance - this.span) < 1e-8) this.distance = this.span;
       const extra = this.distance - this.span;
       if (extra > toeOff) {
         // Leave the actual plant in an arc. Join the running rhythm in
         // flight, without rescheduling its next contact or sound.
         const flight = (extra - toeOff) / this.span;
-        if (flight >= 1 || !p.feet[1].clearance) return;
+        if (flight >= 1 || !p.feet[this.lead.slot].clearance) return;
         // Keep the regular stride's reachable height, even while the
         // returning foot still travels closer to the body.
         settle(p);
-        this.pushOff ??= last.feet[1];
-        p.feet[1] = strideTo(this.pushOff, p.feet[1], flight, 0.055);
+        this.pushOff ??= last.feet[this.lead.slot];
+        p.feet[this.lead.slot] = strideTo(this.pushOff, p.feet[this.lead.slot], flight, 0.055);
         const rise = Math.min(p.seat.z, ceiling);
         moveSeat(p, mix(last.seat.x, p.seat.x, ease(0, 0.8, flight)), rise);
         return { pose: p, carry: true };
@@ -171,28 +196,33 @@ export class RightStep {
     } else if (state === 'rest') {
       // On an earlier release the lead is still in flight. Leave both
       // the catch and the support boot to the ordinary directional stop.
-      if (this.pushOff || from.feet[1].clearance || t > 16) return;
+      if (this.pushOff || from.feet[this.lead.slot].clearance || t > 16) return;
       this.stop(p, from, t);
-    } else if (state === 'brace' && t <= 8 && from.feet[0].clearance && !from.feet[1].clearance) {
+    } else if (
+      state === 'brace' &&
+      t <= 8 &&
+      from.feet[this.rear.slot].clearance &&
+      !from.feet[this.lead.slot].clearance
+    ) {
       // gather() owns the foot exchange. Retain the recovering boot's
       // incoming velocity until it reaches its new mark.
       if (t < 6 && this.previousBoot) {
-        const f = from.feet[0];
+        const f = from.feet[this.rear.slot];
         const u = t / 6;
         const factor = t * (1 - u) ** 2;
         const down = Math.min(0, f.clearance - this.previousBoot.clearance);
         if (down < 0) {
           // A boot already descending should not start another high arc.
-          p.feet[0].clearance =
+          p.feet[this.rear.slot].clearance =
             f.clearance * (1 - ease(0, 1, u)) + factor * Math.max(down, -f.clearance / 2);
         }
         for (const k of ['x', 'y', 'pitch'] as const)
-          p.feet[0][k] += (f[k] - this.previousBoot[k]) * factor;
+          p.feet[this.rear.slot][k] += (f[k] - this.previousBoot[k]) * factor;
       }
       return { pose: raiseGuard(p, from, this.seatVelocity, t), carry: false };
     } else return;
     this.seatVelocity.subVectors(p.seat, last.seat);
-    this.previousBoot = last.feet[0];
+    this.previousBoot = last.feet[this.rear.slot];
     return { pose: p, carry: false };
   }
 }

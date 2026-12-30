@@ -10,7 +10,7 @@ import { Pressure, reignite, type Round } from './brace';
 import { Swivel } from './arms';
 import { meet, receiveStrike, clearGround, cooling } from './contact';
 import { fit } from './fit';
-import { RightStep } from './rightStep';
+import { SideStep } from './sideStep';
 import { groundFeet } from './footing';
 import { settle } from './legs';
 
@@ -21,7 +21,7 @@ type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boo
 export class WindMotion {
   private readonly body = new Heading();
   private readonly steps = new Locomotion();
-  private opening: RightStep | undefined;
+  private opening: SideStep | undefined;
   private twist = new Swivel();
   private resistance = new Pressure();
   private owner: World['fighter'] | undefined;
@@ -97,7 +97,7 @@ export class WindMotion {
       const plant = state === 'brace' && braking && !!this.round && tick - this.round.tick < 16;
       this.key = { state, tick: last ? tick : tick - 40, from, braking, plant };
       if (previous === 'rest' && state === 'jog' && !this.landing && !world.locked) {
-        this.opening = RightStep.begin(from, h);
+        this.opening = SideStep.begin(from, h);
         if (this.opening) this.steps.reset();
       } else if (
         !(previous === 'jog' && state === 'rest') &&
