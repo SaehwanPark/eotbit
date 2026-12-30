@@ -755,6 +755,34 @@ describe('바람마루 새 검사', () => {
     expect(front!.y).toBeLessThan(rear!.y);
   });
 
+  it('점프 공격 활성 직전에 접근하는 적을 향해 여러 틱에 걸쳐 검을 돌린다', () => {
+    const world = new World(2026, () => {}, 'field', newJourney(2026));
+    world.campaign!.choice = 'start';
+    world.campaign!.opening = false;
+    const input = new Controls();
+    const actor = new WindMotion();
+    let previous: Vector3 | undefined;
+    for (let tick = 1; tick <= 475; tick++) {
+      input.set(control.confirm, tick <= 2);
+      input.set(control.forward, tick >= 3);
+      input.set(control.dodge, tick >= 3 && tick < 240);
+      input.set(control.jump, tick === 445);
+      input.set(control.attack, tick === 469);
+      world.advance(input);
+      if (tick < 440) continue;
+      const { pose, face, frames } = actor.step(world);
+      const axis = new Vector3(0, 0, 1)
+        .applyQuaternion(pose.sword)
+        .applyAxisAngle(new Vector3(0, 0, 1), face);
+      if (tick >= 469 && previous) {
+        expectJoinedHands(frames);
+        expect(axis.angleTo(previous)).toBeLessThan(Math.PI / 4);
+      }
+      previous = axis;
+    }
+    expect(world.fighter.strike?.tick).toBe(475);
+  });
+
   it('점프 공격을 마치고 전진 키를 놓아도 오른발로 받아낸 뒤 상체를 편다', () => {
     const world = new World(2026, () => {}, 'field');
     const input = new Controls();
