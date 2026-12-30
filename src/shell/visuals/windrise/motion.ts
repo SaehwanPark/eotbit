@@ -15,7 +15,7 @@ import { groundFeet } from './footing';
 import { settle } from './legs';
 
 type Transition = { tick: number; from: Pose };
-type Key = Transition & { state: string; braking: boolean; plant: boolean };
+type Key = Transition & { state: string; braking: boolean; plant: boolean; compact: boolean };
 type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boolean };
 
 export class WindMotion {
@@ -95,7 +95,15 @@ export class WindMotion {
       const braking =
         !this.landing && (previous === 'jog' || previous === 'sprint' || previous === 'guard');
       const plant = state === 'brace' && braking && !!this.round && tick - this.round.tick < 16;
-      this.key = { state, tick: last ? tick : tick - 40, from, braking, plant };
+      // Keep the chosen endpoint for this entire stationary guard,
+      // including the ticks after the opening transfer has finished.
+      const compact =
+        state === 'brace' &&
+        previous === 'rest' &&
+        !world.locked &&
+        !this.round &&
+        !!this.opening?.receiving(from);
+      this.key = { state, tick: last ? tick : tick - 40, from, braking, plant, compact };
       if (previous === 'rest' && state === 'jog' && !this.landing && !world.locked) {
         this.opening = SideStep.begin(from, h);
         if (this.opening) this.steps.reset();
@@ -135,6 +143,7 @@ export class WindMotion {
                     tick === this.stepTick,
                     this.key.braking,
                     this.key.plant,
+                    this.key.compact,
                   );
     // Releasing the movement key at touchdown starts a new gait but
     // must not discard the landing boot or restart the compression.

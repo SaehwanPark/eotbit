@@ -248,9 +248,11 @@ describe('바람마루 새 검사', () => {
             expectJoinedHands(frame.frames);
             expect(world.fighter.action.kind).toBe('GUARD');
             if (t === press) expect(pose.grip.z).toBeGreaterThan(beforeGuard);
-            if (t === press + 7) {
+            if (t >= press + 7) {
               const goal = study('guard');
-              bar(goal, false);
+              bar(goal, false, true);
+              expect(pose.grip.x).toBeLessThan(0);
+              expect(new Vector3(0, 0, 1).applyQuaternion(pose.sword).x).toBeGreaterThan(0.57);
               expect(pose.sword.angleTo(goal.sword)).toBeLessThan(1e-6);
               expect(pose.grip.distanceTo(goal.grip)).toBeLessThan(1e-5);
             }

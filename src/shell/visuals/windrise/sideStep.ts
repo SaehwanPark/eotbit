@@ -53,7 +53,7 @@ function arc(a: Vector3, b: Vector3, t: number) {
 
 function raiseGuard(p: Pose, from: Pose, velocity: Vector3, t: number) {
   const goal = blend(from, from, 0);
-  bar(goal, false);
+  bar(goal, false, true);
   const u = t / 8;
   const s = ease(0, 1, u);
   const lift = Math.sin(Math.PI * s);
@@ -174,6 +174,10 @@ export class SideStep {
     this.recover(p, (this.distance - this.span) / this.step + t);
   }
 
+  receiving(from: Pose) {
+    return from.feet[this.rear.slot].clearance > 0 && !from.feet[this.lead.slot].clearance;
+  }
+
   apply(p: Pose, last: Pose, from: Pose, h: HeadingFrame, state: string, t: number) {
     if (h.fresh || Math.abs(h.spin) > 1e-5 || Math.abs(h.step.z) > 0.01) return;
     const ceiling = last.seat.z + h.distance / 3;
@@ -216,12 +220,7 @@ export class SideStep {
       // the catch and the support boot to the ordinary directional stop.
       if (this.pushOff || from.feet[this.lead.slot].clearance || t > 16) return;
       this.stop(p, from, t);
-    } else if (
-      state === 'brace' &&
-      t <= 8 &&
-      from.feet[this.rear.slot].clearance &&
-      !from.feet[this.lead.slot].clearance
-    ) {
+    } else if (state === 'brace' && t <= 8 && this.receiving(from)) {
       // gather() owns the foot exchange. Retain the recovering boot's
       // incoming velocity until it reaches its new mark.
       if (t < 6 && this.previousBoot) {

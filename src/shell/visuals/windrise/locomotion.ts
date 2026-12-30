@@ -122,6 +122,7 @@ export class Locomotion {
     stamp: boolean,
     braking: boolean,
     plant: boolean,
+    compact: boolean,
   ) {
     const { fighter, tick } = world;
     const bracing = fighter.action.kind === 'GUARD';
@@ -135,7 +136,7 @@ export class Locomotion {
     const target = pace
       ? pacePose(pace, this.rhythm.phase, this.travel, this.balance)
       : idle(tick, !!world.locked);
-    if (bracing) bar(target, !!pace);
+    if (bracing) bar(target, !!pace, compact);
     const pivot = Math.abs(h.bias);
     if (pivot > 0) {
       target.seat.z -= 0.105 * pivot;
