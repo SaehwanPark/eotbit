@@ -6,7 +6,7 @@ import type { World } from '../../../simulation/worldRuntime';
 import { stagger, kneel, drop } from './collapse';
 import { Heading, local, rebase } from './heading';
 import { blend, study, type Pose } from './pose';
-import { Locomotion, bound, gait, lockedPush } from './locomotion';
+import { Locomotion, bound, gait, lockedPush, catchPlunge, pushFromPlunge } from './locomotion';
 import { flight, plunge, land } from './air';
 import { cut, release } from './strikes';
 import { Pressure, reignite, unloadGuard, unloadParry, type Round } from './brace';
@@ -19,6 +19,8 @@ import { settle } from './legs';
 
 type Transition = { tick: number; from: Pose };
 type Key = Transition & {
+  plungeStop: boolean;
+  plungePush: boolean;
   push?: ReturnType<typeof lockedPush>;
   ranges?: Map<Enemy, number>;
   state: string;
@@ -39,7 +41,7 @@ export class WindMotion {
   private last: Drawing | undefined;
   private key: Key | undefined;
   private takeoff: Transition | undefined;
-  private landing: Transition | undefined;
+  private landing: (Transition & { plunge: boolean }) | undefined;
   private tick = -Infinity;
   private stepTick = -Infinity;
   private round: Round | undefined;
@@ -81,7 +83,12 @@ export class WindMotion {
     }
     const { action, reaction } = f;
     if (this.round?.tick !== reaction?.tick) this.round = undefined;
-    if (last && this.takeoff && !f.airborne) this.landing = { tick, from: last };
+    if (last && this.takeoff && !f.airborne)
+      this.landing = {
+        tick,
+        from: last,
+        plunge: f.recoveringLanding && f.interruptedPlungeAt !== tick,
+      };
     if (
       f.airborne ||
       action.kind !== 'LOCOMOTION' ||
@@ -128,7 +135,33 @@ export class WindMotion {
         !world.locked &&
         !this.round &&
         !!this.opening?.receiving(from);
-      this.key = { state, tick: last ? tick : tick - 40, from, braking, plant, compact };
+      const plungeStop =
+        state === 'rest' &&
+        previous === 'jog' &&
+        this.landing?.plunge === true &&
+        !f.recoveringLanding &&
+        !from.feet[0].clearance &&
+        from.feet[1].clearance > 0 &&
+        from.feet[1].y < -0.1 &&
+        !h.bias;
+      const plungePush =
+        this.key?.plungeStop === true &&
+        action.kind === 'DODGE' &&
+        !action.isStep &&
+        !world.locked &&
+        Math.cos(action.angle - h.face) > 0.99 &&
+        from.feet.every((b) => !b.clearance) &&
+        from.feet[1].y < -0.2;
+      this.key = {
+        plungeStop,
+        plungePush,
+        state,
+        tick: last ? tick : tick - 40,
+        from,
+        braking,
+        plant,
+        compact,
+      };
       if (previous === 'rest' && state === 'jog' && !this.landing && !world.locked) {
         this.opening = SideStep.begin(from, h);
         if (this.opening) this.steps.reset();
@@ -187,6 +220,8 @@ export class WindMotion {
     // Releasing the movement key at touchdown starts a new gait but
     // must not discard the landing boot or restart the compression.
     if (this.landing) land(p, this.landing.from, world, tick - this.landing.tick);
+    if (this.key.plungeStop) catchPlunge(p, from, time + 1);
+    if (this.key.plungePush && last) pushFromPlunge(p, last, h, time);
     const planned =
       last && !world.locked && !this.landing && !this.round
         ? this.opening?.apply(p, last, from, h, state, time + 1)
@@ -212,7 +247,9 @@ export class WindMotion {
       last &&
       !transfer &&
       (!planned || planned.carry) &&
-      (stance || (action.kind === 'DODGE' && (f.age < 2 || f.age >= action.duration * 0.77)))
+      (stance ||
+        (action.kind === 'DODGE' &&
+          (f.age < (this.key.plungePush ? 1 : 2) || f.age >= action.duration * 0.77)))
     ) {
       const crossing = world.locked ? this.key.push?.(p, last, h) : undefined;
       if (crossing === undefined) this.key.push = undefined;

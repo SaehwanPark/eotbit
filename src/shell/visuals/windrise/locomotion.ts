@@ -410,6 +410,42 @@ export class Locomotion {
   }
 }
 
+// When forward input ends with the right boot already passing the planted
+// left, finish that step before gathering. The hilt settles after the hips.
+export function catchPlunge(p: Pose, from: Pose, t: number) {
+  if (t >= 16) return;
+  const right = from.feet[1];
+  const lead = { ...right, y: Math.min(right.y, -0.27), clearance: 0, pitch: 0 };
+  p.feet[0] = { ...from.feet[0] };
+  p.feet[1] =
+    t <= 3 ? strideTo(right, lead, t / 3, 0) : strideTo(lead, p.feet[1], (t - 8) / 8, 0.06);
+  const weight = ease(0, 4, t) * (1 - ease(4, 13, t));
+  const steel = ease(1, 6, t) * (1 - ease(6, 16, t));
+  p.seat.z -= 0.052 * weight;
+  p.seat.y -= 0.058 * weight;
+  p.ribs.y += 4 * steel;
+  p.grip.z -= 0.043 * steel;
+}
+
+// Roll both planted boots before lifting. Use actual travel so a collision
+// that shortens the bound cannot pull the trailing leg back a second time.
+export function pushFromPlunge(p: Pose, last: Pose, h: HeadingFrame, age: number) {
+  if (age >= 5) return;
+  for (const side of sides) {
+    const slot = side.slot;
+    if (age === 0) {
+      p.feet[slot].clearance = 0;
+      p.feet[slot].pitch = slot === 0 ? 35 : 12;
+      continue;
+    }
+    const prev = rotated(last.feet[slot], h.spin);
+    const start = rock(prev, side, age === 1 ? (slot === 0 ? 52 : 26) : prev.pitch);
+    start.y = Math.min(0.5, start.y - h.step.y);
+    start.x -= h.step.x;
+    p.feet[slot] = strideTo(start, p.feet[slot], age / 5, 0.025);
+  }
+}
+
 // Evasion is a long low bound or a shorter lateral step with target lock.
 // The leading foot catches the weight as the actual displacement winds down.
 export function bound(from: Pose, world: World, h: HeadingFrame) {
