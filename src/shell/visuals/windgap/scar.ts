@@ -2,6 +2,7 @@ import type { Terrain } from '../../../domain/world/terrain';
 import { abutments } from './abutments';
 import { causeway } from './causeway';
 import { cornice, type Shelf } from './crown';
+import { beyond } from './remains';
 import { outliers } from './spurs';
 import { Bed, centreZ, noiseField, ramp } from './range';
 
@@ -158,6 +159,71 @@ function sample(line: Survey, t: number) {
   return [t, a[1] + weight * (b[1] - a[1]), a[2] + weight * (b[2] - a[2])] as const;
 }
 
+// A thick dipping bed breaks off on the west. The lower, more distant
+// east bank exposes the reverse face of the same fault. The inward ends
+// are left ragged so the two lips never form a second gate over the road.
+function headlands(bed: Bed, terrain: Terrain) {
+  const rim = [
+    [8.8, 0.63],
+    [8.3, -1.76],
+    [6.42, -3.52],
+    [3.8, -3.79],
+    [2.26, -3.23],
+    [1.63, -4.14],
+    [-3.6, -4.68],
+    [-7.29, -3.9],
+    [-8.43, -2.7],
+    [-9.18, 0.49],
+    [-8.47, 2.56],
+    [-6.6, 3.36],
+    [-3.53, 3.67],
+    [-2.81, 3.09],
+    [-2.27, 4.07],
+    [1.13, 4.45],
+    [2.45, 3.65],
+    [4.92, 3.41],
+    [5.38, 2.52],
+    [7.46, 2.09],
+  ] as const;
+  // Depth below the turf, fraction of the rim, exposure to skylight.
+  const beds = [
+    [32, 1, 0.42],
+    [6, 0.99, 0.74],
+    [3.04, 0.948, 0.84],
+    [2.46, 0.935, 1],
+    [2.36, 0.844, 0.45],
+    [2.13, 0.84, 0.52],
+    [1.92, 0.892, 0.76],
+    [0.48, 0.877, 0.96],
+    [0.18, 0.851, 1],
+    [0.05, 0.784, 1],
+    [0, 0.46, 1],
+    [0, 0, 1],
+  ] as const;
+  const radius = Math.max(...rim.map(([u, v]) => Math.hypot(u, v)));
+  const split = noiseField(7423);
+  for (const [x, z, side, crest, dip, thickness] of [
+    [-25.6, -226.3, 1, 4.94, 0.232, 1.23],
+    [28, -236.2, -1, 1.86, 0.144, 0.71],
+  ] as const) {
+    if (!beyond(terrain, x, z, radius)) continue;
+    bed.grid(rim.length, beds.length - 1, (i, j) => {
+      const [u, v] = rim[i]!;
+      const [depth, span, light] = beds[j]!;
+      // A vertical cleft follows the same corner through both courses.
+      // Erosion only cuts into the surveyed disc, including at the toe.
+      const cleft = split(x + u * 0.53, v * 0.68);
+      const reach = span * (0.957 + 0.043 * cleft);
+      const dx = u * reach,
+        dz = side * v * reach;
+      const tilt = dip * dx + 0.18 * dz;
+      const fracture = reach * (0.39 * cleft + 0.22 * split(u + x, v - 0.18 * depth));
+      const y = crest - tilt - depth * thickness + fracture;
+      return bed.vertex(x + side * dx, y, z + dz, depth < 0.2 ? 0.83 : 0.04, light);
+    });
+  }
+}
+
 export function shelves(terrain: Terrain) {
   const bed = new Bed();
   const noise = noiseField(81221);
@@ -270,5 +336,6 @@ export function shelves(terrain: Terrain) {
   abutments(bed, terrain);
   cornice(bed, mantle);
   causeway(bed, terrain);
+  headlands(bed, terrain);
   return bed.geometry();
 }
