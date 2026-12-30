@@ -267,6 +267,7 @@ export async function createView(
       drones.onEvent(event);
       shatter.onEvent(event);
       contact.onEvent(event);
+      if (event.type === 'MELEE_HIT' && inPass()) watch?.sweep(event);
       lumen?.onEvent(event, inPass());
       evade.onEvent(event);
       if (event.type === 'FOOTFALL') wind?.footfall(event.tick);

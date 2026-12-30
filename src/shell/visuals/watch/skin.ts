@@ -6,6 +6,7 @@ import {
   type Object3D,
   type Texture,
   type Vector3,
+  Vector4,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -39,6 +40,7 @@ function sight(
   height: number,
   grain: number,
   aiming: { value: number },
+  sweep: Vector4,
   optic: boolean,
 ) {
   m.customProgramCacheKey = () => 'WatchSight';
@@ -48,9 +50,10 @@ function sight(
     shader.uniforms['watchHeight'] = { value: height };
     shader.uniforms['watchGrain'] = { value: grain };
     shader.uniforms['watchAim'] = aiming;
+    shader.uniforms['watchSweep'] = { value: sweep };
     shader.uniforms['watchEye'] = { value: optic };
     shader.fragmentShader =
-      'uniform vec3 watchFighter,watchActor;uniform float watchHeight,watchGrain,watchAim;uniform bool watchEye;\n' +
+      'uniform vec4 watchSweep;uniform vec3 watchFighter,watchActor;uniform float watchHeight,watchGrain,watchAim;uniform bool watchEye;\n' +
       shader.fragmentShader
         .replace(
           '#include <clipping_planes_fragment>',
@@ -79,6 +82,18 @@ function sight(
     `,
         )
         .replace(
+          '#include <emissivemap_fragment>',
+          `
+      #include <emissivemap_fragment>
+      if(watchSweep.w >= 0.) {
+        vec3 across=mat3(viewMatrix)*watchSweep.xyz;
+        float along=dot(here-source,across);
+        float crest=1.-smoothstep(.045,.34,abs(along-mix(-.32,.64,watchSweep.w)));
+        totalEmissiveRadiance*=.12+.88*crest;
+      }
+    `,
+        )
+        .replace(
           '#include <roughnessmap_fragment>',
           `
       #include <roughnessmap_fragment>
@@ -96,6 +111,7 @@ function finish(
   actor: Vector3,
   height: number,
   aiming: { value: number },
+  sweep: Vector4,
 ) {
   const key = part.userData['watchSurface'] as string;
   if (
@@ -114,7 +130,16 @@ function finish(
   const grain = joint ? 0.66 : plate ? (part.userData['watchShape'] === 'Ibex' ? 0.257 : 0.154) : 0;
   const luminous = key === 'Ice' || key === 'Frost' || key === 'Core';
   const optic = part.userData['watchShape'] === 'Iris' && part.userData['watchOption'] !== 'body';
-  sight(m, fighter, actor, height, grain, aiming, luminous && optic);
+  sight(
+    m,
+    fighter,
+    actor,
+    height,
+    grain,
+    aiming,
+    luminous ? new Vector4(0, 0, 0, -1) : sweep,
+    luminous && optic,
+  );
   if (!luminous) {
     const tint = night.get(key);
     if (body === 'black' && tint) m.color.setRGB(0.827 * tint, 0.923 * tint, 1.25 * tint);
@@ -163,6 +188,7 @@ export async function atelier(fighter: Vector3) {
     const root = clone(source);
     const j = new Joints(root);
     const response: ReturnType<typeof finish>[] = [];
+    const sweep = new Vector4(0, 0, 0, -1);
     const aiming = { value: 0 };
     const remove: Object3D[] = [];
     const options = new Set(['body', enemy.polarity, role]);
@@ -179,6 +205,7 @@ export async function atelier(fighter: Vector3) {
             root.position,
             name === 'Warden' ? 1.051 : name === 'Ibex' ? 0.851 : 0,
             aiming,
+            sweep,
           ),
         );
     });
@@ -199,7 +226,7 @@ export async function atelier(fighter: Vector3) {
       aiming.value = telegraph ? 1 : Math.max(release, Math.min(1, focus * 4));
       for (const draw of response) draw(hit, focus, color);
     }
-    return { root, j, light };
+    return { root, j, light, sweep };
   };
 }
 

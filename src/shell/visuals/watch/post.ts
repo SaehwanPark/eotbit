@@ -13,7 +13,7 @@ import {
 import type { EntityId } from '../../../domain/shared/units';
 import type { Field } from '../../../simulation/field/field';
 import type { FieldEnemy } from '../../../simulation/field/fieldEnemy';
-import type { World } from '../../../simulation/worldRuntime';
+import type { GameEvent, World } from '../../../simulation/worldRuntime';
 import type { Scatter } from '../lumen/scatter';
 import type { Radiance } from '../lumen/radiance';
 import type { wetStep } from '../lumen/wetStep';
@@ -48,6 +48,7 @@ type Splash = ReturnType<typeof wetStep>['stamp'];
 function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
   const { j, root, light } = skin;
   const beast = e.spawn.role === 'beast';
+  let sweptAt = -Infinity;
   let checkedAt = -Infinity;
   const g = new Steps((x, z) => {
     const h = field.terrain.getTerrainHeight(x, z);
@@ -68,6 +69,7 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
   function step() {
     const t = w.tick;
     if (t === tick) return;
+    if (t < tick) sweptAt = -Infinity;
     const visible = e.hp > 0 && Math.hypot(w.x - e.x, w.z - e.z) <= 46;
     const start = !root.visible || t !== tick + 1;
     tick = t;
@@ -136,10 +138,16 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
       edge = cuttingEdge(j, root);
       glint = slash;
     }
+    skin.sweep.w =
+      e.lastHit === sweptAt && t >= sweptAt && hit > 0 ? Math.min(1, (t - sweptAt) / 5) : -1;
     light(t, hit, Math.max(charge, slash));
   }
   return {
     step,
+    sweep(tick: number, direction: Vector3) {
+      sweptAt = tick;
+      skin.sweep.set(direction.x, direction.y, direction.z, -1);
+    },
     shine(sky: Radiance, spray: Scatter, eye: Vector3) {
       if (!edge) return;
       const dark = e.polarity === 'black';
@@ -210,6 +218,25 @@ export async function createWatch(scene: Scene, world: World, field: Field) {
         if (e.id === owner && e.spawn.role === 'blade') return walk.check();
       }
       return undefined;
+    },
+    // The blade follows the first contact. Let its reflection travel across
+    // surviving secondary armour without redirecting the impact particles.
+    sweep(hit: Extract<GameEvent, { type: 'MELEE_HIT' }>) {
+      const { action, strike } = world.fighter;
+      if (
+        hit.first ||
+        action.kind !== 'ATTACK' ||
+        action.aerial ||
+        !strike ||
+        strike.tick !== action.firstHit
+      )
+        return;
+      for (const [e, walk] of walkers) {
+        if (e.id !== hit.target || e.hp <= 0) continue;
+        const across = vector().set(hit.x - strike.x, 0, hit.z - strike.z);
+        if (across.lengthSq() > 0.0001) walk.sweep(hit.tick, across.normalize());
+        return;
+      }
     },
     horns(owner: EntityId) {
       for (const [e, walk] of walkers) if (e.id === owner) return walk.horns();
