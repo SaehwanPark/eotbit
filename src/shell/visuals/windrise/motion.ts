@@ -1,6 +1,7 @@
 import { rightBoundExit } from './boundExit';
 import { ForwardTransfer } from './forward';
 import type { ShotContact } from '../../../simulation/events';
+import type { Enemy } from '../../../simulation/enemyRuntime';
 import type { World } from '../../../simulation/worldRuntime';
 import { stagger, kneel, drop } from './collapse';
 import { Heading, local, rebase } from './heading';
@@ -17,7 +18,13 @@ import { groundFeet } from './footing';
 import { settle } from './legs';
 
 type Transition = { tick: number; from: Pose };
-type Key = Transition & { state: string; braking: boolean; plant: boolean; compact: boolean };
+type Key = Transition & {
+  ranges?: Map<Enemy, number>;
+  state: string;
+  braking: boolean;
+  plant: boolean;
+  compact: boolean;
+};
 type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boolean };
 
 export class WindMotion {
@@ -195,7 +202,12 @@ export class WindMotion {
       if (f.strike && f.strike.tick >= f.started && f.now - f.strike.tick < 4) {
         fit(p);
       }
-      meet(p, world, h.face);
+      meet(p, world, h.face, this.key.ranges);
+      if (action.kind === 'ATTACK' && action.aerial && f.now < action.activeAt) {
+        const ranges = (this.key.ranges ??= new Map());
+        for (const enemy of world.enemies)
+          ranges.set(enemy, Math.hypot(enemy.x - world.x, enemy.z - world.z));
+      }
       clearGround(p, world, h.face);
     }
     const result = fit(p, this.twist);
