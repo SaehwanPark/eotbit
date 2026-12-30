@@ -1,3 +1,4 @@
+import { Retreat } from './retreat';
 import { Vector3 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
 import { bar } from './brace';
@@ -56,6 +57,7 @@ function stop(
   t: number,
   step: ReturnType<typeof brakeStep>,
   carriedSeat: Vector3,
+  brakeSpeed: number | undefined,
 ) {
   const { lead, dir, catchAt } = step;
   const back = sides[1 - lead.slot]!;
@@ -81,7 +83,8 @@ function stop(
   const held = front.clearance ? strideTo(front, plant, t / catchAt, 0) : front;
   p.feet[lead.slot] = rock(held, lead, held.pitch * (1 - ease(catchAt, catchAt + 4, t)));
   const start = rear.clearance ? 0 : catchAt;
-  p.feet[back.slot] = strideTo(rear, gather, (t - start) / (14 - start), 0.074);
+  const lift = brakeSpeed === undefined ? 0.074 : Math.max(0, 0.074 - rear.clearance * 0.5);
+  p.feet[back.slot] = strideTo(rear, gather, (t - start) / (14 - start), lift);
 
   const transfer = (peak: number) => ease(0, peak, t) * (1 - ease(peak, peak + 13, t));
   const knee = transfer(catchAt + 2);
@@ -89,7 +92,14 @@ function stop(
   const weapon = transfer(catchAt + 6);
   p.seat.x += (lead.sign * 0.067 + 0.047 * dir.x) * knee;
   p.seat.y += 0.082 * dir.y * knee;
-  p.seat.z -= 0.104 * knee;
+  if (brakeSpeed !== undefined && catchAt === 1) {
+    // Absorb the remaining descent once, then return from the loaded pose.
+    const drop = Math.max(0, Math.min(0.064, from.seat.z - 0.914));
+    const velocity = Math.max(-drop, Math.min(0, brakeSpeed));
+    const u = Math.min(1, t / 4);
+    const low = from.seat.z - drop * ease(0, 1, u) + velocity * t * (1 - u) ** 2;
+    p.seat.z = mix(low, p.seat.z, ease(4, 16, t));
+  } else p.seat.z -= 0.104 * knee;
   p.hips.z += 5 * lead.sign * knee;
   p.ribs.y -= 7 * dir.y * chest;
   p.ribs.z += 6 * dir.x * chest;
@@ -108,6 +118,7 @@ function stop(
 export class Locomotion {
   private readonly rhythm = new Rhythm();
   private readonly contact = new Stance();
+  private readonly retreat = new Retreat();
   private readonly side = new SideTransfer();
   private readonly travel = new Vector3(0, -1, 0);
   private readonly balance = new Vector3();
@@ -115,6 +126,7 @@ export class Locomotion {
   reset() {
     this.rhythm.advance(undefined, 0);
     this.contact.reset();
+    this.retreat.reset();
     this.side.reset();
   }
 
@@ -223,7 +235,10 @@ export class Locomotion {
         };
       }
       this.side.apply(p, last, lateral, h.distance, time === entryTicks);
-    } else if (plant) {
+    }
+    this.retreat.apply(p, last, h, pace, !world.locked, lateral, time, this.rhythm.phase);
+    if (pace) return p;
+    if (plant) {
       // Receive the charge over the lower boot. Do not exchange the feet
       // under a raised blade just to match the static right-foot lead.
       const slot = supportOf(from);
@@ -255,7 +270,14 @@ export class Locomotion {
       p.hips.z -= lead.sign * 5 * load;
       p.grip.z -= 0.06 * load;
     } else if (stopping) {
-      stop(from, p, t, stopping, from.seat.clone().lerp(target.seat, arms));
+      stop(
+        from,
+        p,
+        t,
+        stopping,
+        from.seat.clone().lerp(target.seat, arms),
+        this.retreat.brakeSpeed,
+      );
     } else {
       p.feet = target.feet;
       if (t < 14) gather(from, p, t);
