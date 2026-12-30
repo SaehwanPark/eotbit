@@ -53,6 +53,45 @@ function expectPlateJoints(frames: Frames) {
 }
 
 describe('바람마루 새 검사', () => {
+  it('오른쪽 대시 뒤 D를 유지하면 양발이 짧게 지지하고 기존 발소리에 오른발이 닿는다', () => {
+    const actor = new WindMotion();
+    const input = new Controls();
+    const sounds: number[] = [];
+    const world = new World(
+      2026,
+      (event) => {
+        if (event.type === 'FOOTFALL') {
+          sounds.push(event.tick);
+          actor.footfall(event.tick);
+        }
+      },
+      'field',
+    );
+    actor.step(world);
+    const marks = new Map<number, number>();
+    for (let t = 1; t <= 90; t++) {
+      if (t === 31) input.set(control.right, true);
+      if (t === 49 || t === 51) input.set(control.dodge, t === 49);
+      world.advance(input);
+      const frame = actor.step(world);
+      if (t < 75) continue;
+      expectJoinedHands(frame.frames);
+      const [left, right] = frame.pose.feet;
+      if (t <= 79 || (t >= 82 && t <= 85)) {
+        const side = sides[t <= 79 ? 1 : 0];
+        const boot = frame.pose.feet[side.slot];
+        expect(boot.clearance).toBe(0);
+        const x = world.x - boot.x + roll(boot, side).x;
+        expect(x).toBeCloseTo(marks.get(side.slot) ?? x, 6);
+        marks.set(side.slot, x);
+      }
+      if (t > 75 && t < 82) expect(left.clearance).toBeGreaterThan(0);
+      if (t > 79 && t < 89) expect(right.clearance).toBeGreaterThan(0);
+      if (t === 89) expect(right.clearance).toBe(0);
+    }
+    expect(sounds).toEqual([44, 89]);
+  });
+
   it('전방 회피와 감속에서 왼발을 한 번씩 거두고 조깅 해제 뒤 왼발로 제동한다', () => {
     const actor = new WindMotion();
     const input = new Controls();

@@ -1,3 +1,4 @@
+import { rightBoundExit } from './boundExit';
 import { ForwardTransfer } from './forward';
 import type { ShotContact } from '../../../simulation/events';
 import type { World } from '../../../simulation/worldRuntime';
@@ -22,6 +23,7 @@ type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boo
 export class WindMotion {
   private readonly body = new Heading();
   private readonly steps = new Locomotion();
+  private rightBound = false;
   private opening: SideStep | undefined;
   private twist = new Swivel();
   private resistance = new Pressure();
@@ -61,6 +63,7 @@ export class WindMotion {
     const h = this.body.advance(world, was);
     const last = h.fresh ? undefined : was;
     if (!last) {
+      this.rightBound = false;
       this.key = undefined;
       this.takeoff = undefined;
       this.landing = undefined;
@@ -161,8 +164,24 @@ export class WindMotion {
         : undefined;
     if (planned) p = planned.pose;
     else this.opening = undefined;
+    const transfer =
+      this.rightBound &&
+      state === 'jog' &&
+      !world.locked &&
+      !this.round &&
+      !this.landing &&
+      rightBoundExit(p, from, h, time + 1);
+    this.rightBound =
+      transfer ||
+      (action.kind === 'DODGE' &&
+        !action.isStep &&
+        !world.locked &&
+        f.age + 1 === action.duration &&
+        Math.sin(action.angle - h.face) > 1 - 1e-10 &&
+        p.feet[1].clearance === 0);
     if (
       last &&
+      !transfer &&
       (!planned || planned.carry) &&
       (stance || (action.kind === 'DODGE' && (f.age < 2 || f.age >= action.duration * 0.77)))
     )
