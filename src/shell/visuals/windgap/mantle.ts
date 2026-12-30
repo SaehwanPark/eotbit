@@ -35,17 +35,10 @@ export function hangingMantle(cape: Mesh) {
     return { knots, spring };
   });
 
-  // Share the movement across the shoulders. Below the split each tip
-  // gradually takes all its motion from its own warp, including the cut edges.
+  // Keep neighbouring warp threads coupled all the way to the hem.
   const weave = Array.from({ length: uv.count }, (_, i) => {
-    const u = 3 * uv.getX(i);
     const v = 1 - uv.getY(i);
-    const leaf = Math.min(2, Math.floor(u));
-    const guide = MathUtils.lerp(
-      MathUtils.clamp(u - 0.5, 0, 2),
-      leaf,
-      MathUtils.smoothstep(v, 0.5, 0.93),
-    );
+    const guide = MathUtils.clamp(3 * uv.getX(i) - 0.5, 0, 2);
     const lo = Math.min(1, Math.floor(guide));
     const row = Math.min(sections - 1, Math.floor(v * sections));
     return {
@@ -53,7 +46,7 @@ export function hangingMantle(cape: Mesh) {
       b: falls[lo + 1]!.knots,
       row,
       along: v * sections - row,
-      across: guide - lo,
+      across: MathUtils.smoothstep(guide, lo, lo + 1),
     };
   });
 
@@ -127,7 +120,7 @@ export function hangingMantle(cape: Mesh) {
         }
       }
       // Carry each ridge around the guide as it bends. Offsetting the guide
-      // alone would stretch the short cuts and flatten the turned-back edge.
+      // alone would stretch the weave and flatten the turned-back edge.
       for (const knot of knots) knot.local.copy(knot.point).applyMatrix4(inverse);
       for (let j = 2; j <= sections; j++) {
         const knot = knots[j]!;

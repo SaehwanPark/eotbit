@@ -187,7 +187,7 @@ it('정상 GLB의 검선과 망토는 기존 관절에 붙고 새 장식은 보�
   }
 });
 
-it('그늘바람 망토의 등판은 고정되고 제동 뒤 세 자락의 변위가 가라앉는다', async () => {
+it('그늘바람 망토의 등판은 고정되고 제동 뒤 이어진 밑단의 변위가 가라앉는다', async () => {
   const data = await readFile('public/assets/' + modelFiles.eclipse);
   const model = await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer, '');
   const cape = part(model, 'Mantle');
@@ -200,6 +200,9 @@ it('그늘바람 망토의 등판은 고정되고 제동 뒤 세 자락의 변�
     (i) => uv.getY(i) === 0 && Math.abs(((uv.getX(i) * 3) % 1) - 0.5) < 1e-5,
   );
   expect(tips).toHaveLength(3);
+  // The last row spans the full sheet without duplicate vertices at the folds.
+  const hem = indices.filter((i) => uv.getY(i) === 0);
+  expect(hem).toHaveLength(indices.filter((i) => uv.getY(i) === 1).length);
   const read = (i: number) => new Vector3().fromBufferAttribute(points, i);
   const rest = root.map(read);
   const body = cape.parent!;

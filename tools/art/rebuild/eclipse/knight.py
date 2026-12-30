@@ -767,66 +767,34 @@ def legs(root, side, steel, lining):
 
 
 def mantle(body, cloth):
-    # Continuous yoke down to the first cut. Duplicate only the open edges
-    # beneath it, so the three falls can turn and settle independently.
+    # One bias-cut sheet. The warp widens below the clasps, then turns
+    # under along one edge. Carry the same vertices across the full hem.
     fold = Stock(body, "Mantle", cloth)
-    columns = 72
-    rows = 32
-    split = rows // 2
 
-    def warp(i, j, leaf=0, across=0.5):
-        u = i / columns
-        v = j / rows
+    def drape(u, v):
         a = 2 * u - 1
-        free = max(0, (j - split) / (rows - split))
-        # The short outside falls turn back at unequal depths. Narrow notches
-        # follow the tips of the main folds without serrating the whole hem.
-        notch = 0.078 * exp(-(((across - 0.26) / 0.043) ** 2))
-        cut = 0.088 * abs(2 * across - 1) ** 2 + notch + 0.047 * sin(15 * u + 0.9)
-        t = v - free**1.55 * (cut + (0.105, 0.0, 0.127)[leaf])
-        phase = 18 * u + 1.65 * t + 0.53 * sin(9 * u - 3.4 * t)
-        pleat = 0.075 * sin(phase) + 0.028 * sin(phase * 2.06 + 0.2)
-        twist = (0.15, -0.09, 0.08)[leaf] * free**2 * (2 * across - 1)
         tuck = max(0, 1 - 5 * v) ** 2
+        free = max(0, (v - 0.25) / 0.75)
+        cut = 0.055 + 0.105 * a * a - 0.09 * a + 0.059 * sin(6 * u + 0.1)
+        cut += 0.027 * sin(16 * u) + 0.012 * sin(37 * u)
+        t = v - free**2 * cut
+        phase = 18 * u + 1.65 * t + 0.53 * sin(9 * u - 3.4 * t) + free * sin(5 * u + 4 * t)
+        pleat = 0.075 * sin(phase) + 0.028 * sin(phase * 2.06 + 0.2)
+        curl = free**2 * (0.119 * sin(7 * u - 3 * t) + 0.15 * a**5)
         x = (
-            a * (0.227 - 0.034 * tuck + 0.233 * t + 0.043 * sin(pi * t))
-            + 0.316 * t**1.65
+            a * (0.227 - 0.034 * tuck + 0.228 * t + 0.043 * sin(pi * t))
+            + 0.30 * t**1.65
             + 0.031 * cos(phase) * t
-            + (leaf - 1) * 0.088 * free**2
+            - 0.09 * free**2 * a**5
         )
-        y = -1.627 * t + 0.235 * t * t - 0.054 * a * a - pleat * t + 0.044 * sin(5 * t + 3 * a) * t
-        z = (
-            0.113 * a * a
-            - 0.031
-            - 0.466 * t
-            - 0.511 * t * t
-            + pleat * (0.28 + 0.81 * sin(2.34 * t))
-            - 0.112 * sin(pi * t)
-            + twist
-        )
-        y -= 0.041 * tuck
-        z += 0.047 * tuck
-        shade = 0.69 + 0.215 * sin(phase - 0.4) + 0.087 * sin(31 * u + t) - 0.119 * v**4
-        edge = i in (0, columns) or (j > split and across in (0, 1)) or j == rows
-        # The shader and drape share the weave coordinates. Keep each side
-        # of a cut inside its own third of the sheet even after GLB rounding.
-        if j > split:
-            u = (leaf + 0.002 + 0.996 * across) / 3
-        return fold.point((x, y, z), 0xA3B2C0 if edge else 0xF1F0E9, shade, (u, v))
+        y = -1.627 * t + 0.235 * t * t - 0.054 * a * a - 0.041 * tuck
+        y += (0.044 * sin(5 * t + 3 * a) - pleat) * t + 0.55 * curl
+        z = 0.113 * a * a - 0.031 - 0.466 * t - 0.511 * t * t + 0.047 * tuck
+        z += pleat * (0.28 + 0.81 * sin(2.34 * t)) - 0.112 * sin(pi * t) - curl
+        shade = 0.73 + 0.26 * sin(phase - 0.4) + 0.084 * sin(31 * u + t)
+        return ((x, y, z), shade * (0.67 if v == 1 or u in (0, 1) else 1))
 
-    line = []
-    for j in range(split + 1):
-        prev = line
-        line = [warp(i, j) for i in range(columns + 1)]
-        if j:
-            fold.connect(prev, line, False)
-    for leaf in range(3):
-        lo, hi = leaf * (columns // 3), (leaf + 1) * (columns // 3)
-        prev = line[lo : hi + 1]
-        for j in range(split + 1, rows + 1):
-            tail = [warp(i, j, leaf, (i - lo) / (hi - lo)) for i in range(lo, hi + 1)]
-            fold.connect(prev, tail, False)
-            prev = tail
+    fold.panel(72, 32, drape, 0xF1F0E9)
     obj = fold.build()
     obj.location = (0, 0.18, 0.72)
 
