@@ -2,7 +2,7 @@
 
 > [현행 애셋 공유와 검증 #391](contributing/current-assets.md) · `pnpm run play`와 `?playtest` 기본은 새 1장이다. `pnpm run profile`과 `?stress`는 같은 장면의 P0 입력을 재생한다. 파일·로더를 바꾸면 `pnpm run test:models`로 응답 해시·장면 ID·실제 화면을 확인한다. 합성 부하, 장별 일부 구간과 헤드리스 결과는 실전 합격 판정에서 제외한다.
 
-> **현재 작업 · 2026-12-29** · [옆걸음과 막기](graphics/step-study.md)의 대표 비교를 통과했다. [M4 지상 이동과 전환](graphics/motion-reference.md) 중 [지속 횡이동과 반전](graphics/lateral-study.md)의 대표 D→A→D 경로와 [후진·제동](graphics/retreat-study.md)의 S 및 A→S 대표 경로를 채택했다. 나머지 [#408](https://github.com/SaehwanPark/eotbit/issues/408)은 열려 있다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
+> **현재 작업 · 2026-12-29** · [옆걸음과 막기](graphics/step-study.md)의 대표 비교를 통과했다. [#408](https://github.com/SaehwanPark/eotbit/issues/408)의 [M4 대표 경로](graphics/motion-reference.md#m4-대표-경로-승인) 구현과 검수를 마쳤다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
 
 [성능 실측과 미해결 첫 교전](performance.md)은 이력으로 보존한다.
 
@@ -21,7 +21,7 @@
 | M0–M1 | 참조 선정·기록 → 자체 리그 주요 포즈 시트와 시간축 설계 | #398 대표 동작 완료 |
 | M2 | 기존 초안 보정 또는 직접 제작, 원속도 오프라인 검수 | A3·B3만 #399 진입 승인 |
 | M3 | 첫 횡걸음과 막기 연결의 실제 새 게임 비교 | #399 대표 A·B 채택 |
-| M4 | 대기·걷기·조깅·질주·횡/후방 이동과 전환·정지 | M3 채택 이후, 단계별 검수 |
+| M4 | 대기·걷기·조깅·질주·횡/후방 이동과 전환·정지 | [대표 경로 완료](graphics/motion-reference.md#m4-대표-경로-승인) · 독립 저속 걷기 경로 부재로 걷기 미검수. 다른 위상과 잠금 조건 미확인 |
 | M5 | 사이드 대시·베기·회수·막기·점프 및 점프 공격 | M4 완료 후 실제 판정·시인성 유지 |
 | M6 | 다른 미감 축과 대표 게임 전체 경험 재검토 | #303/#311 별도 절대 인수 |
 
