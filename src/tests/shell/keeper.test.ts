@@ -77,7 +77,8 @@ it('문을 넘은 뒤에만 양판이 들리고 첫 백탄에는 윗판이 맞�
   boss.think(world);
   expect(world.barrage.shots.count).toBe(11);
   expect(ready.crown.z).toBeGreaterThan(entry.crown.z);
-  expect(ready.crown.x).toBeGreaterThan(release.crown.x + 0.7);
+  expect(ready.crown.y).toBeGreaterThan(release.crown.y + 0.6);
+  expect(Math.abs(ready.crown.x - release.crown.x)).toBeLessThan(0.15);
   expect(release.foot.x).toBeGreaterThan(entry.foot.x);
   expect(release.flank.x).toBeGreaterThan(at(58).flank.x);
   expect(ready.cue.cover).toBe(1);

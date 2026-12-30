@@ -34,22 +34,35 @@ function carve(geometry: BufferGeometry, pivot: Vector3) {
     const z = position.getZ(i);
     const shoulder = level(h, 0.66),
       point = level(h, 1.54);
-    const width = 1 + 0.46 * profile(shoulder);
-    const depth = 1 + 0.63 * profile(point);
+    // A broad sill straight off the bearing, then two faces of a single
+    // taper. Keep the broken edges of the cleft nearly parallel up the spire.
+    const sill = level(h, 0.36);
+    const taper = level(Math.max(0, h - 0.55), 0.99);
+    const cleft = level(Math.abs(x), 0.42);
+    const inner = 1 - profile(cleft);
+    const width =
+      1 + 0.17 * profile(sill) + (0.26 - 0.57 * inner) * profile(shoulder) - 0.36 * profile(taper);
+    // Recess the outer arris into a broad return. Leave the full depth
+    // along the split so that it reads as a cut through solid stone.
+    const edge = level(Math.max(0, Math.abs(x) - 0.39), 0.35);
+    const depth = 1 + 0.63 * profile(point) - 0.32 * profile(edge) * profile(shoulder);
     position.setXYZ(i, x * width - pivot.x, y + 0.91 * profile(point), z * depth);
 
     // Transport the authored tangent frame through the same change of
     // section. Rebuilding it from the split UV islands would reveal seams.
     const rise = gradient(point, 1.54);
     slope.set(
-      width,
-      0.46 * x * gradient(shoulder, 0.66),
+      width + 0.57 * Math.abs(x) * gradient(cleft, 0.42) * profile(shoulder),
+      x *
+        (0.17 * gradient(sill, 0.36) +
+          (0.26 - 0.57 * inner) * gradient(shoulder, 0.66) -
+          0.36 * gradient(taper, 0.99)),
       0,
       0,
       1 + 0.91 * rise,
       0,
-      0,
-      0.63 * z * rise,
+      -0.32 * z * Math.sign(x) * gradient(edge, 0.35) * profile(shoulder),
+      z * (0.63 * rise - 0.32 * profile(edge) * gradient(shoulder, 0.66)),
       depth,
     );
     t.fromBufferAttribute(tangent, i).applyMatrix3(slope).normalize();

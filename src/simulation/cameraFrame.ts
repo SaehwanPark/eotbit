@@ -62,8 +62,15 @@ export class CameraFrame {
       const upper = locked && locked === world.field?.night ? 1.9 : (locked?.lift ?? 0);
       this.lift += (upper - this.lift) * (reset ? 1 : 0.27);
       const wide = boss ? Math.min(1, Math.max(0, (range - 3) / 8)) : 0;
+      // Ease the locked keeper into the same frame as the fighter. Start
+      // before the rush reaches the close pitch ramp. Keep the lens fixed.
+      const keeper = world.field?.monolith;
+      const framing = keeper?.active && locked === keeper && onRidge(world);
+      const u = framing ? Math.max(0, Math.min(1, (13 - range) / 8)) : 0;
+      const nearGate = u * u * (3 - 2 * u);
+      const headroom = framing ? 0.24 + 0.78 * nearGate : 0;
       const pitch = locked
-        ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21
+        ? 0.51 + close * 0.28 + Math.max(0, 3.8 - range) * 0.125 - wide * 0.21 - nearGate * 0.09
         : world.pitch;
       // 점프 중에는 시선 각도를 유지하고 발 높이 변화만 일부 따라간다.
       if (reset || !world.fighter.airborne) this.takeoffY = world.ground;
@@ -73,7 +80,7 @@ export class CameraFrame {
       const targetY = falling ? -0.2 : world.ground - Math.max(0, Math.min(1.6, rise * 0.65));
       const blend = reset || this.sampled < 0 ? 1 : range < 3.8 ? 0.65 : 0.17;
       // 선돌지기의 빔을 계속 받아 내는 동안에만 검과 입사점을 가까이 본다.
-      // 조준·시야 검사와 렌더가 같은 렌즈를 쓴다. 돌격 근접과 잠금은 기존 거리를 남긴다.
+      // 조준·시야 검사와 렌더가 같은 렌즈를 쓴다. 잠금 중에는 빔 때문에 당기지 않는다.
       const field = world.field;
       const held = world.barrage.pressure;
       let draw = 0;
@@ -89,7 +96,7 @@ export class CameraFrame {
         const settled = Math.max(0, Math.min(1, (tick - world.barrage.absorbedAt) / 19));
         draw = held * room * settled * settled * (3 - 2 * settled);
       }
-      this.followY += (targetY + 0.167 * draw - this.followY) * (reset ? 1 : 0.24);
+      this.followY += (targetY + 0.167 * draw + headroom - this.followY) * (reset ? 1 : 0.24);
       this.pitch += (pitch - this.pitch) * blend;
       const travel = approach(world);
       // The second cut gives the lens time to clear the path of the
@@ -105,6 +112,7 @@ export class CameraFrame {
           1.334 * draw -
           close * 1.7 +
           (boss ? 1.15 : 0) +
+          nearGate * 1.02 +
           1.24 * this.lift -
           this.radius) *
         pull;
@@ -114,7 +122,6 @@ export class CameraFrame {
       this.offset += (shoulder - this.offset) * pull;
       // Only the opening lift of the first keeper. Finish before the first
       // fan (age 45), even on a late lock. Let go smoothly on unlock.
-      const keeper = field?.monolith;
       const clock = keeper?.patternClock;
       const age = clock ? tick - clock.since : Infinity;
       if (reset || !keeper?.active || !onRidge(world) || clock?.phase !== 1 || age >= 44) {

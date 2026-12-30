@@ -75,17 +75,26 @@ function plate(c: StoneCue, pivot: Vector3, s: number, h: number) {
   );
   const { lift: rise, recoil: impact } = c.threshold;
   if (rise || impact) {
-    // The longer crown swings out on its shoulder with less upward travel.
-    // Keep the lower points either side of the fixed low port.
-    const crown = h > 0;
-    const crownLift = c.expandedCrown ? 0.17 : 0.5;
-    local.premultiply(
-      move(
-        s * rise * (crown ? 0.31 : 0.19),
-        0.16 * rise + 0.112 * impact,
-        (crown ? crownLift : 0.054) * rise + (crown ? 0.053 : 0.022) * impact,
-      ).multiply(turn(pivot, roll(s * h * rise * (crown ? 0.388 : 0.114)))),
-    );
+    if (h > 0 && c.expandedCrown) {
+      // Slide off the circular seat, then tip both slabs away from the
+      // player about their tenons. The split stays over the bore.
+      const tilt = rise * rise;
+      const hinge = lean(-0.29 * tilt).multiply(roll(-s * 0.012 * rise));
+      local.premultiply(
+        move(s * 0.098 * rise, 0.22 * tilt + 0.042 * impact, 0.17 * rise + 0.053 * impact).multiply(
+          turn(pivot, hinge),
+        ),
+      );
+    } else {
+      const crown = h > 0;
+      local.premultiply(
+        move(
+          s * rise * (crown ? 0.31 : 0.19),
+          0.16 * rise + 0.112 * impact,
+          (crown ? 0.5 : 0.054) * rise + (crown ? 0.053 : 0.022) * impact,
+        ).multiply(turn(pivot, roll(s * h * rise * (crown ? 0.388 : 0.114)))),
+      );
+    }
   }
   return c.beam ? lean(-0.16 * bow).multiply(local) : local;
 }
