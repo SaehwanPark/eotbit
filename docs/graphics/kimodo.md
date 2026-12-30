@@ -2,7 +2,7 @@
 
 2026-12-29 · 실험 기준 `3fc78efe` · [로드맵](../03_roadmap-and-implementation-notes.md) · [조작과 동작](absolute-rebuild.md#조작과-동작의-우선순위) · [성능 이력](../performance.md)
 
-**공식 Kimodo·Llama는 편집용 동작 초안을 만드는 보조 도구로 사용한다.** [#398](https://github.com/SaehwanPark/eotbit/issues/398)은 품질·배포 검토 보류, [#399](https://github.com/SaehwanPark/eotbit/issues/399)는 통합 잠금이다. [PR #401](https://github.com/SaehwanPark/eotbit/pull/401)의 합성 왕복과 이후 실제 추론은 각각 기술 검증이다. 초기 원화와 파생 시트는 디자인과 분위기에만 사용한다. 기존 모션은 비교용이며 자세나 제작 원본으로 쓰지 않는다. [모션 참조 라이브러리와 제작 순서](motion-reference.md)의 M0–M1을 먼저 수행해 실사와 시간축에서 관찰한 근거 및 자체 리그 주요 포즈 시트를 확보한다. M2는 기존 초안 편집 또는 직접 키프레임 제작도 허용한다. [개별 동작 A·연결 B의 독립 품질 게이트](motion-reference.md#3-개별-동작과-동작-간-연계의-독립-품질-게이트)를 모두 만족해야 #398 통과 및 #399 실제 채택을 검토한다. 원속도로 진입·전환·회수·정지의 경계가 자연스러워야 하며 실제 게임 판정과 입력 반응을 보존한다.
+**공식 Kimodo·Llama는 편집용 동작 초안을 만드는 보조 도구로 사용한다.** [#398](https://github.com/SaehwanPark/eotbit/issues/398)의 자체 제작 동작과 [#399](https://github.com/SaehwanPark/eotbit/issues/399)의 실제 게임 연결을 [대표 범위에서 채택했다](step-study.md). 생성물 배포는 보류한다. [PR #401](https://github.com/SaehwanPark/eotbit/pull/401)의 합성 왕복과 이후 실제 추론은 각각 기술 검증이다. 초기 원화와 파생 시트는 디자인과 분위기에만 사용한다. 기존 모션은 비교용이며 자세나 제작 원본으로 쓰지 않는다. [모션 참조 라이브러리와 제작 순서](motion-reference.md)의 M0–M1을 먼저 수행해 실사와 시간축에서 관찰한 근거 및 자체 리그 주요 포즈 시트를 확보한다. M2는 기존 초안 편집 또는 직접 키프레임 제작도 허용한다. [개별 동작 A·연결 B의 독립 품질 게이트](motion-reference.md#3-개별-동작과-동작-간-연계의-독립-품질-게이트)를 모두 만족해야 #398 통과 및 #399 실제 채택을 검토한다. 원속도로 진입·전환·회수·정지의 경계가 자연스러워야 하며 실제 게임 판정과 입력 반응을 보존한다.
 
 ## 사용과 배포를 나눠 확인한다
 
@@ -91,11 +91,11 @@ Meta 접근 승인 후 M3 Max의 격리 환경에서 [공식 코드](https://git
 
 ## #399 · 플레이어가 보는 화면에서 판정
 
-**잠금 유지** · #398의 출력 권리와 오프라인 원속도 검수를 모두 통과한 뒤에만 다음 절차를 시작한다.
+**v0.130.0** · 기존 갑주와 자체 제작 절차형 동작으로 검수했다. 생성 클립을 도입하려면 출력 권리와 품질을 따로 확인한다.
 
 [World](../../src/simulation/worldRuntime.ts)가 이동과 정면을 정한다. [actor](../../src/shell/visuals/windrise/actor.ts)는 world.x/ground/z와 −face를 루트에 적용한다. [WindMotion.step](../../src/shell/visuals/windrise/motion.ts)은 같은 틱 결과를 재사용하고 [skin.apply](../../src/shell/visuals/windrise/skin.ts)는 matrixAutoUpdate를 끈 뼈에 매번 행렬을 쓴다. 독립 AnimationMixer를 덧붙이면 덮어쓰기 위험이 있다.
 
-- Three.js에서 베이크 트랙을 틱별로 읽어 지상 LOCOMOTION의 해당 방향 한 걸음과 제동에만 `steps.pose` 결과와 같은 Pose로 변환한다. seat/hips/ribs/look, feet, grip/sword와 팔 목표를 연결한다. support → groundFeet → settle → [fit](../../src/shell/visuals/windrise/fit.ts)과 [팔 보정](../../src/shell/visuals/windrise/arms.ts)을 거쳐 최종 Frames를 한 번 적용한다. 접지·IK 중복 보정은 최종 관절 잔차로 검출한다. Rib/Sword 이펙트·발소리·피격·공격 시점은 보존한다. 반대 방향은 현행을 유지하고 손까지 좌우 반전하지 않는다.
+- [첫걸음](../../src/shell/visuals/windrise/sideStep.ts)은 양방향으로 지지를 교대한다. 손과 검은 좌우 반전하지 않는다. [막기](../../src/shell/visuals/windrise/brace.ts)는 횡걸음 회수 중 정지 목표만 바꾼다. GLB·로더·전투 판정은 유지한다.
 - [표준 플레이](../contributing/engineering.md#표준-플레이) 하나만 사용한다. Playwright 창 없는 Chromium, 물리 출력 음소거, 1280×720 DPR 1 High로 `EOTBIT_HEIGHT=720`을 지정한다. [공통 장면](../contributing/current-assets.md)의 새 프로필 → / → 새 게임 → 보통 → 바람마루에서 windgap과 현재 장비를 확인한다. 애셋·로더 변경 시 `pnpm run test:models`로 파일 계약도 확인한다. 성능 수치는 비차단이며 청취는 미확인이다.
 - 예시 입력은 시드 2026, 조작 가능 후 대기 30틱 → D 6틱 → 해제 60틱이다. 실제 한 걸음 길이에 맞춰 비교 전 입력을 확정한다. 동일 빌드 조건·입력·후방 카메라에서 현행과 후보의 원속도 영상을 동기화한다. A/D 반전·연속 보폭·급해제·표적 고정 전환·사이드 대시 도중 시점 변경·막기·점프·첫 베기와 회수로 중단 경계를 확인한다. 자유 이동 정면은 시점, 고정은 표적, 대시 궤적은 발동각을 따른다.
 - 같은 틱의 위치·정면·전투 판정·이벤트가 일치하고 #398의 접촉과 검선이 유지돼야 한다. 진입·착지·제동·회수별로 현행과 후보의 차이를 기록한다. 원속도에서 체중 이동과 멈춤이 분명히 자연스러워질 때만 채택한다. 동률·회귀·미확인이면 현행을 유지한다. 추가 동작 확대와 #303·#311 절대 미감 인수는 별도다. W 5 m/s 조깅은 걷기 증거가 아니다.

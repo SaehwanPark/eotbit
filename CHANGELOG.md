@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.130.0 · 2026-12-29 · [#407](https://github.com/SaehwanPark/eotbit/pull/407)
+
+- 좌우로 짧게 움직일 때 한 발로 몸을 받치면서 다른 발을 내딛습니다. [옆걸음을 멈추며 막을 때](docs/graphics/step-study.md)는 검날이 투구 위로 보이도록 대각선으로 들어 올립니다. 이동 거리와 막기 판정 시점은 그대로입니다.
+
 ## 0.129.5 · 2026-12-29 · [#396](https://github.com/SaehwanPark/eotbit/pull/396)
 
 - 바람마루에서 [바람에 휘어도 화면 밖에 있는 풀](docs/performance-meadow.md)을 걸러 여러 적과 싸울 때 그래픽 부하를 줄였습니다. 보이는 풀의 밀도와 색, 흔들림과 그림자는 유지합니다.

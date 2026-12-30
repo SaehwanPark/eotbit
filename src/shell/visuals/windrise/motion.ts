@@ -10,16 +10,18 @@ import { Pressure, reignite, type Round } from './brace';
 import { Swivel } from './arms';
 import { meet, receiveStrike, clearGround, cooling } from './contact';
 import { fit } from './fit';
+import { SideStep } from './sideStep';
 import { groundFeet } from './footing';
 import { settle } from './legs';
 
 type Transition = { tick: number; from: Pose };
-type Key = Transition & { state: string; braking: boolean; plant: boolean };
+type Key = Transition & { state: string; braking: boolean; plant: boolean; compact: boolean };
 type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boolean };
 
 export class WindMotion {
   private readonly body = new Heading();
   private readonly steps = new Locomotion();
+  private opening: SideStep | undefined;
   private twist = new Swivel();
   private resistance = new Pressure();
   private owner: World['fighter'] | undefined;
@@ -93,7 +95,24 @@ export class WindMotion {
       const braking =
         !this.landing && (previous === 'jog' || previous === 'sprint' || previous === 'guard');
       const plant = state === 'brace' && braking && !!this.round && tick - this.round.tick < 16;
-      this.key = { state, tick: last ? tick : tick - 40, from, braking, plant };
+      // Keep the chosen endpoint for this entire stationary guard,
+      // including the ticks after the opening transfer has finished.
+      const compact =
+        state === 'brace' &&
+        previous === 'rest' &&
+        !world.locked &&
+        !this.round &&
+        !!this.opening?.receiving(from);
+      this.key = { state, tick: last ? tick : tick - 40, from, braking, plant, compact };
+      if (previous === 'rest' && state === 'jog' && !this.landing && !world.locked) {
+        this.opening = SideStep.begin(from, h);
+        if (this.opening) this.steps.reset();
+      } else if (
+        !(previous === 'jog' && state === 'rest') &&
+        !(previous === 'rest' && state === 'brace')
+      ) {
+        this.opening = undefined;
+      }
       if (!stance) this.steps.reset();
     }
     // A click in midair changes the upper-body key, never the jump clock.
@@ -101,7 +120,7 @@ export class WindMotion {
     const air = this.takeoff && flight(this.takeoff.from, world, tick - this.takeoff.tick);
     const from = this.key.from,
       time = tick - this.key.tick;
-    const p = fallen
+    let p = fallen
       ? kneel(from, tick - f.fallenAt)
       : action.kind === 'GUARD_BREAK'
         ? stagger(from, f.age)
@@ -124,12 +143,20 @@ export class WindMotion {
                     tick === this.stepTick,
                     this.key.braking,
                     this.key.plant,
+                    this.key.compact,
                   );
     // Releasing the movement key at touchdown starts a new gait but
     // must not discard the landing boot or restart the compression.
     if (this.landing) land(p, this.landing.from, world, tick - this.landing.tick);
+    const planned =
+      last && !world.locked && !this.landing && !this.round
+        ? this.opening?.apply(p, last, from, h, state, time + 1)
+        : undefined;
+    if (planned) p = planned.pose;
+    else this.opening = undefined;
     if (
       last &&
+      (!planned || planned.carry) &&
       (stance || (action.kind === 'DODGE' && (f.age < 2 || f.age >= action.duration * 0.77)))
     )
       this.steps.support(p, last, h);

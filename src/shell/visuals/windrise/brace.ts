@@ -4,7 +4,7 @@ import { blade, ease, reach, turn, type Pose } from './pose';
 
 // Pommel to the right of the breastbone, edge crossing the centre line.
 // Both hands keep their positions along the grip, including under pressure.
-export function bar(p: Pose, walking: boolean) {
+export function bar(p: Pose, walking: boolean, compact = false) {
   if (!walking) {
     p.seat.set(-0.037, -0.031, 0.91);
     p.hips.set(-8, 6, 1);
@@ -20,6 +20,12 @@ export function bar(p: Pose, walking: boolean) {
   p.look.set(-3 - 0.11 * yaw, 5, 0);
   p.grip.set(-0.331 + yaw * 0.002, -0.498, 1.561 + dip * 0.83);
   p.sword = blade([0.78, -0.33, 0.532], 52).premultiply(turn(-yaw * 0.28, dip * 19));
+  if (compact && !walking) {
+    // Keep the pommel on the right and the blade across the centre
+    // line for the normal low-carry exit, with more reach forward.
+    p.grip.set(-0.34, -0.49, 1.525);
+    p.sword = blade([0.66, -0.53, 0.54], 52);
+  }
   p.arms = [
     reach([0.076, 0.052, [0.54, -0.3, -0.88]]),
     reach([0.05, 0.023, [-0.84, -0.388, 0.597]]),
