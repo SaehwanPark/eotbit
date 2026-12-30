@@ -9,7 +9,7 @@ import { blend, study, type Pose } from './pose';
 import { Locomotion, bound, gait, lockedPush } from './locomotion';
 import { flight, plunge, land } from './air';
 import { cut, release } from './strikes';
-import { Pressure, reignite, unloadGuard, type Round } from './brace';
+import { Pressure, reignite, unloadGuard, unloadParry, type Round } from './brace';
 import { Swivel } from './arms';
 import { meet, receiveStrike, clearGround, cooling } from './contact';
 import { fit } from './fit';
@@ -105,6 +105,17 @@ export class WindMotion {
       const previous = this.key?.state;
       if (last && previous === 'brace' && pace && action.kind === 'LOCOMOTION')
         unloadGuard(from, f);
+      // Pressure reapplies the current parry sample after the lock blend.
+      if (
+        last &&
+        previous === 'brace' &&
+        state === 'lock' &&
+        world.field?.layout.stageId === 1 &&
+        world.locked === world.field.eclipse &&
+        f.lastDefense === 'ENEMY_PARRIED' &&
+        f.lastDefenseSource === 'charge'
+      )
+        unloadParry(from, f);
       if (last) rebase(from, h.spin);
       const braking =
         !this.landing && (previous === 'jog' || previous === 'sprint' || previous === 'guard');

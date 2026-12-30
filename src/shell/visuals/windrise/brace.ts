@@ -38,6 +38,19 @@ function blow(t: number, rise: number, end: number) {
   return ease(-0.8, rise, t) * (1 - ease(rise, end, t));
 }
 
+const parry = { dip: 0.036, tilt: 7, look: 3, give: 0.056, pitch: 11 };
+
+export function unloadParry(p: Pose, f: Fighter) {
+  const prior = blow(f.now - f.parriedAt - 1, 3, 19);
+  if (!prior) return;
+  p.seat.z += parry.dip * prior;
+  p.ribs.y += parry.tilt * prior;
+  p.look.y += parry.look * prior;
+  p.grip.y -= parry.give * prior;
+  p.grip.z += parry.dip * prior;
+  p.sword.premultiply(turn(0, -parry.pitch * prior));
+}
+
 const absorption = { dip: 0.023, give: 0.064, tilt: 7, bank: 7 };
 
 // The outgoing guard already contains the previous sample. Remove it
@@ -121,23 +134,23 @@ export class Pressure {
     const bearing = (reaction?.angle ?? face) - face;
     const side = Math.sin(bearing) * shock,
       back = Math.cos(bearing) * shock;
-    const bend = press * 0.079 + shock * 0.042 + 0.036 * beat + absorption.dip * absorb;
+    const bend = press * 0.079 + shock * 0.042 + parry.dip * beat + absorption.dip * absorb;
     p.seat.z -= bend;
     p.seat.y += back * 0.057 + press * 0.044;
     p.seat.x += side * 0.053;
     p.hips.x += 5 * side + 3 * press;
     p.ribs.x += side * 14 - 3.8 * press + 5 * ring;
-    p.ribs.y += 5 * press - 13 * back - absorption.tilt * absorb - 7 * beat;
+    p.ribs.y += 5 * press - 13 * back - absorption.tilt * absorb - parry.tilt * beat;
     p.ribs.z += side * 12 - 2.2 * press;
-    p.look.y += -10 * back - 3 * beat + 2 * press;
+    p.look.y += -10 * back - parry.look * beat + 2 * press;
     p.look.z += side * 7;
     p.grip.x += side * 0.078 + press * 0.026;
-    p.grip.y += back * 0.104 + absorb * absorption.give + press * 0.04 + beat * 0.056;
+    p.grip.y += back * 0.104 + absorb * absorption.give + press * 0.04 + beat * parry.give;
     p.grip.z -= bend - shock * 0.062 - ring * 0.038;
     p.sword.premultiply(
       turn(
         -side * 8 + press * 4,
-        -back * 9 + beat * 11,
+        -back * 9 + beat * parry.pitch,
         press * 3 + absorb * absorption.bank + back * 6,
       ),
     );
