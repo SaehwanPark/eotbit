@@ -4,7 +4,7 @@ from atelier import join_rows, make
 from mathutils import Vector
 
 
-def plate(name, joint, metal, rows, lining, radius=0.003):
+def plate(name, joint, metal, rows, lining, radius=0.003, *, smooth=False):
     """Fold an open face back on itself, retaining a dark, solid return."""
     delta = Vector(lining)
     shell = []
@@ -24,7 +24,7 @@ def plate(name, joint, metal, rows, lining, radius=0.003):
         for i in range(width // 2 - 1):
             a, b = first + i, first + width - 1 - i
             faces.append((a, a + 1, b - 1, b))
-    return make(name, joint, metal, vertices, faces, radius)
+    return make(name, joint, metal, vertices, faces, radius, smooth)
 
 
 def shield(name, joint, metal, side, stations, depth, radius=0.003):

@@ -129,7 +129,7 @@ def bind(obj, armature, layout):
     obj.hide_set(obj.hide_render)
 
 
-def register():
+def register(models):
     scene = start(
         "West watch",
         "watch-drone-v1",
@@ -139,11 +139,11 @@ def register():
         "watch-cut-v1",
         "watch-scarf-v1",
     )
-    objects = append(scene, *(key for key, _, _ in MODELS.values()))
+    objects = append(scene, *(key for key, _, _ in models.values()))
     groups = defaultdict(list)
     for obj in objects:
         groups[obj["source"]].append(obj)
-    for name, (label, layout, offset) in MODELS.items():
+    for name, (label, layout, offset) in models.items():
         rig = skeleton(scene, name, layout)
         assert rig.name == name
         for obj in groups[label]:
@@ -155,5 +155,9 @@ def register():
 
 
 if __name__ == "__main__":
-    register()
-    save(sys.argv[sys.argv.index("--") + 1])
+    edition = sys.argv[sys.argv.index("--") + 1]
+    models = MODELS.copy()
+    if edition == "watch-v8":
+        models["Ibex"] = ("ibex-v8", *MODELS["Ibex"][1:])
+    register(models)
+    save(edition)

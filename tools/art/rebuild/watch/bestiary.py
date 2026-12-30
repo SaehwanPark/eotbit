@@ -72,13 +72,20 @@ COMPONENTS = (
     "cleats-v3",
 )
 
+ARCHED = {
+    "flank-v4": "flank-v5",
+    "scapula-v3": "scapula-v4",
+    "forearm-v2": "forearm-v3",
+}
+
 
 def assemble(label):
     from ibex_axes import BEAST
     from mount import append
 
     scene = study(label)
-    pieces = append(scene, *COMPONENTS)
+    revisions = ARCHED if label == "ibex-v8" else {}
+    pieces = append(scene, *(revisions.get(part, part) for part in COMPONENTS))
     joints = {o["joint"] for o in pieces}
     assert joints == set(BEAST), joints.symmetric_difference(BEAST)
     save(label)
@@ -123,10 +130,14 @@ if __name__ == "__main__":
     elif args == ["--review"]:
         inspect(label)
     else:
+        import mantle
         from limbs import cleats, forearm, scapula, stifle
         from thorax import flank, keel, nape
 
         parts = {
+            "flank-v5": mantle.flank,
+            "scapula-v4": mantle.scapula,
+            "forearm-v3": mantle.forearm,
             "nape": nape,
             "keel": keel,
             "flank": flank,
@@ -136,5 +147,5 @@ if __name__ == "__main__":
             "cleats": cleats,
         }
         study(label)
-        parts[label.split("-")[0]]()
+        parts.get(label, parts[label.split("-")[0]])()
         save(label)

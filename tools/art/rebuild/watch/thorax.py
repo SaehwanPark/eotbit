@@ -152,7 +152,7 @@ def keel():
     )
 
 
-def flank():
+def diaphragm():
     bone = "Spine"
     chassis(
         "Diaphragm",
@@ -170,6 +170,11 @@ def flank():
             (0.569, 0.087, 0.953, 1.099),
         ],
     )
+
+
+def flank():
+    diaphragm()
+    bone = "Spine"
     for s in (-1, 1):
         # Three overlapping costal plates. The long rear edge follows
         # the tuck, exposing the flexor between the ribs and the thigh.
@@ -217,6 +222,12 @@ def flank():
             0.041,
             0.004,
         )
+    loins()
+
+
+def loins():
+    bone = "Spine"
+    for s in (-1, 1):
         shield(
             "Oblique",
             bone,
