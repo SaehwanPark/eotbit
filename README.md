@@ -1,6 +1,6 @@
 # 엇빛 (Eotbit)
 
-> **현재 작업 · 2026-12-29** · [옆걸음과 막기](docs/graphics/step-study.md)의 대표 비교를 통과했다. 다음 검토 범위는 [M4 지상 이동과 전환](docs/graphics/motion-reference.md)이다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
+> **현재 작업 · 2026-12-29** · [옆걸음과 막기](docs/graphics/step-study.md)의 대표 비교를 통과했다. [M4 지상 이동과 전환](docs/graphics/motion-reference.md#m4-대표-경로-승인)은 대표 경로에 한해 구현과 검수를 마쳤다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
 
 > [횡이동과 사이드 대시](docs/graphics/return/strafe.md)에서 바라보는 방향을 유지합니다. [조작과 동작의 기준](docs/graphics/absolute-rebuild.md#조작과-동작의-우선순위)에 따라 초기 원화는 디자인과 분위기에만 쓰며 자세와 동작에는 참조하지 않습니다.
 

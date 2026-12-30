@@ -7,7 +7,7 @@ description: 엇빛의 로컬 플레이 실패 기록을 같은 시드·입력�
 
 > **현행 애셋** · [장면별 검사 절차](../../../docs/contributing/current-assets.md)를 먼저 확인한다. 실전·재생·검수는 [같은 파일 목록](../../../src/shell/visuals/sceneFiles.json)과 게임 렌더러를 쓴다. 애셋 변경 시 `pnpm run test:models`로 장면 ID·해시·실제 화면을 확인한다. 누락·이전 파일·대체 모델은 실패다. 성능 조사 재개 시에만 `pnpm run profile`이 기본 실전이다. `profile:diagnostic`과 부분·헤드리스 검사는 성능 합격 근거로 쓰지 않는다.
 
-> **현재 작업 · 2026-12-29** · [옆걸음과 막기](../../../docs/graphics/step-study.md)의 대표 비교를 통과했다. 다음 검토 범위는 [M4 지상 이동과 전환](../../../docs/graphics/motion-reference.md)이다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
+> **현재 작업 · 2026-12-29** · [옆걸음과 막기](../../../docs/graphics/step-study.md)의 대표 비교를 통과했다. [M4 지상 이동과 전환](../../../docs/graphics/motion-reference.md#m4-대표-경로-승인)은 대표 경로에 한해 구현과 검수를 마쳤다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
 
 1. 저장소 루트에서 `pnpm install --frozen-lockfile`로 준비한다. [표준 플레이](../eotbit-play/SKILL.md)의 창 없는 Playwright Chromium을 사용한다. 원본 실행 폴더의 `record.json`에서 `seed`, `steps`와 `samples`를 확인한다. 각 재생의 첫 표본은 틱 0이다. `reload` 단계는 기존 저장만 유지하고 틱을 다시 센다. 이후의 캡처 이름은 `load-회차-tick-틱.png`다.
 2. `pnpm run play .playtest/run-…/record.json`에 실제 기록 경로를 넣는다. 새 MCP 세션에서 입력과 기대값을 재사용하고 새 폴더에 결과를 남긴다. 기록이 없으면 [이동 시나리오](../../../tools/play/scenarios/movement.json)를 바탕으로 최소 사례를 만든다.
