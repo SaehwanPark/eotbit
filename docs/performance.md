@@ -1,5 +1,7 @@
 # 보류된 성능 이력 · 장면별 P1 FPS ≥ 60
 
+> [현행 로드맵](03_roadmap-and-implementation-notes.md#현행-작업과-미해결-항목)에 미해결 조건과 판정 근거를 기록한다. GitHub 이슈·PR은 새로 열지 않는다. 런타임은 로컬 후보의 정확한 SHA와 증거를 Dot이 독립 검수하고 승인한 뒤에만 main에 직접 fast-forward한다. 검토 중 main은 직전 플레이 가능본을 유지한다. 첫 교전 미달과 P3 두 안의 기각 기록을 유지한다. 사용자 재개 지시 전까지 P0–P3 및 Windows 작업은 중지한다.
+
 > **2026-12-29 보류 · 미완료** · 다음 작업은 [검사 모션](graphics/kimodo.md)이다. 아래는 재개 지시 전까지 이력이다. Windows 추가 요청·실험과 P2·P3를 진행하지 않는다.
 >
 > [#381](https://github.com/SaehwanPark/eotbit/issues/381) v0.129.5 M3 Max 전경 Chrome FHD DPR 1 High의 P1 FPS는 다수 적 / 월식 순으로 무추적 앱 68.9655… / 88.4955…, 별도 경량 추적 제출 73.9644… / 96.7398…, 표시 피드백 60.0024… / 59.9988…였다. 월식 표시 16.667 ms는 원값 기준 미달이며 물리 표시 합격은 유보다. 별도 첫 교전 앱 P99 24.9000… ms, P1 40.1606… FPS는 미해결이다.
@@ -28,11 +30,11 @@
 
 ## 의존성과 종료
 
-1. [P0 #382](https://github.com/SaehwanPark/eotbit/issues/382) · 별도 medium 진단에서 고정 재생, 기준표, 원인 근거와 우선순위를 인계한다. 세부 이슈는 이 결과로만 나눈다.
+1. [P0 #382](https://github.com/SaehwanPark/eotbit/issues/382) · 별도 medium 진단에서 고정 재생, 기준표, 원인 근거와 우선순위를 인계한다. 세부 로드맵 항목은 이 결과로만 나눈다.
 2. [P1 #383](https://github.com/SaehwanPark/eotbit/issues/383) · 미달이면 후속 구현 세션에서 실측 원인에 맞춰 중복 갱신 제거, 배치, 재사용, 컬링 등 무손실 수정을 먼저 시도한다.
 3. [P2 #384](https://github.com/SaehwanPark/eotbit/issues/384) · P1의 한계와 잔차를 밝힌 뒤에만 LOD, 비중요 그림자·반사·파티클 등 작은 차이를 실제 움직임에서 확인한다.
 4. [P3 #385](https://github.com/SaehwanPark/eotbit/issues/385) · 그래도 미달이면 손익과 대안을 보고하고 **사용자 명시 승인 후에만** 스테이지·애셋 등 경험 변경을 진행한다.
 
 불확실한 원인은 가설을 하나 이상 적고 같은 조건에서 Before와 A/B를 각각 비교한다. 성능과 동작·시청각을 함께 보고 둘 다 미달이면 원인부터 다시 보거나 대안을 설계한다. 명백한 무손실 중복 제거에 두 안을 강제하지 않는다. 변경과 직접 관련한 최소 계약과 재생으로 게임 진행·입력·전조·빔 차단·검술 동작·음향·아트 방향·판정·난도를 지킨다. [원화](graphics/absolute-rebuild.md#조작과-동작의-우선순위)는 디자인·분위기에만 쓰며 자세 참조는 금지한다.
 
-채택 근거가 있는 안만 main에 병합한다. 매 진척마다 SHA·재생·수치·품질 차이·기각 사유와 한계를 남겨 다음 기준으로 삼고 최초 품질과 누적 차이도 확인한다. Dot은 원자료와 변경, 장면별 판정을 독립 감사한다. 전 장면 목표와 품질을 충족하면 즉시 종료하고 후속 단계는 미착수로 정리한다. [#303](https://github.com/SaehwanPark/eotbit/issues/303)과 [#311](https://github.com/SaehwanPark/eotbit/issues/311)의 사람에 의한 절대 미감 인수는 별도로 열어 둔다.
+독립 승인한 후보만 main에 직접 fast-forward한다. 매 진척마다 SHA·재생·수치·품질 차이·기각 사유와 한계를 남겨 다음 기준으로 삼고 최초 품질과 누적 차이도 확인한다. Dot은 원자료와 변경, 장면별 판정을 독립 감사한다. 전 장면 목표와 품질을 충족하면 즉시 종료하고 후속 단계는 미착수로 정리한다. [#303](https://github.com/SaehwanPark/eotbit/issues/303)과 [#311](https://github.com/SaehwanPark/eotbit/issues/311)의 사람에 의한 절대 미감 인수는 별도 미판정으로 남긴다.
