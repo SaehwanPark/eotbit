@@ -6,6 +6,7 @@ import { mulberry32 } from '../../../domain/shared/prng';
 export function tuft(kind: number) {
   const next = mulberry32(32194 + 824 * kind);
   const position: number[] = [],
+    stem: number[] = [],
     normal: number[] = [],
     uv: number[] = [],
     color: number[] = [],
@@ -51,6 +52,8 @@ export function tuft(kind: number) {
           (0.07 + 0.043 * dry) * light,
         );
         uv.push(t, head ? 1 : dry * 0.37);
+        // One lower-stem sample per blade so both edges yield together.
+        stem.push(c * (radius * 0.128 + reach * 0.18), s * (radius * 0.128 + reach * 0.18));
       }
       if (j === 0) continue;
       const k = start + j * 2;
@@ -62,6 +65,7 @@ export function tuft(kind: number) {
   g.setAttribute('normal', new Float32BufferAttribute(normal, 3));
   g.setAttribute('color', new Float32BufferAttribute(color, 3));
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  g.setAttribute('stem', new Float32BufferAttribute(stem, 2));
   g.setIndex(faces);
   return g;
 }

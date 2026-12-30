@@ -62,6 +62,7 @@ export function daisShade(flags: MeshStandardMaterial, water: MeshStandardMateri
     place(bootToeL.value, feet.left.toe);
     place(bootHeelR.value, feet.right.heel);
     place(bootToeR.value, feet.right.toe);
+    return [bootHeelL.value, bootToeL.value, bootHeelR.value, bootToeR.value] as const;
   }
   function receive(material: MeshStandardMaterial, position: string) {
     const before = material.onBeforeCompile.bind(material);

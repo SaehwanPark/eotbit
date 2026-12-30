@@ -4,11 +4,13 @@ import {
   DoubleSide,
   Group,
   InstancedMesh,
+  MathUtils,
   type Matrix4,
   MeshStandardMaterial,
   Object3D,
   type Texture,
   Vector3,
+  Vector4,
 } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { Terrain } from '../../../domain/world/terrain';
@@ -33,6 +35,31 @@ export function allowForWind(bounds: Box3, pose: Matrix4) {
 
 function leaves(sky: Texture) {
   const time = { value: 0 };
+  // xy holds the last grounded point. zw relaxes in place, never following
+  // a lifted shoe. The paving samples already exclude air and missing floors.
+  const marks = Array.from({ length: 4 }, () => new Vector4(0, 0, 0, 0));
+  let previous = -Infinity;
+  function press(tick: number, feet: readonly [Vector3, Vector3, Vector3, Vector3]) {
+    const elapsed = tick - previous;
+    previous = tick;
+    for (const [i, p] of feet.entries()) {
+      const m = marks[i]!;
+      const heel = feet[i & ~1]!,
+        toe = feet[i | 1]!;
+      const dx = toe.x - heel.x,
+        dz = toe.z - heel.z;
+      const length = Math.hypot(dx, dz);
+      const load = 1 - MathUtils.smoothstep(p.y, 0.005, 0.028);
+      const recovery = elapsed < 0 ? 0 : Math.max(0, Math.hypot(m.z, m.w) - elapsed / 8);
+      if (load > recovery && length > 0.04) {
+        m.set(p.x, p.z, (dx * load) / length, (dz * load) / length);
+      } else {
+        const fade = recovery / Math.max(0.0001, Math.hypot(m.z, m.w));
+        m.z *= fade;
+        m.w *= fade;
+      }
+    }
+  }
   const m = new MeshStandardMaterial({
     vertexColors: true,
     side: DoubleSide,
@@ -42,10 +69,12 @@ function leaves(sky: Texture) {
   });
   m.onBeforeCompile = (shader) => {
     shader.uniforms['breeze'] = time;
+    shader.uniforms['footPress'] = { value: marks };
     const data = 'varying vec2 leaf;\n';
     shader.vertexShader =
       data +
       'uniform float breeze;\n' +
+      'attribute vec2 stem; uniform vec4 footPress[4];\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -57,6 +86,20 @@ function leaves(sky: Texture) {
       float gust=.66+.211*sin(t)+.16*sin(1.81*t+1.7*root.z)+.127*cos(2.74*t+root.x);
       float move=uv.x*max(0.,position.y)*gust;
       transformed+=vec3(-.427,-.089,.182)*mat3(instanceMatrix)*move/length(instanceMatrix[0].xyz);
+      vec2 base=(instanceMatrix*vec4(stem.x,0.,stem.y,1.)).xz;
+      vec2 bend=vec2(0.);
+      for (int i=0;i<4;i++) {
+        vec4 mark=footPress[i];
+        vec2 delta=base-mark.xy;
+        vec2 push=mark.zw*(1.-smoothstep(.004,.052,dot(delta,delta)));
+        if(dot(push,push)>dot(bend,bend)) bend=push;
+      }
+      // Fold about the fixed root, keeping lateral travel inside the gust envelope.
+      float lever=smoothstep(0.,.78,uv.x);
+      vec3 down=vec3(bend.x,0.,bend.y)*mat3(instanceMatrix)/length(instanceMatrix[0].xyz);
+      transformed.xz=mix(transformed.xz,position.xz,length(bend)*lever)
+                   +down.xz*.51*max(0.,position.y)*lever;
+      transformed.y*=1.-.84*length(bend)*lever;
     `,
       );
     shader.fragmentShader =
@@ -88,7 +131,7 @@ function leaves(sky: Texture) {
     `,
         );
   };
-  return { m, time };
+  return { m, time, press };
 }
 
 interface Bunch {
@@ -178,7 +221,7 @@ export function meadow(
   sky: Texture,
   soil: { bed: FlagBed; shade: ReturnType<typeof shelter> },
 ) {
-  const { m, time } = leaves(sky);
+  const { m, time, press } = leaves(sky);
   const next = mulberry32(975834),
     pose = new Object3D(),
     color = new Color();
@@ -205,6 +248,7 @@ export function meadow(
   }
   return {
     plants,
+    press,
     update(tick: number) {
       time.value = tick / 60;
     },

@@ -67,7 +67,12 @@ export async function createPass(
     stoneShadowLayer,
     crest,
     cast: soil.cast,
-    paving: { bed: soil.bed, soles: soil.soles },
+    paving: {
+      bed: soil.bed,
+      soles(...args: Parameters<typeof soil.soles>) {
+        turf.press(args[0].tick, soil.soles(...args));
+      },
+    },
     fade,
     inPass,
     covers: (z: number, size = 1) => z >= north && z + size <= south,
