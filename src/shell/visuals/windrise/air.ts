@@ -5,7 +5,7 @@ import { strideTo, supportOf } from './stance';
 // As the ground falls away the free knee comes up, while the trailing
 // foot finishes the push. The speed of the existing flight drives the
 // approach to the apex. Actual ground distance drives extension on descent.
-export function flight(from: Pose, world: World, time: number) {
+export function flight(from: Pose, world: World, time: number, forwardJump = false) {
   const { flight, ground, fighter } = world;
   const top = ease(0.114, -0.032, flight.verticalStep);
   const approach = flight.rising ? 0 : ease(0.95, 0.024, ground - flight.floor);
@@ -48,17 +48,38 @@ export function flight(from: Pose, world: World, time: number) {
     shoe.pitch = mix(shoe.pitch, 52, planted * push);
     shoe.clearance -= Math.min(0.119, Math.max(0, ground - flight.floor)) * planted * push;
   }
+  const gap = ground - flight.floor;
+  if (forwardJump && !flight.rising && gap > 0.65 && fighter.action.kind === 'LOCOMOTION') {
+    // Let the shin swing out before the pelvis follows it. The boot
+    // stays tucked well clear of the floor until the usual final reach.
+    const fall = -flight.verticalStep;
+    const lead = ease(0.021, 0.103, fall);
+    const hips = ease(0.033, 0.106, fall);
+    const chest = ease(0.042, 0.107, fall);
+    const steel = ease(0.049, 0.109, fall);
+    const gather = ease(0.65, 1.27, gap);
+    air.feet[1].y -= 0.076 * lead * gather;
+    air.hips.x -= 11 * hips * gather;
+    air.ribs.x += 13 * chest * gather;
+    return extend(
+      air,
+      approach,
+      Math.max(approach, 0.25 * lead),
+      Math.max(approach, 0.22 * hips),
+      Math.max(approach, 0.24 * steel),
+    );
+  }
   return extend(air, approach);
 }
 
-function extend(p: Pose, t: number) {
-  if (t <= 0) return p;
+function extend(p: Pose, t: number, knee = t, hips = t, steel = t) {
+  if (t <= 0 && knee <= 0) return p;
   p.feet[0] = strideTo(p.feet[0], foot([0.221, 0.339, 0.037, 16, 26, 18]), t, 0);
-  p.feet[1] = strideTo(p.feet[1], foot([-0.185, -0.277, 0, -6, 2, -13]), t, 0);
-  p.seat.z = mix(p.seat.z, 0.955, t * 0.82);
-  p.seat.x = mix(p.seat.x, -0.064, t);
-  p.grip.z -= 0.1 * t;
-  p.sword.premultiply(turn(0, 19 * t));
+  p.feet[1] = strideTo(p.feet[1], foot([-0.185, -0.277, 0, -6, 2, -13]), knee, 0);
+  p.seat.z = mix(p.seat.z, 0.955, hips * 0.82);
+  p.seat.x = mix(p.seat.x, -0.064, hips);
+  p.grip.z -= 0.1 * steel;
+  p.sword.premultiply(turn(0, 19 * steel));
   return p;
 }
 

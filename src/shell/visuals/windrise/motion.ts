@@ -1,4 +1,5 @@
 import { rightBoundExit } from './boundExit';
+import { plainVersion } from '../../../domain/progression/journey';
 import { ForwardTransfer } from './forward';
 import type { ShotContact } from '../../../simulation/events';
 import type { Enemy } from '../../../simulation/enemyRuntime';
@@ -19,6 +20,7 @@ import { settle } from './legs';
 
 type Transition = { tick: number; from: Pose };
 type Key = Transition & {
+  forwardJump: boolean;
   sprintShot: boolean;
   plungeStop: boolean;
   plungePush: boolean;
@@ -154,6 +156,14 @@ export class WindMotion {
         from.feet.every((b) => !b.clearance) &&
         from.feet[1].y < -0.2;
       this.key = {
+        forwardJump:
+          state === 'air' &&
+          previous === 'jog' &&
+          !world.locked &&
+          world.field?.layout.stageId === 1 &&
+          world.field.layout.generatorVersion === plainVersion &&
+          h.distance > 0 &&
+          h.direction.y < -0.999,
         sprintShot: previous === 'sprint' && action.kind === 'RELEASE_RANGED' && !f.airborne,
         plungeStop,
         plungePush,
@@ -190,7 +200,9 @@ export class WindMotion {
     }
     // A click in midair changes the upper-body key, never the jump clock.
     if (f.airborne) this.takeoff ??= this.key;
-    const air = this.takeoff && flight(this.takeoff.from, world, tick - this.takeoff.tick);
+    const air =
+      this.takeoff &&
+      flight(this.takeoff.from, world, tick - this.takeoff.tick, this.key.forwardJump);
     const from = this.key.from,
       time = tick - this.key.tick;
     let p = fallen
