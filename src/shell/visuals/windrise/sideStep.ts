@@ -99,10 +99,15 @@ export class SideStep {
     const step = Math.abs(h.step.x);
     const lead = h.step.x > 0 ? sides[0] : sides[1];
     const rear = h.step.x > 0 ? sides[1] : sides[0];
-    // Round down to a reachable contact, without looking ahead to the release.
-    const span = Math.floor((room(from, rear) + hipLag) / step) * step;
+    // When stepping onto the forward boot the rear knee has room to
+    // roll under the body. Don't buy another step of reach by holding
+    // the pelvis back. Keep the existing counterweight on the weapon side.
+    const forwardLead = lead.slot === 0 && from.feet[lead.slot].y < from.feet[rear.slot].y;
+    const reach = room(from, rear);
+    const budget = forwardLead ? reach - Math.max(0, from.seat.x) : reach + hipLag;
+    const span = Math.floor(budget / step) * step;
     if (span < 3 * step || span > 0.55) return;
-    return new SideStep(from, span, step, lead, rear);
+    return new SideStep(from, span, step, lead, rear, forwardLead ? reach : undefined);
   }
 
   private constructor(
@@ -111,6 +116,7 @@ export class SideStep {
     private readonly step: number,
     private readonly lead: Side,
     private readonly rear: Side,
+    private readonly supportReach: number | undefined,
   ) {
     this.landing = {
       ...start.feet[lead.slot],
@@ -126,7 +132,8 @@ export class SideStep {
   private push(p: Pose) {
     const u = this.distance / this.span;
     const lag = hipLag * (1 - Math.exp(-this.distance / 0.205)) + 0.024 * ease(0.78, 1.26, u);
-    moveSeat(p, this.rear.sign * lag, mix(this.start.seat.z, receiveHeight, ease(0, 1, u)));
+    const x = this.supportReach === undefined ? this.rear.sign * lag : this.start.seat.x;
+    moveSeat(p, x, mix(this.start.seat.z, receiveHeight, ease(0, 1, u)));
     const front = strideTo(this.start.feet[this.lead.slot], this.landing, u, 0.042);
     front.x += this.rear.sign * this.distance;
     p.feet[this.lead.slot] = front;
@@ -145,7 +152,13 @@ export class SideStep {
       pitch: 0,
     };
     const phase = elapsed + 0.82 * Math.sin(Math.PI * Math.min(1, elapsed / 5));
-    p.feet[this.rear.slot] = strideTo(back, target, phase / recovery, 0.077);
+    const boot = strideTo(back, target, phase / recovery, 0.077);
+    // Once the rear boot is airborne, carry it with the hip before
+    // the leg straightens. Never move the planted contact to gain reach.
+    if (this.supportReach !== undefined && boot.clearance > 0) {
+      boot.x = Math.max(boot.x, p.seat.x + this.trailing.x - this.supportReach);
+    }
+    p.feet[this.rear.slot] = boot;
   }
 
   private stop(p: Pose, from: Pose, t: number) {
@@ -169,8 +182,13 @@ export class SideStep {
     if (state === 'jog' && (h.step.x * this.lead.sign <= 0 || Math.abs(h.step.y) > 1e-5))
       this.leaving = true;
     if (this.leaving) {
-      if (state !== 'jog' || p.seat.z <= ceiling) return;
-      moveSeat(p, p.seat.x, ceiling);
+      if (state !== 'jog') return;
+      // The incoming gait may still lean into the previous direction.
+      // Bound local recovery by actual travel so it cannot undo a reversal.
+      const limit = h.distance / 3;
+      const x = Math.max(last.seat.x - limit, Math.min(last.seat.x + limit, p.seat.x));
+      if (p.seat.z <= ceiling && x === p.seat.x) return;
+      moveSeat(p, x, Math.min(p.seat.z, ceiling));
       return { pose: p, carry: true };
     }
     if (state === 'jog') {

@@ -309,6 +309,28 @@ describe('바람마루 새 검사', () => {
     }
   });
 
+  it('왼발로 디딜 때 골반이 이동을 따르고 반전한 틱부터 오른쪽으로 돌아온다', () => {
+    const actor = new WindMotion();
+    const world = new World(2026, () => {}, 'field');
+    const input = new Controls();
+    const start = actor.step(world).pose.seat.x;
+    input.set(control.left, true);
+    for (let t = 0; t < 6; t++) {
+      world.advance(input);
+      const frame = actor.step(world);
+      expect(frame.pose.seat.x).toBeCloseTo(start);
+      expectLowCarry(frame);
+    }
+    const hip = world.x - actor.step(world).pose.seat.x;
+    input.set(control.left, false);
+    input.set(control.right, true);
+    world.advance(input);
+    const reversed = actor.step(world);
+    expect(world.x - reversed.pose.seat.x).toBeGreaterThan(hip);
+    expect(reversed.face).toBeCloseTo(world.yaw);
+    expectLowCarry(reversed);
+  });
+
   it('첫 착지 직후 반전은 바로 움직이되 눌린 골반이 한 틱에 튀어 오르지 않는다', () => {
     const actor = new WindMotion();
     const world = new World(2026, () => {}, 'field');
