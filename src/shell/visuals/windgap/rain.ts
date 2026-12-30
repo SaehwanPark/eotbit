@@ -2,7 +2,7 @@ import { MeshStandardMaterial, type Texture } from 'three';
 import type { PavingMaps } from './mineral';
 import { soilJoin, bankLight } from './join';
 import { northBank } from './mist';
-import { dial } from './banks';
+import { dial, plinth, stepRadius } from './banks';
 import { centreZ } from './range';
 
 export const wash = `
@@ -93,7 +93,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
        roughnessFactor=mix(roughnessFactor,.854,moss);
        // The road collects runoff. Outside the dial the crowned apron
        // drains to either side, breaking the long mirror before the rim.
-       float apron=smoothstep(-.09,.57,course)*(1.-smoothstep(4.9,9.2,course+.92*(tide-.5)));
+       float apron=smoothstep(${plinth},${plinth + 0.45},length(seat))*(1.-smoothstep(4.9,9.2,course+.92*(tide-.5)));
        float pavement=apron*(.8+.2*split);
        puddle*=1.-.86*pavement;
        damp*=1.-.41*pavement;
@@ -106,6 +106,15 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
        float polish=curb*fleck*east*smoothstep(.776,.958,up);
        roughnessFactor=mix(roughnessFactor,.151+.084*lip,polish);
        diffuseColor.rgb*=1.+.193*curb+.294*polish;
+       // Dry bevels above the dark wet bedding. Keep the fan of joints
+       // visible through the sheet of reflected sky at a shallow angle.
+       float outer=length(seat)-${plinth};
+       float stepEdge=length(seat)-${stepRadius};
+       float dressed=smoothstep(.02,.11,course)*(1.-smoothstep(-.01,.055,outer));
+       float lipShade=1.-smoothstep(.044,.223,abs(stepEdge-.061));
+       float tier=dressed*smoothstep(.61,.94,up);
+       puddle*=1.-.91*tier;
+       roughnessFactor=mix(roughnessFactor,.47+.22*lip,tier);
        // Shallow runoff crosses the worn flags, stopping short of the
        // ruts on the approach. Follow the grain across the joints, not
        // the circular rim. A steeper view looks through the water.
@@ -114,7 +123,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
        float skim=1.-smoothstep(.104,.174,abs(dot(normalize(vViewPosition),vertical)));
        float wetCourt=skim*smoothstep(-5.6,-2.7,flowZ)*(1.-smoothstep(3.1,5.3,flowZ))
                      *(1.-smoothstep(2.8,5.1,bankWidth))*smoothstep(.8,.98,up)
-                     *(.68+.32*fleck)*(1.-.78*moss);
+                     *(.68+.32*fleck)*(1.-.78*moss)*(1.-.88*dressed);
        roughnessFactor=mix(roughnessFactor,min(roughnessFactor,.172+.109*lip),wetCourt);
        damp*=1.-moss*.75;
        puddle*=1.-moss*.954;
@@ -181,12 +190,14 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
         // Only the sky remaining after the moving slabs occlude it.
         vec3 wetSky=reflectedLight.indirectSpecular*wetCourt*(1.86-1.31*curb);
         outgoingLight+=wetSky/(1.+5.5*wetSky);
+        float outerJoint=1.-smoothstep(.056,.266,abs(outer-.073));
+        outgoingLight*=1.-.61*max(lipShade,outerJoint);
         vec3 excess=max(vec3(0.),outgoingLight-.24);
         outgoingLight=min(outgoingLight,vec3(.24))+excess/(1.+excess*1.42);
       `
       }
       // Recess the wet gap and quiet the broken paving beyond its edge.
-      float trench=smoothstep(-.024,.014,course)*(1.-smoothstep(.085,.483,course+.32*(tide-.5)+.21*(lip-.5)));
+      float trench=smoothstep(-.024,.014,course)*(1.-smoothstep(.079,.266,course+.076*(tide-.5)+.09*(lip-.5)));
       outgoingLight*=1.-.532*trench;
       #include <opaque_fragment>
     `,

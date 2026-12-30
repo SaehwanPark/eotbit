@@ -1,7 +1,7 @@
 // Lay real, irregular flagstones around a three-course flush dial.
 // Coordinates here are X and Z, increasing clockwise from +X.
 import { mulberry32 } from '../../../domain/shared/prng';
-import { dial, north, paving, south } from './banks';
+import { dial, north, paving, plinth, south, stepRadius } from './banks';
 import { centreZ, noiseField, ramp, turn } from './range';
 
 export type Corner = { x: number; z: number };
@@ -45,20 +45,27 @@ function contour(poly: Corner[]) {
   return out;
 }
 
-function fitted(stamp: Flag) {
+function fitted(stamp: Flag, outer: boolean) {
   const point = (radius: number, t: number) =>
     origin(radius * Math.cos(t), centreZ + radius * Math.sin(t));
-  stamp(
-    Array.from({ length: 42 }, (_, i) => point(0.536, (i * turn) / 42)),
-    true,
-  );
-  for (const [r0, r1, count, yaw] of [
-    // Align the two facing joints with the split in the stone above.
-    // Stagger the middle course so the break cannot read as a ray.
-    [0.536, 1.037, 9, turn / 4],
-    [1.037, 1.556, 14, -0.153],
-    [1.556, dial, 21, turn / 4],
-  ] as const) {
+  if (!outer)
+    stamp(
+      Array.from({ length: 42 }, (_, i) => point(0.536, (i * turn) / 42)),
+      true,
+    );
+  const courses = outer
+    ? ([
+        [dial + 0.118, stepRadius, 18, 0.09],
+        [stepRadius + 0.124, plinth, 26, turn / 4],
+      ] as const)
+    : ([
+        // Align the two facing joints with the split in the stone above.
+        // Stagger the middle course so the break cannot read as a ray.
+        [0.536, 1.037, 9, turn / 4],
+        [1.037, 1.556, 14, -0.153],
+        [1.556, dial, 21, turn / 4],
+      ] as const);
+  for (const [r0, r1, count, yaw] of courses) {
     for (let i = 0; i < count; i++) {
       const a0 = yaw + (turn * i) / count,
         a1 = yaw + (turn * (i + 1)) / count;
@@ -73,7 +80,7 @@ function fitted(stamp: Flag) {
 }
 
 export function lay(stamp: Flag) {
-  fitted(stamp);
+  fitted(stamp, false);
   const next = mulberry32(274614);
   const gap = 0.863;
   const rows = Math.ceil((south - north) / gap) + 6;
@@ -167,4 +174,6 @@ export function lay(stamp: Flag) {
         stamp(contour(keep(p, -u, -v, -d)), false);
       } else stamp(contour(p), false);
     }
+  // Finish after the worn paving so its seeded cuts are unchanged.
+  fitted(stamp, true);
 }

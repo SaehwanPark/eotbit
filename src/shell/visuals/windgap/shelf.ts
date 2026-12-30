@@ -1,6 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, type Texture } from 'three';
 import type { Terrain } from '../../../domain/world/terrain';
-import { dial, grade, north, onset, paving, south, sward } from './banks';
+import { bedding, dial, grade, north, onset, paving, south, sward } from './banks';
 import { pools } from './pools';
 import { daisShade } from './penumbra';
 import { flags } from './flags';
@@ -34,7 +34,7 @@ function earth(terrain: Terrain, shade: ReturnType<typeof shelter>) {
           ? 0
           : grade(terrain, low, z) * (low + 1 - x) + grade(terrain, low + 1, z) * (x - low);
       const groove = ramp(0.4, 0, Math.abs(Math.hypot(x, z - centreZ) - dial - 0.095));
-      const soil = grade(terrain, x, z) - 0.023 + 0.016 * turf - 0.024 * groove;
+      const soil = grade(terrain, x, z) - 0.023 + 0.016 * turf - 0.024 * groove - bedding(x, z);
       const h = old * (1 - amount) + soil * amount;
       p.push(x, h, z);
       tex.push(x / 1.84, -z / 1.84 + h * 0.343);

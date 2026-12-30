@@ -79,10 +79,10 @@ export function ranges() {
       // Cut the near saddle deeper than the two distant ridges. The
       // staggered crests descend behind the keeper instead of lining up
       // with the tops of both upper stones on the approach.
-      const saddle = ramp(-0.86, -0.994, z) * (1 - ramp(0.033, 0.254, Math.abs(x + 0.025)));
+      const saddle = ramp(-0.86, -0.994, z) * (1 - ramp(0.072, 0.358, Math.abs(x + 0.025)));
       const sides =
         level -
-        saddle * (r === 702 ? 16 : r === 1160 ? 21 : 12) +
+        saddle * (r === 702 ? 41 : r === 1160 ? 52 : 18) +
         gap * (r === 702 ? 11 : r === 1160 ? 13 : 4) +
         crest * (0.577 * trough + 0.43 * ramp(-0.87, -0.29, z) - 0.21 * light);
       let detail = 0;

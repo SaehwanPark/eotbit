@@ -9,6 +9,8 @@ import { plainVersion } from '../../domain/progression/journey';
 import { Field } from '../../simulation/field/field';
 import {
   dial,
+  stepRadius,
+  plinth,
   grade,
   inPass,
   north,
@@ -132,17 +134,24 @@ it('원형 단은 얕은 턱만 남기고 석판에서 떨어진 잔돌은 그 �
   // The raised course can cast a shadow across the groove, but must
   // stay below the 69 mm combat tell and within the paving relief.
   const points = slabs.getAttribute('position');
-  let rim = -Infinity;
+  let rim = -Infinity,
+    step = -Infinity,
+    skirt = -Infinity;
   for (let i = 0; i < points.count; i++) {
     const x = points.getX(i),
       z = points.getZ(i);
     const r = Math.hypot(x, z - centreZ);
-    if (r > dial) continue;
+    if (r > plinth) continue;
     const h = points.getY(i) - field.terrain.getTerrainHeight(x, z);
     if (!(h <= 0.034001)) throw Error('보행면에서 벗어난 단 ' + i);
-    if (r > dial - 0.12) rim = Math.max(rim, h);
+    if (r > plinth - 0.12) skirt = Math.max(skirt, h);
+    if (r > stepRadius - 0.12 && r <= stepRadius) step = Math.max(step, h);
+    if (r > dial - 0.12 && r <= dial) rim = Math.max(rim, h);
   }
   expect(rim).toBeGreaterThan(0.02);
+  expect(step).toBeLessThan(rim);
+  expect(skirt).toBeLessThan(step);
+  expect(skirt).toBeGreaterThan(0);
   apron(field.terrain, bed, chips);
   expect(chips.length).toBeGreaterThan(0);
   for (const p of chips) {

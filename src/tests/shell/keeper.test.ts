@@ -23,7 +23,8 @@ for (const [name, s] of [
 ] as const) {
   pivots.set('Crown' + name, new Vector3(s * 0.351, 0, 0.351));
   pivots.set('Foot' + name, new Vector3(s * 0.351, 0, -0.351));
-  pivots.set('Upper' + name, new Vector3(s * 1.246, 0, 1.09));
+  // Windgap binds the upper pair after fitting the taller crown.
+  pivots.set('Upper' + name, new Vector3(s * 1.71, 0, 1.68));
   pivots.set('Lower' + name, new Vector3(s * 1.236, 0, -1.044));
   pivots.set('Cheek' + name, new Vector3(s * 1.504, 0, 0));
   pivots.set('Cross' + name, new Vector3(s * 3.2, 0, -1.14));

@@ -11,6 +11,15 @@ export const viewOfPass = (z: number) => ramp(-288, -239, z) * ramp(53, 14, z);
 // Courses lost first at the entrance, the patrol and the old wall.
 export const brokenCourses = [9, -41, -112] as const;
 export const dial = 2.127;
+export const stepRadius = 3.21;
+export const plinth = 4.26;
+
+// The existing pavement continues under the two lower courses. Cut a bed
+// for them without moving the walkable plane or re-seeding the field.
+export function bedding(x: number, z: number) {
+  const r = Math.hypot(x, z - centreZ);
+  return 0.064 * ramp(dial - 0.4, dial, r) * ramp(plinth + 0.38, plinth + 0.09, r);
+}
 const hill = noiseField(716);
 const stems = noiseField(7731);
 const marl = noiseField(75451);

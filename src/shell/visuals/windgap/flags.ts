@@ -1,13 +1,22 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
 import { exposed, lay, type Corner } from './joints';
-import { dial, grade, onset, paving } from './banks';
+import { bedding, dial, grade, onset, paving, stepRadius } from './banks';
 import { centreZ, noiseField, ramp } from './range';
 import type { Terrain } from '../../../domain/world/terrain';
 
 import type { Fragment } from './remains';
 import { gravel } from './gravel';
 import type { FlagBed } from './roots';
+
+// Height above the cut bed and stone value, from the worn path inwards.
+function course(dressed: boolean, radius: number, noise: number) {
+  if (!dressed) return { raised: 0, stone: 0.694 };
+  if (radius > stepRadius) return { raised: 0.003, stone: 0.683 + 0.194 * noise };
+  if (radius > dial) return { raised: 0.013, stone: 0.851 + 0.194 * noise };
+  if (radius > 1.556) return { raised: 0.019 + 0.004 * noise, stone: 0.927 + 0.504 * noise };
+  return { raised: 0.009, stone: 0.89 };
+}
 
 export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
   const scatter = gravel(terrain, chips);
@@ -31,10 +40,10 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     const wear = dressed ? 0 : exposed(cx, cz);
     const ridge = wear * layers(cx * 0.376 + cz * 0.48, cz * 0.81);
     const gap = paving(cx, cz);
-    const grass = ramp(-1.53, 1.77, gap);
+    const grass = dressed ? 0 : ramp(-1.53, 1.77, gap);
     const age = ramp(-3.41, 0.33, gap) * (0.446 + 0.554 * tilt(cx * 0.7, cz * 0.74));
     const cover = ramp(2.019, -0.739, gap) * onset(cz);
-    if (next() > cover || Math.abs(cx) > 21.58) return;
+    if ((next() > cover && !dressed) || Math.abs(cx) > 21.58) return;
     const slab = grade(terrain, cx, cz);
     const noise = next();
     const rough = dressed ? 0.064 : 0.168 + 0.47 * grass;
@@ -43,9 +52,11 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     const fall = (next() - 0.5) * rough * 0.15;
     const s = next(),
       t = next();
-    const ashlar = dressed && Math.hypot(cx, cz - centreZ) > 1.556;
-    const raised = ashlar ? 0.019 + 0.004 * noise : dressed ? 0.009 : 0;
-    const pigment = (ashlar ? 0.927 + 0.504 * noise : dressed ? 0.89 : 0.694) + 0.412 * next();
+    const radius = Math.hypot(cx, cz - centreZ);
+    const ashlar = dressed && radius > 1.556;
+    const tier = dressed && radius > dial;
+    const { raised, stone } = course(dressed, radius, noise);
+    const pigment = stone + 0.412 * next();
     const hue = next() - 0.5;
     const red = pigment * (1 + 0.187 * hue),
       blue = pigment * (1 - 0.197 * hue);
@@ -68,7 +79,7 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
         offset + body(x, z) + lean * (x - cx) + fall * (z - cz) + (noise - 0.56) * 0.021 * wear;
       fissures.push(near * (ashlar ? 0.59 * noise + 0.161 : wear));
       const surface = grass > 0 ? grade(terrain, x, z) : slab;
-      positions.push(x, surface + h + raised + dy, z);
+      positions.push(x, surface + h + raised + dy - (dressed ? 0 : bedding(x, z)), z);
       const scale = 1 / Math.hypot(dx - lean, 1, dz - fall);
       normals.push((dx - lean) * scale, scale, (dz - fall) * scale);
       // Carry the grain down the dressed edge instead of stretching
@@ -82,7 +93,7 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     const center = vertex(cx, cz, 0, 1, 0, 0);
     const edge = loop.map(({ x, z }) => {
       const r = Math.hypot(x, z - centreZ);
-      const amount = vary(r);
+      const amount = tier ? 0.27 : vary(r);
       // Make room for the gutter by easing only the existing cut ends
       // outwards. Preserve the set of stones and every unrelated joint.
       if (!dressed && r < dial + 0.84) {

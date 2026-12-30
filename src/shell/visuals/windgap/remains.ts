@@ -54,15 +54,15 @@ export function monuments(terrain: Terrain) {
     ['Stump', 6.51, -153.96, 0.73, 1.683, 1.158],
     ['Standing', -16.13, -172.83, 0.958, 2.32, 0.134],
     ['Leaning', 24.41, -196.34, 0.914, 3.84, 0.341],
-    ['Jamb', 11.84, -213.96, 1.084, 2.963, -0.291],
-    ['Leaning', 13.68, -212.63, 0.71, 1.627, -0.51],
-    ['Leaning', -18.84, -208.14, 1.09, 4.139, -2.71],
+    ['Jamb', 11.84, -213.96, 1.084, 2.26, -0.291],
+    ['Leaning', 13.68, -212.63, 0.71, 1.19, -0.51],
+    ['Leaning', -18.84, -208.14, 1.09, 1.73, -2.71],
     // Two broken stumps on the far path end below the suspended stones.
     // Retain their feet and the seeded wedges around them.
     ['Standing', -6.92, -225.33, 0.902, 0.91, -0.916],
     ['Leaning', 8.43, -234.12, 0.964, 1.23, 2.79],
     ['Stump', -14.76, -245.12, 1.07, 1.958, -1.08],
-    ['Notch', 14.76, -243.64, 1.17, 3.641, 2.716],
+    ['Notch', 14.76, -243.64, 1.17, 1.52, 2.716],
     ['Leaning', -13.74, -141.36, 0.83, 2.13, 0.31],
     // The caps of the buried course lean into the same prevailing wind.
     // Keep the opening to the right of the patrol and its return leg clear.
@@ -184,13 +184,13 @@ export function debris(field: Field) {
     flake(x, z, r);
     flake(x + next() * 0.25, z + next() * 0.248, r * 0.51);
   }
-  // Offset the tall stone on the western rim from the nearer jamb.
-  // Add its short return last to preserve the seeded fall of debris.
+  // Leave the standing obstacle on the left in its own gap. The low
+  // returns step down towards the path, outside the playable edge.
   for (const [shape, x, z, radius, crest, yaw] of [
-    ['Standing', -12.34, -214.65, 1.247, 4.64, -0.662],
-    ['Stump', -14.19, -214.12, 0.976, 1.683, 0.612],
-    ['Split', -15.53, -213.42, 1.34, 1.074, 0.324],
-    ['Fallen', -10.92, -215.34, 0.893, 0.943, -0.492],
+    ['Standing', -16.2, -212.68, 1.32, 3.41, -0.662],
+    ['Stump', 20.82, -208.64, 1.08, 3.06, -0.21],
+    ['Split', -14.88, -213.84, 1.03, 1.14, 0.324],
+    ['Fallen', 19.26, -209.91, 1.1, 0.83, -0.492],
   ] as const) {
     if (!beyond(terrain, x, z, radius)) continue;
     const y = grade(terrain, x, z) - 0.094;

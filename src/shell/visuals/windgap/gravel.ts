@@ -1,6 +1,6 @@
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { Terrain } from '../../../domain/world/terrain';
-import { brokenCourses, grade } from './banks';
+import { bedding, brokenCourses, grade } from './banks';
 import type { FlagBed } from './roots';
 import type { Fragment } from './remains';
 import { noiseField, ramp, turn } from './range';
@@ -26,7 +26,7 @@ export function gravel(terrain: Terrain, chips: Fragment[]) {
       const v = z + Math.sin(yaw) * offset + (next() - 0.5) * 0.091;
       const height = radius * (0.357 + next() * 0.51);
       const summit = Math.min(0.034, height * (0.432 + next() * 0.23)) - 0.0065;
-      const y = grade(terrain, u, v) - height + summit;
+      const y = grade(terrain, u, v) - height + summit - bedding(u, v);
       chips.push({
         shape: radius > 0.138 ? 'Slate' : next() < 0.39 ? 'Talus' : 'Chip',
         x: u,

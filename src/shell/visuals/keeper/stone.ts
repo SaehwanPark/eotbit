@@ -2,7 +2,8 @@ import { Matrix4, Vector3, type Group, type Object3D, type Scene } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { World } from '../../../simulation/worldRuntime';
-import { loadModel } from '../model';
+import { loadModel, modelScene } from '../model';
+import { crown } from './crown';
 import { inThree, place } from './pose';
 import { Bearing } from './score';
 import { aperture } from './light';
@@ -35,6 +36,7 @@ export async function keeper(scene: Scene, world: World) {
   const gltf = await loadModel('keeper', new GLTFLoader().setMeshoptDecoder(MeshoptDecoder));
   const root = gltf.scene;
   root.name = 'WindriseKeeper';
+  if (modelScene(world.field!.layout) === 'windgap') crown(root);
   const { points, links } = bind(root);
   const light = aperture(root, scene);
   const bearing = new Bearing();
@@ -45,7 +47,7 @@ export async function keeper(scene: Scene, world: World) {
   function update(cast?: Pass['cast']) {
     root.visible = !world.campaign!.data.bosses.monolith && Math.abs(world.z - boss.z) < 88;
     if (!root.visible) {
-      cast?.(0, boss.ground, links);
+      cast?.(null, boss.ground, links);
       light(null);
       streaks(false);
       return;
