@@ -38,6 +38,21 @@ function blow(t: number, rise: number, end: number) {
   return ease(-0.8, rise, t) * (1 - ease(rise, end, t));
 }
 
+const absorption = { dip: 0.023, give: 0.064, tilt: 7, bank: 7 };
+
+// The outgoing guard already contains the previous sample. Remove it
+// before rotating the key so Pressure can play the original envelope once.
+export function unloadGuard(p: Pose, f: Fighter) {
+  if (f.lastDefense !== 'ABSORB' || f.now <= f.defenseAt) return;
+  const prior = blow(f.now - f.defenseAt - 1, 2, 12);
+  if (!prior) return;
+  p.seat.z += absorption.dip * prior;
+  p.ribs.y += absorption.tilt * prior;
+  p.grip.y -= absorption.give * prior;
+  p.grip.z += absorption.dip * prior;
+  p.sword.premultiply(turn(0, 0, -absorption.bank * prior));
+}
+
 export type Round = { tick: number; side: number; front: number };
 
 // A sphere skimming the chest can be travelling almost straight ahead.
@@ -106,21 +121,25 @@ export class Pressure {
     const bearing = (reaction?.angle ?? face) - face;
     const side = Math.sin(bearing) * shock,
       back = Math.cos(bearing) * shock;
-    const bend = press * 0.079 + shock * 0.042 + 0.036 * beat + 0.023 * absorb;
+    const bend = press * 0.079 + shock * 0.042 + 0.036 * beat + absorption.dip * absorb;
     p.seat.z -= bend;
     p.seat.y += back * 0.057 + press * 0.044;
     p.seat.x += side * 0.053;
     p.hips.x += 5 * side + 3 * press;
     p.ribs.x += side * 14 - 3.8 * press + 5 * ring;
-    p.ribs.y += 5 * press - 13 * back - 7 * absorb - 7 * beat;
+    p.ribs.y += 5 * press - 13 * back - absorption.tilt * absorb - 7 * beat;
     p.ribs.z += side * 12 - 2.2 * press;
     p.look.y += -10 * back - 3 * beat + 2 * press;
     p.look.z += side * 7;
     p.grip.x += side * 0.078 + press * 0.026;
-    p.grip.y += back * 0.104 + absorb * 0.064 + press * 0.04 + beat * 0.056;
+    p.grip.y += back * 0.104 + absorb * absorption.give + press * 0.04 + beat * 0.056;
     p.grip.z -= bend - shock * 0.062 - ring * 0.038;
     p.sword.premultiply(
-      turn(-side * 8 + press * 4, -back * 9 + beat * 11, press * 3 + absorb * 7 + back * 6),
+      turn(
+        -side * 8 + press * 4,
+        -back * 9 + beat * 11,
+        press * 3 + absorb * absorption.bank + back * 6,
+      ),
     );
     // An unguarded chest impact opens the line to the breastplate.
     // The hands yield into low guard while the planted feet take the load.
