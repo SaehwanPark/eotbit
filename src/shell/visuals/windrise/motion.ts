@@ -1,5 +1,4 @@
 import { rightBoundExit } from './boundExit';
-import { plainVersion } from '../../../domain/progression/journey';
 import { ForwardTransfer } from './forward';
 import type { ShotContact } from '../../../simulation/events';
 import type { Enemy } from '../../../simulation/enemyRuntime';
@@ -160,8 +159,6 @@ export class WindMotion {
           state === 'air' &&
           previous === 'jog' &&
           !world.locked &&
-          world.field?.layout.stageId === 1 &&
-          world.field.layout.generatorVersion === plainVersion &&
           h.distance > 0 &&
           h.direction.y < -0.999,
         sprintShot: previous === 'sprint' && action.kind === 'RELEASE_RANGED' && !f.airborne,

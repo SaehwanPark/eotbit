@@ -49,7 +49,7 @@ export function flight(from: Pose, world: World, time: number, forwardJump = fal
     shoe.clearance -= Math.min(0.119, Math.max(0, ground - flight.floor)) * planted * push;
   }
   const gap = ground - flight.floor;
-  if (forwardJump && !flight.rising && gap > 0.65 && fighter.action.kind === 'LOCOMOTION') {
+  if (forwardJump && !flight.rising && fighter.action.kind === 'LOCOMOTION') {
     // Let the shin swing out before the pelvis follows it. The boot
     // stays tucked well clear of the floor until the usual final reach.
     const fall = -flight.verticalStep;
@@ -57,16 +57,20 @@ export function flight(from: Pose, world: World, time: number, forwardJump = fal
     const hips = ease(0.033, 0.106, fall);
     const chest = ease(0.042, 0.107, fall);
     const steel = ease(0.049, 0.109, fall);
+    // Spend the lead during the first part of the ordinary reach. At
+    // handover both the offset and its derivative vanish. Keep the
+    // steepest decay below one so the reach parameter stays monotone.
+    const remaining = Math.max(0, 1 - approach / 0.27) ** 1.3;
     const gather = ease(0.65, 1.27, gap);
-    air.feet[1].y -= 0.076 * lead * gather;
+    air.feet[1].y -= 0.052 * lead * gather;
     air.hips.x -= 11 * hips * gather;
     air.ribs.x += 13 * chest * gather;
     return extend(
       air,
       approach,
-      Math.max(approach, 0.25 * lead),
-      Math.max(approach, 0.22 * hips),
-      Math.max(approach, 0.24 * steel),
+      approach + 0.205 * lead * remaining,
+      approach + 0.18 * hips * remaining,
+      approach + 0.2 * steel * remaining,
     );
   }
   return extend(air, approach);
