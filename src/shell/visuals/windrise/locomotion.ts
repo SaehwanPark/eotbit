@@ -1,3 +1,4 @@
+import { ForwardTransfer } from './forward';
 import { Retreat } from './retreat';
 import { Vector3 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
@@ -116,6 +117,7 @@ function stop(
 }
 
 export class Locomotion {
+  forward: ForwardTransfer | undefined;
   private readonly rhythm = new Rhythm();
   private readonly contact = new Stance();
   private readonly retreat = new Retreat();
@@ -235,6 +237,11 @@ export class Locomotion {
         };
       }
       this.side.apply(p, last, lateral, h.distance, time === entryTicks);
+      if (
+        this.forward &&
+        (!last || world.locked || !this.forward.apply(p, last, h, pace, this.rhythm.phase, time))
+      )
+        this.forward = undefined;
     }
     this.retreat.apply(p, last, h, pace, !world.locked, lateral, time, this.rhythm.phase);
     if (pace) return p;

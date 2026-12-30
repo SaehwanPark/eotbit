@@ -53,6 +53,41 @@ function expectPlateJoints(frames: Frames) {
 }
 
 describe('바람마루 새 검사', () => {
+  it('전방 회피 뒤 질주와 감속에서 왼발을 한 번만 거둔다', () => {
+    const actor = new WindMotion();
+    const input = new Controls();
+    const world = new World(
+      2026,
+      (event) => {
+        if (event.type === 'FOOTFALL') actor.footfall(event.tick);
+      },
+      'field',
+      {
+        ...newJourney(2026),
+        introSeen: true,
+        rating: { difficulty: 'normal', lowest: 'normal', best: null },
+      },
+    );
+    actor.step(world);
+    let previous = new Vector3();
+    for (let tick = 1; tick <= 152; tick++) {
+      if (tick === 31) input.set(control.forward, true);
+      if (tick === 79 || tick === 138) input.set(control.dodge, tick === 79);
+      world.advance(input);
+      const frame = actor.step(world);
+      const toe = sidePoint(rest.ankle, 1)
+        .add(new Vector3(0, -0.215, -0.157))
+        .applyMatrix4(frame.frames.get('Foot.L')!);
+      toe.y += world.z;
+      if ((tick >= 108 && tick <= 113) || (tick >= 140 && tick <= 152)) {
+        expectLowCarry(frame);
+        expect(toe.z).toBeGreaterThan(previous.z);
+        expect(toe.y).toBeLessThanOrEqual(previous.y);
+        if (toe.z < 0.06) expect(previous.y - toe.y).toBeLessThan(0.05);
+      }
+      previous = toe;
+    }
+  });
   it('좌우 질주를 반전하고 멈춰도 화면의 몸이 이동 쪽으로 돌아서지 않는다', () => {
     const actor = new WindMotion();
     const world = new World(2026, () => {}, 'field');
