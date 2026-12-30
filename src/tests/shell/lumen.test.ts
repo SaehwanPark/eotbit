@@ -46,6 +46,24 @@ it('카메라에서 겹친 백탄만 외피를 덜고, 단독 탄과 흑탄과 �
   expect(read(eye)).toEqual([0, 0, 0, 0]);
 });
 
+it('흡수한 탄의 반사는 막이 움직이고 돌아도 처음 맞은 곡면의 같은 자리에 남는다', () => {
+  const blade = new Group();
+  const r = new Receiver({ chest: new Group(), blade, beam: new Group(), meshes: new Map() });
+  r.update(0);
+  const incoming = r.apex.clone().add(new Vector3(-0.11, -0.31, 0));
+  const point = r.projectile(new Vector3(), incoming);
+  const follow = r.imprint(point);
+  expect(follow(new Vector3()).distanceTo(point)).toBeLessThan(1e-8);
+  const local = point.clone().sub(r.apex);
+  blade.position.set(0.15, 1.49, -0.39);
+  blade.updateMatrixWorld();
+  r.update(0.81);
+  const delta = follow(point).sub(r.apex);
+  expect(delta.dot(r.right)).toBeCloseTo(local.x, 8);
+  expect(delta.y).toBeCloseTo(local.y, 8);
+  expect(-delta.dot(r.outward)).toBeCloseTo(local.z, 8);
+});
+
 it('맞은 빔은 관절을 따라 움직인 첫 겹판에서 멎고 무적 회피 시 그 빔만 원래 경로를 되찾는다', () => {
   const chest = new Group(),
     blade = new Group(),

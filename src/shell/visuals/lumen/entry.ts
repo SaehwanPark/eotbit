@@ -118,6 +118,15 @@ export class Receiver {
     return this.at(out, u * scale, v * scale);
   }
 
+  // Keep the reflection in the struck patch as the hands yield. Only
+  // the detached sparks remain at the world position of the impact.
+  imprint(point: Vector3) {
+    const offset = this.sample.subVectors(point, this.apex);
+    const u = offset.dot(this.right),
+      v = offset.y;
+    return (out: Vector3) => this.at(out, u, v);
+  }
+
   // The lens is a spherical cap, not a plane through the hilt. The
   // first hit must be on its front, inside the rim and on finite steel.
   slash(out: Vector3, edge: Line3) {
