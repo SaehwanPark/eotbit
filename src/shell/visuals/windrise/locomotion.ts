@@ -212,6 +212,7 @@ export function shotPush() {
 
 export class Locomotion {
   forward: ForwardTransfer | undefined;
+  private recoverCut = false;
   private jogOrigin: Vector3 | undefined;
   private jogVelocity: Vector3 | undefined;
   private readonly rhythm = new Rhythm();
@@ -222,6 +223,7 @@ export class Locomotion {
   private readonly balance = new Vector3();
 
   reset() {
+    this.recoverCut = false;
     this.jogOrigin = this.jogVelocity = undefined;
     this.rhythm.advance(undefined, 0);
     this.contact.reset();
@@ -316,6 +318,9 @@ export class Locomotion {
     // Let the point settle after the knees even when the feet stop immediately.
     const stopping = braking && !pace && !bracing ? brakeStep(from, this.travel) : undefined;
     if (time === 0) {
+      // Decide once on entry. Turning during the stride must not snap the blade back.
+      this.recoverCut =
+        pace === 'jog' && from.firstTurn === 1 && from.grip.x > 0 && h.direction.y < -0.7;
       this.jogVelocity =
         stopping &&
         stopping.lead.slot === 0 &&
@@ -345,14 +350,17 @@ export class Locomotion {
     const launching = pace === 'sprint';
     const duration = bracing ? 8 : pace ? 9 : 16;
     const body = ease(-0.3, duration * 0.78, t);
-    const torso = ease(0, duration * 0.91, t),
+    // The feet take the normal first step. Fold the hilt around the belt,
+    // let the chest unwind, then settle the trailing point into low carry.
+    const recovering = this.recoverCut && pace === 'jog' && t < 17;
+    const torso = recovering ? ease(0.5, 14, t) : ease(0, duration * 0.91, t),
       arms = stopping ? ease(catchAt, catchAt + 18, t) : ease(0.2, launching ? 12 : duration, t);
     const p = blend(
       from,
       target,
       body,
       torso,
-      arms,
+      recovering ? ease(0, 13, t) : arms,
       stopping ? ease(catchAt + 2, catchAt + 23, t) : ease(0.55, launching ? 14 : duration, t),
       body,
     );
@@ -361,7 +369,12 @@ export class Locomotion {
     const cross = new Vector3(0, 0, 1).applyQuaternion(from.sword).x;
     const entering = bracing && cross < 0;
     const leaving = !bracing && cross > 0.57 && from.grip.x < 0;
-    if (entering || leaving) {
+    if (recovering) {
+      const trail = ease(1, 17, t);
+      p.grip.y -= 0.044 * Math.sin(Math.PI * ease(0, 13, t));
+      p.sword.copy(from.sword).slerp(target.sword, trail);
+      p.sword.premultiply(turn(0, -12 * Math.sin(Math.PI * trail)));
+    } else if (entering || leaving) {
       const arc = Math.sin(Math.PI * arms);
       p.grip.y -= (entering ? 0.103 : 0.093) * arc;
       p.sword.premultiply(turn(0, -39 * arc));
