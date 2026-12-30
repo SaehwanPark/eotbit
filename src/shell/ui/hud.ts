@@ -45,6 +45,10 @@ function trackEnemy(enemy: Enemy, hud: HTMLElement, centers: ReadonlyMap<Enemy, 
   let previousHp = 0;
   return (world: World, camera: PerspectiveCamera) => {
     marker.classList.toggle('locked', world.locked === enemy);
+    marker.classList.toggle(
+      'keeper-lock',
+      world.locked === enemy && world.field?.layout.stageId === 1 && world.field.monolith === enemy,
+    );
     if (!hasTargetMarker(world, enemy)) {
       if (!marker.hidden) marker.hidden = true;
       return;
