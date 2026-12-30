@@ -5,6 +5,7 @@ import { World } from '../../simulation/worldRuntime';
 import { Controls, control } from '../../simulation/controls';
 import { groundFeet } from '../../shell/visuals/windrise/footing';
 import { ankle } from '../../shell/visuals/windrise/legs';
+import { bar } from '../../shell/visuals/windrise/brace';
 import { WindMotion } from '../../shell/visuals/windrise/motion';
 import { point } from '../../shell/visuals/windrise/heading';
 import { Swivel } from '../../shell/visuals/windrise/arms';
@@ -223,6 +224,88 @@ describe('바람마루 새 검사', () => {
     expect(Math.min(...fan)).toBeLessThan(-0.01);
     expect(Math.max(...fan)).toBeGreaterThan(0.01);
   });
+  it('오른발로 첫걸음을 받은 뒤 제동과 막기에서 지지점을 유지한다', () => {
+    for (const guard of [false, true]) {
+      const actor = new WindMotion();
+      const input = new Controls();
+      const world = new World(2026, () => {}, 'field');
+      actor.step(world);
+      const marks = new Map<string, Vector3>();
+      input.set(control.right, true);
+      const press = 14;
+      let beforeGuard = 0;
+      for (let t = 1; t <= 30; t++) {
+        if (t === 7) input.set(control.right, false);
+        if (guard && t === press) input.set(control.guard, true);
+        world.advance(input);
+        const frame = actor.step(world);
+        const { pose, face } = frame;
+        expect(face).toBeCloseTo(world.yaw);
+        if (!guard || t < press) expectLowCarry(frame);
+        else {
+          expectJoinedHands(frame.frames);
+          expect(world.fighter.action.kind).toBe('GUARD');
+          if (t === press) expect(pose.grip.z).toBeGreaterThan(beforeGuard);
+          if (t === press + 7) {
+            const goal = study('guard');
+            bar(goal, false);
+            expect(pose.sword.angleTo(goal.sword)).toBeLessThan(1e-6);
+            expect(pose.grip.distanceTo(goal.grip)).toBeLessThan(1e-5);
+          }
+        }
+        if (t === press - 1) beforeGuard = pose.grip.z;
+        for (const side of sides) {
+          const boot = pose.feet[side.slot];
+          if (boot.clearance > 0) {
+            marks.delete(side.id);
+            continue;
+          }
+          const fixed = new Vector3(boot.x, boot.y, 0).sub(roll(boot, side));
+          const at = point(world, face, fixed);
+          const mark = new Vector3(at.x, 0, at.z);
+          const prev = marks.get(side.id);
+          if (prev) expect(mark.distanceTo(prev)).toBeLessThan(1e-5);
+          marks.set(side.id, mark);
+        }
+        expect(marks.size).toBeGreaterThan(0);
+        if (t === 6) expect([...marks.keys()]).toEqual(['R']);
+        if (t === 30) expect(marks.size).toBe(2);
+      }
+    }
+  });
+
+  it('첫걸음 도중 놓으면 공중 제동을 쓰고 계속 달리면 기존 발소리에 복귀한다', () => {
+    for (const held of [false, true]) {
+      const actor = new WindMotion();
+      const sounds: number[] = [];
+      const world = new World(
+        2026,
+        (e) => {
+          if (e.type === 'FOOTFALL') {
+            sounds.push(e.tick);
+            actor.footfall(e.tick);
+          }
+        },
+        'field',
+      );
+      const input = new Controls();
+      actor.step(world);
+      input.set(control.right, true);
+      for (let t = 1; t <= 16; t++) {
+        if (!held && t === 4) input.set(control.right, false);
+        world.advance(input);
+        const frame = actor.step(world);
+        expectLowCarry(frame);
+        if (!held && t >= 4 && t <= 8) {
+          expect(frame.pose.feet[0].clearance).toBe(0);
+          expect(frame.pose.feet[1].clearance === 0).toBe(t === 8);
+        }
+        if (sounds.at(-1) === t) expect(frame.pose.feet.some((f) => f.clearance === 0)).toBe(true);
+      }
+      expect(sounds).toEqual(held ? [14] : []);
+    }
+  });
+
   it('좌우와 후퇴 제동은 시선이 아니라 마지막 이동 방향으로 체중을 받는다', () => {
     for (const key of [control.left, control.right, control.back]) {
       const world = new World(2026, () => {}, 'field');

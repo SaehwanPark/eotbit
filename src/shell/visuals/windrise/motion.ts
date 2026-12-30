@@ -10,6 +10,7 @@ import { Pressure, reignite, type Round } from './brace';
 import { Swivel } from './arms';
 import { meet, receiveStrike, clearGround, cooling } from './contact';
 import { fit } from './fit';
+import { RightStep } from './rightStep';
 import { groundFeet } from './footing';
 import { settle } from './legs';
 
@@ -20,6 +21,7 @@ type Drawing = ReturnType<typeof fit> & { pose: Pose; face: number; cooling: boo
 export class WindMotion {
   private readonly body = new Heading();
   private readonly steps = new Locomotion();
+  private opening: RightStep | undefined;
   private twist = new Swivel();
   private resistance = new Pressure();
   private owner: World['fighter'] | undefined;
@@ -94,6 +96,15 @@ export class WindMotion {
         !this.landing && (previous === 'jog' || previous === 'sprint' || previous === 'guard');
       const plant = state === 'brace' && braking && !!this.round && tick - this.round.tick < 16;
       this.key = { state, tick: last ? tick : tick - 40, from, braking, plant };
+      if (previous === 'rest' && state === 'jog' && !this.landing && !world.locked) {
+        this.opening = RightStep.begin(from, h);
+        if (this.opening) this.steps.reset();
+      } else if (
+        !(previous === 'jog' && state === 'rest') &&
+        !(previous === 'rest' && state === 'brace')
+      ) {
+        this.opening = undefined;
+      }
       if (!stance) this.steps.reset();
     }
     // A click in midair changes the upper-body key, never the jump clock.
@@ -101,7 +112,7 @@ export class WindMotion {
     const air = this.takeoff && flight(this.takeoff.from, world, tick - this.takeoff.tick);
     const from = this.key.from,
       time = tick - this.key.tick;
-    const p = fallen
+    let p = fallen
       ? kneel(from, tick - f.fallenAt)
       : action.kind === 'GUARD_BREAK'
         ? stagger(from, f.age)
@@ -128,8 +139,15 @@ export class WindMotion {
     // Releasing the movement key at touchdown starts a new gait but
     // must not discard the landing boot or restart the compression.
     if (this.landing) land(p, this.landing.from, world, tick - this.landing.tick);
+    const planned =
+      last && !world.locked && !this.landing && !this.round
+        ? this.opening?.apply(p, last, from, h, state, time + 1)
+        : undefined;
+    if (planned) p = planned.pose;
+    else this.opening = undefined;
     if (
       last &&
+      (!planned || planned.carry) &&
       (stance || (action.kind === 'DODGE' && (f.age < 2 || f.age >= action.duration * 0.77)))
     )
       this.steps.support(p, last, h);
