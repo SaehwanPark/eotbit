@@ -1,4 +1,4 @@
-import { CubicBezierCurve3, MathUtils, type Object3D } from 'three';
+import { CubicBezierCurve3, MathUtils, type Object3D, type Vector3 } from 'three';
 import { Joints, limb, ramp, sides, turn, vector, type Sign } from './joints';
 import type { Action, Steps } from './steps';
 
