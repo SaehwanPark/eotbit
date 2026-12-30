@@ -15,7 +15,7 @@ import { counterWindow } from '../../shell/visuals/counterOrbs';
 import { surfaceStrike } from '../../shell/visuals/lumen/spall';
 import { Beam } from '../../simulation/beamRegistry';
 import { ProjectilePool } from '../../simulation/projectilePool';
-import { Cast, Receiver } from '../../shell/visuals/lumen/entry';
+import { Cast, gatherTicks, Receiver } from '../../shell/visuals/lumen/entry';
 import { Passage } from '../../shell/visuals/lumen/flight';
 import { fanSight } from '../../shell/visuals/lumen/overlap';
 
@@ -62,6 +62,24 @@ it('흡수한 탄의 반사는 막이 움직이고 돌아도 처음 맞은 곡�
   expect(delta.dot(r.right)).toBeCloseTo(local.x, 8);
   expect(delta.y).toBeCloseTo(local.y, 8);
   expect(-delta.dot(r.outward)).toBeCloseTo(local.z, 8);
+});
+
+it('백탄의 반사가 날 위를 따라 막기를 풀기 전에 손 쪽으로 모인다', () => {
+  const blade = new Group();
+  const r = new Receiver({ chest: new Group(), blade, beam: new Group(), meshes: new Map() });
+  let previous = Infinity;
+  for (let age = 0; age < gatherTicks; age++) {
+    blade.rotation.z = 0.95 + 0.03 * age;
+    blade.updateMatrixWorld();
+    r.update(0);
+    const point = r.bladeReflection(new Vector3(), age);
+    const remaining = point.distanceTo(r.metal);
+    expect(remaining + point.distanceTo(r.tip)).toBeCloseTo(r.metal.distanceTo(r.tip), 8);
+    expect(remaining).toBeLessThanOrEqual(previous + 1e-8);
+    if (age === 0) expect(remaining).toBeGreaterThan(0);
+    previous = remaining;
+  }
+  expect(previous).toBeCloseTo(0, 8);
 });
 
 it('맞은 빔은 관절을 따라 움직인 첫 겹판에서 멎고 무적 회피 시 그 빔만 원래 경로를 되찾는다', () => {

@@ -1,10 +1,10 @@
-import { Vector3, type Object3D } from 'three';
+import { MathUtils, Vector3, type Object3D } from 'three';
 import { hazards } from '../../../domain/combat/constants';
 import type { GameEvent, World } from '../../../simulation/worldRuntime';
 import type { Watch } from '../watch/post';
 import type { Scatter } from './scatter';
 import type { wetStep } from './wetStep';
-import type { Receiver } from './entry';
+import { gatherTicks, type Receiver } from './entry';
 import { spall } from './spall';
 import type { Radiance } from './radiance';
 
@@ -15,6 +15,7 @@ type Impact = {
   hue: Spark;
   strength: number;
   drawn: boolean;
+  gather?: boolean;
   onGuard?: (out: Vector3) => Vector3;
   struck?: { normal: Vector3; follow: ReturnType<Receiver['reflection']> };
 };
@@ -36,10 +37,10 @@ export function impulse(
     normal = new Vector3();
   const from = new Vector3(),
     to = new Vector3();
-  let began = -Infinity;
+  let lastGuard: Impact | undefined;
   let fractured = -Infinity;
   let checked = -Infinity;
-  let contact = new Vector3();
+  const idle = new Vector3();
   const afterglow = new Vector3();
 
   function take(e: GameEvent, toe?: Vector3, stroke?: Stroke) {
@@ -97,13 +98,11 @@ export function impulse(
     if (normal.lengthSq() < 0.00001) normal.copy(r.outward);
     normal.normalize();
     const wave = e.source === 'projectile' && !e.shot;
-    const at = new Vector3();
+    let touchesGuard = false;
+    let gather = false;
     if (wave) {
       focus.set(w.x, w.ground + 0.471, w.z).addScaledVector(normal, 0.27);
-      if (!broken) {
-        began = tick;
-        contact = at;
-      }
+      touchesGuard = !broken;
     } else if (broken) {
       from.set(w.x, w.ground + hazards.playerHeight, w.z);
       r.impact(focus, normal, from);
@@ -150,9 +149,21 @@ export function impulse(
         // high cast. Draw the energy toward the steel only after contact.
         from.set(w.x, w.ground + hazards.playerHeight, w.z).addScaledVector(normal, 0.56);
         r.projectile(focus, from);
+        // Limit this response to ordinary white rounds in the first court.
+        // The returning round carries the same ABSORB as a direct shot.
+        const court = w.field?.layout.graph.main[1];
+        if (
+          e.type === 'ABSORB' &&
+          e.source === 'projectile' &&
+          e.shot.polarity === 'white' &&
+          court?.kind === 'arena' &&
+          Math.hypot(w.x - court.x, w.z - court.z) <= court.flatRadius
+        ) {
+          gather = true;
+          onGuard = r.imprint(focus);
+        }
       } else r.shield(focus, normal);
-      contact = at;
-      began = tick;
+      touchesGuard = true;
     }
     spray.shed(
       focus,
@@ -163,9 +174,10 @@ export function impulse(
       strength,
     );
     if (parry) spray.shed(focus, normal, tick, 17, 'rock', 0.944);
-    live.push({
-      at: at.copy(focus),
+    const hit: Impact = {
+      at: focus.clone(),
       ...(onGuard ? { onGuard } : {}),
+      gather,
       tick,
       hue,
       strength: broken && e.shot ? 1.42 : strength,
@@ -173,10 +185,34 @@ export function impulse(
       ...(broken && e.shot
         ? { struck: { normal: normal.clone(), follow: r.reflection(focus) } }
         : {}),
-    });
+    };
+    if (touchesGuard) lastGuard = hit;
+    live.push(hit);
+  }
+
+  // The surface fold arrives just as the hands give. Let its last
+  // reflection run down the actual blade and finish at the forte.
+  function collect(at: Vector3, age: number) {
+    if (
+      age < 0 ||
+      age >= gatherTicks ||
+      w.fighter.action.kind !== 'GUARD' ||
+      w.fighter.polarity !== 'white'
+    )
+      return;
+    const press = 1 - MathUtils.smoothstep(age, 0, 3);
+    spray.flare(at, 'ice', 0.36, 0.92 * press);
+    light.light(at, false, 1.25 * press, 0.16);
+    const power = MathUtils.smoothstep(age, 0, 2) * (1 - MathUtils.smoothstep(age, 3, gatherTicks));
+    r.bladeReflection(to, age);
+    from.lerpVectors(r.metal, to, 1.44);
+    if (age < gatherTicks - 1) spray.streak(to, from, 0.058, 4, 0.78 * power);
+    spray.flare(to, 'ice', 0.32, power);
+    light.light(to, false, 1.06 * power, 0.14, from);
   }
 
   function glow(hit: Impact, age: number) {
+    if (hit.gather) return collect(hit.at, age);
     const { struck, hue, strength } = hit;
     // The sparks stay in world space, but a ram can move the cuirass
     // away from them while the brief reflection is still on the metal.
@@ -230,10 +266,11 @@ export function impulse(
   }
   return {
     status: () => ({
-      age: w.tick - began,
+      age: w.tick - (lastGuard?.tick ?? -Infinity),
       fractured: w.tick - fractured < 10,
-      contact,
-      checked: checked === began && Number.isFinite(checked),
+      contact: lastGuard?.at ?? idle,
+      checked: checked === lastGuard?.tick,
+      gather: lastGuard?.gather ?? false,
     }),
     queue(e: GameEvent) {
       const stroke =
@@ -246,7 +283,8 @@ export function impulse(
       stone?.clear();
       water.clear();
       pending.length = live.length = 0;
-      began = fractured = checked = -Infinity;
+      lastGuard = undefined;
+      fractured = checked = -Infinity;
     },
     step(toe?: Vector3) {
       for (const { event, stroke } of pending) take(event, toe, stroke);
