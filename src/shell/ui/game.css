@@ -121,6 +121,20 @@ kbd {
   border: 2px solid #f7fdff;
   transform: rotate(45deg);
 }
+/* 선돌지기의 발사구와 빔이 이어지는 중앙은 비워 둔다. */
+.target.locked.keeper-lock:after {
+  width: 26px;
+  height: 10px;
+  left: -13px;
+  top: -5px;
+  transform: none;
+  box-shadow:
+    0 0 0 1px #0b1829e8,
+    inset 0 0 0 1px #0b1829e8;
+  mask: linear-gradient(to right, black 7px, transparent 7px 23px, black 23px) center / 30px 14px
+    no-repeat;
+  mask-clip: no-clip;
+}
 /* 잠금 해제와 도움말에서는 다음 게임 프레임이 그려지지 않는다. */
 #game:has(> #resume:not([hidden]), > #guide[open]) :is(#free-aim, .target.locked):after,
 #hud:has(> :is(#fallen, #difficulty):not([hidden])) :is(#free-aim, .target.locked):after {
