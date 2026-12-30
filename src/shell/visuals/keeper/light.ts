@@ -66,7 +66,7 @@ function relief(m: MeshStandardMaterial, approach: { value: number }) {
         `
       vec3 slope = normal * mat3(viewMatrix);
       float exposed = smoothstep(.18,.83,dot(slope,normalize(vec3(.79,.59,.17))));
-      outgoingLight += approach * (exposed * 1.25 - .37) *
+      outgoingLight += approach * mix(-.52, 2.65, exposed) *
         (reflectedLight.indirectDiffuse + reflectedLight.indirectSpecular);
       #include <opaque_fragment>
       `,

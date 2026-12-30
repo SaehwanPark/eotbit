@@ -61,6 +61,12 @@ export function outcrops(
       float rise=smoothstep(21.,81.,reach)*(1.-smoothstep(121.,206.,reach));
       vec3 materialFog=gl_FragColor.rgb;
       ${northBank}
+      // Let the rear stones pick up the valley light above the low bank.
+      #ifdef USE_FOG
+        float farLip=smoothstep(2.,12.,behind)*(1.-smoothstep(23.,40.,behind))
+                    *smoothstep(14.,32.,reach)*(1.-smoothstep(10.,24.,acrossBank));
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.32*farLip);
+      #endif
       if(rise>.001) gl_FragColor.rgb=mix(gl_FragColor.rgb,air(materialFog,quarryPoint),.741*rise);
       `,
         );

@@ -65,6 +65,10 @@ export function pools(environment: Texture) {
         .replace(
           '#include <opaque_fragment>',
           `
+      // The standing water shares the shadow on the approach.
+      float approach=p.y-(${centreZ.toFixed(1)});
+      float shade=smoothstep(4.,11.,approach)*(1.-smoothstep(26.,38.,approach));
+      outgoingLight-=.69*shade*reflectedLight.indirectSpecular;
       outgoingLight=outgoingLight/(1.+outgoingLight*.698);
       #include <opaque_fragment>
       `,

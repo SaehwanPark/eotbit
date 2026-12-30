@@ -164,11 +164,18 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
         float slit=abs(seat.x+.051*(seat.y-8.)+1.53*(tide-.5));
         float opening=(1.-smoothstep(.24,2.53,slit))*smoothstep(5.,12.,seat.y)
                     *(1.-smoothstep(21.,38.,seat.y));
-        skyPatch+=opening*(.31+1.31*puddle+.74*shelterLight);
+        // The low road lies in cloud shadow. Keep the water's broken
+        // reflection and the combat lights, with open sky over the dial.
+        float road=smoothstep(4.,11.,seat.y)*(1.-smoothstep(26.,38.,seat.y));
+        skyPatch+=opening*(.11+.29*puddle+.18*shelterLight);
+        float glare=max(daylight.r,max(daylight.g,daylight.b))*skyPatch;
+        float skylight=mix(1.,.59/(1.+2.9*glare),road);
+        skyPatch*=skylight;
         skyPatch*=1.-.57*pavement;
+        outgoingLight+=totalDiffuse*(.43*(1.-smoothstep(-.31,.16,course))-.21*road);
         float bankShade=.427+.573*smoothstep(.39,.76,split+(.4-lip)*.274);
         outgoingLight+=daylight*(skyPatch-1.)-passSun*(1.-bankShade)*skyPatch;
-        outgoingLight-=vec3(.087,.027,.0)*passSun;
+        outgoingLight-=vec3(.087,.027,.0)*passSun*skylight;
         outgoingLight+=.233*flake*reflectedLight.indirectSpecular;
         outgoingLight+=daylight*(.39*curb+1.18*polish);
         // Only the sky remaining after the moving slabs occlude it.
