@@ -1,7 +1,10 @@
 import { Vector3 } from 'three';
-import { deg, ease, mix, sides, type Foot, type Pose, type Side } from './pose';
+import { deg, ease, mix, rotation, sides, type Foot, type Pose, type Side } from './pose';
 import { rotated, type HeadingFrame } from './heading';
 import { roll } from './stride';
+import { rest } from './fitData';
+import { hipOffset, legs } from './joints';
+import { ankle } from './legs';
 
 // Unroll a boot to its mark on the ground, then roll it forward at the new
 // pitch. That mark has no velocity while it carries the body.
@@ -61,6 +64,26 @@ export function rock(boot: Foot, side: Side, pitch: number): Foot {
   return { ...boot, x: boot.x + delta.x, y: boot.y + delta.y, pitch };
 }
 
+// In a side run the boot can pass under the belt while the other leg
+// opens. Keep the two tracks apart and allow room to bend the loaded knee.
+function insideLimit(p: Pose, side: Side) {
+  const other = p.feet[side.slot === 0 ? 1 : 0];
+  return Math.max(-rest.hip[0], side.sign * other.x + 2 * rest.hip[0]);
+}
+
+function reachable(p: Pose, step: Foot, side: Side, lateral: boolean) {
+  if (lateral) {
+    const limb = legs[side.slot]!;
+    const hip = hipOffset(rotation(p.hips), side.slot).add(p.seat);
+    return (
+      side.sign * step.x >= insideLimit(p, side) &&
+      hip.distanceTo(ankle(step)) < limb.upper + limb.lower - 0.017
+    );
+  }
+  const reach = Math.hypot(step.x - p.seat.x - 0.094 * side.sign, step.y - p.seat.y);
+  return side.sign * step.x >= 0.066 && reach < 0.405 + Math.max(0, step.pitch) * 0.0032;
+}
+
 type Transfer = { start: Foot; t: number };
 export class Stance {
   private readonly lifting = new Map<number, Transfer>();
@@ -70,32 +93,42 @@ export class Stance {
 
   // Keep the planted foot in world space through heading changes. Lift it
   // early when a hard reversal would pull the leg through the opposite knee.
-  carry(p: Pose, last: Pose, h: HeadingFrame) {
+  carry(p: Pose, last: Pose, h: HeadingFrame, lateral: boolean) {
     for (const side of sides) {
       const { slot, sign } = side;
       const aim = p.feet[slot],
         prev = last.feet[slot];
       let flight = this.lifting.get(slot);
-      if (!flight && prev.clearance === 0 && aim.clearance === 0) {
-        const fixed = pin(prev, side, aim.pitch, h);
-        const reach = Math.hypot(fixed.x - p.seat.x - 0.094 * sign, fixed.y - p.seat.y);
-        if (
-          (h.distance < 0.00001 && Math.abs(h.spin) < 0.0001) ||
-          (sign * fixed.x >= 0.066 &&
-            reach < 0.405 + Math.max(0, aim.pitch) * 0.0032 &&
-            Math.abs(fixed.yaw) < 67)
-        ) {
-          fixed.aim = mix(fixed.aim, aim.aim, 0.23);
-          p.feet[slot] = fixed;
-          continue;
+      if (!flight && prev.clearance === 0) {
+        if (aim.clearance === 0) {
+          const fixed = pin(prev, side, aim.pitch, h);
+          if (
+            (h.distance < 0.00001 && Math.abs(h.spin) < 0.0001) ||
+            (reachable(p, fixed, side, lateral) && Math.abs(fixed.yaw) < 67)
+          ) {
+            fixed.aim = mix(fixed.aim, aim.aim, 0.23);
+            p.feet[slot] = fixed;
+            continue;
+          }
         }
-        flight = { start: rotated(prev, h.spin), t: 0 };
-        this.lifting.set(slot, flight);
+        // A turn can leave the actual mark outside the new track even
+        // when the clock is just starting toe-off. Lift from that mark.
+        const start = rotated(prev, h.spin);
+        if (
+          aim.clearance === 0 ||
+          (lateral && Math.hypot(aim.x - start.x, aim.y - start.y) > h.distance)
+        ) {
+          flight = { start, t: 0 };
+          this.lifting.set(slot, flight);
+        }
       }
       if (flight) {
         if (flight.t > 0) flight.start = rotated(flight.start, h.spin);
         const t = ++flight.t / 5;
-        p.feet[slot] = strideTo(flight.start, aim, t, 0.092);
+        // A reversing step can already be rising into the next swing.
+        const gap = Math.hypot(aim.x - flight.start.x, aim.y - flight.start.y);
+        const lift = lateral ? Math.min(0.092, gap * 0.25) : 0.092;
+        p.feet[slot] = strideTo(flight.start, aim, t, lift);
         if (t >= 1) this.lifting.delete(slot);
       } else if (aim.clearance > 0) {
         // Lift-off from an unusual stance can be far from the periodic
@@ -115,7 +148,7 @@ export class Stance {
       }
       const foot = p.feet[slot];
       if (foot.clearance > 0) {
-        foot.x = sign * Math.max(0.082, foot.x * sign);
+        foot.x = sign * Math.max(lateral ? insideLimit(p, side) : 0.082, foot.x * sign);
         foot.y = Math.max(-0.58, Math.min(0.8, foot.y));
         foot.yaw = Math.max(-62, Math.min(62, foot.yaw));
         const twist = foot.yaw * deg;
