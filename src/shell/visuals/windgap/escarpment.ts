@@ -1,5 +1,6 @@
 import { Group, Mesh, ShaderMaterial } from 'three';
 import type { Terrain } from '../../../domain/world/terrain';
+import { ridge } from './ridge';
 import { ruins } from './arcade';
 import { shelves } from './scar';
 import { ranges, rockProjection } from './range';
@@ -95,6 +96,24 @@ export function escarpment(stone: Minerals, terrain: Terrain) {
   walls.renderOrder = -93;
   viaduct.renderOrder = -92;
   bank.add(mountains, walls, viaduct);
+  // Share the valley's actual stone and air. These four opaque volumes
+  // use ordinary perspective depth, in front of the remote skyline.
+  const flank = new ShaderMaterial({
+    uniforms: shader.uniforms,
+    fragmentShader: shader.fragmentShader,
+    vertexShader: shader.vertexShader.replace(
+      rockProjection,
+      'gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);',
+    ),
+  });
+  for (const east of [false, true])
+    for (const far of [false, true]) {
+      const body = ridge(terrain, east, far);
+      if (!body) continue;
+      const ridgeMesh = new Mesh(body, flank);
+      ridgeMesh.name = 'Windgap.' + (east ? 'East' : 'West') + (far ? 'Far' : 'Near');
+      bank.add(ridgeMesh);
+    }
   return {
     bank,
     air,

@@ -3,6 +3,7 @@ import type { PavingMaps } from './mineral';
 import { soilJoin, bankLight } from './join';
 import { northBank } from './mist';
 import { dial } from './banks';
+import { farSurface } from './moor';
 import { centreZ } from './range';
 
 export const wash = `
@@ -26,12 +27,13 @@ export const wash = `
 
 // Rough mica on the exposed parts of a flag, still water lower down. The
 // sunlight on the water uses the same probe as the bevel of the steel.
-export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
+export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean, cover: Texture) {
   const m = new MeshStandardMaterial({ ...maps, vertexColors: true, envMap: sky });
   m.envMapIntensity = earth ? 0.354 : 0.614;
   m.normalScale.setScalar(earth ? 0.67 : 0.78);
   m.customProgramCacheKey = () => (earth ? 'PassSoil' : 'PassFlag');
   m.onBeforeCompile = (shader) => {
+    shader.uniforms['moorCover'] = { value: cover };
     const pos = 'varying vec3 pavingPoint;\n' + (earth ? '' : 'varying float rimWet;\n');
     shader.vertexShader =
       pos +
@@ -43,6 +45,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
     shader.fragmentShader =
       pos +
       wash +
+      'uniform sampler2D moorCover;\n' +
       shader.fragmentShader
         .replace('#include <fog_fragment>', northBank)
         .replace(
@@ -122,6 +125,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
     }
     diffuseColor.rgb*=1.-.253*damp-.217*puddle;
     roughnessFactor=mix(roughnessFactor,.109+.131*lip,puddle);
+    ${farSurface}
     `,
         )
         .replace(
@@ -166,6 +170,10 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
                     *(1.-smoothstep(21.,38.,seat.y));
         skyPatch+=opening*(.31+1.31*puddle+.74*shelterLight);
         skyPatch*=1.-.57*pavement;
+        // One broad pool of cold skylight leads towards the fork. The
+        // nearer ruts keep the reflected combat light and moving ripples.
+        float clearing=smoothstep(.12,.72,tide)*smoothstep(.23,.73,exposure);
+        skyPatch*=1.-shoulder*(.52-.28*clearing+.28*distant);
         float bankShade=.427+.573*smoothstep(.39,.76,split+(.4-lip)*.274);
         outgoingLight+=daylight*(skyPatch-1.)-passSun*(1.-bankShade)*skyPatch;
         outgoingLight-=vec3(.087,.027,.0)*passSun;

@@ -18,6 +18,8 @@
 
 ## 직접 제작한 리소스
 
+[바람마루 능선 B안](docs/graphics/windgap-ridge.md)의 [네 암벽](src/shell/visuals/windgap/ridge.ts)은 직접 그린 단면에서 만들었다. [지면 무늬](src/shell/visuals/windgap/moor.ts)는 같은 장면에서 발생한 돌과 풀의 실제 위치를 읽는다. 현행 협곡의 석재와 빛을 사용하며 추가한 외부 파일은 없다.
+
 훈련장 중앙의 1m 석판(`public/assets/slab.glb`)과 내장 색 맵은 [Blender 스크립트](tools/art/slab.py)로 직접 제작했다. 나머지 훈련장 바닥·석주·절벽, 검사의 몸체·망토와 검은 Three.js 도형으로 구성했다. 흑백 탄막과 빔, 돌격 링, 검 궤적과 처치 파편은 코드와 셰이더로 제작했다. 게임 문양은 `public/crest.svg`에 직접 그렸다.
 
 바람마루의 이전 선돌지기 문 부조는 [Blender 제작 도구](tools/art/gateway.py)로 직접 조형하고 면마다 정점 색을 입혔다. [문의 기둥과 두 겹 처마, 가운데 마름모와 바닥](src/shell/visuals/field/bossCourt.ts)은 Three.js 도형으로 만들었다.

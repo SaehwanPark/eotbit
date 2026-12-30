@@ -5,6 +5,7 @@ import { pools } from './pools';
 import { daisShade } from './penumbra';
 import { flags } from './flags';
 import { apron } from './gravel';
+import { moor } from './moor';
 import { rain } from './rain';
 import { FlagBed, shelter } from './roots';
 import type { Fragment } from './remains';
@@ -70,13 +71,17 @@ export function ground(
   const bed = new FlagBed(),
     shade = shelter(pieces);
   const patch = new Group();
-  const soil = new Mesh(earth(terrain, shade), rain(maps.soil, environment, true));
+  const deposit = moor();
+  const soil = new Mesh(earth(terrain, shade), rain(maps.soil, environment, true, deposit.texture));
   const chips: Fragment[] = [];
-  const slabs = new Mesh(flags(terrain, bed, chips), rain(maps.slate, environment, false));
+  const slabs = new Mesh(
+    flags(terrain, bed, chips),
+    rain(maps.slate, environment, false, deposit.texture),
+  );
   soil.receiveShadow = slabs.receiveShadow = true;
   apron(terrain, bed, chips);
   const film = pools(environment);
   patch.add(soil, slabs, film.water);
   const cast = daisShade(slabs.material, film.water.material);
-  return { patch, bed, shade, chips, cast, update: film.update };
+  return { patch, bed, shade, chips, cast, moor: deposit, update: film.update };
 }

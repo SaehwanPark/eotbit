@@ -45,7 +45,14 @@ export async function createPass(
   const pieces = debris(field);
   const soil = ground(field.terrain, maps, front.light, pieces);
   const turf = meadow(field.terrain, pieces, front.light, soil);
-  const pillars = outcrops([...pieces, ...soil.chips], stones, front.light, foreground, gorge.air);
+  const pillars = outcrops(
+    [...pieces, ...soil.chips],
+    stones,
+    front.light,
+    foreground,
+    gorge.air,
+    soil.moor,
+  );
   const crest = lintel(stones, front.light, foreground);
   const land = new Group();
   land.name = 'WindrisePass';

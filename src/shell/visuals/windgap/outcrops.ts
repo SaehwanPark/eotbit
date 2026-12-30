@@ -2,6 +2,8 @@ import { Color, Group, InstancedMesh, Object3D, type Plane, type Texture } from 
 import { mulberry32 } from '../../../domain/shared/prng';
 import type { Minerals } from './mineral';
 import type { Fragment } from './remains';
+import { strips } from './strips';
+import type { Moor } from './moor';
 import { addInstanceBatches } from './instanceBatches';
 import { wash } from './rain';
 import { northBank, valleyAir, type AirColumn } from './mist';
@@ -12,6 +14,7 @@ export function outcrops(
   sky: Texture,
   foreground: Plane,
   air: AirColumn,
+  field?: Moor,
 ) {
   const next = mulberry32(81931);
   const cliffs = new Group();
@@ -89,7 +92,8 @@ export function outcrops(
         tint.setRGB(1.05 - 0.158 * earth, 1, 0.915 + 0.115 * earth).multiplyScalar(tone),
       );
     }
-    addInstanceBatches(cliffs, batch, 8);
+    if (batch.castShadow) addInstanceBatches(cliffs, batch, 8);
+    else strips(cliffs, batch, field, key, block.radius);
   }
   return cliffs;
 }

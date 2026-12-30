@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.138.0 B안 · 외곽 환경 비교용 초안 · 2026-12-30 · [#428](https://github.com/SaehwanPark/eotbit/pull/428)
+
+- 바람마루 들머리에서 [겹쳐 보이는 두 능선](docs/graphics/windgap-ridge.md)을 세우고, 멀어지는 풀과 잔돌의 결을 바닥에 이었습니다. 가까운 돌과 풀, 지형과 전투는 그대로입니다.
+
 ## 0.137.1 후보 · 독립 검수 대기 · 2026-12-30 · [#426](https://github.com/SaehwanPark/eotbit/pull/426)
 
 - [점프 공격](docs/graphics/motion-reference.md#m5-점프-공격-적중-후보) 직전에 적이 다가오면 검이 미리 돌아가도록 했습니다. 적중 시점과 피해, 착지 취소는 그대로입니다.

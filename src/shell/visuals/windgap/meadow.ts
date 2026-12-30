@@ -16,7 +16,8 @@ import { brokenCourses, grade, north, onset, paving, south, sward } from './bank
 import { centreZ, noiseField, ramp, turn } from './range';
 import type { Fragment } from './remains';
 import type { FlagBed, shelter } from './roots';
-import { addInstanceBatches } from './instanceBatches';
+import { strips } from './strips';
+import type { Moor } from './moor';
 import { tuft } from './tuft';
 import { northBank } from './mist';
 
@@ -176,7 +177,7 @@ export function meadow(
   terrain: Terrain,
   rocks: Fragment[],
   sky: Texture,
-  soil: { bed: FlagBed; shade: ReturnType<typeof shelter> },
+  soil: { bed: FlagBed; shade: ReturnType<typeof shelter>; moor: Moor },
 ) {
   const { m, time } = leaves(sky);
   const next = mulberry32(975834),
@@ -201,7 +202,7 @@ export function meadow(
           .multiplyScalar((0.64 + 0.574 * next()) * soil.shade(p.x, p.z)),
       );
     }
-    addInstanceBatches(plants, layer, 8, { expand: allowForWind, maxFraction: 0.6 });
+    strips(plants, layer, soil.moor, 'tuft' + k, 0.15, allowForWind);
   }
   return {
     plants,
