@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 import { withinSwing } from '../../../simulation/collisionSweep';
-import { contactDepth } from '../../../simulation/enemyRuntime';
+import { contactDepth, type Enemy } from '../../../simulation/enemyRuntime';
 import type { World } from '../../../simulation/worldRuntime';
 import { local, point } from './heading';
 import { rest } from './fitData';
@@ -13,9 +13,9 @@ function redirect(p: Pose, target: Vector3, weight: number) {
   p.sword.premultiply(new Quaternion().slerp(arc, weight));
 }
 
-// Load toward the surface already in reach. This only guides the drawing in
-// the last part of the wind-up. It does not move, reserve or hit a target.
-function prepare(world: World) {
+// Keep in-range contacts first. Only an aerial wind-up may also anticipate
+// a closing surface, using the last two drawings without reserving a hit.
+function prepare(world: World, previous?: Map<Enemy, number>) {
   const { action, now } = world.fighter;
   if (action.kind !== 'ATTACK' || now >= action.activeAt || action.activeAt - now > 3) return;
   for (const enemy of world.enemies) {
@@ -27,7 +27,13 @@ function prepare(world: World) {
       Math.abs(enemy.ground + enemy.lift - world.ground) > 1.8
     )
       continue;
-    if (!withinSwing(dx, dz, world.facing, world.tuning.reach)) continue;
+    let reach = world.tuning.reach;
+    if (previous) {
+      const distance = Math.hypot(dx, dz);
+      const closing = (previous.get(enemy) ?? distance) - distance;
+      reach += Math.max(0, closing) * (action.activeAt - now);
+    }
+    if (!withinSwing(dx, dz, world.facing, reach)) continue;
     if (world.field && !world.field.traversal.clear(world, enemy)) continue;
     const inward = contactDepth / Math.max(0.001, Math.hypot(dx, dz));
     return {
@@ -66,10 +72,13 @@ export function receiveStrike(p: Pose, world: World) {
 // First contact is a point on the victim's surface recorded before knockback.
 // Correct the blade about its grip. An off-axis target in the wide discharge
 // cone must not drag the entire fighter sideways.
-export function meet(p: Pose, world: World, face: number) {
+export function meet(p: Pose, world: World, face: number, previous?: Map<Enemy, number>) {
   const { started, action, now } = world.fighter;
   if (action.kind !== 'ATTACK' && action.kind !== 'RELEASE_MELEE') return;
-  const strike = now < action.activeAt ? prepare(world) : world.fighter.strike;
+  const strike =
+    now < action.activeAt
+      ? (prepare(world) ?? (previous && prepare(world, previous)))
+      : world.fighter.strike;
   if (!strike || strike.tick < started || now - strike.tick >= 4) return;
   const target = local(face, strike.x - world.x, strike.z - world.z, strike.y - world.ground).sub(
     p.grip,

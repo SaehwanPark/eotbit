@@ -1,5 +1,9 @@
 # 엇빛 변경 기록
 
+## 0.137.1 후보 · 독립 검수 대기 · 2026-12-30 · [#426](https://github.com/SaehwanPark/eotbit/pull/426)
+
+- [점프 공격](docs/graphics/motion-reference.md#m5-점프-공격-적중-후보) 직전에 적이 다가오면 검이 미리 돌아가도록 했습니다. 적중 시점과 피해, 착지 취소는 그대로입니다.
+
 ## 0.137.0 후보 · 독립 검수 대기 · 2026-12-30 · [#422](https://github.com/SaehwanPark/eotbit/pull/422)
 
 - 바람마루 정상의 [그늘바람](docs/graphics/eclipse-armour.md)에게 겹견갑과 짙은 목깃을 입혔습니다. 돌격이 멎으면 등판에 고정된 한 장의 망토가 밑단까지 시차를 두고 굽습니다. 검의 움직임과 돌격·쳐내기 시점은 그대로입니다.
