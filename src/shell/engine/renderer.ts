@@ -79,7 +79,7 @@ export async function createView(
   const shrines = world.field ? createShrines(scene, world, foreground, pass?.entrance) : null;
   const stones = keeper ? () => keeper(pass?.cast) : null;
   const monolith = stones ?? (world.field ? createMonolith(scene, world) : null);
-  const eclipse = world.field ? createEclipse(scene, world) : null;
+  const eclipse = world.field ? createEclipse(scene, world, pass?.summit.knight) : null;
   if (!world.field) {
     const { ground, ruins } = createCourt(world.seed);
     ruins.material.clippingPlanes = [foreground];
@@ -101,7 +101,7 @@ export async function createView(
       ? await (await import('../visuals/watch/post')).createWatch(scene, world, field)
       : null;
   const walkers = createWalkers(scene, world, watch);
-  const drones = await createDrones(scene, world, watch);
+  const drones = await createDrones(scene, world, watch, pass?.summit.kite);
   const hud = createHud(world, drones.centers);
   const shots = createProjectiles(
     scene,

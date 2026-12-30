@@ -53,8 +53,12 @@ function armorCover(root: Object3D, camera: PerspectiveCamera) {
       const first = ray.intersectObjects(parts, false)[0];
       if (!first) continue;
       hidden++;
-      // 불투명한 기사 부품 중 천만 평면이다. 코어를 먼저 가린 부품 하나만 센다.
-      if (first.object instanceof Mesh && first.object.geometry.type === 'PlaneGeometry') mantle++;
+      // 코어를 먼저 가린 부품 하나만 센다. 정상의 망토는 주름을 조형한 메시다.
+      if (
+        first.object.name === 'Mantle' ||
+        (first.object instanceof Mesh && first.object.geometry.type === 'PlaneGeometry')
+      )
+        mantle++;
     }
     return { hidden, mantle };
   };

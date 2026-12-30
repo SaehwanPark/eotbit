@@ -19,6 +19,17 @@ it('새 게임, 기존 저장, 후속 장과 훈련장은 각자의 정식 모�
   expect(modelScene(highlandJourney(2026))).toBe('highland');
   expect(modelScene({ ...newJourney(2026), stageId: 3 })).toBe('chapter');
   expect(modelScene()).toBe('training');
+  const withSummit = Object.entries(sceneModels).filter(([, ids]) =>
+    ids.some((id) => id === 'eclipse'),
+  );
+  expect(withSummit.map(([scene]) => scene)).toEqual(['windgap']);
+  expect(() =>
+    requireModels(
+      'windgap',
+      sceneModels.windgap.filter((id) => id !== 'eclipse'),
+      sceneSurfaces.windgap,
+    ),
+  ).toThrow('[model]');
   expect(() => modelScene({ stageId: 1, generatorVersion: -1 })).toThrow('[model]');
   expect(() => requireModels('windgap', sceneModels.training, sceneSurfaces.windgap)).toThrow(
     '[model]',
