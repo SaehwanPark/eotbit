@@ -32,7 +32,7 @@ v0.129.5의 당면 과제는 첫 교전 성능과 자연스러운 모션이다. 
 
 | 자원 | 배울 점 | 엇빛에서의 사용 |
 | --- | --- | --- |
-| [Karada Pose](https://hanageruge.github.io/karada-pose/) · [원본과 라이선스](https://github.com/hanageruge/karada-pose) | 정적 포즈 1,824개와 코드 CC0, 별도 Three.js MIT. ‘Sword parry (right leg back)’과 ‘Sword parry (low stance)’에서 17관절의 부모 기준 회전, 견갑대·척추·골반과 지지면 관계를 참고한다. | 균형은 정적 추정이다. 모션 캡처·동역학이나 달리기·도약의 힘을 제공하지 않는다. 소품이 없고 어깨 표면과 엄지 표현에 한계가 있다. 자세나 모델을 이식하지 않고 자체 갑옷·양손 파지와 실제 연속 동작으로 검증한다. |
+| [Karada Pose](https://hanageruge.github.io/karada-pose/) · [원본과 라이선스](https://github.com/hanageruge/karada-pose) | 정적 포즈 1,824개와 코드 CC0, 별도 Three.js MIT. [오른발 뒤](https://hanageruge.github.io/karada-pose/#lib/0495)·[낮은 쳐내기](https://hanageruge.github.io/karada-pose/#lib/0496)·[허리 양손 방어](https://hanageruge.github.io/karada-pose/#lib/0530)는 서로 독립된 정지 자세다. 17관절의 부모 기준 회전, 견갑대·척추·골반과 지지면 관계를 참고한다. | 균형은 정적 추정이다. 모션 캡처·동역학이나 달리기·도약의 힘을 제공하지 않는다. 소품이 없고 어깨 표면과 엄지 표현에 한계가 있다. 자세나 모델을 이식하지 않고 자체 리그의 갑옷·양손 파지와 실제 검 궤적으로 검증한다. |
 | [POSEMANIACS](https://www.posemaniacs.com/en) · [예시 뷰어](https://www.posemaniacs.com/tools/viewer/poses/01GBVYGJ92QRB9C3NNARWD8R06) | 근육 텍스처, 카메라·조명 및 다양한 자세 | 인체의 비례, 어깨·고관절·팔꿈치·무릎, 관절 굴곡에 따른 볼륨 관찰. 정지 라이브러리의 자세를 해부학적 정답이라고 간주하지 않는다. |
 | [JustSketchMe](https://justsketch.me/) | 인체·손가락·카메라·조명 조절 | 원하는 실루엣을 여러 시점으로 빠르게 비교. 실제 리그와 체형 차이를 고려한다. |
 | [Magic Poser](https://magicposer.com/) | 다양한 인체·소품·조명·시점 | 가려진 팔과 손, 소품-몸통 관계 및 후면 실루엣의 가독성을 관찰. 외부 툴 사용은 선택 사항이다. |
