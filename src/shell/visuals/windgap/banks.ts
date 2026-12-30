@@ -24,6 +24,29 @@ const hill = noiseField(716);
 const stems = noiseField(7731);
 const marl = noiseField(75451);
 
+// The jambs open onto a broad, broken floor. The east shoulder runs
+// further towards the entrance, the west towards the far exit. Neither
+// edge follows the circular combat boundary or the rings on the dial.
+function forecourt(x: number, z: number) {
+  const d = z - centreZ;
+  if (d < -22 || d > 24) return Infinity;
+  const side = Math.abs(x - 0.09 * d);
+  const lip = Math.max(
+    side - 15.6,
+    0.52 * side + d - 22.1,
+    0.48 * side - d - 17.1,
+    0.81 * side + 0.67 * Math.abs(d) - 17.6,
+  );
+  const broken = 1.28 * hill(x * 0.18, z * 0.23) + 0.69 * marl(x * 0.51, z * 0.46);
+  return Math.max(lip - broken, Math.hypot(x, d) - 20.1);
+}
+
+// Broad transverse courses give way to individual loose flags at the
+// verges. Keep the bed under all three fitted tiers intact.
+export function courseWeight(x: number, z: number) {
+  return ramp(0.65, -2.7, forecourt(x, z)) * ramp(plinth + 0.3, 7, Math.hypot(x, z - centreZ));
+}
+
 export function paving(x: number, z: number) {
   const width = 2.296 + 0.783 * hill(x * 0.14, z * 0.24) + 0.269 * marl(x * 0.69, z * 0.611);
   const circle =
@@ -40,7 +63,7 @@ export function paving(x: number, z: number) {
   const lane = Math.abs(x + neck) - width;
   const fork = Math.hypot(x, z + 126) - 10.5 + 1.436 * hill(x * 0.22, z * 0.236);
   const ford = Math.hypot(x, z + 246) - 6.97 + 1.105 * marl(x * 0.4, z * 0.138);
-  return Math.min(start, court, branch, circle, lane, fork, ford);
+  return Math.min(start, court, branch, circle, lane, fork, ford, forecourt(x, z));
 }
 
 export function sward(x: number, z: number) {

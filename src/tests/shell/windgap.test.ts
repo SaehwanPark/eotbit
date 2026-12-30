@@ -41,6 +41,18 @@ it('첫 표석에서 선돌지기의 문까지 노면과 날씨가 끊기지 않
   }
 });
 
+it('문에서 벌어진 석판은 빔 회피 위치를 지나 양쪽 풀밭 안에서 끝난다', () => {
+  for (const side of [-1, 1]) {
+    expect(paving(side * 5, -167)).toBeGreaterThan(0);
+    for (let x = 0; x <= 6; x += 0.5) {
+      expect(paving(side * x, -178.25)).toBeLessThan(0);
+    }
+    expect(paving(side * 12, centreZ)).toBeLessThan(0);
+    expect(paving(side * 20, centreZ)).toBeGreaterThan(0);
+    expect(paving(side * 5, -218)).toBeGreaterThan(0);
+  }
+});
+
 it('갈림길의 층리는 양편의 보행 경계보다 낮고 밖에 있다', () => {
   const bed = new Bed();
   abutments(bed, field.terrain);

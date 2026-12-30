@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { mulberry32 } from '../../../domain/shared/prng';
 import { exposed, lay, type Corner } from './joints';
-import { bedding, dial, grade, onset, paving, stepRadius } from './banks';
+import { bedding, courseWeight, dial, grade, onset, paving, stepRadius } from './banks';
 import { centreZ, noiseField, ramp } from './range';
 import type { Terrain } from '../../../domain/world/terrain';
 
@@ -10,7 +10,7 @@ import { gravel } from './gravel';
 import type { FlagBed } from './roots';
 
 // Height above the cut bed and stone value, from the worn path inwards.
-function course(dressed: boolean, radius: number, noise: number) {
+function tierFinish(dressed: boolean, radius: number, noise: number) {
   if (!dressed) return { raised: 0, stone: 0.694 };
   if (radius > stepRadius) return { raised: 0.003, stone: 0.683 + 0.194 * noise };
   if (radius > dial) return { raised: 0.013, stone: 0.851 + 0.194 * noise };
@@ -37,7 +37,8 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     if (n < 4) return;
     const cx = loop.reduce((s, p) => s + p.x, 0) / n,
       cz = loop.reduce((s, p) => s + p.z, 0) / n;
-    const wear = dressed ? 0 : exposed(cx, cz);
+    const course = dressed ? 0 : courseWeight(cx, cz);
+    const wear = dressed ? 0 : exposed(cx, cz) * (1 - 0.68 * course);
     const ridge = wear * layers(cx * 0.376 + cz * 0.48, cz * 0.81);
     const gap = paving(cx, cz);
     const grass = dressed ? 0 : ramp(-1.53, 1.77, gap);
@@ -46,7 +47,7 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     if ((next() > cover && !dressed) || Math.abs(cx) > 21.58) return;
     const slab = grade(terrain, cx, cz);
     const noise = next();
-    const rough = dressed ? 0.064 : 0.168 + 0.47 * grass;
+    const rough = dressed ? 0.064 : 0.168 - 0.095 * course + 0.47 * grass;
     const offset = (dressed ? 0.0031 : (noise - 0.54) * 0.0093) + grass * next() * 0.023;
     const lean = (next() - 0.5) * rough * 0.119 + ridge * 0.014;
     const fall = (next() - 0.5) * rough * 0.15;
@@ -55,9 +56,12 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     const radius = Math.hypot(cx, cz - centreZ);
     const ashlar = dressed && radius > 1.556;
     const tier = dressed && radius > dial;
-    const { raised, stone } = course(dressed, radius, noise);
-    const pigment = stone + 0.412 * next();
-    const hue = next() - 0.5;
+    const { raised, stone } = tierFinish(dressed, radius, noise);
+    // Closely bedded, weathered grey stone. Keep broad variations in
+    // the quarry grain, with less colour noise from one flag to the next.
+    const vein = layers(cx * 0.124 + cz * 0.085, cz * 0.194);
+    const pigment = stone + (0.412 - 0.22 * course) * next() + course * (0.33 + 0.112 * vein);
+    const hue = (next() - 0.5) * (1 - 0.61 * course) + 0.18 * course;
     const red = pigment * (1 + 0.187 * hue),
       blue = pigment * (1 - 0.197 * hue);
     const border = dressed
@@ -93,7 +97,7 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
     const center = vertex(cx, cz, 0, 1, 0, 0);
     const edge = loop.map(({ x, z }) => {
       const r = Math.hypot(x, z - centreZ);
-      const amount = tier ? 0.27 : vary(r);
+      const amount = tier ? 0.27 : vary(r) * (1 - 0.45 * course);
       // Make room for the gutter by easing only the existing cut ends
       // outwards. Preserve the set of stones and every unrelated joint.
       if (!dressed && r < dial + 0.84) {
@@ -127,7 +131,12 @@ export function flags(terrain: Terrain, bed: FlagBed, chips: Fragment[]) {
       // A slate can lie slightly over its neighbour. A few cm farther
       // along, water has prised a piece off the very same edge.
       return (
-        next() ** 3 * (ashlar ? 0.024 + 0.121 * pocket : dressed ? 0.014 : 0.077 + grass * 0.098) +
+        next() ** 3 *
+          (ashlar
+            ? 0.024 + 0.121 * pocket
+            : dressed
+              ? 0.014
+              : 0.077 - 0.045 * course + grass * 0.098) +
         wear * (pocket * 0.194 - 0.022 - 0.019 * noise)
       );
     });

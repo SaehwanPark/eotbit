@@ -1,7 +1,7 @@
 // Lay real, irregular flagstones around a three-course flush dial.
 // Coordinates here are X and Z, increasing clockwise from +X.
 import { mulberry32 } from '../../../domain/shared/prng';
-import { dial, north, paving, plinth, south, stepRadius } from './banks';
+import { courseWeight, dial, north, paving, plinth, south, stepRadius } from './banks';
 import { centreZ, noiseField, ramp, turn } from './range';
 
 export type Corner = { x: number; z: number };
@@ -91,12 +91,17 @@ export function lay(stamp: Flag) {
   );
   const seeds = Array.from({ length: rows }, (_, j) => {
     const shift = 0.547 * next();
-    return Array.from({ length: width }, (_, i) =>
-      origin(
-        (i - 23 + shift + 0.837 * (next() - 0.5)) * 1.132,
-        north + gap * (j - 3 + 0.838 * (next() - 0.5)),
-      ),
-    );
+    return Array.from({ length: width }, (_, i) => {
+      const x = (i - 23) * 1.132;
+      const course = courseWeight(x, north + gap * (j - 3));
+      // Let the long edges open out to either side of the entrance.
+      // A little drift breaks the courses before they form straight rails.
+      const sweep = 0.073 * Math.abs(x) + 0.16 * Math.sin(0.62 * x + 0.81 * j);
+      return origin(
+        (i - 23 + shift * (1 - 0.45 * course) + (0.837 - 0.33 * course) * (next() - 0.5)) * 1.132,
+        north + gap * (j - 3 + (0.838 - 0.48 * course) * (next() - 0.5)) + course * sweep,
+      );
+    });
   });
   const joint = noiseField(619);
   const skip = mulberry32(8523);
@@ -109,7 +114,11 @@ export function lay(stamp: Flag) {
       const gap =
         exposed(x, z) *
         (0.37 + 0.363 * grain + reach * (0.086 + 0.172 * joint(x * 0.073, z * 0.173)));
-      return (j % 2 === 1 || i % 2 === 1) && skip() < gap;
+      const loose = (j % 2 === 1 || i % 2 === 1) && skip() < gap;
+      const course = courseWeight(x, z);
+      if (course < 0.5 + 0.33 * grain) return loose;
+      // Stagger the headers; occasionally leave a short repair in a run.
+      return (i + j) % 2 === 1 && grain < 0.55;
     }),
   );
   for (let j = 2; j < rows - 2; j++)
@@ -148,8 +157,11 @@ export function lay(stamp: Flag) {
             0.19 *
             ramp(-146, -95, (z + other.z) * 0.5) *
             joint((x + other.x) * 0.028, (z + other.z) * 0.052);
-          const skew = 0.061 + 0.059 * fault + drift;
-          const across = (0.724 - 0.273 * fault) * u + skew * v,
+          const course = courseWeight((x + other.x) / 2, (z + other.z) / 2);
+          const skew =
+            (0.061 + 0.059 * fault + drift) * (1 - course) -
+            0.062 * course * Math.sign(x + other.x);
+          const across = (0.724 - 0.273 * fault - 0.241 * course) * u + skew * v,
             along = v + skew * u;
           p = keep(
             p,
@@ -162,10 +174,8 @@ export function lay(stamp: Flag) {
         p = keep(p, -x, centreZ - z, -radius * dial + (centreZ - z) * centreZ);
       if (p.length < 3) continue;
       const wearAt = exposed(x, z);
-      if (
-        next() < 0.284 + wearAt * (0.103 + 0.318 * joint(x * 0.588, z * 0.237)) &&
-        radius > dial + 1.24
-      ) {
+      const split = 0.284 + wearAt * (0.103 + 0.318 * joint(x * 0.588, z * 0.237));
+      if (next() < split * (1 - 0.73 * courseWeight(x, z)) && radius > dial + 1.24) {
         const angle = next() * turn,
           u = Math.cos(angle),
           v = Math.sin(angle);
