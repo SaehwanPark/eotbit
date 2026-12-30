@@ -1,3 +1,5 @@
+import { timing } from '../../../domain/combat/constants';
+import { HZ } from '../../../simulation/fixedLoop';
 import { reflectionGlyph } from '../../../domain/bosses/ruler';
 import { firingLines } from './ruler';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -529,6 +531,29 @@ export function createEclipse(scene: Scene, world: World, regalia?: Regalia) {
       0.09 - 0.4 * guard,
       stunned ? 1.69 : MathUtils.lerp(0.79 - strike * 2 + 0.03 * guard, -0.2, turn),
     );
+    // 돌격을 쳐낸 순간 검은 이미 바깥으로 꺾인다. 고정된 두 다리 위에서
+    // 검끝, 검팔, 흉갑 순으로 기존 무방비 자세에 닿는다.
+    const parry = world.fighter.parriedAt;
+    const age = tick - parry;
+    if (
+      firstStage &&
+      stunned &&
+      age >= 0 &&
+      age < 10 &&
+      boss.groggyUntil === parry + Math.round(timing.parryStun * HZ)
+    ) {
+      const edge = 1 - MathUtils.smoothstep(age, -1, 7);
+      const recoil = 1 - MathUtils.smoothstep(age, -1, 8);
+      const fold = 1 - MathUtils.smoothstep(age, 0, 10);
+      blade.rotation.x += 0.59 * edge;
+      blade.rotation.z -= 0.97 * edge;
+      arm.rotation.x -= 1.02 * recoil;
+      arm.rotation.z -= 0.53 * recoil;
+      left.rotation.x += 0.49 * recoil;
+      body.rotation.y -= 0.23 * recoil;
+      body.rotation.x -= 0.43 * fold;
+      body.position.y += 0.14 * fold;
+    }
     if (poseWave && boss.phase === 1 && boss.charge === 'idle' && !stunned)
       poseWave(boss.ticksUntilWave(tick), sinceWave);
     legs[0]!.rotation.x = 0.21 + step * 0.53 + air * 0.61;
