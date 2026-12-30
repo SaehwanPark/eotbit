@@ -23,8 +23,8 @@ export function bar(p: Pose, walking: boolean, compact = false) {
   if (compact && !walking) {
     // Keep the pommel on the right and the blade across the centre
     // line for the normal low-carry exit, with more reach forward.
-    p.grip.set(-0.31, -0.475, 1.395);
-    p.sword = blade([0.61, -0.7, 0.38], 52);
+    p.grip.set(-0.34, -0.49, 1.525);
+    p.sword = blade([0.66, -0.53, 0.54], 52);
   }
   p.arms = [
     reach([0.076, 0.052, [0.54, -0.3, -0.88]]),
