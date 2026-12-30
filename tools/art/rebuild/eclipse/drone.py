@@ -266,5 +266,9 @@ def make():
             )
             moving.oval((*vane(0.54, 0.43 * h), -0.242), (0.035, 0.035, 0.014), NICKEL, 12)
     fixed.build()
+    # Seat the vanes behind the muzzle. Keep the folded ridges and rivets
+    # together while thinning the leading lip for steep shots. Blender -Y
+    # is forward in the game, so increasing Y recesses the wing.
+    moving.points = [(0.9 * x, 0.54 * y + 0.135, 0.96 * z) for x, y, z in moving.points]
     moving.build()
     return root

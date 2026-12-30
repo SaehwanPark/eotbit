@@ -28,6 +28,9 @@ export function regalia(data: Model, sky: Texture) {
   const legs = [joint(root, 'WestLeg'), joint(root, 'EastLeg')];
   const chest = part(data, 'Cuirass');
   const cape = part(data, 'Mantle');
+  const shoulders = part(data, 'Pauldrons');
+  shoulders.material = shoulders.material.clone();
+  shoulders.material.roughness = 0.415;
   // Isolate the hit flash and polarity tint from the shared metal and cowl.
   chest.material = chest.material.clone();
   cape.material = cape.material.clone();

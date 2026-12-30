@@ -28,13 +28,14 @@ export function brokenFlags(maps: PavingMaps, sky: Texture) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms['boots'] = { value: boots };
     shader.uniforms['greaves'] = { value: greaves };
-    const pos = 'varying vec3 stonePoint;\n';
+    const pos = 'varying vec3 stonePoint; varying vec2 flagXZ;\n';
     shader.vertexShader =
       pos +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
       #include <begin_vertex>
+      flagXZ=position.xz;
       stonePoint=(modelMatrix*vec4(position,1.)).xyz;
     `,
       );
@@ -62,7 +63,28 @@ export function brokenFlags(maps: PavingMaps, sky: Texture) {
       diffuseColor.rgb*=mix(vec3(.625,.653,.679),vec3(.328,.405,.493),wet)*(.813+.316*wear);
       diffuseColor.rgb*=.678+.342*texelRoughness.r;
       roughnessFactor=clamp(roughnessFactor+.163-.341*wet+.127*(strata-.5),.278,.9);
-      roughnessFactor=mix(roughnessFactor,.198+.113*texelRoughness.b,pool);
+      roughnessFactor=mix(roughnessFactor,.29+.113*texelRoughness.b,pool);
+
+      // Paired stone fillets with eight long spindles and eight short ones.
+      // Cut into the flags themselves so the joints, shade and wear carry through.
+      float r=length(flagXZ);
+      float band=min(min(abs(r-2.19),abs(r-5.8)),min(abs(r-10.9),abs(r-16.)));
+      float aa=max(.003,.57*fwidth(r));
+      float fillet=1.-smoothstep(.066-aa,.066+aa,band);
+      float thread=1.-smoothstep(.024-aa,.024+aa,abs(band-.169));
+      float angle=atan(flagXZ.y,flagXZ.x+.00001);
+      float along=min(abs(r-5.08),min(abs(r-10.18),abs(r-15.28)));
+      float mainCut=r*abs(sin(4.*angle))*.25/.132+along/.515;
+      float smallCut=r*abs(cos(4.*angle))*.25/.081+along/.282;
+      float cut=min(mainCut,smallCut);
+      float feather=clamp(.55*fwidth(cut),.02,.47);
+      float spindle=1.-smoothstep(1.-feather,1.+feather,cut);
+      float border=1.-smoothstep(.124-aa,.124+aa,band);
+      diffuseColor.rgb*=1.-.56*max(border,spindle);
+      float inlay=max(max(fillet,thread*.82),spindle);
+      vec3 limestone=vec3(.369,.348,.275)*(.67+.31*wear+.18*texelRoughness.r);
+      diffuseColor.rgb=mix(diffuseColor.rgb,limestone*vColor.rgb,inlay);
+      roughnessFactor=mix(roughnessFactor,.72,inlay);
     `,
         )
         .replace(
