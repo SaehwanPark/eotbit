@@ -311,6 +311,79 @@ describe('바람마루 새 검사', () => {
     }
   });
 
+  it('지속 횡이동은 회수 중 반전과 지지 중 반전을 거쳐 같은 발소리 시계로 교대한다', () => {
+    const actor = new WindMotion();
+    const input = new Controls();
+    const sounds: number[] = [];
+    const world = new World(
+      2026,
+      (event) => {
+        if (event.type !== 'FOOTFALL') return;
+        sounds.push(event.tick);
+        actor.footfall(event.tick);
+      },
+      'field',
+    );
+    const landed: string[] = [];
+    const marks = new Map<string, Vector3>();
+    let last = actor.step(world).pose;
+    let swing = 0;
+    input.set(control.right, true);
+    for (let t = 1; t <= 106; t++) {
+      if (t === 25 || t === 70) {
+        input.set(control.right, t === 70);
+        input.set(control.left, t === 25);
+      }
+      const x = world.x;
+      world.advance(input);
+      const frame = actor.step(world);
+      const { pose, face } = frame;
+      expect(face).toBeCloseTo(world.yaw);
+      expectLowCarry(frame);
+      if (t >= 14) {
+        expect(pose.feet[0].x).toBeGreaterThan(pose.feet[1].x);
+        for (const side of sides) {
+          const boot = pose.feet[side.slot];
+          if (boot.clearance > 0) {
+            marks.delete(side.id);
+            continue;
+          }
+          const mark = point(world, face, new Vector3(boot.x, boot.y, 0).sub(roll(boot, side)));
+          const at = new Vector3(mark.x, 0, mark.z);
+          const previous = marks.get(side.id);
+          if (previous) expect(at.distanceTo(previous)).toBeLessThan(1e-5);
+          else {
+            expect(sounds.at(-1)).toBe(t);
+            landed.push(side.id);
+            marks.set(side.id, at);
+          }
+        }
+      }
+      const dx = pose.feet[0].x - last.feet[0].x;
+      if (t === 25) {
+        // The root has already turned, while the returning boot is still closing.
+        expect(world.x).toBeLessThan(x);
+        expect(swing).toBeLessThan(0);
+        expect(dx).toBeLessThan(0);
+        expect(Math.abs(dx)).toBeLessThan(Math.abs(swing));
+      }
+      if (t === 70) {
+        expect(world.x).toBeGreaterThan(x);
+        expect(marks.has('L')).toBe(true);
+      }
+      if (t === 74) {
+        // On release, lift from the actual mark instead of crossing a full
+        // tick of travel sideways with the sole still next to the floor.
+        expect(pose.feet[0].clearance).toBeGreaterThan(0);
+        expect(Math.abs(dx)).toBeLessThan(Math.abs(world.x - x));
+      }
+      swing = dx;
+      last = pose;
+    }
+    expect(sounds).toEqual([14, 32, 49, 67, 85, 103]);
+    expect(landed).toEqual(['R', 'L', 'R', 'L', 'R', 'L']);
+  });
+
   it('왼발로 디딜 때 골반이 이동을 따르고 반전한 틱부터 오른쪽으로 돌아온다', () => {
     const actor = new WindMotion();
     const world = new World(2026, () => {}, 'field');

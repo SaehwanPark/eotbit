@@ -2,7 +2,7 @@ import { Quaternion, Vector3 } from 'three';
 import { bar } from './brace';
 import type { HeadingFrame } from './heading';
 import { hipOffset, legs } from './joints';
-import { ankle, settle } from './legs';
+import { ankle } from './legs';
 import {
   blend,
   ease,
@@ -85,7 +85,6 @@ export class SideStep {
   private leaving = false;
   private readonly seatVelocity = new Vector3();
   private previousBoot: Foot | undefined;
-  private pushOff: Foot | undefined;
   private readonly landing: Foot;
   private readonly trailing: Foot;
 
@@ -199,26 +198,14 @@ export class SideStep {
       this.distance += this.lead.sign * h.step.x;
       if (Math.abs(this.distance - this.span) < 1e-8) this.distance = this.span;
       const extra = this.distance - this.span;
-      if (extra > toeOff) {
-        // Leave the actual plant in an arc. Join the running rhythm in
-        // flight, without rescheduling its next contact or sound.
-        const flight = (extra - toeOff) / this.span;
-        if (flight >= 1 || !p.feet[this.lead.slot].clearance) return;
-        // Keep the regular stride's reachable height, even while the
-        // returning foot still travels closer to the body.
-        settle(p);
-        this.pushOff ??= last.feet[this.lead.slot];
-        p.feet[this.lead.slot] = strideTo(this.pushOff, p.feet[this.lead.slot], flight, 0.055);
-        const rise = Math.min(p.seat.z, ceiling);
-        moveSeat(p, mix(last.seat.x, p.seat.x, ease(0, 0.8, flight)), rise);
-        return { pose: p, carry: true };
-      }
+      // The continuing stride takes both boots from their last positions.
+      if (extra > toeOff) return;
       this.push(p);
       if (extra > 0) this.recover(p, extra / this.step);
     } else if (state === 'rest') {
       // On an earlier release the lead is still in flight. Leave both
       // the catch and the support boot to the ordinary directional stop.
-      if (this.pushOff || from.feet[this.lead.slot].clearance || t > 16) return;
+      if (from.feet[this.lead.slot].clearance || t > 16) return;
       this.stop(p, from, t);
     } else if (state === 'brace' && t <= 8 && this.receiving(from)) {
       // gather() owns the foot exchange. Retain the recovering boot's

@@ -9,6 +9,7 @@ const lead = { jog: 0.356, sprint: 0.316, guard: 0.369 };
 const contact = { jog: 0.977, sprint: 1.018, guard: 0.846 };
 const baseWidth = { jog: 0.115, sprint: 0.09, guard: 0.205 };
 const tau = 2 * Math.PI;
+export const lateralSupport = 0.6;
 
 // C1 interpolation of the flight of the boot between release and heel strike.
 function path(t: number, values: number[]) {
@@ -144,27 +145,79 @@ export function cycle(pace: Pace, side: Side, phase: number, dir: Vector3) {
   return { foot, planted: stride, progress };
 }
 
-export function pacePose(pace: Pace, phase: number, dir: Vector3, balance = dir): Pose {
+// The outside boot catches wide. The other lands under the belt and
+// pushes away; both follow the same world-distance clock as the footfalls.
+// Stagger the tracks fore/aft by anatomy, so reversing travel does not
+// exchange the two knees in depth.
+function lateralFoot(side: Side, phase: number, direction: number): Foot {
+  const { slot, sign } = side;
+  const span = ((phase + 1 - slot) % 2) * stepSize.jog;
+  const leading = sign === direction;
+  const reach = leading ? 0.495 : -0.05;
+  const heel = leading ? -6 : 5;
+  const toe = leading ? 22 : 28;
+  const boot = {
+    x: sign * reach - direction * span,
+    y: -sign * 0.082,
+    clearance: 0,
+    yaw: sign * 10 + direction * 13,
+    pitch: 0,
+    aim: sign * 12 + direction * 9,
+  };
+  if (span <= lateralSupport) {
+    const u = span / lateralSupport;
+    boot.pitch = heel * (1 - ease(0, 0.28, u)) + toe * ease(0.45, 1, u);
+  } else {
+    const u = (span - lateralSupport) / (2 * stepSize.jog - lateralSupport);
+    const release = reach - sign * direction * lateralSupport;
+    // Fold the free knee before opening the stance for the opposite
+    // contact. Avoid holding a fully extended leg out through the pass.
+    boot.x =
+      sign *
+      path(
+        u,
+        leading
+          ? [release, -0.035, 0.17, 0.35, 0.4, 0.34, 0.35, 0.485, reach]
+          : [release, 0.51, 0.38, 0.32, 0.36, 0.4, 0.25, 0.045, reach],
+      );
+    boot.clearance = path(u, [0, 0.063, 0.112, 0.128, 0.105, 0.074, 0.052, 0.034, 0]);
+    boot.pitch = path(u, [toe, 32, 29, 21, 14, 8, 3, heel, heel]);
+  }
+  const offset = roll(boot, side);
+  boot.x += offset.x;
+  boot.y += offset.y;
+  return boot;
+}
+
+export function pacePose(
+  pace: Pace,
+  phase: number,
+  dir: Vector3,
+  balance = dir,
+  lateral = 0,
+): Pose {
   const sprint = pace === 'sprint',
     guard = pace === 'guard';
   const run = Number(sprint);
   const stamp = phase % 1;
   const sway = Math.sin(Math.PI * (phase + (sprint ? 0.115 : 0.046))),
     hit = Math.cos(tau * phase);
-  const compress = 0.5 + 0.5 * Math.cos(tau * (stamp - (sprint ? 0.245 : 0.31)));
+  const support = lateral ? lateralSupport : supportLength(pace, dir);
+  const sink = lateral ? support / (2 * stepSize.jog) : sprint ? 0.245 : 0.31;
+  const compress = 0.5 + 0.5 * Math.cos(tau * (stamp - sink));
   // The pelvis crosses onto the loaded hip before the chest follows.
   // Release through the toes, leaving the weapon briefly behind the rise.
-  const high = sprint ? 1.043 : guard ? 0.958 : 1.004;
+  const high = lateral ? 0.967 : sprint ? 1.043 : guard ? 0.958 : 1.004;
   const bob = guard ? -0.028 * compress : -compress * (sprint ? 0.121 : 0.077);
   const p = guard ? study('guard') : lowCarry();
   p.power += run * 0.15;
   p.seat.set(-(sprint ? 0.049 : 0.054) * sway, -0.016 * hit - 0.022 * run, high + bob);
-  const stride = guard ? 0.46 : 1 - 0.43 * Math.abs(balance.x);
+  const stride = guard ? 0.46 : 1 - 0.43 * Math.abs(lateral || balance.x);
   // Only the support leg can push the pelvis across the track. The
   // other shoulder balances this impulse a little later on the pass.
   const load = (at: number) => {
     const step = (at + 2) % 2;
-    const stance = ((step % 1) * stepSize[pace]) / supportLength(pace, dir);
+    const stance = ((step % 1) * stepSize[pace]) / support;
     return (step < 1 ? -1 : 1) * Math.sin(Math.PI * Math.min(stance, 1)) ** 2;
   };
   const pressure = guard ? 0 : load(phase) * stride;
@@ -181,9 +234,9 @@ export function pacePose(pace: Pace, phase: number, dir: Vector3, balance = dir)
   p.look.z -= sway * 1.2;
   if (!guard) strideLoad(p, phase, sprint, balance.x);
   for (const side of sides) {
-    const step = cycle(pace, side, phase, dir);
-    p.feet[side.slot] = step.foot;
-    p.leaves[side.slot] = mix(-1.9, 0.4, saturate((step.foot.y + 0.27) / 0.62));
+    const boot = lateral ? lateralFoot(side, phase, lateral) : cycle(pace, side, phase, dir).foot;
+    p.feet[side.slot] = boot;
+    p.leaves[side.slot] = mix(-1.9, 0.4, saturate((boot.y + 0.27) / 0.62));
   }
   return p;
 }

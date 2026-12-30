@@ -144,6 +144,7 @@ export class WindMotion {
                     this.key.braking,
                     this.key.plant,
                     this.key.compact,
+                    this.landing || this.round ? undefined : last,
                   );
     // Releasing the movement key at touchdown starts a new gait but
     // must not discard the landing boot or restart the compression.

@@ -6,6 +6,9 @@ import { lowCarry } from './carry';
 import { blend, ease, foot, mix, sides, turn, type Pose } from './pose';
 import { gather, rock, Stance, strideTo, supportOf } from './stance';
 import { pacePose, Rhythm, type Pace } from './stride';
+import { SideTransfer } from './sideTransfer';
+
+const entryTicks = 6;
 
 function idle(tick: number, locked: boolean) {
   const p = lowCarry();
@@ -105,12 +108,14 @@ function stop(
 export class Locomotion {
   private readonly rhythm = new Rhythm();
   private readonly contact = new Stance();
+  private readonly side = new SideTransfer();
   private readonly travel = new Vector3(0, -1, 0);
   private readonly balance = new Vector3();
 
   reset() {
     this.rhythm.advance(undefined, 0);
     this.contact.reset();
+    this.side.reset();
   }
 
   pose(
@@ -123,6 +128,7 @@ export class Locomotion {
     braking: boolean,
     plant: boolean,
     compact: boolean,
+    last: Pose | undefined,
   ) {
     const { fighter, tick } = world;
     const bracing = fighter.action.kind === 'GUARD';
@@ -133,8 +139,19 @@ export class Locomotion {
       this.travel.copy(h.direction);
       this.balance.lerp(this.travel, time === 0 ? 1 : 0.32);
     }
+    // Keep the ordinary entry and the short opening step intact.
+    if (!pace) this.side.reset();
+    const lateral =
+      pace === 'jog' &&
+      !world.locked &&
+      !h.bias &&
+      last &&
+      time >= entryTicks &&
+      Math.abs(h.direction.y) < 1e-5
+        ? Math.sign(h.direction.x)
+        : 0;
     const target = pace
-      ? pacePose(pace, this.rhythm.phase, this.travel, this.balance)
+      ? pacePose(pace, this.rhythm.phase, this.travel, this.balance, lateral)
       : idle(tick, !!world.locked);
     if (bracing) bar(target, !!pace, compact);
     const pivot = Math.abs(h.bias);
@@ -194,7 +211,7 @@ export class Locomotion {
       for (const { slot } of sides) {
         const boot = target.feet[slot];
         const start = from.feet[slot];
-        const k = ease(0, 6, t);
+        const k = ease(0, entryTicks, t);
         p.feet[slot] = {
           ...boot,
           x: mix(start.x, boot.x, k),
@@ -205,6 +222,7 @@ export class Locomotion {
           aim: mix(start.aim, boot.aim, k),
         };
       }
+      this.side.apply(p, last, lateral, h.distance);
     } else if (plant) {
       // Receive the charge over the lower boot. Do not exchange the feet
       // under a raised blade just to match the static right-foot lead.
@@ -259,7 +277,7 @@ export class Locomotion {
     return p;
   }
   support(p: Pose, last: Pose, h: HeadingFrame) {
-    this.contact.carry(p, last, h);
+    this.contact.carry(p, last, h, this.side.active);
   }
 }
 
