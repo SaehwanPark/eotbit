@@ -393,6 +393,7 @@ export function createEclipse(scene: Scene, world: World, regalia?: Regalia) {
   const firstStage = stage === 1;
   const model = regalia ?? knight(stage);
   const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = model;
+  const rearHip = legs[0]!.position.y;
   const poseWave = stage === 2 || stage === 6 ? wavePose(model, stage === 2) : null;
   if (import.meta.env?.DEV) {
     body.name = 'RulerTorso';
@@ -476,7 +477,11 @@ export function createEclipse(scene: Scene, world: World, regalia?: Regalia) {
     const strike = wave < 25 ? Math.sin((Math.PI * wave) / 25) : 0;
     const crouch = land >= 0 && land < 22 ? 1 - land / 22 : 0;
     const hit = Math.max(0, 1 - (tick - boss.lastHit) / 11);
-    const step = boss.moving ? Math.sin(boss.stride * 2.6) : 0;
+    const stride = Math.sin(boss.stride * 2.6) * 0.53;
+    const step = boss.moving ? stride : 0;
+    legs[0]!.rotation.x = 0.21 + step + air * 0.61;
+    legs[1]!.rotation.x = -0.18 - step - air * 0.58;
+    legs[0]!.position.y = rearHip;
     // 멀리선 검을 공중의 코어 아래로 당겨 둔다. 접근하거나 베는 중에는 원래 자세를 따른다.
     let guard = 0;
     if (firstStage && boss.active && !stunned && !dash) {
@@ -553,11 +558,21 @@ export function createEclipse(scene: Scene, world: World, regalia?: Regalia) {
       body.rotation.y -= 0.23 * recoil;
       body.rotation.x -= 0.43 * fold;
       body.position.y += 0.14 * fold;
+
+      // 1페이즈 돌격은 멎어도 직전 보폭이 남는다. 이 범위에서만 뒷발 앞코가
+      // 바닥에 있고 앞발은 떠 있다. 앞발이 내려온 뒤 뒷발을 들어 회수한다.
+      if (regalia && boss.phase === 1 && launch > age && stride > 0 && stride <= 0.29) {
+        const gather = MathUtils.smoothstep(age, 3, 9);
+        const rear = stride * (1 - gather);
+        legs[1]!.rotation.x -= stride * (1 - MathUtils.smoothstep(age, -1, 3));
+        legs[0]!.rotation.x += rear;
+        // 강체 장화의 앞코가 그리는 원호의 깊이를 보상하고 발을 뗄 때만 들어 준다.
+        legs[0]!.position.y +=
+          0.5 * rear * (0.29 - rear) + 0.16 * stride * Math.sin(Math.PI * gather);
+      }
     }
     if (poseWave && boss.phase === 1 && boss.charge === 'idle' && !stunned)
       poseWave(boss.ticksUntilWave(tick), sinceWave);
-    legs[0]!.rotation.x = 0.21 + step * 0.53 + air * 0.61;
-    legs[1]!.rotation.x = -0.18 - step * 0.53 - air * 0.58;
     if (regalia) regalia.drape(tick, dash);
     else {
       const flare = firstStage ? 0.18 : 0.59;
