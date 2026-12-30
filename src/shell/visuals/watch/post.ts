@@ -11,6 +11,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import type { EntityId } from '../../../domain/shared/units';
+import type { Wave } from '../../../simulation/barrage';
 import type { Field } from '../../../simulation/field/field';
 import type { FieldEnemy } from '../../../simulation/field/fieldEnemy';
 import type { GameEvent, World } from '../../../simulation/worldRuntime';
@@ -66,6 +67,7 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
   let stagger = 0;
   let edge: Line3 | undefined, previous: Line3 | undefined;
   let glint = 0;
+  let impact: { wave: Wave; feet: Vector3[] } | undefined;
   function step() {
     const t = w.tick;
     if (t === tick) return;
@@ -74,6 +76,7 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
     const start = !root.visible || t !== tick + 1;
     tick = t;
     root.visible = visible;
+    if (impact && (start || !visible || t - impact.wave.start >= 3)) impact = undefined;
     previous = start ? undefined : edge;
     edge = undefined;
     if (!visible) return;
@@ -133,6 +136,28 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
     };
     if (beast) ibex(j, g, action);
     else warden(j, g, action, Number.isFinite(wind) && wind === checkedAt, e.polarity);
+    // Pin the reflection to the landing, not the next stride. A cancelled
+    // windup has no matching wave and must leave no mark.
+    if (beast && age === 32 && e.polarity === 'white') {
+      const wave = w.barrage.waves.find(
+        (q) =>
+          q.start === t &&
+          q.polarity === 'white' &&
+          q.direction === undefined &&
+          q.x === e.x &&
+          q.z === e.z,
+      );
+      if (wave) {
+        root.updateMatrix();
+        const feet = ['ForehoofL', 'ForehoofR'].map((name) => {
+          return vector(0, -j.rest(name).y, 0)
+            .applyQuaternion(j.at(name).direction)
+            .add(j.point(name))
+            .applyMatrix4(root.matrix);
+        });
+        impact = { wave, feet };
+      }
+    }
     const slash = ramp(age, 0, 28) * (1 - ramp(age, 33, 46));
     if (!beast && slash > 0) {
       edge = cuttingEdge(j, root);
@@ -149,6 +174,32 @@ function walking(w: World, field: Field, e: FieldEnemy, skin: Skin) {
       skin.sweep.set(direction.x, direction.y, direction.z, -1);
     },
     shine(sky: Radiance, spray: Scatter, eye: Vector3) {
+      if (impact && w.barrage.waves.includes(impact.wave)) {
+        const { wave, feet } = impact;
+        const power = 1 - ramp(w.tick - wave.start, 0, 3);
+        for (const foot of feet) {
+          const inward = vector(wave.x, wave.ground, wave.z).sub(foot);
+          const sole = foot.clone();
+          sole.y += 0.038;
+          // A short broken glint from the toe into the first crest.
+          const toe = sole.clone().addScaledVector(inward, -0.34);
+          const across = vector(-inward.z, 0, inward.x);
+          const cleft = sole.clone().addScaledVector(inward, -0.14);
+          const heel = sole.clone().addScaledVector(inward, 0.21);
+          const lip = sole.clone().addScaledVector(inward, 0.81);
+          lip.y += 0.082;
+          spray.streak(sole, toe, 0.052, 4, power * 0.83);
+          spray.streak(
+            cleft.clone().addScaledVector(across, 0.36),
+            cleft.addScaledVector(across, -0.36),
+            0.036,
+            4,
+            power * 0.67,
+          );
+          spray.streak(heel, lip, 0.064, 4, power * 0.76);
+          spray.flare(sole, 'ice', 0.162, power * 0.58);
+        }
+      }
       if (!edge) return;
       const dark = e.polarity === 'black';
       const { start: heel, end: point } = edge;
