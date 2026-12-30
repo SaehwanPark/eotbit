@@ -11,6 +11,7 @@ import { pacePose, Rhythm, type Pace } from './stride';
 import { SideTransfer } from './sideTransfer';
 
 const entryTicks = 6;
+const brakeTicks = 14;
 
 function idle(tick: number, locked: boolean) {
   const p = lowCarry();
@@ -73,6 +74,10 @@ function catchJog(start: Vector3, velocity: Vector3, seat: Vector3, t: number) {
   );
 }
 
+function rearMark(sign: number, dir: Vector3) {
+  return foot([sign * 0.218, -0.156 * dir.y + Math.abs(dir.x) * 0.1, 0, 16 * sign, 0, 18 * sign]);
+}
+
 function stop(
   from: Pose,
   p: Pose,
@@ -95,19 +100,12 @@ function stop(
     6 * dir.y,
     14 * lead.sign,
   ]);
-  const gather = foot([
-    back.sign * 0.218,
-    -0.156 * dir.y + across * 0.1,
-    0,
-    16 * back.sign,
-    0,
-    18 * back.sign,
-  ]);
+  const gather = rearMark(back.sign, dir);
   const held = front.clearance ? strideTo(front, plant, t / catchAt, 0) : front;
   p.feet[lead.slot] = rock(held, lead, held.pitch * (1 - ease(catchAt, catchAt + 4, t)));
   const start = rear.clearance ? 0 : catchAt;
   const lift = brakeSpeed === undefined ? 0.074 : Math.max(0, 0.074 - rear.clearance * 0.5);
-  p.feet[back.slot] = strideTo(rear, gather, (t - start) / (14 - start), lift);
+  p.feet[back.slot] = strideTo(rear, gather, (t - start) / (brakeTicks - start), lift);
 
   const transfer = (peak: number) => ease(0, peak, t) * (1 - ease(peak, peak + 13, t));
   const knee = jogVelocity ? ease(0, 4, t) * (1 - ease(4, 16, t)) : transfer(catchAt + 2);
@@ -186,6 +184,32 @@ export function lockedPush(from: Pose, entry: HeadingFrame) {
   };
 }
 
+// A locked forward jog starts on the left track. Roll that boot under
+// the advancing hip, then join the swing without landing a second time.
+export function shotPush() {
+  let distance = 0;
+  let free: Foot | undefined;
+  return (p: Pose, last: Pose, h: HeadingFrame) => {
+    if (h.bias || h.direction.y > -0.98 || Math.abs(h.spin) > 0.08) return false;
+    distance += h.distance;
+    const load = ease(0, 0.24, distance) * (1 - ease(0.24, 0.67, distance));
+    p.seat.x += 0.028 * load;
+    p.seat.z -= 0.019 * load;
+    const boot = last.feet[0];
+    if (!free && distance <= 0.51 && !boot.clearance) {
+      // Stance.carry pins the rolling contact in world space.
+      p.feet[0].clearance = 0;
+      p.feet[0].pitch = 54 * ease(0, 0.56, distance);
+    } else {
+      free = rotated(free ?? boot, h.spin);
+      const u = (distance - 0.51) / 0.32;
+      if (u >= 1 || u <= 0) return false;
+      p.feet[0] = strideTo(free, p.feet[0], u, 0.018);
+    }
+    return true;
+  };
+}
+
 export class Locomotion {
   forward: ForwardTransfer | undefined;
   private jogOrigin: Vector3 | undefined;
@@ -209,6 +233,27 @@ export class Locomotion {
   // boot can still be airborne, so finish the braking step under the cast.
   brakeShot(from: Pose, p: Pose, t: number) {
     stop(from, p, t, brakeStep(from, this.travel), p.seat.clone(), undefined, undefined);
+  }
+
+  // A ranged release can end on the descending half of the rear step.
+  // Complete that arc instead of asking the idle gather for another lift.
+  finishShot(from: Pose, elapsed: number) {
+    const remaining = brakeTicks - elapsed;
+    const [rear, front] = from.feet;
+    if (
+      remaining <= 0 ||
+      remaining >= entryTicks ||
+      this.travel.y > -0.9 ||
+      front.clearance ||
+      !rear.clearance ||
+      rear.y <= front.y
+    )
+      return;
+    const mark = rearMark(sides[0].sign, this.travel);
+    return (p: Pose, t: number) => {
+      p.feet[0] = strideTo(rear, mark, t / remaining, 0);
+      return t < entryTicks;
+    };
   }
 
   pose(

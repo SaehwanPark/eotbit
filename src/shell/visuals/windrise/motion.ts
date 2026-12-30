@@ -6,7 +6,15 @@ import type { World } from '../../../simulation/worldRuntime';
 import { stagger, kneel, drop } from './collapse';
 import { Heading, local, rebase } from './heading';
 import { blend, study, type Pose } from './pose';
-import { Locomotion, bound, gait, lockedPush, catchPlunge, pushFromPlunge } from './locomotion';
+import {
+  Locomotion,
+  bound,
+  gait,
+  lockedPush,
+  catchPlunge,
+  pushFromPlunge,
+  shotPush,
+} from './locomotion';
 import { flight, plunge, land } from './air';
 import { cut, release } from './strikes';
 import { Pressure, reignite, unloadGuard, unloadParry, type Round } from './brace';
@@ -21,6 +29,8 @@ type Transition = { tick: number; from: Pose };
 type Key = Transition & {
   forwardJump: boolean;
   sprintShot: boolean;
+  finishShot: ReturnType<Locomotion['finishShot']>;
+  shotPush: ReturnType<typeof shotPush> | undefined;
   plungeStop: boolean;
   plungePush: boolean;
   push?: ReturnType<typeof lockedPush>;
@@ -85,6 +95,8 @@ export class WindMotion {
     }
     const { action, reaction } = f;
     if (this.round?.tick !== reaction?.tick) this.round = undefined;
+    // The last projectile contact survives long after the recoil has ended.
+    const recoiling = this.round && tick - this.round.tick < 16;
     if (last && this.takeoff && !f.airborne)
       this.landing = {
         tick,
@@ -155,6 +167,20 @@ export class WindMotion {
         from.feet.every((b) => !b.clearance) &&
         from.feet[1].y < -0.2;
       this.key = {
+        finishShot:
+          state === 'lock' && this.key?.sprintShot && !recoiling && !h.bias
+            ? this.steps.finishShot(from, tick - this.key.tick)
+            : undefined,
+        shotPush:
+          state === 'jog' &&
+          world.locked &&
+          this.key?.finishShot &&
+          !recoiling &&
+          !from.feet[0].clearance &&
+          !from.feet[1].clearance &&
+          h.direction.y < -0.98
+            ? shotPush()
+            : undefined,
         forwardJump:
           state === 'air' &&
           previous === 'jog' &&
@@ -232,6 +258,13 @@ export class WindMotion {
     // must not discard the landing boot or restart the compression.
     if (this.landing) land(p, this.landing.from, world, tick - this.landing.tick);
     if (this.key.sprintShot) this.steps.brakeShot(from, p, time + 1);
+    if (this.key.finishShot && (recoiling || h.bias || !this.key.finishShot(p, time + 1)))
+      this.key.finishShot = undefined;
+    if (
+      this.key.shotPush &&
+      (!last || !world.locked || recoiling || !this.key.shotPush(p, last, h))
+    )
+      this.key.shotPush = undefined;
     if (this.key.plungeStop) catchPlunge(p, from, time + 1);
     if (this.key.plungePush && last) pushFromPlunge(p, last, h, time);
     const planned =
