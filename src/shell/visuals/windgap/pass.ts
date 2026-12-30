@@ -50,7 +50,7 @@ export async function createPass(
   const rubble = [...pieces, ...soil.chips];
   const stone = strata(field.terrain, rubble);
   const pillars = outcrops(rubble, stones, front.light, foreground, gorge.air, stone.retained);
-  pillars.add(schist(stone.geometry, maps, front.light, foreground, gorge.air));
+  pillars.add(schist(stone.geometry, maps, front.light, foreground));
   const crest = lintel(stones, front.light, foreground);
   const land = new Group();
   land.name = 'WindrisePass';

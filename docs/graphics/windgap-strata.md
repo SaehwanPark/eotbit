@@ -10,8 +10,8 @@
 
 ## 제작과 복원
 
-- [석편과 층리](../../src/shell/visuals/windgap/strata.ts)는 [무너진 돌](../../src/shell/visuals/windgap/remains.ts)과 [파손부](../../src/shell/visuals/windgap/gravel.ts)의 원래 위치를 읽는다. 평지에서 반지름 13.2cm 이하, 드러난 높이 3.4cm 이하인 Chip·Talus만 돌의 결을 따라 묶는다. 가장자리에는 원래 돌을 남긴다. 한 묶음의 외곽을 볼록하게 잇고 가운데부터 바닥 밑 7.1cm까지 닫아 깎인 단면을 만든다. 원래의 가장 높은 꼭짓점을 넘지 않는다. 땅은 고치지 않는다.
-- 길 밖 돌턱은 원래의 [보행 여유 검사](../../src/shell/visuals/windgap/remains.ts)를 통과한 위치에만 놓는다. 골짜기 밑으로 뿌리를 내려 여섯 겹의 끊어진 층을 쌓는다. [재질](../../src/shell/visuals/windgap/schist.ts)은 현행 flags·scale·pores와 원래의 하늘, 골짜기 공기를 사용한다. 그늘은 받고 새 투영은 하지 않는다. 카메라 거리로 박편이나 식생을 다시 나누지 않는다.
+- [석편과 층리](../../src/shell/visuals/windgap/strata.ts)는 [무너진 돌](../../src/shell/visuals/windgap/remains.ts)과 [파손부](../../src/shell/visuals/windgap/gravel.ts)의 원래 위치를 읽는다. 평지에서 반지름 9cm 이하, 드러난 높이 3.4cm 이하인 Chip·Talus만 돌의 결을 따라 묶는다. 가장자리에는 원래 돌을 남긴다. 한 묶음의 외곽을 볼록하게 잇고 가운데부터 바닥 밑 7.1cm까지 닫아 깎인 단면을 만든다. 원래의 가장 높은 꼭짓점을 넘지 않는다. 땅은 고치지 않는다.
+- [길 밖 돌턱](../../src/shell/visuals/windgap/cutbank.ts)은 원래의 [보행 여유 검사](../../src/shell/visuals/windgap/remains.ts)를 통과한 위치에만 놓는다. 골짜기 밑으로 뿌리를 내려 세로 홈과 풍화된 경사를 잇는다. 돌턱은 현행 협곡의 cairns 색·법선과 바람에 움직이는 공기를 쓴다. [재질](../../src/shell/visuals/windgap/schist.ts)은 현행 flags·scale·pores와 원래의 하늘, 골짜기 공기를 사용한다. 낮은 박편은 그늘을 받고 새 투영은 하지 않는다. 카메라 거리로 박편이나 식생을 다시 나누지 않는다.
 - [풀](../../src/shell/visuals/windgap/meadow.ts)은 석층 방향으로 드러난 땅과 돌 그늘을 구분한다. 원래의 뿌리·흔들림·그늘은 유지한다. [석판](../../src/shell/visuals/windgap/rain.ts)과 [얕은 물](../../src/shell/visuals/windgap/pools.ts)에서는 입구와 다음 뜰 사이만 넓은 직사광 반사를 낮춘다. 표면·모델·하늘 파일은 덮어쓰지 않는다.
 - 두 후보의 버전은 서로 배타적인 0.138.0 초안이다. 비교할 때는 버전 문자열과 함께 커밋을 기록한다. [기준 커밋](https://github.com/SaehwanPark/eotbit/tree/cb951d8010431ed2793f64117fdb49df4399b18f)을 별도 작업 트리로 열면 기존 화면으로 돌아간다.
 

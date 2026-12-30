@@ -1,5 +1,6 @@
 import { Group, Mesh, ShaderMaterial } from 'three';
 import type { Terrain } from '../../../domain/world/terrain';
+import { cutbank } from './cutbank';
 import { ruins } from './arcade';
 import { shelves } from './scar';
 import { ranges, rockProjection } from './range';
@@ -94,7 +95,10 @@ export function escarpment(stone: Minerals, terrain: Terrain) {
   mountains.renderOrder = -94;
   walls.renderOrder = -93;
   viaduct.renderOrder = -92;
-  bank.add(mountains, walls, viaduct);
+  const ledges = new Mesh(cutbank(terrain), shader);
+  ledges.name = 'Windgap.Cutbank';
+  ledges.renderOrder = -91;
+  bank.add(mountains, walls, viaduct, ledges);
   return {
     bank,
     air,

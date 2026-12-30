@@ -93,7 +93,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
        roughnessFactor=mix(roughnessFactor,.854,moss);
        // Exposed slate loses its sheen first along the wind-cut grain.
        float verge=smoothstep(-144.,-136.,xz.y)*(1.-smoothstep(6.,12.,xz.y));
-       float grit=verge*(.49+.51*smoothstep(.21,.71,split+.17*schist));
+       float grit=verge*(.71+.29*smoothstep(.21,.71,split+.17*schist));
        roughnessFactor=mix(roughnessFactor,max(roughnessFactor,.414+.11*lip),.61*grit);
        puddle*=1.-.47*grit;
        // The road collects runoff. Outside the dial the crowned apron
@@ -171,7 +171,7 @@ export function rain(maps: PavingMaps['slate'], sky: Texture, earth: boolean) {
                     *(1.-smoothstep(21.,38.,seat.y));
         skyPatch+=opening*(.31+1.31*puddle+.74*shelterLight);
         skyPatch*=1.-.57*pavement;
-        skyPatch*=1.-.43*grit;
+        skyPatch*=1.-.59*grit;
         float bankShade=.427+.573*smoothstep(.39,.76,split+(.4-lip)*.274);
         outgoingLight+=daylight*(skyPatch-1.)-passSun*(1.-bankShade)*skyPatch;
         outgoingLight-=vec3(.087,.027,.0)*passSun;

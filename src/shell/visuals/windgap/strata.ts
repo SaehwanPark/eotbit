@@ -1,7 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 import type { Terrain } from '../../../domain/world/terrain';
 import { mulberry32 } from '../../../domain/shared/prng';
-import { beyond, type Fragment } from './remains';
+import type { Fragment } from './remains';
 import { turn } from './range';
 
 type Point = { x: number; z: number };
@@ -40,11 +40,11 @@ class Strata {
     const n = edge.length;
     const cx = edge.reduce((s, p) => s + p.x, 0) / n,
       cz = edge.reduce((s, p) => s + p.z, 0) / n;
-    const tone = 0.71 + 0.33 * this.next();
+    const tone = 0.81 + 0.41 * this.next();
     const vertex = (x: number, y: number, z: number, shade: number) => {
       const k = tone * shade;
-      this.colors.push(0.48 * k, 0.53 * k, 0.59 * k);
-      this.uv.push(x * 0.47 + y * 0.18, -z * 0.47 + y * 0.37);
+      this.colors.push(0.37 * k, 0.48 * k, 0.57 * k);
+      this.uv.push(x * 2.23 + y * 0.71, -z * 2.23 + y * 1.37);
       return this.xyz.push(x, y, z) / 3 - 1;
     };
     const lo = vertex(cx, base, cz, 0.24),
@@ -52,7 +52,13 @@ class Strata {
     for (const { x, z } of edge) {
       vertex(x, base, z, 0.31);
       vertex(x, top - bevel * (0.52 + 0.48 * this.next()), z, 0.72);
-      vertex(cx + 0.83 * (x - cx), top - bevel * 0.18, cz + 0.83 * (z - cz), 1);
+      const cut = 0.56 + 0.32 * this.next();
+      vertex(
+        cx + cut * (x - cx),
+        top - bevel * (0.13 + 0.32 * this.next()),
+        cz + cut * (z - cz),
+        1,
+      );
     }
     for (let i = 0; i < n; i++) {
       const a = hi + 1 + 3 * i,
@@ -74,6 +80,7 @@ class Strata {
 }
 
 function flakes(terrain: Terrain, pieces: Fragment[], bed: Strata) {
+  const next = mulberry32(32917);
   const grouped = new Map<string, Fragment[]>();
   const retained = new Set<Fragment>();
   for (const p of pieces) {
@@ -84,7 +91,7 @@ function flakes(terrain: Terrain, pieces: Fragment[], bed: Strata) {
       (shape !== 'Talus' && shape !== 'Chip') ||
       z < -143 ||
       z > 11 ||
-      radius > 0.132 ||
+      radius > 0.09 ||
       terrain.edgeDistance(x, z) > -0.65 ||
       p.y + p.height > 0.034 ||
       terrain.getTerrainHeight(x, z) !== 0
@@ -101,10 +108,11 @@ function flakes(terrain: Terrain, pieces: Fragment[], bed: Strata) {
     let crest = -0.01;
     for (const p of group) {
       crest = Math.max(crest, p.y + p.height);
-      for (let i = 0; i < 6; i++) {
-        const a = p.yaw + (turn * i) / 6;
-        const u = p.radius * 1.16 * Math.cos(a),
-          v = p.radius * 0.71 * Math.sin(a);
+      for (let i = 0; i < 9; i++) {
+        const a = p.yaw + (turn * (i + 0.35 * next())) / 9;
+        const size = p.radius * (0.67 + 0.41 * next());
+        const u = size * 1.16 * Math.cos(a),
+          v = size * 0.71 * Math.sin(a);
         points.push({ x: p.x + u + 0.34 * v, z: p.z + v - 0.34 * u });
       }
     }
@@ -113,47 +121,8 @@ function flakes(terrain: Terrain, pieces: Fragment[], bed: Strata) {
   return retained;
 }
 
-// Stronger on the western, exposed bank. Leave a notch at the first
-// court and an open view along both legs of the eastern fork.
-function shelves(terrain: Terrain, bed: Strata) {
-  const next = mulberry32(912317);
-  for (const [x, z, r, cap] of [
-    [-18, -17, 5.7, 3.6],
-    [-14, -33, 3.6, 1.1],
-    [-25, -45, 4.7, 1.9],
-    [-28, -62, 6.2, 4.9],
-    [-21, -70, 5.8, 3.4],
-    [-14, -85, 4.9, 2.6],
-    [-23, -96, 7.8, 6.1],
-    [-28, -119, 5.1, 1.6],
-    [-31, -132, 7.4, 4.3],
-    [21, -23, 6.2, 1.9],
-    [25, -39, 5.5, 3.7],
-    [30, -52, 5, 1.3],
-    [16, -88, 4.7, 1.6],
-    [18, -93, 4.8, 2.3],
-    [29, -130, 5.6, 2.4],
-  ] as const) {
-    if (!beyond(terrain, x, z, r)) continue;
-    let base = -42;
-    for (let j = 0; j < 6; j++) {
-      const top = cap - (5 - j) * r * 0.317;
-      const points: Point[] = [];
-      const inset = 0.99 - 0.064 * j;
-      for (let i = 0; i < 11; i++) {
-        const a = ((i + 0.38 * next()) * turn) / 11;
-        const d = r * inset * (0.72 + 0.28 * next());
-        points.push({ x: x + 0.78 * d * Math.cos(a), z: z + d * Math.sin(a) });
-      }
-      bed.plate(points, base, top, r * (0.068 + 0.091 * next()));
-      base = top - r * 0.12;
-    }
-  }
-}
-
 export function strata(terrain: Terrain, pieces: Fragment[]) {
   const bed = new Strata();
   const retained = flakes(terrain, pieces, bed);
-  shelves(terrain, bed);
   return { retained, geometry: bed.geometry() };
 }
