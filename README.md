@@ -25,7 +25,7 @@
 
 [들머리 비석](docs/graphics/return/rest.png) 왼쪽에서 시작한 절벽이 [옛 돌담](docs/graphics/return/bank.png)까지 이어집니다. [백검병](docs/graphics/return/footing.md)이 오른발로 옆을 딛고 오른손의 검을 내리칩니다. [공명수](docs/graphics/return/ibex.md)는 뿔을 낮춰 돌진하고, 멈출 때 앞굽으로 버틴 뒤 몸을 일으킵니다. [옆 돌격을 막으면](docs/graphics/return/antler.md) 휜 뿔에 걸린 금빛이 방어막을 따라 움직입니다. 무너진 아치 옆을 지나면 안개 사이로 [둥근 돌단](docs/graphics/return/dais.md)이 보입니다. 문에 들어서면 [선돌지기의 두 윗판](docs/graphics/return/threshold.md)이 들렸다 맞물립니다. [아랫돌 두 끝과 젖은 단](docs/graphics/return/court.md) 사이로 그늘이 갈라집니다. [아래 발사구](docs/graphics/return/diverge.md)에서 흰 탄을 쏜 뒤 [양옆 부유석을 모으며](docs/graphics/return/summit.md) 위쪽 핵에서 빔을 조준합니다. [금빛 두 원](https://github.com/SaehwanPark/eotbit/blob/f8194f9a37a9c4ff8f17b4a2ae17d35c9dac0355/docs/graphics/return/passage-circle.png)이 포개질 때 돌격을 쳐내면 [핵을 받친 두꺼운 돌](docs/graphics/return/cleft.md)이 돌아 기울고, 가늘게 깎인 조각이 뒤늦게 돌단 위에서 멎습니다.
 
-[공명수의 어깨판과 앞다리](docs/graphics/r8/README.md#공명수의-어깨판과-앞다리) 후보에서는 휜 판 아래로 앞다리가 접히는 모습이 보입니다. 흰 공명수가 두 앞굽을 높이 들었다가 내려찍으면 지면파가 퍼집니다.
+[공명수의 어깨판과 앞다리](docs/graphics/r8/README.md#공명수의-어깨판과-앞다리) 조형은 부분 채택했습니다. 휜 판 아래로 앞다리가 접히는 모습이 보입니다. 흰 공명수가 두 앞굽을 높이 들었다가 내려찍으면 지면파가 퍼집니다.
 
 [선돌지기와 넓어진 돌단 후보](docs/graphics/r8/README.md#선돌지기와-넓어진-돌단)에서는 갈라진 윗돌이 산마루 위로 솟고, 아래에는 낮은 돌단 두 줄이 더 둘러집니다. 돌단 위에서도 양옆으로 피할 수 있습니다. 금빛 두 원은 돌격 신호입니다.
 
