@@ -3,6 +3,7 @@
 ## 0.135.0 · 2026-12-30 · [#415](https://github.com/SaehwanPark/eotbit/pull/415)
 
 - [자유 시점 오른쪽 대시에서 D를 유지할 때](docs/graphics/step-study.md#m5-오른쪽-대시-직후의-첫걸음) 착지한 오른발로 밀고 왼발로 잠시 받친 뒤 조깅으로 이어집니다. 낮은 도약과 착지를 유지하면서 이 대표 구간의 하중 교대가 독립 검수를 통과했습니다.
+- [M5 대표 전투 검수](docs/graphics/motion-reference.md#m5-대표-전투-검수)에서 첫 교전의 흡수·피격, 베기 후 전진과 다음 적중을 확인해 기존 동작을 유지했습니다. 점프 공격 실적중과 취소는 미확인입니다.
 
 ## 0.134.0 · 2026-12-29 · [#412](https://github.com/SaehwanPark/eotbit/pull/412)
 
