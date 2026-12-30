@@ -23,6 +23,7 @@ import {
 } from 'three';
 import type { World } from '../../../simulation/worldRuntime';
 import { Facets } from '../facets';
+import type { Regalia } from '../windgap/regalia';
 
 const steel = 0xbbd2da,
   slate = 0x516478,
@@ -225,7 +226,10 @@ function knight(stage?: number) {
   };
 }
 
-function wavePose({ body, arm, left, blade }: ReturnType<typeof knight>, tide: boolean) {
+function wavePose(
+  { body, arm, left, blade }: Pick<Regalia, 'body' | 'arm' | 'left' | 'blade'>,
+  tide: boolean,
+) {
   const restingBlade = new Quaternion();
   return (until: number, age: number) => {
     // 세 번째 발사 뒤에는 돌격 자세로 돌아가고, 다음 연속 사격 전에는 천천히 다시 모은다.
@@ -379,13 +383,13 @@ function reflections(scene: Scene, world: World) {
     );
   };
 }
-export function createEclipse(scene: Scene, world: World) {
+export function createEclipse(scene: Scene, world: World, regalia?: Regalia) {
   const lines = firingLines(scene, world);
   const copies = world.field!.snow ? reflections(scene, world) : null;
   const boss = world.field!.eclipse;
   const stage = world.field!.layout.stageId;
   const firstStage = stage === 1;
-  const model = knight(stage);
+  const model = regalia ?? knight(stage);
   const { root, body, arm, left, blade, chest, legs, glow, light, cape, updateArmor } = model;
   const poseWave = stage === 2 || stage === 6 ? wavePose(model, stage === 2) : null;
   if (import.meta.env?.DEV) {
@@ -524,7 +528,7 @@ export function createEclipse(scene: Scene, world: World) {
     chest.material.emissive.setHex(dark ? 0xff2888 : 0xb8faff).multiplyScalar(hit * 0.68);
     glow.color.setHex(dark ? 0xff3a78 : 0xb7fbff);
     light.material.color.setHex(dark ? 0xff1b68 : 0x4bdbff);
-    updateArmor();
+    updateArmor?.();
     trail.visible = wave >= 0 && wave < 16;
     if (trail.visible) {
       trail.material.color.copy(glow.color);

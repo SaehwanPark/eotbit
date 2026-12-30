@@ -29,6 +29,7 @@ import { FieldEnemy } from '../../simulation/field/fieldEnemy';
 import { Boss } from '../../simulation/bosses/boss';
 import type { GameEvent, World } from '../../simulation/worldRuntime';
 
+import type { Kite } from './windgap/regalia';
 import type { Watch } from './watch/post';
 import { droneAim } from './droneAim';
 import { loadModel, part } from './model';
@@ -142,7 +143,7 @@ function shellParts(black: boolean, shells: Awaited<ReturnType<typeof loadArmor>
   };
 }
 
-export async function createDrones(scene: Scene, world: World, watch?: Watch | null) {
+export async function createDrones(scene: Scene, world: World, watch?: Watch | null, kite?: Kite) {
   const align = !world.field || world.field.layout.stageId === 1;
   const shells = align ? await loadArmor() : null;
   const circle = new Mesh(
@@ -175,10 +176,21 @@ export async function createDrones(scene: Scene, world: World, watch?: Watch | n
   }
   function packParts(black: boolean) {
     const { fixed, joint } = shellParts(black, shells);
-    return [
+    const standard = [
       ...fixed.map((model) => ({ mesh: batch(model), followsWing: false })),
       ...joint.map((model) => ({ mesh: batch(model), followsWing: true })),
     ];
+    // The summons keep the very same polarity core and ring instances.
+    // Only the two pieces around them belong to the summit.
+    const summoned = kite
+      ? [
+          standard[0]!,
+          standard[2]!,
+          { mesh: batch(kite.iris), followsWing: false },
+          { mesh: batch(kite.wings), followsWing: true },
+        ]
+      : null;
+    return { standard, summoned };
   }
   const packs = { white: packParts(false), black: packParts(true) };
   const lens = align
@@ -186,11 +198,10 @@ export async function createDrones(scene: Scene, world: World, watch?: Watch | n
     : null;
   if (import.meta.env.DEV) {
     if (lens) lens.name = 'DroneLens';
-    packs.white[0]!.mesh.name = 'DroneCoreWhite';
-    packs.black[0]!.mesh.name = 'DroneCoreBlack';
+    packs.white.standard[0]!.mesh.name = 'DroneCoreWhite';
+    packs.black.standard[0]!.mesh.name = 'DroneCoreBlack';
   }
-  for (const { mesh } of [...packs.white, ...packs.black]) prepareInstanceColor(mesh);
-  if (lens) prepareInstanceColor(lens);
+  for (const mesh of batches) prepareInstanceColor(mesh);
   const shadows = batch(shadow);
   const metal = new MeshStandardMaterial({
     color: 0xc6d9e0,
@@ -281,7 +292,9 @@ export async function createDrones(scene: Scene, world: World, watch?: Watch | n
           tint.set(focus > 0.1 ? light : accent).multiplyScalar(0.78 + 1.38 * focus);
           lens.setColorAt(lens.count++, tint);
         }
-        const pack = packs[enemy.polarity];
+        const { standard, summoned } = packs[enemy.polarity];
+        const pack =
+          summoned && world.field?.eclipse.drones.some((d) => d === enemy) ? summoned : standard;
         if (shells && shot) {
           movePlate(plate, focus, shot.recoil, world.tick + enemy.id);
           moving.multiplyMatrices(pose.matrix, plate);

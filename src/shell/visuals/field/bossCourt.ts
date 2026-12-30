@@ -141,26 +141,24 @@ export function createBossCourt(
 ) {
   const { arena } = boss;
   const entry = bossDoor(field.layout.graph, arena);
-  const firstGate =
-    field.layout.generatorVersion === plainVersion &&
-    field.layout.stageId === 1 &&
-    boss.kind === 'monolith';
+  const windgap = field.layout.generatorVersion === plainVersion && field.layout.stageId === 1;
+  const firstGate = windgap && boss.kind === 'monolith';
   if (firstGate && !crest) throw Error('[model] 바람마루 선돌지기 문 누락');
   const pillars = crest ?? gate();
   const angle = Math.atan2(entry.x - arena.x, entry.z - arena.z);
   pillars.position.set(entry.x, arena.elevation, entry.z);
   pillars.rotation.y = angle;
   if (pillars instanceof Mesh) pillars.material.clippingPlanes = [foreground];
-  // The actual edge is the only luminous ground band here. The
-  // fitted stone dial replaces the old decorative concentric rings.
+  // The dressed stone carries the interior joints. Keep the actual combat edge.
+  const bareEdge = !!crest || (windgap && boss.kind === 'eclipse');
   const edge = arena.flatRadius - 0.6;
-  const marks = crest
+  const marks = bareEdge
     ? new Mesh(
         new RingGeometry(edge - 0.054, edge + 0.027, 256).rotateX(-Math.PI / 2),
         new MeshBasicMaterial({ color: 0xafcfda }),
       )
     : paving(arena.flatRadius);
-  marks.position.set(arena.x, arena.elevation + (crest ? 0.031 : 0.014), arena.z);
+  marks.position.set(arena.x, arena.elevation + (bareEdge ? 0.031 : 0.014), arena.z);
   if (field.layout.stageId === 2) {
     if (boss.kind === 'eclipse') marks.rotation.z = Math.atan(0.028);
     else marks.position.y = -1;
@@ -203,7 +201,7 @@ export function createBossCourt(
       (boss.active && boss.arena === arena) || (boss.kind === 'eclipse' && !!field.night?.active);
     if (boundary.visible) shins?.set(x, ground + 0.32, z);
     marks.visible = Math.abs(z - arena.z) < 105;
-    if (crest) marks.material.opacity = boundary.visible ? 0.55 : 0.194;
+    if (bareEdge) marks.material.opacity = boundary.visible ? 0.55 : 0.194;
     pillars.visible =
       marks.visible || (field.layout.generatorVersion === 6 && Math.abs(z - arena.z) < 225);
   };

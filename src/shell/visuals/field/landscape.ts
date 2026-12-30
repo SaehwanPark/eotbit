@@ -254,7 +254,7 @@ export async function createLandscape(
       const center = centers[i]!;
       floor.setVisibleAt(i, (center.x - world.x) ** 2 + (center.z - world.z) ** 2 < 214 * 214);
     }
-    if (hills && pass) hills.position.y = -47 * pass.fade.value;
+    if (hills && pass) hills.position.y = -47 * pass.skyFade;
     fragments?.(world);
     clouds?.(world);
     city?.(world);

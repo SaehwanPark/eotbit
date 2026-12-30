@@ -1,3 +1,7 @@
+import { readFile } from 'node:fs/promises';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { part } from '../../shell/visuals/model';
+import { modelFiles } from '../../shell/visuals/modelCatalog';
 import { expect, it } from 'vitest';
 import { plainVersion } from '../../domain/progression/journey';
 import { Field } from '../../simulation/field/field';
@@ -149,4 +153,31 @@ it('원형 단은 얕은 턱만 남기고 석판에서 떨어진 잔돌은 그 �
       throw new Error('뜬 조각 또는 원판 안의 잔돌 ' + JSON.stringify(p));
   }
   slabs.dispose();
+});
+
+it('정상 GLB의 검선과 망토는 기존 관절에 붙고 새 장식은 보행과 표식을 비운다', async () => {
+  const data = await readFile('public/assets/' + modelFiles.eclipse);
+  const model = await new GLTFLoader().parseAsync(Uint8Array.from(data).buffer, '');
+  const edge = part(model, 'Sunsteel');
+  expect(edge.parent?.name).toBe('SwordAxis');
+  expect(edge.parent?.parent?.name).toBe('SwordArm');
+  edge.geometry.computeBoundingBox();
+  expect(edge.geometry.boundingBox!.min.y).toBeCloseTo(0.33, 5);
+  expect(edge.geometry.boundingBox!.max.y).toBeCloseTo(2.43, 5);
+  const cape = part(model, 'Mantle');
+  expect(cape.parent?.name).toBe('Harness');
+  expect(cape.position.y).toBeCloseTo(0.72, 5);
+  expect(cape.position.z).toBeCloseTo(-0.18, 5);
+
+  const flags = part(model, 'Pavement').geometry;
+  flags.computeBoundingBox();
+  expect(flags.boundingBox!.max.y).toBeLessThan(0.024);
+  const { arena } = field.eclipse;
+  for (const name of ['Verge', 'BentGrass']) {
+    const p = part(model, name).geometry.getAttribute('position');
+    for (let i = 0; i < p.count; i++) {
+      if (field.terrain.walkable(arena.x + p.getX(i), arena.z + p.getZ(i)))
+        throw Error(name + ' 보행 경계 침범 ' + i);
+    }
+  }
 });

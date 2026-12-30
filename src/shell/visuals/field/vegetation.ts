@@ -91,7 +91,7 @@ export function placeRocks(
     pose.rotation.set(next() * 0.18 - 0.09, yaw, (next() - 0.5) * (pillar ? 0.27 : 1.2));
     pose.updateMatrix();
     // Keep advancing the seeded stream even on the replaced strip.
-    const local = pass?.inPass(z);
+    const local = pass?.inPass(z) || pass?.summit.obstacle(p, y);
     tint.set(0x9aa9b2).multiplyScalar(0.66 + next() * 0.45);
     if (!local) {
       mesh.setColorAt(mesh.count, tint);

@@ -7,7 +7,7 @@ export type SurfaceId = keyof typeof surfaceFiles;
 export type ModelId = keyof typeof modelFiles;
 
 export const sceneModels = {
-  windgap: ['fighter', 'keeper', 'cairns', 'marker', 'watch', 'drone'],
+  windgap: ['fighter', 'keeper', 'cairns', 'eclipse', 'marker', 'watch', 'drone'],
   highland: ['fighter', 'keeper', 'drone'],
   training: ['windward', 'court', 'drone'],
   chapter: ['windward'],
