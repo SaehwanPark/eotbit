@@ -27,6 +27,8 @@
 
 [바람길의 백탄 흡수 후보](docs/graphics/motion-reference.md#m6-첫-백탄의-반사광-후보)에서는 막이 받은 빛이 검을 따라 손 쪽으로 걷힙니다. 첫 교전의 일반 흡수에 한해 독립 검수를 기다리고 있습니다.
 
+[그늘바람 쳐내기 후보](docs/graphics/motion-reference.md#그늘바람-쳐내기-후보)에서는 돌격을 쳐내는 순간 바깥으로 튕긴 검을 따라 기사가 몸을 숙입니다. 검사는 막기를 풀며 한 번 받은 무게를 덜어 냅니다.
+
 [바람마루 정상의 그늘바람 조형 후보](docs/graphics/eclipse-summit.md)에서는 은빛 갑주와 세 드론의 외장, 석단과 절벽을 함께 바꿨습니다. 발사 직후의 흑탄이 잘 보이도록 날개를 뒤로 물리고 석판에 원형과 방사형 무늬를 넣었습니다. 재검수 전인 초안입니다.
 
 [돌담에서 날아오는 탄과 검병의 칼](docs/graphics/return/rim.webm)을 함께 살피세요. 돌격을 막아도 등 뒤에서 온 탄에는 맞을 수 있습니다. [동색 빔은 막아서](docs/graphics/return/passage-ray.png) 검 앞에 붙잡거나 [옆으로 피하세요](docs/graphics/return/away.png). [새 게임부터 돌담 출구와 선돌지기까지의 플레이와 소리](docs/graphics/return/passage.webm)
