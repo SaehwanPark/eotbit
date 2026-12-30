@@ -9,7 +9,7 @@ import { blend, study, type Pose } from './pose';
 import { Locomotion, bound, gait } from './locomotion';
 import { flight, plunge, land } from './air';
 import { cut, release } from './strikes';
-import { Pressure, reignite, type Round } from './brace';
+import { Pressure, reignite, unloadGuard, type Round } from './brace';
 import { Swivel } from './arms';
 import { meet, receiveStrike, clearGround, cooling } from './contact';
 import { fit } from './fit';
@@ -101,8 +101,10 @@ export class WindMotion {
           : action.kind + f.started;
     if (!this.key || this.key.state !== state) {
       const from = last ? blend(last, last, 0) : study('guard');
-      if (last) rebase(from, h.spin);
       const previous = this.key?.state;
+      if (last && previous === 'brace' && pace && action.kind === 'LOCOMOTION')
+        unloadGuard(from, f);
+      if (last) rebase(from, h.spin);
       const braking =
         !this.landing && (previous === 'jog' || previous === 'sprint' || previous === 'guard');
       const plant = state === 'brace' && braking && !!this.round && tick - this.round.tick < 16;
