@@ -1,5 +1,18 @@
 import { Matrix3, Mesh, Vector3, type BufferGeometry, type Object3D } from 'three';
 
+// Old highland saves share this file. Detach the outer returns before
+// collecting both visible surfaces and blade contact meshes.
+export function fitFeet(root: Object3D, expanded: boolean) {
+  for (const side of ['West', 'East']) {
+    const foot = root.getObjectByName('Foot' + side)!;
+    const cut = foot.children.find(
+      (piece) => piece instanceof Mesh && piece.geometry.userData['windgapFoot'] === true,
+    );
+    if (!cut) throw new Error('선돌지기 받침 누락 ' + side);
+    if (!expanded) foot.remove(cut);
+  }
+}
+
 // Keep the entire circular bearing and the low striking face as delivered.
 // Above the bearing, broaden the shoulders first, then carry a deep section
 // up to the broken points. The seam, bevels and inlaid strips share the cut.
