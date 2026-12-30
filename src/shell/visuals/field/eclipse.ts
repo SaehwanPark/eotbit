@@ -493,8 +493,15 @@ export function createEclipse(scene: Scene, world: World, regalia?: Regalia) {
     root.scale.setScalar(1.14);
     body.position.y =
       1.07 + 0.02 * Math.sin(t * 3.6) - 0.26 * crouch - (stunned ? 0.18 : 0) - 0.16 * guard;
+    // 1장 돌격 시작을 0으로 두고 몸통과 반대팔, 검팔, 검끝 순으로 무게를 싣는다.
+    const charging = warning || dash;
+    const launch = tick - (boss.warningAt + boss.warningLength);
+    const blend = firstStage && charging;
+    const lean = blend ? MathUtils.smoothstep(launch, -10, 2) : Number(dash);
+    const reach = blend ? MathUtils.smoothstep(launch, -8, 4) : Number(dash);
+    const turn = blend ? MathUtils.smoothstep(launch, -7, 5) : Number(dash);
     body.rotation.x =
-      (stunned ? 0.94 : dash ? 0.61 : warning ? 0.28 : 0.055) +
+      (stunned ? 0.94 : charging ? MathUtils.lerp(0.28, 0.61, lean) : 0.055) +
       0.41 * crouch -
       0.14 * hit +
       0.3 * guard;
@@ -502,19 +509,25 @@ export function createEclipse(scene: Scene, world: World, regalia?: Regalia) {
     body.rotation.z = 0.15 * guard;
     arm.rotation.x = stunned
       ? 0.22
-      : dash
-        ? -1.06
-        : warning
-          ? -0.66 + 0.4 * guard
-          : -0.41 - 0.68 * strike - 1.62 * air + 0.4 * guard;
+      : charging
+        ? MathUtils.lerp(-0.66 + 0.4 * guard, -1.06, reach)
+        : -0.41 - 0.68 * strike - 1.62 * air + 0.4 * guard;
     arm.rotation.y = 0.2 * guard;
     arm.rotation.z = stunned ? -0.18 : -0.42 + strike * 1.23 + 0.25 * guard;
-    left.rotation.set(stunned ? 0.15 : dash ? 0.8 : -0.25 + air, 0, 0.3 + 0.25 * strike);
-    const pitch = stunned ? 1.64 : dash ? 2.27 : warning ? 0.52 : 0.39 + strike * 1.5 + 2.15 * air;
+    left.rotation.set(
+      stunned ? 0.15 : MathUtils.lerp(-0.25 + air, 0.8, lean),
+      0,
+      0.3 + 0.25 * strike,
+    );
+    const pitch = stunned
+      ? 1.64
+      : charging
+        ? MathUtils.lerp(0.52, 2.27, turn)
+        : 0.39 + strike * 1.5 + 2.15 * air;
     blade.rotation.set(
       pitch + 0.45 * guard,
       0.09 - 0.4 * guard,
-      stunned ? 1.69 : dash ? -0.2 : 0.79 - strike * 2 + 0.03 * guard,
+      stunned ? 1.69 : MathUtils.lerp(0.79 - strike * 2 + 0.03 * guard, -0.2, turn),
     );
     if (poseWave && boss.phase === 1 && boss.charge === 'idle' && !stunned)
       poseWave(boss.ticksUntilWave(tick), sinceWave);
