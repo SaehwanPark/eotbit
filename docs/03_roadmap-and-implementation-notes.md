@@ -2,7 +2,7 @@
 
 > [현행 애셋 공유와 검증 #391](contributing/current-assets.md) · `pnpm run play`와 `?playtest` 기본은 새 1장이다. `pnpm run profile`과 `?stress`는 같은 장면의 P0 입력을 재생한다. 파일·로더를 바꾸면 `pnpm run test:models`로 응답 해시·장면 ID·실제 화면을 확인한다. 합성 부하, 장별 일부 구간과 헤드리스 결과는 실전 합격 판정에서 제외한다.
 
-> **현재 작업 · 2026-12-29** · [옆걸음과 막기](graphics/step-study.md)의 대표 비교를 통과했다. [M4 지상 이동과 전환](graphics/motion-reference.md) 중 [지속 횡이동과 반전](graphics/lateral-study.md)의 대표 D→A→D 경로를 채택했다. 나머지 [#408](https://github.com/SaehwanPark/eotbit/issues/408)은 열려 있다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
+> **현재 작업 · 2026-12-29** · [옆걸음과 막기](graphics/step-study.md)의 대표 비교를 통과했다. [M4 지상 이동과 전환](graphics/motion-reference.md) 중 [지속 횡이동과 반전](graphics/lateral-study.md)의 대표 D→A→D 경로와 [후진·제동](graphics/retreat-study.md)의 S 및 A→S 대표 경로를 채택했다. 나머지 [#408](https://github.com/SaehwanPark/eotbit/issues/408)은 열려 있다. 미술 검수는 1280×720 DPR 1 High 한 설정에서 음소거하며 성능 수치는 비차단이다. #381·#397은 미완료 보류다. Windows 추가 요청·실험과 P2·P3는 진행하지 않는다.
 
 [성능 실측과 미해결 첫 교전](performance.md)은 이력으로 보존한다.
 

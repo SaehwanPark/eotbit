@@ -4,7 +4,7 @@ import { toeRoll } from './legs';
 import { deg, ease, mix, saturate, sides, study, type Foot, type Pose, type Side } from './pose';
 
 export type Pace = 'jog' | 'sprint' | 'guard';
-const stepSize = { jog: 1.48, sprint: 2.2, guard: 0.79 };
+export const stepSize = { jog: 1.48, sprint: 2.2, guard: 0.79 };
 const lead = { jog: 0.356, sprint: 0.316, guard: 0.369 };
 const contact = { jog: 0.977, sprint: 1.018, guard: 0.846 };
 const baseWidth = { jog: 0.115, sprint: 0.09, guard: 0.205 };

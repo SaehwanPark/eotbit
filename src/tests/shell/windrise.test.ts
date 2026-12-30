@@ -311,6 +311,64 @@ describe('바람마루 새 검사', () => {
     }
   });
 
+  it.each([false, true])(
+    '순후진 이탈과 지지 인계에서 하중과 착지 순서를 잇는다 (횡이동 출발 %s)',
+    (across) => {
+      const actor = new WindMotion();
+      const input = new Controls();
+      const stamps: number[] = [];
+      const world = new World(
+        2026,
+        (event) => {
+          if (event.type === 'FOOTFALL') {
+            stamps.push(event.tick);
+            actor.footfall(event.tick);
+          }
+        },
+        'field',
+        {
+          ...newJourney(2026),
+          introSeen: true,
+          rating: { difficulty: 'normal', lowest: 'normal', best: null },
+        },
+      );
+      const release = across ? 64 : 93;
+      let last = actor.step(world).pose;
+      for (let t = 1; t <= (across ? 98 : 125); t++) {
+        if (t === 31) input.set(across ? control.left : control.back, true);
+        if (across && t === 55) {
+          input.set(control.left, false);
+          input.set(control.back, true);
+        }
+        if (t === release) input.set(control.back, false);
+        const z = world.z;
+        world.advance(input);
+        const drawing = actor.step(world);
+        const { pose } = drawing;
+        if (t >= 31) expectLowCarry(drawing);
+        const [left, right] = pose.feet;
+        if (!across && t === 34) {
+          const old = last.feet[0];
+          expect(old.clearance).toBe(0);
+          expect(left.clearance).toBeGreaterThan(0);
+          expect(Math.hypot(left.x - old.x, left.y - old.y + world.z - z)).toBeLessThan(0.08);
+        }
+        if (across && t >= 55 && t <= 77) {
+          expect(Math.abs(pose.seat.z - last.seat.z)).toBeLessThan(0.02);
+          expect(left.clearance === 0).toBe(t >= 62);
+          expect(right.clearance === 0).toBe(t === 77);
+        }
+        if (!across && t >= 93 && t <= 106) {
+          expect(left.clearance === 0).toBe(t >= 97);
+          expect(right.clearance).toBeLessThan(0.1);
+          expect(right.clearance === 0).toBe(t === 106);
+        }
+        last = pose;
+      }
+      expect(stamps).toEqual(across ? [44, 62] : [44, 62, 79]);
+    },
+  );
+
   it('지속 횡이동은 회수 중 반전과 지지 중 반전을 거쳐 같은 발소리 시계로 교대한다', () => {
     const actor = new WindMotion();
     const input = new Controls();
