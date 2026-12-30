@@ -81,6 +81,23 @@ it('배포한 검병의 손과 자루는 한 덩어리로 회전하고 베기가
     if (t === 38) expect(tip.x).toBeGreaterThan(1);
   }
 });
+it('흑검병은 오른발 위에서 검을 몸 밖으로 들었다가 발을 옮기지 않고 벤다', () => {
+  const { j, tick, at } = strike('Warden');
+  const rear = vector();
+  for (let t = 0; t <= 32; t++) {
+    tick(t);
+    if (t === 14) rear.copy(at('FootR'));
+    if (t > 14) expect(at('FootR').distanceTo(rear)).toBeLessThan(1e-5);
+    if (t >= 18 && t <= 24) {
+      const shoulder = at('UpperR');
+      expect(at('ForeR').x).toBeLessThan(shoulder.x);
+      expect(at('HandR').x).toBeLessThan(shoulder.x);
+      expect(at('HandR').y).toBeGreaterThan(shoulder.y);
+      expect(cuttingEdge(j, new Group()).end.y).toBeGreaterThan(at('Head').y);
+    }
+  }
+});
+
 it('백검병은 오른발로 받고 왼발 앞코를 누른 채 손목 다음에 골반을 되돌린다', () => {
   const { j, tick, at } = strike('Warden', true, true, false);
   const root = new Group();

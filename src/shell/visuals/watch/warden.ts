@@ -189,6 +189,20 @@ export function warden(j: Joints, g: Steps, a: Action, checked = false, suit: Po
   const white = suit === 'white';
   const stroke = white ? overhand : cut;
   const c = stroke(age);
+  // Load the sword-side boot first. The elbow opens away from the ribs,
+  // then the hand carries the point up and out before the lateral cut.
+  // Rejoin the shared stroke before contact, including its checked return.
+  const load = white ? 0 : ramp(age, 1, 15) * (1 - ramp(age, 17, 28));
+  const gather = white ? 0 : ramp(age, 2, 19) * (1 - ramp(age, 19, 30));
+  const pointLift = white ? 0 : ramp(age, 5, 20) * (1 - ramp(age, 23, 31));
+  c.shift -= 0.048 * load;
+  c.drive -= 0.025 * load;
+  c.shoulder += 0.135 * gather;
+  c.x -= 0.082 * gather;
+  c.y += 0.284 * gather;
+  c.z += 0.058 * gather;
+  c.pitch -= 0.52 * pointLift;
+  c.yaw += 0.13 * pointLift;
   // Steel checked on the guard cannot keep sweeping through the torso.
   // The lead knee takes the weight. The hand recoils ahead of the shoulder.
   if (checked && age > 32 && age < 64) {
@@ -268,7 +282,7 @@ export function warden(j: Joints, g: Steps, a: Action, checked = false, suit: Po
   j.set(
     'Head',
     turn(
-      0.21 * c.shoulder + 0.124 * a.scan,
+      0.21 * c.shoulder + 0.124 * a.scan + 0.095 * load,
       0.031 + 0.146 * c.brace + lean * 0.206 + 0.22 * a.stagger - 0.142 * a.hit,
       -0.048 * swing,
     ),
